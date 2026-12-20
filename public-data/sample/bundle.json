@@ -1,0 +1,23 @@
+{
+  "is_sample": true,
+  "as_of": "2026",
+  "taxa": [
+    {"usda_symbol":"AIAL","accepted_name":"Ailanthus altissima","synonyms":[],"common_names":["Tree of heaven"],"growth_habit":"tree","native_states":[]},
+    {"usda_symbol":"EUAL13","accepted_name":"Euonymus alatus","synonyms":["Celastrus alatus"],"common_names":["Burning bush","Winged euonymus"],"growth_habit":"shrub","native_states":[]},
+    {"usda_symbol":"ESCA2","accepted_name":"Eschscholzia californica","synonyms":[],"common_names":["California poppy"],"growth_habit":"forb","native_states":["CA","OR"]},
+    {"usda_symbol":"BUDA2","accepted_name":"Buddleja davidii","synonyms":[],"common_names":["Butterfly bush"],"growth_habit":"shrub","native_states":[]},
+    {"usda_symbol":"CYSC4","accepted_name":"Cytisus scoparius","synonyms":["Sarothamnus scoparius"],"common_names":["Scotch broom"],"growth_habit":"shrub","native_states":[]}
+  ],
+  "entries": [
+    {"usda_symbol":"AIAL","state":"CA","list_kind":"state_invasive_advisory","list_name":"SAMPLE advisory list","source_url":"https://www.cal-ipc.org/","as_of":"2026"},
+    {"usda_symbol":"AIAL","state":"US","list_kind":"federal_noxious","list_name":"SAMPLE federal noxious list","source_url":"https://www.aphis.usda.gov/plant-pests-diseases/weeds","as_of":"2026"},
+    {"usda_symbol":"EUAL13","state":"CA","list_kind":"state_invasive_advisory","list_name":"SAMPLE advisory list","source_url":"https://www.cal-ipc.org/","as_of":"2026"},
+    {"usda_symbol":"EUAL13","state":"WA","list_kind":"state_invasive_advisory","list_name":"SAMPLE advisory list","source_url":"https://www.nwcb.wa.gov/","as_of":"2026"},
+    {"usda_symbol":"BUDA2","state":"OR","list_kind":"state_noxious","list_name":"SAMPLE noxious list","source_url":"https://www.oregon.gov/oda/","as_of":"2026"},
+    {"usda_symbol":"CYSC4","state":"WA","list_kind":"state_noxious","list_name":"SAMPLE noxious list","source_url":"https://www.nwcb.wa.gov/","as_of":"2026"},
+    {"usda_symbol":"CYSC4","state":"CA","list_kind":"state_invasive_advisory","list_name":"SAMPLE advisory list","source_url":"https://www.cal-ipc.org/","as_of":"2026"}
+  ],
+  "swaps": [
+    {"for_symbol":"EUAL13","native_symbol":"ESCA2","why":"SAMPLE: a sunny native pick for color."}
+  ]
+}
