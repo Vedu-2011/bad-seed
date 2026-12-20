@@ -13,6 +13,10 @@ export const Taxon = z.object({
 });
 export type Taxon = z.infer<typeof Taxon>;
 
+/** What the row itself says the listing does (ck4 legal_effect). sale_ban only with a recorded quote. */
+export const LegalEffect = z.enum(["sale_ban", "on_law_list", "regulated", "advisory"]);
+export type LegalEffect = z.infer<typeof LegalEffect>;
+
 export const ListEntry = z.object({
   usda_symbol: z.string().min(1),
   state: z.string().length(2), // "US" for federal rows
@@ -20,7 +24,13 @@ export const ListEntry = z.object({
   list_name: z.string().min(1),
   source_url: z.string().url(),
   as_of: z.union([z.string().regex(/^\d{4}(-\d{2}(-\d{2})?)?$/), z.literal("not printed")]), // some sources print no date
-});
+  legal_effect: LegalEffect.optional(), // missing (sample data) = from list_kind
+  listed_as: z.string().optional(), // the line as printed on the list
+  limits: z.array(z.string()).optional(), // region, variety, material, dates
+  variety_only: z.boolean().optional(), // only some varieties are listed
+  sale_quote: z.string().optional(), // the law's own words, required for sale_ban
+  sale_quote_where: z.string().optional(),
+}).refine((e) => e.legal_effect !== "sale_ban" || !!e.sale_quote, { message: "sale_ban needs a quoted line" });
 export type ListEntry = z.infer<typeof ListEntry>;
 
 export const NameMatch = z.object({
@@ -32,19 +42,24 @@ export const NameMatch = z.object({
 });
 export type NameMatch = z.infer<typeof NameMatch>;
 
-export const VerdictResult = z.enum([
-  "Illegal here",
-  "On invasive list here",
-  "Not on any list here",
-  "Can't tell",
-]);
+/** Old coarse code, kept so older callers keep working. New code reads `rung`. */
+export const VerdictResult = z.enum(["Illegal here", "On invasive list here", "Not on any list here", "Can't tell"]);
 export type VerdictResult = z.infer<typeof VerdictResult>;
+
+/** The verdict ladder (SPEC section 2), strongest first. */
+export const Rung = z.enum(["BAN", "LAW", "VAR", "REG", "ADV", "NL", "CT"]);
+export type Rung = z.infer<typeof Rung>;
 
 export const Verdict = z.object({
   input_text: z.string(),
   state: z.string().length(2),
-  result: VerdictResult,
-  entries: z.array(ListEntry),
+  rung: Rung,
+  result: VerdictResult, // legacy: derived from rung
+  usda_symbol: z.string().nullable(),
+  name: z.string(), // accepted scientific name, "" when not matched
+  common_name: z.string(),
+  entries: z.array(ListEntry), // every row for this plant in the state + federal, strongest first
+  top: ListEntry.nullable(), // the row that sets the headline
   reason: z.string(),
 });
 export type Verdict = z.infer<typeof Verdict>;
@@ -63,5 +78,7 @@ export const DataBundle = z.object({
   taxa: z.array(Taxon),
   entries: z.array(ListEntry),
   swaps: z.array(Swap),
+  /** Lists a state has that I could not load, from the lists lane's coverage table. */
+  missing_lists: z.record(z.string(), z.array(z.object({ kind: z.enum(["noxious", "invasive"]), status: z.string(), note: z.string() }))).optional(),
 });
 export type DataBundle = z.infer<typeof DataBundle>;

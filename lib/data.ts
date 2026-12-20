@@ -1,13 +1,35 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DataBundle } from "./schema";
+import { buildIndex, type NameIndex, type NameOnly } from "./match";
+import { offeredStates, STATE_NAMES } from "./states";
 
-/** CK_DATA=live reads public-data/live/bundle.json (real lists). Anything else reads the SAMPLE bundle. */
-export function loadBundle(): DataBundle {
-  const want = process.env.CK_DATA === "sample" ? "sample" : "live"; // live (real lists) when present
-  const file = path.join(process.cwd(), "public-data", want, "bundle.json");
-  const chosen = fs.existsSync(file) ? file : path.join(process.cwd(), "public-data", "sample", "bundle.json");
-  return DataBundle.parse(JSON.parse(fs.readFileSync(chosen, "utf8")));
+export type SwapsByState = Record<string, Record<string, string[]>>;
+
+const isSample = () => process.env.CK_DATA === "sample";
+const dir = (want: "live" | "sample") => path.join(process.cwd(), "public-data", want);
+const readJson = (file: string) => JSON.parse(fs.readFileSync(file, "utf8"));
+
+let cached: { bundle: DataBundle; index: NameIndex; swaps: SwapsByState } | null = null;
+
+/** Live (real lists) by default; CK_DATA=sample forces the SAMPLE bundle. Server only. */
+function load() {
+  if (cached) return cached;
+  const liveFile = path.join(dir("live"), "bundle.json");
+  const useLive = !isSample() && fs.existsSync(liveFile);
+  const bundle = DataBundle.parse(readJson(useLive ? liveFile : path.join(dir("sample"), "bundle.json")));
+  const otherFile = path.join(dir("live"), "names_other.json");
+  const extra: NameOnly[] = useLive && fs.existsSync(otherFile) ? readJson(otherFile) : [];
+  const swapsFile = path.join(dir("live"), "swaps_by_state.json");
+  const swaps: SwapsByState = useLive && fs.existsSync(swapsFile) ? readJson(swapsFile) : {};
+  cached = { bundle, index: buildIndex(bundle.taxa, extra), swaps };
+  return cached;
 }
 
-export const STATES: Record<string, string> = { CA: "California", OR: "Oregon", WA: "Washington" };
+export const loadBundle = (): DataBundle => load().bundle;
+export const loadIndex = (): NameIndex => load().index;
+export const loadSwaps = (): SwapsByState => load().swaps;
+export const loadStates = (): string[] => offeredStates(load().bundle.entries);
+
+/** Code → name for the states the picker offers (states with loaded rows). */
+export const STATES: Record<string, string> = Object.fromEntries(loadStates().map((s) => [s, STATE_NAMES[s]]));

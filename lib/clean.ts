@@ -4,6 +4,7 @@ const NOISE: RegExp[] = [
   /\b\d+(\.\d+)?\s?(gal(lon)?s?\.?|qt\.?|quarts?|oz\.?|ft\.?|feet|foot|in\.?|inch(es)?|cm|"|')/gi,
   /#\s?\d+\s*(container|pot)?/gi,
   /\bpack of \d+\b/gi,
+  /\b(in an? )?(pots?|containers?)\b/gi,
   /\b\d+\s?[- ]?(pack|pk|count|ct|plants?)\b/gi,
   /\b(qty|quantity)\s*:?\s*\d+\b/gi,
   /^\s*\d+\s*[x×]\s+/i,
