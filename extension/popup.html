@@ -4,12 +4,12 @@
 :root{--field:#0C2A1B;--field-2:#123A26;--paper:#F1EBD2;--paper-2:#E6DDBC;--ink:#14180F;--gold:#F2C230}
 *{box-sizing:border-box}
 body{width:300px;margin:0;padding:16px 16px 14px;background:var(--field);color:var(--paper);font:400 15px/1.45 "Hanken Grotesk","Avenir Next",system-ui,sans-serif}
-.mark{display:flex;align-items:center;gap:8px;margin:0 0 16px;font:800 30px/1 "BS Mark","Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:-.01em}
+.mark{display:flex;align-items:center;gap:8px;margin:0 0 20px;font:800 30px/1 "BS Mark","Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:-.01em}
 .mark::before{content:"";width:18px;height:18px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--paper)}
 .packet{position:relative;background:var(--paper);color:var(--ink);border-radius:0 0 12px 12px;padding:18px 14px 14px;box-shadow:0 10px 24px rgb(0 0 0 / .3)}
 .packet::before{content:"";position:absolute;left:0;right:0;top:-7px;height:8px;background:conic-gradient(from 135deg at 50% 0,var(--paper) 90deg,transparent 0) 0 0/16px 8px repeat-x}
 label{display:block;margin:0 0 6px;font:700 15px/1.2 system-ui,sans-serif}
-select{width:100%;min-height:40px;padding:8px 10px;border:0;border-radius:8px;background:var(--paper-2);color:var(--ink);font:500 16px/1.2 inherit;font-family:inherit}
+select{width:100%;min-height:40px;padding:8px 10px;border:0;border-radius:8px;background:var(--paper-2);color:var(--ink);font-size:16px;font-weight:500;font-family:inherit}
 button{width:100%;min-height:44px;margin-top:12px;padding:10px 14px;border:0;border-radius:8px;background:var(--field);color:var(--paper);font:800 17px/1 system-ui,sans-serif;cursor:pointer;transition:transform .12s cubic-bezier(.23,1,.32,1)}
 button:active{transform:scale(.97)}
 button:hover{background:var(--field-2)}
