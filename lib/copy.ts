@@ -63,3 +63,11 @@ export const RESULT_LABEL = {
   "Not on any list here": (s: string) => `Not on any list I check for ${s}`,
   "Can't tell": () => "Can't tell",
 } as const;
+
+export type MissingList = { kind: "noxious" | "invasive"; status: string; note?: string };
+/** Say plainly when a state's data is missing a list (e.g. Oregon's council list), so a "not listed" answer is read right. */
+export function missingWords(state: string, m: MissingList): string {
+  const st = stateName(state);
+  const what = m.kind === "invasive" ? `${st}'s invasive plant council list` : `${st}'s noxious weed list`;
+  return `I don't have ${what} yet (${m.status.toLowerCase()}), so answers for ${st} leave it out.`;
+}

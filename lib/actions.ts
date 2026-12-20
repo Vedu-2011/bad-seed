@@ -1,0 +1,95 @@
+/**
+ * "Fix my cart" and "Report this listing". Pure functions shared by the web pages and the extension card.
+ * Nothing here sends anything: the report is a draft the person edits and sends themselves.
+ */
+import type { ListEntry, Rung, Taxon, Verdict } from "./schema";
+import { entryWords, formatAsOf } from "./copy";
+import { stateName } from "./states";
+import { officeFor } from "./offices";
+
+export type SwapPick = { symbol: string; name: string; common: string; url: string };
+export type SwapsForState = Record<string, string[]>;
+
+export const usdaUrl = (symbol: string) => `https://plants.usda.gov/plant-profile/${encodeURIComponent(symbol)}`;
+
+/** Rungs where a plant is on some list, so a swap makes sense. */
+export const FLAGGED: ReadonlySet<Rung> = new Set<Rung>(["BAN", "LAW", "VAR", "REG", "ADV"]);
+/** Rungs where a law list names the plant, so a report to the state makes sense. Council (advice) lists are not reported. */
+export const REPORTABLE: ReadonlySet<Rung> = new Set<Rung>(["BAN", "LAW", "VAR", "REG"]);
+
+/** Native swaps for a flagged verdict. Only plants USDA lists as native in that state, and never a plant on that state's lists. */
+export function swapsFor(v: Verdict, swaps: SwapsForState | undefined, bySymbol: Map<string, Taxon>, listed: ReadonlySet<string> = new Set()): SwapPick[] {
+  if (!v.usda_symbol || !FLAGGED.has(v.rung) || !swaps) return [];
+  return (swaps[v.usda_symbol] ?? []).flatMap((sym) => {
+    const t = bySymbol.get(sym);
+    if (!t || !t.native_states.includes(v.state) || listed.has(sym)) return [];
+    return [{ symbol: sym, name: t.accepted_name, common: t.common_names[0] ?? t.accepted_name, url: usdaUrl(sym) }];
+  });
+}
+
+export type CartLine = { input: string; action: "keep" | "swap" | "remove" | "check"; swap: SwapPick | null; why: string };
+export type FixedCart = { lines: CartLine[]; text: string; changed: number };
+
+const swapLabel = (s: SwapPick) => (s.common.toLowerCase() === s.name.toLowerCase() ? s.name : `${cap(s.common)} (${s.name})`);
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** One click: every flagged plant becomes its first native swap; plants with no swap are taken out and named at the end. */
+export function fixCart(verdicts: Verdict[], swapsOf: (v: Verdict) => SwapPick[]): FixedCart {
+  const lines: CartLine[] = verdicts.map((v) => {
+    if (v.rung === "CT") return { input: v.input_text, action: "check", swap: null, why: "I couldn't tell what plant this is, so I left it." };
+    if (!FLAGGED.has(v.rung)) return { input: v.input_text, action: "keep", swap: null, why: "Not on any list I check." };
+    const swap = swapsOf(v)[0] ?? null;
+    const words = v.top ? entryWords(v.top) : "";
+    return swap ? { input: v.input_text, action: "swap", swap, why: words } : { input: v.input_text, action: "remove", swap: null, why: words };
+  });
+  const out = lines.filter((l) => l.action !== "remove").map((l) => (l.swap ? swapLabel(l.swap) : l.input));
+  const removed = lines.filter((l) => l.action === "remove");
+  const text = [
+    ...out,
+    ...(removed.length ? ["", `Taken out (no native swap in my data): ${removed.map((l) => l.input).join(", ")}`] : []),
+  ].join("\n");
+  return { lines, text, changed: lines.filter((l) => l.action === "swap" || l.action === "remove").length };
+}
+
+export type ReportDraft = { to: string; subject: string; body: string; officeName: string; officePage: string };
+
+function rowLines(e: ListEntry): string[] {
+  const lines = [`“${e.listed_as ?? e.list_name}” on ${e.list_name} (${formatAsOf(e.as_of)})`, `Source: ${e.source_url}`];
+  if (e.sale_quote) lines.push(`The law says: “${e.sale_quote}”`);
+  for (const l of e.limits ?? []) lines.push(`Note: ${l}`);
+  return lines;
+}
+
+/** An editable email draft to the state office, with the list row quoted. "To" is blank unless docs/OFFICES.md has a checked address. */
+export function reportDraft(v: Verdict, opts: { listing?: string; pageUrl?: string } = {}): ReportDraft | null {
+  if (!REPORTABLE.has(v.rung) || !v.top) return null;
+  const office = officeFor(v.state);
+  const st = stateName(v.state);
+  const plant = v.common_name ? `${cap(v.common_name)} (${v.name})` : v.name;
+  const body = [
+    "Hello,",
+    "",
+    `I saw a plant for sale that may be on a noxious weed list that applies in ${st}. I wanted you to know about it.`,
+    "",
+    `Listing: ${opts.listing ?? v.input_text}`,
+    `Page: ${opts.pageUrl ?? "(paste the link here)"}`,
+    `Plant I think it is: ${plant}, USDA symbol ${v.usda_symbol}`,
+    "",
+    `${entryWords(v.top)}:`,
+    ...rowLines(v.top),
+    "",
+    "I'm not sure this listing breaks a rule, and you would know better than me. Thank you for checking.",
+    "",
+    "(your name)",
+  ].join("\n");
+  return {
+    to: office?.email ?? "",
+    subject: `Plant for sale that may be on a noxious weed list: ${v.name}`,
+    body,
+    officeName: office?.name ?? `${v.top.list_name}`,
+    officePage: office?.page ?? v.top.source_url,
+  };
+}
+
+export const mailtoFor = (d: ReportDraft) =>
+  `mailto:${encodeURIComponent(d.to).replace(/%40/g, "@")}?subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(d.body)}`;

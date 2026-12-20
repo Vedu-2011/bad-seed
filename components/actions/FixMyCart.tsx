@@ -1,0 +1,31 @@
+"use client";
+import { useState } from "react";
+import type { FixedCart } from "@/lib/actions";
+import { CopyButton } from "./CopyButton";
+import s from "../verdict/verdict.module.css";
+
+/** "Fix my cart": one click shows the list with every flagged plant swapped for a native one, plus a copy button. */
+export function FixMyCart({ cart }: { cart: FixedCart }) {
+  const [open, setOpen] = useState(false);
+  if (cart.changed === 0) return null;
+  return (
+    <section className={s.panel} aria-labelledby="fix-cart-h">
+      <h2 id="fix-cart-h">Fix my cart</h2>
+      <p className={s.small}>{cart.changed === 1 ? "1 plant is" : `${cart.changed} plants are`} on a list. I can swap each one for a plant USDA lists as native to your state.</p>
+      {!open && <div className={s.btns}><button type="button" className={s.btn} onClick={() => setOpen(true)}>Fix my cart</button></div>}
+      {open && (
+        <>
+          <ul className={s.small}>
+            {cart.lines.filter((l) => l.action === "swap" || l.action === "remove").map((l, i) => (
+              <li key={i}>
+                {l.input} → {l.swap ? <a href={l.swap.url} target="_blank" rel="noreferrer">{l.swap.common.charAt(0).toUpperCase() + l.swap.common.slice(1)} (<em>{l.swap.name}</em>)</a> : "taken out, no native swap in my data"}
+              </li>
+            ))}
+          </ul>
+          <pre className={s.out} aria-label="Your new list">{cart.text}</pre>
+          <div className={s.btns}><CopyButton text={cart.text} label="Copy new list" /></div>
+        </>
+      )}
+    </section>
+  );
+}

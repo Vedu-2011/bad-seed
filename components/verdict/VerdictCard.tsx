@@ -1,0 +1,68 @@
+import Link from "next/link";
+import type { ListEntry, Verdict } from "@/lib/schema";
+import { RUNG_ICON, RUNG_LABEL, RUNG_TONE, entryWords, formatAsOf } from "@/lib/copy";
+import { usdaUrl, type ReportDraft as Draft, type SwapPick } from "@/lib/actions";
+import { stateName } from "@/lib/states";
+import { ReportDraft } from "../actions/ReportDraft";
+import s from "./verdict.module.css";
+
+export function VerdictChip({ v }: { v: Verdict }) {
+  return (
+    <span className={`${s.chip} ${s[RUNG_TONE[v.rung]]}`}>
+      <span aria-hidden="true">{RUNG_ICON[v.rung]}</span>
+      {RUNG_LABEL[v.rung](v.state, v.top)}
+    </span>
+  );
+}
+
+/** One list row: its words, any limits, the law's quote, and the source link with its date. */
+export function EntryRow({ e }: { e: ListEntry }) {
+  return (
+    <li className={s.row}>
+      <p><strong>{entryWords(e)}</strong>{e.listed_as ? <> as “{e.listed_as}”</> : null}</p>
+      {e.limits && e.limits.length > 0 && <ul>{e.limits.map((l, i) => <li key={i}>{l}</li>)}</ul>}
+      {e.sale_quote && <p className={s.quote}>The law says: “{e.sale_quote}”{e.sale_quote_where ? ` (${e.sale_quote_where})` : ""}</p>}
+      <p className={s.src}>Source: <a href={e.source_url} target="_blank" rel="noreferrer">{e.list_name}</a>, {formatAsOf(e.as_of)}</p>
+    </li>
+  );
+}
+
+export function SwapList({ swaps, state }: { swaps: SwapPick[]; state: string }) {
+  if (swaps.length === 0) return null;
+  return (
+    <div className={s.swaps}>
+      <h3>Plant one of these instead</h3>
+      <ul>
+        {swaps.map((w) => (
+          <li key={w.symbol}><a href={w.url} target="_blank" rel="noreferrer">{capitalize(w.common)}</a> (<em>{w.name}</em>)</li>
+        ))}
+      </ul>
+      <p className={s.small}>USDA PLANTS lists each one as native to {stateName(state)}. Check sun and soil for your yard.</p>
+    </div>
+  );
+}
+
+export function VerdictCard({ v, swaps, draft, missing }: { v: Verdict; swaps: SwapPick[]; draft: Draft | null; missing: string[] }) {
+  return (
+    <article className={s.card}>
+      <p className={s.input}>You typed: {v.input_text}</p>
+      {v.usda_symbol && (
+        <h2 className={s.name}>{v.common_name ? capitalize(v.common_name) : v.name}{v.common_name && <em>{v.name}</em>}</h2>
+      )}
+      <VerdictChip v={v} />
+      <p className={s.reason}>{v.reason}</p>
+      {v.entries.length > 0 && <ul className={s.rows}>{v.entries.map((e, j) => <EntryRow e={e} key={j} />)}</ul>}
+      {(v.rung === "NL" || v.rung === "ADV") && missing.map((m, i) => <p className={s.missing} key={i}>{m}</p>)}
+      <SwapList swaps={swaps} state={v.state} />
+      {draft && <ReportDraft draft={draft} />}
+      {v.usda_symbol && (
+        <p className={s.links}>
+          <Link href={`/plant/${v.usda_symbol}`}>Every state's lists for this plant</Link>
+          <a href={usdaUrl(v.usda_symbol)} target="_blank" rel="noreferrer">USDA plant page</a>
+        </p>
+      )}
+    </article>
+  );
+}
+
+const capitalize = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
