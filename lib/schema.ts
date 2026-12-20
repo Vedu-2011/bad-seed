@@ -39,6 +39,8 @@ export const NameMatch = z.object({
   usda_symbol: z.string().nullable(),
   how: z.enum(["exact", "synonym", "ai_proposed", "none"]),
   confidence_note: z.string(),
+  candidates: z.array(z.string()).optional(), // USDA symbols when the name fits more than one plant
+  suggestion: z.string().optional(), // a listed plant's name one or two letters away from a name I couldn't find
   variety_text: z.string().optional(), // words before the plant type that look like a variety/trade name ("Pink Cascade")
 });
 export type NameMatch = z.infer<typeof NameMatch>;
@@ -62,6 +64,8 @@ export const Verdict = z.object({
   entries: z.array(ListEntry), // every row for this plant in the state + federal, strongest first
   top: ListEntry.nullable(), // the row that sets the headline
   reason: z.string(),
+  candidates: z.array(z.object({ symbol: z.string(), name: z.string(), words: z.string() })).optional(), // name fits more than one plant
+  suggestion: z.string().optional(), // "Did you mean …?" after a typo; never a verdict
 });
 export type Verdict = z.infer<typeof Verdict>;
 

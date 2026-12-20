@@ -35,10 +35,17 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** One click: every flagged plant becomes its first native swap; plants with no swap are taken out and named at the end. */
 export function fixCart(verdicts: Verdict[], swapsOf: (v: Verdict) => SwapPick[]): FixedCart {
-  const lines: CartLine[] = verdicts.map((v) => {
+  // Each flagged plant gets the first swap no earlier plant took, so the new list never has the same plant twice
+  // (falls back to the first swap when every one is taken).
+  const taken = verdicts.reduce<{ picks: (SwapPick | null)[]; used: ReadonlySet<string> }>((acc, v) => {
+    const options = v.rung === "CT" || !FLAGGED.has(v.rung) ? [] : swapsOf(v);
+    const pick = options.find((o) => !acc.used.has(o.symbol)) ?? options[0] ?? null;
+    return { picks: [...acc.picks, pick], used: pick ? new Set([...acc.used, pick.symbol]) : acc.used };
+  }, { picks: [], used: new Set() }).picks;
+  const lines: CartLine[] = verdicts.map((v, i) => {
     if (v.rung === "CT") return { input: v.input_text, action: "check", swap: null, why: "I couldn't tell what plant this is, so I left it." };
     if (!FLAGGED.has(v.rung)) return { input: v.input_text, action: "keep", swap: null, why: "Not on any list I check." };
-    const swap = swapsOf(v)[0] ?? null;
+    const swap = taken[i];
     const words = v.top ? entryWords(v.top) : "";
     return swap ? { input: v.input_text, action: "swap", swap, why: words } : { input: v.input_text, action: "remove", swap: null, why: words };
   });

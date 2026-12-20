@@ -8,6 +8,8 @@ export interface NameIndex {
   /** scientific names only (accepted + synonyms), for the "first two words" rescue */
   sciKeys: Set<string>;
   bySymbol: Map<string, Taxon>;
+  /** Names of listed plants (the bundle's taxa), for "Did you mean …?" after a typo. */
+  listedNames: { key: string; shown: string }[];
 }
 
 /** Name-only plants (not on any list) as [symbol, accepted, synonyms, common names]. */
@@ -19,6 +21,14 @@ export function buildIndex(taxa: Taxon[], extra: NameOnly[] = []): NameIndex {
   const byKey: NameIndex["byKey"] = new Map();
   const sciKeys = new Set<string>();
   const bySymbol = new Map<string, Taxon>();
+  const seenNames = new Set<string>();
+  const listedNames: NameIndex["listedNames"] = [];
+  for (const t of taxa) {
+    for (const shown of [...t.common_names, t.accepted_name]) {
+      const key = normalizeKey(shown);
+      if (key && !seenNames.has(key)) { seenNames.add(key); listedNames.push({ key, shown }); }
+    }
+  }
   const add = (key: string, taxon: Taxon, kind: Kind) => {
     if (!key) return;
     const list = byKey.get(key) ?? [];
@@ -38,7 +48,7 @@ export function buildIndex(taxa: Taxon[], extra: NameOnly[] = []): NameIndex {
     for (const s of t.synonyms) { const k = normalizeKey(s); add(k, t, "synonym"); sciKeys.add(k); }
     for (const c of t.common_names) add(normalizeKey(c), t, "common");
   }
-  return { byKey, sciKeys, bySymbol };
+  return { byKey, sciKeys, bySymbol, listedNames };
 }
 
 /**
@@ -55,14 +65,58 @@ function speciesOf(hits: Hit[]) {
 
 const QUOTED = /['‘’"“”][^'‘’"“”]{1,40}['‘’"“”]/g;
 
-function lookup(key: string, index: NameIndex) {
-  const hits = index.byKey.get(key) ?? [];
-  if (hits.length <= 1) return { hit: hits[0] ?? null, many: false };
+const rankWords = (h: Hit) => h.taxon.accepted_name.trim().split(/\s+/).length;
+
+function lookup(key: string, index: NameIndex): { hit: Hit | null; many: boolean; candidates: string[] } {
+  let hits = index.byKey.get(key) ?? [];
+  if (hits.length <= 1) return { hit: hits[0] ?? null, many: false, candidates: [] };
   // A current (accepted) scientific name beats old names and common names that happen to be spelled the same.
   const accepted = hits.filter((h) => h.kind === "accepted");
-  if (accepted.length === 1) return { hit: accepted[0], many: false };
+  if (accepted.length === 1) return { hit: accepted[0], many: false, candidates: [] };
+  // A genus that shares a common name with one of its own species ("poison hemlock" = Conium and Conium maculatum):
+  // the person means the species, so the genus drops out. A genus with no species of its own in the hits stays.
+  // A hybrid that only borrows the genus name ("knapweed" = Centaurea and Centaurea ×pouzinii) is the reverse: the genus stays.
+  const isHybrid = (h: Hit) => /[×]|\sx\s/i.test(h.taxon.accepted_name);
+  const under = (g: Hit, o: Hit) => o.taxon.accepted_name.toLowerCase().startsWith(`${g.taxon.accepted_name.toLowerCase()} `);
+  hits = hits.filter((h) => {
+    if (rankWords(h) === 1) return !hits.some((o) => under(h, o) && !isHybrid(o));
+    return !(isHybrid(h) && hits.some((g) => rankWords(g) === 1 && under(g, h)));
+  });
+  if (hits.length === 1) return { hit: hits[0], many: false, candidates: [] };
   const sp = speciesOf(hits);
-  return { hit: sp, many: !sp };
+  return { hit: sp, many: !sp, candidates: sp ? [] : hits.map((h) => h.taxon.usda_symbol) };
+}
+
+const MAX_SUGGEST_DISTANCE = 2;
+/** Edit distance, stopping early once it passes `max`. */
+function distance(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      best = Math.min(best, cur[j]);
+    }
+    if (best > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/** The one listed-plant name a typo is closest to (1 letter off for short names, 2 for longer ones). Ties → none. */
+export function suggestName(key: string, index: NameIndex): string | undefined {
+  if (key.length < 4) return undefined;
+  const max = key.length <= 6 ? 1 : MAX_SUGGEST_DISTANCE;
+  let best = max + 1;
+  let found: string[] = [];
+  for (const n of index.listedNames) {
+    const d = distance(key, n.key, Math.min(max, best));
+    if (d === 0) return undefined; // it matched something, so this is not a typo
+    if (d < best) { best = d; found = [n.shown]; } else if (d === best && d <= max) found.push(n.shown);
+  }
+  return best <= max && new Set(found.map((f) => f.toLowerCase())).size === 1 ? found[0] : undefined;
 }
 
 /** Code decides the match. More than one candidate, or none → no match (never a guess). */
@@ -71,9 +125,11 @@ export function matchName(input: string, index: NameIndex): NameMatch {
   const words = keys[1].split(" ");
   if (words.length > 2 && index.sciKeys.has(words.slice(0, 2).join(" "))) keys.push(words.slice(0, 2).join(" ")); // "Buddleja davidii Black Knight"
   let many = false;
+  let candidates: string[] = [];
   for (const key of keys) {
     const r = lookup(key, index);
     many ||= r.many;
+    if (r.many && candidates.length === 0) candidates = r.candidates;
     if (r.hit) {
       const { taxon, how } = r.hit;
       return {
@@ -84,9 +140,14 @@ export function matchName(input: string, index: NameIndex): NameMatch {
   }
   const tail = tailMatch(words, input.replace(QUOTED, " ").trim().split(/\s+/), index);
   if (tail) return { input_text: input, ...tail };
+  if (many) {
+    return { input_text: input, proposed_name: "", usda_symbol: null, how: "none", candidates, confidence_note: "That name fits more than one plant, so I won't guess." };
+  }
+  const suggestion = suggestName(keys[1], index);
   return {
     input_text: input, proposed_name: "", usda_symbol: null, how: "none",
-    confidence_note: many ? "That name fits more than one plant, so I won't guess." : "I couldn't find a plant with that name in my data.",
+    confidence_note: suggestion ? `I couldn't find a plant with that name in my data. Did you mean “${suggestion}”?` : "I couldn't find a plant with that name in my data.",
+    ...(suggestion ? { suggestion } : {}),
   };
 }
 

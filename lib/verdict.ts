@@ -1,6 +1,7 @@
 import type { DataBundle, ListEntry, NameMatch, Rung, Taxon, Verdict, VerdictResult } from "./schema";
 import { matchName, indexFor, type NameIndex } from "./match";
-import { effectOf } from "./copy";
+import { effectOf, RUNG_LABEL } from "./copy";
+import { normalizeKey } from "./clean";
 import { stateName } from "./states";
 
 const LEGACY: Record<Rung, VerdictResult> = {
@@ -45,19 +46,105 @@ function reasonFor(rung: Rung, name: string, state: string, top: ListEntry | nul
   }
 }
 
+type Relatives = { byName: Map<string, string[]>; nameOf: Map<string, string> };
+const relativesCache = new WeakMap<DataBundle, Relatives>();
+/** Accepted name ↔ symbol for every plant in the bundle, so a species can find its listed varieties and a variety its species. */
+function relativesFor(bundle: DataBundle): Relatives {
+  const hit = relativesCache.get(bundle);
+  if (hit) return hit;
+  const byName = new Map<string, string[]>();
+  const nameOf = new Map<string, string>();
+  for (const t of bundle.taxa) {
+    const n = t.accepted_name.toLowerCase();
+    byName.set(n, [...(byName.get(n) ?? []), t.usda_symbol]);
+    nameOf.set(t.usda_symbol, t.accepted_name);
+  }
+  const out = { byName, nameOf };
+  relativesCache.set(bundle, out);
+  return out;
+}
+
+/**
+ * Rows that apply to the matched plant in a state:
+ * - its own rows;
+ * - rows for its genus and, when it is a variety or subspecies, its species (a list that names a group covers its members);
+ * - rows for its own varieties or subspecies, marked "only some kinds" (kudzu: Oregon lists Pueraria montana var. lobata).
+ */
+const GENUS_WIDE = /\bspp\b|\ball other species\b|\bgenus\b/i;
+const HAS_EXCEPTION = /\bexcept|\bexcluding\b|\bnot to include\b|\bother than\b|\bnative\b|\bonly\b|\bexotics?\b|\bnon-?native\b/i;
+
+/** A genus row counts for a species only when it names the whole genus ("Tamarix spp.", "Cytisus"), not one hybrid filed under it. */
+function genusRowFor(e: ListEntry, genus: string, plant: string): ListEntry | null {
+  const listed = (e.listed_as ?? "").trim();
+  const bare = new RegExp(`^${genus}\\b\\s*(L\\.|Mill\\.)?\\s*$`, "i").test(listed);
+  if (!bare && !GENUS_WIDE.test(listed)) return null;
+  if (!HAS_EXCEPTION.test(listed)) return { ...e, limits: [...(e.limits ?? []), `This row names the whole genus ${genus}, which includes ${plant}.`] };
+  return { ...e, variety_only: true, limits: [...(e.limits ?? []), `This row names ${genus} with exceptions ("${listed}"), so check whether ${plant} is left out.`] };
+}
+
+function rowsForPlant(symbol: string, name: string, state: string, bundle: DataBundle): ListEntry[] {
+  const rel = relativesFor(bundle);
+  const lower = name.toLowerCase();
+  const parts = lower.split(/\s+/);
+  const inState = (e: ListEntry) => e.state === state || e.state === "US";
+  // For a variety, its species' rows count in full.
+  const species = new Set(parts.length > 2 ? rel.byName.get(parts.slice(0, 2).join(" ")) ?? [] : []);
+  const own = new Set([symbol, ...species]);
+  const rows = bundle.entries.filter((e) => own.has(e.usda_symbol) && inState(e));
+  // A list may name a whole genus (Tamarix spp.); only those rows carry down to a species.
+  const genusName = name.split(/\s+/)[0];
+  const genusSyms = new Set(parts.length > 1 ? (rel.byName.get(parts[0]) ?? []).filter((g) => !own.has(g)) : []);
+  const fromGenus = bundle.entries
+    .filter((e) => genusSyms.has(e.usda_symbol) && inState(e))
+    .flatMap((e) => genusRowFor(e, genusName, name) ?? []);
+  const kids = bundle.entries
+    .filter((e) => !own.has(e.usda_symbol) && !genusSyms.has(e.usda_symbol) && inState(e) && (rel.nameOf.get(e.usda_symbol) ?? "").toLowerCase().startsWith(`${lower} `))
+    .map((e): ListEntry => ({
+      ...e, variety_only: true,
+      limits: [...(e.limits ?? []), `This row names ${rel.nameOf.get(e.usda_symbol)}, one kind of ${name}.`],
+    }));
+  return [...rows, ...fromGenus, ...kids].sort((a, b) => ORDER.indexOf(rungOfEntry(a)) - ORDER.indexOf(rungOfEntry(b)) || (a.state === "US" ? 1 : 0) - (b.state === "US" ? 1 : 0));
+}
+
+/** The common name the person typed, if it is one of this plant's; otherwise USDA's first one. */
+function commonNameFor(taxon: Taxon | undefined, input: string): string {
+  if (!taxon) return "";
+  const typed = ` ${normalizeKey(input)} `;
+  const inInput = taxon.common_names.filter((c) => typed.includes(` ${normalizeKey(c)} `)).sort((a, b) => b.length - a.length);
+  return inInput[0] ?? taxon.common_names[0] ?? "";
+}
+
+const MAX_CANDIDATES = 4;
+/** A name that fits more than one plant: still "Can't tell", but say what each plant is in this state. */
+function candidatesFor(symbols: string[], state: string, bundle: DataBundle, index?: NameIndex): NonNullable<Verdict["candidates"]> {
+  return symbols.slice(0, MAX_CANDIDATES).flatMap((symbol) => {
+    const name = index?.bySymbol.get(symbol)?.accepted_name ?? relativesFor(bundle).nameOf.get(symbol);
+    if (!name) return [];
+    const top = rowsForPlant(symbol, name, state, bundle)[0] ?? null;
+    const rung: Rung = top ? rungOfEntry(top) : "NL";
+    const words = RUNG_LABEL[rung](state, top);
+    return [{ symbol, name, words: words.charAt(0).toLowerCase() + words.slice(1) }];
+  });
+}
+
 export function verdictFromMatch(match: NameMatch, state: string, bundle: DataBundle, index?: NameIndex): Verdict {
   const base = { input_text: match.input_text, state };
   if (!match.usda_symbol) {
-    return { ...base, rung: "CT", result: "Can't tell", usda_symbol: null, name: "", common_name: "", entries: [], top: null, reason: match.confidence_note };
+    const candidates = match.candidates?.length ? candidatesFor(match.candidates, state, bundle, index) : [];
+    const reason = candidates.length
+      ? `That name fits ${candidates.length === MAX_CANDIDATES && (match.candidates?.length ?? 0) > MAX_CANDIDATES ? "several" : candidates.length} plants, so I won't guess. ${candidates.map((c) => `${c.name}: ${c.words}.`).join(" ")} Type the scientific name to check one.`
+      : match.confidence_note;
+    return {
+      ...base, rung: "CT", result: "Can't tell", usda_symbol: null, name: "", common_name: "", entries: [], top: null, reason,
+      ...(candidates.length ? { candidates } : {}), ...(match.suggestion ? { suggestion: match.suggestion } : {}),
+    };
   }
   const taxon: Taxon | undefined = index?.bySymbol.get(match.usda_symbol);
-  const entries = bundle.entries
-    .filter((e) => e.usda_symbol === match.usda_symbol && (e.state === state || e.state === "US"))
-    .sort((a, b) => ORDER.indexOf(rungOfEntry(a)) - ORDER.indexOf(rungOfEntry(b)) || (a.state === "US" ? 1 : 0) - (b.state === "US" ? 1 : 0));
+  const entries = rowsForPlant(match.usda_symbol, match.proposed_name, state, bundle);
   const top = entries[0] ?? null;
   // A variety-only row never outranks a full listing; a full LAW row beats VAR (ORDER handles it).
   const listed: Rung = top ? rungOfEntry(top) : "NL";
-  const common_name = taxon?.common_names[0] ?? "";
+  const common_name = commonNameFor(taxon, match.input_text);
   if (match.variety_text) {
     // Only the plant type matched; the named variety was not checked. A law list may leave some varieties out, so never say more than "depends".
     const rung: Rung = listed === "BAN" || listed === "LAW" ? "VAR" : listed;
