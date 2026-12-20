@@ -1,0 +1,21 @@
+{
+  "dataset": "dev.csv",
+  "dataset_sha256": "1b071e1ec04da8f9b66985663a20c1dd8a973f7183e53b30e124d88e9ffe4329",
+  "total": 100,
+  "right": 10,
+  "wrong": 1,
+  "cant_tell": 89,
+  "expected_resolvable": 90,
+  "correct_abstentions": 10,
+  "missed_resolvable": 79,
+  "precision": 0.9090909090909091,
+  "recall": 0.1111111111111111,
+  "app_source_commit": "52ff58643ccd58635e953f0b11bc437882b45f28",
+  "matcher": "loadBundle() with CK_DATA=live, indexFor(bundle), matchName(input, index)",
+  "bundle": "public-data/live/bundle.json",
+  "bundle_sha256": "98043d62382c9b93bb737b2a888c336b95593ebd18df612c8e0f9f5892adf590",
+  "bundle_taxa_count": 660,
+  "scorer_commit": "17afeb4a843a0187e59d41f24009d063b20c97cf",
+  "node": "v26.3.0",
+  "completed_at_utc": "2026-12-20T20:13:18.719863+00:00"
+}
