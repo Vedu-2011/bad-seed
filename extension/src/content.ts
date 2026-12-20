@@ -4,7 +4,8 @@
  */
 import { findPlantName } from "../../lib/pagename";
 import { verdictFor, rowsFor } from "../../lib/verdict";
-import { RUNG_ICON, RUNG_LABEL, RUNG_TONE, entryWords, formatAsOf, missingWords } from "../../lib/copy";
+import { RUNG_ICON, RUNG_TONE, entryWords, formatAsOf, missingWords } from "../../lib/copy";
+import { chipWords, prettyLimit } from "../../lib/dates";
 import { indexFor } from "../../lib/match";
 import { fixCart, reportDraft, swapsFor, mailtoFor, usdaUrl, type SwapPick } from "../../lib/actions";
 import { expandBundle } from "../../lib/ext-bundle";
@@ -171,12 +172,12 @@ function buildCard(name: string, state: string, listing: string): HTMLElement {
   card.append(el("div", "Bad Seed" + (bundle.is_sample ? " (SAMPLE data)" : ""), "font-weight:800;color:#1f5a36"));
   card.append(el("div", `I read this as: ${name}`, "margin:4px 0"));
   if (v.usda_symbol) card.append(el("div", v.common_name ? `${cap(v.common_name)} (${v.name})` : v.name, "font-weight:700;margin:2px 0 6px"));
-  card.append(el("div", `${RUNG_ICON[v.rung]} ${RUNG_LABEL[v.rung](state, v.top)}`, `display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;${TONE[RUNG_TONE[v.rung]]}`));
+  card.append(el("div", `${RUNG_ICON[v.rung]} ${chipWords({ ...v, state })}`, `display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;${TONE[RUNG_TONE[v.rung]]}`));
   if (v.reason) card.append(el("div", v.reason, "margin-top:6px"));
   for (const e of v.entries) {
     const row = el("div", "", "margin-top:6px;padding:6px 8px;border-radius:8px;background:#f3eedf;font-size:14px");
     row.append(el("div", entryWords(e) + (e.listed_as ? ` as “${e.listed_as}”` : ""), "font-weight:700"));
-    for (const l of e.limits ?? []) row.append(el("div", `• ${l}`));
+    for (const l of e.limits ?? []) row.append(el("div", `• ${prettyLimit(l)}`));
     const src = el("div", "Source: ");
     src.append(link(e.list_name, e.source_url), el("span", `, ${formatAsOf(e.as_of)}`));
     row.append(src);

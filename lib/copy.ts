@@ -71,3 +71,7 @@ export function missingWords(state: string, m: MissingList): string {
   const what = m.kind === "invasive" ? `${st}'s invasive plant council list` : `${st}'s noxious weed list`;
   return `I don't have ${what} yet (${m.status.toLowerCase()}), so answers for ${st} leave it out.`;
 }
+
+/** Links Dr. Samuel Chan (Oregon State Sea Grant) sent on Dec 20 2026 for what a list check can't catch (_coord/experts/LEDGER.md). */
+export const HACCP_URL = "https://www.fws.gov/program/hazard-analysis-and-critical-control-point-planning-prevent-spread-invasive-species";
+export const ISCC_URL = "https://www.iscc.ca.gov/species.html";

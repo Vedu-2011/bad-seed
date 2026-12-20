@@ -1,8 +1,9 @@
 import Link from "next/link";
 import type { ListEntry, Verdict } from "@/lib/schema";
-import { RUNG_ICON, RUNG_LABEL, RUNG_TONE, entryWords, formatAsOf } from "@/lib/copy";
+import { HACCP_URL, ISCC_URL, RUNG_ICON, RUNG_TONE, entryWords, formatAsOf } from "@/lib/copy";
 import { usdaUrl, type ReportDraft as Draft, type SwapPick } from "@/lib/actions";
 import { stateName } from "@/lib/states";
+import { chipWords, prettyLimit } from "@/lib/dates";
 import { ReportDraft } from "../actions/ReportDraft";
 import s from "./verdict.module.css";
 
@@ -10,7 +11,7 @@ export function VerdictChip({ v }: { v: Verdict }) {
   return (
     <span className={`${s.chip} ${s[RUNG_TONE[v.rung]]}`}>
       <span aria-hidden="true">{RUNG_ICON[v.rung]}</span>
-      {RUNG_LABEL[v.rung](v.state, v.top)}
+      {chipWords(v)}
     </span>
   );
 }
@@ -20,7 +21,7 @@ export function EntryRow({ e }: { e: ListEntry }) {
   return (
     <li className={s.row}>
       <p><strong>{entryWords(e)}</strong>{e.listed_as ? <> as “{e.listed_as}”</> : null}</p>
-      {e.limits && e.limits.length > 0 && <ul>{e.limits.map((l, i) => <li key={i}>{l}</li>)}</ul>}
+      {e.limits && e.limits.length > 0 && <ul>{e.limits.map((l, i) => <li key={i}>{prettyLimit(l)}</li>)}</ul>}
       {e.sale_quote && <p className={s.quote}>The law says: “{e.sale_quote}”{e.sale_quote_where ? ` (${e.sale_quote_where})` : ""}</p>}
       <p className={s.src}>Source: <a href={e.source_url} target="_blank" rel="noreferrer">{e.list_name}</a>, {formatAsOf(e.as_of)}</p>
     </li>
@@ -57,6 +58,17 @@ export function TryInstead({ v, recheck }: { v: Verdict; recheck?: (name: string
   );
 }
 
+
+/** A clean result still isn't a guarantee: say where to read about hitchhikers. */
+function NotAGuarantee({ state }: { state: string }) {
+  return (
+    <p className={s.small}>
+      Plants can carry pests and weed seeds in the pot. <a href={HACCP_URL} target="_blank" rel="noreferrer">How the U.S. Fish and Wildlife Service plans for hitchhikers</a>
+      {state === "CA" && <> · <a href={ISCC_URL} target="_blank" rel="noreferrer">California's invasive species list (ISCC)</a></>}
+    </p>
+  );
+}
+
 interface VerdictCardProps {
   v: Verdict;
   swaps: SwapPick[];
@@ -77,6 +89,7 @@ export function VerdictCard({ v, swaps, draft, missing, recheck }: VerdictCardPr
       <p className={s.reason}>{v.reason}</p>
       <TryInstead v={v} recheck={recheck} />
       {v.entries.length > 0 && <ul className={s.rows}>{v.entries.map((e, j) => <EntryRow e={e} key={j} />)}</ul>}
+      {v.rung === "NL" && <NotAGuarantee state={v.state} />}
       {(v.rung === "NL" || v.rung === "ADV") && missing.map((m, i) => <p className={s.missing} key={i}>{m}</p>)}
       <SwapList swaps={swaps} state={v.state} />
       {draft && <ReportDraft draft={draft} />}

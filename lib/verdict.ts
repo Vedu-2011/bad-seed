@@ -2,6 +2,7 @@ import type { DataBundle, ListEntry, NameMatch, Rung, Taxon, Verdict, VerdictRes
 import { matchName, indexFor, type NameIndex } from "./match";
 import { effectOf, RUNG_LABEL } from "./copy";
 import { normalizeKey } from "./clean";
+import { dateSentence, stillListed, todayISO } from "./dates";
 import { stateName } from "./states";
 
 const LEGACY: Record<Rung, VerdictResult> = {
@@ -24,14 +25,17 @@ export function rungOfEntry(e: ListEntry): Rung {
 }
 
 /** The ONE verdict function. The site and the extension both call it, so their answers cannot disagree. */
-export function verdictFor(input: string, state: string, bundle: DataBundle, index: NameIndex = indexFor(bundle)): Verdict {
-  return verdictFromMatch(matchName(input, index), state, bundle, index);
+export function verdictFor(input: string, state: string, bundle: DataBundle, index: NameIndex = indexFor(bundle), today: string = todayISO()): Verdict {
+  return verdictFromMatch(matchName(input, index), state, bundle, index, today);
 }
 
 /** Which rows a state's verdicts use: its own lists plus the federal list. */
 export function rowsFor(bundle: DataBundle, state: string): ListEntry[] {
   return bundle.entries.filter((e) => e.state === state || e.state === "US");
 }
+
+/** Dr. Samuel Chan (Oregon State Sea Grant), Dec 20 2026: lists only work as one layer; they can't catch hitchhikers. */
+export const NOT_A_GUARANTEE = "That is not a guarantee: it doesn't make the plant native or harmless, and no list can catch bugs or weed seeds hitchhiking in the pot.";
 
 function reasonFor(rung: Rung, name: string, state: string, top: ListEntry | null): string {
   const st = stateName(state);
@@ -41,7 +45,7 @@ function reasonFor(rung: Rung, name: string, state: string, top: ListEntry | nul
     case "VAR": return `${top!.state === "US" ? "The federal" : `${st}'s`} noxious weed list names only some kinds of ${name}.`;
     case "REG": return `${st} allows it with rules.`;
     case "ADV": return `${st}'s invasive plant council lists it. That is advice, not a law.`;
-    case "NL": return `${name} is not on any list I have for ${st}. That doesn't make it native or harmless.`;
+    case "NL": return `${name} is not on any list I have for ${st}. ${NOT_A_GUARANTEE}`;
     default: return "";
   }
 }
@@ -82,11 +86,12 @@ function genusRowFor(e: ListEntry, genus: string, plant: string): ListEntry | nu
   return { ...e, variety_only: true, limits: [...(e.limits ?? []), `This row names ${genus} with exceptions ("${listed}"), so check whether ${plant} is left out.`] };
 }
 
-function rowsForPlant(symbol: string, name: string, state: string, bundle: DataBundle): ListEntry[] {
+function rowsForPlant(symbol: string, name: string, state: string, bundle: DataBundle, today: string): ListEntry[] {
   const rel = relativesFor(bundle);
   const lower = name.toLowerCase();
   const parts = lower.split(/\s+/);
-  const inState = (e: ListEntry) => e.state === state || e.state === "US";
+  // A row whose "comes off the list" day has passed no longer counts.
+  const inState = (e: ListEntry) => (e.state === state || e.state === "US") && stillListed(e, today);
   // For a variety, its species' rows count in full.
   const species = new Set(parts.length > 2 ? rel.byName.get(parts.slice(0, 2).join(" ")) ?? [] : []);
   const own = new Set([symbol, ...species]);
@@ -116,21 +121,21 @@ function commonNameFor(taxon: Taxon | undefined, input: string): string {
 
 const MAX_CANDIDATES = 4;
 /** A name that fits more than one plant: still "Can't tell", but say what each plant is in this state. */
-function candidatesFor(symbols: string[], state: string, bundle: DataBundle, index?: NameIndex): NonNullable<Verdict["candidates"]> {
+function candidatesFor(symbols: string[], state: string, bundle: DataBundle, index: NameIndex | undefined, today: string): NonNullable<Verdict["candidates"]> {
   return symbols.slice(0, MAX_CANDIDATES).flatMap((symbol) => {
     const name = index?.bySymbol.get(symbol)?.accepted_name ?? relativesFor(bundle).nameOf.get(symbol);
     if (!name) return [];
-    const top = rowsForPlant(symbol, name, state, bundle)[0] ?? null;
+    const top = rowsForPlant(symbol, name, state, bundle, today)[0] ?? null;
     const rung: Rung = top ? rungOfEntry(top) : "NL";
     const words = RUNG_LABEL[rung](state, top);
     return [{ symbol, name, words: words.charAt(0).toLowerCase() + words.slice(1) }];
   });
 }
 
-export function verdictFromMatch(match: NameMatch, state: string, bundle: DataBundle, index?: NameIndex): Verdict {
+export function verdictFromMatch(match: NameMatch, state: string, bundle: DataBundle, index?: NameIndex, today: string = todayISO()): Verdict {
   const base = { input_text: match.input_text, state };
   if (!match.usda_symbol) {
-    const candidates = match.candidates?.length ? candidatesFor(match.candidates, state, bundle, index) : [];
+    const candidates = match.candidates?.length ? candidatesFor(match.candidates, state, bundle, index, today) : [];
     const reason = candidates.length
       ? `That name fits ${candidates.length === MAX_CANDIDATES && (match.candidates?.length ?? 0) > MAX_CANDIDATES ? "several" : candidates.length} plants, so I won't guess. ${candidates.map((c) => `${c.name}: ${c.words}.`).join(" ")} Type the scientific name to check one.`
       : match.confidence_note;
@@ -140,7 +145,7 @@ export function verdictFromMatch(match: NameMatch, state: string, bundle: DataBu
     };
   }
   const taxon: Taxon | undefined = index?.bySymbol.get(match.usda_symbol);
-  const entries = rowsForPlant(match.usda_symbol, match.proposed_name, state, bundle);
+  const entries = rowsForPlant(match.usda_symbol, match.proposed_name, state, bundle, today);
   const top = entries[0] ?? null;
   // A variety-only row never outranks a full listing; a full LAW row beats VAR (ORDER handles it).
   const listed: Rung = top ? rungOfEntry(top) : "NL";
@@ -152,11 +157,17 @@ export function verdictFromMatch(match: NameMatch, state: string, bundle: DataBu
     const reason = rung === "VAR" && listed !== "VAR"
       ? `${note} ${entryLabel(top!)} names ${match.proposed_name}. Some lists leave out certain varieties, so check the source.`
       : `${note} ${reasonFor(rung, match.proposed_name, state, top)}`;
-    return { ...base, rung, result: LEGACY[rung], usda_symbol: match.usda_symbol, name: match.proposed_name, common_name, entries, top, reason };
+    return { ...base, rung, result: LEGACY[rung], usda_symbol: match.usda_symbol, name: match.proposed_name, common_name, entries, top, reason: withDates(reason, top, today) };
   }
   return {
     ...base, rung: listed, result: LEGACY[listed], usda_symbol: match.usda_symbol, name: match.proposed_name,
     common_name, entries, top,
-    reason: reasonFor(listed, match.proposed_name, state, top),
+    reason: withDates(reasonFor(listed, match.proposed_name, state, top), top, today),
   };
+}
+
+/** A row with a start or end date says so in the reason, so no answer reads as a flat yes when a date changes it. */
+function withDates(reason: string, top: ListEntry | null, today: string): string {
+  const d = dateSentence(top, today);
+  return d ? `${reason} ${d}` : reason;
 }

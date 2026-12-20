@@ -50,3 +50,31 @@ Rerun on `next start -p 3050` of 3c41fc0 (screenshots in docs/screenshots/030/af
 - Sweep (first common name of every CA/OR/WA-listed plant): **0** say "Not on any list" (was 29). 40 say Can't tell; every one now names its candidates. These are real USDA name clashes (USDA also gives "Himalayan blackberry" to Rubus bifrons and "Johnsongrass" to Sorghum almum), so I keep Can't tell instead of guessing.
 - typecheck PASS · vitest 52/52 PASS · next build PASS.
 - Not fixed: "Red flowering currant" still says Can't tell with no suggestion (USDA's name is "redflower currant", 3 letters off). Wrong is worse than unsure, so I left it.
+
+## Step 4 — honesty pass (on screen)
+
+What changed:
+- **/method → "How often I read the name right"** (`#accuracy`): "I tested the name reader on 100 made-up shop titles it had never seen. It got 67 right, 15 wrong, and said “Can't tell” on 18. I tuned it on a different set of 100 titles first, so I don't count that set." It also says this was one run (Dec 20, 2026, AI off, commit 82be813) of the **shop-audit** name reader, that the paste box and extension matcher was not scored, and that it doesn't measure real shop pages. The numbers are read at build time from `public/benchmark/resolver-heldout.json` (a copy of ck5's `_data/cracklehacks/tests/results/resolver-heldout.json`, aggregate fields only, checked with zod), and the page links that JSON. The dev-set score (tuned on) is not shown.
+- **Clean results are not a guarantee.** Every "Not on any list" card (web + extension) says: "That is not a guarantee: it doesn't make the plant native or harmless, and no list can catch bugs or weed seeds hitchhiking in the pot." Web cards add a link to the USFWS HACCP planning page, plus California's ISCC species page for CA (both from the Chan rows in `_coord/experts/LEDGER.md`; both return 200). /method has a `#not-a-guarantee` section with Dr. Samuel Chan's quote (quote permission YES, LEDGER Dec 20 1:03 PM PT).
+- **Dates instead of a flat yes/no** (`lib/dates.ts`): rows with "Comes off the list YYYY-MM-DD" (Wisconsin NR 40) show "On Wisconsin's noxious weed list until Jan 1, 2027" + "Wisconsin's updated list drops it on Jan 1, 2027.", and stop counting after that day (Pacific time). Rows with "<thing> from YYYY-MM-DD" (New Jersey's phased bans) add "Growing it for sale is banned starting Jan 1, 2027. Selling it is banned starting Jan 1, 2030." (or "has been banned since …" once the date passes). Limit lines print dates as "Jan 1, 2027", not ISO.
+
+Checks on `next start -p 3050` of the step 4 build (screenshots in docs/screenshots/030/honesty/):
+- /method, NJ English ivy, WI white poplar, CA California poppy, OR Pacific ninebark at 375 + 1440: axe-core 0 violations on all 10, no page errors, no sideways scroll.
+- Extension from the rebuilt zip in real Chromium: same results as step 3 (OR card, Fix → Deerbrush, Report To info@oda.oregon.gov, CA saved, ninebark not listed, mystery vine Can't tell); the content script carries the not-a-guarantee sentence.
+- typecheck PASS · vitest 58/58 PASS (6 new in tests/honesty.test.ts) · next build PASS.
+
+Every number on screen and where it comes from:
+
+| On screen | Value now | Source |
+|---|---|---|
+| Home hero "N plants are on a noxious or invasive plant list in <state>" | 519 (CA) | distinct `usda_symbol` in `public-data/live/bundle.json` rows for the state + US (`statsFor`, app/page.tsx) |
+| Home "N official lists, checked <date>" | 4 (CA), Dec 20, 2026 | distinct `list_name` in the same rows; `bundle.as_of` |
+| /method "N list rows from N lists … N states" | 5,822 rows, 77 lists, 45 states | `bundle.entries.length`, distinct `list_name`, states in the bundle |
+| /method accuracy 100 / 67 / 15 / 18, date, commit | as shown | `public/benchmark/resolver-heldout.json` (ck5) |
+| Dates on cards (Jan 1, 2027 / Jan 1, 2030) | per row | the row's `limits` line in bundle.json |
+| "Source: … <date>" on cards | per row | the row's `as_of` / `list_name` in bundle.json |
+| Footer "Lists checked: <date>" | Dec 20, 2026 | `bundle.as_of` |
+| "I checked the first 50" | 50 | `MAX_LINES`, lib/check.ts |
+| "N plants are on a list" (result page, Fix my cart) | per paste | count of flagged verdicts for the pasted lines |
+
+Known, not changed: "onion" in GA says on a list (GA's seed-law row is "Allium spp."); "English ivy" in CA also shows a Hedera canariensis row (data). Wisconsin's source date reads "Jan 1, 2027" because that is the edition date of the list ck4 read.

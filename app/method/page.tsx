@@ -1,6 +1,19 @@
 import { loadBundle, loadStates } from "@/lib/data";
 import { stateName } from "@/lib/states";
-import { formatAsOf } from "@/lib/copy";
+import fs from "node:fs";
+import path from "node:path";
+import { z } from "zod";
+import { HACCP_URL, ISCC_URL, formatAsOf } from "@/lib/copy";
+
+/** ck5's one held-out run (copied from _data/cracklehacks/tests/results/resolver-heldout.json). Only these numbers are quoted. */
+const Benchmark = z.object({
+  total: z.number(), right: z.number(), wrong: z.number(), cant_tell: z.number(),
+  ai_enabled: z.boolean(), resolver_commit: z.string(), completed_at_utc: z.string(),
+});
+const BENCHMARK_FILE = "/benchmark/resolver-heldout.json";
+function loadBenchmark() {
+  return Benchmark.parse(JSON.parse(fs.readFileSync(path.join(process.cwd(), "public", BENCHMARK_FILE), "utf8")));
+}
 
 export const metadata = { title: "How Bad Seed decides" };
 
@@ -9,6 +22,7 @@ export default function Method() {
   const states = loadStates();
   const lists = new Set(b.entries.map((e) => `${e.state}|${e.list_name}`)).size;
   const saleBan = new Set(b.entries.filter((e) => e.legal_effect === "sale_ban" && e.sale_quote).map((e) => e.state));
+  const bench = loadBenchmark();
   const missing = Object.entries(b.missing_lists ?? {}).sort(([a], [c]) => stateName(a).localeCompare(stateName(c)));
   return (
     <>
@@ -22,7 +36,19 @@ export default function Method() {
         <li><strong>Depends on the variety</strong>: the list names only some kinds, like certain cultivars. I show which ones.</li>
         <li><strong>On the invasive list (advice, not a law)</strong>: a council or advisory list. It's good advice, but it is not a law.</li>
         <li><strong>Not on any list I check</strong>: none of my lists name it. That doesn't make it native or harmless.</li>
-        <li><strong>Can't tell</strong>: I couldn't match the name to exactly one plant.</li>
+        <li><strong>Can't tell</strong>: I couldn't match the name to exactly one plant. If the name fits a few plants, I say what each one is in your state and let you pick.</li>
+        <li><strong>Dates</strong>: when a list says a rule starts or ends on a date, like New Jersey's phased bans or plants coming off Wisconsin's updated list, I show the date instead of a plain yes or no.</li>
+      </ul>
+
+      <h2 id="accuracy">How often I read the name right</h2>
+      <p>I tested the name reader on {bench.total} made-up shop titles it had never seen. It got <strong>{bench.right} right, {bench.wrong} wrong</strong>, and said “Can't tell” on {bench.cant_tell}. I tuned it on a different set of {bench.total} titles first, so I don't count that set: a score on names I tuned on looks better than it really is.</p>
+      <p>That was one run on {formatAsOf(bench.completed_at_utc.slice(0, 10))} of the shop-audit name reader, with AI {bench.ai_enabled ? "on" : "off"} (commit {bench.resolver_commit.slice(0, 7)}). The paste box and the extension use their own matcher on the same USDA name list, and this test didn't score it. It also doesn't measure real shop pages or whether each state's answer is right. <a href={BENCHMARK_FILE}>The scores as JSON</a>.</p>
+
+      <h2 id="not-a-guarantee">A clean result is not a guarantee</h2>
+      <p>A list check only knows the plant's name. It can't see bugs, snails or weed seeds riding along in the pot or the soil. Dr. Samuel Chan, an invasive species specialist at Oregon State University Sea Grant, told me lists “are only fully effective as part of a layered biosecurity defense.” So every clean result says this too.</p>
+      <ul>
+        <li><a href={HACCP_URL} target="_blank" rel="noreferrer">How the U.S. Fish and Wildlife Service plans for hitchhikers (HACCP)</a></li>
+        <li><a href={ISCC_URL} target="_blank" rel="noreferrer">California's invasive species list (ISCC)</a></li>
       </ul>
 
       <h2 id="sources">Sources</h2>
