@@ -12,14 +12,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const b = loadBundle();
   return (
     <html lang="en">
+      <head>
+        <link rel="icon" href="/design/favicon.svg" type="image/svg+xml" />
+      </head>
       <body>
         <header className="top">
           <Link href="/" className="mark">Bad Seed</Link>
           <nav aria-label="Main">
-            <Link href="/extension" className="pill">Get the extension</Link>
-            <Link href="/">Check plants</Link>
             <Link href="/audit">Shop audit</Link>
             <Link href="/method">How it works</Link>
+            <Link href="/extension" className="pill">Get the extension</Link>
           </nav>
         </header>
         {b.is_sample && <p className="sample" role="note">SAMPLE DATA — these lists are made up for testing. Not real law.</p>}
