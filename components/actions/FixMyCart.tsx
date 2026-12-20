@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FixedCart } from "@/lib/actions";
 import { CopyButton } from "./CopyButton";
 import s from "../verdict/verdict.module.css";
@@ -7,6 +7,9 @@ import s from "../verdict/verdict.module.css";
 /** "Fix my cart": one click shows the list with every flagged plant swapped for a native one, plus a copy button. */
 export function FixMyCart({ cart }: { cart: FixedCart }) {
   const [open, setOpen] = useState(false);
+  const listRef = useRef<HTMLPreElement>(null);
+  // The button goes away once the list shows, so move keyboard focus to the new list instead of losing it.
+  useEffect(() => { if (open) listRef.current?.focus(); }, [open]);
   if (cart.changed === 0) return null;
   return (
     <section className={s.panel} aria-labelledby="fix-cart-h">
@@ -22,7 +25,7 @@ export function FixMyCart({ cart }: { cart: FixedCart }) {
               </li>
             ))}
           </ul>
-          <pre className={s.out} aria-label="Your new list">{cart.text}</pre>
+          <pre ref={listRef} tabIndex={-1} className={s.out} aria-label="Your new list">{cart.text}</pre>
           <div className={s.btns}><CopyButton text={cart.text} label="Copy new list" /></div>
         </>
       )}
