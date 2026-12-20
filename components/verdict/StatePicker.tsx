@@ -1,15 +1,15 @@
 import s from "./verdict.module.css";
 
-/** Re-check the same list for another state. A plain GET form, so it works without JavaScript. */
+/** Re-check the same list for another state. A plain GET form, so it works without JavaScript. Sits on the page field, so the select and button take the site theme. */
 export function StatePicker({ state, list, states }: { state: string; list: string; states: Record<string, string> }) {
   return (
     <form action="/result" method="get" className={s.btns}>
       <input type="hidden" name="list" value={list} />
       <label className={s.label} htmlFor="recheck-state">Check for another state</label>
-      <select id="recheck-state" name="state" defaultValue={state} className={s.field} style={{ width: "auto" }}>
+      <select id="recheck-state" name="state" defaultValue={state}>
         {Object.entries(states).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
       </select>
-      <button type="submit" className={s.btnAlt}>Check again</button>
+      <button type="submit">Check again</button>
     </form>
   );
 }
