@@ -1,0 +1,74 @@
+# DESIGN — Bad Seed (ck2 job 020, Dec 20 2026)
+
+Read first: `_coord/design/VEDHANTH-TASTE.md`, `DESIGN-GUIDE.md` (section 5 slop check, section 6 row "Bad Seed"), `premium-ui`.
+Owner of the look: ck2 (branch `design-first-screen`). ck1 owns app logic. Files ck2 may edit: `app/page.tsx`, `app/globals.css`,
+`app/layout.tsx`, `extension/popup.html`, `components/design/*`, `public/design/*`, this file.
+
+## The artifact and the one motif
+Artifact: the seed packet. Per the Dec 19 update (DESIGN-GUIDE 4.1) the artifact gives ONE small motif and the drawn object, not the page surface.
+- Motif: the **crimped top edge** of a packet (a saw-tooth edge, drawn with a CSS mask). It sits on the paste box, the extension card and the popup header.
+- Drawn object: a **seed pod** (inline SVG, no library). It is the signature object, big, bleeding off the first screen.
+- No paper texture, no dashed boxes, no stamp boxes.
+
+## Palette (CSS variables in `app/globals.css`; each color has ONE job)
+| Var | Hex | Job |
+|---|---|---|
+| `--field-1` | `#0C2A1B` | page background (deepest) |
+| `--field-2` | `#123A26` | panels, result cards |
+| `--field-3` | `#1A4C33` | raised things, hover |
+| `--paper` | `#F1EBD2` | packet paper: the paste box, the page card, the popup. Also body text on the field |
+| `--ink` | `#14180F` | text on paper |
+| `--gold` | `#F2C230` | the number, the main button. Nothing else |
+| `--flag` | `#FF5A36` | ONLY "listed by law" (banned or on a legal noxious list). Never decoration |
+| `--advice` | `#F0D27A` | ONLY "advice list, not a law" |
+Contrast checked in the browser with axe: paper on field, ink on paper, ink on gold, ink on flag all above 4.5:1.
+Three surface levels, no pure black, no purple, no indigo, no gray hairlines (edges are a translucent 1px ring or a thick packet rule).
+
+## Fonts (not used by any other project in DESIGN-GUIDE section 6)
+- **Bricolage Grotesque** (display + UI; variable: weight 200–800, width 75–100, optical size). Used HUGE at width 75, weight 800, tight tracking.
+- **Hanken Grotesk** (text, 400–800). Tabular figures for every number that is compared.
+- Both are OFL fonts, self-hosted as latin woff2 in `public/design/fonts/` (no network at build time, no Google request from a visitor).
+- Extension: the popup carries a 1.7 KB subset of Bricolage for the "Bad Seed" wordmark as a data URI. Page cards on shop pages use the system font (a content script cannot load site fonts).
+
+## Three hero ideas
+1. **The standing packet.** The first screen is one big packet: number as the variety name, the paste box as the packet window. Rejected: it is the "paper object as the page surface" the Dec 19 round was called 2015 for.
+2. **Type-only billboard.** Only a 28vw number and a sentence; the form comes below the fold. Rejected: the action must be on the first screen (rule 3 of this job: paste box and picker on the first screen).
+3. **Number over a field, packet below.** (PICK) A dark leaf field. One enormous gold number at the top-left that counts up from the real data and changes when you pick another state. A seed pod bleeds off the right edge. The paste box rises from the bottom as a packet with a crimped top edge: state, list, button, all on the first screen. Chosen because: the number is the headline (real data as the hero), it is not the banned text-left / card-right layout (the number and the form stack and both span the page), the motion is the number itself, and the form is one thing to do.
+
+## The number
+`N = distinct plants named on the lists the checker uses for the chosen state` (that state's lists plus the federal noxious weed list, because the verdict function applies the federal list in every state). It is computed in `app/page.tsx` at build time from `loadBundle()` (the same data the checker uses, `public-data/live/bundle.json`; the SAMPLE bundle if live is missing, and then the page says SAMPLE). Next to it: the list count, "checked <date>", and a link to `/method#sources`. When ck1 adds more states to `STATES` in `lib/data.ts`, the picker and the number follow. No number is typed into the copy. The shop-audit number is NOT used (ck3 is still checking it).
+Words follow the list kind: the sentence says "on a noxious or invasive plant list", never "illegal" and never that a shop breaks a law.
+
+## Motion (all off for `prefers-reduced-motion`)
+- The number counts up once on load and again when the state changes (explains: different state, different list). Text only, fixed width, no layout shift.
+- Buttons: `scale(0.97)` on press, 120 ms. No `transition: all`. No fade-up on every section, no parallax, no glow.
+
+## Extension look: the seed-packet card (`components/design/`)
+Five kinds. Meaning is never color alone: every kind has its own **icon shape + words + a left rule that differs in weight**.
+| Kind | Words (from `lib/copy.ts`) | Shape | Color job |
+|---|---|---|---|
+| `ok` | "Not on any list I check for {State}" | plain circle | none (paper) |
+| `law` | "Illegal here" / banned or noxious wording | octagon | `--flag` |
+| `advice` | "On invasive list here" + "advice, not a law" | leaf with a mark | `--advice` |
+| `unsure` | "Can't tell" | question mark in a diamond | none |
+| `nostate` | "Pick your state first" | map pin with a dash | none |
+Files:
+- `components/design/seed-card.ts` — `CARD_CSS` (string), `buildSeedCard(doc, props)` returns a DOM element built with `textContent` only (no innerHTML), and `kindFor(result)` maps the verdict ladder (`lib/schema.ts` `VerdictResult`) to a kind.
+- `components/design/tokens.css` — the same variables for the site.
+How ck1 uses it in `extension/src/content.ts` (no change to logic, replace only the card drawing):
+```ts
+import { buildSeedCard, kindFor, CARD_CSS } from "../../components/design/seed-card";
+const host = document.createElement("div"); host.id = "bad-seed-card";          // keep the id
+const root = host.attachShadow({ mode: "open" });                                // shop-page CSS cannot leak in
+const style = document.createElement("style"); style.textContent = CARD_CSS; root.append(style);
+root.append(buildSeedCard(document, { kind: kindFor(v.result), plant: name, headline: RESULT_LABEL[v.result](stateName),
+  reason: v.reason, notes: v.entries.map(e => LIST_KIND_WORDS[e.list_kind](...)), sample: bundle.is_sample, onClose: () => host.remove() }));
+document.body.append(host);
+```
+`role="status"` is set on the card by `buildSeedCard`. The popup (`extension/popup.html`) has the same palette inline (a popup cannot import files): keep ids `state`, `check`, `msg`.
+
+## Class names kept (other files use them)
+`top mark pill btn sample lead note row card chip chip.bad chip.warn chip.ok chip.na`, and ids `state list check msg sources`. They are restyled, not renamed. `.pill` stays as a class name but is NOT pill-shaped (8px radius).
+
+## Look-check (filled in at step 5)
+Shots: `_coord/design/after/bad-seed/`. Slop check result is in the handoff.
