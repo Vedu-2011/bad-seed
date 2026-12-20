@@ -1,0 +1,14 @@
+.env*
+node_modules/
+.next/
+out/
+extension/dist/
+*.zip
+.DS_Store
+.claude/worktrees/
+raw/
+.cache/
+coverage/
+playwright-report/
+test-results/
+.vercel
