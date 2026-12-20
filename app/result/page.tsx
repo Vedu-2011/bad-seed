@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { STATES } from "@/lib/data";
 import { checkList, MAX_LINES } from "@/lib/check";
+import { cleanPlantName } from "@/lib/clean";
 import { VerdictCard } from "@/components/verdict/VerdictCard";
 import { FixMyCart } from "@/components/actions/FixMyCart";
 import { StatePicker } from "@/components/verdict/StatePicker";
@@ -11,6 +12,11 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
   const list = typeof sp.list === "string" ? sp.list : "";
   const r = checkList(list, typeof sp.state === "string" ? sp.state : undefined);
   const name = STATES[r.state];
+  /** The same check, with the line the person typed swapped for another name. */
+  const recheckFor = (typed: string) => (replacement: string) => {
+    const lines = list.split("\n").map((l) => (cleanPlantName(l) === typed ? replacement : l));
+    return `/result?${new URLSearchParams({ state: r.state, list: lines.join("\n") }).toString()}`;
+  };
   return (
     <>
       <h1>Your plants in {name}</h1>
@@ -26,7 +32,7 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
       {r.capped && <p className={s.missing}>You pasted {r.total} plants. I checked the first {MAX_LINES}. Check the rest in a second batch.</p>}
       <FixMyCart cart={r.cart} />
       {r.items.map(({ v, swaps, draft }, i) => (
-        <VerdictCard key={i} v={v} swaps={swaps} draft={draft} missing={r.missing} />
+        <VerdictCard key={i} v={v} swaps={swaps} draft={draft} missing={r.missing} recheck={recheckFor(v.input_text)} />
       ))}
       <p><Link href="/">Check another list</Link> · <Link href="/method">How I decide</Link></p>
     </>

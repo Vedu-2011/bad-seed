@@ -42,7 +42,31 @@ export function SwapList({ swaps, state }: { swaps: SwapPick[]; state: string })
   );
 }
 
-export function VerdictCard({ v, swaps, draft, missing }: { v: Verdict; swaps: SwapPick[]; draft: Draft | null; missing: string[] }) {
+/** "Can't tell" is a dead end unless it says what to try next: the plants the name could be, or the close spelling. */
+export function TryInstead({ v, recheck }: { v: Verdict; recheck?: (name: string) => string }) {
+  if (!recheck || v.rung !== "CT") return null;
+  const tries = [
+    ...(v.suggestion ? [{ key: "s", label: `Check “${v.suggestion}” instead`, name: v.suggestion }] : []),
+    ...(v.candidates ?? []).map((c) => ({ key: c.symbol, label: `Check ${c.name}`, name: c.name })),
+  ];
+  if (tries.length === 0) return null;
+  return (
+    <p className={s.links}>
+      {tries.map((t) => <Link key={t.key} href={recheck(t.name)}>{t.label}</Link>)}
+    </p>
+  );
+}
+
+interface VerdictCardProps {
+  v: Verdict;
+  swaps: SwapPick[];
+  draft: Draft | null;
+  missing: string[];
+  /** Link to the same check with this one line swapped for another name. */
+  recheck?: (name: string) => string;
+}
+
+export function VerdictCard({ v, swaps, draft, missing, recheck }: VerdictCardProps) {
   return (
     <article className={s.card}>
       <p className={s.input}>You typed: {v.input_text}</p>
@@ -51,6 +75,7 @@ export function VerdictCard({ v, swaps, draft, missing }: { v: Verdict; swaps: S
       )}
       <VerdictChip v={v} />
       <p className={s.reason}>{v.reason}</p>
+      <TryInstead v={v} recheck={recheck} />
       {v.entries.length > 0 && <ul className={s.rows}>{v.entries.map((e, j) => <EntryRow e={e} key={j} />)}</ul>}
       {(v.rung === "NL" || v.rung === "ADV") && missing.map((m, i) => <p className={s.missing} key={i}>{m}</p>)}
       <SwapList swaps={swaps} state={v.state} />

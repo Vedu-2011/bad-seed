@@ -2,11 +2,12 @@ import Link from "next/link";
 import { loadBundle, STATES } from "@/lib/data";
 import { indexFor } from "@/lib/match";
 import { verdictFor } from "@/lib/verdict";
-import { LIST_KIND_WORDS, RESULT_LABEL } from "@/lib/copy";
+import { RUNG_LABEL, entryWords } from "@/lib/copy";
 import { Hero, type StateStat } from "@/components/design/Hero";
 import { SeedCard, SeedCardStyles } from "@/components/design/SeedCard";
 import { kindFor } from "@/components/design/seed-card-data";
-import type { DataBundle } from "@/lib/schema";
+import type { DataBundle, Verdict } from "@/lib/schema";
+import type { NameIndex } from "@/lib/match";
 
 const SAMPLE_LIST = "Burning bush\nButterfly bush 3 Gal.\nCalifornia poppy\nScotch broom";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -27,19 +28,28 @@ function statsFor(b: DataBundle): Record<string, StateStat> {
   return out;
 }
 
-/** A real plant that is on a California legal list, found in the data, so the preview card is a real check. */
-function demoPlant(b: DataBundle): string {
+const PREVIEW_FIRST = "Scotch broom";
+const flagged = (v: Verdict) => v.rung === "BAN" || v.rung === "LAW";
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** A real plant whose check in California really comes out on a law list, so the preview card is a real check, not a guess. */
+function demoPlant(b: DataBundle, index: NameIndex): { plant: string; v: Verdict } {
+  const first = verdictFor(PREVIEW_FIRST, "CA", b, index);
+  if (flagged(first)) return { plant: PREVIEW_FIRST, v: first };
   const legal = new Set(b.entries.filter((e) => e.state === "CA" && e.list_kind === "state_noxious").map((e) => e.usda_symbol));
-  const taxon = b.taxa.find((t) => legal.has(t.usda_symbol) && t.common_names.length > 0);
-  const name = taxon?.common_names[0] ?? "Scotch broom";
-  return name.charAt(0).toUpperCase() + name.slice(1);
+  for (const t of b.taxa) {
+    if (!legal.has(t.usda_symbol) || !t.common_names[0]) continue;
+    const plant = cap(t.common_names[0]);
+    const v = verdictFor(plant, "CA", b, index);
+    if (flagged(v)) return { plant, v };
+  }
+  return { plant: PREVIEW_FIRST, v: first };
 }
 
 export default function Home() {
   const b = loadBundle();
   const stats = statsFor(b);
-  const plant = demoPlant(b);
-  const v = verdictFor(plant, "CA", b, indexFor(b));
+  const { plant, v } = demoPlant(b, indexFor(b));
   return (
     <>
       <Hero stats={stats} defaultState="CA" defaultList={SAMPLE_LIST} checkedOn={prettyDate(b.as_of)} isSample={b.is_sample} />
@@ -57,9 +67,9 @@ export default function Home() {
           <SeedCard
             kind={kindFor(v.result)}
             plant={plant}
-            headline={RESULT_LABEL[v.result]("California")}
+            headline={RUNG_LABEL[v.rung](v.state, v.top)}
             reason={v.reason}
-            notes={v.entries.slice(0, 1).map((e) => LIST_KIND_WORDS[e.list_kind](STATES[e.state] ?? "California"))}
+            notes={v.top ? [`${entryWords(v.top)}: ${v.top.list_name}`] : []}
             sample={b.is_sample}
           />
         </div>
