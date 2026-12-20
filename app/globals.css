@@ -7,7 +7,7 @@
   --field-1:#0C2A1B; --field-2:#123A26; --field-3:#1A4C33; --field-4:#2C7A52;
   --paper:#F1EBD2; --paper-2:#E6DDBC; --ink:#14180F;
   --gold:#F2C230; --flag:#FF5A36; --advice:#F0D27A;
-  --ring:0 0 0 1px rgb(241 235 210 / .14);
+  --ring:0 6px 18px rgb(0 0 0 / .22);
   --ease:cubic-bezier(.23,1,.32,1);
   --display:"Bricolage Grotesque","Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;
   --text:"Hanken Grotesk","Avenir Next",system-ui,sans-serif;
@@ -66,7 +66,7 @@ footer p { margin:.3em 0; }
 .chip.na { background:var(--field-3); color:var(--paper); }
 
 /* form controls (default look: on the field) */
-textarea, select { font:400 18px/1.5 var(--text); color:var(--paper); background:var(--field-2); border:0; border-radius:8px; padding:12px 14px; box-shadow:var(--ring); }
+textarea, select { font:400 18px/1.5 var(--text); color:var(--paper); background:var(--field-3); border:0; border-radius:8px; padding:12px 14px; box-shadow:var(--ring); }
 textarea { width:100%; min-height:180px; resize:vertical; }
 
 /* ---------- home: first screen ---------- */
@@ -106,5 +106,5 @@ textarea { width:100%; min-height:180px; resize:vertical; }
   nav { display:contents; }
   nav a.pill { order:2; margin-left:auto; }
   nav a:not(.pill) { order:3; }
-  .hero-pod { width:56vw; right:-2vw; top:6px; }
+  .hero-pod { width:44vw; right:-1vw; top:0; }
 }

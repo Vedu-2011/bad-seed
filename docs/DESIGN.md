@@ -18,7 +18,7 @@ Artifact: the seed packet. Per the Dec 19 update (DESIGN-GUIDE 4.1) the artifact
 | `--field-3` | `#1A4C33` | raised things, hover |
 | `--paper` | `#F1EBD2` | packet paper: the paste box, the page card, the popup. Also body text on the field |
 | `--ink` | `#14180F` | text on paper |
-| `--gold` | `#F2C230` | the number, the main button. Nothing else |
+| `--gold` | `#F2C230` | the number and the main button on the dark field (on the paper packet the button is dark green). Nothing else |
 | `--flag` | `#FF5A36` | ONLY "listed by law" (banned or on a legal noxious list). Never decoration |
 | `--advice` | `#F0D27A` | ONLY "advice list, not a law" |
 Contrast checked in the browser with axe: paper on field, ink on paper, ink on gold, ink on flag all above 4.5:1.
@@ -44,7 +44,7 @@ Words follow the list kind: the sentence says "on a noxious or invasive plant li
 - Buttons: `scale(0.97)` on press, 120 ms. No `transition: all`. No fade-up on every section, no parallax, no glow.
 
 ## Extension look: the seed-packet card (`components/design/`)
-Five kinds. Meaning is never color alone: every kind has its own **icon shape + words + a left rule that differs in weight**.
+Five kinds. Meaning is never color alone: every kind has its own **icon shape + words** (a colored left stripe is banned, so none is used).
 | Kind | Words (from `lib/copy.ts`) | Shape | Color job |
 |---|---|---|---|
 | `ok` | "Not on any list I check for {State}" | plain circle | none (paper) |
@@ -54,7 +54,9 @@ Five kinds. Meaning is never color alone: every kind has its own **icon shape + 
 | `nostate` | "Pick your state first" | map pin with a dash | none |
 Files:
 - `components/design/seed-card.ts` — `CARD_CSS` (string), `buildSeedCard(doc, props)` returns a DOM element built with `textContent` only (no innerHTML), and `kindFor(result)` maps the verdict ladder (`lib/schema.ts` `VerdictResult`) to a kind.
-- `components/design/tokens.css` — the same variables for the site.
+- The site variables live at the top of `app/globals.css`. The card kit has its own copy inside `CARD_CSS`.
+- `public/design/cards.html` shows all 5 kinds. Rebuild it with `npx esbuild components/design/cards-sheet.ts --bundle --format=iife --outfile=public/design/cards.js`.
+- No new dependencies (no GSAP, three or Lenis): `package.json` is ck1's, and the hero needs none.
 How ck1 uses it in `extension/src/content.ts` (no change to logic, replace only the card drawing):
 ```ts
 import { buildSeedCard, kindFor, CARD_CSS } from "../../components/design/seed-card";
@@ -70,5 +72,9 @@ document.body.append(host);
 ## Class names kept (other files use them)
 `top mark pill btn sample lead note row card chip chip.bad chip.warn chip.ok chip.na`, and ids `state list check msg sources`. They are restyled, not renamed. `.pill` stays as a class name but is NOT pill-shaped (8px radius).
 
-## Look-check (filled in at step 5)
-Shots: `_coord/design/after/bad-seed/`. Slop check result is in the handoff.
+## Look-check (step 5, Dec 20 2026)
+Shots: `~/Hackathons/_coord/design/after/bad-seed/` (home, result, method, audit at 375 / 1440 / 1920; extension, demo-shop and a demo plant at 375 / 1440 / 1920 too). Before shots of the old look: `_coord/design/before/bad-seed/`.
+- No horizontal scroll at 375, 1440 or 1920 on all pages. axe-core 4.14: 0 serious or critical on home, result, method, audit (375, 1440, 1920) and extension, demo shop, demo plant (375, 1440).
+- Real checks: state picker changes the number (CA 555, OR 244, WA 283, same as a separate Python count of the bundle); "Check my plants" goes to `/result`.
+- Subtraction pass (3 things removed): the 1px ring around cards and fields (a hairline in disguise, now a soft shadow and a tint); the packet note cut to 7 words so the first screen stays under 25 words of small text; the oversized pod on phones (it covered the headline).
+- Slop grep: no indigo, violet, purple, Inter, border-gray or rounded-full in app, components or the popup.

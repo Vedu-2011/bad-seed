@@ -75,7 +75,7 @@ export function Hero({ stats, defaultState, defaultList, checkedOn, isSample }: 
         </div>
         <div className="packet-act">
           <button type="submit" id="check-btn">Check my plants</button>
-          <p className="note">I match names to official lists. I don't look at photos.</p>
+          <p className="note">I match names. I don't read photos.</p>
         </div>
       </form>
     </section>
