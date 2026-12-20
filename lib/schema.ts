@@ -39,6 +39,7 @@ export const NameMatch = z.object({
   usda_symbol: z.string().nullable(),
   how: z.enum(["exact", "synonym", "ai_proposed", "none"]),
   confidence_note: z.string(),
+  variety_text: z.string().optional(), // words before the plant type that look like a variety/trade name ("Pink Cascade")
 });
 export type NameMatch = z.infer<typeof NameMatch>;
 

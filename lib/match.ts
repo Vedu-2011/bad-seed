@@ -82,10 +82,37 @@ export function matchName(input: string, index: NameIndex): NameMatch {
       };
     }
   }
+  const tail = tailMatch(words, input.replace(QUOTED, " ").trim().split(/\s+/), index);
+  if (tail) return { input_text: input, ...tail };
   return {
     input_text: input, proposed_name: "", usda_symbol: null, how: "none",
     confidence_note: many ? "That name fits more than one plant, so I won't guess." : "I couldn't find a plant with that name in my data.",
   };
+}
+
+const MAX_VARIETY_WORDS = 3;
+/**
+ * Shop titles often put a trade name before the plant type: "Pink Cascade Butterfly Bush".
+ * If the last 2+ words are a COMMON name for exactly one plant and at most 3 words come before it, check that plant
+ * and keep the leading words as the variety. The verdict then says the variety was not checked (see verdict.ts).
+ */
+function tailMatch(words: string[], typed: string[], index: NameIndex): Omit<NameMatch, "input_text"> | null {
+  for (let start = 1; start <= Math.min(MAX_VARIETY_WORDS, words.length - 2); start++) {
+    const key = words.slice(start).join(" ");
+    const r = lookup(key, index);
+    if (r.hit && r.hit.kind === "common") {
+      // Keep the shopper's own spelling when the words line up one to one.
+      const shown = typed.length === words.length ? typed : words;
+      const variety = shown.slice(0, start).join(" ");
+      const plantType = shown.slice(start).join(" ").toLowerCase();
+      return {
+        proposed_name: r.hit.taxon.accepted_name, usda_symbol: r.hit.taxon.usda_symbol, how: "exact", variety_text: variety,
+        confidence_note: `I read “${variety}” as a variety name and checked the plant type, ${plantType}.`,
+      };
+    }
+    if (r.many) return null; // the plant type itself is ambiguous: don't guess
+  }
+  return null;
 }
 
 const cache = new WeakMap<DataBundle, NameIndex>();

@@ -77,3 +77,17 @@ describe("live data: every row in every offered state", () => {
     }
   });
 });
+
+describe("live data: shop titles with a trade name before the plant type", () => {
+  it("Pink Cascade Butterfly Bush: checks butterfly bush, says the variety was not checked, never more than 'depends' on a law list", () => {
+    const wa = v("Pink Cascade Butterfly Bush", "WA");
+    expect(wa.usda_symbol).toBe("BUDA2");
+    expect(wa.rung).toBe("VAR");
+    expect(wa.reason).toMatch(/“Pink Cascade” as a variety name/);
+    expect(v("Pink Cascade Butterfly Bush", "CA").rung).toBe("ADV");
+  });
+  it("a plain name still matches the normal way, and junk words before a non-plant stay Can't tell", () => {
+    expect(v("Butterfly bush", "WA").rung).toBe("LAW");
+    expect(v("Hand Pruner Bypass", "WA").rung).toBe("CT");
+  });
+});

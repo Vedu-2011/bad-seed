@@ -8,6 +8,9 @@ const LEGACY: Record<Rung, VerdictResult> = {
   ADV: "On invasive list here", NL: "Not on any list here", CT: "Can't tell",
 };
 
+/** "Oregon's noxious weed list" style subject for a sentence. */
+const entryLabel = (e: ListEntry) => (e.state === "US" ? "The federal noxious weed list" : `${stateName(e.state)}'s ${effectOf(e) === "advisory" ? "invasive list" : "noxious weed list"}`);
+
 const ORDER: Rung[] = ["BAN", "LAW", "VAR", "REG", "ADV", "NL", "CT"];
 
 /** The rung one row gives on its own. */
@@ -53,10 +56,20 @@ export function verdictFromMatch(match: NameMatch, state: string, bundle: DataBu
     .sort((a, b) => ORDER.indexOf(rungOfEntry(a)) - ORDER.indexOf(rungOfEntry(b)) || (a.state === "US" ? 1 : 0) - (b.state === "US" ? 1 : 0));
   const top = entries[0] ?? null;
   // A variety-only row never outranks a full listing; a full LAW row beats VAR (ORDER handles it).
-  const rung: Rung = top ? rungOfEntry(top) : "NL";
+  const listed: Rung = top ? rungOfEntry(top) : "NL";
+  const common_name = taxon?.common_names[0] ?? "";
+  if (match.variety_text) {
+    // Only the plant type matched; the named variety was not checked. A law list may leave some varieties out, so never say more than "depends".
+    const rung: Rung = listed === "BAN" || listed === "LAW" ? "VAR" : listed;
+    const note = match.confidence_note;
+    const reason = rung === "VAR" && listed !== "VAR"
+      ? `${note} ${entryLabel(top!)} names ${match.proposed_name}. Some lists leave out certain varieties, so check the source.`
+      : `${note} ${reasonFor(rung, match.proposed_name, state, top)}`;
+    return { ...base, rung, result: LEGACY[rung], usda_symbol: match.usda_symbol, name: match.proposed_name, common_name, entries, top, reason };
+  }
   return {
-    ...base, rung, result: LEGACY[rung], usda_symbol: match.usda_symbol, name: match.proposed_name,
-    common_name: taxon?.common_names[0] ?? "", entries, top,
-    reason: reasonFor(rung, match.proposed_name, state, top),
+    ...base, rung: listed, result: LEGACY[listed], usda_symbol: match.usda_symbol, name: match.proposed_name,
+    common_name, entries, top,
+    reason: reasonFor(listed, match.proposed_name, state, top),
   };
 }
