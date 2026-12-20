@@ -18,7 +18,7 @@ export default function Extension() {
       <p>No install? <Link href="/demo-shop">Try the card on the made-up demo shop.</Link></p>
       <h2>Privacy</h2>
       <p>It only reads the page you have open, on your computer. It never opens other pages, clicks, or adds to a cart. The basic check sends nothing anywhere.</p>
-      <p className="note">This build uses SAMPLE lists until the real ones are loaded.</p>
+      <p className="note">Lists: federal + CA, OR, WA, with dates and sources on each verdict.</p>
     </>
   );
 }

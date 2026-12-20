@@ -6,7 +6,7 @@ export default function Method() {
       <h2>Words I use</h2>
       <p>"Illegal" only for federal or state noxious weed lists, which are law. Invasive plant lists from councils are advice, so I say "on the invasive list".</p>
       <h2 id="sources">Sources</h2>
-      <p>The real lists are being loaded. Until then this site shows clearly marked SAMPLE data.</p>
+      <p>Federal noxious weed list (7 CFR 360.200) and the California, Oregon and Washington lists, read from each state's own page. Every verdict links its source row. Plant keys are placeholders until the USDA name list is loaded.</p>
       <h2>Limits</h2>
       <p>Only California, Oregon and Washington so far. Lists change. This is not legal advice. Validator score: not measured yet.</p>
     </>

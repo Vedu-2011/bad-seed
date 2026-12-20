@@ -19,7 +19,7 @@ export const ListEntry = z.object({
   list_kind: ListKind,
   list_name: z.string().min(1),
   source_url: z.string().url(),
-  as_of: z.string().regex(/^\d{4}(-\d{2}(-\d{2})?)?$/),
+  as_of: z.union([z.string().regex(/^\d{4}(-\d{2}(-\d{2})?)?$/), z.literal("not printed")]), // some sources print no date
 });
 export type ListEntry = z.infer<typeof ListEntry>;
 
