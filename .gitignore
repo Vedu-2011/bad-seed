@@ -12,3 +12,6 @@ coverage/
 playwright-report/
 test-results/
 .vercel
+
+!public/*.zip
+extension/bundle.json

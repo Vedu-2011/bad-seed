@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Bad Seed",
+  "version": "0.1.0",
+  "description": "Flags plants that are banned or on invasive lists in your state, on the shop page you have open.",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "action": { "default_popup": "popup.html", "default_title": "Bad Seed" }
+}

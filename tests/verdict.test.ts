@@ -54,3 +54,16 @@ describe("clean", () => {
     expect(splitList(Array.from({ length: 80 }, (_, i) => `p${i}`).join("\n")).length).toBe(50);
   });
 });
+
+import { findPlantName } from "../lib/pagename";
+describe("page name finder", () => {
+  it("prefers schema.org Product name and strips sizes", () => {
+    const ld = JSON.stringify({ "@context": "https://schema.org", "@type": "Product", name: "Burning bush 3 Gal. $24.99" });
+    expect(findPlantName({ jsonLd: [ld], ogTitle: "Other", h1: "Other" })).toBe("Burning bush");
+  });
+  it("falls back to og:title then h1, and returns null when nothing is there", () => {
+    expect(findPlantName({ jsonLd: ["{bad json"], ogTitle: "Butterfly bush", h1: "x" })).toBe("Butterfly bush");
+    expect(findPlantName({ jsonLd: [], ogTitle: null, h1: "Scotch broom" })).toBe("Scotch broom");
+    expect(findPlantName({ jsonLd: [], ogTitle: null, h1: null })).toBeNull();
+  });
+});
