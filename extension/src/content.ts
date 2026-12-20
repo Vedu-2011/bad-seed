@@ -1,11 +1,47 @@
+/**
+ * Bad Seed page card. Injected by the popup ("Check this page"), and loaded as a normal script on the demo shop.
+ * Reads only this page. Builds everything with textContent (never innerHTML). Never sends anything.
+ */
 import { findPlantName } from "../../lib/pagename";
-import { verdictFor } from "../../lib/verdict";
-import { RESULT_LABEL, LIST_KIND_WORDS } from "../../lib/copy";
-import { DataBundle } from "../../lib/schema";
+import { verdictFor, rowsFor } from "../../lib/verdict";
+import { RUNG_ICON, RUNG_LABEL, RUNG_TONE, entryWords, formatAsOf, missingWords } from "../../lib/copy";
+import { indexFor } from "../../lib/match";
+import { fixCart, reportDraft, swapsFor, mailtoFor, usdaUrl, type SwapPick } from "../../lib/actions";
+import { expandBundle } from "../../lib/ext-bundle";
+import { offeredStates, stateName } from "../../lib/states";
+import type { Verdict } from "../../lib/schema";
 import raw from "../bundle.json";
 
-const STATES: Record<string, string> = { CA: "California", OR: "Oregon", WA: "Washington" };
-const bundle = DataBundle.parse(raw);
+const { bundle, swapsByState } = expandBundle(raw);
+const index = indexFor(bundle);
+const STATES = offeredStates(bundle.entries);
+const CARD_ID = "bad-seed-card";
+
+const TONE: Record<string, string> = {
+  bad: "background:#9b2226;color:#fff", warn: "background:#f3d98a;color:#3a2800", info: "background:#e9dcae;color:#2f2600",
+  ok: "background:#cfe6d6;color:#12391f", na: "background:#e6e0cf;color:#1d2a1f",
+};
+const BTN = "min-height:40px;margin:8px 8px 0 0;padding:8px 12px;border:0;border-radius:8px;background:#1f5a36;color:#fff;font:700 14px/1.2 system-ui,sans-serif;cursor:pointer";
+const BTN_ALT = "min-height:40px;margin:8px 8px 0 0;padding:8px 12px;border:0;border-radius:8px;background:#e6e0cf;color:#1d2a1f;font:700 14px/1.2 system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none";
+const FIELD = "display:block;width:100%;box-sizing:border-box;margin:2px 0 6px;padding:6px 8px;border:0;border-radius:6px;background:#efe9d8;color:#1d2a1f;font:14px/1.4 system-ui,sans-serif";
+const SMALL = "font-size:14px;margin-top:6px";
+
+const chromeApi = () => (globalThis as any).chrome;
+
+function el(tag: string, text = "", style = ""): HTMLElement {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (style) e.setAttribute("style", style);
+  return e;
+}
+function link(text: string, href: string, style = "color:#1f5a36"): HTMLElement {
+  const a = el("a", text, style);
+  a.setAttribute("href", href);
+  a.setAttribute("target", "_blank");
+  a.setAttribute("rel", "noreferrer");
+  return a;
+}
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 function signals() {
   return {
@@ -15,34 +51,166 @@ function signals() {
   };
 }
 
-function el(tag: string, text: string, style = ""): HTMLElement {
-  const e = document.createElement(tag);
-  e.textContent = text;
-  if (style) e.setAttribute("style", style);
-  return e;
+async function savedState(): Promise<string> {
+  const store = chromeApi()?.storage?.local;
+  const saved = store ? await store.get("state") : {};
+  const s: string = saved?.state ?? (document.documentElement.dataset.badSeedState || "CA");
+  return STATES.includes(s) ? s : "CA";
+}
+async function saveState(s: string) {
+  const store = chromeApi()?.storage?.local;
+  if (store) await store.set({ state: s });
+  else document.documentElement.dataset.badSeedState = s;
+}
+
+async function copyText(text: string, status: HTMLElement) {
+  try {
+    await navigator.clipboard.writeText(text);
+    status.textContent = "Copied.";
+  } catch {
+    status.textContent = "Copy didn't work here. Select the text and copy it yourself.";
+  }
+}
+
+function statePicker(state: string, onChange: (s: string) => void): HTMLElement {
+  const wrap = el("div", "", "margin-top:10px");
+  const id = "bad-seed-state";
+  const label = el("label", "Your state", "display:block;font-weight:700;font-size:14px");
+  label.setAttribute("for", id);
+  const select = el("select", "", FIELD) as HTMLSelectElement;
+  select.id = id;
+  for (const s of STATES) {
+    const o = el("option", stateName(s)) as HTMLOptionElement;
+    o.value = s;
+    if (s === state) o.setAttribute("selected", "");
+    select.append(o);
+  }
+  select.addEventListener("change", () => onChange(select.value));
+  wrap.append(label, select);
+  return wrap;
+}
+
+function fixPanel(v: Verdict, swaps: SwapPick[]): HTMLElement {
+  const panel = el("div", "", "margin-top:8px;padding:10px;border-radius:8px;background:#efe9d8");
+  panel.append(el("div", "Plant one of these instead (USDA lists each as native to " + stateName(v.state) + "):", "font-weight:700;font-size:14px"));
+  const ul = el("ul", "", "margin:4px 0 0;padding-left:18px");
+  for (const w of swaps) {
+    const li = el("li", "", "font-size:14px");
+    li.append(link(cap(w.common), w.url), el("span", ` (${w.name})`));
+    ul.append(li);
+  }
+  panel.append(ul);
+  const cart = fixCart([v], () => swaps);
+  const text = `${cart.text}\n(instead of ${v.input_text})`;
+  const out = el("pre", text, "white-space:pre-wrap;margin:8px 0 0;font:13px/1.4 ui-monospace,Menlo,monospace");
+  const status = el("span", "", "font-size:13px");
+  status.setAttribute("role", "status");
+  const copy = el("button", "Copy swap", BTN);
+  copy.setAttribute("type", "button");
+  copy.addEventListener("click", () => copyText(text, status));
+  panel.append(out, copy, status);
+  return panel;
+}
+
+function reportPanel(v: Verdict, listing: string, pageUrl: string | undefined): HTMLElement | null {
+  const d = reportDraft(v, { listing, pageUrl });
+  if (!d) return null;
+  const panel = el("div", "", "margin-top:8px;padding:10px;border-radius:8px;background:#efe9d8");
+  panel.append(el("div", "A draft for you to change and send yourself. I never send it.", "font-size:13px"));
+  const field = (labelText: string, value: string, tag: "input" | "textarea") => {
+    const id = `bad-seed-${labelText.toLowerCase()}`;
+    const l = el("label", labelText, "display:block;font-weight:700;font-size:13px;margin-top:6px");
+    l.setAttribute("for", id);
+    const f = el(tag, "", FIELD + (tag === "textarea" ? ";min-height:180px;font-family:ui-monospace,Menlo,monospace;font-size:12px" : "")) as HTMLInputElement;
+    f.id = id;
+    f.value = value;
+    panel.append(l, f);
+    return f;
+  };
+  const to = field("To", d.to, "input");
+  if (!d.to) to.setAttribute("placeholder", "Find the address on the office page");
+  const office = el("div", "Office: ", "font-size:13px");
+  office.append(link(d.officeName, d.officePage));
+  panel.append(office);
+  const subject = field("Subject", d.subject, "input");
+  const body = field("Message", d.body, "textarea");
+  const status = el("span", "", "font-size:13px");
+  status.setAttribute("role", "status");
+  const copy = el("button", "Copy draft", BTN);
+  copy.setAttribute("type", "button");
+  copy.addEventListener("click", () => copyText(`To: ${to.value}\nSubject: ${subject.value}\n\n${body.value}`, status));
+  const mail = el("a", "Open in my email app", BTN_ALT);
+  const refresh = () => mail.setAttribute("href", mailtoFor({ ...d, to: to.value, subject: subject.value, body: body.value }));
+  refresh();
+  for (const f of [to, subject, body]) f.addEventListener("input", refresh);
+  panel.append(copy, mail, status);
+  return panel;
+}
+
+function toggle(card: HTMLElement, label: string, make: () => HTMLElement | null): void {
+  const btn = el("button", label, BTN);
+  btn.setAttribute("type", "button");
+  btn.setAttribute("aria-expanded", "false");
+  let panel: HTMLElement | null = null;
+  btn.addEventListener("click", () => {
+    if (panel) { panel.remove(); panel = null; btn.setAttribute("aria-expanded", "false"); return; }
+    panel = make();
+    if (!panel) return;
+    btn.after(panel);
+    btn.setAttribute("aria-expanded", "true");
+  });
+  card.append(btn);
+}
+
+function buildCard(name: string, state: string, listing: string): HTMLElement {
+  const v = verdictFor(name, state, bundle, index);
+  const card = el("div", "", "position:fixed;right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;z-index:2147483647;background:#fffdf6;color:#1d2a1f;font:15px/1.45 system-ui,sans-serif;text-align:left;padding:14px 16px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.28)");
+  card.id = CARD_ID;
+  card.setAttribute("role", "status");
+  card.setAttribute("aria-label", "Bad Seed check");
+  card.append(el("div", "Bad Seed" + (bundle.is_sample ? " (SAMPLE data)" : ""), "font-weight:800;color:#1f5a36"));
+  card.append(el("div", `I read this as: ${name}`, "margin:4px 0"));
+  if (v.usda_symbol) card.append(el("div", v.common_name ? `${cap(v.common_name)} (${v.name})` : v.name, "font-weight:700;margin:2px 0 6px"));
+  card.append(el("div", `${RUNG_ICON[v.rung]} ${RUNG_LABEL[v.rung](state, v.top)}`, `display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;${TONE[RUNG_TONE[v.rung]]}`));
+  if (v.reason) card.append(el("div", v.reason, "margin-top:6px"));
+  for (const e of v.entries) {
+    const row = el("div", "", "margin-top:6px;padding:6px 8px;border-radius:8px;background:#f3eedf;font-size:14px");
+    row.append(el("div", entryWords(e) + (e.listed_as ? ` as “${e.listed_as}”` : ""), "font-weight:700"));
+    for (const l of e.limits ?? []) row.append(el("div", `• ${l}`));
+    const src = el("div", "Source: ");
+    src.append(link(e.list_name, e.source_url), el("span", `, ${formatAsOf(e.as_of)}`));
+    row.append(src);
+    card.append(row);
+  }
+  if (v.rung === "NL" || v.rung === "ADV") for (const m of bundle.missing_lists?.[state] ?? []) card.append(el("div", missingWords(state, m), SMALL));
+  const listed = new Set(rowsFor(bundle, state).map((e) => e.usda_symbol));
+  const swaps = swapsFor(v, swapsByState[state], index.bySymbol, listed);
+  if (swaps.length) toggle(card, "Fix my cart", () => fixPanel(v, swaps));
+  const pageUrl = (globalThis as any).location?.href as string | undefined;
+  if (reportDraft(v)) toggle(card, "Report this listing", () => reportPanel(v, listing, pageUrl));
+  card.append(statePicker(state, async (s) => { await saveState(s); card.remove(); show(name, s, listing); }));
+  if (v.usda_symbol) {
+    const more = el("div", "", SMALL);
+    more.append(link("USDA plant page", usdaUrl(v.usda_symbol)));
+    card.append(more);
+  }
+  const close = el("button", "Close", BTN_ALT);
+  close.setAttribute("type", "button");
+  close.addEventListener("click", () => card.remove());
+  card.append(close);
+  return card;
+}
+
+function show(name: string, state: string, listing: string) {
+  document.body.append(buildCard(name, state, listing));
 }
 
 async function run() {
-  if (document.getElementById("bad-seed-card")) return;
-  const name = findPlantName(signals());
+  if (document.getElementById(CARD_ID)) return;
+  const s = signals();
+  const name = findPlantName(s);
   if (!name) return; // never a blank card
-  const store = (globalThis as any).chrome?.storage?.local;
-  const saved = store ? await store.get("state") : {};
-  const state: string = saved?.state ?? (document.documentElement.dataset.badSeedState || "CA");
-  const v = verdictFor(name, state, bundle);
-  const card = document.createElement("div");
-  card.id = "bad-seed-card";
-  card.setAttribute("role", "status");
-  card.setAttribute("style", "position:fixed;right:16px;bottom:16px;max-width:340px;z-index:2147483647;background:#fffdf6;color:#1d2a1f;font:15px/1.45 system-ui,sans-serif;padding:14px 16px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.28)");
-  card.append(el("div", "Bad Seed" + (bundle.is_sample ? " (SAMPLE data)" : ""), "font-weight:800;color:#1f5a36"));
-  card.append(el("div", `I read this as: ${name}`, "margin:4px 0"));
-  const bad = v.result === "Illegal here";
-  card.append(el("div", RESULT_LABEL[v.result](STATES[state] ?? state), `display:inline-block;padding:3px 10px;border-radius:999px;font-weight:700;background:${bad ? "#9b2226" : v.result === "On invasive list here" ? "#f3d98a" : "#ebe3cd"};color:${bad ? "#fff" : "#1d2a1f"}`));
-  card.append(el("div", v.reason, "margin-top:6px"));
-  for (const e of v.entries) card.append(el("div", LIST_KIND_WORDS[e.list_kind](STATES[e.state] ?? state), "font-size:13px;margin-top:4px"));
-  const close = el("button", "Close", "margin-top:8px;padding:4px 10px;border:0;border-radius:8px;background:#ebe3cd;cursor:pointer");
-  close.addEventListener("click", () => card.remove());
-  card.append(close);
-  document.body.append(card);
+  const listing = (s.h1 ?? s.ogTitle ?? name).trim();
+  show(name, await savedState(), listing);
 }
 run();

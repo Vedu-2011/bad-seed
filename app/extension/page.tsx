@@ -1,12 +1,14 @@
 import Link from "next/link";
+import { loadStates } from "@/lib/data";
 
 export const metadata = { title: "Get the Bad Seed extension" };
 
 export default function Extension() {
+  const states = loadStates().length;
   return (
     <>
       <h1>The Bad Seed extension</h1>
-      <p className="lead">Open a plant page at a shop. Click the icon. A small card tells you if that plant is banned or on an invasive list in your state.</p>
+      <p className="lead">Open a plant page at a shop. Click the icon. A small card tells you which lists in your state name that plant, with the source. It can also swap it for a native plant or start a report you send yourself.</p>
       <p><a className="btn pill" href="/bad-seed-extension.zip" download>Download the extension (zip)</a></p>
       <h2>Install in 4 steps</h2>
       <ol>
@@ -17,8 +19,8 @@ export default function Extension() {
       </ol>
       <p>No install? <Link href="/demo-shop">Try the card on the made-up demo shop.</Link></p>
       <h2>Privacy</h2>
-      <p>It only reads the page you have open, on your computer. It never opens other pages, clicks, or adds to a cart. The basic check sends nothing anywhere.</p>
-      <p className="note">Lists: federal + CA, OR, WA, with dates and sources on each verdict.</p>
+      <p>It only reads the page you have open, on your computer. It never opens other pages, clicks, or adds to a cart. It sends nothing anywhere. “Report this listing” only writes a draft; you send it yourself.</p>
+      <p className="note">Lists: the federal noxious weed list plus {states} states, with the source and date on every answer. <Link href="/method">How I decide</Link></p>
     </>
   );
 }

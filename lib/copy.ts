@@ -64,7 +64,7 @@ export const RESULT_LABEL = {
   "Can't tell": () => "Can't tell",
 } as const;
 
-export type MissingList = { kind: "noxious" | "invasive"; status: string; note?: string };
+export type MissingList = { kind: "noxious" | "invasive"; status: string; note: string };
 /** Say plainly when a state's data is missing a list (e.g. Oregon's council list), so a "not listed" answer is read right. */
 export function missingWords(state: string, m: MissingList): string {
   const st = stateName(state);
