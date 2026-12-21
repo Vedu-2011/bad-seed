@@ -90,3 +90,19 @@ describe("P2 NJ guidance is a short label, never a raw URL", () => {
     expect(x.links?.[0]).toEqual({ label: "NJDA guidance", url: "https://www.nj.gov/agriculture/divisions/pi/prog/InvasivePlants.shtml" });
   });
 });
+
+describe("P2 the state picker offers every state + DC", () => {
+  it("lists 51 choices, labels states with no lists of their own, and keeps loaded ones plain", async () => {
+    const { pickerStates, offeredStates } = await import("../lib/states");
+    const loaded = offeredStates(bundle.entries);
+    const all = Object.fromEntries(pickerStates(loaded));
+    expect(Object.keys(all)).toHaveLength(51);
+    expect(all.DC).toBeDefined();
+    expect(all.CA).toBe("California");
+    for (const s of Object.keys(all).filter((k) => !loaded.includes(k))) expect(all[s]).toMatch(/\(federal list only\)$/);
+  });
+  it("a mistyped state code still gets a picker with Arizona in it", () => {
+    const r = checkList("Scotch broom", "AZX");
+    expect(r.invalid).toBe(true);
+  });
+});

@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { STATES } from "@/lib/data";
+import { loadStates } from "@/lib/data";
 import { checkList, MAX_LINES } from "@/lib/check";
 import { replaceItem } from "@/lib/clean";
 import { loadIndex } from "@/lib/data";
 import { nameCheckFor } from "@/lib/match";
-import { stateName } from "@/lib/states";
+import { pickerStates, stateName } from "@/lib/states";
 import { VerdictCard } from "@/components/verdict/VerdictCard";
 import { FixMyCart } from "@/components/actions/FixMyCart";
 import { StatePicker } from "@/components/verdict/StatePicker";
@@ -15,10 +15,8 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
   const list = typeof sp.list === "string" ? sp.list : "";
   const r = checkList(list, typeof sp.state === "string" ? sp.state : undefined);
   const name = r.invalid ? "" : stateName(r.state);
-  // A valid state with no lists loaded still shows in the picker, so the select matches the page.
-  const pickerStates = r.state && !STATES[r.state]
-    ? Object.fromEntries([...Object.entries(STATES), [r.state, `${name} (federal list only)`]].sort((x, y) => x[1].localeCompare(y[1])))
-    : STATES;
+  // Every state + DC, so a shopper can always recover from a bad link; states with no lists of their own are labelled.
+  const states = Object.fromEntries(pickerStates(loadStates()));
   const nameCheck = nameCheckFor(loadIndex());
   /** The same check, with the line the person typed swapped for another name. */
   const recheckFor = (typed: string) => (replacement: string) => {
@@ -28,7 +26,7 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
     <>
       <h1>{r.invalid ? "Pick your state" : `Your plants in ${name}`}</h1>
       {r.notice && <p className={s.missing} role="status">{r.notice}</p>}
-      {(r.total > 0 || r.invalid) && <StatePicker state={r.state || "CA"} list={list} states={pickerStates} />}
+      {(r.total > 0 || r.invalid) && <StatePicker state={r.state || "CA"} list={list} states={states} />}
       {r.missing.map((m, i) => <p className={s.missing} key={i}>{m}</p>)}
       {r.total === 0 && !r.invalid && (
         <section className={s.panel}>

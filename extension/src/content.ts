@@ -9,13 +9,14 @@ import { chipWords } from "../../lib/dates";
 import { indexFor } from "../../lib/match";
 import { fixCart, reportDraft, swapsFor, mailtoFor, usdaUrl, type SwapPick } from "../../lib/actions";
 import { expandBundle } from "../../lib/ext-bundle";
-import { offeredStates, stateName } from "../../lib/states";
+import { offeredStates, pickerStates, stateName } from "../../lib/states";
 import type { Verdict } from "../../lib/schema";
 import raw from "../bundle.json";
 
 const { bundle, swapsByState } = expandBundle(raw);
 const index = indexFor(bundle);
-const STATES = offeredStates(bundle.entries);
+const PICKER = pickerStates(offeredStates(bundle.entries));
+const STATES = PICKER.map(([s]) => s);
 const CARD_ID = "bad-seed-card";
 
 const TONE: Record<string, string> = {
@@ -80,8 +81,8 @@ function statePicker(state: string, onChange: (s: string) => void): HTMLElement 
   label.setAttribute("for", id);
   const select = el("select", "", FIELD) as HTMLSelectElement;
   select.id = id;
-  for (const s of STATES) {
-    const o = el("option", stateName(s)) as HTMLOptionElement;
+  for (const [s, label] of PICKER) {
+    const o = el("option", label) as HTMLOptionElement;
     o.value = s;
     if (s === state) o.setAttribute("selected", "");
     select.append(o);
