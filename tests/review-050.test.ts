@@ -4,7 +4,7 @@ import { DataBundle } from "../lib/schema";
 import { buildIndex, nameCheckFor, type NameOnly } from "../lib/match";
 import { verdictFor } from "../lib/verdict";
 import { checkList } from "../lib/check";
-import { replaceItem, splitList } from "../lib/clean";
+import { quotedOf, replaceItem, splitList } from "../lib/clean";
 
 // Job 050: one block per finding in docs/reviews/codex-rereview-040.md.
 const bundle = DataBundle.parse(JSON.parse(fs.readFileSync("public-data/live/bundle.json", "utf8")));
@@ -41,7 +41,7 @@ describe("P1 comma split keeps full names and splits lists with sizes", () => {
     expect(splitList("Burning bush, Scotch broom")).toEqual(["Burning bush", "Scotch broom"]);
   });
   it("Try instead swaps the right item with the same rule", () => {
-    expect(replaceItem("Burning bush, Scotch broom 1 gal.", 0, "Euonymus alatus", check)).toBe("Euonymus alatus, Scotch broom 1 gal.");
+    expect(replaceItem("Burning bush, Scotch broom 1 gal.", 0, "Euonymus alatus", check)).toBe("Euonymus alatus\nScotch broom 1 gal.");
     expect(replaceItem("Barberry, Japanese", 0, "Berberis thunbergii", check)).toBe("Berberis thunbergii");
   });
   it("a whole-line name never hides two plants named on their own: Redwood, sorrel = 2 plants (codex 050 P1)", () => {
@@ -139,6 +139,39 @@ describe("P1 comma split keeps full names and splits lists with sizes", () => {
     expect(exact.rung).toBe("ADV");
     expect(c.words).toBe("on Pennsylvania's invasive list (advice, not a law)");
     expect(x.reason).not.toMatch(/depends on the variety/i);
+  });
+  it("a recorded comma name beside a quoted plant is still offered: PA Barberry, Japanese, \"Fireball\", 1 gal. (codex 050 round 6 P1)", () => {
+    const x = checkList('Barberry, Japanese, "Fireball", 1 gal.', "PA").items;
+    expect(x).toHaveLength(1);
+    expect(x[0].v.rung).toBe("CT");
+    expect(x[0].v.candidates?.[0]).toMatchObject({ name: "Berberis thunbergii", query: 'Berberis thunbergii "Fireball"' });
+    expect(x[0].v.split?.[0]).toBe("Barberry, Japanese");
+    const two = checkList(x[0].v.split!.join("\n"), "PA").items;
+    expect(two[0].v.name).toBe("Berberis thunbergii");
+    expect(two[0].v.rung).toBe(v("Berberis thunbergii", "PA").rung);
+  });
+  it("inch marks are sizes, not quotes: NY Buckthorn, Glossy 12\", 'Fine Line' keeps glossy buckthorn (codex 050 round 6 P1)", () => {
+    expect(quotedOf(`Buckthorn, Glossy 12", 'Fine Line'`)).toBe("'Fine Line'");
+    const x = checkList(`Buckthorn, Glossy 12", 'Fine Line'`, "NY").items;
+    expect(x).toHaveLength(1);
+    expect(x[0].v.candidates?.[0] ?? { name: x[0].v.name }).toMatchObject({ name: "Frangula alnus" });
+  });
+  it("retrying one card keeps the others: PA Japanese maple, \"Fireball\", \"Burning Bush\" (codex 050 round 6 P1)", () => {
+    const text = 'Japanese maple, "Fireball", "Burning Bush"';
+    const x = checkList(text, "PA").items;
+    expect(x.map((i) => i.v.rung)).toEqual(["CT", v("Burning bush", "PA").rung]);
+    const one = replaceItem(text, 0, x[0].v.candidates![0].query!, check);
+    expect(checkList(one, "PA").items.map((i) => i.v.name)).toEqual(["Acer palmatum", "Euonymus alatus"]);
+  });
+  it("a cultivar question stays local in a product line: PA Acer palmatum, \"Fireball\", Burning bush, mystery plant 1 gal. (codex 050 round 6 P2)", () => {
+    const text = 'Acer palmatum, "Fireball", Burning bush, mystery plant 1 gal.';
+    const x = checkList(text, "PA").items;
+    expect(x[0].v.rung).toBe("CT");
+    expect(x[0].v.split).toEqual(["Acer palmatum", '"Fireball"']);
+    expect(x.slice(1).map((i) => i.v.input_text)).toEqual(["Burning bush mystery plant"]);
+    const one = replaceItem(text, 0, x[0].v.candidates![0].query!, check);
+    expect(checkList(one, "PA").items[0].v.name).toBe("Acer palmatum");
+    expect(checkList(one, "PA").items).toHaveLength(2);
   });
   it("a recheck changes only the card it came from, even when two lines read the same (codex 050 round 4 P2)", () => {
     const text = "Spurge, Myrtle\nSpurge Myrtle";

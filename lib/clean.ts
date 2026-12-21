@@ -28,14 +28,18 @@ export interface NameCheck {
 /** Quoted words in a line: a cultivar ('Fine Line') or, sometimes, a plant name ("Burning Bush"). */
 const QUOTED_WORDS = /['‘’"“”][^'‘’"“”]{1,40}['‘’"“”]/g;
 
+/** Sizes like 12" or 3' use quote marks, so they go before quotes are read (codex review 050 round 6). */
+const MEASURE = NOISE[1];
+const withoutSizes = (text: string): string => text.replace(MEASURE, " ");
+
 /** The quoted words of a line, joined, to carry a cultivar into a recheck ("Frangula alnus 'Fine Line'"). */
-export const quotedOf = (line: string): string => (line.match(QUOTED_WORDS) ?? []).join(" ");
+export const quotedOf = (line: string): string => (withoutSizes(line).match(QUOTED_WORDS) ?? []).join(" ");
 
 /**
  * The key a comma name is stored under: each part normalized, joined by commas. Quoted words are left out, so a cultivar
  * doesn't hide a recorded name ("Buckthorn, Glossy, 'Fine Line'" → "buckthorn,glossy"; codex review 050 round 4).
  */
-export const commaKey = (parts: string[]): string => parts.map((p) => normalizeKey(p.replace(QUOTED_WORDS, " "))).filter(Boolean).join(",");
+export const commaKey = (parts: string[]): string => parts.map((p) => normalizeKey(withoutSizes(p).replace(QUOTED_WORDS, " "))).filter(Boolean).join(",");
 
 /** Shop words that make a line look like one product title: a digit, a price, a pot or a pack. */
 const SHOP_TITLE = /\d|\$|\b(pots?|containers?|pack)\b/i;
@@ -65,70 +69,86 @@ function commaParts(line: string, check?: NameCheck): string[] {
  */
 export interface TwoReadings { plants: string[]; parts: string[]; cultivar: string }
 
+/** One item of a line: its raw text (a comma-joined slice of the line) and, if it reads two ways, both readings. */
+interface LineItem { text: string; readings?: TwoReadings }
+
+/** Items as groups of part numbers; `ask` holds the plants when the group is a recorded comma name that reads two ways. */
+interface PartGroup { at: number[]; ask?: string[] }
+
 /**
- * Comma rule (review 040 P1, codex review 050 P1 rounds 1–4):
- * - a part that is only a size, a price or a quoted cultivar stays with its plant ("Butterfly Bush, 3 Gal. Pot" = 1 plant);
- * - a quoted part that names a plant reads two ways ("Japanese maple, "Burning Bush"", "Burning bush, 'Fireball'"): ask;
+ * Comma rule for parts with no quoted plant name (review 040 P1, codex review 050 P1 rounds 1–6):
  * - a name the data records WITH its comma stays whole ("Barberry, Japanese" = Berberis thunbergii). If every part also
  *   names a plant on its own, either one part IS that plant ("Alligatorweed, Pigweed": a list, so it splits and loses
- *   nothing) or the line reads two ways ("Spurge, Myrtle") and the checker asks instead of guessing (`readings`);
+ *   nothing) or the line reads two ways ("Spurge, Myrtle") and the checker asks instead of guessing;
  * - any other line with no shop words is a list ("Burning bush, Scotch broom", "Redwood, sorrel", "cattail, sedge");
  *   a whole-line match never joins two names the shopper separated;
  * - a line with shop words splits only when every part names a plant on its own, an ambiguous name counting as a plant
  *   ("Burning bush, Scotch broom 1 gal." = 2 plants; "Butterfly Bush, Pink Cascade, 3 gal" = 1 product title).
- * Without a NameCheck (no data loaded), shop lines stay whole and other lines split, as before.
  */
-function readLine(line: string, check?: NameCheck): { items: LineItem[] } {
-  const whole = (readings?: TwoReadings) => ({ items: [{ text: line, ...(readings ? { readings } : {}) }] });
-  const each = (list: string[]) => ({ items: list.map((text) => ({ text })) });
-  if (!line.includes(",")) return whole();
-  const parts = commaParts(line, check);
-  if (parts.length === 1) return whole();
-  const shopTitle = SHOP_TITLE.test(line);
-  if (!check) return shopTitle ? whole() : each(parts);
-  if (parts.slice(1).some(isQuotedOnly)) return quotedLine(line, parts, shopTitle, check);
+function groupParts(parts: string[], shopTitle: boolean, check: NameCheck): PartGroup[] {
+  const all = [{ at: parts.map((_, i) => i) }];
+  const each = parts.map((_, i) => ({ at: [i] }));
+  if (parts.length === 1) return all;
   const named = parts.map((p) => check.part(cleanPlantName(p)));
   const recorded = check.commaName(parts);
   if (recorded.length > 0) {
-    if (!named.every((n) => n.named)) return whole();
-    if (named.some((n) => n.symbol !== null && recorded.includes(n.symbol))) return each(parts);
-    return whole({ plants: recorded, parts: parts.map((p) => cleanPlantName(p)), cultivar: quotedOf(line) });
+    if (!named.every((n) => n.named)) return all;
+    if (named.some((n) => n.symbol !== null && recorded.includes(n.symbol))) return each;
+    return [{ at: all[0].at, ask: recorded }];
   }
-  if (!shopTitle) return each(parts);
-  return named.every((n) => n.named) ? each(parts) : whole();
+  if (!shopTitle) return each;
+  return named.every((n) => n.named) ? each : all;
 }
 
-/** One item of a line: its raw text (a comma-joined slice of the line) and, if it reads two ways, both readings. */
-interface LineItem { text: string; readings?: TwoReadings }
-
 /**
- * A line with a quoted part that names a plant ("Burning bush, Japanese maple, "Fireball""). Only that part and the part
- * before it read two ways (a plant and its cultivar, or two plants); every other part is its own item, so a named plant
- * elsewhere on the line is never hidden (codex review 050 round 5). A product title with an unnamed part stays one question.
+ * Commas split a line into parts. A size or price part and a quoted cultivar stay with the part before (commaParts). A quoted
+ * part that names a plant ("Burning Bush", 'Fireball') reads two ways, but only with the item right before it: a cultivar of
+ * that plant, or a plant of its own. The rest of the line is grouped as if the quoted part weren't there, so a recorded
+ * comma name or another plant on the line is never hidden (codex review 050 rounds 3–6). A second quoted plant name after
+ * the same item is its own item. Without a NameCheck (no data loaded), shop lines stay whole and other lines split, as before.
  */
-function quotedLine(line: string, parts: string[], shopTitle: boolean, check: NameCheck): { items: LineItem[] } {
-  const groups: string[][] = [];
-  parts.forEach((p, i) => {
-    const prev = groups[groups.length - 1];
-    if (i > 0 && isQuotedOnly(p) && prev?.length === 1) prev.push(p);
-    else groups.push([p]);
-  });
-  const single = groups.filter((g) => g.length === 1);
-  const separate = !shopTitle || single.every((g) => check.part(cleanPlantName(g[0])).named);
-  if (!separate) {
-    const whole = check.part(cleanPlantName(line)).symbol;
-    if (!whole) return { items: parts.map((text) => ({ text })) };
-    return { items: [{ text: line, readings: { plants: [whole], parts: parts.map((p) => cleanPlantName(p)), cultivar: quotedOf(line) } }] };
-  }
-  return {
-    items: groups.flatMap((g): LineItem[] => {
-      const text = g.join(",");
-      if (g.length === 1) return [{ text }];
-      const whole = check.part(cleanPlantName(text)).symbol;
-      if (!whole) return g.map((p) => ({ text: p }));
-      return [{ text, readings: { plants: [whole], parts: g.map((p) => cleanPlantName(p)), cultivar: quotedOf(text) } }];
-    }),
+function readLine(line: string, check?: NameCheck): { items: LineItem[] } {
+  if (!line.includes(",")) return { items: [{ text: line }] };
+  const parts = commaParts(line, check);
+  if (parts.length === 1) return { items: [{ text: line }] };
+  const shopTitle = SHOP_TITLE.test(line);
+  if (!check) return { items: shopTitle ? [{ text: line }] : parts.map((text) => ({ text })) };
+  const quoted = parts.map((p, i) => i > 0 && isQuotedOnly(p));
+  const base = parts.flatMap((_, i) => (quoted[i] ? [] : [i]));
+  const regroup = (at: number[]): PartGroup[] => {
+    const own = at.map((i) => parts[i]);
+    return groupParts(own, SHOP_TITLE.test(own.join(",")), check).map((g) => ({ ...g, at: g.at.map((k) => at[k]) }));
   };
+  // A product-title group that holds the plant before a quoted name lets that plant go, so the question stays local to it
+  // (codex review 050 round 6); a recorded comma name ("Barberry, Japanese") stays whole.
+  const groups = regroup(base).flatMap((g) => {
+    const before = g.at.find((i) => quoted[i + 1]);
+    if (before === undefined || g.at.length === 1 || g.ask || check.commaName(g.at.map((i) => parts[i])).length > 0) return [g];
+    return [{ at: [before] }, ...regroup(g.at.filter((i) => i !== before))];
+  });
+  const quoteOf = new Map<PartGroup, number>();
+  const alone: PartGroup[] = [];
+  parts.forEach((_, i) => {
+    if (!quoted[i]) return;
+    const owner = groups.find((g) => g.at.includes(i - 1));
+    if (owner && !quoteOf.has(owner)) quoteOf.set(owner, i);
+    else alone.push({ at: [i] });
+  });
+  const items = [...groups, ...alone].sort((a, b) => a.at[0] - b.at[0]).flatMap((g): LineItem[] => {
+    const q = quoteOf.get(g);
+    const own = g.at.map((i) => parts[i]).join(",");
+    const ownParts = g.at.map((i) => cleanPlantName(parts[i]));
+    if (q === undefined) return [{ text: own, ...(g.ask ? { readings: { plants: g.ask, parts: ownParts, cultivar: quotedOf(own) } } : {}) }];
+    const text = `${own},${parts[q]}`;
+    const recorded = g.at.length > 1 ? check.commaName(g.at.map((i) => parts[i])) : [];
+    const whole = check.part(cleanPlantName(text)).symbol;
+    const one = g.ask ?? (recorded.length > 0 ? recorded : whole ? [whole] : []);
+    if (one.length === 0) return [{ text: own }, { text: parts[q] }];
+    // A whole group (a recorded comma name or a product title) is one plant in the split; it keeps its commas so a recheck reads it the same.
+    const split = g.ask ? [...ownParts, cleanPlantName(parts[q])] : [withoutSizes(own).replace(/\s+/g, " ").trim(), cleanPlantName(parts[q])];
+    return [{ text, readings: { plants: one, parts: split, cultivar: quotedOf(parts[q]) } }];
+  });
+  return { items };
 }
 
 export function itemsOfLine(line: string, check?: NameCheck): string[] {
@@ -153,6 +173,7 @@ export function splitList(text: string, max = 50, check?: NameCheck): string[] {
 /**
  * The same paste with item number `at` (its place in listItems) swapped for another name, using the same line and comma
  * rules. By place, not by text, so a second line with the same words keeps its own answer (codex review 050 round 4).
+ * A line with several items is written one item per line, so its other items keep their own answers.
  */
 export function replaceItem(text: string, at: number, replacement: string, check?: NameCheck): string {
   let n = 0;
@@ -161,7 +182,8 @@ export function replaceItem(text: string, at: number, replacement: string, check
     const places = parts.map((p) => (cleanPlantName(p).length > 0 ? n++ : -1));
     if (!places.includes(at)) return line;
     if (parts.length === 1) return replacement;
-    return parts.map((p, i) => (places[i] === at ? ` ${replacement}` : p)).join(",").trim();
+    // Each item of the line goes on its own line, so the items around the one replaced keep their answers (codex review 050 round 6).
+    return parts.flatMap((p, i) => (places[i] === at ? [replacement] : places[i] < 0 ? [] : [p.trim()])).join("\n");
   }).join("\n");
 }
 
