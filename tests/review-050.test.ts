@@ -208,6 +208,20 @@ describe("P3 demo prices and the audit page", () => {
     expect(AUDIT.sentence.startsWith("6 of 74 listings whose pages name a regulated plant")).toBe(true);
     expect(AUDIT.sentence).not.toMatch(/32 of 74/);
   });
+  it("the audit sentence's numbers, plants and date come from the published data file (codex 050 round 3 P2)", async () => {
+    const { AUDIT, saleBanSpecies } = await import("../lib/audit");
+    const data = JSON.parse(fs.readFileSync("public/data/audit-public.json", "utf8"));
+    expect(AUDIT.sentence.startsWith(`${data.counts.open_and_sale_ban_in_force} of ${data.counts.page_confirms_species} listings`)).toBe(true);
+    expect(AUDIT.sentence).toContain(`at ${data.counts.sale_ban_listings_by_shop_count} of ${data.counts.sellers_read} shops`);
+    expect(saleBanSpecies).toEqual(AUDIT.saleBanPlants);
+    expect(AUDIT.readDate).toBe(data.read_date);
+    expect(AUDIT.limits).toHaveLength(3);
+    expect(JSON.stringify(data.shops.map((x: { shop: string }) => x.shop))).toMatch(/^\["Shop [A-F]"(,"Shop [A-F]")*\]$/);
+  });
+  const PUBLIC_AUDIT = `${process.env.HOME}/Hackathons/_data/cracklehacks/audit/out/audit-public.json`;
+  it.skipIf(!fs.existsSync(PUBLIC_AUDIT))("the published audit data is ck3's current public export, byte for byte", () => {
+    expect(fs.readFileSync("public/data/audit-public.json", "utf8")).toBe(fs.readFileSync(PUBLIC_AUDIT, "utf8"));
+  });
   const FACTS = `${process.env.HOME}/Hackathons/_data/cracklehacks/audit/FACTS.md`;
   it.skipIf(!fs.existsSync(FACTS))("matches the sentence in ck3's FACTS.md word for word", async () => {
     const { AUDIT } = await import("../lib/audit");

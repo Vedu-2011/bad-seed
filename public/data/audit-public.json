@@ -1,0 +1,236 @@
+{
+ "read_date": "2026-12-20",
+ "counts": {
+  "sellers_read": 6,
+  "listings_read": 15465,
+  "matched_to_usda_plant": 2181,
+  "on_a_state_law_list_by_resolver": 112,
+  "page_confirms_species": 74,
+  "page_blocks_every_listed_state": 32,
+  "page_gives_no_state_list": 10,
+  "page_leaves_a_listed_state_open": 32,
+  "open_and_sale_ban_in_force": 6,
+  "open_and_sale_not_banned_or_exempt": 22,
+  "open_but_cant_tell": 4,
+  "open_listed_but_sale_not_banned": 21,
+  "open_exempt_cultivar": 1,
+  "new_jersey_open_listings": 18,
+  "sale_ban_listings_by_shop_count": 3
+ },
+ "headline_sentences": [
+  "6 of 74 listings whose pages name a regulated plant leave open a state where the state's sale ban is in force today (Arum italicum, Buddleja davidii, Cytisus scoparius; states CA, OR, WA), at 3 of 6 shops; I placed no order, so this shows what the pages allow, not what was delivered.",
+  "22 more listings are open only where the plant is listed but its sale is not banned yet (18 are open in New Jersey, whose sale ban starts in 2030) or where the listing is an exempt cultivar; 4 cannot be settled.",
+  "The sellers get most of it right: 32 of 74 listings are blocked by the seller in every state where the plant is on a law list, and 22 more are open only where selling is not banned."
+ ],
+ "method": [
+  "I read the public catalogs of 6 online plant sellers (15,465 listings) on one day, politely: one request every 2 seconds, robots.txt obeyed, no logins and no orders.",
+  "Each listing was matched to a USDA plant, then checked against the state noxious-weed and invasive-plant lists collected for this project.",
+  "Then I opened each matching product page. I kept it only if the page names the same species, and counted a state as open if the seller's own 'does not ship to' list leaves it out.",
+  "For every open state I read the state's own rule about SELLING the plant: in force today, not in force yet, exempt cultivar, or cannot tell. Not-yet-in-force rules do not count.",
+  "Open means the page does not rule the state out. I did not place an order, so this does not show that any plant was delivered."
+ ],
+ "limits": [
+  "No order was placed. 'Open' means the seller's page does not exclude the state; checkout may still block it (some pages say a compliance system does).",
+  "Only 6 online sellers, read 2026-12-20; this is a sample, not all of the market.",
+  "Only the 32 open listings were checked against the state rules; the 32 blocked ones cannot be open, and 10 pages gave no state list.",
+  "'On a law list' follows the state list file built for this project; I read the sale rule for each open state from the state's own pages, not a lawyer's opinion.",
+  "New Jersey: the state agriculture page says the sale ban starts January 1, 2030; the statute's own wording gives about February 2030. Either way it is not in force.",
+  "Oregon and Washington exempt butterfly-bush cultivars that are proven sterile. Cultivars sold as sterile (Buzz) are counted as 'cannot tell'.",
+  "New Mexico: the weed list names the plant, but I could not read the sale clause on the official statute site (it refused automated reads), so it is 'cannot tell'.",
+  "Wisconsin: the three listings are cultivars, which the rule excludes. Washington pampas grass and black locust are Class C weeds with no sale ban."
+ ],
+ "shops": [
+  {
+   "shop": "Shop A",
+   "listings_read": 2668,
+   "law_listed_listings": 17,
+   "open_listings": 4,
+   "open_and_sale_ban_in_force": 1,
+   "open_but_sale_not_banned_or_exempt": 0,
+   "open_but_cant_tell": 3
+  },
+  {
+   "shop": "Shop B",
+   "listings_read": 4455,
+   "law_listed_listings": 13,
+   "open_listings": 4,
+   "open_and_sale_ban_in_force": 2,
+   "open_but_sale_not_banned_or_exempt": 2,
+   "open_but_cant_tell": 0
+  },
+  {
+   "shop": "Shop C",
+   "listings_read": 1365,
+   "law_listed_listings": 3,
+   "open_listings": 0,
+   "open_and_sale_ban_in_force": 0,
+   "open_but_sale_not_banned_or_exempt": 0,
+   "open_but_cant_tell": 0
+  },
+  {
+   "shop": "Shop D",
+   "listings_read": 3235,
+   "law_listed_listings": 14,
+   "open_listings": 0,
+   "open_and_sale_ban_in_force": 0,
+   "open_but_sale_not_banned_or_exempt": 0,
+   "open_but_cant_tell": 0
+  },
+  {
+   "shop": "Shop E",
+   "listings_read": 2086,
+   "law_listed_listings": 53,
+   "open_listings": 21,
+   "open_and_sale_ban_in_force": 3,
+   "open_but_sale_not_banned_or_exempt": 17,
+   "open_but_cant_tell": 1
+  },
+  {
+   "shop": "Shop F",
+   "listings_read": 1656,
+   "law_listed_listings": 12,
+   "open_listings": 3,
+   "open_and_sale_ban_in_force": 0,
+   "open_but_sale_not_banned_or_exempt": 3,
+   "open_but_cant_tell": 0
+  }
+ ],
+ "species": [
+  {
+   "species": "Albizia julibrissin",
+   "open_states": [
+    "NJ"
+   ],
+   "open_listings": 2,
+   "state_rows_by_outcome": {
+    "listed_but_sale_not_banned": 2
+   }
+  },
+  {
+   "species": "Arum italicum",
+   "open_states": [
+    "WA"
+   ],
+   "open_listings": 1,
+   "state_rows_by_outcome": {
+    "sale_banned": 1
+   }
+  },
+  {
+   "species": "Berberis thunbergii",
+   "open_states": [
+    "NJ"
+   ],
+   "open_listings": 1,
+   "state_rows_by_outcome": {
+    "listed_but_sale_not_banned": 1
+   }
+  },
+  {
+   "species": "Buddleja davidii",
+   "open_states": [
+    "OR",
+    "WA"
+   ],
+   "open_listings": 5,
+   "state_rows_by_outcome": {
+    "sale_banned": 3,
+    "can't tell": 6
+   }
+  },
+  {
+   "species": "Caragana arborescens",
+   "open_states": [
+    "WI"
+   ],
+   "open_listings": 1,
+   "state_rows_by_outcome": {
+    "exempt": 1
+   }
+  },
+  {
+   "species": "Cortaderia selloana",
+   "open_states": [
+    "WA"
+   ],
+   "open_listings": 2,
+   "state_rows_by_outcome": {
+    "listed_but_sale_not_banned": 2
+   }
+  },
+  {
+   "species": "Cytisus scoparius",
+   "open_states": [
+    "CA"
+   ],
+   "open_listings": 3,
+   "state_rows_by_outcome": {
+    "sale_banned": 3
+   }
+  },
+  {
+   "species": "Euonymus alatus",
+   "open_states": [
+    "NJ",
+    "WI"
+   ],
+   "open_listings": 3,
+   "state_rows_by_outcome": {
+    "listed_but_sale_not_banned": 3,
+    "exempt": 1
+   }
+  },
+  {
+   "species": "Hedera helix",
+   "open_states": [
+    "NJ"
+   ],
+   "open_listings": 2,
+   "state_rows_by_outcome": {
+    "listed_but_sale_not_banned": 2
+   }
+  },
+  {
+   "species": "Miscanthus sinensis",
+   "open_states": [
+    "NJ"
+   ],
+   "open_listings": 9,
+   "state_rows_by_outcome": {
+    "listed_but_sale_not_banned": 9
+   }
+  },
+  {
+   "species": "Robinia pseudoacacia",
+   "open_states": [
+    "WA",
+    "WI"
+   ],
+   "open_listings": 1,
+   "state_rows_by_outcome": {
+    "listed_but_sale_not_banned": 1,
+    "exempt": 1
+   }
+  },
+  {
+   "species": "Saccharum ravennae",
+   "open_states": [
+    "NM"
+   ],
+   "open_listings": 1,
+   "state_rows_by_outcome": {
+    "can't tell": 1
+   }
+  },
+  {
+   "species": "Wisteria sinensis",
+   "open_states": [
+    "NJ"
+   ],
+   "open_listings": 1,
+   "state_rows_by_outcome": {
+    "listed_but_sale_not_banned": 1
+   }
+  }
+ ]
+}
