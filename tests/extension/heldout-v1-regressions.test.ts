@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cleanPlantName } from "../../lib/clean";
-import { loadIndex } from "../../lib/data";
-import { matchName } from "../../lib/match";
+import { loadBundle } from "../../lib/data";
+import { indexFor, matchName } from "../../lib/match";
 
 // These are the 15 incorrect answers from the original shop-audit resolver run.
 // Use its hand-labelled answers to check the matcher shared by the web app and extension.
@@ -25,7 +25,7 @@ const cases: [number, string, string | null][] = [
 ];
 
 describe("name regressions from the v1 held-out set", () => {
-  const index = loadIndex();
+  const index = indexFor(loadBundle());
 
   it.each(cases)("v1 row %i resolves %j to its labelled name", (_row, title, expected) => {
     const match = matchName(cleanPlantName(title), index);
