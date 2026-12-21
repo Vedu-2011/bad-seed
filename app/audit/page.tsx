@@ -10,7 +10,7 @@ export default function Audit() {
       <h1>Shop audit</h1>
       <p className="lead">{AUDIT.sentence}</p>
       <p>Source: {AUDIT.source}, read {formatAsOf(AUDIT.readDate)}. The shops are not named.</p>
-      <h2>What “open” means</h2>
+      <h2>What this does and doesn’t show</h2>
       <ul>{AUDIT.limits.map((l) => <li key={l}>{l}</li>)}</ul>
     </>
   );
