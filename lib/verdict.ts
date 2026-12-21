@@ -1,7 +1,7 @@
 import type { DataBundle, ListEntry, NameMatch, NoteLink, Rung, Taxon, Verdict, VerdictResult } from "./schema";
 import { matchName, indexFor, type NameIndex } from "./match";
 import { effectOf, isSeedOnly, phaseInFor, RUNG_LABEL, EXEMPTIONS_MAY_APPLY } from "./copy";
-import { normalizeKey } from "./clean";
+import { normalizeKey, type TwoReadings } from "./clean";
 import { dateSentence, stillListed, todayISO } from "./dates";
 import { stateName } from "./states";
 
@@ -27,6 +27,20 @@ export function rungOfEntry(e: ListEntry): Rung {
 /** The ONE verdict function. The site and the extension both call it, so their answers cannot disagree. */
 export function verdictFor(input: string, state: string, bundle: DataBundle, index: NameIndex = indexFor(bundle), today: string = todayISO()): Verdict {
   return verdictFromMatch(matchName(input, index), state, bundle, index, today);
+}
+
+/**
+ * A comma line that reads as one plant or as separate plants ("Spurge, Myrtle"): "Can't tell", never a guess (codex review 050 P1).
+ * The card says what the one plant is in this state and offers both readings to check.
+ */
+export function verdictForReadings(input: string, readings: TwoReadings, state: string, bundle: DataBundle, index: NameIndex = indexFor(bundle), today: string = todayISO()): Verdict {
+  const candidates = candidatesFor(readings.plants, state, bundle, index, today);
+  const one = candidates.map((c) => `${c.name}, ${c.words}`).join("; or ");
+  const reason = `This could be one plant${one ? ` (${one})` : ""} or ${readings.parts.length} plants: ${readings.parts.join(" and ")}. I won't guess. Check the one you mean.`;
+  return {
+    input_text: input, state, rung: "CT", result: "Can't tell", usda_symbol: null, name: "", common_name: "", entries: [], top: null, reason,
+    ...(candidates.length ? { candidates } : {}), split: readings.parts,
+  };
 }
 
 /** Which rows a state's verdicts use: its own lists plus the federal list. */

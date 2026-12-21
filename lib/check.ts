@@ -1,7 +1,7 @@
 /** Server side: check a pasted list for one state and build everything the result page shows. */
 import { loadBundle, loadIndex, loadSwaps, loadStates } from "./data";
-import { splitList, type NameCheck } from "./clean";
-import { verdictFor, rowsFor } from "./verdict";
+import { listItems, type NameCheck } from "./clean";
+import { verdictFor, verdictForReadings, rowsFor } from "./verdict";
 import { nameCheckFor } from "./match";
 import { fixCart, reportDraft, swapsFor, type SwapPick } from "./actions";
 import { missingWords } from "./copy";
@@ -14,13 +14,23 @@ const MAX_CODE_SHOWN = 12;
 const DEFAULT_STATE = "CA";
 
 /**
+ * Why a state gets the federal check only. A state whose only rows are seed laws (KY, LA) has lists loaded, but none flags a
+ * live plant, so the notice says that instead of "no lists loaded" (codex review 050 round 3).
+ */
+function federalOnlyNotice(st: string, hasSeedLaw: boolean): string {
+  return hasSeedLaw
+    ? `The ${st} lists I have only cover weed seed in seed sold for planting, which never flags a live plant. So this checks live plants against the federal noxious weed list. A plant can still be on ${st}'s other lists.`
+    : `I don't have ${st}'s own lists loaded yet, so this only checks the federal noxious weed list. A plant can still be on ${st}'s lists.`;
+}
+
+/**
  * A valid state with no rows loaded stays that state and gets the federal check only (review finding 4).
  * An unknown code gets a friendly message and no verdicts. No state at all → the default.
  */
 export function checkList(text: string, wanted: string | undefined, nameCheck: NameCheck = nameCheckFor(loadIndex())) {
   const states = loadStates();
   const code = (wanted ?? "").trim().toUpperCase();
-  const all = splitList(text, Number.POSITIVE_INFINITY, nameCheck);
+  const all = listItems(text, Number.POSITIVE_INFINITY, nameCheck);
   if (code && !STATE_NAMES[code]) {
     const shown = (wanted ?? "").trim().slice(0, MAX_CODE_SHOWN);
     return {
@@ -36,14 +46,16 @@ export function checkList(text: string, wanted: string | undefined, nameCheck: N
   const swapsState = loadSwaps()[state];
   const listed = new Set(rowsFor(bundle, state).map((e) => e.usda_symbol));
   const lines = all.slice(0, MAX_LINES);
-  const verdicts = lines.map((l) => verdictFor(l, state, bundle, index));
+  const verdicts = lines.map((l) => (l.readings
+    ? verdictForReadings(l.text, l.readings, state, bundle, index)
+    : verdictFor(l.text, state, bundle, index)));
   const swapsOf = (v: Verdict): SwapPick[] => swapsFor(v, swapsState, index.bySymbol, listed);
   const missing = (bundle.missing_lists?.[state] ?? []).map((m) => missingWords(state, m));
   const st = stateName(state);
   return {
     state,
     invalid: false as boolean,
-    notice: loaded ? null : `I don't have ${st}'s own lists loaded yet, so this only checks the federal noxious weed list. A plant can still be on ${st}'s lists.`,
+    notice: loaded ? null : federalOnlyNotice(st, bundle.entries.some((e) => e.state === state)),
     total: all.length,
     capped: all.length > MAX_LINES,
     missing,

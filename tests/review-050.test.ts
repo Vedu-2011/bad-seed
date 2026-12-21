@@ -61,17 +61,45 @@ describe("P1 comma split keeps full names and splits lists with sizes", () => {
     expect(r.items[0].v.rung).toBe(v("cattail", "OH").rung);
     expect(r.items[1].v.rung).toBe("CT");
   });
-  it("a name recorded with a comma stays whole even with a size: NY Buckthorn, Glossy, 1 gal. = Frangula alnus (codex 050 P1)", () => {
+  it("a comma line that reads two ways asks instead of guessing: UT Spurge, Myrtle (codex 050 round 3 P1)", () => {
+    const r = checkList("Spurge, Myrtle", "UT");
+    expect(r.items).toHaveLength(1);
+    const x = r.items[0].v;
+    expect(x.rung).toBe("CT");
+    expect(x.candidates?.map((c) => c.name)).toEqual(["Euphorbia myrsinites"]);
+    expect(x.candidates?.[0].words).toMatch(/utah/i);
+    expect(x.split).toEqual(["Spurge", "Myrtle"]);
+    expect(x.reason).toMatch(/could be one plant .* or 2 plants: Spurge and Myrtle/);
+    expect(replaceItem("Spurge, Myrtle", x.input_text, x.split!.join("\n"), check)).toBe("Spurge\nMyrtle");
+  });
+  it("NY Buckthorn, Glossy, 1 gal. never silently drops glossy buckthorn: it asks, naming Frangula alnus and its NY status", () => {
     expect(splitList("Buckthorn, Glossy, 1 gal.", 50, check)).toEqual(["Buckthorn Glossy"]);
     const r = checkList("Buckthorn, Glossy, 1 gal.", "NY");
     expect(r.items).toHaveLength(1);
-    expect(r.items[0].v.name).toBe("Frangula alnus");
-    expect(r.items[0].v.rung).toBe(v("Frangula alnus", "NY").rung);
-    expect(["BAN", "LAW"]).toContain(r.items[0].v.rung);
+    const x = r.items[0].v;
+    expect(x.rung).toBe("CT");
+    expect(x.candidates?.[0].name).toBe("Frangula alnus");
+    expect(x.candidates?.[0].words).toBe("banned from sale in New York");
+    expect(v("Frangula alnus", "NY").rung).toBe("BAN");
+    expect(x.split).toEqual(["Buckthorn", "Glossy"]);
   });
-  it("a comma name that is really two names splits when a part already names that plant", () => {
-    expect(check.commaName(["Giant Bentgrass", " Redtop"]).length).toBeGreaterThan(0);
-    expect(splitList("Giant Bentgrass, Redtop", 50, check)).toEqual(["Giant Bentgrass", "Redtop"]);
+  it("a recorded comma name with a part that names nothing stays one plant: PA Barberry, Japanese = BAN, no question", () => {
+    const x = checkList("Barberry, Japanese", "PA").items[0].v;
+    expect(x.rung).toBe("BAN");
+    expect(x.split).toBeUndefined();
+  });
+  it("a quoted cultivar stays with its plant: OR Burning bush, 'Fireball', 3 gal = 1 card (codex 050 round 3 P2)", () => {
+    expect(splitList("Burning bush, 'Fireball', 3 gal", 50, check)).toEqual(["Burning bush 'Fireball'"]);
+    const r = checkList("Burning bush, 'Fireball', 3 gal", "OR");
+    expect(r.items).toHaveLength(1);
+    expect(r.items[0].v.name).toBe("Euonymus alatus");
+  });
+  it("a comma name that is really a list splits when every part names a plant and one part is that plant", () => {
+    expect(check.commaName(["Alligatorweed", " Pigweed"])).toEqual(["ALPH"]);
+    expect(splitList("Alligatorweed, Pigweed", 50, check)).toEqual(["Alligatorweed", "Pigweed"]);
+    // a part that names nothing keeps the recorded name whole
+    expect(splitList("Giant Bentgrass, Redtop", 50, check)).toEqual(["Giant Bentgrass Redtop"]);
+    expect(checkList("Giant Bentgrass, Redtop", "CA").items[0].v.name).toBe("Agrostis gigantea");
   });
   it("the name check remembers its answers and skips typo suggestions", () => {
     const fresh = nameCheckFor(index);
@@ -161,6 +189,12 @@ describe("P2 the state picker offers every state + DC", () => {
       expect(all[s]).toMatch(/\(federal list only\)$/);
     }
     expect(all.GA).toBe("Georgia");
+  });
+  it("Kentucky's notice says its seed laws never flag a live plant, not that no lists are loaded (codex 050 round 3 P2)", () => {
+    const ky = checkList("Cirsium arvense", "KY");
+    expect(ky.notice).toMatch(/only cover weed seed in seed sold for planting/);
+    expect(ky.notice).not.toMatch(/loaded yet/);
+    expect(checkList("Cirsium arvense", "AZ").notice).toMatch(/loaded yet/);
   });
   it("a mistyped state code still gets a picker with Arizona in it", () => {
     const r = checkList("Scotch broom", "AZX");

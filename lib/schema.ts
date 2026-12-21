@@ -71,6 +71,7 @@ export const Verdict = z.object({
   reason: z.string(),
   candidates: z.array(z.object({ symbol: z.string(), name: z.string(), words: z.string() })).optional(), // name fits more than one plant
   suggestion: z.string().optional(), // "Did you mean …?" after a typo; never a verdict
+  split: z.array(z.string()).optional(), // a comma line that may be several plants: the parts, offered as "Check as N plants"
   links: z.array(NoteLink).optional(), // sources for notes in the reason (exempt variety, seed law, NJDA guidance); never set the verdict
 });
 export type Verdict = z.infer<typeof Verdict>;
