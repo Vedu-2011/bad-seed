@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { DataBundle } from "../lib/schema";
 import { buildIndex, type NameOnly } from "../lib/match";
 import { verdictFor, rungOfEntry } from "../lib/verdict";
-import { RUNG_LABEL, entryWords } from "../lib/copy";
+import { RUNG_LABEL, entryWords, isSeedOnly } from "../lib/copy";
 import { offeredStates } from "../lib/states";
 
 // The real data (public-data/live). Each expectation below was read off the list row in lists.json.
@@ -53,7 +53,7 @@ describe("live data: every row in every offered state", () => {
     const bad: string[] = [];
     const bySym = new Map(bundle.taxa.map((t) => [t.usda_symbol, t]));
     for (const e of bundle.entries) {
-      if (e.state === "US") continue;
+      if (e.state === "US" || isSeedOnly(e)) continue; // seed-law rows never flag a live plant (job 040, review finding 2)
       const x = v(bySym.get(e.usda_symbol)!.accepted_name, e.state);
       const order = ["BAN", "LAW", "VAR", "REG", "ADV", "NL", "CT"];
       if (x.usda_symbol !== e.usda_symbol || !x.entries.includes(e) || order.indexOf(x.rung) > order.indexOf(rungOfEntry(e))) bad.push(`${e.state} ${e.usda_symbol}`);

@@ -7,7 +7,7 @@ import { stateName } from "./states";
  */
 export const RUNG_LABEL: Record<Rung, (state: string, top?: ListEntry | null) => string> = {
   BAN: (s) => `Banned from sale in ${stateName(s)}`,
-  LAW: (s, top) => (top?.state === "US" ? "On the federal noxious weed list" : `On ${stateName(s)}'s noxious weed list`),
+  LAW: (s, top) => (top?.state === "US" ? "On the federal noxious weed list" : top && phaseInFor(top) ? `On ${stateName(s)}'s invasive plant list` : `On ${stateName(s)}'s noxious weed list`),
   VAR: () => "Depends on the variety",
   REG: (s) => `Allowed in ${stateName(s)}, with rules`,
   ADV: (s) => `On ${stateName(s)}'s invasive list (advice, not a law)`,
@@ -23,14 +23,53 @@ export const RUNG_TONE: Record<Rung, "bad" | "warn" | "info" | "ok" | "na"> = {
   BAN: "bad", LAW: "bad", VAR: "warn", REG: "warn", ADV: "info", NL: "ok", CT: "na",
 };
 
-/** Words for one list row, used in the detail lines under a verdict. */
+/**
+ * Lists whose start dates and exemptions I haven't reconciled with the law yet (review 2026-12-20, finding 3).
+ * Their rows get membership words only: no dates, no ban words, no report draft.
+ */
+export interface PhaseIn { list: string; words: string; url: string }
+export const PHASE_IN: Record<string, PhaseIn> = {
+  NJ: {
+    list: "New Jersey Prohibited Invasive Plant List",
+    words: "sale and growing limits phase in under P.L. 2025, c.290",
+    url: "https://www.nj.gov/agriculture/divisions/pi/prog/InvasivePlants.shtml",
+  },
+};
+export const phaseInFor = (e: ListEntry): PhaseIn | null => (PHASE_IN[e.state]?.list === e.list_name ? PHASE_IN[e.state] : null);
+
+/** Seed-law rows: the plant is listed only as a weed seed in seed sold for planting. They never flag a live plant. */
+const SEED_ONLY = /weed seed in seed sold for planting/i;
+export const isSeedOnly = (e: ListEntry): boolean => (e.limits ?? []).some((l) => SEED_ONLY.test(l));
+
+export const EXEMPTIONS_MAY_APPLY = "exemptions may apply";
+
+/** Words for one list row, used in the detail lines under a verdict and in the report draft. Scoped rows never read as a flat ban. */
 export function entryWords(e: ListEntry): string {
+  const st = stateName(e.state);
+  if (isSeedOnly(e)) return `On ${st}'s seed law, only as a weed seed in seed sold for planting`;
+  const phase = phaseInFor(e);
+  if (phase) return `On ${st}'s invasive plant list; ${phase.words}${e.variety_only ? `; some varieties are exempt` : ""}`;
   const effect = effectOf(e);
-  if (effect === "sale_ban") return `Banned from sale in ${stateName(e.state)}`;
-  if (effect === "regulated") return `Allowed in ${stateName(e.state)}, with rules`;
-  if (effect === "advisory") return `On ${stateName(e.state)}'s invasive list (advice, not a law)`;
-  return e.state === "US" ? "On the federal noxious weed list" : `On ${stateName(e.state)}'s noxious weed list`;
+  if (effect === "regulated") return `Allowed in ${st}, with rules`;
+  if (effect === "advisory") return `On ${st}'s invasive list (advice, not a law)`;
+  const list = e.state === "US" ? "On the federal noxious weed list" : `On ${st}'s noxious weed list`;
+  if (e.variety_only) return `${list} for some varieties only; ${EXEMPTIONS_MAY_APPLY}`;
+  if (effect === "sale_ban") return `Banned from sale in ${st}`;
+  return list;
 }
+
+/** Limit lines as people should read them. Phase-in rows drop their unreconciled start dates. */
+export function shownLimits(e: ListEntry): string[] {
+  const lines = e.limits ?? [];
+  const kept = phaseInFor(e) ? lines.filter((l) => !/ from \d{4}-\d{2}-\d{2}$/.test(l) && !/\b(19|20)\d{2}\b/.test(l)) : lines;
+  return kept.map(prettyDates);
+}
+
+/** "The law says" lead-in: a row that names only some kinds says so, so the quote never reads as covering every kind. */
+export const quoteLead = (e: ListEntry): string => (e.variety_only ? "The law says, for the kinds it names" : "The law says");
+
+const ISO_DAY = /\b(\d{4}-\d{2}-\d{2})\b/g;
+const prettyDates = (line: string): string => line.replace(ISO_DAY, (d) => formatAsOf(d));
 
 /** Old data (sample) has no legal_effect: law lists are on_law_list, council lists advisory. Never sale_ban without a quote. */
 export function effectOf(e: ListEntry): NonNullable<ListEntry["legal_effect"]> {

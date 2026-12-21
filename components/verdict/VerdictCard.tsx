@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { ListEntry, Verdict } from "@/lib/schema";
-import { HACCP_URL, ISCC_URL, RUNG_ICON, RUNG_TONE, entryWords, formatAsOf } from "@/lib/copy";
+import { HACCP_URL, ISCC_URL, RUNG_ICON, RUNG_TONE, entryWords, formatAsOf, quoteLead, shownLimits } from "@/lib/copy";
 import { usdaUrl, type ReportDraft as Draft, type SwapPick } from "@/lib/actions";
 import { stateName } from "@/lib/states";
-import { chipWords, prettyLimit } from "@/lib/dates";
+import { chipWords } from "@/lib/dates";
 import { ReportDraft } from "../actions/ReportDraft";
 import s from "./verdict.module.css";
 
@@ -18,11 +18,12 @@ export function VerdictChip({ v }: { v: Verdict }) {
 
 /** One list row: its words, any limits, the law's quote, and the source link with its date. */
 export function EntryRow({ e }: { e: ListEntry }) {
+  const limits = shownLimits(e);
   return (
     <li className={s.row}>
       <p><strong>{entryWords(e)}</strong>{e.listed_as ? <> as “{e.listed_as}”</> : null}</p>
-      {e.limits && e.limits.length > 0 && <ul>{e.limits.map((l, i) => <li key={i}>{prettyLimit(l)}</li>)}</ul>}
-      {e.sale_quote && <p className={s.quote}>The law says: “{e.sale_quote}”{e.sale_quote_where ? ` (${e.sale_quote_where})` : ""}</p>}
+      {limits.length > 0 && <ul>{limits.map((l, i) => <li key={i}>{l}</li>)}</ul>}
+      {e.sale_quote && <p className={s.quote}>{quoteLead(e)}: “{e.sale_quote}”{e.sale_quote_where ? ` (${e.sale_quote_where})` : ""}</p>}
       <p className={s.src}>Source: <a href={e.source_url} target="_blank" rel="noreferrer">{e.list_name}</a>, {formatAsOf(e.as_of)}</p>
     </li>
   );
@@ -95,7 +96,7 @@ export function VerdictCard({ v, swaps, draft, missing, recheck }: VerdictCardPr
       {draft && <ReportDraft draft={draft} />}
       {v.usda_symbol && (
         <p className={s.links}>
-          <Link href={`/plant/${v.usda_symbol}`}>Every state's lists for this plant</Link>
+          <Link href={`/plant/${v.usda_symbol}`}>Every list that names this exact plant</Link>
           <a href={usdaUrl(v.usda_symbol)} target="_blank" rel="noreferrer">USDA plant page</a>
         </p>
       )}

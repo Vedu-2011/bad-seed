@@ -124,17 +124,22 @@ export function matchName(input: string, index: NameIndex): NameMatch {
   const keys = [normalizeKey(input), normalizeKey(input.replace(QUOTED, " "))];
   const words = keys[1].split(" ");
   if (words.length > 2 && index.sciKeys.has(words.slice(0, 2).join(" "))) keys.push(words.slice(0, 2).join(" ")); // "Buddleja davidii Black Knight"
+  // The cultivar the match dropped, so a list's named exemption ('Fine Line') can be checked against it.
+  const quoted = (input.match(QUOTED) ?? []).map((q) => q.slice(1, -1).trim()).filter(Boolean).join(" ");
+  const typedRest = input.replace(QUOTED, " ").trim().split(/\s+/).slice(2).join(" ");
   let many = false;
   let candidates: string[] = [];
-  for (const key of keys) {
+  for (const [i, key] of keys.entries()) {
     const r = lookup(key, index);
     many ||= r.many;
     if (r.many && candidates.length === 0) candidates = r.candidates;
     if (r.hit) {
       const { taxon, how } = r.hit;
+      const cultivar = i === 0 ? "" : [quoted, i === 2 ? typedRest : ""].filter(Boolean).join(" ");
       return {
         input_text: input, proposed_name: taxon.accepted_name, usda_symbol: taxon.usda_symbol, how,
         confidence_note: how === "exact" ? "Name matches exactly." : "Matched an older or alternate name.",
+        ...(cultivar ? { cultivar_text: cultivar } : {}),
       };
     }
   }

@@ -23,11 +23,12 @@ describe("rows with a date", () => {
     const v = verdictFor("Populus alba", "WI", bundle, index, AFTER);
     expect(v.entries.some((e) => e.state === "WI")).toBe(false);
   });
-  it("New Jersey: English ivy shows when growing and selling bans start", () => {
-    const v = verdictFor("English ivy", "NJ", bundle, index, BEFORE);
-    expect(v.reason).toContain("Growing it for sale is banned starting Jan 1, 2027.");
-    expect(v.reason).toContain("Selling it is banned starting Jan 1, 2030.");
-    expect(verdictFor("English ivy", "NJ", bundle, index, AFTER).reason).toContain("Growing it for sale has been banned since Jan 1, 2027.");
+  it("New Jersey: English ivy says it is on the list and names the law, with no start dates until they are reconciled (job 040)", () => {
+    for (const day of [BEFORE, AFTER]) {
+      const v = verdictFor("English ivy", "NJ", bundle, index, day);
+      expect(v.reason).toContain("P.L. 2025, c.290");
+      expect(v.reason).not.toMatch(/2027|2030|banned/);
+    }
   });
   it("parses the two date shapes and prints dates for people", () => {
     expect(datesOf({ ...bundle.entries[0], limits: ["Comes off the list 2027-01-01"] }).ends).toBe("2027-01-01");

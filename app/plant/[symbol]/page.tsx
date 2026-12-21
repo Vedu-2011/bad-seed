@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadBundle, loadIndex } from "@/lib/data";
 import { stateName } from "@/lib/states";
+import { currentRows, todayISO } from "@/lib/dates";
 import { usdaUrl } from "@/lib/actions";
 import { EntryRow } from "@/components/verdict/VerdictCard";
 import s from "@/components/verdict/verdict.module.css";
@@ -10,8 +11,8 @@ export default async function Plant({ params }: { params: Promise<{ symbol: stri
   const { symbol } = await params;
   const taxon = loadIndex().bySymbol.get(symbol);
   if (!taxon) notFound();
-  const entries = loadBundle().entries
-    .filter((e) => e.usda_symbol === symbol)
+  // Rows past their "comes off the list" day are dropped, the same as the checker does.
+  const entries = currentRows(loadBundle().entries.filter((e) => e.usda_symbol === symbol), todayISO())
     .sort((a, b) => (a.state === "US" ? -1 : b.state === "US" ? 1 : stateName(a.state).localeCompare(stateName(b.state))));
   const states = new Set(entries.map((e) => e.state));
   const title = taxon.common_names[0] ? taxon.common_names[0].charAt(0).toUpperCase() + taxon.common_names[0].slice(1) : taxon.accepted_name;
@@ -22,6 +23,7 @@ export default async function Plant({ params }: { params: Promise<{ symbol: stri
       {entries.length === 0
         ? <p>I have no list that names this plant. That doesn't make it native or harmless.</p>
         : <p>{entries.length === 1 ? "1 list names it" : `${entries.length} list rows name it`}, in {states.size === 1 ? "1 place" : `${states.size} places`} (the federal list counts as one).</p>}
+      <p>Lists that name a whole group, like a genus, show on your check, not here.</p>
       <ul className={s.rows}>{entries.map((e, i) => <EntryRow e={e} key={i} />)}</ul>
       <p><Link href="/">Check a list</Link></p>
     </>

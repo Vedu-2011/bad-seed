@@ -3,6 +3,7 @@ import { loadBundle, STATES } from "@/lib/data";
 import { indexFor } from "@/lib/match";
 import { verdictFor } from "@/lib/verdict";
 import { RUNG_LABEL, entryWords } from "@/lib/copy";
+import { currentRows, todayISO } from "@/lib/dates";
 import { Hero, type StateStat } from "@/components/design/Hero";
 import { SeedCard, SeedCardStyles } from "@/components/design/SeedCard";
 import { kindFor } from "@/components/design/seed-card-data";
@@ -21,8 +22,9 @@ function prettyDate(iso: string): string {
 /** Distinct plants and lists the checker uses for a state: that state's rows plus the federal list (the verdict function applies it everywhere). */
 function statsFor(b: DataBundle): Record<string, StateStat> {
   const out: Record<string, StateStat> = {};
+  const live = currentRows(b.entries, todayISO()); // rows past their end date don't count, as in the checker
   for (const [code, name] of Object.entries(STATES)) {
-    const rows = b.entries.filter((e) => e.state === code || e.state === "US");
+    const rows = live.filter((e) => e.state === code || e.state === "US");
     out[code] = { name, plants: new Set(rows.map((e) => e.usda_symbol)).size, lists: new Set(rows.map((e) => e.list_name)).size };
   }
   return out;

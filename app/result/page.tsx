@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { STATES } from "@/lib/data";
 import { checkList, MAX_LINES } from "@/lib/check";
-import { cleanPlantName } from "@/lib/clean";
+import { replaceItem } from "@/lib/clean";
+import { stateName } from "@/lib/states";
 import { VerdictCard } from "@/components/verdict/VerdictCard";
 import { FixMyCart } from "@/components/actions/FixMyCart";
 import { StatePicker } from "@/components/verdict/StatePicker";
@@ -11,18 +12,20 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
   const sp = await searchParams;
   const list = typeof sp.list === "string" ? sp.list : "";
   const r = checkList(list, typeof sp.state === "string" ? sp.state : undefined);
-  const name = STATES[r.state];
+  const name = r.invalid ? "" : stateName(r.state);
+  // A valid state with no lists loaded still shows in the picker, so the select matches the page.
+  const pickerStates = r.state && !STATES[r.state] ? { ...STATES, [r.state]: `${name} (federal list only)` } : STATES;
   /** The same check, with the line the person typed swapped for another name. */
   const recheckFor = (typed: string) => (replacement: string) => {
-    const lines = list.split("\n").map((l) => (cleanPlantName(l) === typed ? replacement : l));
-    return `/result?${new URLSearchParams({ state: r.state, list: lines.join("\n") }).toString()}`;
+    return `/result?${new URLSearchParams({ state: r.state, list: replaceItem(list, typed, replacement) }).toString()}`;
   };
   return (
     <>
-      <h1>Your plants in {name}</h1>
-      {r.total > 0 && <StatePicker state={r.state} list={list} states={STATES} />}
+      <h1>{r.invalid ? "Pick your state" : `Your plants in ${name}`}</h1>
+      {r.notice && <p className={s.missing} role="status">{r.notice}</p>}
+      {(r.total > 0 || r.invalid) && <StatePicker state={r.state || "CA"} list={list} states={pickerStates} />}
       {r.missing.map((m, i) => <p className={s.missing} key={i}>{m}</p>)}
-      {r.total === 0 && (
+      {r.total === 0 && !r.invalid && (
         <section className={s.panel}>
           <h2>I didn't see any plants</h2>
           <p>Paste one plant name per line, like “Burning bush” or “Scotch broom 1 gal.”</p>

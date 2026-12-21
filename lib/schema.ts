@@ -41,6 +41,7 @@ export const NameMatch = z.object({
   confidence_note: z.string(),
   candidates: z.array(z.string()).optional(), // USDA symbols when the name fits more than one plant
   suggestion: z.string().optional(), // a listed plant's name one or two letters away from a name I couldn't find
+  cultivar_text: z.string().optional(), // a quoted cultivar ('Fine Line') or the words after a two-word scientific name
   variety_text: z.string().optional(), // words before the plant type that look like a variety/trade name ("Pink Cascade")
 });
 export type NameMatch = z.infer<typeof NameMatch>;

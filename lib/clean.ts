@@ -17,12 +17,31 @@ export function cleanPlantName(raw: string): string {
   return s.replace(/[,;|]+/g, " ").replace(/\s+/g, " ").trim();
 }
 
+/**
+ * Comma rule: a line with a digit, price, pot or pack word is ONE shop title, so its commas stay inside it
+ * ("Butterfly Bush, 3 Gal. Pot"). Any other line with commas is a list: "Burning bush, Scotch broom" = 2 plants.
+ */
+const SHOP_TITLE = /\d|\$|\b(pots?|containers?|pack)\b/i;
+export function itemsOfLine(line: string): string[] {
+  return line.includes(",") && !SHOP_TITLE.test(line) ? line.split(",") : [line];
+}
+
 export function splitList(text: string, max = 50): string[] {
   return text
     .split(/\r?\n/)
+    .flatMap(itemsOfLine)
     .map((l) => cleanPlantName(l))
     .filter((l) => l.length > 0)
     .slice(0, max);
+}
+
+/** The same paste with one checked item swapped for another name, using the same line and comma rules as splitList. */
+export function replaceItem(text: string, typed: string, replacement: string): string {
+  return text.split(/\r?\n/).map((line) => {
+    const parts = itemsOfLine(line);
+    if (parts.length === 1) return cleanPlantName(line) === typed ? replacement : line;
+    return parts.map((p) => (cleanPlantName(p) === typed ? ` ${replacement}` : p)).join(",").trim();
+  }).join("\n");
 }
 
 export function normalizeKey(name: string): string {

@@ -37,11 +37,14 @@ export default function Method() {
         <li><strong>On the invasive list (advice, not a law)</strong>: a council or advisory list. It's good advice, but it is not a law.</li>
         <li><strong>Not on any list I check</strong>: none of my lists name it. That doesn't make it native or harmless.</li>
         <li><strong>Can't tell</strong>: I couldn't match the name to exactly one plant. If the name fits a few plants, I say what each one is in your state and let you pick.</li>
-        <li><strong>Dates</strong>: when a list says a rule starts or ends on a date, like New Jersey's phased bans or plants coming off Wisconsin's updated list, I show the date instead of a plain yes or no.</li>
+        <li><strong>Dates</strong>: when a list says a plant comes off it on a date, like Wisconsin's updated list, I show the date instead of a plain yes or no.</li>
+        <li><strong>New Jersey</strong>: its new law (P.L. 2025, c.290) phases in sale and growing limits, with exceptions. I haven't matched the start dates to the law yet, so I only say a plant is on New Jersey's invasive plant list and link the <a href="https://www.nj.gov/agriculture/divisions/pi/prog/InvasivePlants.shtml" target="_blank" rel="noreferrer">state's page</a>. I don't offer a report for these.</li>
+        <li><strong>Seed laws</strong>: some states list a plant only as a weed seed in seed sold for planting. That's about seed purity, so it never flags a live plant. I mention it in the answer.</li>
+        <li><strong>Named exemptions</strong>: if a list exempts a variety by name, like Pennsylvania's ‘Fine Line’ buckthorn, and your listing names it, that row doesn't count.</li>
       </ul>
 
       <h2 id="accuracy">How often I read the name right</h2>
-      <p>I tested the name reader on {bench.total} made-up shop titles it had never seen. It got <strong>{bench.right} right, {bench.wrong} wrong</strong>, and said “Can't tell” on {bench.cant_tell}. I tuned it on a different set of {bench.total} titles first, so I don't count that set: a score on names I tuned on looks better than it really is.</p>
+      <p>I tested the name reader on {bench.total} made-up shop titles it had never seen. It got <strong>{bench.right} right, {bench.wrong} wrong</strong>, and said “Can't tell” on {bench.cant_tell}. I tuned it on a different set of made-up titles first, so I don't count that set: a score on names I tuned on looks better than it really is.</p>
       <p>That was one run on {formatAsOf(bench.completed_at_utc.slice(0, 10))} of the shop-audit name reader, with AI {bench.ai_enabled ? "on" : "off"} (commit {bench.resolver_commit.slice(0, 7)}). The paste box and the extension use their own matcher on the same USDA name list, and this test didn't score it. It also doesn't measure real shop pages or whether each state's answer is right. <a href={BENCHMARK_FILE}>The scores as JSON</a>.</p>
 
       <h2 id="not-a-guarantee">A clean result is not a guarantee</h2>
@@ -52,7 +55,7 @@ export default function Method() {
       </ul>
 
       <h2 id="sources">Sources</h2>
-      <p>{b.entries.length.toLocaleString("en-US")} list rows from {lists} lists: the federal noxious weed list (7 CFR 360.200) and lists for {states.length} states. Each row was read from the state's own page or law and keeps its link and date. Every verdict shows them. Data built {formatAsOf(b.as_of)}.</p>
+      <p>{b.entries.length.toLocaleString("en-US")} list rows from {lists} lists: the federal noxious weed list (7 CFR 360.200) and lists for {states.length} states. Each row was read from the state's own page or law and keeps its link and date. Every answer that a list flags shows its row with that link and date. “Not on any list” and “Can't tell” answers have no row to show. Data built {formatAsOf(b.as_of)}.</p>
 
       <h2>Lists I don't have yet</h2>
       {missing.length === 0 ? <p>None.</p> : (

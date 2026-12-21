@@ -4,8 +4,8 @@
  */
 import { findPlantName } from "../../lib/pagename";
 import { verdictFor, rowsFor } from "../../lib/verdict";
-import { RUNG_ICON, RUNG_TONE, entryWords, formatAsOf, missingWords } from "../../lib/copy";
-import { chipWords, prettyLimit } from "../../lib/dates";
+import { RUNG_ICON, RUNG_TONE, entryWords, formatAsOf, missingWords, shownLimits } from "../../lib/copy";
+import { chipWords } from "../../lib/dates";
 import { indexFor } from "../../lib/match";
 import { fixCart, reportDraft, swapsFor, mailtoFor, usdaUrl, type SwapPick } from "../../lib/actions";
 import { expandBundle } from "../../lib/ext-bundle";
@@ -177,7 +177,7 @@ function buildCard(name: string, state: string, listing: string): HTMLElement {
   for (const e of v.entries) {
     const row = el("div", "", "margin-top:6px;padding:6px 8px;border-radius:8px;background:#f3eedf;font-size:14px");
     row.append(el("div", entryWords(e) + (e.listed_as ? ` as “${e.listed_as}”` : ""), "font-weight:700"));
-    for (const l of e.limits ?? []) row.append(el("div", `• ${prettyLimit(l)}`));
+    for (const l of shownLimits(e)) row.append(el("div", `• ${l}`));
     const src = el("div", "Source: ");
     src.append(link(e.list_name, e.source_url), el("span", `, ${formatAsOf(e.as_of)}`));
     row.append(src);

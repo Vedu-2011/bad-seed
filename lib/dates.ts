@@ -1,5 +1,5 @@
 import type { ListEntry, Verdict } from "./schema";
-import { RUNG_LABEL, formatAsOf } from "./copy";
+import { RUNG_LABEL, formatAsOf, phaseInFor } from "./copy";
 import { stateName } from "./states";
 
 /**
@@ -27,7 +27,8 @@ export function todayISO(now: Date = new Date()): string {
 export function datesOf(e: ListEntry): RowDates {
   const limits = e.limits ?? [];
   const ends = limits.map((l) => ENDS.exec(l)?.[1]).find(Boolean) ?? null;
-  const starts = limits.flatMap((l) => {
+  // Phase-in lists (New Jersey) keep their dates out until they are reconciled with the law.
+  const starts = phaseInFor(e) ? [] : limits.flatMap((l) => {
     const m = STARTS.exec(l);
     return m && !ENDS.test(l) ? [{ what: m[1], date: m[2] }] : [];
   });
@@ -38,6 +39,11 @@ export function datesOf(e: ListEntry): RowDates {
 export function stillListed(e: ListEntry, today: string): boolean {
   const { ends } = datesOf(e);
   return !ends || today < ends;
+}
+
+/** Rows still on their list today. The plant page and the home count use this, like the checker does. */
+export function currentRows<T extends ListEntry>(entries: T[], today: string): T[] {
+  return entries.filter((e) => stillListed(e, today));
 }
 
 /** "until Jan 1, 2027" for a row that comes off the list later; "" otherwise. */

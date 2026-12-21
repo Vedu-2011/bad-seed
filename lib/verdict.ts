@@ -1,6 +1,6 @@
 import type { DataBundle, ListEntry, NameMatch, Rung, Taxon, Verdict, VerdictResult } from "./schema";
 import { matchName, indexFor, type NameIndex } from "./match";
-import { effectOf, RUNG_LABEL } from "./copy";
+import { effectOf, isSeedOnly, phaseInFor, RUNG_LABEL, EXEMPTIONS_MAY_APPLY } from "./copy";
 import { normalizeKey } from "./clean";
 import { dateSentence, stillListed, todayISO } from "./dates";
 import { stateName } from "./states";
@@ -11,7 +11,7 @@ const LEGACY: Record<Rung, VerdictResult> = {
 };
 
 /** "Oregon's noxious weed list" style subject for a sentence. */
-const entryLabel = (e: ListEntry) => (e.state === "US" ? "The federal noxious weed list" : `${stateName(e.state)}'s ${effectOf(e) === "advisory" ? "invasive list" : "noxious weed list"}`);
+const entryLabel = (e: ListEntry) => (e.state === "US" ? "The federal noxious weed list" : `${stateName(e.state)}'s ${phaseInFor(e) ? "invasive plant list" : effectOf(e) === "advisory" ? "invasive list" : "noxious weed list"}`);
 
 const ORDER: Rung[] = ["BAN", "LAW", "VAR", "REG", "ADV", "NL", "CT"];
 
@@ -37,17 +37,32 @@ export function rowsFor(bundle: DataBundle, state: string): ListEntry[] {
 /** Dr. Samuel Chan (Oregon State Sea Grant), Dec 20 2026: lists only work as one layer; they can't catch hitchhikers. */
 export const NOT_A_GUARANTEE = "That is not a guarantee: it doesn't make the plant native or harmless, and no list can catch bugs or weed seeds hitchhiking in the pot.";
 
-function reasonFor(rung: Rung, name: string, state: string, top: ListEntry | null): string {
+function reasonFor(rung: Rung, name: string, state: string, top: ListEntry | null, loaded = true): string {
   const st = stateName(state);
+  const phase = top ? phaseInFor(top) : null;
+  if (phase && (rung === "LAW" || rung === "VAR")) {
+    const some = rung === "VAR" ? ` names ${name} but exempts some varieties` : ` names ${name}`;
+    return `${st}'s invasive plant list${some}. Under P.L. 2025, c.290, sale and growing limits phase in, with exceptions and waivers. Dates and exemptions: ${phase.url}`;
+  }
   switch (rung) {
     case "BAN": return `The law says: “${top!.sale_quote}”`;
     case "LAW": return top!.state === "US" ? "It is on the federal noxious weed list, which applies in every state." : `It is on ${st}'s noxious weed list, which is law.`;
-    case "VAR": return `${top!.state === "US" ? "The federal" : `${st}'s`} noxious weed list names only some kinds of ${name}.`;
+    case "VAR": return `${top!.state === "US" ? "The federal" : `${st}'s`} noxious weed list names only some kinds of ${name}, so ${EXEMPTIONS_MAY_APPLY}.`;
     case "REG": return `${st} allows it with rules.`;
     case "ADV": return `${st}'s invasive plant council lists it. That is advice, not a law.`;
-    case "NL": return `${name} is not on any list I have for ${st}. ${NOT_A_GUARANTEE}`;
+    case "NL": return loaded
+      ? `${name} is not on any list I have for ${st}. ${NOT_A_GUARANTEE}`
+      : `I don't have ${st}'s own lists loaded yet. ${name} is not on the federal noxious weed list. ${NOT_A_GUARANTEE}`;
     default: return "";
   }
+}
+
+const loadedCache = new WeakMap<DataBundle, Set<string>>();
+/** States with at least one row of their own. */
+function hasStateRows(bundle: DataBundle, state: string): boolean {
+  let set = loadedCache.get(bundle);
+  if (!set) { set = new Set(bundle.entries.map((e) => e.state)); loadedCache.set(bundle, set); }
+  return set.has(state);
 }
 
 type Relatives = { byName: Map<string, string[]>; nameOf: Map<string, string> };
@@ -86,7 +101,12 @@ function genusRowFor(e: ListEntry, genus: string, plant: string): ListEntry | nu
   return { ...e, variety_only: true, limits: [...(e.limits ?? []), `This row names ${genus} with exceptions ("${listed}"), so check whether ${plant} is left out.`] };
 }
 
+/** Rows that can flag the plant. Seed-law rows (weed seed in seed for planting) never flag a live plant (review finding 2). */
 function rowsForPlant(symbol: string, name: string, state: string, bundle: DataBundle, today: string): ListEntry[] {
+  return allRowsForPlant(symbol, name, state, bundle, today).filter((e) => !isSeedOnly(e));
+}
+
+function allRowsForPlant(symbol: string, name: string, state: string, bundle: DataBundle, today: string): ListEntry[] {
   const rel = relativesFor(bundle);
   const lower = name.toLowerCase();
   const parts = lower.split(/\s+/);
@@ -145,25 +165,59 @@ export function verdictFromMatch(match: NameMatch, state: string, bundle: DataBu
     };
   }
   const taxon: Taxon | undefined = index?.bySymbol.get(match.usda_symbol);
-  const entries = rowsForPlant(match.usda_symbol, match.proposed_name, state, bundle, today);
+  const all = allRowsForPlant(match.usda_symbol, match.proposed_name, state, bundle, today);
+  const cultivar = match.cultivar_text ?? match.variety_text ?? "";
+  // A row that names this cultivar as exempt doesn't count for it (Pennsylvania: Rhamnus 'Fine Line').
+  const exempt = all.filter((e) => !isSeedOnly(e) && exemptCultivar(e, cultivar));
+  const entries = all.filter((e) => !isSeedOnly(e) && !exempt.includes(e));
+  const notes = [
+    ...exempt.map((e) => `${entryLabel(e)} names ‘${exemptCultivar(e, cultivar)}’ as an exempt variety, so that row doesn't count here.`),
+    ...seedNotes(all.filter(isSeedOnly)),
+  ].join(" ");
   const top = entries[0] ?? null;
   // A variety-only row never outranks a full listing; a full LAW row beats VAR (ORDER handles it).
   const listed: Rung = top ? rungOfEntry(top) : "NL";
   const common_name = commonNameFor(taxon, match.input_text);
+  const loaded = hasStateRows(bundle, state);
+  const withNotes = (r: string) => (notes ? `${r} ${notes}` : r);
   if (match.variety_text) {
     // Only the plant type matched; the named variety was not checked. A law list may leave some varieties out, so never say more than "depends".
     const rung: Rung = listed === "BAN" || listed === "LAW" ? "VAR" : listed;
     const note = match.confidence_note;
     const reason = rung === "VAR" && listed !== "VAR"
       ? `${note} ${entryLabel(top!)} names ${match.proposed_name}. Some lists leave out certain varieties, so check the source.`
-      : `${note} ${reasonFor(rung, match.proposed_name, state, top)}`;
-    return { ...base, rung, result: LEGACY[rung], usda_symbol: match.usda_symbol, name: match.proposed_name, common_name, entries, top, reason: withDates(reason, top, today) };
+      : `${note} ${reasonFor(rung, match.proposed_name, state, top, loaded)}`;
+    return { ...base, rung, result: LEGACY[rung], usda_symbol: match.usda_symbol, name: match.proposed_name, common_name, entries, top, reason: withDates(withNotes(reason), top, today) };
   }
+  // Every list that names the plant exempts this variety: lead with that, never with "not on any list".
+  const reason = listed === "NL" && exempt.length
+    ? `${notes} No other list I have for ${stateName(state)} names it. ${NOT_A_GUARANTEE}`
+    : withNotes(reasonFor(listed, match.proposed_name, state, top, loaded));
   return {
     ...base, rung: listed, result: LEGACY[listed], usda_symbol: match.usda_symbol, name: match.proposed_name,
     common_name, entries, top,
-    reason: withDates(reasonFor(listed, match.proposed_name, state, top), top, today),
+    reason: withDates(reason, top, today),
   };
+}
+
+const NOT_LISTED = /^These varieties are not listed: (.+)$/;
+/** The exempt cultivar name from a row's "These varieties are not listed" line that matches what the person typed, or "". */
+function exemptCultivar(e: ListEntry, cultivar: string): string {
+  if (!cultivar) return "";
+  const want = normalizeKey(cultivar);
+  for (const l of e.limits ?? []) {
+    const m = NOT_LISTED.exec(l);
+    const hit = m?.[1].split(/,\s*/).find((c) => normalizeKey(c) === want);
+    if (hit) return hit;
+  }
+  return "";
+}
+
+/** Seed-law rows say what they are, once per list, and never flag the plant. */
+function seedNotes(rows: ListEntry[]): string[] {
+  const byList = new Map(rows.map((e) => [`${e.state}|${e.list_name}`, e]));
+  return [...byList.values()].map((e) =>
+    `${e.state === "US" ? "A federal seed rule" : `${stateName(e.state)}'s seed law`} lists “${e.listed_as ?? e.list_name}” only as a weed seed in seed sold for planting. That rule is about seed purity, not live plants, so it doesn't count here.`);
 }
 
 /** A row with a start or end date says so in the reason, so no answer reads as a flat yes when a date changes it. */

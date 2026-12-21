@@ -22,8 +22,11 @@ function productNameFromJsonLd(blocks: string[]): string | null {
 
 /** Generic signals only, no shop names: schema.org Product → og:title → first h1. */
 export function findPlantName(s: PageSignals): string | null {
-  const raw = productNameFromJsonLd(s.jsonLd) ?? s.ogTitle ?? s.h1;
-  if (!raw) return null;
-  const cleaned = cleanPlantName(raw);
-  return cleaned.length > 0 ? cleaned : null;
+  // Try each signal in order; one that cleans to nothing (blank og:title, a bare price) falls through to the next.
+  for (const raw of [productNameFromJsonLd(s.jsonLd), s.ogTitle, s.h1]) {
+    if (!raw) continue;
+    const cleaned = cleanPlantName(raw);
+    if (cleaned.length > 0) return cleaned;
+  }
+  return null;
 }
