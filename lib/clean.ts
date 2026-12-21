@@ -60,7 +60,9 @@ function commaParts(line: string, check?: NameCheck): string[] {
   const parts: string[] = [];
   for (const p of line.split(",")) {
     const cleaned = cleanPlantName(p);
-    const cultivar = isQuotedOnly(p) && !check?.part(cleaned.slice(1, -1).trim()).named;
+    const prev = parts[parts.length - 1];
+    // After a fully quoted field ("Burning bush", "mystery plant") a quoted part is the next field, not a cultivar (codex review 050 round 8).
+    const cultivar = isQuotedOnly(p) && prev !== undefined && !isQuotedOnly(prev) && !check?.part(cleaned.slice(1, -1).trim()).named;
     if (parts.length > 0 && (cleaned === "" || cultivar)) parts[parts.length - 1] += `,${p}`;
     else parts.push(p);
   }
@@ -74,13 +76,23 @@ export interface TwoReadings { plants: string[]; parts: string[]; cultivar: stri
 
 const PRICE = NOISE[0];
 
+/** Cultivar names are written with every word capitalized ("Fireball", "Fine Line"); a species name is not ("Euonymus alatus"). */
+const CULTIVAR_STYLE = /^(?:[A-Z][\w'’.-]*)(?: [A-Z][\w'’.-]*){0,2}$/;
+
 /**
- * True when a part reads as a cultivar of the plant before it: the matcher takes "Euonymus alatus Fireball" as burning bush
- * 'Fireball', even though "Fireball" alone names Bassia scoparia (codex review 050 round 7).
+ * True when a part may be a cultivar of the plant before it, so the line reads two ways (codex review 050 rounds 3–8):
+ * - a quoted part that names a plant ("Burning Bush", 'Fireball'), unless the part before is itself a quoted field;
+ * - an unquoted part in cultivar style after a plant, when the matcher reads the two as one plant and a cultivar
+ *   ("Euonymus alatus, Fireball") or the line is a product title ("Burning Bush, Fireball, 3 gal."), and the two are not
+ *   a recorded comma name ("Barberry, Japanese").
+ * A part before that already has a cultivar ("Frangula alnus 'Fine Line'") never takes another.
  */
-function cultivarOfBefore(before: string, part: string, check: NameCheck): boolean {
+function mayBeCultivarOf(before: string, part: string, shopTitle: boolean, check: NameCheck): boolean {
+  if (isQuotedOnly(before) || quotedOf(before)) return false;
+  if (isQuotedOnly(part)) return true;
   const plant = check.part(cleanPlantName(before)).symbol;
-  if (!plant) return false;
+  if (!plant || !CULTIVAR_STYLE.test(cleanPlantName(part)) || check.commaName([before, part]).length > 0) return false;
+  if (shopTitle) return true;
   const both = check.part(cleanPlantName(`${before} ${part}`));
   return both.symbol === plant && !!both.cultivar;
 }
@@ -125,13 +137,13 @@ function groupParts(parts: string[], shopTitle: boolean, check: NameCheck): Part
  */
 function readLine(raw: string, check?: NameCheck): { items: LineItem[] } {
   // A price is noise, and its commas ($1,299.00) are not item breaks (codex review 050 round 7).
-  const line = raw.replace(PRICE, " $ ");
+  const line = raw.replace(PRICE, " ");
   if (!line.includes(",")) return { items: [{ text: raw }] };
   const parts = commaParts(line, check);
   if (parts.length === 1) return { items: [{ text: raw }] };
-  const shopTitle = SHOP_TITLE.test(line);
+  const shopTitle = SHOP_TITLE.test(raw);
   if (!check) return { items: shopTitle ? [{ text: raw }] : parts.map((text) => ({ text })) };
-  const quoted = parts.map((p, i) => i > 0 && (isQuotedOnly(p) || cultivarOfBefore(parts[i - 1], p, check)));
+  const quoted = parts.map((p, i) => i > 0 && mayBeCultivarOf(parts[i - 1], p, shopTitle, check));
   const base = parts.flatMap((_, i) => (quoted[i] ? [] : [i]));
   const regroup = (at: number[]): PartGroup[] => {
     const own = at.map((i) => parts[i]);
@@ -160,7 +172,8 @@ function readLine(raw: string, check?: NameCheck): { items: LineItem[] } {
     const cultivar = quotedOf(parts[q]) || `'${cleanPlantName(parts[q])}'`;
     const text = `${own},${parts[q]}`;
     const recorded = g.at.length > 1 ? check.commaName(g.at.map((i) => parts[i])) : [];
-    const whole = check.part(cleanPlantName(text)).symbol;
+    // One plant: the whole text, or else the plant before the cultivar ("Butterfly Bush, Pink Cascade" → Buddleja davidii).
+    const whole = check.part(cleanPlantName(text)).symbol ?? (g.at.length === 1 ? check.part(cleanPlantName(own)).symbol : null);
     const one = g.ask ?? (recorded.length > 0 ? recorded : whole ? [whole] : []);
     if (one.length === 0) return [{ text: own }, { text: parts[q] }];
     // The group is one plant in the split; it keeps its commas so a recheck reads it the same ("Spurge, Myrtle" still asks;

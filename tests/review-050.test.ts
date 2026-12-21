@@ -33,7 +33,7 @@ describe("P1 comma split keeps full names and splits lists with sizes", () => {
   });
   it("a shop title keeps its commas: size-only and variety parts stay with the plant", () => {
     expect(splitList("Butterfly Bush, 3 Gal. Pot", 50, check)).toEqual(["Butterfly Bush"]);
-    expect(splitList("Butterfly Bush, Pink Cascade, 3 gal", 50, check)).toEqual(["Butterfly Bush Pink Cascade"]);
+    expect(splitList("Butterfly Bush, Pink Cascade, 3 gal", 50, check)).toEqual(["Butterfly Bush Pink Cascade"]); // one item that asks
     expect(splitList("English Ivy, 4 in. pot", 50, check)).toEqual(["English Ivy"]);
   });
   it("plain lists without shop words still split, with or without the name check", () => {
@@ -196,6 +196,41 @@ describe("P1 comma split keeps full names and splits lists with sizes", () => {
     expect(x).toHaveLength(1);
     expect(x[0].v.candidates?.[0]).toMatchObject({ name: "Berberis thunbergii" });
     expect(splitList("Burning bush $1,299.00", 50, check)).toEqual(["Burning bush"]);
+  });
+  it("two scientific names are two plants: PA Acer palmatum, Euonymus alatus (codex 050 round 8 P1)", () => {
+    const x = checkList("Acer palmatum, Euonymus alatus", "PA").items;
+    expect(x.map((i) => i.v.name)).toEqual(["Acer palmatum", "Euonymus alatus"]);
+    expect(x[1].v.rung).toBe(v("Euonymus alatus", "PA").rung);
+  });
+  it("a capitalized cultivar after a common name in a product title asks: OR Burning Bush, Fireball, 3 gal. (codex 050 round 8 P1)", () => {
+    const x = checkList("Burning Bush, Fireball, 3 gal.", "OR").items;
+    expect(x).toHaveLength(1);
+    expect(x[0].v.rung).toBe("CT");
+    expect(x[0].v.candidates?.[0]).toMatchObject({ name: "Euonymus alatus", query: "Euonymus alatus 'Fireball'" });
+    expect(x[0].v.split).toEqual(["Burning Bush", "Fireball"]);
+    // a product title with a cultivar the data doesn't know still offers the plant: Butterfly Bush 'Pink Cascade'
+    const b = checkList("Butterfly Bush, Pink Cascade, 3 gal", "OR").items;
+    expect(b).toHaveLength(1);
+    expect(b[0].v.candidates?.[0]).toMatchObject({ name: "Buddleja davidii", query: "Buddleja davidii 'Pink Cascade'" });
+  });
+  it("fully quoted fields stay separate: PA \"Burning bush\", \"mystery plant\" (codex 050 round 8 P1)", () => {
+    const x = checkList('"Burning bush", "mystery plant"', "PA").items;
+    expect(x).toHaveLength(2);
+    expect(x[0].v.name).toBe("Euonymus alatus");
+    expect(x[0].v.rung).toBe(v("Burning bush", "PA").rung);
+  });
+  it("a price never becomes plant or cultivar text: PA Frangula alnus 'Fine Line', $7.99 (codex 050 round 8 P2)", () => {
+    expect(splitList("Frangula alnus 'Fine Line', $7.99", 50, check)).toEqual(["Frangula alnus 'Fine Line'"]);
+    const x = checkList("Frangula alnus 'Fine Line', $7.99", "PA").items;
+    expect(x).toHaveLength(1);
+    expect(x[0].v.name).toBe("Frangula alnus");
+    expect(x[0].v.rung).toBe(v("Frangula alnus 'Fine Line'", "PA").rung);
+  });
+  it("a plant that already has a cultivar never takes the next quoted name: PA Frangula alnus 'Fine Line', \"Burning bush\" (codex 050 round 8 P2)", () => {
+    const x = checkList(`Frangula alnus 'Fine Line', "Burning bush"`, "PA").items;
+    expect(x.map((i) => i.v.name)).toEqual(["Frangula alnus", "Euonymus alatus"]);
+    expect(x[0].v.rung).toBe(v("Frangula alnus 'Fine Line'", "PA").rung);
+    expect(x[1].v.rung).toBe(v("Burning bush", "PA").rung);
   });
   it("a recheck changes only the card it came from, even when two lines read the same (codex 050 round 4 P2)", () => {
     const text = "Spurge, Myrtle\nSpurge Myrtle";
