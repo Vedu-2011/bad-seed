@@ -14,7 +14,9 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
   const r = checkList(list, typeof sp.state === "string" ? sp.state : undefined);
   const name = r.invalid ? "" : stateName(r.state);
   // A valid state with no lists loaded still shows in the picker, so the select matches the page.
-  const pickerStates = r.state && !STATES[r.state] ? { ...STATES, [r.state]: `${name} (federal list only)` } : STATES;
+  const pickerStates = r.state && !STATES[r.state]
+    ? Object.fromEntries([...Object.entries(STATES), [r.state, `${name} (federal list only)`]].sort((x, y) => x[1].localeCompare(y[1])))
+    : STATES;
   /** The same check, with the line the person typed swapped for another name. */
   const recheckFor = (typed: string) => (replacement: string) => {
     return `/result?${new URLSearchParams({ state: r.state, list: replaceItem(list, typed, replacement) }).toString()}`;
