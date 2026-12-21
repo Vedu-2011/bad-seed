@@ -27,12 +27,13 @@ export const RUNG_TONE: Record<Rung, "bad" | "warn" | "info" | "ok" | "na"> = {
  * Lists whose start dates and exemptions I haven't reconciled with the law yet (review 2026-12-20, finding 3).
  * Their rows get membership words only: no dates, no ban words, no report draft.
  */
-export interface PhaseIn { list: string; words: string; url: string }
+export interface PhaseIn { list: string; words: string; url: string; label: string }
 export const PHASE_IN: Record<string, PhaseIn> = {
   NJ: {
     list: "New Jersey Prohibited Invasive Plant List",
     words: "sale and growing limits phase in under P.L. 2025, c.290",
     url: "https://www.nj.gov/agriculture/divisions/pi/prog/InvasivePlants.shtml",
+    label: "NJDA guidance",
   },
 };
 export const phaseInFor = (e: ListEntry): PhaseIn | null => (PHASE_IN[e.state]?.list === e.list_name ? PHASE_IN[e.state] : null);

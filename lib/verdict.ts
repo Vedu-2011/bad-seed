@@ -1,4 +1,4 @@
-import type { DataBundle, ListEntry, NameMatch, Rung, Taxon, Verdict, VerdictResult } from "./schema";
+import type { DataBundle, ListEntry, NameMatch, NoteLink, Rung, Taxon, Verdict, VerdictResult } from "./schema";
 import { matchName, indexFor, type NameIndex } from "./match";
 import { effectOf, isSeedOnly, phaseInFor, RUNG_LABEL, EXEMPTIONS_MAY_APPLY } from "./copy";
 import { normalizeKey } from "./clean";
@@ -42,7 +42,7 @@ function reasonFor(rung: Rung, name: string, state: string, top: ListEntry | nul
   const phase = top ? phaseInFor(top) : null;
   if (phase && (rung === "LAW" || rung === "VAR")) {
     const some = rung === "VAR" ? ` names ${name} but exempts some varieties` : ` names ${name}`;
-    return `${st}'s invasive plant list${some}. Under P.L. 2025, c.290, sale and growing limits phase in, with exceptions and waivers. Dates and exemptions: ${phase.url}`;
+    return `${st}'s invasive plant list${some}. Under P.L. 2025, c.290, sale and growing limits phase in, with exceptions and waivers. For dates and exemptions, see the ${phase.label} link below.`;
   }
   switch (rung) {
     case "BAN": return `The law says: “${top!.sale_quote}”`;
@@ -179,6 +179,7 @@ export function verdictFromMatch(match: NameMatch, state: string, bundle: DataBu
   const listed: Rung = top ? rungOfEntry(top) : "NL";
   const common_name = commonNameFor(taxon, match.input_text);
   const loaded = hasStateRows(bundle, state);
+  const links = noteLinks(top, [...exempt, ...all.filter(isSeedOnly)]);
   const withNotes = (r: string) => (notes ? `${r} ${notes}` : r);
   if (match.variety_text) {
     // Only the plant type matched; the named variety was not checked. A law list may leave some varieties out, so never say more than "depends".
@@ -187,7 +188,7 @@ export function verdictFromMatch(match: NameMatch, state: string, bundle: DataBu
     const reason = rung === "VAR" && listed !== "VAR"
       ? `${note} ${entryLabel(top!)} names ${match.proposed_name}. Some lists leave out certain varieties, so check the source.`
       : `${note} ${reasonFor(rung, match.proposed_name, state, top, loaded)}`;
-    return { ...base, rung, result: LEGACY[rung], usda_symbol: match.usda_symbol, name: match.proposed_name, common_name, entries, top, reason: withDates(withNotes(reason), top, today) };
+    return { ...base, rung, result: LEGACY[rung], usda_symbol: match.usda_symbol, name: match.proposed_name, common_name, entries, top, reason: withDates(withNotes(reason), top, today), ...links };
   }
   // Every list that names the plant exempts this variety: lead with that, never with "not on any list".
   const reason = listed === "NL" && exempt.length
@@ -196,8 +197,23 @@ export function verdictFromMatch(match: NameMatch, state: string, bundle: DataBu
   return {
     ...base, rung: listed, result: LEGACY[listed], usda_symbol: match.usda_symbol, name: match.proposed_name,
     common_name, entries, top,
-    reason: withDates(reason, top, today),
+    reason: withDates(reason, top, today), ...links,
   };
+}
+
+/**
+ * Links for the notes in a reason (review 050 P2): the NJDA guidance for a phase-in list, and the source of every row
+ * that only adds a note (exempt variety, seed law). Those rows stay out of `entries`, so they never set the verdict or a report.
+ */
+function noteLinks(top: ListEntry | null, noteRows: ListEntry[]): { links?: NoteLink[] } {
+  const phase = top ? phaseInFor(top) : null;
+  const all: NoteLink[] = [
+    ...(phase ? [{ label: phase.label, url: phase.url }] : []),
+    ...noteRows.map((e) => ({ label: e.list_name, url: e.source_url, as_of: e.as_of })),
+  ];
+  const seen = new Set<string>();
+  const links = all.filter((l) => !seen.has(`${l.label}|${l.url}`) && seen.add(`${l.label}|${l.url}`));
+  return links.length ? { links } : {};
 }
 
 const NOT_LISTED = /^These varieties are not listed: (.+)$/;

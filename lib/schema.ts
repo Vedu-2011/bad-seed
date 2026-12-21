@@ -46,6 +46,10 @@ export const NameMatch = z.object({
 });
 export type NameMatch = z.infer<typeof NameMatch>;
 
+/** A short labelled link shown under a verdict's reason, with the date its list prints. */
+export const NoteLink = z.object({ label: z.string().min(1), url: z.string().url(), as_of: z.string().optional() });
+export type NoteLink = z.infer<typeof NoteLink>;
+
 /** Old coarse code, kept so older callers keep working. New code reads `rung`. */
 export const VerdictResult = z.enum(["Illegal here", "On invasive list here", "Not on any list here", "Can't tell"]);
 export type VerdictResult = z.infer<typeof VerdictResult>;
@@ -67,6 +71,7 @@ export const Verdict = z.object({
   reason: z.string(),
   candidates: z.array(z.object({ symbol: z.string(), name: z.string(), words: z.string() })).optional(), // name fits more than one plant
   suggestion: z.string().optional(), // "Did you mean …?" after a typo; never a verdict
+  links: z.array(NoteLink).optional(), // sources for notes in the reason (exempt variety, seed law, NJDA guidance); never set the verdict
 });
 export type Verdict = z.infer<typeof Verdict>;
 

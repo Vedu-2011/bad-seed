@@ -84,9 +84,9 @@ describe("#3 HIGH: New Jersey dates and exemptions", () => {
     expect(allWords("Berberis thunbergii", "NJ")).toMatch(/exempt/i);
     expect(reportDraft(v("Berberis thunbergii ‘Aurea’", "NJ"))).toBeNull();
   });
-  it("NJ rows link to the NJDA page", () => {
+  it("NJ rows link to the NJDA page (as a short label since review 050)", () => {
     const x = v("Berberis thunbergii", "NJ");
-    expect(x.reason).toMatch(/nj\.gov\/agriculture/);
+    expect(x.links?.some((l) => /nj\.gov\/agriculture/.test(l.url) && l.label === "NJDA guidance")).toBe(true);
   });
 });
 

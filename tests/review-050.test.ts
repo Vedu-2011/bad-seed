@@ -60,3 +60,33 @@ describe("P2 home counts leave out seed-only rows", () => {
     expect(ga.lists).toBe(2);
   });
 });
+
+describe("P2 notes keep their sources without setting the verdict", () => {
+  it("PA Frangula alnus ‘Fine Line’ links the row that exempts the cultivar, with its date", () => {
+    const x = v("Frangula alnus ‘Fine Line’", "PA");
+    const exemptRow = bundle.entries.find((e) => e.state === "PA" && (e.limits ?? []).some((l) => /Fine Line/.test(l)))!;
+    expect(x.links?.some((l) => l.url === exemptRow.source_url && l.label === exemptRow.list_name && l.as_of === exemptRow.as_of)).toBe(true);
+    expect(x.entries.some((e) => e === exemptRow || (e.list_name === exemptRow.list_name && e.usda_symbol === exemptRow.usda_symbol))).toBe(false);
+    expect(x.rung).not.toBe("BAN");
+  });
+  it("GA Allium cepa links the seed law it explains, and the seed row never flags it", () => {
+    const x = v("Allium cepa", "GA");
+    expect(x.reason).toMatch(/seed law/);
+    expect(x.links?.length).toBeGreaterThan(0);
+    expect(x.links!.every((l) => l.url.startsWith("http"))).toBe(true);
+    expect(x.rung).toBe("NL");
+    expect(x.entries).toHaveLength(0);
+  });
+  it("a plain listed plant has no extra links", () => {
+    expect(v("Scotch broom", "CA").links).toBeUndefined();
+  });
+});
+
+describe("P2 NJ guidance is a short label, never a raw URL", () => {
+  it("NJ English ivy: the reason has no URL; the NJDA guidance link carries it", () => {
+    const x = v("English ivy", "NJ");
+    expect(x.reason).not.toMatch(/https?:/);
+    expect(x.reason).toMatch(/NJDA guidance/);
+    expect(x.links?.[0]).toEqual({ label: "NJDA guidance", url: "https://www.nj.gov/agriculture/divisions/pi/prog/InvasivePlants.shtml" });
+  });
+});

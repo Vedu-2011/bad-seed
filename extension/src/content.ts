@@ -165,7 +165,7 @@ function toggle(card: HTMLElement, label: string, make: () => HTMLElement | null
 
 function buildCard(name: string, state: string, listing: string): HTMLElement {
   const v = verdictFor(name, state, bundle, index);
-  const card = el("div", "", "position:fixed;right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;z-index:2147483647;background:#fffdf6;color:#1d2a1f;font:15px/1.45 system-ui,sans-serif;text-align:left;padding:14px 16px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.28)");
+  const card = el("div", "", "position:fixed;right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;z-index:2147483647;background:#fffdf6;color:#1d2a1f;font:15px/1.45 system-ui,sans-serif;text-align:left;overflow-wrap:anywhere;padding:14px 16px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.28)");
   card.id = CARD_ID;
   card.setAttribute("role", "status");
   card.setAttribute("aria-label", "Bad Seed check");
@@ -173,7 +173,16 @@ function buildCard(name: string, state: string, listing: string): HTMLElement {
   card.append(el("div", `I read this as: ${name}`, "margin:4px 0"));
   if (v.usda_symbol) card.append(el("div", v.common_name ? `${cap(v.common_name)} (${v.name})` : v.name, "font-weight:700;margin:2px 0 6px"));
   card.append(el("div", `${RUNG_ICON[v.rung]} ${chipWords({ ...v, state })}`, `display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;${TONE[RUNG_TONE[v.rung]]}`));
-  if (v.reason) card.append(el("div", v.reason, "margin-top:6px"));
+  if (v.reason) card.append(el("div", v.reason, "margin-top:6px;overflow-wrap:anywhere"));
+  if (v.links?.length) {
+    const also = el("div", "Also read: ", SMALL);
+    v.links.forEach((l, i) => {
+      if (i > 0) also.append(el("span", " · "));
+      also.append(link(l.label, l.url));
+      if (l.as_of) also.append(el("span", `, ${formatAsOf(l.as_of)}`));
+    });
+    card.append(also);
+  }
   for (const e of v.entries) {
     const row = el("div", "", "margin-top:6px;padding:6px 8px;border-radius:8px;background:#f3eedf;font-size:14px");
     row.append(el("div", entryWords(e) + (e.listed_as ? ` as “${e.listed_as}”` : ""), "font-weight:700"));

@@ -60,6 +60,22 @@ export function TryInstead({ v, recheck }: { v: Verdict; recheck?: (name: string
 }
 
 
+/** Sources for the notes in the reason (exempt variety, seed law, NJDA guidance): short labels, never a raw URL. */
+function NoteLinks({ v }: { v: Verdict }) {
+  if (!v.links?.length) return null;
+  return (
+    <p className={s.src}>
+      Also read:{" "}
+      {v.links.map((l, i) => (
+        <span key={l.url + l.label}>
+          {i > 0 && " · "}
+          <a href={l.url} target="_blank" rel="noreferrer">{l.label}</a>{l.as_of ? `, ${formatAsOf(l.as_of)}` : ""}
+        </span>
+      ))}
+    </p>
+  );
+}
+
 /** A clean result still isn't a guarantee: say where to read about hitchhikers. */
 function NotAGuarantee({ state }: { state: string }) {
   return (
@@ -88,6 +104,7 @@ export function VerdictCard({ v, swaps, draft, missing, recheck }: VerdictCardPr
       )}
       <VerdictChip v={v} />
       <p className={s.reason}>{v.reason}</p>
+      <NoteLinks v={v} />
       <TryInstead v={v} recheck={recheck} />
       {v.entries.length > 0 && <ul className={s.rows}>{v.entries.map((e, j) => <EntryRow e={e} key={j} />)}</ul>}
       {v.rung === "NL" && <NotAGuarantee state={v.state} />}
