@@ -8,7 +8,7 @@ Shop audit
 
 Source: my read of the public product pages of 6 online plant sellers, each checked against that state's own rule about selling the plant, read Dec 20, 2026. The shops are not named.
 
-What “open” means
+What this does and doesn’t show
 No order was placed. 'Open' means the seller's page does not exclude the state; checkout may still block it (some pages say a compliance system does).
 Only 6 online sellers, read 2026-12-20; this is a sample, not all of the market.
 Oregon and Washington exempt butterfly-bush cultivars that are proven sterile. Cultivars sold as sterile (Buzz) are counted as 'cannot tell'.
