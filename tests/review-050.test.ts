@@ -93,9 +93,21 @@ describe("P1 comma split keeps full names and splits lists with sizes", () => {
 describe("P2 home counts leave out seed-only rows", () => {
   it("Georgia counts 244 plants on 2 lists, not 272 on 3 (28 plants are only on the seed law)", async () => {
     const { statsFor } = await import("../lib/stats");
-    const ga = statsFor(bundle, { GA: "Georgia" }, TODAY).GA;
+    const ga = statsFor(bundle, [["GA", "Georgia"]], TODAY).GA;
     expect(ga.plants).toBe(244);
     expect(ga.lists).toBe(2);
+  });
+  it("the home picker offers every state + DC; KY (seed law only) and AZ say federal list only and count the federal list (codex 050 round 2)", async () => {
+    const { statsFor } = await import("../lib/stats");
+    const { pickerStates } = await import("../lib/states");
+    const { loadStates } = await import("../lib/data");
+    const all = statsFor(bundle, pickerStates(loadStates()), TODAY);
+    expect(Object.keys(all)).toHaveLength(51);
+    expect(all.KY.label).toBe("Kentucky (federal list only)");
+    expect(all.KY.name).toBe("Kentucky");
+    expect(all.KY.lists).toBe(1);
+    expect(all.KY.plants).toBe(all.AZ.plants);
+    expect(all.GA.label).toBe("Georgia");
   });
 });
 

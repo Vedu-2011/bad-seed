@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { loadBundle, STATES } from "@/lib/data";
+import { loadBundle, loadStates } from "@/lib/data";
+import { pickerStates } from "@/lib/states";
 import { indexFor } from "@/lib/match";
 import { verdictFor } from "@/lib/verdict";
 import { RUNG_LABEL, entryWords } from "@/lib/copy";
@@ -40,7 +41,7 @@ function demoPlant(b: DataBundle, index: NameIndex): { plant: string; v: Verdict
 
 export default function Home() {
   const b = loadBundle();
-  const stats = statsFor(b, STATES, todayISO());
+  const stats = statsFor(b, pickerStates(loadStates()), todayISO()); // every state + DC (job 050 item 4, codex 050 round 2)
   const { plant, v } = demoPlant(b, indexFor(b));
   return (
     <>

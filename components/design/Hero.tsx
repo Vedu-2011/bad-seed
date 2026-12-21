@@ -3,7 +3,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { SeedPod } from "./SeedPod";
 
-export interface StateStat { name: string; plants: number; lists: number }
+/** `label` is the picker text: the name, plus "(federal list only)" when the state has no lists of its own. */
+export interface StateStat { name: string; label: string; plants: number; lists: number }
 interface Props {
   stats: Record<string, StateStat>;
   defaultState: string;
@@ -58,7 +59,7 @@ export function Hero({ stats, defaultState, defaultList, checkedOn, isSample }: 
             <span aria-hidden="true">{cur.name}</span>
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" /></svg>
             <select aria-label="Your state" id="state" name="state" form="check-form" value={code} onChange={(e) => setCode(e.target.value)} required>
-              {Object.entries(stats).map(([k, v]) => <option key={k} value={k}>{v.name}</option>)}
+              {Object.entries(stats).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
             </select>
           </span>
           <span aria-hidden="true">.</span>
