@@ -116,6 +116,30 @@ describe("P1 comma split keeps full names and splits lists with sizes", () => {
     expect(x[0].v.candidates?.[0]).toMatchObject({ name: "Frangula alnus", query: "Frangula alnus 'Fine Line'", words: "banned from sale in New York" });
     expect(v("Frangula alnus 'Fine Line'", "NY").name).toBe("Frangula alnus");
   });
+  it("a quoted plant name only questions the plant before it: PA Burning bush, Japanese maple, \"Fireball\" keeps the ban (codex 050 round 5 P1)", () => {
+    const x = checkList('Burning bush, Japanese maple, "Fireball"', "PA").items;
+    expect(x).toHaveLength(2);
+    expect(x[0].v.name).toBe("Euonymus alatus");
+    expect(x[0].v.rung).toBe(v("Burning bush", "PA").rung);
+    expect(x[1].v.rung).toBe("CT");
+    expect(x[1].v.split).toEqual(["Japanese maple", '"Fireball"']);
+    expect(x[1].v.candidates?.[0]).toMatchObject({ name: "Acer palmatum", query: 'Acer palmatum "Fireball"' });
+    const one = replaceItem('Burning bush, Japanese maple, "Fireball"', 1, x[1].v.candidates![0].query!, check);
+    expect(checkList(one, "PA").items.map((i) => i.v.name)).toEqual(["Euonymus alatus", "Acer palmatum"]);
+    const two = replaceItem('Burning bush, Japanese maple, "Fireball"', 1, x[1].v.split!.join("\n"), check);
+    expect(checkList(two, "PA").items.map((i) => i.v.name)[0]).toBe("Euonymus alatus");
+    expect(checkList(two, "PA").items).toHaveLength(3);
+  });
+  it("the one-plant choice previews the verdict of the exact cultivar it checks: PA 'Fine Line' is exempt (codex 050 round 5 P2)", () => {
+    const x = checkList("Buckthorn, Glossy, 'Fine Line', 1 gal.", "PA").items[0].v;
+    expect(x.rung).toBe("CT");
+    const c = x.candidates![0];
+    expect(c).toMatchObject({ name: "Frangula alnus", query: "Frangula alnus 'Fine Line'" });
+    const exact = v(c.query!, "PA");
+    expect(exact.rung).toBe("ADV");
+    expect(c.words).toBe("on Pennsylvania's invasive list (advice, not a law)");
+    expect(x.reason).not.toMatch(/depends on the variety/i);
+  });
   it("a recheck changes only the card it came from, even when two lines read the same (codex 050 round 4 P2)", () => {
     const text = "Spurge, Myrtle\nSpurge Myrtle";
     const r = checkList(text, "UT");

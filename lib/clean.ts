@@ -78,30 +78,61 @@ export interface TwoReadings { plants: string[]; parts: string[]; cultivar: stri
  *   ("Burning bush, Scotch broom 1 gal." = 2 plants; "Butterfly Bush, Pink Cascade, 3 gal" = 1 product title).
  * Without a NameCheck (no data loaded), shop lines stay whole and other lines split, as before.
  */
-function readLine(line: string, check?: NameCheck): { items: string[]; readings?: TwoReadings } {
-  if (!line.includes(",")) return { items: [line] };
+function readLine(line: string, check?: NameCheck): { items: LineItem[] } {
+  const whole = (readings?: TwoReadings) => ({ items: [{ text: line, ...(readings ? { readings } : {}) }] });
+  const each = (list: string[]) => ({ items: list.map((text) => ({ text })) });
+  if (!line.includes(",")) return whole();
   const parts = commaParts(line, check);
-  if (parts.length === 1) return { items: [line] };
+  if (parts.length === 1) return whole();
   const shopTitle = SHOP_TITLE.test(line);
-  if (!check) return { items: shopTitle ? [line] : parts };
-  const ask = (plants: string[]) => ({ items: [line], readings: { plants, parts: parts.map((p) => cleanPlantName(p)), cultivar: quotedOf(line) } });
-  if (parts.slice(1).some(isQuotedOnly)) {
-    const whole = check.part(cleanPlantName(line)).symbol;
-    return whole ? ask([whole]) : { items: parts };
-  }
+  if (!check) return shopTitle ? whole() : each(parts);
+  if (parts.slice(1).some(isQuotedOnly)) return quotedLine(line, parts, shopTitle, check);
   const named = parts.map((p) => check.part(cleanPlantName(p)));
   const recorded = check.commaName(parts);
   if (recorded.length > 0) {
-    if (!named.every((n) => n.named)) return { items: [line] };
-    if (named.some((n) => n.symbol !== null && recorded.includes(n.symbol))) return { items: parts };
-    return ask(recorded);
+    if (!named.every((n) => n.named)) return whole();
+    if (named.some((n) => n.symbol !== null && recorded.includes(n.symbol))) return each(parts);
+    return whole({ plants: recorded, parts: parts.map((p) => cleanPlantName(p)), cultivar: quotedOf(line) });
   }
-  if (!shopTitle) return { items: parts };
-  return { items: named.every((n) => n.named) ? parts : [line] };
+  if (!shopTitle) return each(parts);
+  return named.every((n) => n.named) ? each(parts) : whole();
+}
+
+/** One item of a line: its raw text (a comma-joined slice of the line) and, if it reads two ways, both readings. */
+interface LineItem { text: string; readings?: TwoReadings }
+
+/**
+ * A line with a quoted part that names a plant ("Burning bush, Japanese maple, "Fireball""). Only that part and the part
+ * before it read two ways (a plant and its cultivar, or two plants); every other part is its own item, so a named plant
+ * elsewhere on the line is never hidden (codex review 050 round 5). A product title with an unnamed part stays one question.
+ */
+function quotedLine(line: string, parts: string[], shopTitle: boolean, check: NameCheck): { items: LineItem[] } {
+  const groups: string[][] = [];
+  parts.forEach((p, i) => {
+    const prev = groups[groups.length - 1];
+    if (i > 0 && isQuotedOnly(p) && prev?.length === 1) prev.push(p);
+    else groups.push([p]);
+  });
+  const single = groups.filter((g) => g.length === 1);
+  const separate = !shopTitle || single.every((g) => check.part(cleanPlantName(g[0])).named);
+  if (!separate) {
+    const whole = check.part(cleanPlantName(line)).symbol;
+    if (!whole) return { items: parts.map((text) => ({ text })) };
+    return { items: [{ text: line, readings: { plants: [whole], parts: parts.map((p) => cleanPlantName(p)), cultivar: quotedOf(line) } }] };
+  }
+  return {
+    items: groups.flatMap((g): LineItem[] => {
+      const text = g.join(",");
+      if (g.length === 1) return [{ text }];
+      const whole = check.part(cleanPlantName(text)).symbol;
+      if (!whole) return g.map((p) => ({ text: p }));
+      return [{ text, readings: { plants: [whole], parts: g.map((p) => cleanPlantName(p)), cultivar: quotedOf(text) } }];
+    }),
+  };
 }
 
 export function itemsOfLine(line: string, check?: NameCheck): string[] {
-  return readLine(line, check).items;
+  return readLine(line, check).items.map((i) => i.text);
 }
 
 /** One checked item: the cleaned text, plus both readings when a comma line could be one plant or several. */
@@ -110,10 +141,7 @@ export interface ListItem { text: string; readings?: TwoReadings }
 export function listItems(text: string, max = 50, check?: NameCheck): ListItem[] {
   return text
     .split(/\r?\n/)
-    .flatMap((line) => {
-      const { items, readings } = readLine(line, check);
-      return items.map((l) => ({ text: cleanPlantName(l), ...(readings ? { readings } : {}) }));
-    })
+    .flatMap((line) => readLine(line, check).items.map((i) => ({ ...i, text: cleanPlantName(i.text) })))
     .filter((i) => i.text.length > 0)
     .slice(0, max);
 }
