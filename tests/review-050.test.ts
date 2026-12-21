@@ -106,3 +106,16 @@ describe("P2 the state picker offers every state + DC", () => {
     expect(r.invalid).toBe(true);
   });
 });
+
+describe("P3 demo prices and the audit page", () => {
+  it("the audit sentence is ck3's exact one: 6 of 74, never 32 of 74", async () => {
+    const { AUDIT } = await import("../lib/audit");
+    expect(AUDIT.sentence.startsWith("6 of 74 listings whose pages name a regulated plant")).toBe(true);
+    expect(AUDIT.sentence).not.toMatch(/32 of 74/);
+  });
+  const FACTS = `${process.env.HOME}/Hackathons/_data/cracklehacks/audit/FACTS.md`;
+  it.skipIf(!fs.existsSync(FACTS))("matches the sentence in ck3's FACTS.md word for word", async () => {
+    const { AUDIT } = await import("../lib/audit");
+    expect(fs.readFileSync(FACTS, "utf8")).toContain(AUDIT.sentence);
+  });
+});

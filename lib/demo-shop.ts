@@ -1,3 +1,6 @@
+/** Every demo price is made up; the shop pages label it "sample price" (review 050). */
+export const SAMPLE_PRICE = "sample price";
+
 /** Made-up shop. Not a real store. Plants picked from the real lists: each is on a CA, OR or WA list, plus one native and one unknown name. */
 export const DEMO_PLANTS = [
   { slug: "scotch-broom", name: "Scotch Broom 1 Gal.", price: "$12.50" },
