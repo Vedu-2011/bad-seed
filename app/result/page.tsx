@@ -13,11 +13,12 @@ import s from "@/components/verdict/verdict.module.css";
 export default async function Result({ searchParams }: { searchParams: Promise<{ state?: string; list?: string }> }) {
   const sp = await searchParams;
   const list = typeof sp.list === "string" ? sp.list : "";
-  const r = checkList(list, typeof sp.state === "string" ? sp.state : undefined);
+  // One name check for the whole request: the retry links below reuse the answers the list check already found.
+  const nameCheck = nameCheckFor(loadIndex());
+  const r = checkList(list, typeof sp.state === "string" ? sp.state : undefined, nameCheck);
   const name = r.invalid ? "" : stateName(r.state);
   // Every state + DC, so a shopper can always recover from a bad link; states with no lists of their own are labelled.
   const states = Object.fromEntries(pickerStates(loadStates()));
-  const nameCheck = nameCheckFor(loadIndex());
   /** The same check, with the line the person typed swapped for another name. */
   const recheckFor = (typed: string) => (replacement: string) => {
     return `/result?${new URLSearchParams({ state: r.state, list: replaceItem(list, typed, replacement, nameCheck) }).toString()}`;

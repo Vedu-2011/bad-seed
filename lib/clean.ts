@@ -17,11 +17,16 @@ export function cleanPlantName(raw: string): string {
   return s.replace(/[,;|]+/g, " ").replace(/\s+/g, " ").trim();
 }
 
-/**
- * How well a piece of text names a plant: "exact" = the whole text is one plant's name (no variety words dropped),
- * "loose" = it names a plant only after dropping a variety or trade name, null = no plant. The site builds it from the index.
- */
-export type NameCheck = (text: string) => "exact" | "loose" | null;
+/** What the comma rule asks the name data. The site builds it from the index (match.ts nameCheckFor). */
+export interface NameCheck {
+  /** Plants whose recorded name has these comma parts ("Buckthorn, Glossy" → glossy buckthorn); empty if none. */
+  commaName(parts: string[]): string[];
+  /** The one plant this text names (null if none or several) and whether it names any plant at all ("sedge" fits several = yes). */
+  part(text: string): { symbol: string | null; named: boolean };
+}
+
+/** The key a comma name is stored under: each part normalized, joined by commas. */
+export const commaKey = (parts: string[]): string => parts.map((p) => normalizeKey(p)).filter(Boolean).join(",");
 
 /** Shop words that make a line look like one product title: a digit, a price, a pot or a pack. */
 const SHOP_TITLE = /\d|\$|\b(pots?|containers?|pack)\b/i;
@@ -37,23 +42,27 @@ function commaParts(line: string): string[] {
 }
 
 /**
- * Comma rule (review 040 P1):
- * - a line that is one plant's full name stays whole ("Barberry, Japanese" = Berberis thunbergii),
- *   unless every part also names a plant on its own ("Redwood, sorrel" = 2 plants; codex review 050 P1);
+ * Comma rule (review 040 P1, codex review 050 P1):
  * - a part that is only a size or price stays with its plant ("Butterfly Bush, 3 Gal. Pot" = 1 plant);
- * - a line with no shop words is a list ("Burning bush, Scotch broom" = 2 plants);
- * - a line with shop words splits only when every part names a plant on its own
+ * - a name the data records WITH its comma stays whole ("Barberry, Japanese", "Buckthorn, Glossy, 1 gal."), unless one
+ *   part alone already names that same plant: then the comma name is a list of names ("Giant Bentgrass, Redtop") and splitting loses nothing;
+ * - any other line with no shop words is a list ("Burning bush, Scotch broom", "Redwood, sorrel", "cattail, sedge");
+ *   a whole-line match never joins two names the shopper separated;
+ * - a line with shop words splits only when every part names a plant on its own, an ambiguous name counting as a plant
  *   ("Burning bush, Scotch broom 1 gal." = 2 plants; "Butterfly Bush, Pink Cascade, 3 gal" = 1 product title).
- * Without a NameCheck (no data loaded), shop lines stay whole, as before.
+ * Without a NameCheck (no data loaded), shop lines stay whole and other lines split, as before.
  */
 export function itemsOfLine(line: string, check?: NameCheck): string[] {
   if (!line.includes(",")) return [line];
   const parts = commaParts(line);
   if (parts.length === 1) return [line];
-  const everyPartNamed = (): boolean => !!check && parts.every((p) => check(cleanPlantName(p)) !== null);
-  if (check?.(cleanPlantName(line)) === "exact") return everyPartNamed() ? parts : [line];
-  if (!SHOP_TITLE.test(line)) return parts;
-  return everyPartNamed() ? parts : [line];
+  const shopTitle = SHOP_TITLE.test(line);
+  if (!check) return shopTitle ? [line] : parts;
+  const named = parts.map((p) => check.part(cleanPlantName(p)));
+  const recorded = check.commaName(parts);
+  if (recorded.length > 0 && !named.some((n) => n.symbol !== null && recorded.includes(n.symbol))) return [line];
+  if (!shopTitle) return parts;
+  return named.every((n) => n.named) ? parts : [line];
 }
 
 export function splitList(text: string, max = 50, check?: NameCheck): string[] {

@@ -1,5 +1,5 @@
 import type { DataBundle, NameMatch, Taxon } from "./schema";
-import { normalizeKey, type NameCheck } from "./clean";
+import { commaKey, normalizeKey, type NameCheck } from "./clean";
 
 type How = "exact" | "synonym";
 type Kind = "accepted" | "common" | "synonym";
@@ -10,6 +10,8 @@ export interface NameIndex {
   bySymbol: Map<string, Taxon>;
   /** Names of listed plants (the bundle's taxa), for "Did you mean …?" after a typo. */
   listedNames: { key: string; shown: string }[];
+  /** Names recorded with a comma ("Buckthorn, Glossy"), by commaKey → plants, for the comma rule in clean.ts. */
+  commaNames: Map<string, string[]>;
 }
 
 /** Name-only plants (not on any list) as [symbol, accepted, synonyms, common names]. */
@@ -23,6 +25,7 @@ export function buildIndex(taxa: Taxon[], extra: NameOnly[] = []): NameIndex {
   const bySymbol = new Map<string, Taxon>();
   const seenNames = new Set<string>();
   const listedNames: NameIndex["listedNames"] = [];
+  const commaNames: NameIndex["commaNames"] = new Map();
   for (const t of taxa) {
     for (const shown of [...t.common_names, t.accepted_name]) {
       const key = normalizeKey(shown);
@@ -47,8 +50,14 @@ export function buildIndex(taxa: Taxon[], extra: NameOnly[] = []): NameIndex {
     sciKeys.add(acc);
     for (const s of t.synonyms) { const k = normalizeKey(s); add(k, t, "synonym"); sciKeys.add(k); }
     for (const c of t.common_names) add(normalizeKey(c), t, "common");
+    for (const n of [...t.common_names, ...t.synonyms, t.accepted_name]) {
+      if (!n.includes(",")) continue;
+      const key = commaKey(n.split(","));
+      const list = commaNames.get(key) ?? [];
+      if (!list.includes(t.usda_symbol)) commaNames.set(key, [...list, t.usda_symbol]);
+    }
   }
-  return { byKey, sciKeys, bySymbol, listedNames };
+  return { byKey, sciKeys, bySymbol, listedNames, commaNames };
 }
 
 /**
@@ -120,7 +129,7 @@ export function suggestName(key: string, index: NameIndex): string | undefined {
 }
 
 /** Code decides the match. More than one candidate, or none → no match (never a guess). */
-export function matchName(input: string, index: NameIndex): NameMatch {
+export function matchName(input: string, index: NameIndex, opts: { suggest?: boolean } = {}): NameMatch {
   const keys = [normalizeKey(input), normalizeKey(input.replace(QUOTED, " "))];
   const words = keys[1].split(" ");
   if (words.length > 2 && index.sciKeys.has(words.slice(0, 2).join(" "))) keys.push(words.slice(0, 2).join(" ")); // "Buddleja davidii Black Knight"
@@ -148,7 +157,7 @@ export function matchName(input: string, index: NameIndex): NameMatch {
   if (many) {
     return { input_text: input, proposed_name: "", usda_symbol: null, how: "none", candidates, confidence_note: "That name fits more than one plant, so I won't guess." };
   }
-  const suggestion = suggestName(keys[1], index);
+  const suggestion = opts.suggest === false ? undefined : suggestName(keys[1], index);
   return {
     input_text: input, proposed_name: "", usda_symbol: null, how: "none",
     confidence_note: suggestion ? `I couldn't find a plant with that name in my data. Did you mean “${suggestion}”?` : "I couldn't find a plant with that name in my data.",
@@ -191,17 +200,21 @@ export function indexFor(bundle: DataBundle, extra?: NameOnly[]): NameIndex {
   return idx;
 }
 
-/** For the comma rule in clean.ts: does this text name one plant whole ("exact"), only after dropping variety words ("loose"), or not at all? */
+/**
+ * For the comma rule in clean.ts. Answers are remembered per text, and typo suggestions are skipped (codex review 050 P2/P3):
+ * the result page asks again for every retry link.
+ */
 export function nameCheckFor(index: NameIndex): NameCheck {
-  // One answer per text per check (codex review 050 P2): the result page asks again for every retry link.
-  const seen = new Map<string, ReturnType<NameCheck>>();
-  return (text) => {
-    if (!text) return null;
-    const known = seen.get(text);
-    if (known !== undefined) return known;
-    const m = matchName(text, index);
-    const answer = !m.usda_symbol ? null : m.variety_text || m.cultivar_text ? "loose" : "exact";
-    seen.set(text, answer);
-    return answer;
+  const seen = new Map<string, { symbol: string | null; named: boolean }>();
+  return {
+    commaName: (parts) => index.commaNames.get(commaKey(parts)) ?? [],
+    part: (text) => {
+      const known = seen.get(text);
+      if (known) return known;
+      const m = text ? matchName(text, index, { suggest: false }) : null;
+      const answer = { symbol: m?.usda_symbol ?? null, named: !!m?.usda_symbol || (m?.candidates?.length ?? 0) > 0 };
+      seen.set(text, answer);
+      return answer;
+    },
   };
 }

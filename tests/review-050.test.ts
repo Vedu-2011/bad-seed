@@ -53,16 +53,39 @@ describe("P1 comma split keeps full names and splits lists with sizes", () => {
     expect(sorrel!.v.rung).toBe(v("sorrel", "CT").rung);
     expect(["BAN", "LAW"]).toContain(sorrel!.v.rung);
   });
-  it("the name check remembers its answers, so retry links do not redo the match", () => {
-    const counted = nameCheckFor(index);
-    const t0 = performance.now();
-    for (let i = 0; i < 200; i++) counted("Burning bush Scotch broom");
-    expect(performance.now() - t0).toBeLessThan(500);
+  it("an ambiguous part still counts as a plant: OH cattail, sedge = cattail's sale ban + a can't-tell card (codex 050 P1)", () => {
+    expect(splitList("cattail, sedge", 50, check)).toEqual(["cattail", "sedge"]);
+    const r = checkList("cattail, sedge", "OH");
+    expect(r.items).toHaveLength(2);
+    expect(r.items[0].v.name).toBe(v("cattail", "OH").name);
+    expect(r.items[0].v.rung).toBe(v("cattail", "OH").rung);
+    expect(r.items[1].v.rung).toBe("CT");
   });
-  it("the name check says exact only for a whole name", () => {
-    expect(check("Barberry Japanese")).toBe("exact");
-    expect(check("Burning bush Scotch broom")).toBe("loose");
-    expect(check("Pink Cascade")).toBeNull();
+  it("a name recorded with a comma stays whole even with a size: NY Buckthorn, Glossy, 1 gal. = Frangula alnus (codex 050 P1)", () => {
+    expect(splitList("Buckthorn, Glossy, 1 gal.", 50, check)).toEqual(["Buckthorn Glossy"]);
+    const r = checkList("Buckthorn, Glossy, 1 gal.", "NY");
+    expect(r.items).toHaveLength(1);
+    expect(r.items[0].v.name).toBe("Frangula alnus");
+    expect(r.items[0].v.rung).toBe(v("Frangula alnus", "NY").rung);
+    expect(["BAN", "LAW"]).toContain(r.items[0].v.rung);
+  });
+  it("a comma name that is really two names splits when a part already names that plant", () => {
+    expect(check.commaName(["Giant Bentgrass", " Redtop"]).length).toBeGreaterThan(0);
+    expect(splitList("Giant Bentgrass, Redtop", 50, check)).toEqual(["Giant Bentgrass", "Redtop"]);
+  });
+  it("the name check remembers its answers and skips typo suggestions", () => {
+    const fresh = nameCheckFor(index);
+    const t0 = performance.now();
+    for (let i = 0; i < 200; i++) fresh.part("Burnig bushh Scotchh broomm");
+    expect(performance.now() - t0).toBeLessThan(500);
+    expect(fresh.part("Burnig bushh Scotchh broomm")).toEqual({ symbol: null, named: false });
+  });
+  it("the name check knows plants, ambiguous names and recorded comma names", () => {
+    expect(check.part("Burning bush").symbol).toBe("EUAL13");
+    expect(check.part("sedge")).toEqual({ symbol: null, named: true });
+    expect(check.part("Pink Cascade")).toEqual({ symbol: null, named: false });
+    expect(check.commaName(["Barberry", " Japanese"])).toEqual(["BETH"]);
+    expect(check.commaName(["Redwood", " sorrel"])).toEqual([]);
   });
 });
 

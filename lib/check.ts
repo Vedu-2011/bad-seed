@@ -1,6 +1,6 @@
 /** Server side: check a pasted list for one state and build everything the result page shows. */
 import { loadBundle, loadIndex, loadSwaps, loadStates } from "./data";
-import { splitList } from "./clean";
+import { splitList, type NameCheck } from "./clean";
 import { verdictFor, rowsFor } from "./verdict";
 import { nameCheckFor } from "./match";
 import { fixCart, reportDraft, swapsFor, type SwapPick } from "./actions";
@@ -17,10 +17,10 @@ const DEFAULT_STATE = "CA";
  * A valid state with no rows loaded stays that state and gets the federal check only (review finding 4).
  * An unknown code gets a friendly message and no verdicts. No state at all → the default.
  */
-export function checkList(text: string, wanted: string | undefined) {
+export function checkList(text: string, wanted: string | undefined, nameCheck: NameCheck = nameCheckFor(loadIndex())) {
   const states = loadStates();
   const code = (wanted ?? "").trim().toUpperCase();
-  const all = splitList(text, Number.POSITIVE_INFINITY, nameCheckFor(loadIndex()));
+  const all = splitList(text, Number.POSITIVE_INFINITY, nameCheck);
   if (code && !STATE_NAMES[code]) {
     const shown = (wanted ?? "").trim().slice(0, MAX_CODE_SHOWN);
     return {
