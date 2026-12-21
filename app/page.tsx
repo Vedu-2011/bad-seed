@@ -3,8 +3,9 @@ import { loadBundle, STATES } from "@/lib/data";
 import { indexFor } from "@/lib/match";
 import { verdictFor } from "@/lib/verdict";
 import { RUNG_LABEL, entryWords } from "@/lib/copy";
-import { currentRows, todayISO } from "@/lib/dates";
-import { Hero, type StateStat } from "@/components/design/Hero";
+import { todayISO } from "@/lib/dates";
+import { statsFor } from "@/lib/stats";
+import { Hero } from "@/components/design/Hero";
 import { SeedCard, SeedCardStyles } from "@/components/design/SeedCard";
 import { kindFor } from "@/components/design/seed-card-data";
 import type { DataBundle, Verdict } from "@/lib/schema";
@@ -17,17 +18,6 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 function prettyDate(iso: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
   return m ? `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}` : iso;
-}
-
-/** Distinct plants and lists the checker uses for a state: that state's rows plus the federal list (the verdict function applies it everywhere). */
-function statsFor(b: DataBundle): Record<string, StateStat> {
-  const out: Record<string, StateStat> = {};
-  const live = currentRows(b.entries, todayISO()); // rows past their end date don't count, as in the checker
-  for (const [code, name] of Object.entries(STATES)) {
-    const rows = live.filter((e) => e.state === code || e.state === "US");
-    out[code] = { name, plants: new Set(rows.map((e) => e.usda_symbol)).size, lists: new Set(rows.map((e) => e.list_name)).size };
-  }
-  return out;
 }
 
 const PREVIEW_FIRST = "Scotch broom";
@@ -50,7 +40,7 @@ function demoPlant(b: DataBundle, index: NameIndex): { plant: string; v: Verdict
 
 export default function Home() {
   const b = loadBundle();
-  const stats = statsFor(b);
+  const stats = statsFor(b, STATES, todayISO());
   const { plant, v } = demoPlant(b, indexFor(b));
   return (
     <>

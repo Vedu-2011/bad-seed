@@ -51,3 +51,12 @@ describe("P1 comma split keeps full names and splits lists with sizes", () => {
   });
 });
 
+
+describe("P2 home counts leave out seed-only rows", () => {
+  it("Georgia counts 244 plants on 2 lists, not 272 on 3 (28 plants are only on the seed law)", async () => {
+    const { statsFor } = await import("../lib/stats");
+    const ga = statsFor(bundle, { GA: "Georgia" }, TODAY).GA;
+    expect(ga.plants).toBe(244);
+    expect(ga.lists).toBe(2);
+  });
+});
