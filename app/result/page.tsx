@@ -19,9 +19,9 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
   const name = r.invalid ? "" : stateName(r.state);
   // Every state + DC, so a shopper can always recover from a bad link; states with no lists of their own are labelled.
   const states = Object.fromEntries(pickerStates(loadStates()));
-  /** The same check, with the line the person typed swapped for another name. */
-  const recheckFor = (typed: string) => (replacement: string) => {
-    return `/result?${new URLSearchParams({ state: r.state, list: replaceItem(list, typed, replacement, nameCheck) }).toString()}`;
+  /** The same check, with item number `at` swapped for another name. */
+  const recheckFor = (at: number) => (replacement: string) => {
+    return `/result?${new URLSearchParams({ state: r.state, list: replaceItem(list, at, replacement, nameCheck) }).toString()}`;
   };
   return (
     <>
@@ -39,7 +39,7 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
       {r.capped && <p className={s.missing}>You pasted {r.total} plants. I checked the first {MAX_LINES}. Check the rest in a second batch.</p>}
       <FixMyCart cart={r.cart} />
       {r.items.map(({ v, swaps, draft }, i) => (
-        <VerdictCard key={i} v={v} swaps={swaps} draft={draft} missing={r.missing} recheck={recheckFor(v.input_text)} />
+        <VerdictCard key={i} v={v} swaps={swaps} draft={draft} missing={r.missing} recheck={recheckFor(i)} />
       ))}
       <p><Link href="/">Check another list</Link> · <Link href="/method">How I decide</Link></p>
     </>

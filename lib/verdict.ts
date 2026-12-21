@@ -34,7 +34,8 @@ export function verdictFor(input: string, state: string, bundle: DataBundle, ind
  * The card says what the one plant is in this state and offers both readings to check.
  */
 export function verdictForReadings(input: string, readings: TwoReadings, state: string, bundle: DataBundle, index: NameIndex = indexFor(bundle), today: string = todayISO()): Verdict {
-  const candidates = candidatesFor(readings.plants, state, bundle, index, today);
+  const candidates = candidatesFor(readings.plants, state, bundle, index, today)
+    .map((c) => (readings.cultivar ? { ...c, query: `${c.name} ${readings.cultivar}` } : c));
   const one = candidates.map((c) => `${c.name}, ${c.words}`).join("; or ");
   const reason = `This could be one plant${one ? ` (${one})` : ""} or ${readings.parts.length} plants: ${readings.parts.join(" and ")}. I won't guess. Check the one you mean.`;
   return {

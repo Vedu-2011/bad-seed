@@ -41,8 +41,8 @@ describe("P1 comma split keeps full names and splits lists with sizes", () => {
     expect(splitList("Burning bush, Scotch broom")).toEqual(["Burning bush", "Scotch broom"]);
   });
   it("Try instead swaps the right item with the same rule", () => {
-    expect(replaceItem("Burning bush, Scotch broom 1 gal.", "Burning bush", "Euonymus alatus", check)).toBe("Euonymus alatus, Scotch broom 1 gal.");
-    expect(replaceItem("Barberry, Japanese", "Barberry Japanese", "Berberis thunbergii", check)).toBe("Berberis thunbergii");
+    expect(replaceItem("Burning bush, Scotch broom 1 gal.", 0, "Euonymus alatus", check)).toBe("Euonymus alatus, Scotch broom 1 gal.");
+    expect(replaceItem("Barberry, Japanese", 0, "Berberis thunbergii", check)).toBe("Berberis thunbergii");
   });
   it("a whole-line name never hides two plants named on their own: Redwood, sorrel = 2 plants (codex 050 P1)", () => {
     expect(splitList("Redwood, sorrel", 50, check)).toEqual(["Redwood", "sorrel"]);
@@ -70,7 +70,7 @@ describe("P1 comma split keeps full names and splits lists with sizes", () => {
     expect(x.candidates?.[0].words).toMatch(/utah/i);
     expect(x.split).toEqual(["Spurge", "Myrtle"]);
     expect(x.reason).toMatch(/could be one plant .* or 2 plants: Spurge and Myrtle/);
-    expect(replaceItem("Spurge, Myrtle", x.input_text, x.split!.join("\n"), check)).toBe("Spurge\nMyrtle");
+    expect(replaceItem("Spurge, Myrtle", 0, x.split!.join("\n"), check)).toBe("Spurge\nMyrtle");
   });
   it("NY Buckthorn, Glossy, 1 gal. never silently drops glossy buckthorn: it asks, naming Frangula alnus and its NY status", () => {
     expect(splitList("Buckthorn, Glossy, 1 gal.", 50, check)).toEqual(["Buckthorn Glossy"]);
@@ -88,11 +88,42 @@ describe("P1 comma split keeps full names and splits lists with sizes", () => {
     expect(x.rung).toBe("BAN");
     expect(x.split).toBeUndefined();
   });
-  it("a quoted cultivar stays with its plant: OR Burning bush, 'Fireball', 3 gal = 1 card (codex 050 round 3 P2)", () => {
-    expect(splitList("Burning bush, 'Fireball', 3 gal", 50, check)).toEqual(["Burning bush 'Fireball'"]);
-    const r = checkList("Burning bush, 'Fireball', 3 gal", "OR");
-    expect(r.items).toHaveLength(1);
-    expect(r.items[0].v.name).toBe("Euonymus alatus");
+  it("a quoted cultivar that names no plant stays with its plant: Butterfly bush, 'Purple Haze', 3 gal = 1 card", () => {
+    expect(splitList("Butterfly bush, 'Purple Haze', 3 gal", 50, check)).toEqual(["Butterfly bush 'Purple Haze'"]);
+    expect(checkList("Butterfly bush, 'Purple Haze', 3 gal", "OR").items.map((i) => i.v.name)).toEqual(["Buddleja davidii"]);
+  });
+  it("a quoted part that names a plant asks, never hiding either plant (codex 050 rounds 3–4)", () => {
+    // OR: 'Fireball' is a burning-bush cultivar or Bassia scoparia: no noxious-weed verdict for a plant the shopper may not mean
+    const fire = checkList("Burning bush, 'Fireball', 3 gal", "OR").items;
+    expect(fire).toHaveLength(1);
+    expect(fire[0].v.rung).toBe("CT");
+    expect(fire[0].v.candidates?.[0]).toMatchObject({ name: "Euonymus alatus", query: "Euonymus alatus 'Fireball'" });
+    expect(fire[0].v.split).toEqual(["Burning bush", "'Fireball'"]);
+    // PA: "Burning Bush" may be its own plant, so the burning-bush ban is one click away and named in the split choice
+    const pa = checkList('Japanese maple,"Burning Bush"', "PA").items;
+    expect(pa).toHaveLength(1);
+    expect(pa[0].v.rung).toBe("CT");
+    expect(pa[0].v.split).toEqual(["Japanese maple", '"Burning Bush"']);
+    const both = checkList(pa[0].v.split!.join("\n"), "PA").items;
+    expect(both.map((i) => i.v.name)).toEqual(["Acer palmatum", "Euonymus alatus"]);
+    expect(both[1].v.rung).toBe(v("Burning bush", "PA").rung);
+  });
+  it("a cultivar never hides a recorded comma name: NY Buckthorn, Glossy, 'Fine Line', 1 gal. asks with Frangula alnus 'Fine Line' (codex 050 round 4)", () => {
+    expect(check.commaName(["Buckthorn", " Glossy, 'Fine Line', 1 gal."])).toEqual(["FRAL4"]);
+    const x = checkList("Buckthorn, Glossy, 'Fine Line', 1 gal.", "NY").items;
+    expect(x).toHaveLength(1);
+    expect(x[0].v.rung).toBe("CT");
+    expect(x[0].v.candidates?.[0]).toMatchObject({ name: "Frangula alnus", query: "Frangula alnus 'Fine Line'", words: "banned from sale in New York" });
+    expect(v("Frangula alnus 'Fine Line'", "NY").name).toBe("Frangula alnus");
+  });
+  it("a recheck changes only the card it came from, even when two lines read the same (codex 050 round 4 P2)", () => {
+    const text = "Spurge, Myrtle\nSpurge Myrtle";
+    const r = checkList(text, "UT");
+    expect(r.items.map((i) => i.v.rung)).toEqual(["CT", "BAN"]);
+    const next = replaceItem(text, 0, r.items[0].v.split!.join("\n"), check);
+    expect(next).toBe("Spurge\nMyrtle\nSpurge Myrtle");
+    expect(checkList(next, "UT").items.at(-1)!.v.rung).toBe("BAN");
+    expect(replaceItem("Burning bush, Scotch broom\nScotch broom", 2, "Cytisus scoparius", check)).toBe("Burning bush, Scotch broom\nCytisus scoparius");
   });
   it("a comma name that is really a list splits when every part names a plant and one part is that plant", () => {
     expect(check.commaName(["Alligatorweed", " Pigweed"])).toEqual(["ALPH"]);

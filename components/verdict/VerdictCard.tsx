@@ -49,7 +49,7 @@ export function TryInstead({ v, recheck }: { v: Verdict; recheck?: (name: string
   if (!recheck || v.rung !== "CT") return null;
   const tries = [
     ...(v.suggestion ? [{ key: "s", label: `Check “${v.suggestion}” instead`, name: v.suggestion }] : []),
-    ...(v.candidates ?? []).map((c) => ({ key: c.symbol, label: `Check ${c.name}`, name: c.name })),
+    ...(v.candidates ?? []).map((c) => ({ key: c.symbol, label: `Check ${c.query ?? c.name}`, name: c.query ?? c.name })),
     // One line per plant, so the recheck reads each part as its own plant.
     ...(v.split?.length ? [{ key: "split", label: `Check as ${v.split.length} plants`, name: v.split.join("\n") }] : []),
   ];
