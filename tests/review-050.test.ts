@@ -232,6 +232,30 @@ describe("P1 comma split keeps full names and splits lists with sizes", () => {
     expect(x[0].v.rung).toBe(v("Frangula alnus 'Fine Line'", "PA").rung);
     expect(x[1].v.rung).toBe(v("Burning bush", "PA").rung);
   });
+  it("a scientific name in any case is a plant, never a cultivar: PA Acer palmatum, Euonymus Alatus (codex 050 round 9 P1)", () => {
+    const x = checkList("Acer palmatum, Euonymus Alatus", "PA").items;
+    expect(x.map((i) => i.v.name)).toEqual(["Acer palmatum", "Euonymus alatus"]);
+    expect(x[1].v.rung).toBe(v("Euonymus alatus", "PA").rung);
+  });
+  it("a price keeps the line a product title: WA Pink Cascade, Butterfly bush, $12.99 reads like 1 gal. (codex 050 round 9 P2)", () => {
+    const priced = checkList("Pink Cascade, Butterfly bush, $12.99", "WA").items;
+    const sized = checkList("Pink Cascade, Butterfly bush, 1 gal.", "WA").items;
+    expect(priced.map((i) => [i.v.rung, i.v.name])).toEqual(sized.map((i) => [i.v.rung, i.v.name]));
+    expect(priced).toHaveLength(1);
+  });
+  it("the one-plant option is the plant the cultivar follows: PA California Poppy, Burning Bush, 1 gal. (codex 050 round 9 P2)", () => {
+    const x = checkList("California Poppy, Burning Bush, 1 gal.", "PA").items;
+    expect(x).toHaveLength(1);
+    expect(x[0].v.candidates?.[0].name).toBe("Eschscholzia californica");
+    expect(x[0].v.candidates?.[0].query).toBe("Eschscholzia californica 'Burning Bush'");
+    expect(x[0].v.split).toEqual(["California Poppy", "Burning Bush"]);
+  });
+  it("a quoted field after a named cultivar stays separate: PA Frangula alnus 'Fine Line', \"mystery plant\" (codex 050 round 9 P2)", () => {
+    const x = checkList(`Frangula alnus 'Fine Line', "mystery plant"`, "PA").items;
+    expect(x).toHaveLength(2);
+    expect(x[0].v.rung).toBe(v("Frangula alnus 'Fine Line'", "PA").rung);
+    expect(x[1].v.rung).toBe("CT");
+  });
   it("a recheck changes only the card it came from, even when two lines read the same (codex 050 round 4 P2)", () => {
     const text = "Spurge, Myrtle\nSpurge Myrtle";
     const r = checkList(text, "UT");
