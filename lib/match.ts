@@ -193,10 +193,15 @@ export function indexFor(bundle: DataBundle, extra?: NameOnly[]): NameIndex {
 
 /** For the comma rule in clean.ts: does this text name one plant whole ("exact"), only after dropping variety words ("loose"), or not at all? */
 export function nameCheckFor(index: NameIndex): NameCheck {
+  // One answer per text per check (codex review 050 P2): the result page asks again for every retry link.
+  const seen = new Map<string, ReturnType<NameCheck>>();
   return (text) => {
     if (!text) return null;
+    const known = seen.get(text);
+    if (known !== undefined) return known;
     const m = matchName(text, index);
-    if (!m.usda_symbol) return null;
-    return m.variety_text || m.cultivar_text ? "loose" : "exact";
+    const answer = !m.usda_symbol ? null : m.variety_text || m.cultivar_text ? "loose" : "exact";
+    seen.set(text, answer);
+    return answer;
   };
 }

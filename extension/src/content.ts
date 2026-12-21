@@ -4,7 +4,7 @@
  */
 import { findPlantName } from "../../lib/pagename";
 import { verdictFor, rowsFor } from "../../lib/verdict";
-import { RUNG_ICON, RUNG_TONE, entryWords, formatAsOf, missingWords, shownLimits } from "../../lib/copy";
+import { RUNG_ICON, RUNG_TONE, entryWords, formatAsOf, isSeedOnly, missingWords, shownLimits } from "../../lib/copy";
 import { chipWords } from "../../lib/dates";
 import { indexFor } from "../../lib/match";
 import { fixCart, reportDraft, swapsFor, mailtoFor, usdaUrl, type SwapPick } from "../../lib/actions";
@@ -15,7 +15,7 @@ import raw from "../bundle.json";
 
 const { bundle, swapsByState } = expandBundle(raw);
 const index = indexFor(bundle);
-const PICKER = pickerStates(offeredStates(bundle.entries));
+const PICKER = pickerStates(offeredStates(bundle.entries, (e) => !isSeedOnly(e)));
 const STATES = PICKER.map(([s]) => s);
 const CARD_ID = "bad-seed-card";
 

@@ -1,5 +1,5 @@
-import { loadBundle, loadStates } from "@/lib/data";
-import { stateName } from "@/lib/states";
+import { loadBundle } from "@/lib/data";
+import { offeredStates, stateName } from "@/lib/states";
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
@@ -19,7 +19,7 @@ export const metadata = { title: "How Bad Seed decides" };
 
 export default function Method() {
   const b = loadBundle();
-  const states = loadStates();
+  const states = offeredStates(b.entries); // every state with a list loaded, seed laws included
   const lists = new Set(b.entries.map((e) => `${e.state}|${e.list_name}`)).size;
   const saleBan = new Set(b.entries.filter((e) => e.legal_effect === "sale_ban" && e.sale_quote).map((e) => e.state));
   const bench = loadBenchmark();

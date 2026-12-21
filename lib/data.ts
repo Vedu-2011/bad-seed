@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DataBundle } from "./schema";
+import { isSeedOnly } from "./copy";
 import { buildIndex, type NameIndex, type NameOnly } from "./match";
 import { offeredStates, STATE_NAMES } from "./states";
 
@@ -29,7 +30,8 @@ function load() {
 export const loadBundle = (): DataBundle => load().bundle;
 export const loadIndex = (): NameIndex => load().index;
 export const loadSwaps = (): SwapsByState => load().swaps;
-export const loadStates = (): string[] => offeredStates(load().bundle.entries);
+/** States whose own rows can change a verdict (seed-law-only states are federal-only). */
+export const loadStates = (): string[] => offeredStates(load().bundle.entries, (e) => !isSeedOnly(e));
 
 /** Code → name for the states the picker offers (states with loaded rows). */
 export const STATES: Record<string, string> = Object.fromEntries(loadStates().map((s) => [s, STATE_NAMES[s]]));

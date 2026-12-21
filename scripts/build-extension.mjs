@@ -9,13 +9,14 @@ fs.mkdirSync("extension/dist", { recursive: true });
 
 // Compact the data with the same TypeScript code the content script uses to read it.
 await build({ entryPoints: ["scripts/ext-data-entry.ts"], bundle: true, platform: "node", format: "esm", outfile: ".cache/ext-data.mjs", logLevel: "error" });
-const { compactBundle, DataBundle } = await import(`../.cache/ext-data.mjs?t=${Date.now()}`);
+const { compactBundle, DataBundle, isSeedOnly } = await import(`../.cache/ext-data.mjs?t=${Date.now()}`);
 const bundle = DataBundle.parse(JSON.parse(fs.readFileSync(`${dir}/bundle.json`, "utf8")));
 const swapsFile = `${dir}/swaps_by_state.json`;
 const swaps = fs.existsSync(swapsFile) ? JSON.parse(fs.readFileSync(swapsFile, "utf8")) : {};
 fs.writeFileSync("extension/bundle.json", JSON.stringify(compactBundle(bundle, swaps)));
 
-const states = [...new Set(bundle.entries.map((e) => e.state))].filter((s) => s !== "US");
+// Popup picker: states whose own rows can change a verdict; seed-law-only states show as federal-only (codex review 050 P2).
+const states = [...new Set(bundle.entries.filter((e) => !isSeedOnly(e)).map((e) => e.state))].filter((s) => s !== "US");
 const names = JSON.parse(fs.readFileSync("lib/states.json", "utf8"));
 states.sort((a, b) => names[a].localeCompare(names[b]));
 

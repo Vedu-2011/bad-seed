@@ -44,6 +44,21 @@ describe("P1 comma split keeps full names and splits lists with sizes", () => {
     expect(replaceItem("Burning bush, Scotch broom 1 gal.", "Burning bush", "Euonymus alatus", check)).toBe("Euonymus alatus, Scotch broom 1 gal.");
     expect(replaceItem("Barberry, Japanese", "Barberry Japanese", "Berberis thunbergii", check)).toBe("Berberis thunbergii");
   });
+  it("a whole-line name never hides two plants named on their own: Redwood, sorrel = 2 plants (codex 050 P1)", () => {
+    expect(splitList("Redwood, sorrel", 50, check)).toEqual(["Redwood", "sorrel"]);
+    const r = checkList("Redwood, sorrel", "CT");
+    expect(r.items).toHaveLength(2);
+    const sorrel = r.items.find((i) => i.v.name === "Rumex acetosella");
+    expect(sorrel).toBeDefined();
+    expect(sorrel!.v.rung).toBe(v("sorrel", "CT").rung);
+    expect(["BAN", "LAW"]).toContain(sorrel!.v.rung);
+  });
+  it("the name check remembers its answers, so retry links do not redo the match", () => {
+    const counted = nameCheckFor(index);
+    const t0 = performance.now();
+    for (let i = 0; i < 200; i++) counted("Burning bush Scotch broom");
+    expect(performance.now() - t0).toBeLessThan(500);
+  });
   it("the name check says exact only for a whole name", () => {
     expect(check("Barberry Japanese")).toBe("exact");
     expect(check("Burning bush Scotch broom")).toBe("loose");
@@ -100,6 +115,17 @@ describe("P2 the state picker offers every state + DC", () => {
     expect(all.DC).toBeDefined();
     expect(all.CA).toBe("California");
     for (const s of Object.keys(all).filter((k) => !loaded.includes(k))) expect(all[s]).toMatch(/\(federal list only\)$/);
+  });
+  it("states with only seed-law rows (KY, LA) are labelled federal-only; their seed notes still show (codex 050 P2)", async () => {
+    const { pickerStates } = await import("../lib/states");
+    const { loadStates } = await import("../lib/data");
+    const { isSeedOnly } = await import("../lib/copy");
+    const all = Object.fromEntries(pickerStates(loadStates()));
+    for (const s of ["KY", "LA"]) {
+      expect(bundle.entries.filter((e) => e.state === s).every(isSeedOnly)).toBe(true);
+      expect(all[s]).toMatch(/\(federal list only\)$/);
+    }
+    expect(all.GA).toBe("Georgia");
   });
   it("a mistyped state code still gets a picker with Arizona in it", () => {
     const r = checkList("Scotch broom", "AZX");

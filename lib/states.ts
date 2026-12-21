@@ -15,8 +15,11 @@ export function pickerStates(loaded: string[]): [string, string][] {
     .map((s) => [s, have.has(s) ? STATE_NAMES[s] : `${STATE_NAMES[s]} ${FEDERAL_ONLY}`]);
 }
 
-/** States with at least one loaded list row. Others stay out of the picker until their rows load. */
-export function offeredStates(entries: { state: string }[]): string[] {
-  const have = new Set(entries.map((e) => e.state));
+/**
+ * States with at least one loaded list row that `keep` accepts. Pickers pass "not seed-only", so a state whose only rows are
+ * seed-law rows (KY, LA) counts as federal-only: those rows never change a verdict (codex review 050 P2).
+ */
+export function offeredStates<E extends { state: string }>(entries: E[], keep: (e: E) => boolean = () => true): string[] {
+  const have = new Set(entries.filter(keep).map((e) => e.state));
   return Object.keys(STATE_NAMES).filter((s) => have.has(s)).sort((a, b) => STATE_NAMES[a].localeCompare(STATE_NAMES[b]));
 }

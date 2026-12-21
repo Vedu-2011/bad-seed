@@ -38,7 +38,8 @@ function commaParts(line: string): string[] {
 
 /**
  * Comma rule (review 040 P1):
- * - a line that is one plant's full name stays whole ("Barberry, Japanese" = Berberis thunbergii);
+ * - a line that is one plant's full name stays whole ("Barberry, Japanese" = Berberis thunbergii),
+ *   unless every part also names a plant on its own ("Redwood, sorrel" = 2 plants; codex review 050 P1);
  * - a part that is only a size or price stays with its plant ("Butterfly Bush, 3 Gal. Pot" = 1 plant);
  * - a line with no shop words is a list ("Burning bush, Scotch broom" = 2 plants);
  * - a line with shop words splits only when every part names a plant on its own
@@ -49,9 +50,10 @@ export function itemsOfLine(line: string, check?: NameCheck): string[] {
   if (!line.includes(",")) return [line];
   const parts = commaParts(line);
   if (parts.length === 1) return [line];
-  if (check?.(cleanPlantName(line)) === "exact") return [line];
+  const everyPartNamed = (): boolean => !!check && parts.every((p) => check(cleanPlantName(p)) !== null);
+  if (check?.(cleanPlantName(line)) === "exact") return everyPartNamed() ? parts : [line];
   if (!SHOP_TITLE.test(line)) return parts;
-  return check && parts.every((p) => check(cleanPlantName(p)) !== null) ? parts : [line];
+  return everyPartNamed() ? parts : [line];
 }
 
 export function splitList(text: string, max = 50, check?: NameCheck): string[] {
