@@ -18,27 +18,55 @@ export function cleanPlantName(raw: string): string {
 }
 
 /**
- * Comma rule: a line with a digit, price, pot or pack word is ONE shop title, so its commas stay inside it
- * ("Butterfly Bush, 3 Gal. Pot"). Any other line with commas is a list: "Burning bush, Scotch broom" = 2 plants.
+ * How well a piece of text names a plant: "exact" = the whole text is one plant's name (no variety words dropped),
+ * "loose" = it names a plant only after dropping a variety or trade name, null = no plant. The site builds it from the index.
  */
+export type NameCheck = (text: string) => "exact" | "loose" | null;
+
+/** Shop words that make a line look like one product title: a digit, a price, a pot or a pack. */
 const SHOP_TITLE = /\d|\$|\b(pots?|containers?|pack)\b/i;
-export function itemsOfLine(line: string): string[] {
-  return line.includes(",") && !SHOP_TITLE.test(line) ? line.split(",") : [line];
+
+/** Commas split a line into parts; a part that is only a size or price ("3 Gal. Pot") stays with the part before it. */
+function commaParts(line: string): string[] {
+  const parts: string[] = [];
+  for (const p of line.split(",")) {
+    if (parts.length > 0 && cleanPlantName(p) === "") parts[parts.length - 1] += `,${p}`;
+    else parts.push(p);
+  }
+  return parts;
 }
 
-export function splitList(text: string, max = 50): string[] {
+/**
+ * Comma rule (review 040 P1):
+ * - a line that is one plant's full name stays whole ("Barberry, Japanese" = Berberis thunbergii);
+ * - a part that is only a size or price stays with its plant ("Butterfly Bush, 3 Gal. Pot" = 1 plant);
+ * - a line with no shop words is a list ("Burning bush, Scotch broom" = 2 plants);
+ * - a line with shop words splits only when every part names a plant on its own
+ *   ("Burning bush, Scotch broom 1 gal." = 2 plants; "Butterfly Bush, Pink Cascade, 3 gal" = 1 product title).
+ * Without a NameCheck (no data loaded), shop lines stay whole, as before.
+ */
+export function itemsOfLine(line: string, check?: NameCheck): string[] {
+  if (!line.includes(",")) return [line];
+  const parts = commaParts(line);
+  if (parts.length === 1) return [line];
+  if (check?.(cleanPlantName(line)) === "exact") return [line];
+  if (!SHOP_TITLE.test(line)) return parts;
+  return check && parts.every((p) => check(cleanPlantName(p)) !== null) ? parts : [line];
+}
+
+export function splitList(text: string, max = 50, check?: NameCheck): string[] {
   return text
     .split(/\r?\n/)
-    .flatMap(itemsOfLine)
+    .flatMap((line) => itemsOfLine(line, check))
     .map((l) => cleanPlantName(l))
     .filter((l) => l.length > 0)
     .slice(0, max);
 }
 
 /** The same paste with one checked item swapped for another name, using the same line and comma rules as splitList. */
-export function replaceItem(text: string, typed: string, replacement: string): string {
+export function replaceItem(text: string, typed: string, replacement: string, check?: NameCheck): string {
   return text.split(/\r?\n/).map((line) => {
-    const parts = itemsOfLine(line);
+    const parts = itemsOfLine(line, check);
     if (parts.length === 1) return cleanPlantName(line) === typed ? replacement : line;
     return parts.map((p) => (cleanPlantName(p) === typed ? ` ${replacement}` : p)).join(",").trim();
   }).join("\n");

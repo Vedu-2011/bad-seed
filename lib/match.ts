@@ -1,5 +1,5 @@
 import type { DataBundle, NameMatch, Taxon } from "./schema";
-import { normalizeKey } from "./clean";
+import { normalizeKey, type NameCheck } from "./clean";
 
 type How = "exact" | "synonym";
 type Kind = "accepted" | "common" | "synonym";
@@ -189,4 +189,14 @@ export function indexFor(bundle: DataBundle, extra?: NameOnly[]): NameIndex {
   const idx = buildIndex(bundle.taxa);
   cache.set(bundle, idx);
   return idx;
+}
+
+/** For the comma rule in clean.ts: does this text name one plant whole ("exact"), only after dropping variety words ("loose"), or not at all? */
+export function nameCheckFor(index: NameIndex): NameCheck {
+  return (text) => {
+    if (!text) return null;
+    const m = matchName(text, index);
+    if (!m.usda_symbol) return null;
+    return m.variety_text || m.cultivar_text ? "loose" : "exact";
+  };
 }

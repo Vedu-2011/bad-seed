@@ -2,6 +2,7 @@
 import { loadBundle, loadIndex, loadSwaps, loadStates } from "./data";
 import { splitList } from "./clean";
 import { verdictFor, rowsFor } from "./verdict";
+import { nameCheckFor } from "./match";
 import { fixCart, reportDraft, swapsFor, type SwapPick } from "./actions";
 import { missingWords } from "./copy";
 import { STATE_NAMES, stateName } from "./states";
@@ -19,7 +20,7 @@ const DEFAULT_STATE = "CA";
 export function checkList(text: string, wanted: string | undefined) {
   const states = loadStates();
   const code = (wanted ?? "").trim().toUpperCase();
-  const all = splitList(text, Number.POSITIVE_INFINITY);
+  const all = splitList(text, Number.POSITIVE_INFINITY, nameCheckFor(loadIndex()));
   if (code && !STATE_NAMES[code]) {
     const shown = (wanted ?? "").trim().slice(0, MAX_CODE_SHOWN);
     return {

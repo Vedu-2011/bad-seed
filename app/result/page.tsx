@@ -2,6 +2,8 @@ import Link from "next/link";
 import { STATES } from "@/lib/data";
 import { checkList, MAX_LINES } from "@/lib/check";
 import { replaceItem } from "@/lib/clean";
+import { loadIndex } from "@/lib/data";
+import { nameCheckFor } from "@/lib/match";
 import { stateName } from "@/lib/states";
 import { VerdictCard } from "@/components/verdict/VerdictCard";
 import { FixMyCart } from "@/components/actions/FixMyCart";
@@ -17,9 +19,10 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
   const pickerStates = r.state && !STATES[r.state]
     ? Object.fromEntries([...Object.entries(STATES), [r.state, `${name} (federal list only)`]].sort((x, y) => x[1].localeCompare(y[1])))
     : STATES;
+  const nameCheck = nameCheckFor(loadIndex());
   /** The same check, with the line the person typed swapped for another name. */
   const recheckFor = (typed: string) => (replacement: string) => {
-    return `/result?${new URLSearchParams({ state: r.state, list: replaceItem(list, typed, replacement) }).toString()}`;
+    return `/result?${new URLSearchParams({ state: r.state, list: replaceItem(list, typed, replacement, nameCheck) }).toString()}`;
   };
   return (
     <>
