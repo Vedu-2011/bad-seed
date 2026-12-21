@@ -205,14 +205,14 @@ export function indexFor(bundle: DataBundle, extra?: NameOnly[]): NameIndex {
  * the result page asks again for every retry link.
  */
 export function nameCheckFor(index: NameIndex): NameCheck {
-  const seen = new Map<string, { symbol: string | null; named: boolean }>();
+  const seen = new Map<string, { symbol: string | null; named: boolean; cultivar: string | null }>();
   return {
     commaName: (parts) => index.commaNames.get(commaKey(parts)) ?? [],
     part: (text) => {
       const known = seen.get(text);
       if (known) return known;
       const m = text ? matchName(text, index, { suggest: false }) : null;
-      const answer = { symbol: m?.usda_symbol ?? null, named: !!m?.usda_symbol || (m?.candidates?.length ?? 0) > 0 };
+      const answer = { symbol: m?.usda_symbol ?? null, named: !!m?.usda_symbol || (m?.candidates?.length ?? 0) > 0, cultivar: m?.cultivar_text ?? null };
       seen.set(text, answer);
       return answer;
     },

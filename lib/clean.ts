@@ -21,8 +21,11 @@ export function cleanPlantName(raw: string): string {
 export interface NameCheck {
   /** Plants whose recorded name has these comma parts ("Buckthorn, Glossy" → glossy buckthorn); empty if none. */
   commaName(parts: string[]): string[];
-  /** The one plant this text names (null if none or several) and whether it names any plant at all ("sedge" fits several = yes). */
-  part(text: string): { symbol: string | null; named: boolean };
+  /**
+   * The one plant this text names (null if none or several), whether it names any plant at all ("sedge" fits several = yes),
+   * and the cultivar words the matcher read after a full name ("Euonymus alatus Fireball" → "Fireball").
+   */
+  part(text: string): { symbol: string | null; named: boolean; cultivar?: string | null };
 }
 
 /** Quoted words in a line: a cultivar ('Fine Line') or, sometimes, a plant name ("Burning Bush"). */
@@ -69,6 +72,19 @@ function commaParts(line: string, check?: NameCheck): string[] {
  */
 export interface TwoReadings { plants: string[]; parts: string[]; cultivar: string }
 
+const PRICE = NOISE[0];
+
+/**
+ * True when a part reads as a cultivar of the plant before it: the matcher takes "Euonymus alatus Fireball" as burning bush
+ * 'Fireball', even though "Fireball" alone names Bassia scoparia (codex review 050 round 7).
+ */
+function cultivarOfBefore(before: string, part: string, check: NameCheck): boolean {
+  const plant = check.part(cleanPlantName(before)).symbol;
+  if (!plant) return false;
+  const both = check.part(cleanPlantName(`${before} ${part}`));
+  return both.symbol === plant && !!both.cultivar;
+}
+
 /** One item of a line: its raw text (a comma-joined slice of the line) and, if it reads two ways, both readings. */
 interface LineItem { text: string; readings?: TwoReadings }
 
@@ -107,13 +123,15 @@ function groupParts(parts: string[], shopTitle: boolean, check: NameCheck): Part
  * comma name or another plant on the line is never hidden (codex review 050 rounds 3–6). A second quoted plant name after
  * the same item is its own item. Without a NameCheck (no data loaded), shop lines stay whole and other lines split, as before.
  */
-function readLine(line: string, check?: NameCheck): { items: LineItem[] } {
-  if (!line.includes(",")) return { items: [{ text: line }] };
+function readLine(raw: string, check?: NameCheck): { items: LineItem[] } {
+  // A price is noise, and its commas ($1,299.00) are not item breaks (codex review 050 round 7).
+  const line = raw.replace(PRICE, " $ ");
+  if (!line.includes(",")) return { items: [{ text: raw }] };
   const parts = commaParts(line, check);
-  if (parts.length === 1) return { items: [{ text: line }] };
+  if (parts.length === 1) return { items: [{ text: raw }] };
   const shopTitle = SHOP_TITLE.test(line);
-  if (!check) return { items: shopTitle ? [{ text: line }] : parts.map((text) => ({ text })) };
-  const quoted = parts.map((p, i) => i > 0 && isQuotedOnly(p));
+  if (!check) return { items: shopTitle ? [{ text: raw }] : parts.map((text) => ({ text })) };
+  const quoted = parts.map((p, i) => i > 0 && (isQuotedOnly(p) || cultivarOfBefore(parts[i - 1], p, check)));
   const base = parts.flatMap((_, i) => (quoted[i] ? [] : [i]));
   const regroup = (at: number[]): PartGroup[] => {
     const own = at.map((i) => parts[i]);
@@ -139,14 +157,16 @@ function readLine(line: string, check?: NameCheck): { items: LineItem[] } {
     const own = g.at.map((i) => parts[i]).join(",");
     const ownParts = g.at.map((i) => cleanPlantName(parts[i]));
     if (q === undefined) return [{ text: own, ...(g.ask ? { readings: { plants: g.ask, parts: ownParts, cultivar: quotedOf(own) } } : {}) }];
+    const cultivar = quotedOf(parts[q]) || `'${cleanPlantName(parts[q])}'`;
     const text = `${own},${parts[q]}`;
     const recorded = g.at.length > 1 ? check.commaName(g.at.map((i) => parts[i])) : [];
     const whole = check.part(cleanPlantName(text)).symbol;
     const one = g.ask ?? (recorded.length > 0 ? recorded : whole ? [whole] : []);
     if (one.length === 0) return [{ text: own }, { text: parts[q] }];
-    // A whole group (a recorded comma name or a product title) is one plant in the split; it keeps its commas so a recheck reads it the same.
-    const split = g.ask ? [...ownParts, cleanPlantName(parts[q])] : [withoutSizes(own).replace(/\s+/g, " ").trim(), cleanPlantName(parts[q])];
-    return [{ text, readings: { plants: one, parts: split, cultivar: quotedOf(parts[q]) } }];
+    // The group is one plant in the split; it keeps its commas so a recheck reads it the same ("Spurge, Myrtle" still asks;
+    // codex review 050 round 7).
+    const split = [withoutSizes(own).replace(/\s+/g, " ").trim(), cleanPlantName(parts[q])];
+    return [{ text, readings: { plants: one, parts: split, cultivar } }];
   });
   return { items };
 }

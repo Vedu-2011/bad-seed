@@ -173,6 +173,30 @@ describe("P1 comma split keeps full names and splits lists with sizes", () => {
     expect(checkList(one, "PA").items[0].v.name).toBe("Acer palmatum");
     expect(checkList(one, "PA").items).toHaveLength(2);
   });
+  it("a plain cultivar after a scientific name asks, never a Bassia verdict: OR Euonymus alatus, Fireball, 3 gal. (codex 050 round 7 P1)", () => {
+    const x = checkList("Euonymus alatus, Fireball, 3 gal.", "OR").items;
+    expect(x).toHaveLength(1);
+    expect(x[0].v.rung).toBe("CT");
+    expect(x[0].v.candidates?.[0]).toMatchObject({ name: "Euonymus alatus", query: "Euonymus alatus 'Fireball'" });
+    expect(x[0].v.split).toEqual(["Euonymus alatus", "Fireball"]);
+    // the job's own list case still splits
+    expect(splitList("Burning bush, Scotch broom 1 gal.", 50, check)).toEqual(["Burning bush", "Scotch broom"]);
+  });
+  it("a recorded comma name stays one plant in the 2-plant retry: OR Spurge, Myrtle, \"Fireball\", 1 gal. (codex 050 round 7 P2)", () => {
+    const x = checkList('Spurge, Myrtle, "Fireball", 1 gal.', "OR").items;
+    expect(x).toHaveLength(1);
+    expect(x[0].v.split).toEqual(["Spurge, Myrtle", '"Fireball"']);
+    const two = checkList(x[0].v.split!.join("\n"), "OR").items;
+    expect(two).toHaveLength(2);
+    expect(two[0].v.candidates?.map((c) => c.name)).toContain("Euphorbia myrsinites");
+    expect(two[1].v.name).toBe("Bassia scoparia");
+  });
+  it("commas inside a price never split a line: PA Barberry, Japanese, “Fireball”, $1,299.00 (codex 050 round 7 P2)", () => {
+    const x = checkList("Barberry, Japanese, “Fireball”, $1,299.00", "PA").items;
+    expect(x).toHaveLength(1);
+    expect(x[0].v.candidates?.[0]).toMatchObject({ name: "Berberis thunbergii" });
+    expect(splitList("Burning bush $1,299.00", 50, check)).toEqual(["Burning bush"]);
+  });
   it("a recheck changes only the card it came from, even when two lines read the same (codex 050 round 4 P2)", () => {
     const text = "Spurge, Myrtle\nSpurge Myrtle";
     const r = checkList(text, "UT");
@@ -194,12 +218,12 @@ describe("P1 comma split keeps full names and splits lists with sizes", () => {
     const t0 = performance.now();
     for (let i = 0; i < 200; i++) fresh.part("Burnig bushh Scotchh broomm");
     expect(performance.now() - t0).toBeLessThan(500);
-    expect(fresh.part("Burnig bushh Scotchh broomm")).toEqual({ symbol: null, named: false });
+    expect(fresh.part("Burnig bushh Scotchh broomm")).toMatchObject({ symbol: null, named: false });
   });
   it("the name check knows plants, ambiguous names and recorded comma names", () => {
     expect(check.part("Burning bush").symbol).toBe("EUAL13");
-    expect(check.part("sedge")).toEqual({ symbol: null, named: true });
-    expect(check.part("Pink Cascade")).toEqual({ symbol: null, named: false });
+    expect(check.part("sedge")).toMatchObject({ symbol: null, named: true });
+    expect(check.part("Pink Cascade")).toMatchObject({ symbol: null, named: false });
     expect(check.commaName(["Barberry", " Japanese"])).toEqual(["BETH"]);
     expect(check.commaName(["Redwood", " sorrel"])).toEqual([]);
   });
