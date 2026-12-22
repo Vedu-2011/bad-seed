@@ -1,6 +1,6 @@
 /* Experts section on /method. Tinted blocks, no borders (house rule: no hairlines). */
-.expert { margin: 18px 0 0; padding: 16px 18px; border-radius: 12px; background: rgb(31 90 54 / .07); }
+.expert { margin: 18px 0 0; padding: 16px 18px; border-radius: 12px; background: var(--field-2, #123A26); }
 .expert h3 { font-size: 1.25rem; margin: 0 0 .35em; }
 .expert p { margin: .5em 0 0; }
-.expert blockquote { margin: .7em 0 0; padding: 10px 14px; border-radius: 8px; background: rgb(255 255 255 / .75); font-style: italic; }
+.expert blockquote { margin: .7em 0 0; padding: 10px 14px; border-radius: 8px; background: var(--field-3, #1A4C33); color: var(--paper, #F1EBD2); font-style: italic; }
 .who { font-size: .95em; opacity: .85; }
