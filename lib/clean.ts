@@ -26,7 +26,7 @@ export interface NameCheck {
    * the cultivar words the matcher read after a full name ("Euonymus alatus Fireball" → "Fireball"), and whether the text is
  * exactly a plant's scientific name in any letter case ("Euonymus Alatus"), or just its genus ("Hydrilla").
    */
-  part(text: string): { symbol: string | null; named: boolean; cultivar?: string | null; scientific?: boolean; genus?: boolean };
+  part(text: string): { symbol: string | null; named: boolean; cultivar?: string | null; variety?: string | null; scientific?: boolean; genus?: boolean };
   /** True when the text is a known cultivar of this plant (lib/cultivars.json), in any letter case, quoted or not. */
   knownCultivar?(symbol: string, text: string): boolean;
 }
@@ -82,7 +82,11 @@ function commaFields(line: string): string[] {
 const isDoubleQuotedOnly = (part: string): boolean => isQuotedOnly(part) && !isSingleQuotedOnly(part);
 
 /** The cultivar words the matcher already read in a part ("Burning Bush Fireball" → "Fireball"), quoted or not. */
-const hasCultivar = (part: string, check?: NameCheck): boolean => !!quotedOf(part) || !!check?.part(cleanPlantName(part)).cultivar;
+const hasCultivar = (part: string, check?: NameCheck): boolean => {
+  if (quotedOf(part)) return true;
+  const p = check?.part(cleanPlantName(part));
+  return !!p?.cultivar || !!p?.variety; // a trade name before the plant counts too ("Pink Cascade Butterfly Bush"; codex review 060 round 3)
+};
 
 function commaParts(line: string, check?: NameCheck): string[] {
   const parts: string[] = [];
@@ -131,7 +135,11 @@ const CULTIVAR_STYLE = /^(?:[A-Z][\w'’.-]*)(?: [A-Z][\w'’.-]*){0,2}$/;
  */
 function mayBeCultivarOf(before: string, part: string, shopTitle: boolean, check: NameCheck): boolean {
   if (isQuotedOnly(before) || hasCultivar(before, check)) return false;
-  if (isQuotedOnly(part)) return true;
+  if (isQuotedOnly(part)) {
+    // A quoted scientific or genus name ("Hydrilla verticillata") is a plant, never a cultivar (codex review 060 round 3).
+    const inner = check.part(cleanPlantName(part).slice(1, -1).trim());
+    return !inner.scientific && !inner.genus;
+  }
   const plant = check.part(cleanPlantName(before)).symbol;
   const alone = check.part(cleanPlantName(part));
   // A genus name ("Hydrilla") is Latin, and cultivar names can't be Latin, so it is a plant of its own (codex review 060 round 2).
@@ -247,10 +255,16 @@ export interface ListItem {
   raw?: string;
 }
 
+/** An item as typed, plus the line's shop words it lost (the price is cut before commas are read), so it reads the same again. */
+function rawOf(item: string, line: string): string {
+  const lost = shopBits(line).filter((b) => !item.includes(b));
+  return [item.replace(/[\s,]+$/, ""), ...lost].join(", ").replace(/\s+/g, " ").trim();
+}
+
 export function listItems(text: string, max = 50, check?: NameCheck): ListItem[] {
   return text
     .split(/\r?\n/)
-    .flatMap((line) => readLine(line, check).items.map((i): ListItem => ({ ...i, text: cleanPlantName(i.text), ...(i.readings ? { raw: i.text.replace(/\s+/g, " ").trim() } : {}) })))
+    .flatMap((line) => readLine(line, check).items.map((i): ListItem => ({ ...i, text: cleanPlantName(i.text), ...(i.readings ? { raw: rawOf(i.text, line) } : {}) })))
     .filter((i) => i.text.length > 0)
     .slice(0, max);
 }
@@ -265,7 +279,7 @@ export function splitList(text: string, max = 50, check?: NameCheck): string[] {
  * A line with several items is written one item per line, so its other items keep their own answers.
  */
 /** The price, size, pot and pack words of a line ("$12.00", "1 gal.", "#2 container"). */
-const SHOP_BITS = NOISE.slice(0, 6);
+const SHOP_BITS = NOISE.slice(0, 7); // price, size, #N, pack of N, pots, N-pack, qty N
 const shopBits = (line: string): string[] => SHOP_BITS.flatMap((re) => line.match(re) ?? []).map((x) => x.trim()).filter(Boolean);
 
 export function replaceItem(text: string, at: number, replacement: string, check?: NameCheck): string {

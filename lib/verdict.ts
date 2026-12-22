@@ -40,6 +40,11 @@ export function verdictForReadings(input: string, readings: TwoReadings, state: 
     // The preview is the verdict of the exact query the link checks, so an exempt cultivar reads as exempt (codex review 050 round 5).
     const query = `${c.name} ${readings.cultivar}`;
     const exact = verdictFor(query, state, bundle, index, today);
+    // The query reads as another taxon ("Pueraria montana var. lobata"): preview that one, so the words match what the link checks (codex review 060 round 3).
+    if (exact.usda_symbol && exact.usda_symbol !== c.symbol) {
+      const other = RUNG_LABEL[exact.rung](state, exact.top);
+      return { symbol: exact.usda_symbol, name: exact.name, query, words: other.charAt(0).toLowerCase() + other.slice(1) };
+    }
     if (exact.usda_symbol !== c.symbol) return { ...c, query };
     const words = RUNG_LABEL[exact.rung](state, exact.top);
     return { ...c, query, words: words.charAt(0).toLowerCase() + words.slice(1) };

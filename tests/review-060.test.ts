@@ -87,3 +87,40 @@ describe("codex review 060 round 2", () => {
     expect(listItems("Buddleja davidii, Fireball", 50, check)[0].readings).toBeDefined();
   });
 });
+
+describe("codex review 060 round 3", () => {
+  it("P1: a quoted scientific name after a plant is a second plant (Acer palmatum, \"Hydrilla verticillata\")", () => {
+    const x = checkList('Acer palmatum, "Hydrilla verticillata"', "PA").items;
+    expect(x.map((i) => [i.v.name, i.v.rung])).toEqual([["Acer palmatum", "ADV"], ["Hydrilla verticillata", "BAN"]]);
+  });
+
+  it("P1: a trade-name variety before the plant keeps the next field separate", () => {
+    const x = checkList('Pink Cascade Butterfly Bush, "Burning bush"', "PA").items;
+    expect(x.map((i) => i.v.name)).toEqual(["Buddleja davidii", "Euonymus alatus"]);
+    expect(x[1].v.rung).toBe("BAN");
+  });
+
+  it("P2: the cart keeps the price of a line that reads two ways, so pasting it back still asks", () => {
+    const r = checkList("Acer palmatum, Burning Bush, $12.00\nTree of heaven", "PA");
+    expect(r.items[0].v.rung).toBe("CT");
+    const copied = r.cart.text.split("\n")[0];
+    expect(copied).toBe("Acer palmatum, Burning Bush, $12.00");
+    expect(checkList(copied, "PA").items.map((i) => i.v.rung)).toEqual(["CT"]);
+  });
+
+  it("P2: a retry carries a qty marker to the untouched product title", () => {
+    const line = 'Pink Cascade, Butterfly bush, Acer palmatum, "Tree of heaven" qty 2';
+    const before = listItems(line, 50, check);
+    const at = before.findIndex((i) => i.text.includes("Acer"));
+    const after = listItems(replaceItem(line, at, "Acer palmatum", check), 50, check);
+    expect(after[0].text).toBe(before[0].text);
+    expect(after[0].text).toBe("Pink Cascade Butterfly bush");
+  });
+
+  it("P2: the one-plant option previews the taxon its link checks", () => {
+    const v = checkList('Pueraria montana, "var. lobata"', "OR").items[0].v;
+    const c = v.candidates?.[0];
+    expect(c?.name).toBe("Pueraria montana var. lobata");
+    expect(c?.words).toBe("on Oregon's noxious weed list");
+  });
+});
