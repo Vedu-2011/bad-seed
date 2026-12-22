@@ -93,12 +93,13 @@ describe("P1 comma split keeps full names and splits lists with sizes", () => {
     expect(checkList("Butterfly bush, 'Purple Haze', 3 gal", "OR").items.map((i) => i.v.name)).toEqual(["Buddleja davidii"]);
   });
   it("a quoted part that names a plant asks, never hiding either plant (codex 050 rounds 3–4)", () => {
-    // OR: 'Fireball' is a burning-bush cultivar or Bassia scoparia: no noxious-weed verdict for a plant the shopper may not mean
-    const fire = checkList("Burning bush, 'Fireball', 3 gal", "OR").items;
+    // OR: 'Fireball' after butterfly bush is an unknown cultivar or Bassia scoparia: no noxious-weed verdict for a plant the shopper may not mean.
+    // (Job 060: after burning bush, 'Fireball' is a KNOWN cultivar in lib/cultivars.json, so that line is one plant; see tests/cultivars-comma.test.ts.)
+    const fire = checkList("Butterfly bush, 'Fireball', 3 gal", "OR").items;
     expect(fire).toHaveLength(1);
     expect(fire[0].v.rung).toBe("CT");
-    expect(fire[0].v.candidates?.[0]).toMatchObject({ name: "Euonymus alatus", query: "Euonymus alatus 'Fireball'" });
-    expect(fire[0].v.split).toEqual(["Burning bush", "'Fireball'"]);
+    expect(fire[0].v.candidates?.[0]).toMatchObject({ name: "Buddleja davidii", query: "Buddleja davidii 'Fireball'" });
+    expect(fire[0].v.split).toEqual(["Butterfly bush", "'Fireball'"]);
     // PA: "Burning Bush" may be its own plant, so the burning-bush ban is one click away and named in the split choice
     const pa = checkList('Japanese maple,"Burning Bush"', "PA").items;
     expect(pa).toHaveLength(1);
@@ -173,12 +174,17 @@ describe("P1 comma split keeps full names and splits lists with sizes", () => {
     expect(checkList(one, "PA").items[0].v.name).toBe("Acer palmatum");
     expect(checkList(one, "PA").items).toHaveLength(2);
   });
-  it("a plain cultivar after a scientific name asks, never a Bassia verdict: OR Euonymus alatus, Fireball, 3 gal. (codex 050 round 7 P1)", () => {
+  it("a plain cultivar after a scientific name is never a Bassia verdict: OR Euonymus alatus, Fireball, 3 gal. (codex 050 round 7 P1)", () => {
+    // Job 060: Fireball is a known burning-bush cultivar now, so the line is one plant with the parent's answer (was: asks).
     const x = checkList("Euonymus alatus, Fireball, 3 gal.", "OR").items;
     expect(x).toHaveLength(1);
-    expect(x[0].v.rung).toBe("CT");
-    expect(x[0].v.candidates?.[0]).toMatchObject({ name: "Euonymus alatus", query: "Euonymus alatus 'Fireball'" });
-    expect(x[0].v.split).toEqual(["Euonymus alatus", "Fireball"]);
+    expect(x[0].v.name).toBe("Euonymus alatus");
+    expect(x[0].v.rung).toBe(v("Euonymus alatus", "OR").rung);
+    // a cultivar the data doesn't know still asks
+    const y = checkList("Buddleja davidii, Fireball, 3 gal.", "OR").items;
+    expect(y[0].v.rung).toBe("CT");
+    expect(y[0].v.candidates?.[0]).toMatchObject({ name: "Buddleja davidii", query: "Buddleja davidii 'Fireball'" });
+    expect(y[0].v.split).toEqual(["Buddleja davidii", "Fireball"]);
     // the job's own list case still splits
     expect(splitList("Burning bush, Scotch broom 1 gal.", 50, check)).toEqual(["Burning bush", "Scotch broom"]);
   });
@@ -203,11 +209,11 @@ describe("P1 comma split keeps full names and splits lists with sizes", () => {
     expect(x[1].v.rung).toBe(v("Euonymus alatus", "PA").rung);
   });
   it("a capitalized cultivar after a common name in a product title asks: OR Burning Bush, Fireball, 3 gal. (codex 050 round 8 P1)", () => {
-    const x = checkList("Burning Bush, Fireball, 3 gal.", "OR").items;
+    // Job 060: a KNOWN cultivar of the plant before it is one plant with the parent's answer (was: asks).
+    const x = checkList("Burning Bush, Fireball, 3 gal.", "PA").items;
     expect(x).toHaveLength(1);
-    expect(x[0].v.rung).toBe("CT");
-    expect(x[0].v.candidates?.[0]).toMatchObject({ name: "Euonymus alatus", query: "Euonymus alatus 'Fireball'" });
-    expect(x[0].v.split).toEqual(["Burning Bush", "Fireball"]);
+    expect(x[0].v.name).toBe("Euonymus alatus");
+    expect(x[0].v.rung).toBe("BAN");
     // a product title with a cultivar the data doesn't know still offers the plant: Butterfly Bush 'Pink Cascade'
     const b = checkList("Butterfly Bush, Pink Cascade, 3 gal", "OR").items;
     expect(b).toHaveLength(1);

@@ -67,7 +67,7 @@ function commaParts(line: string, check?: NameCheck): string[] {
     // After a fully quoted field ("Burning bush", "mystery plant") a quoted part is the next field, not a cultivar (codex review 050 round 8).
     // Nor after a part that already has a cultivar ("Frangula alnus 'Fine Line', "mystery plant""; round 9).
     const cultivar = isQuotedOnly(p) && prev !== undefined && !isQuotedOnly(prev) && !quotedOf(prev) && !check?.part(cleaned.slice(1, -1).trim()).named;
-    if (parts.length > 0 && (cleaned === "" || cultivar)) parts[parts.length - 1] += `,${p}`;
+    if (parts.length > 0 && (cleaned === "" || cultivar || knownCultivarOf(prev, cleaned, check))) parts[parts.length - 1] += `,${p}`;
     else parts.push(p);
   }
   return parts;
