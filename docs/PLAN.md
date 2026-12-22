@@ -40,7 +40,7 @@ Creativity: buy-side law check, not another plant ID app. Technical: name resolu
 Impact & Sustainability: invasives cost money + native habitat; one real number from the audit. Design: calm, big type, 375px first.
 
 ## Lanes (Claude Code only, Ultra) — ck1 lead/site (port 3050), ck2 data (_data/cracklehacks/data), ck3 audit crawler +
-name resolver test (_data/cracklehacks/audit). Repo: Vedu-2011/<name> PRIVATE until he says public (Devpost needs it public).
+name resolver test (_data/cracklehacks/audit). Repo: https://github.com/Vedu-2011/bad-seed (PUBLIC since Dec 22, 2026; use this link on Devpost).
 ## Schedule (PT)
 - Sun Dec 20 8:15 AM: start (NOT before). Day-1 jobs = queue/_paused/ck1..ck3. Start steps: queue/_paused/CK-START.md.
 - Dec 20–23: core working end to end + audit number. Dec 24–26: holidays, light rounds (mock judges, fixes).
