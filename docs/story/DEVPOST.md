@@ -77,6 +77,9 @@ your state's lists. Then it tells you in plain words, with the source.**
 ## How I built it
 **The hard part is turning a messy shop title like "Butterfly Bush #2 container" into one plant, then saying exactly what one
 state's law says about it.**
+
+Research and planning (reading state rules, choosing the idea, writing test cases and the list index) happened before Dec 20. All code and all data processing were built Dec 20–30. First commit: Dec 20, 2026, 11:09 AM PT.
+
 1. **Lists.** I collected 77 lists from state and federal sources: state noxious weed laws, state invasive-plant councils, and the
    federal noxious weed list. Each row keeps its source link, the date printed on it, and what it legally does (sale ban, on a
    law list, advice only, seed law). That's 5,822 rows tied to 1,707 USDA plants.
