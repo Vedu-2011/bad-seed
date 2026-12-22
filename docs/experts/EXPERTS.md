@@ -1,0 +1,25 @@
+# Expert advice for Bad Seed (source of truth for the site + Devpost "What experts told me, and what I changed")
+
+## Dr. Cynthia Huebner, Research Botanist, USDA Forest Service (Northern Research Station)
+- QUOTE PERMISSION: YES, name + title, in context. Forest Service communications approved quoting her email
+  response on Tue Dec 22 2026 (her email 8:33 AM PT). She asks us to share what we submit (send her the Devpost link).
+- Asked (Dec 20): after cutting a tree of heaven, where/when should a gardener plant the native swap?
+- Her email reply, Mon Dec 21 2026 (exact words; quote only from this block, in context):
+
+> Tree of heaven does release some allelopathic compounds as a living tree, but if the tree is removed from the site, its impact (from any decomposing wood) will decrease. The time it will take to for the allelopathic compounds to break down or leach out will depend on the amount of rain, soil type, and microbes present in the soil at the site, but the study showed little or no impact from the living trees 18 months after removal on soil with few microbes to help break down the compounds because of the weed tarp. I suspect it will take much less than 18 months for soil under the living tree (as long as any dead wood has been removed) to leach out/break down the compounds, because microbes may have been breaking down the compounds already, other plants may be uptaking it, and there could have already been some leaching-but more research is needed. You could try planting earlier and be part of that research. The wood from the tree(s) could be mulched and moved to a spot where the compounds can be allowed to leach out and then used as mulch for the planting area.
+
+- WHAT I CHANGED: the tree-of-heaven swap note says: remove the dead wood from the spot; mulch the wood and let it
+  leach somewhere else before using it as mulch; the effect fades once the tree is gone; how fast depends on rain,
+  soil and soil microbes, and this is still being studied.
+- Her paper (cite it too): the 2025 study on native perennials grown in soil from under decomposing tree of heaven
+  stems. Builder: find and open the real paper link before citing it; never invent the citation.
+
+## A plant-invasion researcher at the University of Florida's UF/IFAS Assessment (NO NAME, NO QUOTE)
+- QUOTE PERMISSION: NOT ASKED. Describe by role only. Never name him, never quote him, never imply endorsement.
+- Advice (email, Tue Dec 22 2026), paraphrased: UF's cultivar program wants a cultivar to be LESS likely to
+  spread than its parent, so it must not revert or cross with the parent. Being able to tell it apart matters too:
+  a cultivar that looks almost identical to the parent is a red flag. Most cultivars they have released are fully
+  sterile (usually triploid) and easy to tell apart. Example: the Nandina domestica cultivars at
+  https://assessment.ifas.ufl.edu/assessments/?query=nandina
+- WHAT I CHANGED: a trade or cultivar name is treated as its parent species, unless a documented sterile AND
+  distinguishable cultivar (an official assessment list such as UF/IFAS's) says otherwise.
