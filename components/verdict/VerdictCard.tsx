@@ -106,6 +106,7 @@ export function VerdictCard({ v, swaps, draft, missing, recheck }: VerdictCardPr
       )}
       <VerdictChip v={v} />
       <p className={s.reason}>{v.reason}</p>
+      {v.cultivar_note && <p className={s.small}>{v.cultivar_note}</p>}
       <NoteLinks v={v} />
       <TryInstead v={v} recheck={recheck} />
       {v.entries.length > 0 && <ul className={s.rows}>{v.entries.map((e, j) => <EntryRow e={e} key={j} />)}</ul>}

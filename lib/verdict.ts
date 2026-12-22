@@ -1,9 +1,10 @@
 import type { DataBundle, ListEntry, NameMatch, NoteLink, Rung, Taxon, Verdict, VerdictResult } from "./schema";
 import { matchName, indexFor, type NameIndex } from "./match";
-import { effectOf, isSeedOnly, phaseInFor, RUNG_LABEL, EXEMPTIONS_MAY_APPLY } from "./copy";
+import { effectOf, formatAsOf, isSeedOnly, phaseInFor, RUNG_LABEL, EXEMPTIONS_MAY_APPLY } from "./copy";
 import { normalizeKey, type TwoReadings } from "./clean";
 import { dateSentence, stillListed, todayISO } from "./dates";
 import { stateName } from "./states";
+import { CULTIVAR_LINE, DEFAULT_CULTIVARS, findCultivar, isException, lawCultivarRule, type CultivarData, type CultivarRow } from "./cultivars";
 
 const LEGACY: Record<Rung, VerdictResult> = {
   BAN: "Illegal here", LAW: "Illegal here", VAR: "Illegal here", REG: "Illegal here",
@@ -189,11 +190,15 @@ export function verdictFromMatch(match: NameMatch, state: string, bundle: DataBu
   const taxon: Taxon | undefined = index?.bySymbol.get(match.usda_symbol);
   const all = allRowsForPlant(match.usda_symbol, match.proposed_name, state, bundle, today);
   const cultivar = match.cultivar_text ?? match.variety_text ?? "";
-  // A row that names this cultivar as exempt doesn't count for it (Pennsylvania: Rhamnus 'Fine Line').
-  const exempt = all.filter((e) => !isSeedOnly(e) && exemptCultivar(e, cultivar));
-  const entries = all.filter((e) => !isSeedOnly(e) && !exempt.includes(e));
+  const cv = cultivarRuleFor(match, state, index?.cultivars ?? DEFAULT_CULTIVARS);
+  // A row that names this cultivar as exempt doesn't count for it (Pennsylvania: Rhamnus 'Fine Line'), nor does the invasive list of
+  // the one state whose official assessment shows the cultivar is sterile and easy to tell apart.
+  const exempt = all.filter((e) => !isSeedOnly(e) && (exemptCultivar(e, cultivar) || cv.drops(e)));
+  const entries = all.filter((e) => !isSeedOnly(e) && !exempt.includes(e)).map((e) => lawDepends(e, match.cultivar_text ?? ""))
+    .sort((a, b) => ORDER.indexOf(rungOfEntry(a)) - ORDER.indexOf(rungOfEntry(b)) || (a.state === "US" ? 1 : 0) - (b.state === "US" ? 1 : 0));
   const notes = [
-    ...exempt.map((e) => `${entryLabel(e)} names ‘${exemptCultivar(e, cultivar)}’ as an exempt variety, so that row doesn't count here.`),
+    ...exempt.filter((e) => exemptCultivar(e, cultivar)).map((e) => `${entryLabel(e)} names ‘${exemptCultivar(e, cultivar)}’ as an exempt variety, so that row doesn't count here.`),
+    ...(entries.length || exempt.length ? cv.notes : []),
     ...seedNotes(all.filter(isSeedOnly)),
   ].join(" ");
   const top = entries[0] ?? null;
@@ -201,7 +206,9 @@ export function verdictFromMatch(match: NameMatch, state: string, bundle: DataBu
   const listed: Rung = top ? rungOfEntry(top) : "NL";
   const common_name = commonNameFor(taxon, match.input_text);
   const loaded = hasStateRows(bundle, state);
-  const links = noteLinks(top, [...exempt, ...all.filter(isSeedOnly)]);
+  const links = noteLinks(top, [...exempt, ...all.filter(isSeedOnly)], entries.length || exempt.length ? cv.links : []);
+  // One plain line when a named variety gets its plant's answer (UF/IFAS advice; docs/experts/EXPERTS.md).
+  const cultivarLine = match.cultivar_text && !exempt.length && (["BAN", "LAW", "REG", "ADV"] as Rung[]).includes(listed) ? { cultivar_note: CULTIVAR_LINE } : {};
   const withNotes = (r: string) => (notes ? `${r} ${notes}` : r);
   if (match.variety_text) {
     // Only the plant type matched; the named variety was not checked. A law list may leave some varieties out, so never say more than "depends".
@@ -219,7 +226,7 @@ export function verdictFromMatch(match: NameMatch, state: string, bundle: DataBu
   return {
     ...base, rung: listed, result: LEGACY[listed], usda_symbol: match.usda_symbol, name: match.proposed_name,
     common_name, entries, top,
-    reason: withDates(reason, top, today), ...links,
+    reason: withDates(reason, top, today), ...links, ...cultivarLine,
   };
 }
 
@@ -227,11 +234,12 @@ export function verdictFromMatch(match: NameMatch, state: string, bundle: DataBu
  * Links for the notes in a reason (review 050 P2): the NJDA guidance for a phase-in list, and the source of every row
  * that only adds a note (exempt variety, seed law). Those rows stay out of `entries`, so they never set the verdict or a report.
  */
-function noteLinks(top: ListEntry | null, noteRows: ListEntry[]): { links?: NoteLink[] } {
+function noteLinks(top: ListEntry | null, noteRows: ListEntry[], extra: NoteLink[] = []): { links?: NoteLink[] } {
   const phase = top ? phaseInFor(top) : null;
   const all: NoteLink[] = [
     ...(phase ? [{ label: phase.label, url: phase.url }] : []),
     ...noteRows.map((e) => ({ label: e.list_name, url: e.source_url, as_of: e.as_of })),
+    ...extra,
   ];
   const seen = new Set<string>();
   const links = all.filter((l) => !seen.has(`${l.label}|${l.url}`) && seen.add(`${l.label}|${l.url}`));
@@ -239,7 +247,10 @@ function noteLinks(top: ListEntry | null, noteRows: ListEntry[]): { links?: Note
 }
 
 const NOT_LISTED = /^These varieties are not listed: (.+)$/;
-/** The exempt cultivar name from a row's "These varieties are not listed" line that matches what the person typed, or "". */
+/**
+ * The exempt cultivar name that matches what the person typed, or "": from a row's "These varieties are not listed" line, or from
+ * the list's own words "except the cultivars A, B, and C" (Wisconsin).
+ */
 function exemptCultivar(e: ListEntry, cultivar: string): string {
   if (!cultivar) return "";
   const want = normalizeKey(cultivar);
@@ -248,8 +259,46 @@ function exemptCultivar(e: ListEntry, cultivar: string): string {
     const hit = m?.[1].split(/,\s*/).find((c) => normalizeKey(c) === want);
     if (hit) return hit;
   }
-  return "";
+  const rule = lawCultivarRule(e, cultivar);
+  return rule?.kind === "exempt" ? rule.name : "";
 }
+
+/** A law row whose own words leave some cultivars out ("except all cultivars") only says "depends" for a typed cultivar. */
+function lawDepends(e: ListEntry, cultivar: string): ListEntry {
+  const rule = effectOf(e) === "advisory" ? null : lawCultivarRule(e, cultivar);
+  if (rule?.kind !== "depends") return e;
+  return { ...e, variety_only: true, limits: [...(e.limits ?? []), `You typed the variety ‘${cultivar.replace(/['‘’"“”]/g, "").trim()}’, and this list leaves some varieties out, so check the source.`] };
+}
+
+interface CultivarRule { drops: (e: ListEntry) => boolean; notes: string[]; links: NoteLink[] }
+const NO_RULE: CultivarRule = { drops: () => false, notes: [], links: [] };
+
+/**
+ * What the cultivar data says about the typed cultivar. Only an official assessment's row counts, and only in its own state:
+ * an exception (sterile AND easy to tell apart) drops that state's invasive-list rows, never a law row; anywhere else, or
+ * for a look-alike, the cultivar gets the parent's answer and the card says why. Reference rows (Cornell) only say it exists.
+ */
+function cultivarRuleFor(match: NameMatch, state: string, data: CultivarData): CultivarRule {
+  const row = match.cultivar_text && match.usda_symbol ? findCultivar(data, match.usda_symbol, match.cultivar_text) : null;
+  const src = row ? data.sources[row.source] : undefined;
+  if (!row || !src || src.kind !== "assessment" || !src.state) return NO_RULE;
+  const links: NoteLink[] = [{ label: `${src.name}: ‘${row.name}’ (I read it ${formatAsOf(row.read_on)})`, url: row.url }];
+  const here = src.state === state;
+  if (isException(row, data)) {
+    if (here) {
+      return {
+        drops: (e) => e.state === state && effectOf(e) === "advisory",
+        notes: [`${src.short} finds ‘${row.name}’ sterile and easy to tell apart from ${match.proposed_name}, so ${stateName(state)}'s invasive list doesn't count for it. A law list still would.`],
+        links,
+      };
+    }
+    return { drops: () => false, notes: [`${src.short} finds ‘${row.name}’ sterile and easy to tell apart, but that is ${stateName(src.state)}'s assessment, not ${stateName(state)}'s rule, so it gets the same answer as ${match.proposed_name}.`], links };
+  }
+  return { drops: () => false, notes: [parentNote(row, src.short, match.proposed_name, here ? "" : ` That rating is for ${stateName(src.state)} only.`)], links };
+}
+
+const parentNote = (row: CultivarRow, source: string, parent: string, where: string): string =>
+  `${source} rates ‘${row.name}’ “${row.status}”.${where} ${row.evidence ?? ""} So it gets the same answer as ${parent}.`.replace(/\s+/g, " ");
 
 /** Seed-law rows say what they are, once per list, and never flag the plant. */
 function seedNotes(rows: ListEntry[]): string[] {

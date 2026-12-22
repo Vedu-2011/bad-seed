@@ -27,6 +27,8 @@ export interface NameCheck {
  * exactly a plant's scientific name in any letter case ("Euonymus Alatus").
    */
   part(text: string): { symbol: string | null; named: boolean; cultivar?: string | null; scientific?: boolean };
+  /** True when the text is a known cultivar of this plant (lib/cultivars.json), in any letter case, quoted or not. */
+  knownCultivar?(symbol: string, text: string): boolean;
 }
 
 /** Quoted words in a line: a cultivar ('Fine Line') or, sometimes, a plant name ("Burning Bush"). */
@@ -69,6 +71,17 @@ function commaParts(line: string, check?: NameCheck): string[] {
     else parts.push(p);
   }
   return parts;
+}
+
+/**
+ * A part that is a KNOWN cultivar of the plant right before it, in any case and quoted or not, stays with that plant
+ * ("Burning bush, fireball, 3 gal." = Euonymus alatus 'FireBall'; codex review 050 round 9 P1). An unknown word keeps today's split.
+ * A part before that is a quoted field or already has a cultivar never takes one.
+ */
+function knownCultivarOf(prev: string | undefined, cleaned: string, check?: NameCheck): boolean {
+  if (prev === undefined || !check?.knownCultivar || !cleaned || isQuotedOnly(prev) || quotedOf(prev)) return false;
+  const plant = check.part(cleanPlantName(prev)).symbol;
+  return !!plant && check.knownCultivar(plant, cleaned);
 }
 
 /**
