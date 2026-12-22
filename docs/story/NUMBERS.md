@@ -33,5 +33,7 @@ Rule: if a file changes, change the write-up, never the other way round.
 - 81.7% precision / 74.4% recall: in the held-out JSON, but the rules allow only 67 / 15 / 18.
 - 90 / 0 / 10 dev-set score: tuned on, not an accuracy claim (FACTS F17).
 - 5,981 raw list rows: differs from the app's 5,822; never mix them.
-- 519 plants in California (home page hero): real and computed live, but it changes with the state picked, so the write-up
-  leaves it to the screenshot.
+- 519 plants in California: MOVED to use (Dec 22). It now opens the tagline, matching gallery card 1. Source: `statsFor()` in lib/stats.ts on
+  public-data/live/bundle.json (as_of 2026-12-20) for CA = 519 distinct USDA plants on 4 lists (California's lists + the federal list),
+  past-end-date and seed-law rows left out; probe run Dec 22 2026. Same number as the home page hero ("N plants are on a noxious or
+  invasive plant list in California"). Always say "in California": other states give other numbers.
