@@ -13,3 +13,5 @@
    (stop servers by port), planner merges tested work to main (Vedhanth standing OK, Dec 17 7:03 PM); builders never merge or deploy production themselves.
 8. Paid API: CAP per job header; cache so reruns cost $0. Disable hooks on nested `claude -p` calls (disableAllHooks).
 9. Before the last message: handoff in ~/Hackathons/_coord/handoffs/ with honest PASS / FAIL / NOT RUN per check.
+
+- Commit messages: no Co-Authored-By or Claude-Session trailers (Vedhanth, Dec 21).
