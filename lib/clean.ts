@@ -53,6 +53,8 @@ const SHOP_TITLE = /\d|\$|\b(pots?|containers?|pack)\b/i;
 /** A part that is only quoted words ("'Fireball'"), maybe with a size. */
 const QUOTED_ONLY = /^['‘’"“”][^'‘’"“”]+['‘’"“”]$/;
 const isQuotedOnly = (part: string): boolean => QUOTED_ONLY.test(cleanPlantName(part));
+const SINGLE_QUOTED_ONLY = /^['‘’][^'‘’"“”]+['‘’]$/;
+const isSingleQuotedOnly = (part: string): boolean => SINGLE_QUOTED_ONLY.test(cleanPlantName(part));
 
 /**
  * Commas split a line into parts. A part that is only a size or price ("3 Gal. Pot") stays with the part before it, and so
@@ -66,7 +68,8 @@ function commaParts(line: string, check?: NameCheck): string[] {
     const prev = parts[parts.length - 1];
     // After a fully quoted field ("Burning bush", "mystery plant") a quoted part is the next field, not a cultivar (codex review 050 round 8).
     // Nor after a part that already has a cultivar ("Frangula alnus 'Fine Line', "mystery plant""; round 9).
-    const cultivar = isQuotedOnly(p) && prev !== undefined && !isQuotedOnly(prev) && !quotedOf(prev) && !check?.part(cleaned.slice(1, -1).trim()).named;
+    // Only single quotes mark an unknown cultivar ('Purple Haze'); double quotes are a field ("mystery plant") and stay their own item (codex review 060 round 1).
+    const cultivar = isSingleQuotedOnly(p) && prev !== undefined && !isQuotedOnly(prev) && !quotedOf(prev) && !check?.part(cleaned.slice(1, -1).trim()).named;
     if (parts.length > 0 && (cleaned === "" || cultivar || knownCultivarOf(prev, cleaned, check))) parts[parts.length - 1] += `,${p}`;
     else parts.push(p);
   }
@@ -109,6 +112,11 @@ function mayBeCultivarOf(before: string, part: string, shopTitle: boolean, check
   const alone = check.part(cleanPlantName(part));
   if (!plant || alone.scientific || !CULTIVAR_STYLE.test(cleanPlantName(part)) || check.commaName([before, part]).length > 0) return false;
   if (shopTitle) return true;
+  // In a plain list, a part of two or more words that names one plant on its own is that plant ("Acer palmatum, Burning Bush"),
+  // unless my cultivar data says it is a variety of the plant before it. The matcher reading trailing words as a cultivar is
+  // not evidence (codex review 060 round 1).
+  const words = cleanPlantName(part);
+  if (alone.symbol && words.split(/\s+/).length >= 2 && !check.knownCultivar?.(plant, words)) return false;
   const both = check.part(cleanPlantName(`${before} ${part}`));
   return both.symbol === plant && !!both.cultivar;
 }
@@ -234,7 +242,10 @@ export function replaceItem(text: string, at: number, replacement: string, check
     if (!places.includes(at)) return line;
     if (parts.length === 1) return replacement;
     // Each item of the line goes on its own line, so the items around the one replaced keep their answers (codex review 050 round 6).
-    return parts.flatMap((p, i) => (places[i] === at ? [replacement] : places[i] < 0 ? [] : [p.trim()])).join("\n");
+    // A comma item keeps the line's size and price parts, so it is still read as part of a product title (codex review 060 round 1).
+    const shopParts = SHOP_TITLE.test(line) ? line.split(",").filter((x) => x.trim() && cleanPlantName(x) === "").map((x) => x.trim()) : [];
+    const keep = (p: string): string => (p.includes(",") && shopParts.length > 0 && !SHOP_TITLE.test(p) ? `${p.trim()}, ${shopParts.join(", ")}` : p.trim());
+    return parts.flatMap((p, i) => (places[i] === at ? [replacement] : places[i] < 0 ? [] : [keep(p)])).join("\n");
   }).join("\n");
 }
 
