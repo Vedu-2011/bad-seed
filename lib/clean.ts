@@ -24,9 +24,9 @@ export interface NameCheck {
   /**
    * The one plant this text names (null if none or several), whether it names any plant at all ("sedge" fits several = yes),
    * the cultivar words the matcher read after a full name ("Euonymus alatus Fireball" → "Fireball"), and whether the text is
- * exactly a plant's scientific name in any letter case ("Euonymus Alatus").
+ * exactly a plant's scientific name in any letter case ("Euonymus Alatus"), or just its genus ("Hydrilla").
    */
-  part(text: string): { symbol: string | null; named: boolean; cultivar?: string | null; scientific?: boolean };
+  part(text: string): { symbol: string | null; named: boolean; cultivar?: string | null; scientific?: boolean; genus?: boolean };
   /** True when the text is a known cultivar of this plant (lib/cultivars.json), in any letter case, quoted or not. */
   knownCultivar?(symbol: string, text: string): boolean;
 }
@@ -61,15 +61,38 @@ const isSingleQuotedOnly = (part: string): boolean => SINGLE_QUOTED_ONLY.test(cl
  * does a part that is only a quoted cultivar ("'Purple Haze'"), unless the quoted words name a plant: then it stays its own part
  * and the line is asked about (codex review 050 rounds 3–4: "'Fireball'" may be a cultivar, "Burning Bush" may be a plant).
  */
+/**
+ * The line split at commas that are not inside a double-quoted field, so `"Barberry, Japanese"` stays one field (codex review 060
+ * round 2). Single quotes are not fields: they mark cultivars and apostrophes ("Devil's walkingstick").
+ */
+function commaFields(line: string): string[] {
+  const out: string[] = [];
+  let cur = "";
+  let open: string | null = null;
+  for (const ch of line) {
+    if (open === null && (ch === '"' || ch === "“") && cur.trim() === "") open = ch === "“" ? "”" : '"';
+    else if (open !== null && (ch === open || (open === "”" && ch === '"'))) open = null;
+    if (ch === "," && open === null) { out.push(cur); cur = ""; } else cur += ch;
+  }
+  out.push(cur);
+  return out;
+}
+
+/** A part that is fully in double quotes: a field ("mystery plant"), not a cultivar. */
+const isDoubleQuotedOnly = (part: string): boolean => isQuotedOnly(part) && !isSingleQuotedOnly(part);
+
+/** The cultivar words the matcher already read in a part ("Burning Bush Fireball" → "Fireball"), quoted or not. */
+const hasCultivar = (part: string, check?: NameCheck): boolean => !!quotedOf(part) || !!check?.part(cleanPlantName(part)).cultivar;
+
 function commaParts(line: string, check?: NameCheck): string[] {
   const parts: string[] = [];
-  for (const p of line.split(",")) {
+  for (const p of commaFields(line)) {
     const cleaned = cleanPlantName(p);
     const prev = parts[parts.length - 1];
     // After a fully quoted field ("Burning bush", "mystery plant") a quoted part is the next field, not a cultivar (codex review 050 round 8).
     // Nor after a part that already has a cultivar ("Frangula alnus 'Fine Line', "mystery plant""; round 9).
     // Only single quotes mark an unknown cultivar ('Purple Haze'); double quotes are a field ("mystery plant") and stay their own item (codex review 060 round 1).
-    const cultivar = isSingleQuotedOnly(p) && prev !== undefined && !isQuotedOnly(prev) && !quotedOf(prev) && !check?.part(cleaned.slice(1, -1).trim()).named;
+    const cultivar = isSingleQuotedOnly(p) && prev !== undefined && !isQuotedOnly(prev) && !hasCultivar(prev, check) && !check?.part(cleaned.slice(1, -1).trim()).named;
     if (parts.length > 0 && (cleaned === "" || cultivar || knownCultivarOf(prev, cleaned, check))) parts[parts.length - 1] += `,${p}`;
     else parts.push(p);
   }
@@ -82,7 +105,8 @@ function commaParts(line: string, check?: NameCheck): string[] {
  * A part before that is a quoted field or already has a cultivar never takes one.
  */
 function knownCultivarOf(prev: string | undefined, cleaned: string, check?: NameCheck): boolean {
-  if (prev === undefined || !check?.knownCultivar || !cleaned || isQuotedOnly(prev) || quotedOf(prev)) return false;
+  // A double-quoted field is its own item even when it is also a cultivar name: it may be a second plant (codex review 060 round 2).
+  if (prev === undefined || !check?.knownCultivar || !cleaned || isQuotedOnly(prev) || hasCultivar(prev, check) || isDoubleQuotedOnly(cleaned)) return false;
   const plant = check.part(cleanPlantName(prev)).symbol;
   return !!plant && check.knownCultivar(plant, cleaned);
 }
@@ -106,11 +130,12 @@ const CULTIVAR_STYLE = /^(?:[A-Z][\w'’.-]*)(?: [A-Z][\w'’.-]*){0,2}$/;
  * A part before that already has a cultivar ("Frangula alnus 'Fine Line'") never takes another.
  */
 function mayBeCultivarOf(before: string, part: string, shopTitle: boolean, check: NameCheck): boolean {
-  if (isQuotedOnly(before) || quotedOf(before)) return false;
+  if (isQuotedOnly(before) || hasCultivar(before, check)) return false;
   if (isQuotedOnly(part)) return true;
   const plant = check.part(cleanPlantName(before)).symbol;
   const alone = check.part(cleanPlantName(part));
-  if (!plant || alone.scientific || !CULTIVAR_STYLE.test(cleanPlantName(part)) || check.commaName([before, part]).length > 0) return false;
+  // A genus name ("Hydrilla") is Latin, and cultivar names can't be Latin, so it is a plant of its own (codex review 060 round 2).
+  if (!plant || alone.scientific || alone.genus || !CULTIVAR_STYLE.test(cleanPlantName(part)) || check.commaName([before, part]).length > 0) return false;
   if (shopTitle) return true;
   // In a plain list, a part of two or more words that names one plant on its own is that plant ("Acer palmatum, Burning Bush"),
   // unless my cultivar data says it is a variety of the plant before it. The matcher reading trailing words as a cultivar is
@@ -215,12 +240,17 @@ export function itemsOfLine(line: string, check?: NameCheck): string[] {
 }
 
 /** One checked item: the cleaned text, plus both readings when a comma line could be one plant or several. */
-export interface ListItem { text: string; readings?: TwoReadings }
+export interface ListItem {
+  text: string;
+  readings?: TwoReadings;
+  /** The item as typed, commas kept, for a line that reads two ways: the fixed cart copies it unchanged (codex review 060 round 2). */
+  raw?: string;
+}
 
 export function listItems(text: string, max = 50, check?: NameCheck): ListItem[] {
   return text
     .split(/\r?\n/)
-    .flatMap((line) => readLine(line, check).items.map((i) => ({ ...i, text: cleanPlantName(i.text) })))
+    .flatMap((line) => readLine(line, check).items.map((i): ListItem => ({ ...i, text: cleanPlantName(i.text), ...(i.readings ? { raw: i.text.replace(/\s+/g, " ").trim() } : {}) })))
     .filter((i) => i.text.length > 0)
     .slice(0, max);
 }
@@ -234,6 +264,10 @@ export function splitList(text: string, max = 50, check?: NameCheck): string[] {
  * rules. By place, not by text, so a second line with the same words keeps its own answer (codex review 050 round 4).
  * A line with several items is written one item per line, so its other items keep their own answers.
  */
+/** The price, size, pot and pack words of a line ("$12.00", "1 gal.", "#2 container"). */
+const SHOP_BITS = NOISE.slice(0, 6);
+const shopBits = (line: string): string[] => SHOP_BITS.flatMap((re) => line.match(re) ?? []).map((x) => x.trim()).filter(Boolean);
+
 export function replaceItem(text: string, at: number, replacement: string, check?: NameCheck): string {
   let n = 0;
   return text.split(/\r?\n/).map((line) => {
@@ -243,8 +277,9 @@ export function replaceItem(text: string, at: number, replacement: string, check
     if (parts.length === 1) return replacement;
     // Each item of the line goes on its own line, so the items around the one replaced keep their answers (codex review 050 round 6).
     // A comma item keeps the line's size and price parts, so it is still read as part of a product title (codex review 060 round 1).
-    const shopParts = SHOP_TITLE.test(line) ? line.split(",").filter((x) => x.trim() && cleanPlantName(x) === "").map((x) => x.trim()) : [];
-    const keep = (p: string): string => (p.includes(",") && shopParts.length > 0 && !SHOP_TITLE.test(p) ? `${p.trim()}, ${shopParts.join(", ")}` : p.trim());
+    // Inline or standalone, the size and price words are carried (codex review 060 round 2).
+    const bits = SHOP_TITLE.test(line) ? shopBits(line) : [];
+    const keep = (p: string): string => (p.includes(",") && bits.length > 0 && !SHOP_TITLE.test(p) ? `${p.trim()}, ${bits.join(" ")}` : p.trim());
     return parts.flatMap((p, i) => (places[i] === at ? [replacement] : places[i] < 0 ? [] : [keep(p)])).join("\n");
   }).join("\n");
 }

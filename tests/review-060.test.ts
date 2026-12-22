@@ -43,3 +43,47 @@ describe("codex review 060 round 1", () => {
     expect(after[1].text).toBe("burning bush");
   });
 });
+
+describe("codex review 060 round 2", () => {
+  it("P1: a comma inside a double-quoted field doesn't split it", () => {
+    const x = checkList('"Burning Bush", "Barberry, Japanese"', "PA").items;
+    expect(x.map((i) => i.v.name)).toEqual(["Euonymus alatus", "Berberis thunbergii"]);
+  });
+
+  it("P1: a double-quoted field that is also a cultivar name is asked about, not merged", () => {
+    const items = listItems('Burning bush, "Fireball"', 50, check);
+    expect(items).toHaveLength(1);
+    expect(items[0].readings?.parts).toEqual(["Burning bush", '"Fireball"']);
+    expect(checkList('Burning bush, "Fireball"', "CT").items[0].v.rung).toBe("CT");
+  });
+
+  it("P2: a genus name after a plant is a second plant, never a cultivar (Acer palmatum, Hydrilla)", () => {
+    const x = checkList("Acer palmatum, Hydrilla", "PA").items;
+    expect(x.map((i) => i.v.name)).toEqual(["Acer palmatum", "Hydrilla verticillata"]);
+  });
+
+  it("P2: a part that already has a cultivar never takes a second one", () => {
+    const x = checkList('Burning Bush Fireball, "Japanese Barberry"', "PA").items;
+    expect(x.map((i) => i.v.name)).toEqual(["Euonymus alatus", "Berberis thunbergii"]);
+  });
+
+  it("P2: the fixed cart copies a line that reads two ways as typed, commas kept", () => {
+    const r = checkList("Spurge, Myrtle\nTree of heaven", "PA");
+    expect(r.items[0].v.rung).toBe("CT");
+    expect(r.cart.text.split("\n")[0]).toBe("Spurge, Myrtle");
+    expect(checkList(r.cart.text.split("\n")[0], "PA").items[0].v.rung).toBe("CT");
+  });
+
+  it("P2: a retry keeps an inline size with the untouched comma item", () => {
+    const line = "Scotch Broom, English Ivy, burnning bush 1 gal.";
+    const before = listItems(line, 50, check);
+    const after = listItems(replaceItem(line, 1, "burning bush", check), 50, check);
+    expect(after[0].readings).toEqual(before[0].readings);
+    expect(after[1].text).toBe("burning bush");
+  });
+
+  it("still: an unquoted known cultivar after its plant stays with it; an unknown capitalized word still asks", () => {
+    expect(checkList("Burning bush, fireball, 3 gal.", "PA").items.map((i) => i.v.name)).toEqual(["Euonymus alatus"]);
+    expect(listItems("Buddleja davidii, Fireball", 50, check)[0].readings).toBeDefined();
+  });
+});

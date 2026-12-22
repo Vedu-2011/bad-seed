@@ -59,7 +59,7 @@ describe("live data: every row in every offered state", () => {
       if (x.usda_symbol !== e.usda_symbol || !x.entries.includes(e) || order.indexOf(x.rung) > order.indexOf(rungOfEntry(e))) bad.push(`${e.state} ${e.usda_symbol}`);
     }
     expect(bad).toEqual([]);
-  });
+  }, 60_000); // checks every row in every state: about 2 s alone, 20 s+ when the Mac is busy with other lanes (job 060)
   it("'banned from sale' only appears with a quoted line", () => {
     for (const e of bundle.entries) if (entryWords(e).startsWith("Banned")) expect(e.sale_quote?.length).toBeGreaterThan(10);
   });

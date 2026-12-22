@@ -235,7 +235,7 @@ export function indexFor(bundle: DataBundle, extra?: NameOnly[]): NameIndex {
  * the result page asks again for every retry link.
  */
 export function nameCheckFor(index: NameIndex): NameCheck {
-  const seen = new Map<string, { symbol: string | null; named: boolean; cultivar: string | null; scientific: boolean }>();
+  const seen = new Map<string, { symbol: string | null; named: boolean; cultivar: string | null; scientific: boolean; genus: boolean }>();
   return {
     knownCultivar: (symbol, text) => !!findCultivar(index.cultivars, symbol, text),
     commaName: (parts) => index.commaNames.get(commaKey(parts)) ?? [],
@@ -245,7 +245,8 @@ export function nameCheckFor(index: NameIndex): NameCheck {
       const m = text ? matchName(text, index, { suggest: false }) : null;
       const accepted = m?.usda_symbol ? index.bySymbol.get(m.usda_symbol)?.accepted_name : undefined;
       const scientific = !!accepted && normalizeKey(text) === normalizeKey(accepted);
-      const answer = { symbol: m?.usda_symbol ?? null, named: !!m?.usda_symbol || (m?.candidates?.length ?? 0) > 0, cultivar: m?.cultivar_text ?? null, scientific };
+      const genus = !!accepted && !text.trim().includes(" ") && normalizeKey(text) === normalizeKey(accepted.split(" ")[0]);
+      const answer = { symbol: m?.usda_symbol ?? null, named: !!m?.usda_symbol || (m?.candidates?.length ?? 0) > 0, cultivar: m?.cultivar_text ?? null, scientific, genus };
       seen.set(text, answer);
       return answer;
     },
