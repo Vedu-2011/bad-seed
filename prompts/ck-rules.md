@@ -15,3 +15,4 @@
 9. Before the last message: handoff in ~/Hackathons/_coord/handoffs/ with honest PASS / FAIL / NOT RUN per check.
 
 - Commit messages: no Co-Authored-By or Claude-Session trailers (Vedhanth, Dec 21).
+- Follow the temporary Codex rule in ~/Hackathons/CLAUDE.md (line ~175). (Codex is nearly out until Sun Dec 27: one Codex review per project, right before its final merge; a fresh Claude subagent reviewer for every other push.)
