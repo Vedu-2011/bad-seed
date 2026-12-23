@@ -8,7 +8,10 @@ import { pickerStates, stateName } from "@/lib/states";
 import { VerdictCard } from "@/components/verdict/VerdictCard";
 import { FixMyCart } from "@/components/actions/FixMyCart";
 import { StatePicker } from "@/components/verdict/StatePicker";
+import { PreloadFonts } from "@/components/design/PreloadFonts";
 import s from "@/components/verdict/verdict.module.css";
+
+export const metadata = { title: "Your plant check — Bad Seed" };
 
 export default async function Result({ searchParams }: { searchParams: Promise<{ state?: string; list?: string }> }) {
   const sp = await searchParams;
@@ -25,6 +28,7 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
   };
   return (
     <>
+      <PreloadFonts />
       <h1>{r.invalid ? "Pick your state" : `Your plants in ${name}`}</h1>
       {r.notice && <p className={s.missing} role="status">{r.notice}</p>}
       {(r.total > 0 || r.invalid) && <StatePicker state={r.state || "CA"} list={list} states={states} />}
@@ -33,7 +37,7 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
         <section className={s.panel}>
           <h2>I didn't see any plants</h2>
           <p>Paste one plant name per line, like “Burning bush” or “Scotch broom 1 gal.”</p>
-          <p><Link href="/">Go back and paste a list</Link></p>
+          <p><Link className={s.tap} href="/">Go back and paste a list</Link></p>
         </section>
       )}
       {r.capped && <p className={s.missing}>You pasted {r.total} plants. I checked the first {MAX_LINES}. Check the rest in a second batch.</p>}
@@ -41,7 +45,7 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
       {r.items.map(({ v, swaps, draft }, i) => (
         <VerdictCard key={i} v={v} swaps={swaps} draft={draft} missing={r.missing} recheck={recheckFor(i)} />
       ))}
-      <p><Link href="/">Check another list</Link> · <Link href="/method">How I decide</Link></p>
+      <p><Link className={s.tap} href="/">Check another list</Link> · <Link className={s.tap} href="/method">How I decide</Link></p>
     </>
   );
 }

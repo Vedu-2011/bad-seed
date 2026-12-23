@@ -1,3 +1,4 @@
+import { PreloadFonts } from "@/components/design/PreloadFonts";
 import Link from "next/link";
 import { loadStates } from "@/lib/data";
 import { countStates } from "@/lib/states";
@@ -8,6 +9,7 @@ export default function Extension() {
   const states = countStates(loadStates());
   return (
     <>
+      <PreloadFonts />
       <h1>The Bad Seed extension</h1>
       <p className="lead">Open a plant page at a shop. Click the icon. A small card tells you which lists in your state name that plant, with the source. It can also swap it for a native plant or start a report you send yourself.</p>
       <p><a className="btn pill" href="/bad-seed-extension.zip" download>Download the extension (zip)</a></p>
