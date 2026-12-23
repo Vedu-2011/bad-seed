@@ -108,11 +108,15 @@ if (joinMiss.length) console.warn("rows not joined (dropped):", joinMiss.length,
 const listed = new Set(entries.map((e) => e.usda_symbol));
 const states = [...new Set(entries.map((e) => e.state))].filter((s) => s !== "US").sort();
 
-// swaps: keep only listed plants, per state we offer
+// swaps: keep only listed plants, per state we offer, and never a genus in lib/swap-exclude.json (ash: emerald ash borer).
+const neverSwap = new Set(Object.keys(JSON.parse(fs.readFileSync("lib/swap-exclude.json", "utf8")).genera));
+const genusBySymbol = new Map(ck2.taxa.map((t) => [t.usda_symbol, t.accepted_name.replace(/^[×x]\s*/, "").split(" ")[0]]));
 const swaps = {};
 for (const s of states) {
   const m = swapsByState[s] ?? {};
-  const kept = Object.fromEntries(Object.entries(m).filter(([k, v]) => listed.has(k) && v.length));
+  const kept = Object.fromEntries(Object.entries(m)
+    .map(([k, v]) => [k, v.filter((sym) => !neverSwap.has(genusBySymbol.get(sym)))])
+    .filter(([k, v]) => listed.has(k) && v.length));
   if (Object.keys(kept).length) swaps[s] = kept;
 }
 

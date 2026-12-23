@@ -6,6 +6,7 @@ import type { ListEntry, Rung, Taxon, Verdict } from "./schema";
 import { entryWords, formatAsOf, isSeedOnly, phaseInFor, quoteLead, shownLimits } from "./copy";
 import { stateName } from "./states";
 import { officeFor } from "./offices";
+import swapExclude from "./swap-exclude.json";
 
 export type SwapPick = { symbol: string; name: string; common: string; url: string };
 export type SwapsForState = Record<string, string[]>;
@@ -17,12 +18,16 @@ export const FLAGGED: ReadonlySet<Rung> = new Set<Rung>(["BAN", "LAW", "VAR", "R
 /** Rungs where a law list names the plant, so a report to the state makes sense. Council (advice) lists are not reported. */
 export const REPORTABLE: ReadonlySet<Rung> = new Set<Rung>(["BAN", "LAW", "VAR", "REG"]);
 
-/** Native swaps for a flagged verdict. Only plants USDA lists as native in that state, and never a plant on that state's lists. */
+/** Genera I never suggest planting (lib/swap-exclude.json says why), e.g. ash, which the emerald ash borer kills. */
+const NEVER_SWAP: ReadonlySet<string> = new Set(Object.keys(swapExclude.genera));
+const genusOf = (acceptedName: string) => acceptedName.replace(/^[×x]\s*/, "").split(" ")[0];
+
+/** Native swaps for a flagged verdict. Only plants USDA lists as native in that state, never a plant on that state's lists, never a NEVER_SWAP genus. */
 export function swapsFor(v: Verdict, swaps: SwapsForState | undefined, bySymbol: Map<string, Taxon>, listed: ReadonlySet<string> = new Set()): SwapPick[] {
   if (!v.usda_symbol || !FLAGGED.has(v.rung) || !swaps) return [];
   return (swaps[v.usda_symbol] ?? []).flatMap((sym) => {
     const t = bySymbol.get(sym);
-    if (!t || !t.native_states.includes(v.state) || listed.has(sym)) return [];
+    if (!t || !t.native_states.includes(v.state) || listed.has(sym) || NEVER_SWAP.has(genusOf(t.accepted_name))) return [];
     return [{ symbol: sym, name: t.accepted_name, common: t.common_names[0] ?? t.accepted_name, url: usdaUrl(sym) }];
   });
 }
