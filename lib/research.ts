@@ -49,6 +49,9 @@ export const PUBLIC_COLUMNS = ["row_id", "state", "list_entry", "list_kind", "li
 export const NAMED_COLUMNS = ["row_id", "state", "list_entry", "list_kind", "list_source_url", "list_name", "scientific_name_matched", "match_confidence", "seller", "listing_url", "listing_title", "date_checked_pt", "price_shown", "available_when_checked", "ships_to_state", "evidence_type", "ships_to_state_evidence", "evidence_url", "cant_tell", "notes"] as const;
 
 /** Only these note sentences may appear in the anonymous copy. Anything else is dropped, so a new note can't leak a shop. */
+/** Shops that take orders all year and ship in season; the page shows no stock count. */
+export const SEASONAL = "Sold by season; the price range can include multi-plant packs.";
+
 export const PUBLIC_NOTES = [
   "Page prints Acer tataricum ssp. ginnala, a USDA synonym.",
   "Page prints Rhamnus frangula, a USDA synonym.",
@@ -61,13 +64,27 @@ export const PUBLIC_NOTES = [
   "Cultivated parsnip, which the list exempts.",
   "A subspecies the list does not name.",
   "The list entry covers the whole genus.",
+  "The list gives this plant a three-year production phase-out, after which its sale will be prohibited.",
+  "The list says sellers must label this plant with planting advice.",
+  "The price is for 10 packets.",
+  SEASONAL,
+  "The page names only the genus for this plant.",
+  "The cultivar name differs from the one the list exempts, so it is kept out to be safe.",
 ];
 
-/** Plant name without the quoted cultivar: some cultivars are sold by one shop only, so they would point at it. */
-export const withoutCultivar = (name: string) => name.replace(/\s*['‘’].*$/, "").trim();
+const letters = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
+/**
+ * The plant name for the public file: the listed name or synonym found in what the page printed, else its first two words.
+ * Never the printed text itself, because an odd cultivar or a spelling mistake can lead straight to the shop.
+ */
+export function publicName(printed: string, known: string[]): string {
+  if (!printed) return "";
+  const found = known.filter((k) => letters(printed).includes(letters(k))).sort((a, b) => b.length - a.length)[0];
+  return found ?? printed.replace(/['‘’"].*$/, "").trim().split(/\s+/).slice(0, 2).map((w, i) => (i ? w.toLowerCase() : w)).join(" ");
+}
 
 /** A row for the public file. `named` is the one switch that keeps seller names, listing URLs and quotes. */
-export function publicRow(r: Row, pseudonym: Map<string, string>, named: boolean): Row {
+export function publicRow(r: Row, pseudonym: Map<string, string>, named: boolean, knownNames: string[] = [r.list_name]): Row {
   if (named) return Object.fromEntries(NAMED_COLUMNS.map((c) => [c, r[c] ?? ""]));
   const seller = pseudonym.get(r.seller);
   if (!seller) throw new Error(`No pseudonym for the seller of ${r.row_id}`);
@@ -76,12 +93,20 @@ export function publicRow(r: Row, pseudonym: Map<string, string>, named: boolean
   const out = {
     ...r,
     seller,
-    scientific_name_matched: withoutCultivar(r.scientific_name_matched),
+    scientific_name_matched: publicName(r.scientific_name_matched, knownNames),
     ships_to_state_evidence: evidence,
     notes: PUBLIC_NOTES.filter((n) => r.notes.includes(n)).join(" "),
   } as Row;
   return Object.fromEntries(PUBLIC_COLUMNS.map((c) => [c, out[c] ?? ""]));
 }
+
+/** What Minnesota's list says about specially regulated plants that turned up for sale (list updated 1/30/2026). They can still be sold. */
+export const SPECIAL_RULES: Record<string, string> = {
+  "Acer ginnala": "Sellers must label it with planting advice.",
+  "Acer platanoides": "Sellers must label it with planting advice.",
+  "Acer tataricum": "Sellers must label it with planting advice.",
+  "Sorbus aucuparia": "It’s in a three-year production phase-out. After that, its sale will be prohibited.",
+};
 
 export const STATE_NAMES: Record<string, string> = { MN: "Minnesota", CA: "California" };
 const EXACT = new Set(["exact name", "exact synonym"]);
@@ -89,7 +114,7 @@ const CONFIRMED = new Set(["names_state", "all_lower_48", "excluded_states_liste
 
 export const isExact = (r: Row) => EXACT.has(r.match_confidence);
 export const shipsConfirmed = (r: Row) => r.ships_to_state === "yes" && r.cant_tell === "false" && CONFIRMED.has(r.evidence_type);
-/** The headline rule: exact listed name or listed synonym, shipping to the state confirmed, and in stock when I read the page. */
+/** The headline rule: exact listed name or listed synonym, shipping to the state confirmed, and open to order when I read the page. */
 export const counts = (r: Row) => isExact(r) && shipsConfirmed(r) && r.available_when_checked === "yes";
 
 const uniq = (rows: Row[], key: string) => [...new Set(rows.map((r) => r[key]))].sort();
@@ -137,6 +162,7 @@ export function stateStats(rows: Row[], lists: Row[], state: string, sellersChec
     })(),
     if_general_us_shipping_counted: uniq(exact.filter((r) => r.available_when_checked === "yes" && (shipsConfirmed(r) || r.evidence_type === "us_general")), "list_name").length,
     if_sold_out_counted: uniq(exact.filter(shipsConfirmed), "list_name").length,
+    if_seasonal_not_counted: { plants: uniq(hit.filter((r) => !r.notes.includes(SEASONAL)), "list_name").length, sellers: uniq(hit.filter((r) => !r.notes.includes(SEASONAL)), "seller").length },
     if_exclusion_lists_not_counted: uniq(hit.filter((r) => r.evidence_type !== "excluded_states_listed"), "list_name").length,
     headline: `${plants.length} of ${entries.length} ${name}-listed plants found for sale with shipping to ${name} from ${sellers.length} ${sellers.length === 1 ? "seller" : "sellers"}, out of ${sellersChecked} I checked.`,
   };
@@ -154,3 +180,52 @@ export function computeStats(rows: Row[], lists: Row[], method: Method) {
   };
 }
 export type Stats = ReturnType<typeof computeStats>;
+
+/** data/research/recheck.json: a second reader compared a seeded random sample of rows with the saved pages. */
+export type Recheck = { seed: number; date_pt: string; rows_total: number; rows_checked: number; rows_with_an_error: number; counted_rows_checked: number; counted_rows_with_an_error: number; changed_after: string[] };
+export function recheckSentence(r: Recheck): string {
+  const pct = Math.round((r.rows_with_an_error / r.rows_checked) * 100);
+  const errors = r.rows_with_an_error === 0 ? "found no errors" : `found ${r.rows_with_an_error} with an error (${pct}%)`;
+  const counted = r.counted_rows_with_an_error === 0 ? "with no errors" : `with ${r.counted_rows_with_an_error} ${r.counted_rows_with_an_error === 1 ? "error" : "errors"}`;
+  const fixed = r.changed_after.length ? " Its remarks led to a few small changes, listed in the codebook." : "";
+  return `A second AI reader compared ${r.rows_checked} random rows of ${r.rows_total} with the saved pages and ${errors}. It also checked all ${r.counted_rows_checked} counted rows, ${counted}.${fixed}`;
+}
+const SKIP_WORDS: Record<string, string> = {
+  terms_forbid_automated_reading: "their Terms forbid automated reading",
+  robots_bars_ai_robots: "their robots.txt bars AI robots",
+  terms_unclear_or_limiting: "their Terms were unclear or limiting",
+  no_terms_found_or_blocked: "I found no Terms page, or the site blocked it",
+  no_connection: "the site did not load",
+};
+
+/** The numbers block of CODEBOOK.md, so the codebook can't disagree with the data. */
+export function codebookNumbers(stats: Stats, recheck: Recheck): string {
+  const kinds = (o: Record<string, number>) => Object.entries(o).map(([k, v]) => `${v} ${k}`).join(", ");
+  const skipped = Object.entries(stats.sellers_skipped);
+  return [
+    "## The numbers",
+    ...stats.states.flatMap((s) => {
+      const o = s.rows_by_outcome;
+      return [
+        "", `**${s.headline}**`, "",
+        `- Read ${stats.read_date_pt}. ${s.listing_rows} rows, ${s.rows_counted} counted.`,
+        `- The plants: ${s.plants.map((p) => `${p.list_common} (${p.list_name})`).join(", ")}.`,
+        ...(s.state === "MN" ? [`- By list section: ${kinds(s.plants_counted_by_kind)}.`] : []),
+        `- Rows not counted: ${o.not_an_exact_match} not an exact name match, ${o.does_not_ship_to_state} from sellers that don't ship the plant to the state, ${o.shipping_cant_tell} where I can't tell about shipping, ${o.ships_but_not_in_stock} not open to order.`,
+        `- Plants counted under a different rule: ${s.if_seasonal_not_counted.plants} without shops that sell by season, ${s.if_exclusion_lists_not_counted} without \`excluded_states_listed\` rows, ${s.if_sold_out_counted} with sold-out listings added, ${s.if_general_us_shipping_counted} with \`us_general\` rows added.`,
+      ];
+    }),
+    "",
+    `Sellers: ${stats.sellers_checked} read (${stats.product_addresses_read.toLocaleString("en-US")} product addresses), ${skipped.reduce((a, [, v]) => a + v, 0)} skipped: ${skipped.map(([k, v]) => `${v} because ${SKIP_WORDS[k] ?? k}`).join(", ")}.`,
+    "", `Second check (${recheck.date_pt}, random seed ${recheck.seed}): ${recheckSentence(recheck)}`,
+    ...(recheck.changed_after.length ? ["", "Changed after the checks:", ""] : []),
+    ...recheck.changed_after.map((f) => `- ${f}`),
+  ].join("\n");
+}
+
+export function putNumbers(codebook: string, block: string): string {
+  const [a, b] = ["<!-- numbers:start -->", "<!-- numbers:end -->"];
+  const i = codebook.indexOf(a), j = codebook.indexOf(b);
+  if (i < 0 || j < i) throw new Error("CODEBOOK.md lost its numbers markers");
+  return `${codebook.slice(0, i + a.length)}\n${block}\n${codebook.slice(j)}`;
+}

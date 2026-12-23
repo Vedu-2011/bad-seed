@@ -91,8 +91,7 @@
           "listings": 3,
           "sellers": 3,
           "evidence": [
-            "excluded_states_listed",
-            "names_state"
+            "excluded_states_listed"
           ]
         }
       ],
@@ -105,7 +104,11 @@
       },
       "if_general_us_shipping_counted": 14,
       "if_sold_out_counted": 8,
-      "if_exclusion_lists_not_counted": 3,
+      "if_seasonal_not_counted": {
+        "plants": 5,
+        "sellers": 3
+      },
+      "if_exclusion_lists_not_counted": 2,
       "headline": "6 of 62 Minnesota-listed plants found for sale with shipping to Minnesota from 4 sellers, out of 19 I checked."
     },
     {
@@ -164,6 +167,10 @@
       },
       "if_general_us_shipping_counted": 8,
       "if_sold_out_counted": 4,
+      "if_seasonal_not_counted": {
+        "plants": 3,
+        "sellers": 2
+      },
       "if_exclusion_lists_not_counted": 1,
       "headline": "3 of 175 California-listed plants found for sale with shipping to California from 2 sellers, out of 19 I checked."
     }

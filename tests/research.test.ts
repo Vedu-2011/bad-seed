@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { computeStats, counts, parseCsv, publicRow, toCsv, withoutCultivar, PUBLIC_COLUMNS, type Method, type Row } from "../lib/research";
+import { computeStats, counts, parseCsv, publicRow, toCsv, publicName, PUBLIC_COLUMNS, type Method, type Row } from "../lib/research";
 
 const dir = join(__dirname, "../data/research");
 const file = (f: string) => readFileSync(join(dir, f), "utf8");
@@ -64,7 +64,19 @@ describe("the anonymous copy", () => {
   });
   it("keeps them with the one flag", () => expect(publicRow(row(), key, true)).toMatchObject({ seller: "Made-up Nursery", listing_url: "https://shop.example/p" }));
   it("stops if a seller has no number", () => expect(() => publicRow(row({ seller: "New" }), key, false)).toThrow(/pseudonym/));
-  it("cuts the cultivar only", () => expect(withoutCultivar("Berberis thunbergii f. atropurpurea 'Rose Glow'")).toBe("Berberis thunbergii f. atropurpurea"));
+  it("prints the known plant name, never the page's own text", () => {
+    expect(publicName("Plantus testus f. mispeltt 'Rare One'", ["Plantus testus"])).toBe("Plantus testus");
+    expect(publicName("Plantus testus var. Shopname", ["Plantus testus", "Alter nomen"])).toBe("Plantus testus");
+    expect(publicName("Alter  Nomen", ["Plantus testus", "Alter nomen"])).toBe("Alter nomen");
+    expect(publicName("Genus species 'X'", ["Genus spp."])).toBe("Genus species");
+    expect(publicName("", ["Plantus testus"])).toBe("");
+  });
+  it("orders rows by seller number inside each plant, so the order says nothing about names", () => {
+    for (let i = 1; i < listings.length; i++) {
+      const [a, b] = [listings[i - 1], listings[i]];
+      if (a.state === b.state && a.list_name === b.list_name) expect(a.seller <= b.seller, b.row_id).toBe(true);
+    }
+  });
 });
 
 describe("the published files", () => {

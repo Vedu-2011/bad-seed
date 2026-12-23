@@ -1,0 +1,149 @@
+# Codebook: state-listed plants found for sale online, Minnesota and California
+
+I read public plant listings and checked them against two official state lists: Minnesota's noxious weed list and California's noxious weed list. Each row is one online listing for a plant on one of those lists. I'm a student, and I built this for Bad Seed, a free plant checker.
+
+**An AI did most of the reading.** Claude, an AI assistant, wrote the code, read the saved pages and Terms, and decided row by row which plant each listing was, using the rules below. A second AI reader then checked a random part of the rows. No botanist has checked them. "I" in this file means me working with that assistant.
+
+<!-- numbers:start -->
+## The numbers
+
+**6 of 62 Minnesota-listed plants found for sale with shipping to Minnesota from 4 sellers, out of 19 I checked.**
+
+- Read 2026-12-23. 106 rows, 10 counted.
+- The plants: Amur maple (Acer ginnala), Tree of heaven (Ailanthus altissima), Autumn Olive (Elaeagnus umbellata), Callery pear (Pyrus calleryana), Black locust (Robinia pseudoacacia), Rowan mountain ash (Sorbus aucuparia).
+- By list section: 1 Prohibited (eradicate), 3 Restricted, 2 Specially regulated.
+- Rows not counted: 52 not an exact name match, 14 from sellers that don't ship the plant to the state, 25 where I can't tell about shipping, 5 not open to order.
+- Plants counted under a different rule: 5 without shops that sell by season, 2 without `excluded_states_listed` rows, 8 with sold-out listings added, 14 with `us_general` rows added.
+
+**3 of 175 California-listed plants found for sale with shipping to California from 2 sellers, out of 19 I checked.**
+
+- Read 2026-12-23. 30 rows, 3 counted.
+- The plants: joint-vetch (Aeschynomene spp.), tree of heaven (Ailanthus altissima), Scotch broom (Cytisus scoparius).
+- Rows not counted: 11 not an exact name match, 1 from sellers that don't ship the plant to the state, 11 where I can't tell about shipping, 4 not open to order.
+- Plants counted under a different rule: 3 without shops that sell by season, 1 without `excluded_states_listed` rows, 4 with sold-out listings added, 8 with `us_general` rows added.
+
+Sellers: 19 read (33,842 product addresses), 87 skipped: 28 because their Terms forbid automated reading, 9 because their robots.txt bars AI robots, 9 because their Terms were unclear or limiting, 30 because I found no Terms page, or the site blocked it, 11 because the site did not load.
+
+Second check (2026-12-23, random seed 20261223): A second AI reader compared 14 random rows of 136 with the saved pages and found no errors. It also checked all 13 counted rows, with no errors. Its remarks led to a few small changes, listed in the codebook.
+
+Changed after the checks:
+
+- One counted mountain ash listing is a potted tree, and the shop's chart that names Minnesota is for bare-root plants. Its evidence went from `names_state` to the weaker `excluded_states_listed`. It still counts.
+- One uncounted listing for mountain ash cuttings went from `yes` to `cant_tell` for the same reason.
+- One uncounted St. John's wort listing went from `none` to `us_general`.
+- Notes now say when a price is for 10 packets, and what the list says about specially regulated plants.
+- A separate review of the files led to new seller numbers, rows ordered by those numbers, standard plant spellings, and one wrong saltcedar synonym removed. No counts changed.
+<!-- numbers:end -->
+
+## Files
+
+| File | What it is |
+|---|---|
+| `listings.csv` | One row per listing per state. Sellers are numbered (Seller 01, Seller 02…). No listing links. |
+| `state-lists.csv` | Every entry on the two state lists, with the exact list text and the other names I searched for. |
+| `stats.json` | Every number above. `scripts/research-stats.ts` computes it from the two CSV files. |
+| `method.json` | How many sellers I read and skipped, and when. |
+| `recheck.json` | The result of the second check of the rows. |
+
+**Researchers can request the full version with seller names and listing URLs.**
+
+Seller numbers were drawn at random and stay the same between versions. The copy also leaves out listing titles, the seller's own shipping words and cultivar names, because a search for those can lead straight to the shop. Someone could still match a row to a shop by plant and price, so treat the numbers as a courtesy, not a guarantee.
+
+## Columns in `listings.csv`
+
+| Column | Meaning |
+|---|---|
+| `row_id` | State code plus a number. |
+| `state` | `MN` or `CA`: the state whose list this row was checked against. A listing for a plant on both lists has two rows. |
+| `list_entry` | The entry as the state list prints it: common name – scientific name, with any exemption the entry carries. |
+| `list_kind` | The list section. Minnesota: Prohibited (eradicate), Prohibited (control), Restricted, Specially regulated. California: Noxious weed (3 CCR 4500). |
+| `list_source_url` | The official document I read. |
+| `list_name` | The entry's scientific name, without authors. Matches `list_name` in `state-lists.csv`. |
+| `scientific_name_matched` | The listed name or synonym I found on the page. I give the standard spelling and leave out cultivars, because a shop's own spelling can lead to it. Blank if the page prints no scientific name. |
+| `match_confidence` | `exact name`: the page prints the listed scientific name. `exact synonym`: it prints another name for the same plant that the state list or the USDA PLANTS name list gives. `other`: anything weaker, such as a common name only, a garden crop form, or a cultivar the list treats differently. |
+| `seller` | The seller's number. |
+| `date_checked_pt` | The day I read the listing, Pacific time. |
+| `price_shown` | The price on the page, lowest to highest if there were several sizes. Blank if none was shown. |
+| `available_when_checked` | `yes` if the page let you order it, `no` if it was sold out or not orderable, or `unclear`. One shop takes orders all year and ships by season, and its pages show no stock count. Its rows say `yes`, with "Sold by season" in `notes`. |
+| `ships_to_state` | `yes`, `no` or `cant_tell`. |
+| `evidence_type` | What the seller's text was. See the next table. |
+| `ships_to_state_evidence` | The same thing in words. The full version has the seller's own words, sometimes from two pages joined with " / ", and links to those pages. |
+| `cant_tell` | `true` when I could not confirm shipping to the state either way. |
+| `notes` | Anything that affects how to read the row. |
+
+### How shipping was shown (`evidence_type`)
+
+| Value | What the page said | `ships_to_state` |
+|---|---|---|
+| `names_state` | The seller's text names this state as one it ships to. | yes |
+| `all_lower_48` | The seller says it ships to all 48 lower states, or to every state. | yes |
+| `excluded_states_listed` | The seller ships in the U.S., the listing names the states it does not ship to, and this state is not one of them. | yes |
+| `us_general` | Only a general line about shipping in the U.S. | cant_tell |
+| `restriction_list_only` | A list of states it does not ship to, with no line saying where it does ship. | cant_tell |
+| `restriction_unclear` | The shop-wide line covers the state, but a limit may be missing from this listing. | cant_tell |
+| `none` | Nothing that settles it. | cant_tell |
+| `excludes_state` | The listing or the shop says it does not ship to this state. | no |
+
+`excluded_states_listed` is my reading of the page, not a promise by the seller. The numbers above say how the count changes without it.
+
+## The counting rule
+
+A row counts toward the headline only if all three are true:
+
+1. `match_confidence` is `exact name` or `exact synonym`.
+2. `ships_to_state` is `yes`.
+3. `available_when_checked` is `yes`.
+
+Every other row stays in the file so you can apply your own rule.
+
+## The state lists
+
+**Minnesota.** Minnesota Department of Agriculture, "Noxious Weed List," updated January 30, 2026, read December 23, 2026 from the copy at the [Minnesota Legislative Reference Library](https://www.lrl.mn.gov/docs/2026/mandated/260239.pdf). What the list says about each section:
+
+- Prohibited Eradicate: "Must be eradicated by killing the above- and below-ground parts of the plant."
+- Prohibited Control: "Must be controlled to prevent the maturation and spread of propagating parts."
+- Both prohibited sections: "These species cannot be transported illegally, propagated, or sold in Minnesota."
+- Restricted Noxious Weeds: "May not be sold or transported illegally in Minnesota."
+- Specially Regulated Plants: "must be handled, controlled, or eradicated according to specified regulations." These can still be sold under the rules the list prints. Amur maple, Norway maple and Tatarian maple need a label with planting advice. Rowan mountain ash is in a "three-year production phase-out period, after which sale of this species will be prohibited." They are counted because the list names them, and the numbers above show them separately. **So a counted plant is a listed plant, not always a plant that is barred from sale.**
+
+**California.** California Department of Food and Agriculture, ["California Noxious Weeds"](https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf) (as of June 22, 2021), with the [amendment that took effect July 1, 2024](https://www.cdfa.ca.gov/plant/docs/2024/4500_Final_Approval_202402.pdf). This list, Title 3, section 4500 of the California Code of Regulations, names plants that are noxious weeds. Being on it is not by itself a ban on sales. California's quarantine and seed rules are separate, and I did not check them here.
+
+## How I found the listings
+
+- **Sellers.** I looked at the Terms and the robots.txt file of each seller first, and re-read both on the day I read the shop. I kept a seller only if its robots.txt allows its product pages and I found nothing in its Terms against automated reading. The numbers above say how many I skipped and why. No seller was asked for permission.
+- **Search.** I did not use any shop's search box. I read each kept seller's public product list (its product feed or its sitemap) and searched it for every list entry: the listed scientific name, other names the state prints, and synonyms in the USDA PLANTS name list. I also searched titles for common names. Then I read the matching titles and opened the pages that could be the listed plant.
+- **Pace.** One request at a time per site, set to 6 seconds apart. The timer counted a site's `www` address separately, so a few requests to the same shop came less than a second apart. Public pages only. No logins, carts, orders or captchas.
+- **Decisions.** Code read the price, stock, plant name and shipping text from the saved pages. Claude decided one by one whether each page was the listed plant.
+- **Left out.** Seed mixes, pages that only mention a listed plant, different species with a similar name, ordinary vegetable carrots, and listings the seller shows for reference but says it will not sell.
+
+### Calls I made on plant names
+
+- **Japanese barberry (Minnesota).** The list restricts named cultivars and exempts others. Cultivars in the state's production phase-out (January 1, 2026 to December 31, 2028) and exempt cultivars are marked `other` and not counted, because the restricted entry does not cover them yet. Rowan mountain ash is in a phase-out too, but it is counted because it has its own entry on the list.
+- **Garden forms.** Flowering carrot, parsnip, artichoke, cardoon and chufa belong to listed species but are sold as crops or garden flowers. They are marked `other` and not counted.
+- **Subspecies.** Amur maple is counted under Amur maple only, not also under Tatarian maple.
+- **Whole genus.** California lists all *Aeschynomene*. Any species in it matches that entry.
+
+## Limits
+
+- **This is a sample of sellers, not the whole market.** No big marketplace is in it, because their rules bar this kind of reading or I could not read their rules. Marketplaces and social media may look very different.
+- **Zero found does not mean zero sold.** A seller may use a name I didn't search for, and a sitemap page with no name in its address could be missed.
+- **One day.** Stock, prices and shipping rules change, and it was December.
+- **The page is not the checkout.** A shop may block an order at checkout, even when its page doesn't say so. I placed no orders.
+- **Prices may be for more than one plant.** Some shops list single plants and packs together, and one price is for 10 packets.
+- **California entries.** The second check compared California rows with my saved copy of the list entries, not with the state's own document.
+- **Names are the seller's.** I can't tell if the plant sent would be the plant named.
+- **Minnesota's web page.** The agriculture department's own web page asks visitors to prove they are human and does not allow automated readers past that step, so I did not go past it. I used the department's PDF at the Legislative Reference Library instead. A change made after January 30, 2026 could be missing. The PDF does not print the restricted barberry cultivars or their phase-out dates. Those come from the state booklet ["Minnesota Noxious Weeds"](https://files.dnr.state.mn.us/eco/invasives/noxious-weeds.pdf), 2026 edition.
+- **Land plants only for Minnesota.** The state's separate list of prohibited invasive water plants (Minnesota Rules, part 6216.0250) is not covered.
+
+## What this data does not claim
+
+- It does not say that any seller broke a law. It says what a list prints and what a page prints.
+- It makes no claim about legality beyond the words on the lists.
+- Nothing was bought, and nothing here shows that a plant was delivered.
+- A listing may be changed or gone by the time you read this.
+
+## Related work
+
+- Minnesota Invasive Terrestrial Plants and Pests Center, University of Minnesota. ["Spread of invasive plants into Minnesota through e-commerce."](https://mitppc.umn.edu/research/research-projects/spread-invasive-plants-minnesota-through-e-commerce) That project bought plants to test the pathway. Mine only reads pages. It is not part of that project.
+- Maher J, Stringham OC, Moncayo S, Wood L, Lassaline CR, Virtue J, Cassey P (2023). ["Weed wide web: characterising illegal online trade of invasive plants in Australia."](https://doi.org/10.3897/neobiota.87.104472) *NeoBiota* 87: 45–72.
+- USDA Natural Resources Conservation Service. PLANTS Database, for plant synonyms.
