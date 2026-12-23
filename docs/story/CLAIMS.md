@@ -18,7 +18,7 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | 102 | 15,465 listings read | `public/data/audit-public.json:5` | N2 |
 | 103 | 2,181 matched a USDA plant | `public/data/audit-public.json:6` | N3 |
 | 20, 118, 165 | 67 right, 15 wrong, 18 can't tell of 100 | `public/benchmark/resolver-heldout.json:4-7` | N5 |
-| 21, 119, 165 | exact-name matching 12 / 0 / 88 | `~/Hackathons/_data/cracklehacks/tests/` (score.py, NOTES.md; outside the repo); also shown on /method | N6 |
+| 21, 119, 165 | exact-name matching 12 / 0 / 88 | `~/Hackathons/_data/cracklehacks/tests/` (score.py, NOTES.md; outside the repo); not shown on the site | N6 |
 | 120, 165 | sealed set 2: 88 right, 0 wrong, 12 can't tell | `public/benchmark/resolver-frozen-sealed-v2.json:4-7` | — |
 | 77, 94 | 6,088 list rows | `public-data/live/bundle.json` → `entries.length` (probe: 6088) | N7 |
 | 48, 77, 92 | 84 lists | `public-data/live/bundle.json` → distinct lists (probe: 84) | N8 |

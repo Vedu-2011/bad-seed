@@ -28,7 +28,11 @@ const VIEW = { width: 1280, height: 720 };
 const DPR = 1.5;
 const POPUP_ZOOM = 2.6;
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Scenes run SLOW times slower than the clip and the frame times are divided back, so a busy Mac still gets enough
+// frames for smooth scrolls. All times in the scenes are clip times.
+const SLOW = Number(process.env.SLOW ?? 3);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));   // real time
+const sleep = (ms) => wait(ms * SLOW);                        // clip time
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const sceneLen = (id) => PLAN.scenes.find((s) => s.id === id)?.length ?? 10;
 
@@ -48,10 +52,10 @@ addEventListener("DOMContentLoaded", () => {
     const r = document.createElement("div");
     Object.assign(r.style, { position: "fixed", left: e.clientX - 18 + "px", top: e.clientY - 18 + "px", width: "36px", height: "36px",
       borderRadius: "50%", background: "rgba(242,194,48,.55)", zIndex: "2147483646", pointerEvents: "none",
-      transition: "transform .45s ease-out, opacity .45s ease-out" });
+      transition: "transform ${0.45 * SLOW}s ease-out, opacity ${0.45 * SLOW}s ease-out" });
     document.documentElement.appendChild(r);
     requestAnimationFrame(() => { r.style.transform = "scale(1.8)"; r.style.opacity = "0"; });
-    setTimeout(() => r.remove(), 600);
+    setTimeout(() => r.remove(), ${600 * SLOW});
   }, true);
 });`;
 
@@ -73,21 +77,22 @@ class Recorder {
   }
   /** Stop and write an mp4 of exactly `len` seconds (last frame held if the actions ended early). */
   async stop(len, vf = "scale=1920:1080:flags=lanczos") {
-    const elapsed = Date.now() / 1000 - this.t0;
+    const elapsed = (Date.now() / 1000 - this.t0) / SLOW;
     if (elapsed < len) await sleep((len - elapsed) * 1000 + 200);
     await this.cdp.send("Page.stopScreencast");
-    await sleep(200);
+    await wait(200);
     if (this.frames.length === 0) throw new Error(`${this.name}: no frames captured`);
     // A frame from before a viewport resize has another size, and ffmpeg would squash every later frame to fit it.
     this.frames = this.frames.filter((f) => f.size === this.frames.at(-1).size);
     const t0 = this.frames[0].t;
     const lines = [];
     this.frames.forEach((f, i) => {
-      const next = this.frames[i + 1]?.t ?? t0 + len;
-      const d = Math.max(0.001, next - f.t);   // real gaps: rounding fast frames up to 1/FPS made the clip run late
-      lines.push(`file '${f.file}'`, `duration ${d.toFixed(4)}`);
+      const next = this.frames[i + 1]?.t ?? t0 + len * SLOW;
+      const d = Math.max(0.001, (next - f.t) / SLOW);   // real gaps: rounding fast frames up to 1/FPS made the clip run late
+      // Without "framerate 1000" ffmpeg reads each jpg as 25 fps and rounds every time to 40 ms.
+      lines.push(`file '${f.file}'`, "option framerate 1000", `duration ${d.toFixed(4)}`);
     });
-    lines.push(`file '${this.frames.at(-1).file}'`);
+    lines.push(`file '${this.frames.at(-1).file}'`, "option framerate 1000");
     const list = join(this.dir, "list.txt");
     writeFileSync(list, lines.join("\n"));
     const out = join(CLIPS, `${this.name}.mp4`);
@@ -102,14 +107,14 @@ class Recorder {
     const { x: x0, y: y0 } = this.pos;
     const t0 = Date.now();
     for (let k = 0; k < 1; ) {
-      k = Math.min(1, (Date.now() - t0) / ms);
+      k = Math.min(1, (Date.now() - t0) / (ms * SLOW));
       await this.page.mouse.move(x0 + (x - x0) * ease(k), y0 + (y - y0) * ease(k));
-      await sleep(12);
+      await wait(12);
     }
     this.pos = { x, y };
   }
   /** Wait until `sec` seconds into the clip, so an action lands on its caption. */
-  async until(sec) { await sleep(Math.max(0, (this.t0 + sec) * 1000 - Date.now())); }
+  async until(sec) { await wait(Math.max(0, (this.t0 + sec * SLOW) * 1000 - Date.now())); }
   async box(selector) {
     const b = await this.page.locator(selector).first().boundingBox();
     if (!b) throw new Error(`${this.name}: ${selector} not visible`);
@@ -137,7 +142,7 @@ class Recorder {
         if (k < 1) requestAnimationFrame(step); else done();
       };
       step();
-    }), [selector, top, ms]);
+    }), [selector, top, ms * SLOW]);
   }
   /** Point at the verdict chip in the card (its height changes with the text, so read it from the page). */
   async toChip(ms) {
@@ -164,11 +169,6 @@ async function shopScene(ctx, name, path, act, fromList = null) {
   const r = new Recorder(page, name);
   if (fromList) {
     await page.mouse.move(r.pos.x, r.pos.y);
-    // The demo list uses Next.js links (no page load), and content.js runs once per page load, like on a real shop.
-    // So the click does a normal full page load, which is what a shop's product link does.
-    await page.evaluate(() => document.addEventListener("click", (e) => {
-      const a = e.target.closest("a"); if (a) { e.preventDefault(); e.stopPropagation(); location.href = a.href; }
-    }, true));
     await r.start();
     await sleep(1300);
     await r.click(`a:has-text("${fromList}")`, 1000);
@@ -314,11 +314,11 @@ const SCENES = {
     // Fixed points in the zoomed popup (CSS zoom makes element boxes and mouse coordinates disagree), measured at zoom 1.35.
     const k = POPUP_ZOOM / 1.35;
     await sleep(900);
-    await r.moveTo(180 * k, 140 * k, 1100);     // the state picker
+    await r.moveTo(180 * k, 172 * k, 1100);     // the state picker
     await sleep(2200);
-    await r.moveTo(220 * k, 198 * k, 900);      // "Check this page" (hover only)
+    await r.moveTo(220 * k, 246 * k, 900);      // "Check this page" (hover only)
     await sleep(1300);
-    await r.moveTo(160 * k, 276 * k, 1000);     // the privacy line
+    await r.moveTo(330 * k, 341 * k, 1000);     // the end of the privacy line, "Nothing is sent anywhere."
     await r.stop(10.8, "scale=trunc(iw/2)*2:trunc(ih/2)*2");
     await page.close();
   },
