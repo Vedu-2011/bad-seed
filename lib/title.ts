@@ -51,8 +51,15 @@ const OTHER_THING = /\b(?:alternatives?|replacements?|substitutes?|instead|look[
 /** Words in front of a common name that say the title is about something else ("alternative to …", "Norway maple or …", "stand for …"). */
 export const meansOtherBefore = (words: string): boolean =>
   OTHER_THING.test(words) || /\b(?:not|non|spp?)\b/i.test(words) || /\b(?:and|or|no|to|than|for|with|from|like|vs|versus)\.?$/i.test(words.trim());
-/** The same after a Latin name: a second plant, a stand-in, or a cross with another species ("Celastrus orbiculatus x scandens"). */
-export const meansOtherAfter = (words: string): boolean => OTHER_THING.test(words) || /^(?:(?:and|or|vs|versus|like)\b|[x×]\s+[a-z])/.test(words.trim());
+/**
+ * The same after a Latin name: a stand-in, a second plant ("and Ilex verticillata"), or a cross with another species ("x scandens").
+ * Quoted cultivars are already out of the words, so "'Compactus' and 'NCEA1' 2 pack" is only "and 2 pack" here, and that is one plant.
+ */
+export function meansOtherAfter(words: string): boolean {
+  const joined = /^(?:and|or|vs|versus)\b\.?(.*)$/i.exec(words.trim());
+  return OTHER_THING.test(words) || /^[x×]\s+[a-z]/.test(words.trim())
+    || (!!joined && trimShopWords(joined[1].split(/\s+/).filter(Boolean)).some((w) => /^[a-z]{3,}$/i.test(w)));
+}
 
 /** Every typo isSlip would read as this word: one letter dropped, swapped or (any letter) added, after the first. */
 export function slipsOf(word: string): Set<string> {
