@@ -29,7 +29,7 @@ const font = (f) => `url(data:font/woff2;base64,${readFileSync(join("public/desi
 const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Listed plants for sale online: methods note</title><style>
 @font-face { font-family:Display; src:${font("bricolage-latin.woff2")}; font-weight:200 800; font-stretch:75% 100%; }
 @font-face { font-family:Text; src:${font("hanken-latin.woff2")}; font-weight:100 900; }
-@page { size:Letter; margin:.55in .68in .5in; }
+@page { size:Letter; margin:.5in .62in .42in; }
 body { margin:0; font:400 9.5pt/1.38 Text; color:#12261b; }
 h1 { font:800 24pt/1 Display; font-stretch:80%; letter-spacing:-.02em; margin:0; color:#0C2A1B; }
 h2 { font:800 13pt/1.1 Display; font-stretch:85%; margin:8.5pt 0 3pt; color:#1A4C33; break-after:avoid; }
