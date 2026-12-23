@@ -1,0 +1,34 @@
+# 100 real shop titles
+
+A test of the paste box's name reader on titles copied from real plant and seed shops. I wrote this page, the scoring script and every
+hash in `manifest.json` before any reader was run on the titles. The result will be in `public/benchmark/shop-titles.json`.
+
+**The answers are AI labels.** No botanist checked them.
+
+## The titles
+- They come from product lists that 8 U.S. shops publish. I saved those lists on December 23, 2026, for the shop research, after reading each
+  shop's robots.txt and Terms. I didn't load any page again for this test.
+- I took out every title and page I had used before: the shop audit, the research rows and the tuning set. That left 9,013 titles.
+- A fixed random seed (20261228) put them in order, taking turns between shops. I went down the order and skipped things that aren't
+  plants, seeds or bulbs, such as tools, soil and gift cards. I did that by hand, before any answer existed.
+- 50 titles are `listed-search`: the shop's own text prints the scientific name of a plant on a list the app uses, with at most two
+  titles per plant. The other 50 are `any`: any plant listing. I report the two groups apart, because the first is not a normal mix of plants.
+
+## The answers
+- Two AI labelers (Claude) each got only the titles, in a different order, with no web, no shop text and no reader output. They wrote
+  the species, or left it blank when the title doesn't name one species. They gave the same answer on 97 of 100.
+- A third AI (Claude) saw both answers and the shop's description, and could look plants up. It got 49 titles: the 3 where the
+  labelers differed, the ones a labeler was unsure of, the ones left blank, and the ones where the shop's text didn't print the name. It changed 2.
+- Code then turned each answer into the accepted name in the USDA list the app uses. If that list doesn't have the plant, the answer
+  stays as written, so the reader can't get that title right. It should say "Can't tell".
+
+## The score
+- One run, on the reader's frozen commit, next to exact-name matching (`baseline.py`).
+- Right: the reader's accepted name is the same as the answer. Wrong: any other name, including a name for a title that should be blank. The rest is "Can't tell".
+- I also count answers with the right species but a different subspecies or variety, and report that as a second number, not the main one.
+- Ranges are 95% Wilson ranges.
+
+## Limits
+- 100 titles from 8 shops, all saved on one night. Other shops write titles differently, and titles from one shop are alike, so the true range is wider than the one shown.
+- The labelers and the settler are the same AI model, so they can share a mistake.
+- The titles and shop names stay outside this repo. `manifest.json` has a hash of each title with its answer.
