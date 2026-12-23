@@ -11,14 +11,20 @@ import { EXPERTS, type ExpertNote } from "@/lib/experts";
 import { PreloadFonts } from "@/components/design/PreloadFonts";
 import s from "./method.module.css";
 
-/** ck5's one held-out run (copied from _data/cracklehacks/tests/results/resolver-heldout.json). Only these numbers are quoted. */
+/** Blind runs copied from _data/cracklehacks/tests/results/*.json (aggregate fields only). Only these numbers are quoted. */
 const Benchmark = z.object({
   total: z.number(), right: z.number(), wrong: z.number(), cant_tell: z.number(),
   ai_enabled: z.boolean(), resolver_commit: z.string(), completed_at_utc: z.string(),
 });
 const BENCHMARK_FILE = "/benchmark/resolver-heldout.json";
-function loadBenchmark() {
-  return Benchmark.parse(JSON.parse(fs.readFileSync(path.join(process.cwd(), "public", BENCHMARK_FILE), "utf8")));
+const BENCHMARK_FILES = {
+  v1Rules: BENCHMARK_FILE,
+  v1Ai: "/benchmark/resolver-ai-heldout.json",
+  sealedRules: "/benchmark/resolver-frozen-sealed-v2.json",
+  sealedAi: "/benchmark/resolver-ai-sealed-v2.json",
+} as const;
+function loadBenchmark(file: string = BENCHMARK_FILE) {
+  return Benchmark.parse(JSON.parse(fs.readFileSync(path.join(process.cwd(), "public", file), "utf8")));
 }
 
 export const metadata = { title: "How Bad Seed decides" };
@@ -29,6 +35,9 @@ export default function Method() {
   const lists = new Set(b.entries.map((e) => `${e.state}|${e.list_name}`)).size;
   const saleBan = new Set(b.entries.filter((e) => e.legal_effect === "sale_ban" && e.sale_quote).map((e) => e.state));
   const bench = loadBenchmark();
+  const v1Ai = loadBenchmark(BENCHMARK_FILES.v1Ai);
+  const sealedRules = loadBenchmark(BENCHMARK_FILES.sealedRules);
+  const sealedAi = loadBenchmark(BENCHMARK_FILES.sealedAi);
   const missing = Object.entries(b.missing_lists ?? {}).sort(([a], [c]) => stateName(a).localeCompare(stateName(c)));
   const coverage = coverageFor(b, todayISO());
   const federalOnly = coverage.filter((c) => c.law + c.advice === 0);
@@ -54,8 +63,14 @@ export default function Method() {
       </ul>
 
       <h2 id="accuracy">How often I read the name right</h2>
-      <p>I tested the name reader on {bench.total} made-up shop titles it had never seen. It got <strong>{bench.right} right, {bench.wrong} wrong</strong>, and said “Can't tell” on {bench.cant_tell}. I tuned it on a different set of made-up titles first, so I don't count that set: a score on names I tuned on looks better than it really is.</p>
-      <p>That was one run on {formatAsOf(bench.completed_at_utc.slice(0, 10))} of the shop-audit name reader, with AI {bench.ai_enabled ? "on" : "off"} (commit {bench.resolver_commit.slice(0, 7)}). The paste box and the extension use their own matcher on the same USDA name list, and this test didn't score it. It also doesn't measure real shop pages or whether each state's answer is right. <a href={BENCHMARK_FILE}>The scores as JSON</a>.</p>
+      <p>I tested the name reader on made-up shop titles it had never seen. There are two sets of {bench.total}. I tuned it on a third set first, so I don't count that one: a score on names I tuned on looks better than it really is.</p>
+      <ul>
+        <li><strong>Set 1 (partly disclosed):</strong> I looked at its mistakes after the first run, so don't trust it as a clean test. Rules only: <strong>{bench.right} right, {bench.wrong} wrong</strong>, “Can't tell” on {bench.cant_tell}. With the AI step: <strong>{v1Ai.right} right, {v1Ai.wrong} wrong</strong>, “Can't tell” on {v1Ai.cant_tell}. No change.</li>
+        <li><strong>Set 2 (sealed, the clean test):</strong> nobody looked at it while I built the reader. Rules only: <strong>{sealedRules.right} right, {sealedRules.wrong} wrong</strong>, “Can't tell” on {sealedRules.cant_tell}. With the AI step: <strong>{sealedAi.right} right, {sealedAi.wrong} wrong</strong>, “Can't tell” on {sealedAi.cant_tell}.</li>
+      </ul>
+      <p>So the AI step helped by one name on the clean set and by none on the other, and it never made a wrong answer. Many of the {bench.wrong} wrong answers on set 1 are plants the USDA list files under a different name than the shop used (for example Japanese knotweed), and no AI step is allowed to fix that.</p>
+      <p>The AI step is small on purpose. It runs only when my rules say “Can't tell”, and it can only <em>suggest</em> a scientific name. My code accepts the suggestion only if it matches a name or synonym on the USDA list exactly, and a suggestion that names only a species, when the USDA list has named varieties of it, stays “Can't tell”. Anything else stays “Can't tell”. The AI only suggests which plant a title names. It never decides a verdict, a list or a law. With no key, an error or a timeout, the reader gives the rules-only answer, and the live site and the extension don't use it at all.</p>
+      <p>Each score is one run. Set 1 rules-only ran on {formatAsOf(bench.completed_at_utc.slice(0, 10))} (commit {bench.resolver_commit.slice(0, 7)}); the other three ran with the final reader (commit {sealedAi.resolver_commit.slice(0, 7)}). Only the AI step changed between those two commits, so the rules-only and AI numbers compare like for like. These numbers come from the shop-audit name reader. The paste box and the extension use their own matcher on the same USDA name list, and this test didn't score it. It also doesn't measure real shop pages or whether each state's answer is right. The scores as JSON: <a href={BENCHMARK_FILES.v1Rules}>set 1, rules only</a>, <a href={BENCHMARK_FILES.v1Ai}>set 1, with AI</a>, <a href={BENCHMARK_FILES.sealedRules}>set 2, rules only</a>, <a href={BENCHMARK_FILES.sealedAi}>set 2, with AI</a>.</p>
 
       <h2 id="not-a-guarantee">A clean result is not a guarantee</h2>
       <p>A list check only knows the plant's name. It can't see bugs, snails or weed seeds riding along in the pot or the soil. Dr. Samuel Chan, an invasive species specialist at Oregon State University Sea Grant, told me lists “are only fully effective as part of a layered biosecurity defense.” So every clean result says this too.</p>
