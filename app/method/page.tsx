@@ -43,7 +43,7 @@ export default function Method() {
         <li><strong>Dates</strong>: when a list says a plant comes off it on a date, like Wisconsin's updated list, I show the date instead of a plain yes or no.</li>
         <li><strong>New Jersey</strong>: its new law (P.L. 2025, c.290) phases in sale and growing limits, with exceptions. I haven't matched the start dates to the law yet, so I only say a plant is on New Jersey's invasive plant list and link the <a href="https://www.nj.gov/agriculture/divisions/pi/prog/InvasivePlants.shtml" target="_blank" rel="noreferrer">state's page</a>. I don't offer a report for these.</li>
         <li><strong>Seed laws</strong>: some states list a plant only as a weed seed in seed sold for planting. That's about seed purity, so it never flags a live plant. I mention it in the answer.</li>
-        <li><strong>Named varieties</strong>: {CULTIVAR_LINE} I keep a short list of official cultivar assessments for that. None of the ones I have shows a cultivar is sterile and easy to tell apart, so right now every named variety gets its plant's answer.</li>
+        <li><strong>Named varieties</strong>: {CULTIVAR_LINE} I keep a short list of official cultivar assessments for that. None of the ones I have shows a cultivar is sterile and easy to tell apart, so right now a variety I know, or one your listing puts in quotes, gets its plant's answer. If a trade name is new to me, I check the plant type in the title instead, and say “Depends on the variety” when a list names that plant.</li>
         <li><strong>Named exemptions</strong>: if a list exempts a variety by name, like Pennsylvania's ‘Fine Line’ buckthorn, and your listing names it, that row doesn't count.</li>
       </ul>
 

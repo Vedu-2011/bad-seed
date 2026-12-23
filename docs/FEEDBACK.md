@@ -22,7 +22,7 @@ Nobody here endorses Bad Seed.
 - What they said (my summary): a cultivar should be less likely to spread than its parent, so it must not revert or
   cross with it; it should be easy to tell apart, and a look-alike is a red flag; most cultivars UF has released are
   fully sterile (usually triploid) and easy to tell apart.
-- What changed: the cultivar rule. A named variety gets its plant's verdict unless an official assessment shows it is
+- What changed: the cultivar rule. A named variety (one the app knows, or one in quotes) gets its plant's verdict unless an official assessment shows it is
   sterile AND easy to tell apart, and that exception only counts in the assessing state and never against a law list.
   The UF nandina cultivars I checked (Dec 22 2026) don't pass, so they get their plant's answer with a link to UF.
 
@@ -31,7 +31,7 @@ Nobody here endorses Bad Seed.
 - Quote permission: YES (Sun Dec 20 2026).
 - What Dr. Chan said: lists "are only fully effective as part of a layered biosecurity defense"; hitchhikers in pots and
   soil need pathway thinking (HACCP).
-- What changed: every clean result says a list check is not a guarantee and links HACCP and California's ISCC list.
+- What changed: every clean result says a list check is not a guarantee; /method links HACCP and California's ISCC list.
 
 ## Prof. Nicholas Tippery, University of Wisconsin-Whitewater
 - Date: email, December 2026.

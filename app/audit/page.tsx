@@ -13,6 +13,9 @@ export default function Audit() {
         Source: {AUDIT.source}, read {formatAsOf(AUDIT.readDate)}. The shops are not named.{" "}
         <a href={AUDIT.dataUrl}>The counts behind this sentence (JSON)</a>
       </p>
+      <p>
+        For this audit I read each state’s own selling rule for these plants, one by one. The checker covers far more plants, and it says “banned from sale” only when the list row it uses has that line. So for the plants and states above, it says “on the noxious weed list”. That’s true, but it says less than the audit does.
+      </p>
       <h2>What this does and doesn’t show</h2>
       <ul>{AUDIT.limits.map((l) => <li key={l}>{l}</li>)}</ul>
     </>

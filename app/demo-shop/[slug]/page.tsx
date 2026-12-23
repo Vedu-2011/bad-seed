@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DEMO_PLANTS, SAMPLE_PRICE } from "@/lib/demo-shop";
 
@@ -15,7 +14,8 @@ export default async function DemoPlant({ params }: { params: Promise<{ slug: st
       <p className="note">Demo Garden Shop — made up, not a real store.</p>
       <h1>{p.name}</h1>
       <p className="lead">{p.price} ({SAMPLE_PRICE}, not for sale)</p>
-      <p><Link href="/demo-shop">Back to the shop</Link></p>
+      {/* Plain link on purpose: the extension script only runs on a full page load. */}
+      <p><a href="/demo-shop">Back to the shop</a></p>
       <script src="/bad-seed-content.js" defer />
     </>
   );

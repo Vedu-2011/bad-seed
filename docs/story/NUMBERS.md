@@ -14,16 +14,16 @@ Rule: if a file changes, change the write-up, never the other way round.
 | N4 | **32 of 74** blocked by the seller in every listed state | Accomplishments (the fair side) | `public/data/audit-public.json` → `counts.page_blocks_every_listed_state` | read directly (FACTS F25). Never written as a problem count |
 | N5 | **67 right, 15 wrong, 18 can't tell, of 100** (held-out) | tagline area, results table, video 1:35 | `public/benchmark/resolver-heldout.json` → `right`, `wrong`, `cant_tell`, `total` | read directly (FACTS F10–F13). `ai_enabled: false`, one run 2026-12-20. The ONLY accuracy claim allowed |
 | N6 | exact-name baseline **12 right, 0 wrong, 88 can't tell** | results table, video 1:35 | `~/Hackathons/_data/cracklehacks/tests/results/baseline-lists-heldout.json` (data repo, not the app repo) | FACTS F14–F16. Not shown on the live site yet; the write-up says where it comes from |
-| N7 | **5,822** list rows | What it does, How I built it | `public-data/live/bundle.json` → `entries.length` | probe: `loadBundle().entries.length` = 5822 (FACTS F05). `/method` prints the same |
+| N7 | **5,823** list rows | What it does, How I built it | `public-data/live/bundle.json` → `entries.length` | probe: `loadBundle().entries.length` = 5823 (Dec 23, after the genus fix; FACTS F05 says 5822, from before it). `/method` prints the same |
 | N8 | **77** lists | What it does, How I built it | `public-data/live/bundle.json` | probe: distinct `state|list_name` = 77 (the `/method` formula). FACTS F03 counts 77 list_ids in the raw file too |
 | N9 | **43** states + the federal list | tagline area, What it does | `public-data/live/bundle.json` via `loadStates()` | probe: `loadStates().length` = 43 (the number `/extension` prints and ext:build logs). `offeredStates()` = 45 because KY and LA have seed-law rows only; DEVPOST.md now says 45 states hold the 77 lists and 43 can flag a plant (ck1 070) |
-| N10 | **1,707** plants | How I built it | `public-data/live/bundle.json` → `taxa.length` | probe = 1707 (FACTS F04) |
+| N10 | **1,714** plants | How I built it | `public-data/live/bundle.json` → `taxa.length` | probe = 1714 (Dec 23, after the genus fix; FACTS F04 says 1707) |
 | N11 | **11** states where I quote a "banned from sale" line (CT, FL, ME, MS, MT, NH, NY, OH, PA, TX, UT) | What it does | `public-data/live/bundle.json` | probe: states with an entry where `legal_effect == "sale_ban"` and `sale_quote` set (the `/method` formula) |
 | N12 | **3** states with a verified report email (CA, OR, WA) | What it does, Challenges, What's next | `lib/offices.ts` → `OFFICES` keys | read directly. Every other state: blank "To", draft links the list's source |
 | N13 | **45** states with native-swap lists, **1,768** plant-and-state swap lists | How I built it | `public-data/live/swaps_by_state.json` | probe: key count 45, sum of per-state plant counts 1768 (FACTS F06, F07). Rechecked Dec 23 after ash and elm came out: same counts |
 | N14 | **50** plants pasted at once | What it does | `lib/check.ts` → `MAX_LINES` | FACTS F45 |
 | N15 | **4 of 10** shops' Terms forbid bots, **2** more I couldn't read | Challenges | `docs/prep/SELLER-TERMS.md` | FACTS F40–F42 (and the "say 4 of 10, and 2 more" rule) |
-| N16 | **169** automated tests · 161 in the Dec 22 video script · 122 in older drafts | How I built it, judge's map, video S10 | `tests/*.test.ts` | `npx vitest run` on next, Dec 23 2026 (ck1 070): 16 files, 169 passed. VIDEO.md still says 161 (ck6 owns it) |
+| N16 | **200** automated tests · 161 in the Dec 22 video script · 122 in older drafts | How I built it, judge's map, video S10 | `tests/*.test.ts` | `npx vitest run` on next, Dec 23 2026 (ck1 070): 20 files, 200 passed. VIDEO.md still says 161 (ck6 owns it) |
 | N17 | **18 months** (Dr. Huebner's study) | Experts section | `docs/experts/EXPERTS.md` | her exact words, quoted in context |
 | N18 | **61%** of **1,285** invasive plants still sold, **1,330** sellers (Beaury et al. 2021) | Inspiration | cited paper, link opened by ck6 research step (see RUBRIC.md "Citations") | from the paper's abstract; see the citation note for the exact sentence |
 | N19 | **Dec 20, 2026** lists checked | What it does, video | `public-data/live/bundle.json` → `as_of` = 2026-12-20 | probe |
@@ -32,8 +32,9 @@ Rule: if a file changes, change the write-up, never the other way round.
 ## Numbers I chose NOT to use
 - 81.7% precision / 74.4% recall: in the held-out JSON, but the rules allow only 67 / 15 / 18.
 - 90 / 0 / 10 dev-set score: tuned on, not an accuracy claim (FACTS F17).
-- 5,981 raw list rows: differs from the app's 5,822; never mix them.
-- 519 plants in California: MOVED to use (Dec 22). It now opens the tagline, matching gallery card 1. Source: `statsFor()` in lib/stats.ts on
-  public-data/live/bundle.json (as_of 2026-12-20) for CA = 519 distinct USDA plants on 4 lists (California's lists + the federal list),
-  past-end-date and seed-law rows left out; probe run Dec 22 2026. Same number as the home page hero ("N plants are on a noxious or
+- 5,981 raw list rows: differs from the app's 5,823; never mix them.
+- 517 plants in California (was 519 until Dec 23: punagrass and Himalayan knotweed were each counted twice, once as a genus and once
+  as a species; ck1 070 fixed it): MOVED to use (Dec 22). It now opens the tagline, matching gallery card 1. Source: `statsFor()` in lib/stats.ts on
+  public-data/live/bundle.json (as_of 2026-12-20) for CA = 517 distinct USDA plants on 4 lists (California's lists + the federal list),
+  past-end-date and seed-law rows left out; probe run Dec 23 2026. Same number as the home page hero ("N plants are on a noxious or
   invasive plant list in California"). Always say "in California": other states give other numbers.

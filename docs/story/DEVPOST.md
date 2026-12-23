@@ -6,9 +6,9 @@
 
 **Name:** Bad Seed
 
-**Tagline (15 words):** 519 plants are listed noxious or invasive in California. I catch them on shop pages.
+**Tagline (15 words):** 517 plants are listed noxious or invasive in California. I catch them on shop pages.
 
-*(519 = 437 distinct plants on California's own lists plus 82 that are only on the federal noxious weed list, as the home page counts them. So don't write "on California's lists"; see NUMBERS.md. Old tagline, no number: "Catches banned and invasive plants on the shop page, using 77 state and federal lists.")*
+*(517 = 435 distinct plants on California's own lists plus 82 that are only on the federal noxious weed list, as the home page counts them. So don't write "on California's lists"; see NUMBERS.md. Old tagline, no number: "Catches banned and invasive plants on the shop page, using 77 state and federal lists.")*
 
 *(Other option, 12 words: "My extension catches banned plants before you buy, then swaps in natives." — no number, so second choice.)*
 
@@ -62,7 +62,7 @@ your state's lists. Then it tells you in plain words, with the source.**
   exact list row and the page link. You send it from your own email; the app never sends anything. The office address is filled
   in for California, Oregon and Washington, where I read it on the state's own page.
 - **Paste a list.** The web app checks up to 50 plants at once, with the same code.
-- **Every flagged answer shows its list, link and date.** 5,822 list rows from 77 lists: the federal noxious weed list
+- **Every flagged answer shows its list, link and date.** 5,823 list rows from 77 lists: the federal noxious weed list
   (7 CFR 360.200) and 45 states (Kentucky's and Louisiana's only cover weed seeds in seed sold for planting, so 43 states have lists that can flag a plant). Lists checked Dec 20, 2026.
 - **Private.** The extension reads only the page you have open, on your computer. It doesn't open other pages, click, or send
   anything anywhere.
@@ -71,7 +71,7 @@ your state's lists. Then it tells you in plain words, with the source.**
 | Criterion | Where to look |
 |---|---|
 | Creativity & Innovation | The card on the shop page; switch the state and the words change with the kind of list |
-| Technical Implementation | Name reader + 77 lists in one model; held-out test vs exact-name baseline (table below); 169 automated tests |
+| Technical Implementation | Name reader + 77 lists in one model; held-out test vs exact-name baseline (table below); 200 automated tests |
 | Impact & Sustainability | Fix my cart (native swaps), Report this listing, the shop audit, expert advice that changed the app |
 | Design & Presentation | One calm card, plain words, the Try-it box, `/method` explains every word |
 
@@ -83,7 +83,7 @@ Research and planning (reading state rules, choosing the idea, writing test case
 
 1. **Lists.** I collected 77 lists from state and federal sources: state noxious weed laws, state invasive-plant councils, and the
    federal noxious weed list. Each row keeps its source link, the date printed on it, and what it legally does (sale ban, on a
-   law list, advice only, seed law). That's 5,822 rows tied to 1,707 USDA plants.
+   law list, advice only, seed law). That's 5,823 rows tied to 1,714 USDA plants.
 2. **Names.** Every plant is matched to the [USDA PLANTS database](https://plants.usda.gov) symbol, with its synonyms and common
    names. The name reader strips sizes, pot numbers and prices, handles "Barberry, Japanese" style names, and says "Can't tell"
    when a name fits more than one plant.
@@ -95,7 +95,7 @@ Research and planning (reading state rules, choosing the idea, writing test case
    6 shops on Dec 20, 2026. 2,181 matched a USDA plant. Then I opened each matching product page, kept it only if the page names
    the same species, and read each state's own rule about selling it. The app, the audit page and this write-up name no shop. The anonymized counts are in the repo (`public/data/audit-public.json`); the crawler and
    audit scripts live in my separate data folder. [PLANNER: publish them, or keep this line]
-6. **Tests.** 169 automated tests (Vitest), including every review bug turned into a test.
+6. **Tests.** 200 automated tests (Vitest), including every review bug turned into a test.
 
 **No AI runs in the app or the extension.** Code makes every match and every verdict. (The shop audit's name reader has an
 optional Claude step; it was off for the scored test below.)
@@ -154,8 +154,9 @@ which is still being studied.
 
 **A plant-invasion researcher at the University of Florida's UF/IFAS Assessment** told me UF wants a cultivar to be less likely
 to spread than its parent plant, and to be easy to tell apart from it; a cultivar that looks almost the same as its parent is a red
-flag. **What I changed:** a trade or cultivar name now gets its parent plant's verdict, unless an official assessment list (like
-UF/IFAS's) documents that cultivar as sterile and easy to tell apart.
+flag. **What I changed:** a cultivar name I know, or one the listing puts in quotes, now gets its parent plant's verdict, unless an official
+assessment list (like UF/IFAS's) documents that cultivar as sterile and easy to tell apart. For a trade name I don't know, the app says
+"Depends on the variety" when a list names the plant.
 
 **Dr. Samuel Chan, invasive species specialist, Oregon State University Sea Grant,** told me lists "are only fully effective as
 part of a layered biosecurity defense." **What I changed:** every clean result now says a list check is not a guarantee, because a

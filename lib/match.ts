@@ -1,5 +1,6 @@
 import type { DataBundle, NameMatch, Taxon } from "./schema";
 import { commaKey, normalizeKey, type NameCheck } from "./clean";
+import SHARED from "./shared-names.json";
 import { DEFAULT_CULTIVARS, findCultivar, type CultivarData } from "./cultivars";
 
 type How = "exact" | "synonym";
@@ -59,6 +60,16 @@ export function buildIndex(taxa: Taxon[], extra: NameOnly[] = [], cultivars: Cul
       const list = commaNames.get(key) ?? [];
       if (!list.includes(t.usda_symbol)) commaNames.set(key, [...list, t.usda_symbol]);
     }
+  }
+  // Names people use for several plants though USDA gives them to one ("bush honeysuckle"): offer them all, never pick.
+  for (const { names, symbols } of SHARED.shared) {
+    const taxaFor = symbols.flatMap((s) => bySymbol.get(s) ?? []);
+    if (taxaFor.length > 1) for (const n of names) for (const t of taxaFor) add(normalizeKey(n), t, "common");
+  }
+  for (const { name, symbol } of SHARED.groups) {
+    const key = normalizeKey(name);
+    const genus = (byKey.get(key) ?? []).filter((h) => h.taxon.usda_symbol === symbol);
+    if (genus.length) byKey.set(key, genus);
   }
   return { byKey, sciKeys, bySymbol, listedNames, commaNames, cultivars };
 }
@@ -220,12 +231,25 @@ function tailMatch(words: string[], typed: string[], index: NameIndex): Omit<Nam
   return null;
 }
 
+/**
+ * The unlisted plants the extension needs: those that share a common name with a listed plant, or are in shared-names.json.
+ * Without them the extension would pick the listed plant for a name the site calls "Can't tell". Only the shared names are kept.
+ */
+export function nameOnlyFor(taxa: Taxon[], other: NameOnly[]): NameOnly[] {
+  const listed = new Set(taxa.flatMap((t) => t.common_names.map(normalizeKey)));
+  const wanted = new Set(SHARED.shared.flatMap((s) => s.symbols));
+  return other.flatMap(([sym, name, , commons]): NameOnly[] => {
+    const shared = commons.filter((c) => listed.has(normalizeKey(c)));
+    return shared.length || wanted.has(sym) ? [[sym, name, [], shared]] : [];
+  });
+}
+
 const cache = new WeakMap<DataBundle, NameIndex>();
 export function indexFor(bundle: DataBundle, extra?: NameOnly[]): NameIndex {
   if (extra) return buildIndex(bundle.taxa, extra);
   const hit = cache.get(bundle);
   if (hit) return hit;
-  const idx = buildIndex(bundle.taxa);
+  const idx = buildIndex(bundle.taxa, bundle.name_only);
   cache.set(bundle, idx);
   return idx;
 }

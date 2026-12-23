@@ -14,7 +14,7 @@ export interface SwapNote {
 /** Dr. Cynthia Huebner's email, Dec 21 2026 (quote approved Dec 22 2026), and her study (opened Dec 22 2026). */
 export const HUEBNER_QUOTE = "The wood from the tree(s) could be mulched and moved to a spot where the compounds can be allowed to leach out and then used as mulch for the planting area.";
 export const HUEBNER_STUDY = {
-  label: "Her study: soil under decomposing tree of heaven wood held back seedlings for at least 18 months (Invasive Plant Science and Management, 2026)",
+  label: "Her study: soil under decomposing tree of heaven wood held back seedlings for at least 18 months (Invasive Plant Science and Management, 2025)",
   url: "https://doi.org/10.1017/inp.2025.10034",
 } as const;
 

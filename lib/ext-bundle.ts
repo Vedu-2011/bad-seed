@@ -8,13 +8,14 @@ import type { MissingList } from "./copy";
 
 type ListTuple = [state: string, kind: ListEntry["list_kind"], name: string, url: string, asOf: string];
 type TaxonTuple = [sym: string, accepted: string, synonyms: string[], commons: string[], native: string[]];
-type EntryTuple = [sym: string, list: number, effect: ListEntry["legal_effect"] | 0, listedAs: string | 0, limits: string[] | 0, varietyOnly: 0 | 1, quote: string | 0, quoteWhere: string | 0];
+type EntryTuple = [sym: string, list: number, effect: ListEntry["legal_effect"] | 0, listedAs: string | 0, limits: string[] | 0, varietyOnly: 0 | 1, quote: string | 0, quoteWhere: string | 0, genus?: 0 | 1 | string];
 
 export type CompactBundle = {
   v: 2; is_sample: boolean; as_of: string;
   lists: ListTuple[]; taxa: TaxonTuple[]; entries: EntryTuple[];
   swaps_by_state: Record<string, Record<string, string[]>>;
   missing_lists: Record<string, MissingList[]>;
+  name_only?: [string, string, string[], string[]][];
 };
 
 export type ExtData = { bundle: DataBundle; swapsByState: Record<string, Record<string, string[]>> };
@@ -25,10 +26,10 @@ export function compactBundle(b: DataBundle, swapsByState: Record<string, Record
   const entries: EntryTuple[] = b.entries.map((e) => {
     const key = [e.state, e.list_kind, e.list_name, e.source_url, e.as_of].join("|");
     if (!listKey.has(key)) { listKey.set(key, lists.length); lists.push([e.state, e.list_kind, e.list_name, e.source_url, e.as_of]); }
-    return [e.usda_symbol, listKey.get(key)!, e.legal_effect ?? 0, e.listed_as ?? 0, e.limits?.length ? e.limits : 0, e.variety_only ? 1 : 0, e.sale_quote ?? 0, e.sale_quote_where ?? 0];
+    return [e.usda_symbol, listKey.get(key)!, e.legal_effect ?? 0, e.listed_as ?? 0, e.limits?.length ? e.limits : 0, e.variety_only ? 1 : 0, e.sale_quote ?? 0, e.sale_quote_where ?? 0, e.one_kind ?? (e.genus_wide ? 1 : 0)];
   });
   const taxa: TaxonTuple[] = b.taxa.map((t) => [t.usda_symbol, t.accepted_name, t.synonyms, t.common_names, t.native_states]);
-  return { v: 2, is_sample: b.is_sample, as_of: b.as_of, lists, taxa, entries, swaps_by_state: swapsByState, missing_lists: (b.missing_lists ?? {}) as Record<string, MissingList[]> };
+  return { v: 2, is_sample: b.is_sample, as_of: b.as_of, lists, taxa, entries, swaps_by_state: swapsByState, missing_lists: (b.missing_lists ?? {}) as Record<string, MissingList[]>, ...(b.name_only ? { name_only: b.name_only } : {}) };
 }
 
 export function expandBundle(input: unknown): ExtData {
@@ -37,7 +38,7 @@ export function expandBundle(input: unknown): ExtData {
   if (c && c.v === 2 && Array.isArray(c.entries)) {
     const lists = c.lists!;
     const taxa: Taxon[] = c.taxa!.map(([usda_symbol, accepted_name, synonyms, common_names, native_states]) => ({ usda_symbol, accepted_name, synonyms, common_names, growth_habit: "", native_states }));
-    const entries: ListEntry[] = c.entries.map(([usda_symbol, li, effect, listedAs, limits, varietyOnly, quote, where]) => {
+    const entries: ListEntry[] = c.entries.map(([usda_symbol, li, effect, listedAs, limits, varietyOnly, quote, where, genus]) => {
       const [state, list_kind, list_name, source_url, as_of] = lists[li];
       const e: ListEntry = { usda_symbol, state, list_kind, list_name, source_url, as_of };
       if (effect) e.legal_effect = effect;
@@ -46,9 +47,11 @@ export function expandBundle(input: unknown): ExtData {
       if (varietyOnly) e.variety_only = true;
       if (quote) e.sale_quote = quote;
       if (where) e.sale_quote_where = where;
+      if (genus === 1) e.genus_wide = true;
+      else if (genus) e.one_kind = String(genus);
       return e;
     });
-    return { bundle: { is_sample: !!c.is_sample, as_of: c.as_of!, taxa, entries, swaps: [], missing_lists: c.missing_lists }, swapsByState: c.swaps_by_state ?? {} };
+    return { bundle: { is_sample: !!c.is_sample, as_of: c.as_of!, taxa, entries, swaps: [], missing_lists: c.missing_lists, ...(c.name_only ? { name_only: c.name_only } : {}) }, swapsByState: c.swaps_by_state ?? {} };
   }
   // A plain DataBundle (older builds, tests). It comes from this repo's own build, so only the shape is checked.
   const b = raw as DataBundle;

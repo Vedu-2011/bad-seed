@@ -28,6 +28,8 @@ export const ListEntry = z.object({
   listed_as: z.string().optional(), // the line as printed on the list
   limits: z.array(z.string()).optional(), // region, variety, material, dates
   variety_only: z.boolean().optional(), // only some varieties are listed
+  genus_wide: z.boolean().optional(), // the list covers the whole genus though the printed line doesn't say "spp."
+  one_kind: z.string().optional(), // the row names this one hybrid, which USDA has no symbol for, so it sits on the genus
   sale_quote: z.string().optional(), // the law's own words, required for sale_ban
   sale_quote_where: z.string().optional(),
 }).refine((e) => e.legal_effect !== "sale_ban" || !!e.sale_quote, { message: "sale_ban needs a quoted line" });
@@ -91,6 +93,8 @@ export const DataBundle = z.object({
   taxa: z.array(Taxon),
   entries: z.array(ListEntry),
   swaps: z.array(Swap),
+  /** Unlisted plants whose common name a listed plant shares, so the extension says "Can't tell" where the site does. */
+  name_only: z.array(z.tuple([z.string(), z.string(), z.array(z.string()), z.array(z.string())])).optional(),
   /** Lists a state has that I could not load, from the lists lane's coverage table. */
   missing_lists: z.record(z.string(), z.array(z.object({ kind: z.enum(["noxious", "invasive"]), status: z.string(), note: z.string() }))).optional(),
 });

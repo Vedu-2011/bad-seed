@@ -67,9 +67,9 @@ Every number on screen and where it comes from:
 
 | On screen | Value now | Source |
 |---|---|---|
-| Home hero "N plants are on a noxious or invasive plant list in <state>" | 519 (CA) | distinct `usda_symbol` in `public-data/live/bundle.json` rows for the state + US (`statsFor`, app/page.tsx) |
+| Home hero "N plants are on a noxious or invasive plant list in <state>" | 517 (CA) | distinct `usda_symbol` in `public-data/live/bundle.json` rows for the state + US (`statsFor`, app/page.tsx) |
 | Home "N official lists, checked <date>" | 4 (CA), Dec 20, 2026 | distinct `list_name` in the same rows; `bundle.as_of` |
-| /method "N list rows from N lists … N states" | 5,822 rows, 77 lists, 45 states | `bundle.entries.length`, distinct `list_name`, states in the bundle |
+| /method "N list rows from N lists … N states" | 5,823 rows, 77 lists, 45 states | `bundle.entries.length`, distinct `list_name`, states in the bundle |
 | /method accuracy 100 / 67 / 15 / 18, date, commit | as shown | `public/benchmark/resolver-heldout.json` (ck5) |
 | Dates on cards (Jan 1, 2027 / Jan 1, 2030) | per row | the row's `limits` line in bundle.json |
 | "Source: … <date>" on cards | per row | the row's `as_of` / `list_name` in bundle.json |

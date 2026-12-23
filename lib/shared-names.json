@@ -1,0 +1,74 @@
+{
+ "about": "Common names shops use for several plants, though USDA gives them to only one. A name here always answers \"Can't tell\" and offers each plant. Symbols are USDA's. 'groups' are names of a whole genus that USDA also gives to one little-known species (\"oat\"): they mean the genus.",
+ "shared": [
+  {
+   "names": [
+    "bush honeysuckle",
+    "bush honeysuckles",
+    "shrub honeysuckle"
+   ],
+   "symbols": [
+    "LOMA6",
+    "LOMO2",
+    "LOTA",
+    "DIERV"
+   ]
+  },
+  {
+   "names": [
+    "exotic bush honeysuckle",
+    "exotic bush honeysuckles",
+    "Asian bush honeysuckle",
+    "Asian bush honeysuckles",
+    "invasive bush honeysuckle"
+   ],
+   "symbols": [
+    "LOMA6",
+    "LOMO2",
+    "LOTA"
+   ]
+  },
+  {
+   "names": [
+    "snow on the mountain",
+    "snow-on-the-mountain"
+   ],
+   "symbols": [
+    "AEPO",
+    "EUMA8"
+   ]
+  },
+  {
+   "names": [
+    "umbrella tree",
+    "umbrellatree"
+   ],
+   "symbols": [
+    "SCAC2",
+    "MATR"
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "name": "oat",
+   "symbol": "AVENA"
+  },
+  {
+   "name": "bentgrass",
+   "symbol": "AGROS2"
+  },
+  {
+   "name": "flatsedge",
+   "symbol": "CYPER"
+  },
+  {
+   "name": "dock",
+   "symbol": "RUMEX"
+  },
+  {
+   "name": "mesquite",
+   "symbol": "PROSO"
+  }
+ ]
+}

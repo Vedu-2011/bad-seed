@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { rekey } from "./rekey.mjs";
 
 const ROOT = process.env.DATA_ROOT ?? path.join(os.homedir(), "Hackathons/_data/cracklehacks");
 const OUT = "public-data/live";
@@ -79,7 +80,7 @@ function limitsFor(r) {
 }
 
 let downgraded = 0;
-const entries = [];
+const joined = [];
 const joinMiss = [];
 for (const e of ck2Entries) {
   let r = rowBy.get(rowKey(e.state, e.list_name, e.listed_as));
@@ -97,7 +98,7 @@ for (const e of ck2Entries) {
   const lf = limitsFor(r);
   const limits = infra ? [`Only this kind is listed: ${r.scientific_name}`, ...lf.limits] : lf.limits;
   const varietyOnly = infra || lf.varietyOnly;
-  entries.push({
+  joined.push({
     usda_symbol: e.usda_symbol, state: e.state, list_kind: e.list_kind, list_name: e.list_name,
     source_url: e.source_url, as_of: e.as_of, legal_effect: legal, listed_as: r.source_entry || e.listed_as,
     ...(limits.length ? { limits } : {}), ...(varietyOnly ? { variety_only: true } : {}), ...sale,
@@ -105,12 +106,15 @@ for (const e of ck2Entries) {
 }
 if (joinMiss.length) console.warn("rows not joined (dropped):", joinMiss.length, joinMiss.slice(0, 3));
 
+// Rows that name one species or hybrid but were filed under the genus go to that plant (scripts/rekey-rules.json).
+const { taxa: coreTaxa, entries } = rekey(ck2.taxa, joined, other);
+
 const listed = new Set(entries.map((e) => e.usda_symbol));
 const states = [...new Set(entries.map((e) => e.state))].filter((s) => s !== "US").sort();
 
 // swaps: keep only listed plants, per state we offer, and never a genus in lib/swap-exclude.json (ash: emerald ash borer).
 const neverSwap = new Set(Object.keys(JSON.parse(fs.readFileSync("lib/swap-exclude.json", "utf8")).genera));
-const genusBySymbol = new Map(ck2.taxa.map((t) => [t.usda_symbol, t.accepted_name.replace(/^[×x]\s*/, "").split(" ")[0]]));
+const genusBySymbol = new Map(coreTaxa.map((t) => [t.usda_symbol, t.accepted_name.replace(/^[×x]\s*/, "").split(" ")[0]]));
 const swaps = {};
 for (const s of states) {
   const m = swapsByState[s] ?? {};
@@ -121,11 +125,11 @@ for (const s of states) {
 }
 
 const pick = (t) => ({ usda_symbol: t.usda_symbol, accepted_name: t.accepted_name, synonyms: t.synonyms, common_names: t.common_names, growth_habit: t.growth_habit, native_states: t.native_states });
-const coreSyms = new Set(ck2.taxa.map((t) => t.usda_symbol));
+const coreSyms = new Set(coreTaxa.map((t) => t.usda_symbol));
 const bundle = {
   is_sample: false,
   as_of: TODAY,
-  taxa: ck2.taxa.map(pick),
+  taxa: coreTaxa.map(pick),
   entries,
   swaps: [],
   missing_lists: Object.fromEntries(states.filter((s) => missing[s]).map((s) => [s, missing[s]])),

@@ -21,7 +21,8 @@
   a cultivar that looks almost identical to the parent is a red flag. Most cultivars they have released are fully
   sterile (usually triploid) and easy to tell apart. Example: the Nandina domestica cultivars at
   https://assessment.ifas.ufl.edu/assessments/?query=nandina
-- WHAT I CHANGED: a trade or cultivar name is treated as its parent species, unless a documented sterile AND
+- WHAT I CHANGED: a cultivar name the app knows, or one in quotes, is treated as its parent species (an unknown
+  trade name gets "Depends on the variety" when a list names the plant), unless a documented sterile AND
   distinguishable cultivar (an official assessment list such as UF/IFAS's) says otherwise.
 
 ## Dr. Samuel Chan, invasive species specialist, Oregon State University Sea Grant
@@ -31,7 +32,7 @@
 > are only fully effective as part of a layered biosecurity defense
 
 - Paraphrased: a list can't catch hitchhikers in potted plants (weeds, insects), so think about the pathway too (HACCP).
-- WHAT I CHANGED: every clean result says a list check is not a guarantee and links HACCP and California's ISCC list.
+- WHAT I CHANGED: every clean result says a list check is not a guarantee; /method links HACCP and California's ISCC list.
 
 ## Prof. Nicholas Tippery, University of Wisconsin-Whitewater
 - QUOTE PERMISSION: YES (December 2026).

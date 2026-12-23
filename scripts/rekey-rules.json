@@ -1,0 +1,322 @@
+{
+ "about": "Some list rows name ONE species or hybrid, but the USDA join filed them under the whole genus (odd capitals, accents, hybrid signs, a synonym). Each rule moves those rows to the plant the row names. 'pattern' runs on the printed line after lower-casing, dropping accents and turning 'x' and odd dashes into plain ones. 'names' are common names that move with the row. 'one_kind': USDA has no symbol for that hybrid, so the row stays on the genus and is marked as naming one kind only. 'genus_wide': the official list covers the whole genus although the printed line doesn't say 'spp.'.",
+ "rules": [
+  {
+   "from": "CROCO",
+   "pattern": "crocosmiiflora",
+   "to": [
+    "CRCR6"
+   ],
+   "names": [
+    "montbretia"
+   ]
+  },
+  {
+   "from": "STIPA",
+   "pattern": "brachychaeta",
+   "to": [
+    "ACBR5"
+   ],
+   "names": [
+    "punagrass"
+   ]
+  },
+  {
+   "from": "CENTA",
+   "pattern": "moncktonii",
+   "to": [
+    "CEMO6"
+   ],
+   "names": [
+    "meadow knapweed"
+   ]
+  },
+  {
+   "from": "CENTA",
+   "pattern": "iberica",
+   "to": [
+    "CEIB"
+   ],
+   "names": [
+    "Iberian starthistle"
+   ]
+  },
+  {
+   "from": "POLYG4",
+   "pattern": "polystachya",
+   "to": [
+    "POPO5"
+   ],
+   "names": [
+    "Himalayan knotweed"
+   ]
+  },
+  {
+   "from": "POLYG4",
+   "pattern": "bohemicum",
+   "to": [
+    "POBO10"
+   ],
+   "names": [
+    "Bohemian Knotweed"
+   ]
+  },
+  {
+   "from": "SYMPH2",
+   "pattern": "uplandicum",
+   "to": [
+    "SYUP"
+   ],
+   "names": [
+    "Russian comfrey"
+   ]
+  },
+  {
+   "from": "ALYSS",
+   "pattern": "murale, a\\. corsicum",
+   "to": [
+    "ALMU",
+    "ALCO16"
+   ],
+   "names": [
+    "Yellowtuft"
+   ]
+  },
+  {
+   "from": "CONIU",
+   "pattern": "maculatum",
+   "to": [
+    "COMA2"
+   ],
+   "names": [
+    "poison hemlock"
+   ]
+  },
+  {
+   "from": "LONIC",
+   "pattern": "bella|bell's honeysuckle",
+   "to": [
+    "LOBE"
+   ],
+   "names": [
+    "Fly Honeysuckle",
+    "Bell’s honeysuckle",
+    "Bell's honeysuckle",
+    "Belle honeysuckle",
+    "Showy fly honeysuckle, bell's honeysuckle",
+    "Bella honeysuckle*",
+    "Bell honeysuckle"
+   ]
+  },
+  {
+   "from": "LONIC",
+   "pattern": "fragrantissima",
+   "to": [
+    "LOFR"
+   ],
+   "names": [
+    "Sweet-breath-of-spring",
+    "Fragrant Honeysuckle"
+   ]
+  },
+  {
+   "from": "TYPHA",
+   "pattern": "glauca|galuca",
+   "to": [
+    "TYGL"
+   ],
+   "names": [
+    "hybrid cattail"
+   ]
+  },
+  {
+   "from": "FESTU",
+   "pattern": "arundinacea",
+   "to": [
+    "SCAR7"
+   ],
+   "names": [
+    "Tall Fescue"
+   ]
+  },
+  {
+   "from": "DIOSC",
+   "pattern": "polystachya",
+   "to": [
+    "DIOP"
+   ]
+  },
+  {
+   "from": "SORGH2",
+   "pattern": "^sorghum (× ?)?almum",
+   "to": [
+    "SOAL"
+   ],
+   "names": [
+    "Columbus grass",
+    "Sorghum almum",
+    "Almum sorghum"
+   ]
+  },
+  {
+   "from": "MENTH",
+   "pattern": "piperita",
+   "to": [
+    "MEPI"
+   ],
+   "names": [
+    "peppermint"
+   ]
+  },
+  {
+   "from": "PRUNU",
+   "pattern": "subhirtella",
+   "to": [
+    "PRSU4"
+   ],
+   "names": [
+    "Winter-flowering cherry"
+   ]
+  },
+  {
+   "from": "SALIX",
+   "pattern": "sepulcralis",
+   "to": [
+    "SASE10"
+   ],
+   "names": [
+    "Weeping willow"
+   ]
+  },
+  {
+   "from": "SALIX",
+   "pattern": "rubens",
+   "to": [
+    "SARU3"
+   ],
+   "names": [
+    "Hybrid willow"
+   ]
+  },
+  {
+   "from": "WISTE",
+   "pattern": "formosa",
+   "to": [
+    "WIFO2"
+   ],
+   "names": [
+    "Hybrid wisteria"
+   ]
+  },
+  {
+   "from": "PHRAG",
+   "pattern": "subspecies australis",
+   "to": [
+    "PHAU7"
+   ],
+   "names": [
+    "Common reed"
+   ],
+   "limit": "Only this kind is listed: subspecies australis"
+  },
+  {
+   "from": "PHRAG",
+   "pattern": "^phragmites australis$",
+   "to": [
+    "PHAU7"
+   ],
+   "names": [
+    "Common reed"
+   ]
+  },
+  {
+   "from": "INULA",
+   "pattern": "britannica",
+   "to": [
+    "INBR"
+   ],
+   "names": [
+    "British yellowhead"
+   ]
+  },
+  {
+   "from": "ONOPO",
+   "pattern": "illyricum",
+   "to": [
+    "ONIL"
+   ],
+   "names": [
+    "Illyrian thistle",
+    "Illyricum thistle"
+   ]
+  },
+  {
+   "from": "HYOSC",
+   "pattern": "niger",
+   "to": [
+    "HYNI"
+   ],
+   "names": [
+    "Black Henbane"
+   ]
+  },
+  {
+   "from": "DUCHE",
+   "pattern": "indica",
+   "to": [
+    "DUIN2"
+   ],
+   "names": [
+    "False strawberry",
+    "mock strawberry"
+   ]
+  },
+  {
+   "from": "HIERA",
+   "pattern": "floribundum",
+   "to": [
+    "HIFL3"
+   ],
+   "names": [
+    "Yellow devil hawkweed"
+   ]
+  },
+  {
+   "from": "AVENA",
+   "pattern": "sterilis",
+   "to": [
+    "AVST"
+   ]
+  },
+  {
+   "from": "HYDRO8",
+   "pattern": "morsus-ranae",
+   "to": [
+    "HYMO6"
+   ],
+   "names": [
+    "European frogbit"
+   ]
+  },
+  {
+   "from": "KALAN",
+   "pattern": "houghtonii",
+   "one_kind": "Kalanchoe ×houghtonii"
+  },
+  {
+   "from": "MISCA",
+   "pattern": "gigantea",
+   "one_kind": "Miscanthus ×giganteus"
+  },
+  {
+   "from": "MARSI",
+   "pattern": "water clover",
+   "genus_wide": true
+  },
+  {
+   "from": "LONIC",
+   "pattern": "^lonicera sp\\.$",
+   "genus_wide": true
+  }
+ ]
+}

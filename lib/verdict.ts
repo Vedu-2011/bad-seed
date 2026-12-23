@@ -77,7 +77,7 @@ function reasonFor(rung: Rung, name: string, state: string, top: ListEntry | nul
     case "LAW": return top!.state === "US" ? "It is on the federal noxious weed list, which applies in every state." : `It is on ${st}'s noxious weed list, which is law.`;
     case "VAR": return `${top!.state === "US" ? "The federal" : `${st}'s`} noxious weed list names only some kinds of ${name}, so ${EXEMPTIONS_MAY_APPLY}.`;
     case "REG": return `${st} allows it with rules.`;
-    case "ADV": return `${st}'s invasive plant council lists it. That is advice, not a law.`;
+    case "ADV": return top!.variety_only ? `${st}'s invasive list names only some kinds of ${name}. That is advice, not a law.` : `${st}'s invasive list names it. That is advice, not a law.`;
     case "NL": return loaded
       ? `${name} is not on any list I have for ${st}. ${NOT_A_GUARANTEE}`
       : `I don't have ${st}'s own lists loaded yet. ${name} is not on the federal noxious weed list. ${NOT_A_GUARANTEE}`;
@@ -123,8 +123,11 @@ const HAS_EXCEPTION = /\bexcept|\bexcluding\b|\bnot to include\b|\bother than\b|
 /** A genus row counts for a species only when it names the whole genus ("Tamarix spp.", "Cytisus"), not one hybrid filed under it. */
 function genusRowFor(e: ListEntry, genus: string, plant: string): ListEntry | null {
   const listed = (e.listed_as ?? "").trim();
+  if (e.one_kind) return null; // names one hybrid, and this is a different plant
+  if (e.genus_wide) return { ...e, limits: [...(e.limits ?? []), `This row covers ${genus} as a group, which includes ${plant}.`] };
   const bare = new RegExp(`^${genus}\\b\\s*(L\\.|Mill\\.)?\\s*$`, "i").test(listed);
-  if (!bare && !GENUS_WIDE.test(listed)) return null;
+  // Never drop a genus row I can't read: that would answer "not on any list" (review 070). scripts/rekey-rules.json keeps this from happening.
+  if (!bare && !GENUS_WIDE.test(listed)) return { ...e, variety_only: true, limits: [...(e.limits ?? []), `This row ("${listed}") is filed under ${genus}, so check whether it means ${plant}.`] };
   if (!HAS_EXCEPTION.test(listed)) return { ...e, limits: [...(e.limits ?? []), `This row names the whole genus ${genus}, which includes ${plant}.`] };
   return { ...e, variety_only: true, limits: [...(e.limits ?? []), `This row names ${genus} with exceptions ("${listed}"), so check whether ${plant} is left out.`] };
 }
