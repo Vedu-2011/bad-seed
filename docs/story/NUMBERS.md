@@ -18,7 +18,7 @@ Run it from the repo root after any change to the data or the write-ups. `TESTS`
 ```sh
 sed -n '/^```python$/,/^```$/p' docs/story/NUMBERS.md | sed '1d;$d' > /tmp/recount.py
 npx next start -p 3061 &   # after npm run build
-BASE=http://localhost:3061 TESTS=560 python3 /tmp/recount.py
+BASE=http://localhost:3061 TESTS=720 python3 /tmp/recount.py
 ```
 
 ```python
@@ -40,7 +40,10 @@ mn = C.Counter(e["legal_effect"] for e in E if e["state"] == "MN")
 days = {d: len({key(e) for e in E if e["read_on"] == d}) for d in sorted({e["read_on"] for e in E})}
 score = lambda p: [J(p)[k] for k in ("right", "wrong", "cant_tell")]
 set1, set2, set2ai = (score(f"public/benchmark/resolver-{x}.json") for x in ("heldout", "frozen-sealed-v2", "ai-sealed-v2"))
-base, app, dev = (score(f"scripts/benchmark/{x}.json") for x in ("baseline-set1", "results-app-set1", "results-app-dev"))
+base, old = (score(f"scripts/benchmark/{x}.json") for x in ("baseline-set1", "results-app-set1")) # old = the app's reader before Dec 23
+app, ext = ([J("public/benchmark/app-heldout.json")[w][k] for k in ("right", "wrong", "cant_tell")] for w in ("paste_box", "extension"))
+dev = [J("public/benchmark/app-dev.json")["paste_box"][k] for k in ("right", "wrong", "cant_tell")]
+real, realext = ([J("public/benchmark/shop-titles.json")[w][k] for k in ("right", "wrong", "cant_tell")] for w in ("app_reader", "extension_reader")); shop = J("public/benchmark/shop-titles.json")
 skipped = sum(s["sellers_skipped"].values()); rows = sum(t["listing_rows"] for t in S.values())
 offices = re.findall(r"^\s+([A-Z]{2}): \{", open("lib/offices.ts").read(), re.M)
 paste = int(re.search(r"MAX_LINES = (\d+)", open("lib/check.ts").read())[1])
@@ -51,7 +54,7 @@ print("states with a list", states, "+ DC", "DC" in places, "| sale ban with a q
 print("sale-ban rows with no quote", sum(e["legal_effect"] == "sale_ban" and not e.get("sale_quote") for e in E), "| rows with no printed date", sum(e["as_of"] == "not printed" for e in E))
 print("California: plants", len({e["usda_symbol"] for e in ca}), "| on a law list", len(law), "| advice only", len(advice), "| lists", len({key(e) for e in ca}), "|| Minnesota", dict(mn))
 print("swap places", len(swaps), "| swap lists", sum(map(len, swaps.values())), "| offices", offices, "| paste limit", paste)
-print("name reader set 1", set1, "set 2", set2, "set 2 with AI", set2ai, "| exact names", base, "| app matcher", app)
+print("name reader set 1", set1, "set 2", set2, "set 2 with AI", set2ai, "| exact names", base, "| app reader: paste box", app, "extension", ext, "real shop titles", real, "extension", realext, "missed", shop["app_reader"]["missed_resolvable"], "no plant", shop["titles_that_name_no_single_plant"], "practice", dev, "before Dec 23", old)
 print("audit", {k: c[k] for k in ("sellers_read", "listings_read", "matched_to_usda_plant", "on_a_state_law_list_by_resolver", "page_confirms_species", "page_blocks_every_listed_state", "open_and_sale_ban_in_force", "sale_ban_listings_by_shop_count")}, "| shops add up", sum(x["listings_read"] for x in a["shops"]) == c["listings_read"])
 print("audit without the biggest shop", r_hit, "of", r_of, f"{100 * r_hit / r_of:.1f}%", "at", r_shops, "of", len(rest), "shops | the biggest one", top["page_confirms_species"], "listings,", top["open_and_sale_ban_in_force"], "found")
 for k, t in S.items(): print("research", k, t["plants_counted"], "of", t["listed_plants"], "sellers", t["sellers_counted"], "low", (t.get("open_question") or {}).get("plants_low"), "| strict", t["if_exclusion_lists_not_counted"], "loose", t["if_general_us_shipping_counted"])
@@ -60,10 +63,10 @@ sold_out = c["open_and_sale_ban_in_force"] - sum(x["of_those_in_stock"] for x in
 # 2. Find each number in the write-ups, the README and the pages, and compare. (.) groups are the numbers.
 N = r"(\d[\d,]*)"; low = lambda k: S[k]["open_question"]
 trio = lambda x: tuple(map(str, x))
-SCORES = {trio(x) for x in (set1, set2, set2ai, base, app, dev, (25, 9, 66))} # the last one is the extension's own reading (N27), run by hand
+SCORES = {trio(x) for x in (set1, set2, set2ai, base, app, ext, dev, real, realext)}
 OF = {trio(x) for x in [(r_hit, r_of), (r_shops, len(rest)), (c["open_and_sale_ban_in_force"], c["page_confirms_species"]), (c["page_blocks_every_listed_state"], c["page_confirms_species"]), (c["sale_ban_listings_by_shop_count"], c["sellers_read"]),
  *[(S[k]["plants_counted"], S[k]["listed_plants"]) for k in ("MN", "CA")], *[(low(k)["plants_low"], S[k]["plants_counted"], S[k]["listed_plants"]) for k in ("OR", "WA")], (S["CA"]["sellers_counted"], s["sellers_checked"]),
- (app[2], sum(app)), (set1[2], sum(set1)), (cant_ship, rows), (sum(x["rows_checked"] for x in J("data/research/recheck.json")), rows), (52, 55)]} # 52 of 55 is what Minnesota was before its list was loaded: history, kept by hand
+ (app[2], sum(app)), (app[0], app[0] + app[1]), (real[2], sum(real)), (set1[2], sum(set1)), (cant_ship, rows), (sum(x["rows_checked"] for x in J("data/research/recheck.json")), rows), (52, 55)]} # 52 of 55 is what Minnesota was before its list was loaded: history, kept by hand
 def wilson(k, m, z=1.96): # the 95% ranges in the results table
     p, d = k / m, 1 + z * z / m; mid, half = p + z * z / (2 * m), z * (p * (1 - p) / m + z * z / (4 * m * m)) ** .5
     return max(0, (mid - half) / d * 100), (mid + half) / d * 100
@@ -76,7 +79,10 @@ CLAIMS = [
  ("results table, reader set 1", rf"name reader, set 1:{ROW}", cells(set1)), ("results table, exact names", rf"exact-name matching, same{ROW}", cells(base)),
  ("results table, reader set 2", rf"name reader, set 2:{ROW}", cells(set2)), ("audit rate and its range", r"\((\d+\.\d)%, range (\d+\.\d)% to (\d+\.\d)%", tuple(f"{x:.1f}" for x in (100 * c["open_and_sale_ban_in_force"] / c["page_confirms_species"], *wilson(c["open_and_sale_ban_in_force"], c["page_confirms_species"])))),
  *[(f"seller table, {S[k]['state_name']}", rf"\| {S[k]['state_name']} \| {N}(?: to {N})? of {N}, from {N}(?: to {N})? sellers", seller_row(k)) for k in S],
- ("app matcher, next to the reader", rf"own matcher got {N}(?: right)?(?:,| on)", (str(app[0]),)), ("app matcher and exact names, judge's map", rf"own matcher got {N}, plain matching {N}", trio((app[0], base[0]))),
+ ("app reader on real titles", rf"real (?:shop )?titles,? (?:the app's paste box got |\()?{N} right, {N} wrong(?:,| and) {N}", trio(real)), ("app reader on real titles, short", rf"own reader got {N} right and {N} wrong on 100 real", trio(real[:2])),
+ ("results table, real titles", rf"paste box, 100 real shop{ROW}", cells(real)), ("titles with no plant, and missed", rf"right answer for {N} of them. The paste box gave up on the other {N}", trio((shop["titles_that_name_no_single_plant"], shop["app_reader"]["missed_resolvable"]))),
+ ("results table, paste box", rf"app's paste box, same{ROW}", cells(app)), ("results table, extension", rf"app's extension, same{ROW}", cells(ext)),
+ ("app reader before Dec 23", rf"[Bb]efore (?:that|Dec 23) the paste box got {N} right and {N} wrong", trio(old[:2])), ("app reader, right when it answers, real or made-up", rf"right {N} times out of {N}", {trio((x[0], x[0] + x[1])) for x in (app, real)}),
  ("517 split, law and advice only", rf"{N} are on a law list, .{{0,60}}?other {N} are only on advice", trio((len(law), len(advice)))),
  ("biggest shop's share", rf"One shop gave {N} of the {N} listings and {N} of the {N} I found", trio((top["page_confirms_species"], c["page_confirms_species"], top["open_and_sale_ban_in_force"], c["open_and_sale_ban_in_force"]))),
  ("audit without the biggest shop", rf"Without (?:it|that shop),? it's {N} of {N} \((\d+\.\d)%\), at {N} of {N} shops", (str(r_hit), str(r_of), f"{100 * r_hit / r_of:.1f}", str(r_shops), str(len(rest)))), ("reader set 2, wrong out of answered", rf"set 2 the reader got {N} wrong out of {N}", (str(set2[1]), str(set2[0] + set2[1]))),
@@ -90,8 +96,8 @@ CLAIMS = [
  ("California lists", rf"\b{N} (?:plant|official) lists, checked", (str(len({key(e) for e in ca})),)),
  ("swap lists", rf"{N} plant-and-state", (n(sum(map(len, swaps.values()))),)),
  ("audit 6 of 74", rf"\b{N} of {N} listings (?:whose|leave|\(8|that name)", (str(c["open_and_sale_ban_in_force"]), str(c["page_confirms_species"]))),
- ("any count of a total", rf"\b{N}(?: to {N})? (?:of|out of) (?:[A-Z]\w+'s )?{N}\b", OF), ("right and wrong", rf"\b{N} right(?:,| and| ·) {N} wrong", {x[:2] for x in SCORES}),
- ("right", rf"\b{N} right\b", {x[:1] for x in SCORES}), ("three scores with slashes", rf"\b{N} / {N} / {N}\b", SCORES),
+ ("any count of a total", rf"\b{N}(?: to {N})? (?:of|out of) (?:[A-Z]\w+'s )?{N}\b", OF), ("right and wrong", rf"\b{N} right(?:,| and| ·) {N} wrong", {x[:2] for x in SCORES} | {trio(old[:2])}),
+ ("right", rf"\b{N} right\b", {x[:1] for x in SCORES} | {trio(old[:1])}), ("three scores with slashes", rf"\b{N} / {N} / {N}\b", SCORES),
  ("audit shops", rf"at {N} of {N} shops", {trio((c["sale_ban_listings_by_shop_count"], c["sellers_read"])), trio((r_shops, len(rest)))}),
  ("audit finds sold out", rf"{N} of the {N} were sold out", trio((sold_out, c["open_and_sale_ban_in_force"]))), ("audit listings read", rf"read {N} listings at", (n(c["listings_read"]),)),
  ("audit matched", rf"{N}\s+matched a USDA plant,? and {N} of those", (n(c["matched_to_usda_plant"]), str(c["on_a_state_law_list_by_resolver"]))),
@@ -202,7 +208,8 @@ mismatches: 0
 | N5 | **67 right, 15 wrong, 18 can't tell, of 100** (held-out) | tagline area, results table, video 1:23 | `public/benchmark/resolver-heldout.json` → `right`, `wrong`, `cant_tell`, `total` | read directly (FACTS F10–F13). `ai_enabled: false`, one run 2026-12-20. This is set 1. `/method` and JUDGE-WALK.md also show set 2, the sealed one: **88 / 0 / 12** with rules only and **89 / 0 / 11** with the AI step (`resolver-frozen-sealed-v2.json`, `resolver-ai-sealed-v2.json`). Always say which set |
 | N6 | exact-name baseline **12 right, 0 wrong, 88 can't tell** | results table, video 1:36 | `scripts/benchmark/baseline-set1.json` | FACTS F14–F16. Not shown on the live site yet; the write-up says where it comes from |
 | N28 | 95% ranges: 67 (57 to 75), 15 (9 to 23), 12 (7 to 20), 0 (0 to 4), 88 (80 to 93), and 6 of 74 = 8.1% (3.8% to 16.6%); plant by plant, 67 is about 49 to 83 | results table and under it | N1, N5, N6 counts; `scripts/benchmark/ranges.py`; `scripts/benchmark/ranges-audit-set1.json` | Wilson, z = 1.96; plant by plant = redraw whole plants. The six shops are not a random sample |
-| N27 | The app's own matcher: **27 right, 9 wrong, 64 can't tell** on the same 100 set 1 titles | opener, under the results table, RUBRIC | `scripts/benchmark/app-names.mjs` run through `scripts/benchmark/score.py` on the set 1 titles (not in this repo), saved in `scripts/benchmark/results-app-set1.json` | run Dec 23 2026 (ck3 130 and ck1 140 got the same). It's the paste box. The extension reads a page title a little differently: 25 / 9 / 66 (ck3 130). Never mix it with N5 |
+| N29 | The app's own reader on 100 real shop titles: paste box **15 right, 1 wrong, 84 can't tell**, extension 14 / 1 / 85 (title only) | opener, results table and under it, JUDGE-QA, RUBRIC | `public/benchmark/shop-titles.json` (ck3 500), one run on reader commit eac9168, Dec 23 2026 | AI wrote the answers. 8 shops, one night. 50 titles were picked because the shop's text names a listed plant (13 / 1 / 36), 50 were any plant (2 / 0 / 48) |
+| N27 | The app's own reader on the same 100 set 1 titles: paste box **64 right, 12 wrong, 24 can't tell**, extension 59 / 12 / 29 | opener, results table and under it, RUBRIC, JUDGE-QA | `public/benchmark/app-heldout.json`, made by `scripts/score-app-reader.mjs` on reader commit eac9168 (the set 1 titles aren't in this repo) | run Dec 23 2026 by ck1 500; ck2 210 ran both again and got the same. Before that day's rewrite the paste box got 27 / 9 / 64 (`scripts/benchmark/results-app-set1.json`), so wrong names went up by 3. Not a clean test: the audit reader's mistakes on set 1 had been seen. Never mix it with N5 |
 | N7 | **6,150** list rows (was 6,088, 5,823) | What it does, How I built it | `public-data/live/bundle.json` → `entries.length` | probe: `loadBundle().entries.length` = 5823 (Dec 23, after the genus fix; FACTS F05 says 5822, from before it). `/method` prints the same. ck1 080 (Dec 23) added 265 rows from 7 official lists: 6,088. ck1 130 added Minnesota's noxious weed list, 62 rows: 6,150 |
 | N8 | **85** lists (was 84, 77) | What it does, How I built it | `public-data/live/bundle.json` | probe: distinct `state|list_name` = 77 (the `/method` formula). FACTS F03 counts 77 list_ids in the raw file too. ck1 080 added two for AR and one each for CO, DC, KS, KY and LA: 84. ck1 130 added Minnesota's: 85. 27 are advice only, 58 are law or federal |
 | N9 | **48** states and Washington, D.C. + the federal list (was 43 states) | tagline area, What it does | `public-data/live/bundle.json` via `loadStates()` | Before ck1 080: `loadStates().length` was 43 (the number `/extension` prints and ext:build logs). `offeredStates()` was 45 because KY and LA have seed-law rows only; DEVPOST.md then said 45 states held the 77 lists and 43 could flag a plant (ck1 070). After ck1 080: `loadStates()` and `offeredStates()` are both 49 = 48 states + D.C. Never write "49 states" |
@@ -212,7 +219,7 @@ mismatches: 0
 | N13 | **48** states and D.C. with native-swap lists (was 45), **1,928** (was 1,768) plant-and-state swap lists | How I built it | `public-data/live/swaps_by_state.json` | probe: key count 45, sum of per-state plant counts 1768 (FACTS F06, F07). Rechecked Dec 23 after ash and elm came out: same counts. ck1 080 added 40 each for AR, CO, DC and KS. Most flagged plants have no swap: in California 13 of the 517 do; over all places about 8% of plant-and-place pairs (rough count, ck1 140; don't publish the percent) |
 | N14 | **50** plants pasted at once | What it does | `lib/check.ts` → `MAX_LINES` | FACTS F45 |
 | N15 | I checked the Terms of **10** shops: **4** forbid bots, **2** wouldn't load (so 8 were read) | Challenges | `~/Hackathons/_data/cracklehacks/private-prep/SELLER-TERMS.md` (moved out of the repo) | FACTS F40–F42 The notes name shops, so they can't be linked or put in this repo |
-| N16 | **More than 550** automated tests (560 counted Dec 23, ck2 210; was 559, 553, 445, 305, 225) · 161 in the Dec 22 video script · 122 in older drafts | How I built it, judge's map, video S10 | `tests/*.test.ts` | `npx vitest run` on next, Dec 23 2026 (ck1 070): 20 files, 200 passed. After ck1 080: 21 files, 225 tests. After ck1 100 (all branches together, Dec 23): 25 files, 305 tests. On next @ b1bd488 (ck6 085, Dec 23): 29 files, 445 tests. On next @ af8dcb0 (ck1 140, Dec 23): 35 files, 553 tests. On `ck2-judge-bundle` (ck2 200, Dec 23): 36 files, 559 tests. The words say "more than 550" so they stay true when more tests are added. `video/narration.json` says it too since ck2 200 |
+| N16 | **More than 550** automated tests (720 counted Dec 23, ck2 210; was 719, 560, 559, 553, 445, 305, 225) · 161 in the Dec 22 video script · 122 in older drafts | How I built it, judge's map, video S10 | `tests/*.test.ts` | `npx vitest run` on next, Dec 23 2026 (ck1 070): 20 files, 200 passed. After ck1 080: 21 files, 225 tests. After ck1 100 (all branches together, Dec 23): 25 files, 305 tests. On next @ b1bd488 (ck6 085, Dec 23): 29 files, 445 tests. On next @ af8dcb0 (ck1 140, Dec 23): 35 files, 553 tests. On `ck2-judge-bundle` (ck2 200, Dec 23): 36 files, 559 tests. The words say "more than 550" so they stay true when more tests are added. `video/narration.json` says it too since ck2 200 |
 | N17 | **18 months** (Dr. Huebner's study) | The app's Fix my cart card (`lib/swap-notes.ts`); no longer in the write-up | `docs/experts/EXPERTS.md` | her exact words, quoted in context |
 | N18 | **61%** of **1,285** invasive plants still sold, **1,330** sellers (Beaury et al. 2021) | Inspiration | cited paper, link opened by ck6 research step (see RUBRIC.md "Citations") | from the paper's abstract; see the citation note for the exact sentence |
 | N19 | **Dec 20 to 23, 2026** lists checked (was Dec 20; 8 lists were added Dec 23). The site footer prints the newest day, Dec 23. California's 4 lists are all Dec 20, so the 517 at the start of the video keeps Dec 20 | What it does, video | `public-data/live/bundle.json` → `read_on` on each row: 2026-12-20 for 77 lists, 2026-12-23 for the other 8 | the recount script above |

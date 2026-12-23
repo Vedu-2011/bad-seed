@@ -65,8 +65,8 @@ These are plans, not code. The write-up already says planning came first (DEVPOS
 python3 -B scripts/benchmark/score.py scripts/benchmark/dev.csv -- node scripts/benchmark/app-names.mjs
 ```
 
-Result on Dec 23: 36 right, 1 wrong, 63 can't tell. That's the app's own matcher on the tuning titles. It's the same as
-`scripts/benchmark/results-app-dev.json`.
+Result on Dec 23: 89 right, 0 wrong, 11 can't tell. That's the app's own reader on the tuning titles. It's the same as
+`public/benchmark/app-dev.json`.
 
 **What I ran using the pieces outside the repo (Dec 23, no AI calls), all on set 1:**
 
@@ -74,11 +74,12 @@ Result on Dec 23: 36 right, 1 wrong, 63 can't tell. That's the app's own matcher
 |---|---|---|---|---|
 | Shop audit's reader | 67 | 15 | 18 | Only the audit |
 | Plain exact-name matching | 12 | 0 | 88 | Nowhere, it's the baseline |
-| **The app's own matcher** | **27** | **9** | **64** | **Paste box and extension** |
+| **The app's own reader, before Dec 23** | **27** | **9** | **64** | **Nowhere now, it was rewritten** |
+| **The app's own reader now (paste box)** | **64** | **12** | **24** | **Paste box; the extension gets 59 / 12 / 29** |
 
-So 67 and 12 are both right. The problem is what they describe: a judge who tries the app is using the third row. The write-up says this
-at lines 123-125, and the video says "from my shop audit", but lines 20 and 48 come first and don't.
-All 9 "wrong" answers are the right plant under an older USDA name, so they'd count as right if the scorer accepted USDA synonyms.
+So 67 and 12 are both right. The problem is what they describe: a judge who tries the app is using the app's own reader. The write-up now names
+both readers everywhere it gives a score, and the video says "from my shop audit".
+All 9 "wrong" answers of the old reader were the right plant under an older USDA name, so they'd count as right if the scorer accepted USDA synonyms.
 
 **Smallest plan to fix it (about 1 to 2 hours, $0)**
 1. Add set 1 as `scripts/benchmark/set1.csv`. It has already been used and looked at, so nothing is lost. Keep set 2 sealed.

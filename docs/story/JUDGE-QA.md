@@ -26,20 +26,21 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ## 2. How often is the checker wrong?
 
-**Say:** "It says 'Can't tell' far more often than it's wrong. On 100 made-up shop titles, the website's checker named the right plant on 27, said 'Can't tell' on 64, and got 9 marked wrong, and all 9 were the right plant under another scientific name. The worst miss I know of was Minnesota, where 52 of 55 banned or restricted plants came up as 'advice' until I loaded the state's own list, and five other places still have that gap. In my listing data, a second AI reader checked 51 of 500 rows and found a mistake in 4, and the 20 rows I reloaded from the live shops all matched."
+**Say:** "It's rarely wrong, but it often can't tell. On 100 real shop titles, the website's checker named the right plant on 15, got 1 wrong, and said 'Can't tell' on 84. An AI wrote the answer key for that test. On 100 made-up titles it got 64 right and 12 wrong, but I'd already seen some mistakes on those, so it isn't a clean test. The worst miss I know of was Minnesota, where 52 of 55 banned or restricted plants came up as 'advice' until I loaded the state's own list, and five other places still have that gap. In my listing data, a second AI reader checked 51 of 500 rows and found a mistake in 4, and the 20 rows I reloaded from the live shops all matched."
 
 **Proof**
-- The checker's own score: 27 right, 9 wrong, 64 "Can't tell" on my first test set (`heldout.csv`). I ran it on this commit with `scripts/benchmark/score.py:95` and `scripts/benchmark/app-names.mjs`, the website paste box's name reader. 10 of the 64 are titles that name no single species, so "Can't tell" was the right answer there. On the other 54 it missed a plant it should have named. The extension reads a page title its own way: with the same titles I got 25 right, 9 wrong, 66 "Can't tell". The test titles aren't in the repo (`scripts/benchmark/README.md:29`).
-- A judge can repeat this one: the 100 tuning titles in `scripts/benchmark/dev.csv` give 36 right, 1 wrong, 63 "Can't tell" (`scripts/benchmark/results-app-dev.json`, same result today). I tuned on that set, so it isn't a fair test.
-- The 9 marked wrong: water hyacinth twice, fountain grass once, Japanese knotweed three times, Brazilian pepper three times. The answer key uses a newer name, and my data uses USDA's.
+- Real shop titles: 15 right, 1 wrong, 84 "Can't tell" in the paste box, and 14 right, 1 wrong, 85 "Can't tell" in the extension from the title alone. One run on the frozen reader, Dec 23 2026 (`public/benchmark/shop-titles.json`, plan and limits in `scripts/benchmark/shop-titles/README.md`). 11 of the titles name no single plant, so it missed 73 it should have read. The titles come from 8 shops, saved in one night, and AI wrote the answers.
+- Made-up titles, set 1: 64 right, 12 wrong, 24 "Can't tell" in the paste box, and 59 right, 12 wrong, 29 "Can't tell" in the extension, on my first test set (`heldout.csv`). Saved in `public/benchmark/app-heldout.json` and shown on /method; I ran it again on Dec 23 and got the same. 10 of the 100 titles name no single species, so "Can't tell" was right there. The test titles aren't in the repo (`scripts/benchmark/README.md`).
+- A judge can repeat this one: the 100 practice titles in `scripts/benchmark/dev.csv` give 89 right, 0 wrong, 11 "Can't tell" (`public/benchmark/app-dev.json`; `tests/app-reader-score.test.ts` runs it every time). I tuned on that set, so it isn't a fair test.
+- Before Dec 23 the paste box got 27 right and 9 wrong on the same made-up titles. The new reader answers many more, and 3 more of its answers are wrong. I froze it before I scored it, and I haven't changed it or gone through the 12 since.
 - Don't mix these up with the higher scores on /method. Those are for the shop audit's name reader, a separate program: 67 right, 15 wrong, 18 "Can't tell" on the same titles, and 88, 0 and 12 on a second, sealed set (`public/benchmark/resolver-heldout.json`, `public/benchmark/resolver-frozen-sealed-v2.json`; `docs/story/DEVPOST.md`, the lines under the results table).
-- On real shop pages I have no error rate, only a fixed test on 10 cut-down real product pages: 8 are read as the right plant, and 2 say "Can't tell" (`tests/extension/pages.test.ts:38`, `tests/extension/pages.test.ts:56`). Ten pages I built against is a safety check, not an error rate.
+- On whole shop pages, not just titles, I have no error rate, only a fixed test on 10 cut-down real product pages: 8 are read as the right plant, and 2 say "Can't tell" (`tests/extension/pages.test.ts:38`, `tests/extension/pages.test.ts:56`). Ten pages I built against is a safety check, not an error rate. On a real page the extension also reads the page's own labels, so its title score is only part of what it does.
 - Rows checked against saved pages: `data/research/recheck.json`, keys `rows_checked` (14 + 37), `rows_total` (136 + 364), `rows_with_an_error` (0 + 4). That is 8%, with a 95% interval of 3% to 19% (`data/research/methods-note.md:53`). The rate is from before I fixed them.
 - All 36 rows that met the three counting tests were read again too: 5 had a mistake, and none changed which rows count (same file, `counted_rows_checked`, `counted_rows_with_an_error`).
 - Live check: `data/research/recheck2.json`, `rows_checked` 20, `counted_rows` 32, every `outcome` is "same". It was 1 to 3 hours later, and it can't find plants I missed.
 - The Minnesota miss, before and after: question 7.
 
-**If they push:** 27 is low, and that's on purpose and also a weak spot. It would rather say nothing than guess, but it also misses easy ones. I tried "Tree of Heaven (Ailanthus altissima)" and it said "Can't tell", while either name alone works. This test scores plant names only, not whether each state's answer is right.
+**If they push:** 84 "Can't tell" is a lot, and it's the biggest thing to fix. I'd rather it says nothing than names the wrong plant: on the real titles it was right 15 times out of 16 when it gave a name. On the made-up ones that was 64 times out of 76, so check the plant name it shows you first. If it can't tell, type just the plant's name. This test scores plant names only, not whether each state's answer is right.
 
 **Don't say:** "The checker is 92% right." The row check is about my listing data, not the checker. The readers were Claude, an AI, and no botanist has checked the plant names (`data/research/methods-note.md:59`).
 
@@ -133,7 +134,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 - Report drafts say "I never send it": `extension/src/content.ts:143`. An office email is filled in for 3 states (`lib/offices.ts:7`).
 - Tested on 10 saved product pages from 2 shop layouts, cut down and made anonymous: `tests/extension/pages.test.ts:12`.
 
-**If they push:** If a title has both names, like "Tree of Heaven (Ailanthus altissima)", the extension says "Can't tell" too (question 2). The card has a button called "Fix my cart". It only suggests plants and copies a list for you (`extension/src/content.ts:132`). My made-up demo shop shows the card without a button press, because the page loads the same script itself (`extension/src/content.ts:2`).
+**If they push:** On most real shop titles it still says "Can't tell" (question 2). The card has a button called "Fix my cart". It only suggests plants and copies a list for you (`extension/src/content.ts:132`). My made-up demo shop shows the card without a button press, because the page loads the same script itself (`extension/src/content.ts:2`).
 
 **Don't say:** "It works on every shop." Two layouts are tested. On a page with no readable plant name it says "Can't tell", or shows no card at all (`extension/src/content.ts:296`).
 
@@ -163,7 +164,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 - Places missing one list: `missing_lists` in the bundle, 23 entries (AL, AR, CO, CT, DC, HI, ID, IN, KS, KY, LA, ME, MN, MS, NM, NV, OK, OR, RI, TN, UT, WI, WY). For 8 of them it's the weed-law list. When a result there is clean or only advice, the card says which list is missing (`extension/src/content.ts:262`).
 - 23 is what the app marks, not every gap: IL, MI, ND, NH, NJ, NY, SD, TX have no advice list loaded, and the app doesn't mark them.
 - Lists on a schedule: `docs/story/DEVPOST.md`, "What's next". No botanist: `data/research/methods-note.md:59`.
-- "Can't tell" on 64 of 100 test titles, and no error rate on real shop pages: question 2.
+- "Can't tell" on 84 of 100 real shop titles, and no error rate on whole shop pages: question 2.
 - Report emails: 3 states so far (`lib/offices.ts:7`). Everywhere else you add the address.
 - Two ideas from experts aren't built: treating knotweeds as one group, and checking the states next door (`docs/story/DEVPOST.md`, "Not in the app yet").
 - The four-state listing data is one day, 19 sellers, and no big marketplace (`data/research/CODEBOOK.md:181`, `data/research/CODEBOOK.md:183`).

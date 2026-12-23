@@ -27,8 +27,9 @@ The times in the judge's map moved.
 1. **The live site is older than the write-up.** It shows 519, not 517, and `/data` is a 404 (checked again Dec 23). The write-up's three
    pictures are broken too, because they aren't on `main` yet. Merge, then deploy, then check all of these again.
    Every STALE row marked for this reason is right in the repo and wrong only on the live site. Other live counts are old too.
-2. **"67 vs 12" isn't the app's score.** The 67 is the shop audit's reader. The app's own reader gets 27 right, 9 wrong and 64 can't tell
-   on the same titles (run again Dec 23 on `3c45235`). The 12 now has its result file (`scripts/benchmark/baseline-set1.json`).
+2. **"67 vs 12" isn't the app's score.** The 67 is the shop audit's reader. The app's own reader gets 64 right, 12 wrong and 24 can't tell
+   on the same titles (`public/benchmark/app-heldout.json`, Dec 23; before that day's rewrite it got 27, 9 and 64), and 15, 1 and 84 on 100 real
+   shop titles (`public/benchmark/shop-titles.json`). The 12 now has its result file (`scripts/benchmark/baseline-set1.json`).
 
 ## Counts and lists
 
@@ -89,7 +90,7 @@ The times in the judge's map moved.
 | Reads only the open page; opens no other page, clicks nothing | D80, R28 | `extension/manifest.json:6` (no site-wide permission, no background script); `extension/popup.html:29`; `app/extension/page.tsx:25` | PROVEN |
 | No AI runs in the app or the extension | D108 | No AI package in `package.json`; no AI call in `app/`, `lib/`, `components/`, `extension/` (searched) | PROVEN |
 | Every clean result says a check isn't a guarantee | D200-201 | `lib/verdict.ts:67`; `tests/honesty.test.ts:43-44` | PROVEN |
-| `/method` shows my rules and the shop audit reader's scores | D48, D50 | `app/method/page.tsx`. It also shows the paste box's score on set 1, but not the plain-matching score (12) | PROVEN |
+| `/method` shows my rules and both readers' scores on the made-up titles | D48, D50 | `app/method/page.tsx`. Not there yet: the plain-matching score (12) and the score on 100 real shop titles (15 / 1 / 84) | PROVEN |
 
 ## Name test
 
@@ -102,7 +103,7 @@ The times in the judge's map moved.
 | Plant by plant, the range for set 1's 67 is about 49 to 83 | Under the results table | `scripts/benchmark/ranges-audit-set1.json` (18 plants, 5 titles each, plus 10 titles with no plant) | PROVEN |
 | The 100 titles are made up, and it was the first run | D20, D118, R19 | `scripts/benchmark/README.md`; `app/method/page.tsx:81`. Note: `/method` calls set 1 "partly disclosed" | PROVEN |
 | Tuned on a third set, not counted | D124-125 | `scripts/benchmark/README.md` (`dev.csv`); `app/method/page.tsx:79` | PROVEN |
-| These tests scored the audit's reader, not the paste box or extension | D123-124, R19 | `app/method/page.tsx` ("How often I read the name right"); `scripts/benchmark/README.md`. The app's own matcher gets 36 / 1 / 63 on the tuning set (`scripts/benchmark/results-app-dev.json`) and 27 / 9 / 64 on set 1 (`scripts/benchmark/results-app-set1.json`, Dec 23), and the write-up says so under the table | PROVEN |
+| Which reader each test scored: the audit's, or the paste box and extension | D123-124, R19 | `app/method/page.tsx` ("How often I read the name right"); `scripts/benchmark/README.md`. The app's own reader gets 89 / 0 / 11 on the tuning set (`public/benchmark/app-dev.json`) and 64 / 12 / 24 on set 1 (`public/benchmark/app-heldout.json`, Dec 23). On 100 real shop titles it gets 15 / 1 / 84 (`public/benchmark/shop-titles.json`). The write-up's results table shows the last two | PROVEN |
 | "A shop-audit name reader tested on titles it never saw (67 vs 12)" | D48 | `public/benchmark/resolver-heldout.json:4-7` and `scripts/benchmark/baseline-set1.json`. The write-up now says whose reader it is | PROVEN |
 | The audit's reader has an optional Claude step, off for this test | D108-109 | `public/benchmark/resolver-heldout.json` (`ai_enabled` false, `mode` code_only) | PROVEN |
 
