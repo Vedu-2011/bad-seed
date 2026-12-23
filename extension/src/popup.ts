@@ -27,7 +27,12 @@ document.getElementById("check")!.addEventListener("click", async () => {
     // If a card is already open, take it off so the new state shows.
     await chromeApi.scripting.executeScript({ target: { tabId: tab.id }, func: () => document.getElementById("bad-seed-card")?.remove() });
     await chromeApi.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] });
-    msg.textContent = "Checked this page. Look at the bottom right.";
+    // The card needs a moment to read the state. No card after a second means the page has no plant name to read.
+    const [{ result: shown }] = await chromeApi.scripting.executeScript({ target: { tabId: tab.id }, func: async () => {
+      for (let i = 0; i < 20 && !document.getElementById("bad-seed-card"); i++) await new Promise((r) => setTimeout(r, 50));
+      return !!document.getElementById("bad-seed-card");
+    } });
+    msg.textContent = shown ? "Checked this page. Look at the bottom right." : "I couldn't find a plant name on this page. Open one plant's page and try again.";
   } catch {
     msg.textContent = "I can't read this page. Open a plant page on a shop and try again.";
   }

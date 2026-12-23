@@ -17,6 +17,8 @@ button:hover{background:var(--field-2)}
 #msg{margin:12px 0 0;padding:10px;border-radius:8px;background:var(--paper-2);font-size:14px;font-weight:600}
 #msg:empty{display:none}
 .privacy{margin:14px 2px 0;font-size:13px;color:rgb(241 235 210 / .85)}
+.privacy a{display:inline-block;padding:3px 0;color:var(--paper);font-weight:700;text-underline-offset:3px}
+.privacy a:focus-visible{outline-color:var(--gold)}
 @media (prefers-reduced-motion:reduce){button{transition:none}}
 </style>
 <p class="mark">Bad Seed</p>
@@ -26,5 +28,5 @@ button:hover{background:var(--field-2)}
 <button id="check" type="button">Check this page</button>
 <p id="msg" role="status"></p>
 </div>
-<p class="privacy">I only read the page you have open, on your computer. Nothing is sent anywhere.</p>
+<p class="privacy">I only read the page you have open, on your computer. Nothing is sent anywhere. <a href="https://bad-seed.vercel.app/privacy" target="_blank" rel="noreferrer">What I read and keep</a></p>
 <script src="popup.js"></script>
