@@ -1,4 +1,4 @@
-"""Score the paste box's reader and two exact-name matchers, one time each, on the 100 real shop titles kept outside this repo.
+"""Score the paste box's reader, the extension's reader and two exact-name matchers, one time each, on the 100 real shop titles kept outside this repo.
 
     python3 -B scripts/benchmark/shop-titles/score_once.py PRIVATE_FOLDER --lists LISTS_JSON
 
@@ -13,7 +13,7 @@ sys.path.insert(0, str(HERE.parent))
 from baseline import key  # noqa: E402
 from score import Case, load_cases, parse_predictions, score  # noqa: E402
 
-READER_PATHS = ["lib/clean.ts", "lib/match.ts", "scripts/benchmark/app-names.mjs", "public-data/live/bundle.json", "public-data/live/names_other.json"]
+READER_PATHS = ["lib/clean.ts", "lib/match.ts", "lib/title.ts", "lib/pagename.ts", "scripts/benchmark/app-names.mjs", "scripts/ext-names.mjs", "public-data/live/bundle.json", "public-data/live/names_other.json"]
 
 
 def sha(path):
@@ -86,7 +86,7 @@ def main():
     if sha(lists) != manifest["names_file_sha256"]:
         sys.exit("The baseline's names file is not the sealed one")
     commit = git("rev-parse", "--verify", manifest["reader_commit"] + "^{commit}")
-    if git("diff", "--name-only", commit, "--", "lib", "public-data", "scripts/benchmark/app-names.mjs"):
+    if git("diff", "--name-only", commit, "--", "lib", "public-data", "scripts/benchmark/app-names.mjs", "scripts/ext-names.mjs"):
         sys.exit("The reader's files here are not the ones in the frozen commit")
     data = (folder / "set.csv").read_bytes()
     cases, titles = load_cases(data), json.loads((folder / "titles.json").read_text())
@@ -96,6 +96,7 @@ def main():
     groups = [g["group"] for g in groups]
     readers = {
         "app_reader": ["node", "scripts/benchmark/app-names.mjs"],
+        "extension_reader": ["node", "scripts/ext-names.mjs"],
         "exact_names_baseline": [sys.executable, "-B", "scripts/benchmark/baseline.py", "--lists", str(lists)],
         "exact_names_with_the_apps_names": [sys.executable, "-B", "scripts/benchmark/shop-titles/exact_same_names.py"],
     }

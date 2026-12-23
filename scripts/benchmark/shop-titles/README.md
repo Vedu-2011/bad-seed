@@ -25,7 +25,9 @@ hash in `manifest.json` before any reader was run on the titles. The result will
 
 ## The score
 - One run, on the reader's frozen commit. `manifest.json` names that commit, and `score_once.py` stops if anything pinned there has changed.
-- The reader runs next to two exact-name matchers. Both need the whole title to equal a name:
+- The paste box is the main result. The extension's reader is scored in the same run, as if each title were a shop page's title. On a real
+  page it also reads the page's own labels, so this is only part of what it does.
+- Both run next to two exact-name matchers. Both need the whole title to equal a name:
   - `baseline.py` uses the names printed on the state lists. It knows fewer plants than the app and more old spellings, so part of any
     gap comes from the names, not the reading.
   - `exact_same_names.py` uses every name the app knows, so that gap comes from the reading alone.
