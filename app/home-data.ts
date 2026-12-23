@@ -1,0 +1,61 @@
+import { loadBundle, loadStates } from "@/lib/data";
+import { pickerStates } from "@/lib/states";
+import { indexFor } from "@/lib/match";
+import { verdictFor } from "@/lib/verdict";
+import { checkList } from "@/lib/check";
+import { RUNG_LABEL, entryWords, formatAsOf, isSeedOnly } from "@/lib/copy";
+import { currentRows, todayISO } from "@/lib/dates";
+import { statsFor } from "@/lib/stats";
+import { kindFor } from "@/components/design/seed-card-data";
+import type { DataBundle, Verdict } from "@/lib/schema";
+import type { NameIndex } from "@/lib/match";
+
+const HOME_STATE = "CA";
+const PREVIEW_FIRST = "Scotch broom";
+const flagged = (v: Verdict) => v.rung === "BAN" || v.rung === "LAW";
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Plants I have an old drawing of. Law or advice on each packet comes from a real check, never from here. */
+const PLATES = [
+  ["Scotch broom", "scotch-broom"], ["Foxglove", "foxglove"], ["Giant reed", "giant-reed"], ["Yellow flag iris", "yellow-flag-iris"],
+  ["English ivy", "english-ivy"], ["Gorse", "gorse"], ["English holly", "english-holly"], ["Fennel", "fennel"],
+] as const;
+
+/** A real plant whose check in California really comes out on a law list, so the preview card is a real check, not a guess. */
+function demoPlant(b: DataBundle, index: NameIndex): { plant: string; v: Verdict } {
+  const first = verdictFor(PREVIEW_FIRST, HOME_STATE, b, index);
+  if (flagged(first)) return { plant: PREVIEW_FIRST, v: first };
+  const legal = new Set(b.entries.filter((e) => e.state === HOME_STATE && e.list_kind === "state_noxious").map((e) => e.usda_symbol));
+  for (const t of b.taxa) {
+    if (!legal.has(t.usda_symbol) || !t.common_names[0]) continue;
+    const plant = cap(t.common_names[0]);
+    const v = verdictFor(plant, HOME_STATE, b, index);
+    if (flagged(v)) return { plant, v };
+  }
+  return { plant: PREVIEW_FIRST, v: first };
+}
+
+export const resultHref = (plant: string) => `/result?${new URLSearchParams({ state: HOME_STATE, list: plant })}`;
+
+/** Every number, verdict and link on the home page, worked out from the data the checker uses. */
+export function homeData() {
+  const b = loadBundle();
+  const today = todayISO();
+  const stats = statsFor(b, pickerStates(loadStates()), today); // every state + DC (job 050 item 4, codex 050 round 2)
+  const total = stats[HOME_STATE].plants;
+  const own = new Set(currentRows(b.entries, today).filter((e) => !isSeedOnly(e) && e.state === HOME_STATE).map((e) => e.usda_symbol)).size;
+  const index = indexFor(b);
+  const { plant, v } = demoPlant(b, index);
+  const packets = PLATES.map(([name, file]) => ({ name, file, v: verdictFor(name, HOME_STATE, b, index) }))
+    .filter((p) => flagged(p.v) || p.v.rung === "ADV")
+    .map((p) => ({ name: p.name, file: p.file, law: flagged(p.v), words: flagged(p.v) ? "Law: noxious weed list" : "Advice: invasive plant list", href: resultHref(p.name) }));
+  return {
+    stats, total, own, federalOnly: total - own, stateName: stats[HOME_STATE].name, state: HOME_STATE,
+    checkedOn: formatAsOf(b.as_of), isSample: b.is_sample, packets,
+    demo: {
+      plant, href: resultHref(plant), kind: kindFor(v.result), headline: RUNG_LABEL[v.rung](v.state, v.top), reason: v.reason,
+      notes: v.top ? [`${entryWords(v.top)}: ${v.top.list_name}`] : [], source: v.top, plate: PLATES.find(([n]) => n === plant)?.[1],
+      swaps: checkList(plant, HOME_STATE).items[0]?.swaps ?? [],
+    },
+  };
+}
