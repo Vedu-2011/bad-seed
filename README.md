@@ -24,7 +24,7 @@ Some lists only cover weed seeds in seed sold for planting, so those never count
 A clean result is not a guarantee, and none of this is legal advice.
 
 ## Run it
-You need Node 22 or newer.
+Use Node 22 or newer.
 
 ```bash
 npm install

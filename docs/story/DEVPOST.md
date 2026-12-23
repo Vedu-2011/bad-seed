@@ -45,7 +45,7 @@ No sign-in anywhere.
 
 **The real extension:** download https://bad-seed.vercel.app/bad-seed-extension.zip, unzip it, open `chrome://extensions`, turn on
 Developer mode, click "Load unpacked" and pick the folder. On any plant page, click the Bad Seed icon, pick your state and press
-"Check this page". The same card appears on the page.
+"Check this page". If it can read a plant name there, the same card appears on the page.
 
 ## Judge's map
 The four judging criteria (25% each), as named on the CrackleHacks page.
@@ -67,7 +67,7 @@ ecologist Jo Latimore told Bridge Magazine, asking people to look up their state
 Good lookups exist: [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/) shows which states regulate a plant, and the [Regulated Plants Database](https://regulatedplants.unu.edu/) covers 13 countries and blocs. But you have to go there and look the plant up by name. So I built one that works on the page where you're about to buy.
 
 ## What it does
-**Creativity & Innovation: you open a plant at any online shop. Bad Seed reads the plant name on the page, matches it to one
+**Creativity & Innovation: you open a plant page at an online shop. Bad Seed reads the plant name on the page, matches it to one
 scientific name, and checks your state's lists. Then it tells you in plain words, with the source.**
 - **The words follow the kind of list.** It says "Banned from sale" only when I have a quoted line that bars or limits sales, from
   the state's rule or an official page about it, and it shows that line (13 states so far). A state noxious weed list that's law gets "On the noxious weed list". A council or
