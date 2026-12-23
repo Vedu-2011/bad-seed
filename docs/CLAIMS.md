@@ -25,7 +25,7 @@ named by their fields instead of a line number.
    pictures are broken too, because they aren't on `main` yet. Merge, then deploy, then check all of these again.
    Every STALE row marked for this reason is right in the repo and wrong only on the live site. Other live counts are old too.
 2. **"67 vs 12" isn't the app's score.** The 67 is the shop audit's reader. The app's own reader gets 27 right, 9 wrong and 64 can't tell
-   on the same titles (run again Dec 23 on `af8dcb0`). The 12 now has its result file (`scripts/benchmark/baseline-set1.json`).
+   on the same titles (run again Dec 23 on `3c45235`). The 12 now has its result file (`scripts/benchmark/baseline-set1.json`).
 
 ## Counts and lists
 
@@ -37,9 +37,9 @@ named by their fields instead of a line number.
 | 6,150 list rows | D77, D94 | Recount: `entries` = 6,150 | PROVEN |
 | 1,744 USDA plants | D94 | Recount: `taxa` = 1,744 | PROVEN |
 | 48 states and Washington, D.C. | D78, D100, D211, R25 | Recount: 49 places, no AZ or MA. `tests/counts-and-dates.test.ts:15` | PROVEN |
-| Arizona and Massachusetts get the federal list only, and the app says so | D78, D178 | `tests/federal-only.test.ts:20-22`; `app/method/page.tsx:102` | PROVEN |
+| Arizona and Massachusetts get the federal list only, and the app says so | D78, D178 | `tests/federal-only.test.ts:20-22`; `app/method/page.tsx:104` | PROVEN |
 | ...because I couldn't read their current official lists | D79 | `data/state-lists.json:395-407` (`not_loaded`, with the sites tried) | PROVEN |
-| Federal list is 7 CFR 360.200 | D77-78 | Recount: US rows; `app/method/page.tsx:98` | PROVEN |
+| Federal list is 7 CFR 360.200 | D77-78 | Recount: US rows; `app/method/page.tsx:100` | PROVEN |
 | Lists checked Dec 20 to 23, 2026 | D79, R25 | `as_of` 2026-12-20 in the bundle; `read_on` there is 2026-12-20 for 77 lists and 2026-12-23 for the other 8 | PROVEN |
 | 1,928 plant-and-state swap lists, 48 states and D.C. | D100 | Recount of `public-data/live/swaps_by_state.json`: 49 places, 1,928 lists | PROVEN |
 | "Banned from sale" for 13 states, and only with a quoted line | D65-66, D150, R9, S4 | Recount: AR, CT, FL, ME, MN, MS, MT, NH, NY, OH, PA, TX, UT; no sale-ban row is missing its quote. The line can come from the rule or from an official page about it, and the write-up says so | PROVEN |
@@ -94,8 +94,8 @@ named by their fields instead of a line number.
 | Set 2 (sealed): 88 right, 0 wrong, 12 can't tell | D120, D165 | `public/benchmark/resolver-frozen-sealed-v2.json:4-7`. Not run again, to keep the set sealed | PROVEN |
 | 95% ranges: set 1, 67 (57 to 75) right and 15 (9 to 23) wrong; plain matching, 12 (7 to 20) right and 0 (0 to 4) wrong; set 2, 88 (80 to 93) right and 0 (0 to 4) wrong | Results table | Wilson ranges from the counts in the rows above; `scripts/benchmark/ranges.py` | PROVEN |
 | Plant by plant, the range for set 1's 67 is about 49 to 83 | Under the results table | `scripts/benchmark/ranges-audit-set1.json` (18 plants, 5 titles each, plus 10 titles with no plant) | PROVEN |
-| The 100 titles are made up, and it was the first run | D20, D118, R19 | `scripts/benchmark/README.md`; `app/method/page.tsx:79`. Note: `/method` calls set 1 "partly disclosed" | PROVEN |
-| Tuned on a third set, not counted | D124-125 | `scripts/benchmark/README.md` (`dev.csv`); `app/method/page.tsx:77` | PROVEN |
+| The 100 titles are made up, and it was the first run | D20, D118, R19 | `scripts/benchmark/README.md`; `app/method/page.tsx:81`. Note: `/method` calls set 1 "partly disclosed" | PROVEN |
+| Tuned on a third set, not counted | D124-125 | `scripts/benchmark/README.md` (`dev.csv`); `app/method/page.tsx:79` | PROVEN |
 | These tests scored the audit's reader, not the paste box or extension | D123-124, R19 | `app/method/page.tsx` ("How often I read the name right"); `scripts/benchmark/README.md`. The app's own matcher gets 36 / 1 / 63 on the tuning set (`scripts/benchmark/results-app-dev.json`) and 27 / 9 / 64 on set 1 (`scripts/benchmark/results-app-set1.json`, Dec 23), and the write-up says so under the table | PROVEN |
 | "A shop-audit name reader tested on titles it never saw (67 vs 12)" | D48 | `public/benchmark/resolver-heldout.json:4-7` and `scripts/benchmark/baseline-set1.json`. The write-up now says whose reader it is | PROVEN |
 | The audit's reader has an optional Claude step, off for this test | D108-109 | `public/benchmark/resolver-heldout.json` (`ai_enabled` false, `mode` code_only) | PROVEN |
@@ -177,7 +177,7 @@ the app only says "banned" once the rule's exact line is in its data. `/audit` a
 | What I changed after her advice | D189-191 | `lib/swap-notes.ts:22-29` | PROVEN |
 | The UF/IFAS researcher's advice, by role only | D193-195 | `lib/experts.ts:39-44`; `docs/experts/EXPERTS.md:18-21` | PROVEN |
 | The cultivar rule that came from it | D195-197 | `tests/cultivars.test.ts:21-96`; `lib/cultivars.ts:40` | PROVEN |
-| Dr. Samuel Chan's quote, and the HACCP link | D199-202 | `docs/experts/EXPERTS.md:29-32`; `app/method/page.tsx:86-89` | PROVEN |
+| Dr. Samuel Chan's quote, and the HACCP link | D199-202 | `docs/experts/EXPERTS.md:29-32`; `app/method/page.tsx:89-91` | PROVEN |
 | Prof. Tippery's and Dr. Bradley's advice isn't built yet, and `/method` says so | D204-206 | `lib/experts.ts:56-72` (`notYet`); `tests/experts.test.ts:47` | PROVEN |
 | Five experts, three changed the app within days | D166 | `lib/experts.ts:27-75`: five, two marked `notYet`; emails dated Dec 20 to 22 | PROVEN |
 
