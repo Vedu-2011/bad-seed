@@ -1,16 +1,44 @@
-{
-  "seed": 20261223,
-  "date_pt": "2026-12-23",
-  "rows_total": 136,
-  "rows_checked": 14,
-  "rows_with_an_error": 0,
-  "counted_rows_checked": 13,
-  "counted_rows_with_an_error": 0,
-  "changed_after": [
-    "One counted mountain ash listing is a potted tree, and the shop's chart that names Minnesota is for bare-root plants. Its evidence went from `names_state` to the weaker `excluded_states_listed`. It still counts.",
-    "One uncounted listing for mountain ash cuttings went from `yes` to `cant_tell` for the same reason.",
-    "One uncounted St. John's wort listing went from `none` to `us_general`.",
-    "Notes now say when a price is for 10 packets, and what the list says about specially regulated plants.",
-    "A separate review of the files led to new seller numbers, rows ordered by those numbers, standard plant spellings, and one wrong saltcedar synonym removed. No counts changed."
-  ]
-}
+[
+  {
+    "states": [
+      "MN",
+      "CA"
+    ],
+    "seed": 20261223,
+    "date_pt": "2026-12-23",
+    "rows_total": 136,
+    "rows_checked": 14,
+    "rows_with_an_error": 0,
+    "counted_rows_checked": 13,
+    "counted_rows_with_an_error": 0,
+    "changed_after": [
+      "One counted mountain ash listing is a potted tree, and the shop's chart that names Minnesota is for bare-root plants. Its evidence went from `names_state` to the weaker `excluded_states_listed`. It still counts.",
+      "One uncounted listing for mountain ash cuttings went from `yes` to `cant_tell` for the same reason.",
+      "One uncounted St. John's wort listing went from `none` to `us_general`.",
+      "Notes now say when a price is for 10 packets, and what the list says about specially regulated plants.",
+      "A separate review of the files led to new seller numbers, rows ordered by those numbers, standard plant spellings, and one wrong saltcedar synonym removed. No counts changed."
+    ]
+  },
+  {
+    "states": [
+      "OR",
+      "WA"
+    ],
+    "seed": 20261224,
+    "date_pt": "2026-12-23",
+    "rows_total": 364,
+    "rows_checked": 37,
+    "rows_with_an_error": 4,
+    "counted_rows_checked": 23,
+    "counted_rows_with_an_error": 5,
+    "what_the_errors_were": "That is eight different rows. Six gave only the smallest size's price, and two missed a line about where the shop doesn't ship. None changed which rows count.",
+    "changed_after": [
+      "One shop's prices covered only its smallest size. 14 Washington rows now show the full range of sizes in stock. The same mistake was in 5 Minnesota and California rows that were not in the first check's sample, and those are fixed too.",
+      "10 uncounted butterfly bush rows from one shop went from `us_general` to `excluded_states_listed`, because the page lists places it does not ship to and the state is not one. All 10 were sold out.",
+      "Oregon's butterfly bush entry now includes the exemption the state prints with it. In the list file, 57 Washington weed-list names have a new read date, because I checked them against the state's 2026 document.",
+      "One fennel row lost a note its page did not support, and eight rows for two butterfly bush cultivars now say that another shop prints them as hybrids.",
+      "One Washington row went from `exact synonym` to `exact name`, because *Buddleja* and *Buddleia* are two spellings of one name.",
+      "A separate review of the files led to clearer wording about Oregon's seed exemption, Washington's sale rule and butterfly bush hybrids. No counts changed."
+    ]
+  }
+]

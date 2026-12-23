@@ -109,6 +109,7 @@
         "sellers": 3
       },
       "if_exclusion_lists_not_counted": 2,
+      "fewest_without_one_seller": 3,
       "headline": "6 of 62 Minnesota-listed plants found for sale with shipping to Minnesota from 4 sellers, out of 19 I checked."
     },
     {
@@ -172,7 +173,192 @@
         "sellers": 2
       },
       "if_exclusion_lists_not_counted": 1,
+      "fewest_without_one_seller": 1,
       "headline": "3 of 175 California-listed plants found for sale with shipping to California from 2 sellers, out of 19 I checked."
+    },
+    {
+      "state": "OR",
+      "state_name": "Oregon",
+      "listed_plants": 133,
+      "listed_by_kind": {
+        "Quarantine, A list": 45,
+        "Quarantine, B list": 88
+      },
+      "listing_rows": 146,
+      "rows_counted": 5,
+      "plants_counted": 3,
+      "sellers_counted": 2,
+      "sellers_with_any_row": 13,
+      "plants_counted_by_kind": {
+        "Quarantine, B list": 3
+      },
+      "plants": [
+        {
+          "list_name": "Ailanthus altissima",
+          "list_common": "Tree of heaven",
+          "list_kind": "Quarantine, B list",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "excluded_states_listed"
+          ]
+        },
+        {
+          "list_name": "Buddleja davidii",
+          "list_common": "Butterfly bush",
+          "list_kind": "Quarantine, B list",
+          "listings": 3,
+          "sellers": 1,
+          "evidence": [
+            "all_lower_48"
+          ]
+        },
+        {
+          "list_name": "Cytisus scoparius",
+          "list_common": "Broom: Scotch",
+          "list_kind": "Quarantine, B list",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "excluded_states_listed"
+          ]
+        }
+      ],
+      "rows_by_outcome": {
+        "counted": 5,
+        "not_an_exact_match": 59,
+        "does_not_ship_to_state": 49,
+        "shipping_cant_tell": 28,
+        "ships_but_not_in_stock": 5,
+        "on_weed_list_only": 0
+      },
+      "if_general_us_shipping_counted": 16,
+      "if_sold_out_counted": 3,
+      "if_seasonal_not_counted": {
+        "plants": 3,
+        "sellers": 2
+      },
+      "if_exclusion_lists_not_counted": 1,
+      "fewest_without_one_seller": 1,
+      "weed_list_only": {
+        "listed_plants": 4,
+        "listing_rows": 0,
+        "rows_counted": 0,
+        "sellers_counted": 0,
+        "plants": []
+      },
+      "open_question": {
+        "plants_low": 1,
+        "sellers_low": 1,
+        "plants": [
+          "Ailanthus altissima",
+          "Cytisus scoparius"
+        ],
+        "caveat": "2 of the 3 are sold as tree or shrub seed. Oregon's rule exempts \"agricultural seed\" (defined in ORS 633.511). If the state reads that to cover them, the count is 1."
+      },
+      "headline": "1 to 3 of 133 plants on Oregon's quarantine list found for sale with shipping to Oregon from 1 to 2 sellers, out of 19 I checked."
+    },
+    {
+      "state": "WA",
+      "state_name": "Washington",
+      "listed_plants": 132,
+      "listed_by_kind": {
+        "Quarantine": 132
+      },
+      "listing_rows": 218,
+      "rows_counted": 14,
+      "plants_counted": 4,
+      "sellers_counted": 4,
+      "sellers_with_any_row": 18,
+      "plants_counted_by_kind": {
+        "Quarantine": 4
+      },
+      "plants": [
+        {
+          "list_name": "Arum italicum",
+          "list_common": "Italian arum",
+          "list_kind": "Quarantine",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "excluded_states_listed"
+          ]
+        },
+        {
+          "list_name": "Buddleia davidii",
+          "list_common": "butterfly bush",
+          "list_kind": "Quarantine",
+          "listings": 3,
+          "sellers": 1,
+          "evidence": [
+            "all_lower_48"
+          ]
+        },
+        {
+          "list_name": "Foeniculum vulgare",
+          "list_common": "common fennel",
+          "list_kind": "Quarantine",
+          "listings": 6,
+          "sellers": 2,
+          "evidence": [
+            "all_lower_48"
+          ]
+        },
+        {
+          "list_name": "Salvia pratensis",
+          "list_common": "meadow clary",
+          "list_kind": "Quarantine",
+          "listings": 4,
+          "sellers": 1,
+          "evidence": [
+            "all_lower_48"
+          ]
+        }
+      ],
+      "rows_by_outcome": {
+        "counted": 14,
+        "not_an_exact_match": 79,
+        "does_not_ship_to_state": 43,
+        "shipping_cant_tell": 23,
+        "ships_but_not_in_stock": 6,
+        "on_weed_list_only": 53
+      },
+      "if_general_us_shipping_counted": 14,
+      "if_sold_out_counted": 4,
+      "if_seasonal_not_counted": {
+        "plants": 4,
+        "sellers": 4
+      },
+      "if_exclusion_lists_not_counted": 3,
+      "fewest_without_one_seller": 3,
+      "weed_list_only": {
+        "listed_plants": 57,
+        "listing_rows": 53,
+        "rows_counted": 4,
+        "sellers_counted": 3,
+        "plants": [
+          {
+            "list_name": "Robinia pseudoacacia",
+            "list_common": "black locust",
+            "list_kind": "Noxious weed list only, Class C (no sale rule found)",
+            "listings": 4,
+            "sellers": 3,
+            "evidence": [
+              "excluded_states_listed",
+              "names_state"
+            ]
+          }
+        ]
+      },
+      "open_question": {
+        "plants_low": 3,
+        "sellers_low": 3,
+        "plants": [
+          "Foeniculum vulgare"
+        ],
+        "caveat": "1 of the 4 is common fennel, sold as seed for its leaves or for microgreens. The only fennel Washington's rule exempts is the bulbing kind. The microgreen pages don't say which kind theirs is. If the state exempts all of it, the count is 3."
+      },
+      "headline": "3 to 4 of 132 plants on Washington's quarantine list found for sale with shipping to Washington from 3 to 4 sellers, out of 19 I checked."
     }
   ]
 }
