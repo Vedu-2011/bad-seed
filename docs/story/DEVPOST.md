@@ -19,7 +19,7 @@ name a regulated plant leave open a state where that state's sale ban is in forc
 them. I counted which states a page leaves open, not what was in stock.) Then I checked 19 online plant sellers against state lists:
 **6 of Minnesota's 62 listed plants, and 3 of California's 175, were for sale with shipping to the state that lists them.**
 
-(175 is California's noxious weed list only. The 517 in my tagline counts every plant on four lists: 265 are on a law list,
+(175 is California's noxious weed list only. The 517 in my tagline counts the plants on four lists that I could match to a USDA name: 265 are on a law list,
 California's own or the federal one, and the other 252 are only on advice lists. The "some" in my tagline is those 3 plants: joint-vetch,
 tree of heaven and Scotch broom. All 3 are on California's noxious weed list, and all 3 were sold as seed.)
 
@@ -64,7 +64,7 @@ Researchers at UMass Amherst found 61% of 1,285 invasive plants in the U.S. stil
 The rules differ from state to state, and the lists are spread over dozens of state websites, PDFs and laws. As Michigan
 ecologist Jo Latimore told Bridge Magazine, asking people to look up their state's laws before they buy a plant is
 "a lot to ask of a consumer" ([Bridge Michigan, 2019](https://www.bridgemi.com/michigan-environment-watch/invasive-plants-choke-michigan-waters-so-why-can-anyone-order-them)).
-Good lookups exist: [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/) shows which states regulate a plant, and the [Regulated Plants Database](https://regulatedplants.unu.edu/) covers 13 countries and blocs. But you have to go there and look the plant up by name. So I built one that works on the page where you're about to buy.
+Good lookups exist: [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/) shows which states regulate a plant, and the [Regulated Plants Database](https://regulatedplants.unu.edu/) covers 13 countries and blocs. But you have to leave the shop page and look it up there. So I built one that works on the page where you're about to buy.
 
 ## What it does
 **Creativity & Innovation: you open a plant page at an online shop. Bad Seed reads the plant name on the page, matches it to one
@@ -100,8 +100,8 @@ All code and all data processing were built during the event. First commit: Dec 
 
 1. **Lists.** I collected 85 lists from state and federal sources: state noxious weed laws, state invasive-plant councils, and the
    federal noxious weed list. Each row keeps its source link, the date the list prints (if it prints one), the day I read it, and
-   what it legally does (sale ban, on a law list, advice only, seed law). That's 6,150 rows tied to 1,744 USDA plants.
-2. **Names.** Every plant is matched to the [USDA PLANTS database](https://plants.usda.gov) symbol, with its synonyms and common
+   what it legally does (sale ban, allowed with rules, on a law list, or advice only). That's 6,150 rows covering 1,345 plants, each matched to a USDA symbol.
+2. **Names.** Every plant in the app is matched to the [USDA PLANTS database](https://plants.usda.gov) symbol, with its synonyms and common
    names. The name reader strips sizes, pot numbers and prices, handles "Barberry, Japanese" style names, and says "Can't tell"
    when it sees that a name fits more than one plant.
 3. **Verdicts.** One pure function decides the verdict for (plant, state). The website and the extension run the same code: the
@@ -168,7 +168,7 @@ scientific name (or a listed synonym), shows shipping to that state, and let me 
 | **Minnesota** | **6 of 62**, from 4 sellers | [State list](https://www.lrl.mn.gov/docs/2026/mandated/260239.pdf). 4 are prohibited or restricted. The other 2 are "specially regulated": they can still be sold, with extra rules. |
 | **California** | **3 of 175**, from 2 sellers | A [noxious weed list](https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf). A separate state rule, 3 CCR 3060.3, bars selling plants on it as nursery stock. All 3 I found were sold as seed, and I couldn't settle whether that rule covers seed. |
 | Oregon | 1 to 3 of 133, from 1 to 2 sellers | [The quarantine rule](https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=317876) bars sales. 2 of the 3 are sold as tree or shrub seed. Oregon's rule exempts "agricultural seed" (defined in [ORS 633.511](https://www.oregonlegislature.gov/bills_laws/ors/ors633.html)). If the state reads that to cover them, the count is 1. |
-| Washington | 3 to 4 of 132, from 3 to 4 sellers | [The quarantine rule](https://lawfilesext.leg.wa.gov/law/wsr/2026/02/26-02-069.htm) bars sales. 1 of the 4 is common fennel, sold as seed for its leaves or for microgreens. The only fennel Washington's rule exempts is the bulbing kind. The microgreen pages don't say which kind theirs is. If the state exempts all of it, the count is 3. |
+| Washington | 3 to 4 of 132, from 3 to 4 sellers | [The quarantine rule](https://app.leg.wa.gov/wac/default.aspx?cite=16-752-620) bars sales of [the plants it lists](https://lawfilesext.leg.wa.gov/law/wsr/2026/02/26-02-069.htm). 1 of the 4 is common fennel, sold as seed for its leaves or for microgreens. The only fennel Washington's rule exempts is the bulbing kind. The microgreen pages don't say which kind theirs is. If the state exempts all of it, the count is 3. |
 
 Please don't add the states together: it's the same 19 sellers, and one listing can count in more than one state. The counts are
 small and depend on how strictly I read shipping. Minnesota's 6 would be 2 if I dropped pages that only name the states they don't
@@ -191,7 +191,7 @@ the limits are at [/data](https://bad-seed.vercel.app/data).
 **Impact & Sustainability: it helps a buyer do the right thing on the spot (swap the plant, report the listing), and it
 measured a real problem.**
 - A real number from real shop pages: **6 of 74** listings that name a regulated plant leave open a state where its sale ban is in
-  force today (3 of 38 without the biggest shop; 5 of the 6 were sold out that day). And the fair side: **32 of 74** are blocked by the seller in every state where the plant is on a law list.
+  force today (3 of 38 without the shop that had the most matches; 5 of the 6 were sold out that day). And the fair side: **32 of 74** are blocked by the seller in every state where the plant is on a law list.
 - **6 of 62** Minnesota-listed plants and **3 of 175** California-listed plants found for sale with shipping to that state, as data
   other people can download and recount.
 - My shop audit's name reader: **67 right vs 12** for plain name matching, on titles it never saw, and **88 right, 0 wrong** on a
@@ -207,8 +207,8 @@ measured a real problem.**
 
 ## What's next
 - Read the report office for more states (right now 3 have an email filled in).
-- Add Minnesota's separate list of prohibited water plants (its noxious weed list is already in).
-- Load Arizona's and Massachusetts's own lists (today they get the federal list only).
+- Add Minnesota's separate list of prohibited water plants (its noxious weed list is already in), and Arizona's and Massachusetts's own lists (today they get the federal list only).
+- Add the list entries a Dec 23 check found missing: at least 135, from 43 of the 85 lists. Today the app can miss those plants.
 - Publish the extension on the Chrome Web Store so people don't need Developer mode.
 - Re-read the lists on a schedule; every flagged answer already shows the day I read its list.
 - Write up the shop audit, share the anonymized data, and send both to the scientists who gave me advice.

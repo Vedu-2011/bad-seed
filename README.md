@@ -19,7 +19,7 @@ Made by Vedhanth Mellamputi for CrackleHacks 2026.
 - Says "Can't tell" when it sees that a name could mean more than one plant.
 - Suggests native swaps, and drafts a report that you send yourself.
 
-Arizona and Massachusetts get the federal list only, because I couldn't read their current official lists.
+Arizona and Massachusetts get the federal list only, because I couldn't read their current official lists. At least 135 entries from 43 of the lists aren't in the app yet, so it can miss a listed plant.
 Some lists only cover weed seeds in seed sold for planting, so those never count against a plant.
 A clean result is not a guarantee, and none of this is legal advice.
 

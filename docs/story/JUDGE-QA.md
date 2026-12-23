@@ -156,13 +156,14 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ## 10. What isn't done yet?
 
-**Say:** "It isn't on the Chrome Web Store yet, so you have to load it by hand. Arizona and Massachusetts only get the federal list, and 23 other places are marked as missing a list; for 8 of them it's the weed-law list, so some answers there can be too weak. The lists don't update by themselves, and no botanist has checked my plant matches. Next I'd fill in those lists, cut down the 'Can't tell' answers, and test it on lots of real shop pages."
+**Say:** "It isn't on the Chrome Web Store yet, so you have to load it by hand. Arizona and Massachusetts only get the federal list, and 23 other places are marked as missing a list; for 8 of them it's the weed-law list, so some answers there can be too weak. At least 135 entries from the lists I did load never made it into the app. The lists don't update by themselves, and no botanist has checked my plant matches. Next I'd fill in those lists, cut down the 'Can't tell' answers, and test it on lots of real shop pages."
 
 **Proof**
 - Not in the store: the write-up tells people to use Developer mode and "Load unpacked" (`docs/story/DEVPOST.md`, "The real extension"), and lists the store under "What's next" (same file).
 - Arizona and Massachusetts have no rows of their own in the bundle. What I tried is in `data/state-lists.json`, `not_loaded`. Test: `tests/state-lists.test.ts:148`.
 - Places missing one list: `missing_lists` in the bundle, 23 entries (AL, AR, CO, CT, DC, HI, ID, IN, KS, KY, LA, ME, MN, MS, NM, NV, OK, OR, RI, TN, UT, WI, WY). For 8 of them it's the weed-law list. When a result there is clean or only advice, the card says which list is missing (`extension/src/content.ts:262`).
-- 23 is what the app marks, not every gap: IL, MI, ND, NH, NJ, NY, SD, TX have no advice list loaded, and the app doesn't mark them.
+- 23 is what the app marks, not every gap: IL, MI, ND, NH, NJ, NY, SD, TX have no advice list loaded, and the app doesn't mark them. WI and WY have none either, and they're marked only for the weed-law list.
+- The 135 missing entries: question 18.
 - Lists on a schedule: `docs/story/DEVPOST.md`, "What's next". No botanist: `data/research/methods-note.md:59`.
 - "Can't tell" on 84 of 100 real shop titles, and no error rate on whole shop pages: question 2.
 - Report emails: 3 states so far (`lib/offices.ts:7`). Everywhere else you add the address.
@@ -186,13 +187,13 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ## 12. You found 6 listings out of 74. Is that the rate for online plant shops?
 
-**Say:** "No. It's 6 shops I picked, not a random sample, so it only tells you about those 6. One big shop had 3 of the 6 listings. Without that shop it's 3 of 38. And 5 of the 6 were sold out that day. What it shows is that a shop page can leave open a state that bans the sale. It doesn't show how often that happens everywhere."
+**Say:** "No. It's 6 shops I picked, not a random sample, so it only tells you about those 6. One shop had 3 of the 6 listings, and 36 of the 74. Without that shop it's 3 of 38. And 5 of the 6 were sold out that day. What it shows is that a shop page can leave open a state that bans the sale. It doesn't show how often that happens everywhere."
 
 **Proof**
 - The counts: `public/data/audit-public.json`, `counts.open_and_sale_ban_in_force` 6, `counts.page_confirms_species` 74, `counts.sellers_read` 6.
 - Shop by shop: `public/data/audit-by-shop.json`. The limits are written out in `docs/story/DEVPOST.md:143`.
 - The plants were Italian arum, butterfly bush and Scotch broom. The states were California, Oregon and Washington (same audit file, `headline_sentences`).
-- 22 more listings were open only where the plant is listed but selling it isn't banned yet, or where that variety is exempt. I don't count those (`counts.open_and_sale_not_banned_or_exempt`).
+- 22 more listings were open only where the plant is listed but its sale isn't banned today (18 are in New Jersey, where a ban starts in 2030), or where that variety is exempt. 4 more I couldn't settle. I don't count any of those (`counts.open_and_sale_not_banned_or_exempt`, `counts.open_but_cant_tell`).
 
 **If they push:** "Open" means the page doesn't rule the state out. I placed no orders, so checkout might still have blocked it.
 
@@ -203,7 +204,8 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Say:** "Because the app only says 'banned' when it has the quoted line loaded, and for California it doesn't yet. So it says 'On California's noxious weed list', which is true but weaker. In the audit, the state's selling rule was read for each open listing. California's bars selling its noxious weeds as nursery stock, and those Scotch brooms were sold as plants. What I couldn't settle is whether that rule covers seed."
 
 **Proof**
-- California's rule and the seed question: `data/research/CODEBOOK.md:146`. The links are in `docs/story/DEVPOST.md:157`.
+- California's rule is 3 CCR 3060.3, quoted and linked in `docs/story/DEVPOST.md:156`. The seed question is in `docs/story/DEVPOST.md:169`.
+- Claude read the selling rules for the audit, from official pages (`docs/story/DEVPOST.md:155`). `data/research/CODEBOOK.md:146` says the rule wasn't checked there. That line is about the separate four-state data.
 - Test: "Scotch broom: on the CA, OR and WA noxious lists, never 'banned from sale' (no quoted sale line)", `tests/live.test.ts:37`.
 - The rule that needs a quote: `lib/schema.ts:37`, `lib/copy.ts:84`.
 
@@ -213,7 +215,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ## 14. Doesn't this already exist?
 
-**Say:** "Good lookups exist. RISCC has a viewer that shows which states regulate a plant, and the Regulated Plants Database covers a lot of countries. But you have to go there and look the plant up by name. Mine works on the shop page, right where you're about to buy, and then it helps you swap the plant or report the listing."
+**Say:** "Good lookups exist. RISCC has a viewer that shows which states regulate a plant, and the Regulated Plants Database covers a lot of countries. But you have to leave the shop page and look it up there. Mine works on the shop page, right where you're about to buy, and then it helps you swap the plant or report the listing."
 
 **Proof**
 - Both are named and linked in the write-up: `docs/story/DEVPOST.md:67`.
@@ -225,11 +227,11 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ## 15. Were you allowed to read those shops' pages?
 
-**Say:** "I tried to be careful about that. For the four-state data I read each seller's Terms and robots.txt first, and I skipped 87 sellers, mostly because their rules said no, or I couldn't find or read their rules. That left 19. I read public pages only, with no logins and no orders. I didn't ask any seller for permission, and I say that in the codebook."
+**Say:** "I tried to be careful about that. For the four-state data I read each seller's Terms and robots.txt first, and I skipped 87 sellers, mostly because their rules said no, or I couldn't find or read their rules. That left 19. For the 6-shop audit I checked Terms too. I used public pages only, with no logins and no orders. I didn't ask any seller for permission, and I say that in the codebook."
 
 **Proof**
 - How sellers were picked, and "No seller was asked for permission": `data/research/CODEBOOK.md:162`. The 87 skipped, by reason: `data/research/CODEBOOK.md:43`.
-- The 6-shop audit: one request every 2 seconds, robots.txt obeyed, no logins, no orders (`public/data/audit-public.json:26`).
+- The 6-shop audit: one request every 2 seconds, robots.txt obeyed, no logins, no orders (`public/data/audit-public.json:26`). The Terms check is in `docs/story/DEVPOST.md:185`; my notes on it name shops, so they aren't in the repo.
 
 **If they push:** One thing went wrong. The four-state reader was set to 6 seconds between requests, but it timed a site's `www` address separately, so a few requests to the same shop were less than a second apart. I fixed it before the Oregon and Washington pages, and it's written down in `data/research/CODEBOOK.md:164`.
 
@@ -237,7 +239,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ## 16. How much of this did AI do?
 
-**Say:** "A lot of the building, and none of the answers you see in the app. Claude Code wrote most of the code from my plans, and Codex wrote some scripts and reviewed changes. I designed the app and chose the rules, like only saying 'banned' when I can quote the line. AI also did most of the reading for my shop data, and I say so there. But when you check a plant, no AI runs. It's plain code and lists, and it links the source for each list that names your plant."
+**Say:** "A lot of the building. Claude Code wrote most of the code from my plans, and Codex wrote some scripts and reviewed changes. I designed the app and chose the rules, like only saying 'banned' when I can quote the line. AI also did most of the reading for my shop data, and I say so there. But when you check a plant, no AI runs. It's plain code and lists, and it links the source for each list that names your plant."
 
 **Proof**
 - Who did what: `docs/story/DEVPOST.md:121`. No AI in the app or extension: `docs/story/DEVPOST.md:118`.
@@ -264,15 +266,17 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ## 18. How do you know your lists are right and up to date?
 
-**Say:** "Each row keeps a link to its source, the day I read it, and the date the list prints, if it prints one. All of them were read between December 20 and 23. But they don't update by themselves, so a rule that changes next month won't show up until I read that list again. That's why the date is on the card, and why I tell people to check with their state office before they buy."
+**Say:** "Each row links the official or council list it came from, with the day it was read, so you can check it yourself. I had Claude compare 420 sampled rows with the lists. 408 passed, 3 failed, and 9 couldn't be checked. The bigger problem was what wasn't there: at least 135 list entries never made it into the app, 48 of them from law lists. So the app can miss a listed plant until I add them. The lists were all read between December 20 and 23, and they don't update by themselves, so a rule that changes next month won't show up until I read that list again. That's why the date is on the card, and why I tell people to check with their state office before they buy."
 
 **Proof**
+- The check is on the branch `source-audit` (Dec 23), not merged yet: `source-audit:docs/SOURCE-AUDIT.md`. The missing entries are in `source-audit:docs/source-audit/dropped.json`: 135 with `covered` false, from 43 of the lists, 48 not advisory. It took up to 5 rows per list, so it's a check, not an error rate for the whole file.
+- One you can try: type saltcedar and pick North Dakota. The app says "Not on any list", but North Dakota's noxious weed list names it.
 - The bundle's rows carry `source_url`, `as_of` and `read_on`. 2,348 of the rows have no printed date, and the card says "no date printed" for those (`lib/copy.ts:100`).
 - The card prints each source with its date: `extension/src/content.ts:258`.
 - Re-reading on a schedule is still a plan: `docs/story/DEVPOST.md:213`.
 - Arizona and Massachusetts: their own sites turned my reader away, so I left their state lists out instead of using a copy I couldn't check (`data/state-lists.json:523`, `data/state-lists.json:535`).
 
-**If they push:** I've already found one big gap this way, in Minnesota (question 7).
+**If they push:** A review already caught one big gap, in Minnesota. That's question 7.
 
 ---
 
@@ -282,7 +286,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 **Proof**
 - First commit: `5092d85`, Dec 20 2026, 11:09 AM PT (`git log --reverse`).
-- The start time: `docs/RULES.md:4`. The prep notes, which say no code existed yet: `docs/PREP.md:1`.
+- The start time, and no code before it: `docs/RULES.md:4`, `docs/RULES.md:6`. The prep notes, which say no code existed yet: `docs/PREP.md:1`.
 - The write-up says the same: `docs/story/DEVPOST.md:98`, `docs/story/DEVPOST.md:99`.
 
 ---

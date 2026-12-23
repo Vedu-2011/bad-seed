@@ -44,7 +44,7 @@ sentence by sentence; every line is in `docs/story/LINE-CHECK.md`.
 | 4 plant lists behind the 517, checked Dec 20, 2026 | S2 | Recount: 4 lists for CA + US; `as_of` 2026-12-20 in the bundle. 82 of the 517 are only on the federal list | PROVEN |
 | 85 lists | D48, D77, D92, R25 | Recount: 85 different state + list names. README.md:16. `app/method/page.tsx` prints the same count | PROVEN |
 | 6,150 list rows | D77, D94 | Recount: `entries` = 6,150 | PROVEN |
-| 1,744 USDA plants | D94 | Recount: `taxa` = 1,744 | PROVEN |
+| 1,345 plants on the lists (said 1,744 until Dec 23) | D103 | Recount: distinct `usda_symbol` in `entries` = 1,345. The other 399 of the 1,744 in `taxa` are on no list, such as native swaps | PROVEN |
 | 48 states and Washington, D.C. | D78, D100, D211, R25 | Recount: 49 places, no AZ or MA. `tests/counts-and-dates.test.ts:15` | PROVEN |
 | Arizona and Massachusetts get the federal list only, and the app says so | D78, D178 | `tests/federal-only.test.ts:20-22`; `app/method/page.tsx:104` | PROVEN |
 | ...because I couldn't read their current official lists | D79 | `data/state-lists.json:395-407` (`not_loaded`, with the sites tried) | PROVEN |
@@ -117,7 +117,7 @@ sentence by sentence; every line is in `docs/story/LINE-CHECK.md`.
 |---|---|---|---|
 | 6 of 74 listings leave open a state where its sale ban is in force | D16, D121, D161, R23 | `public/data/audit-public.json:8,12,21` | PROVEN |
 | 6 of 74 is 8.1%, range 3.8% to 16.6%, and the six shops are not a random sample | Results table and under it | Wilson range from `public/data/audit-public.json:8,12`. I picked the shops; nobody drew them at random | PROVEN |
-| Without the biggest shop: 3 of 38 (7.9%), at 2 of 5 shops | Under the results table, Accomplishments, `/audit` | `public/data/audit-by-shop.json`; a test in `tests/review-050.test.ts` adds it up | PROVEN |
+| Without the shop with the most matches: 3 of 38 (7.9%), at 2 of 5 shops | Under the results table, Accomplishments, `/audit` | `public/data/audit-by-shop.json`; a test in `tests/review-050.test.ts` adds it up | PROVEN |
 | At 3 of 6 shops | D121 | `public/data/audit-public.json:4,18` | PROVEN |
 | Italian arum, butterfly bush, Scotch broom; CA, OR, WA | D121 | `public/data/audit-public.json:21`. A judge may ask why the app doesn't say "Banned from sale" for these: see the note under this table | PROVEN |
 | 32 of 74 are blocked by the seller in every state where the plant is on a law list | D162 | `public/data/audit-public.json:9,23` | PROVEN |
@@ -153,7 +153,7 @@ the app only says "banned" once the rule's exact line is in its data. `/audit` a
 | A plant counts only if the page prints the name, ships there, and could be ordered that day | D131-132 | `app/data/page.tsx:76`; `data/research/CODEBOOK.md` | PROVEN |
 | One listing can count in more than one state | D141-142 | `data/research/listings.csv`: Seller 01 and Seller 05 each have a tree of heaven row for both CA and MN, at the same price | PROVEN |
 | Claude read the pages; no botanist checked them; I bought nothing | D143-144 | `app/data/page.tsx:77,82` | PROVEN |
-| People can download and recount the data | D163-164 | `app/data/page.tsx:55-61`; `tests/data-page.test.ts:13`. The live files answer 200 (Dec 23). The sellers' names aren't in them, so "recount", not "check" | PROVEN |
+| People can download and recount the data | D163-164 | `app/data/page.tsx:55-61`; `tests/data-page.test.ts:16`. The live files answer 200 (Dec 23). The sellers' names aren't in them, so "recount", not "check" | PROVEN |
 
 ## Tests, build and history
 

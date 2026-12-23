@@ -78,7 +78,7 @@ export default function Method() {
         <li><strong>On the noxious weed list</strong>: a state or federal list that is law. Being on one doesn't always mean a shop can't sell it, so I don't say “banned” without a quoted line.</li>
         <li><strong>Depends on the variety</strong>: the list names only some kinds, like certain cultivars. I show which ones.</li>
         <li><strong>On the invasive list (advice, not a law)</strong>: a council or advisory list. It's good advice, but it is not a law.</li>
-        <li><strong>Not on any list I check</strong>: none of my lists name it. That doesn't make it native or harmless.</li>
+        <li><strong>Not on any list I check</strong>: none of the list rows I loaded name it. Some list entries are still missing (see <a href="#sources">Sources</a>), and it doesn't mean the plant is native or harmless.</li>
         <li><strong>I only have the federal list</strong>: the federal list doesn't name it, and I don't have your state's own lists yet. So I can't say more than that.</li>
         <li><strong>Can't tell</strong>: I couldn't match the name to exactly one plant. If the name fits a few plants, I say what each one is in your state and let you pick.</li>
         <li><strong>Dates</strong>: when a list says a plant comes off it on a date, like Wisconsin's updated list, I show the date instead of a plain yes or no.</li>
@@ -141,7 +141,7 @@ export default function Method() {
       {EXPERTS.map((x) => <ExpertBlock key={x.id} x={x} />)}
 
       <h2 id="sources">Sources</h2>
-      <p>{b.entries.length.toLocaleString("en-US")} list rows from {lists} lists: the federal noxious weed list (7 CFR 360.200) and lists for {countStates(states).replace(/\.$/, "")}. Each row comes from the law, a state page, or the page of the council or group that keeps the list. It keeps its link, the date the list prints, and the day I read it. {undated.toLocaleString("en-US")} rows come from lists that print no date, so those say “no date printed” and the day I read them. Every answer that a list flags shows its row with that link and those dates. “Not on any list” and “Can't tell” answers have no row to show. Lists checked {readWords(b.entries, b.as_of)}.</p>
+      <p>{b.entries.length.toLocaleString("en-US")} list rows from {lists} lists: the federal noxious weed list (7 CFR 360.200) and lists for {countStates(states).replace(/\.$/, "")}. Each row comes from the law, a state page, or the page of the council or group that keeps the list. It keeps its link, the date the list prints, and the day I read it. {undated.toLocaleString("en-US")} rows come from lists that print no date, so those say “no date printed” and the day I read them. Every answer that a list flags shows its row with that link and those dates. “Not on any list” and “Can't tell” answers have no row to show. Lists checked {readWords(b.entries, b.as_of)}. On Dec 23, 2026 Claude compared the lists with my rows again and found at least 135 entries, from 43 of the lists, that never made it into the app. Until I add them, the app can miss those plants.</p>
       <p><a href="/data">See the plant listing data</a>: listed plants I found for sale online in Minnesota, California, Oregon and Washington, with the files to download.</p>
 
       <h2 id="coverage">What I check in each state</h2>

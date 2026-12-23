@@ -29,9 +29,9 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | 85, 103 | 6,150 list rows | `public-data/live/bundle.json` → `entries.length` (recount: 6150) | N7 |
 | 55, 86, 101 | 85 lists | `public-data/live/bundle.json` → distinct lists (recount: 85) | N8 |
 | 86, 109, 244 | 48 states and Washington, D.C. | `public-data/live/bundle.json` (probe: `loadStates()` = 49 places, no AZ or MA); /extension prints the same words | N9 |
-| 86, 211 | Arizona and Massachusetts get the federal list only | `/method` coverage table; probe: AZ and MA not in `loadStates()` | N21 |
+| 86, 210 | Arizona and Massachusetts get the federal list only | `/method` coverage table; probe: AZ and MA not in `loadStates()` | N21 |
 | 87-88 | Lists checked Dec 20 to 23, 2026 | `public-data/live/bundle.json` → `read_on` = 2026-12-20 for 77 lists, 2026-12-23 for the other 8 | N19 |
-| 103 | 1,744 USDA plants | `public-data/live/bundle.json` → `taxa.length` (recount: 1744) | N10 |
+| 103 | 1,345 plants on the lists | `public-data/live/bundle.json` → distinct `entries[].usda_symbol` (recount: 1345) | N10 |
 | 73, 182 | "Banned from sale" for 13 states | recount: states with a sale_ban row that carries a quoted line = AR, CT, FL, ME, MN, MS, MT, NH, NY, OH, PA, TX, UT; label rule `lib/copy.ts:9` | N11 |
 | 83, 187, 209 | Office email filled in for 3 states (CA, OR, WA) | `lib/offices.ts:8-10` | N12 |
 | 109 | 1,928 plant-and-state swap lists | native-swap data in `public-data/live/` (probe: 49 keys, sum 1928) | N13 |
@@ -45,7 +45,7 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | 20, 169, 195 | CA: 3 of 175, 2 sellers | same file → `states[CA]` | N23 |
 | 22-23 | The 517 split: 265 on a law list, 252 only on advice lists | recount script in `NUMBERS.md`, from `public-data/live/bundle.json` (CA and US rows by `legal_effect`) | 517 note |
 | 23-24 | The "some": joint-vetch, tree of heaven, Scotch broom, all on California's noxious weed list, all sold as seed | the three names in 3 CCR 4500 and in the bundle's CCR 4500 rows; `data/research/listings.csv` CA-001, CA-004, CA-018; seed: the saved pages, outside this repo | 517 note, N23 |
-| 143-144, 194 | Without the biggest shop: 3 of 38 (7.9%), at 2 of 5 shops; that shop gave 36 of the 74 and 3 of the 6 | `public/data/audit-by-shop.json` | N1b |
+| 143-144, 194 | Without the shop with the most matches: 3 of 38 (7.9%), at 2 of 5 shops; that shop gave 36 of the 74 and 3 of the 6 | `public/data/audit-by-shop.json` | N1b |
 | 18-19, 144, 194 | 5 of the 6 were sold out the day I read them | `public/data/audit-by-shop.json` → `of_those_in_stock` (adds up to 1) | N1c |
 | 155-157, 169 | 3 CCR 3060.3 bars selling plants on California's noxious weed list as nursery stock | the rule on Cornell LII and CDFA's page, both linked in the write-up, read Dec 23 2026 | N23 |
 | 170 | OR: 1 to 3 of 133, 1 to 2 sellers, tree and shrub seed caveat | same file → `states[OR].open_question` (`plants_low`, `sellers_low`, `caveat`) and `plants_counted` | N24 |
@@ -53,6 +53,7 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | 174-175 | MN would be 2 or 14 under other shipping rules | same file → `states[MN].if_exclusion_lists_not_counted`, `if_general_us_shipping_counted` | N22 |
 | 19, 163, 176 | 19 sellers read, 87 skipped | same file → `sellers_checked`, sum of `sellers_skipped` | N26 |
 | 210 | Minnesota's noxious weed list is in the checker; its separate water-plant list isn't | `public-data/live/bundle.json`: MN has 311 advisory rows plus 62 rows from the noxious weed list (56 sale ban, 6 regulated); `missing_lists.MN` names the water-plant rule | — |
+| 211 | At least 135 list entries, from 43 of the 85 lists, aren't in the app | branch `source-audit` (not merged), `source-audit:docs/source-audit/dropped.json`: 135 entries with `covered` false. Recount after the data fix lands | — |
 
 ## Word claims
 

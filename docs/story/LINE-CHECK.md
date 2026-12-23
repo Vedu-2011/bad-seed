@@ -3,9 +3,9 @@
 Job ck8 020, Dec 23 2026, branch `story-line-check`. I went through each sentence and wrote down what proves it. If I had no proof, I
 softened the sentence to what I can prove. No sentence was dropped whole; claims inside sentences were cut, and they're listed below.
 
-- **Write-up** (`docs/story/DEVPOST.md`): 241 lines or sentences, 22 changed.
-- **README** (`README.md`): 141, 3 changed. The 85 list lines share one row, because a test checks them.
-- **/method** (`app/method/page.tsx`): 195. The text is the page as it renders, with the numbers filled in from the data files.
+- **Write-up** (`docs/story/DEVPOST.md`): 242 lines or sentences, 30 changed.
+- **README** (`README.md`): 142, 4 changed. The 85 list lines share one row, because a test checks them.
+- **/method** (`app/method/page.tsx`): 197. The text is the page as it renders, with the numbers filled in from the data files.
 
 How to read it: **kept** = the source backs the words as they are. **changed** = reworded in this job. **new** = added in this job.
 "Outside this repo" means the proof is in my own notes or the audit folder, so a reader can't open it from here. Four things rest on
@@ -17,6 +17,9 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 - Line 17 (row 11)
   - Before: I checked 6 online plant shops myself: **6 of 74 listings whose pages name a regulated plant leave open a state where that state's sale ban is in force today.**
   - Now: I checked 6 online plant shops: **6 of 74 listings whose pages name a regulated plant leave open a state where that state's sale ban is in force today.**
+- Line 22 (row 16)
+  - Before: The 517 in my tagline counts every plant on four lists: 265 are on a law list, California's own or the federal one, and the other 252 are only on advice lists.
+  - Now: The 517 in my tagline counts the plants on four lists that I could match to a USDA name: 265 are on a law list, California's own or the federal one, and the other 252 are only on advice lists.
 - Line 48 (row 38)
   - Before: The same card appears on the page.
   - Now: If it can read a plant name there, the same card appears on the page.
@@ -34,13 +37,22 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
   - Now: The rules differ from state to state, and the lists are spread over dozens of state websites, PDFs and laws.
 - Line 67 (rows 52 to 54)
   - Before: So I built the thing that looks it up for you, on the page where you're about to buy.
-  - Now: Good lookups exist: [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/) shows which states regulate a plant, and the [Regulated Plants Database](https://regulatedplants.unu.edu/) covers 13 countries and blocs. But you have to go there and look the plant up by name. So I built one that works on the page where you're about to buy.
+  - Now: Good lookups exist: [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/) shows which states regulate a plant, and the [Regulated Plants Database](https://regulatedplants.unu.edu/) covers 13 countries and blocs. But you have to leave the shop page and look it up there. So I built one that works on the page where you're about to buy.
 - Line 70 (row 56)
   - Before: **Creativity & Innovation: you open a plant at any online shop.
   - Now: **Creativity & Innovation: you open a plant page at an online shop.
 - Line 74 (row 63)
   - Before: If a name could be more than one plant, it says "Can't tell" and shows each possibility it finds.
   - Now: If it sees that a name fits more than one plant, it says "Can't tell" and shows each possibility it finds.
+- Line 102 (row 94)
+  - Before: Each row keeps its source link, the date the list prints (if it prints one), the day I read it, and what it legally does (sale ban, on a law list, advice only, seed law).
+  - Now: Each row keeps its source link, the date the list prints (if it prints one), the day I read it, and what it legally does (sale ban, allowed with rules, on a law list, or advice only).
+- Line 103 (row 95)
+  - Before: That's 6,150 rows tied to 1,744 USDA plants.
+  - Now: That's 6,150 rows covering 1,345 plants, each matched to a USDA symbol.
+- Line 104 (row 97)
+  - Before: Every plant is matched to the [USDA PLANTS database](https://plants.usda.gov) symbol, with its synonyms and common names.
+  - Now: Every plant in the app is matched to the [USDA PLANTS database](https://plants.usda.gov) symbol, with its synonyms and common names.
 - Line 105 (row 98)
   - Before: The name reader strips sizes, pot numbers and prices, handles "Barberry, Japanese" style names, and says "Can't tell" when a name fits more than one plant.
   - Now: The name reader strips sizes, pot numbers and prices, handles "Barberry, Japanese" style names, and says "Can't tell" when it sees that a name fits more than one plant.
@@ -61,17 +73,23 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
   - Now: | Oregon | 1 to 3 of 133, from 1 to 2 sellers | [The quarantine rule](https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=317876) bars sales. 2 of the 3 are sold as tree or shrub seed. Oregon's rule exempts "agricultural seed" (defined in [ORS 633.511](https://www.oregonlegislature.gov/bills_laws/ors/ors633.html)). If the state reads that to cover them, the count is 1. |
 - Line 171 (row 166)
   - Before: | Washington | 3 to 4 of 132, from 3 to 4 sellers | The quarantine rule bars sales. 1 of the 4 is common fennel, sold as seed for its leaves or for microgreens. The only fennel Washington's rule exempts is the bulbing kind. The microgreen pages don't say which kind theirs is. If the state exempts all of it, the count is 3. |
-  - Now: | Washington | 3 to 4 of 132, from 3 to 4 sellers | [The quarantine rule](https://lawfilesext.leg.wa.gov/law/wsr/2026/02/26-02-069.htm) bars sales. 1 of the 4 is common fennel, sold as seed for its leaves or for microgreens. The only fennel Washington's rule exempts is the bulbing kind. The microgreen pages don't say which kind theirs is. If the state exempts all of it, the count is 3. |
+  - Now: | Washington | 3 to 4 of 132, from 3 to 4 sellers | [The quarantine rule](https://app.leg.wa.gov/wac/default.aspx?cite=16-752-620) bars sales of [the plants it lists](https://lawfilesext.leg.wa.gov/law/wsr/2026/02/26-02-069.htm). 1 of the 4 is common fennel, sold as seed for its leaves or for microgreens. The only fennel Washington's rule exempts is the bulbing kind. The microgreen pages don't say which kind theirs is. If the state exempts all of it, the count is 3. |
 - Line 181 (row 178)
   - Before: I had to read each state's rule and keep the words honest: "Banned from sale" appears for only 13 states, each with the quoted line.
   - Now: So "Banned from sale" appears for only 13 states, each with a quoted line from the state's rule or an official page about it.
 - Line 184 (row 182)
   - Before: When a line could go either way, the app now asks instead of guessing.
   - Now: When a line could go either way, the paste box now asks instead of guessing.
+- Line 193 (row 192)
+  - Before: A real number from real shop pages: **6 of 74** listings that name a regulated plant leave open a state where its sale ban is in force today (3 of 38 without the biggest shop; 5 of the 6 were sold out that day).
+  - Now: A real number from real shop pages: **6 of 74** listings that name a regulated plant leave open a state where its sale ban is in force today (3 of 38 without the shop that had the most matches; 5 of the 6 were sold out that day).
 - Line 195 (row 194)
   - Before: **6 of 62** Minnesota-listed plants and **3 of 175** California-listed plants found for sale with shipping to that state, as data other people can download and check.
   - Now: **6 of 62** Minnesota-listed plants and **3 of 175** California-listed plants found for sale with shipping to that state, as data other people can download and recount.
-- Line 214 (row 212)
+- Line 210 (rows 208 to 210)
+  - Before: Add Minnesota's separate list of prohibited water plants (its noxious weed list is already in). Load Arizona's and Massachusetts's own lists (today they get the federal list only).
+  - Now: Add Minnesota's separate list of prohibited water plants (its noxious weed list is already in), and Arizona's and Massachusetts's own lists (today they get the federal list only). Add the list entries a Dec 23 check found missing: at least 135, from 43 of the 85 lists. Today the app can miss those plants.
+- Line 214 (row 213)
   - Before: Write up the shop audit with the scientists who helped, and share the anonymized data.
   - Now: Write up the shop audit, share the anonymized data, and send both to the scientists who gave me advice.
 
@@ -80,15 +98,19 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 - Line 19 (row 17)
   - Before: Says "Can't tell" when a name could mean more than one plant.
   - Now: Says "Can't tell" when it sees that a name could mean more than one plant.
-- Line 27 (row 23)
+- Line 22 (row 20)
+  - Before: (nothing)
+  - Now: At least 135 entries from 43 of the lists aren't in the app yet, so it can miss a listed plant.
+- Line 27 (row 24)
   - Before: You need Node 22 or newer.
   - Now: Use Node 22 or newer.
-- Line 45 (row 34)
+- Line 45 (row 35)
   - Before: `data/state-lists.json`: lists for six states and Washington, D.C. that I read by hand, line by line (loaded by `scripts/add-state-lists.mjs`)
   - Now: `data/state-lists.json`: lists for six states and Washington, D.C. added on Dec 23, copied line by line from the official lists (loaded by `scripts/add-state-lists.mjs`)
 
 ## What changed on /method
 
+- "none of my lists name it" → "none of the list rows I loaded name it. Some list entries are still missing". My source check of Dec 23 found at least 135 that never reached the app. Sources now says so too (new).
 - "If a name could be more than one plant" → "If I see that a name fits more than one plant". Some loose names still get read as one plant.
 - "I don't say “banned” unless the law says so" → "without a quoted line". For 7 of the 13 states the quote is from an official page about the rule.
 - New: the scores on 100 real shop titles, their limits, and two links. The write-up said the page showed both readers' scores, and the real-title score was missing.
@@ -96,6 +118,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 - The AI step runs "only when my rules say “Can't tell”" → "only when my rules find no match for a name". It doesn't run when a name fits several plants.
 - "measures real shop pages or whether each state's answer is right" → "reads a whole shop page or checks whether each state's answer is right".
 - "Each row was read from the state's own page or law" → "Each row comes from the law, a state page, or the page of the council or group that keeps the list."
+- Dr. Huebner's study: "held back seedlings" → "likely holds back some newly seeded plants", which is what her abstract says. The text is in `lib/experts.ts`, and only this page uses it. The app's own card still has the old words (`lib/swap-notes.ts:17`).
 - Arizona and Massachusetts: "because I haven't loaded their own lists yet" → "because I couldn't read their current official lists".
 
 ## The write-up, line by line
@@ -117,7 +140,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 13 | 19 | I counted which states a page leaves open, not what was in stock.) | `public/data/audit-public.json`, limits | kept |
 | 14 | 19 | Then I checked 19 online plant sellers against state lists: **6 of Minnesota's 62 listed plants, and 3 of California's 175, were for sale with shipping to the state that lists them.** | `data/research/stats.json`: Minnesota 6 of 62, California 3 of 175, 19 sellers | kept |
 | 15 | 22 | (175 is California's noxious weed list only. | `data/research/stats.json`, California `listed_plants`; `data/research/CODEBOOK.md` line 146 | kept |
-| 16 | 22 | The 517 in my tagline counts every plant on four lists: 265 are on a law list, California's own or the federal one, and the other 252 are only on advice lists. | `public-data/live/bundle.json`, split by `legal_effect`, recount in `docs/story/NUMBERS.md` | kept |
+| 16 | 22 | The 517 in my tagline counts the plants on four lists that I could match to a USDA name: 265 are on a law list, California's own or the federal one, and the other 252 are only on advice lists. | `public-data/live/bundle.json`, split by `legal_effect`, recount in `docs/story/NUMBERS.md`. My source check found 20 California list entries that never reached the app, so "every plant" was too much | changed |
 | 17 | 23 | The "some" in my tagline is those 3 plants: joint-vetch, tree of heaven and Scotch broom. | `data/research/listings.csv` CA-001, CA-004, CA-018 | kept |
 | 18 | 24 | All 3 are on California's noxious weed list, and all 3 were sold as seed.) | 3 CCR 4500 rows in the bundle; seed: the saved pages, outside this repo | kept |
 | 19 | 26 | **Reading a plant's name off a messy shop title is the hard part.** | Opinion, backed by the next rows | kept |
@@ -153,8 +176,8 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 49 | 63 | Online, a plant can be offered to buyers in a state that bans its sale. | `public/data/audit-public.json` (`open_and_sale_ban_in_force`) | kept |
 | 50 | 64 | The rules differ from state to state, and the lists are spread over dozens of state websites, PDFs and laws. | `public-data/live/bundle.json`: 85 lists, each with its own link. "Different in every state" was not checked | changed |
 | 51 | 64 | As Michigan ecologist Jo Latimore told Bridge Magazine, asking people to look up their state's laws before they buy a plant is "a lot to ask of a consumer" ([Bridge Michigan, 2019](https://www.bridgemi.com/michigan-environment-watch/invasive-plants-choke-michigan-waters-so-why-can-anyone-order-them)). | Bridge Michigan, 2019, `docs/story/OPENER-OPTIONS.md:29` | kept |
-| 52 | 67 | Good lookups exist: [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/) shows which states regulate a plant, and the [Regulated Plants Database](https://regulatedplants.unu.edu/) covers 13 countries and blocs. | Both pages linked in the line. RISCC opened Dec 23; the 13 is from an earlier look-alike check, not recounted | changed |
-| 53 | 67 | But you have to go there and look the plant up by name. | The two linked pages, as above | changed |
+| 52 | 67 | Good lookups exist: [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/) shows which states regulate a plant, and the [Regulated Plants Database](https://regulatedplants.unu.edu/) covers 13 countries and blocs. | Both pages linked in the line. RISCC opened Dec 23 (it also lists by state, so "by name" went); the 13 is from an earlier look-alike check, not recounted | changed |
+| 53 | 67 | But you have to leave the shop page and look it up there. | The two linked pages, as above | changed |
 | 54 | 67 | So I built one that works on the page where you're about to buy. | `extension/manifest.json:6`, `extension/src/popup.ts:23` | changed |
 | 55 | 69 | ## What it does | Heading or label, no claim | kept |
 | 56 | 70 | **Creativity & Innovation: you open a plant page at an online shop. | `extension/src/popup.ts:23` | changed |
@@ -195,10 +218,10 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 91 | 99 | First commit: Dec 20, 2026, 11:09 AM PT. | `git log --reverse`, commit 5092d85 | kept |
 | 92 | 101 | **Lists.** | Heading or label, no claim | kept |
 | 93 | 101 | I collected 85 lists from state and federal sources: state noxious weed laws, state invasive-plant councils, and the federal noxious weed list. | `public-data/live/bundle.json`, distinct `list_name`; one line each in `README.md` | kept |
-| 94 | 102 | Each row keeps its source link, the date the list prints (if it prints one), the day I read it, and what it legally does (sale ban, on a law list, advice only, seed law). | `lib/schema.ts`; `tests/live.test.ts:66`, `tests/review-040.test.ts:59` | kept |
-| 95 | 103 | That's 6,150 rows tied to 1,744 USDA plants. | `public-data/live/bundle.json` (`entries` 6,150, `taxa` 1,744) | kept |
+| 94 | 102 | Each row keeps its source link, the date the list prints (if it prints one), the day I read it, and what it legally does (sale ban, allowed with rules, on a law list, or advice only). | `lib/schema.ts`; `tests/live.test.ts:66`, `tests/review-040.test.ts:59` | changed |
+| 95 | 103 | That's 6,150 rows covering 1,345 plants, each matched to a USDA symbol. | `public-data/live/bundle.json` (`entries` 6,150, distinct `usda_symbol` 1,345). It said 1,744, which also counts plants on no list | changed |
 | 96 | 104 | **Names.** | Heading or label, no claim | kept |
-| 97 | 104 | Every plant is matched to the [USDA PLANTS database](https://plants.usda.gov) symbol, with its synonyms and common names. | `public-data/live/bundle.json` (`taxa`), `lib/match.ts` | kept |
+| 97 | 104 | Every plant in the app is matched to the [USDA PLANTS database](https://plants.usda.gov) symbol, with its synonyms and common names. | `public-data/live/bundle.json` (`taxa`), `lib/match.ts`. Entries I could not match were left out, so "in the app" was added | changed |
 | 98 | 105 | The name reader strips sizes, pot numbers and prices, handles "Barberry, Japanese" style names, and says "Can't tell" when it sees that a name fits more than one plant. | `tests/verdict.test.ts:34`, `tests/review-050.test.ts:18`, `lib/verdict.ts:259` | changed |
 | 99 | 107 | **Verdicts.** | Heading or label, no claim | kept |
 | 100 | 107 | One pure function decides the verdict for (plant, state). | `lib/verdict.ts:30` | kept |
@@ -206,7 +229,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 102 | 109 | **Native swaps.** | Heading or label, no claim | kept |
 | 103 | 109 | From USDA PLANTS native ranges: 48 states and Washington, D.C., 1,928 plant-and-state swap lists. | `public-data/live/swaps_by_state.json`, recount in `docs/story/NUMBERS.md` | kept |
 | 104 | 109 | A swap is never on that state's lists. | `tests/review-070.test.ts:50` | kept |
-| 105 | 110 | Most flagged plants don't have a swap yet. | 40 plants have a swap somewhere, of 1,744: `public-data/live/swaps_by_state.json` | kept |
+| 105 | 110 | Most flagged plants don't have a swap yet. | 40 plants have a swap somewhere, of 1,345 listed plants: `public-data/live/swaps_by_state.json` | kept |
 | 106 | 111 | **Shop audit.** | Heading or label, no claim | kept |
 | 107 | 111 | A polite crawler (robots.txt obeyed, one request every 2 seconds, no logins, no orders) read 15,465 listings at 6 shops on Dec 20, 2026. | `public/data/audit-public.json` (`listings_read` and line 26) | kept |
 | 108 | 112 | 2,181 matched a USDA plant, and 112 of those were on a state's law list. | `public/data/audit-public.json` (`matched_to_usda_plant`, `on_a_state_law_list_by_resolver`) | kept |
@@ -265,9 +288,9 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 161 | 163 | A plant counts only if the page prints its listed scientific name (or a listed synonym), shows shipping to that state, and let me order it that day. | `tests/research.test.ts:23`; `data/research/CODEBOOK.md` | kept |
 | 162 | 166 | \| State \| Listed plants found for sale, shipping to that state \| What that state's list does \| | Heading or label, no claim | kept |
 | 163 | 168 | \| **Minnesota** \| **6 of 62**, from 4 sellers \| [State list](https://www.lrl.mn.gov/docs/2026/mandated/260239.pdf). 4 are prohibited or restricted. The other 2 are "specially regulated": they can still be sold, with extra rules. \| | `data/research/stats.json`; list linked; `tests/data-page.test.ts:46` | changed |
-| 164 | 169 | \| **California** \| **3 of 175**, from 2 sellers \| A [noxious weed list](https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf). A separate state rule, 3 CCR 3060.3, bars selling plants on it as nursery stock. All 3 I found were sold as seed, and I couldn't settle whether that rule covers seed. \| | `data/research/stats.json`; `data/research/CODEBOOK.md` line 146; list linked | changed |
+| 164 | 169 | \| **California** \| **3 of 175**, from 2 sellers \| A [noxious weed list](https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf). A separate state rule, 3 CCR 3060.3, bars selling plants on it as nursery stock. All 3 I found were sold as seed, and I couldn't settle whether that rule covers seed. \| | `data/research/stats.json`; the rule is linked and quoted at line 156; list linked | changed |
 | 165 | 170 | \| Oregon \| 1 to 3 of 133, from 1 to 2 sellers \| [The quarantine rule](https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=317876) bars sales. 2 of the 3 are sold as tree or shrub seed. Oregon's rule exempts "agricultural seed" (defined in [ORS 633.511](https://www.oregonlegislature.gov/bills_laws/ors/ors633.html)). If the state reads that to cover them, the count is 1. \| | `data/research/stats.json` (`open_question`); `data/research/CODEBOOK.md` lines 148 to 150; rule and ORS 633.511 linked | changed |
-| 166 | 171 | \| Washington \| 3 to 4 of 132, from 3 to 4 sellers \| [The quarantine rule](https://lawfilesext.leg.wa.gov/law/wsr/2026/02/26-02-069.htm) bars sales. 1 of the 4 is common fennel, sold as seed for its leaves or for microgreens. The only fennel Washington's rule exempts is the bulbing kind. The microgreen pages don't say which kind theirs is. If the state exempts all of it, the count is 3. \| | `data/research/stats.json` (`open_question`); `data/research/CODEBOOK.md` line 154; rule linked | changed |
+| 166 | 171 | \| Washington \| 3 to 4 of 132, from 3 to 4 sellers \| [The quarantine rule](https://app.leg.wa.gov/wac/default.aspx?cite=16-752-620) bars sales of [the plants it lists](https://lawfilesext.leg.wa.gov/law/wsr/2026/02/26-02-069.htm). 1 of the 4 is common fennel, sold as seed for its leaves or for microgreens. The only fennel Washington's rule exempts is the bulbing kind. The microgreen pages don't say which kind theirs is. If the state exempts all of it, the count is 3. \| | `data/research/stats.json` (`open_question`); `data/research/CODEBOOK.md` line 154; WAC 16-752-620 opened Dec 23 (it bars sales), and WSR 26-02-069 has the plant list | changed |
 | 167 | 173 | Please don't add the states together: it's the same 19 sellers, and one listing can count in more than one state. | `data/research/CODEBOOK.md:187` | kept |
 | 168 | 173 | The counts are small and depend on how strictly I read shipping. | `data/research/stats.json` (`if_exclusion_lists_not_counted`, `if_general_us_shipping_counted`) | kept |
 | 169 | 174 | Minnesota's 6 would be 2 if I dropped pages that only name the states they don't ship to, and 14 if I counted every shop that just says it ships in the U.S. | `data/research/stats.json`, Minnesota, same two keys | kept |
@@ -293,7 +316,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 189 | 188 | For the rest, the draft links the list's source and you add the address. | `tests/actions.test.ts:59` | kept |
 | 190 | 190 | ## Accomplishments that I'm proud of | Heading or label, no claim | kept |
 | 191 | 191 | **Impact & Sustainability: it helps a buyer do the right thing on the spot (swap the plant, report the listing), and it measured a real problem.** | Rows 192 to 195 | kept |
-| 192 | 193 | A real number from real shop pages: **6 of 74** listings that name a regulated plant leave open a state where its sale ban is in force today (3 of 38 without the biggest shop; 5 of the 6 were sold out that day). | `public/data/audit-public.json`; `public/data/audit-by-shop.json` | kept |
+| 192 | 193 | A real number from real shop pages: **6 of 74** listings that name a regulated plant leave open a state where its sale ban is in force today (3 of 38 without the shop that had the most matches; 5 of the 6 were sold out that day). | `public/data/audit-public.json`; `public/data/audit-by-shop.json` | changed |
 | 193 | 194 | And the fair side: **32 of 74** are blocked by the seller in every state where the plant is on a law list. | `public/data/audit-public.json` (`page_blocks_every_listed_state`) | kept |
 | 194 | 195 | **6 of 62** Minnesota-listed plants and **3 of 175** California-listed plants found for sale with shipping to that state, as data other people can download and recount. | `data/research/stats.json`; files at `app/data`. The page lets you recount, not prove every row | changed |
 | 195 | 197 | My shop audit's name reader: **67 right vs 12** for plain name matching, on titles it never saw, and **88 right, 0 wrong** on a sealed set. | `public/benchmark/resolver-heldout.json`; `scripts/benchmark/baseline-set1.json`; `public/benchmark/resolver-frozen-sealed-v2.json` | kept |
@@ -309,40 +332,41 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 205 | 206 | Test on names you never tuned on, or the score lies to you. | Opinion; compare rows 125 and 129 | kept |
 | 206 | 208 | ## What's next | Heading or label, no claim | kept |
 | 207 | 209 | Read the report office for more states (right now 3 have an email filled in). | Plan; 3 now: `lib/offices.ts:8` | kept |
-| 208 | 210 | Add Minnesota's separate list of prohibited water plants (its noxious weed list is already in). | Plan; `public-data/live/bundle.json` (`missing_lists`, Minnesota) | kept |
-| 209 | 211 | Load Arizona's and Massachusetts's own lists (today they get the federal list only). | Plan; `tests/federal-only.test.ts:20` | kept |
-| 210 | 212 | Publish the extension on the Chrome Web Store so people don't need Developer mode. | Plan; `docs/EXTENSION-STORE.md` | kept |
-| 211 | 213 | Re-read the lists on a schedule; every flagged answer already shows the day I read its list. | Plan; `tests/counts-and-dates.test.ts:52` | kept |
-| 212 | 214 | Write up the shop audit, share the anonymized data, and send both to the scientists who gave me advice. | Plan, now worded as one | changed |
-| 213 | 216 | ## What experts told me, and what I changed | Heading or label, no claim | kept |
-| 214 | 217 | **Dr. Cynthia Huebner, Research Botanist, USDA Forest Service (Northern Research Station).** | `docs/experts/EXPERTS.md`; `docs/FEEDBACK.md`: quote permission YES | kept |
-| 215 | 217 | I asked: after cutting down a tree of heaven, where and when should a gardener plant the native swap? | `lib/experts.ts:31` | kept |
-| 216 | 218 | She told me that once the tree is removed, "its impact (from any decomposing wood) will decrease," and that how fast "will depend on the amount of rain, soil type, and microbes present in the soil at the site." | `docs/experts/EXPERTS.md`, her exact words; `tests/experts.test.ts:17` | kept |
-| 217 | 220 | She suggested: "The wood from the tree(s) could be mulched and moved to a spot where the compounds can be allowed to leach out and then used as mulch for the planting area." | `docs/experts/EXPERTS.md`, her exact words; `tests/experts.test.ts:17` | kept |
-| 218 | 221 | Her study: [Huebner 2025, Invasive Plant Science and Management](https://doi.org/10.1017/inp.2025.10034). | DOI opened, `docs/story/RUBRIC.md:60` | kept |
-| 219 | 222 | **What I changed:** the tree-of-heaven swap note now says to take the dead wood off the spot, mulch it and let it leach somewhere else before using it, that the effect fades once the tree is gone, and that how fast depends on rain, soil and soil microbes, which is still being studied. | `lib/swap-notes.ts:29`, `tests/swap-notes.test.ts:21` | kept |
-| 220 | 226 | **A plant-invasion researcher at the University of Florida's UF/IFAS Assessment** told me UF wants a cultivar to be less likely to spread than its parent plant, and to be easy to tell apart from it; a cultivar that looks almost the same as its parent is a red flag. | `docs/experts/EXPERTS.md`; by role only, `tests/experts.test.ts:27` | kept |
-| 221 | 228 | **What I changed:** a cultivar name I know, or one the listing puts in quotes, now gets its parent plant's verdict, unless an official assessment list (like UF/IFAS's) documents that cultivar as sterile and easy to tell apart. | `tests/cultivars.test.ts:22`, `tests/cultivars.test.ts:74` | kept |
-| 222 | 229 | For a trade name I don't know, the app says "Depends on the variety" when a list names the plant. | `tests/live.test.ts:82` | kept |
-| 223 | 232 | **Dr. Samuel Chan, invasive species specialist, Oregon State University Sea Grant,** told me lists "are only fully effective as part of a layered biosecurity defense." | `docs/experts/EXPERTS.md`: permission YES; `tests/experts.test.ts:35` | kept |
-| 224 | 233 | **What I changed:** every clean result now says a list check is not a guarantee, because a list can't catch bugs, snails or weed seeds riding along in the pot. | `lib/verdict.ts:67`, `tests/honesty.test.ts:44` | kept |
-| 225 | 234 | `/method` links the U.S. Fish and Wildlife Service's hitchhiker planning (HACCP). | `app/method/page.tsx:135`, `lib/copy.ts:137` | kept |
-| 226 | 237 | **Not in the app yet.** | Heading or label, no claim | kept |
-| 227 | 237 | Prof. Nicholas Tippery (University of Wisconsin–Whitewater) told me knotweeds and their hybrids are hard to tell apart without DNA, and that lumping all three together "would be a good solution." | `docs/experts/EXPERTS.md`: permission YES; `tests/experts.test.ts:35` | kept |
-| 228 | 238 | Dr. Bethany Bradley (University of Massachusetts Amherst) told me to also check the states next door. | `docs/experts/EXPERTS.md`: permission YES; `lib/experts.ts:65` | kept |
-| 229 | 239 | `/method` says plainly that neither is built yet. | `tests/experts.test.ts:47` | kept |
-| 230 | 241 | ## Built with | Heading or label, no claim | kept |
-| 231 | 242 | TypeScript · Next.js 16 · React 19 · Zod · Chrome Extension (Manifest V3) · esbuild · Vitest · three.js, GSAP and Lenis (home page motion) · Python (data and audit scripts) · Vercel · USDA PLANTS Database · 7 CFR 360.200 federal noxious weed list · state noxious weed laws and state invasive-plant council lists for 48 states and Washington, D.C. (each one linked in the README) · Claude Code (built most of the code from my plans) · OpenAI Codex (code reviews, some data scripts and tests) | `package.json`; `README.md`; `public-data/live/bundle.json` | kept |
-| 232 | 247 | ## Links | Heading or label, no claim | kept |
-| 233 | 248 | Site: https://bad-seed.vercel.app | Link; site opened Dec 23 | kept |
-| 234 | 249 | Demo shop (made up, not a real store): https://bad-seed.vercel.app/demo-shop | Link; site opened Dec 23 | kept |
-| 235 | 250 | Extension zip: https://bad-seed.vercel.app/bad-seed-extension.zip | Link; site opened Dec 23 | kept |
-| 236 | 251 | How it decides: https://bad-seed.vercel.app/method | Link; site opened Dec 23 | kept |
-| 237 | 252 | Shop audit: https://bad-seed.vercel.app/audit | Link; site opened Dec 23 | kept |
-| 238 | 253 | Listing data for four states: https://bad-seed.vercel.app/data | Link; site opened Dec 23 | kept |
-| 239 | 254 | Code: https://github.com/Vedu-2011/bad-seed | Public repo, `docs/RULES.md` | kept |
-| 240 | 256 | Not legal advice. | `docs/RULES.md`; safety line, no claim | kept |
-| 241 | 256 | Check with your state agriculture office before you buy or sell. | Advice, no claim | kept |
+| 208 | 210 | Add Minnesota's separate list of prohibited water plants (its noxious weed list is already in), and Arizona's and Massachusetts's own lists (today they get the federal list only). | Plan; `public-data/live/bundle.json` (`missing_lists`, Minnesota); `tests/federal-only.test.ts:20` | changed |
+| 209 | 211 | Add the list entries a Dec 23 check found missing: at least 135, from 43 of the 85 lists. | `source-audit:docs/source-audit/dropped.json` (branch `source-audit`, not merged): 135 entries with `covered` false, from 43 of the lists | changed |
+| 210 | 211 | Today the app can miss those plants. | `source-audit:docs/source-audit/dropped.json` (branch `source-audit`, not merged): 135 entries with `covered` false, from 43 of the lists. Saltcedar in North Dakota answers "Not on any list" | changed |
+| 211 | 212 | Publish the extension on the Chrome Web Store so people don't need Developer mode. | Plan; `docs/EXTENSION-STORE.md` | kept |
+| 212 | 213 | Re-read the lists on a schedule; every flagged answer already shows the day I read its list. | Plan; `tests/counts-and-dates.test.ts:52` | kept |
+| 213 | 214 | Write up the shop audit, share the anonymized data, and send both to the scientists who gave me advice. | Plan, now worded as one | changed |
+| 214 | 216 | ## What experts told me, and what I changed | Heading or label, no claim | kept |
+| 215 | 217 | **Dr. Cynthia Huebner, Research Botanist, USDA Forest Service (Northern Research Station).** | `docs/experts/EXPERTS.md`; `docs/FEEDBACK.md`: quote permission YES | kept |
+| 216 | 217 | I asked: after cutting down a tree of heaven, where and when should a gardener plant the native swap? | `lib/experts.ts:31` | kept |
+| 217 | 218 | She told me that once the tree is removed, "its impact (from any decomposing wood) will decrease," and that how fast "will depend on the amount of rain, soil type, and microbes present in the soil at the site." | `docs/experts/EXPERTS.md`, her exact words; `tests/experts.test.ts:17` | kept |
+| 218 | 220 | She suggested: "The wood from the tree(s) could be mulched and moved to a spot where the compounds can be allowed to leach out and then used as mulch for the planting area." | `docs/experts/EXPERTS.md`, her exact words; `tests/experts.test.ts:17` | kept |
+| 219 | 221 | Her study: [Huebner 2025, Invasive Plant Science and Management](https://doi.org/10.1017/inp.2025.10034). | DOI opened, `docs/story/RUBRIC.md:60` | kept |
+| 220 | 222 | **What I changed:** the tree-of-heaven swap note now says to take the dead wood off the spot, mulch it and let it leach somewhere else before using it, that the effect fades once the tree is gone, and that how fast depends on rain, soil and soil microbes, which is still being studied. | `lib/swap-notes.ts:29`, `tests/swap-notes.test.ts:21` | kept |
+| 221 | 226 | **A plant-invasion researcher at the University of Florida's UF/IFAS Assessment** told me UF wants a cultivar to be less likely to spread than its parent plant, and to be easy to tell apart from it; a cultivar that looks almost the same as its parent is a red flag. | `docs/experts/EXPERTS.md`; by role only, `tests/experts.test.ts:27` | kept |
+| 222 | 228 | **What I changed:** a cultivar name I know, or one the listing puts in quotes, now gets its parent plant's verdict, unless an official assessment list (like UF/IFAS's) documents that cultivar as sterile and easy to tell apart. | `tests/cultivars.test.ts:22`, `tests/cultivars.test.ts:74` | kept |
+| 223 | 229 | For a trade name I don't know, the app says "Depends on the variety" when a list names the plant. | `tests/live.test.ts:82` | kept |
+| 224 | 232 | **Dr. Samuel Chan, invasive species specialist, Oregon State University Sea Grant,** told me lists "are only fully effective as part of a layered biosecurity defense." | `docs/experts/EXPERTS.md`: permission YES; `tests/experts.test.ts:35` | kept |
+| 225 | 233 | **What I changed:** every clean result now says a list check is not a guarantee, because a list can't catch bugs, snails or weed seeds riding along in the pot. | `lib/verdict.ts:67`, `tests/honesty.test.ts:44` | kept |
+| 226 | 234 | `/method` links the U.S. Fish and Wildlife Service's hitchhiker planning (HACCP). | `app/method/page.tsx:135`, `lib/copy.ts:137` | kept |
+| 227 | 237 | **Not in the app yet.** | Heading or label, no claim | kept |
+| 228 | 237 | Prof. Nicholas Tippery (University of Wisconsin–Whitewater) told me knotweeds and their hybrids are hard to tell apart without DNA, and that lumping all three together "would be a good solution." | `docs/experts/EXPERTS.md`: permission YES; `tests/experts.test.ts:35` | kept |
+| 229 | 238 | Dr. Bethany Bradley (University of Massachusetts Amherst) told me to also check the states next door. | `docs/experts/EXPERTS.md`: permission YES; `lib/experts.ts:65` | kept |
+| 230 | 239 | `/method` says plainly that neither is built yet. | `tests/experts.test.ts:47` | kept |
+| 231 | 241 | ## Built with | Heading or label, no claim | kept |
+| 232 | 242 | TypeScript · Next.js 16 · React 19 · Zod · Chrome Extension (Manifest V3) · esbuild · Vitest · three.js, GSAP and Lenis (home page motion) · Python (data and audit scripts) · Vercel · USDA PLANTS Database · 7 CFR 360.200 federal noxious weed list · state noxious weed laws and state invasive-plant council lists for 48 states and Washington, D.C. (each one linked in the README) · Claude Code (built most of the code from my plans) · OpenAI Codex (code reviews, some data scripts and tests) | `package.json`; `README.md`; `public-data/live/bundle.json` | kept |
+| 233 | 247 | ## Links | Heading or label, no claim | kept |
+| 234 | 248 | Site: https://bad-seed.vercel.app | Link; site opened Dec 23 | kept |
+| 235 | 249 | Demo shop (made up, not a real store): https://bad-seed.vercel.app/demo-shop | Link; site opened Dec 23 | kept |
+| 236 | 250 | Extension zip: https://bad-seed.vercel.app/bad-seed-extension.zip | Link; site opened Dec 23 | kept |
+| 237 | 251 | How it decides: https://bad-seed.vercel.app/method | Link; site opened Dec 23 | kept |
+| 238 | 252 | Shop audit: https://bad-seed.vercel.app/audit | Link; site opened Dec 23 | kept |
+| 239 | 253 | Listing data for four states: https://bad-seed.vercel.app/data | Link; site opened Dec 23 | kept |
+| 240 | 254 | Code: https://github.com/Vedu-2011/bad-seed | Public repo, `docs/RULES.md` | kept |
+| 241 | 256 | Not legal advice. | `docs/RULES.md`; safety line, no claim | kept |
+| 242 | 256 | Check with your state agriculture office before you buy or sell. | Advice, no claim | kept |
 
 ## The README, line by line
 
@@ -367,39 +391,40 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 17 | 19 | Says "Can't tell" when it sees that a name could mean more than one plant. | `lib/verdict.ts:259` | changed |
 | 18 | 20 | Suggests native swaps, and drafts a report that you send yourself. | `lib/actions.ts:26`, `lib/actions.ts:3` | kept |
 | 19 | 22 | Arizona and Massachusetts get the federal list only, because I couldn't read their current official lists. | `tests/federal-only.test.ts:20`; `data/state-lists.json` (`not_loaded`) | kept |
-| 20 | 23 | Some lists only cover weed seeds in seed sold for planting, so those never count against a plant. | `tests/review-040.test.ts:59` | kept |
-| 21 | 24 | A clean result is not a guarantee, and none of this is legal advice. | `lib/verdict.ts:67` | kept |
-| 22 | 26 | ## Run it | Heading or label, no claim | kept |
-| 23 | 27 | Use Node 22 or newer. | No file requires 22, so it is advice now, not "you need" | changed |
-| 24 | 30 | npm install | `package.json` | kept |
-| 25 | 31 | npm run ext:build   # builds the extension and the demo shop's copy of it (needs the zip command) | `package.json`; `scripts/build-extension.mjs` | kept |
-| 26 | 32 | npm run dev         # http://localhost:3050 | `package.json` (port 3050) | kept |
-| 27 | 35 | Checks: `npm run typecheck`, `npm test`, `npm run build`. | `package.json` | kept |
-| 28 | 37 | To load the extension from source, run `npm run ext:build`, open `chrome://extensions`, turn on Developer mode, click "Load unpacked" and choose `extension/dist`. | `scripts/build-extension.mjs` | kept |
-| 29 | 40 | ## Where things are | Heading or label, no claim | kept |
-| 30 | 41 | `app/`: the website | Folder `app/` | kept |
-| 31 | 42 | `extension/`: the Chrome extension (Manifest V3) | `extension/manifest.json` | kept |
-| 32 | 43 | `lib/`: the name matcher, the verdict rules and the wording, shared by the site and the extension | `lib/match.ts`, `lib/verdict.ts:30`, `lib/copy.ts:9` | kept |
-| 33 | 44 | `public-data/live/`: the plant and list data the app uses | Folder `public-data/live/` | kept |
-| 34 | 45 | `data/state-lists.json`: lists for six states and Washington, D.C. added on Dec 23, copied line by line from the official lists (loaded by `scripts/add-state-lists.mjs`) | `data/state-lists.json`; `tests/state-lists.test.ts:40`. "I read by hand" had no proof | changed |
-| 35 | 46 | `scripts/benchmark/`: the name-reading test, with [how to rerun it](scripts/benchmark/README.md) | `scripts/benchmark/README.md` | kept |
-| 36 | 47 | `tests/`: automated tests | Folder `tests/` | kept |
-| 37 | 49 | ## Sources | Heading or label, no claim | kept |
-| 38 | 50 | Plant names, synonyms and native ranges: [USDA PLANTS Database](https://plants.usda.gov) | `public-data/live/bundle.json` (`taxa`) | kept |
-| 39 | 51 | Advice from experts, and what I did with it: [docs/FEEDBACK.md](docs/FEEDBACK.md) | `docs/FEEDBACK.md` | kept |
-| 40 | 52 | The 85 lists, one line each. | `tests/readme.test.ts:9` | kept |
-| 41 | 52 | The date I use for each list is in `public-data/live/bundle.json`. | `public-data/live/bundle.json` (`as_of`) | kept |
-| 42–131 | 57–141 | The 85 list lines, one per list | `tests/readme.test.ts:9` checks each line against `public-data/live/bundle.json` | kept |
-| 132 | 145 | ## Built with | Heading or label, no claim | kept |
-| 133 | 146 | TypeScript, Next.js 16, React 19, Zod, esbuild, Vitest, a Manifest V3 Chrome extension, Python for the data and audit scripts, and Vercel. | `package.json`; `extension/manifest.json`; the Python audit scripts are outside this repo except `scripts/audit-by-shop.py` | kept |
-| 134 | 148 | **How AI helped:** I designed the app, chose the rules and checked the results. | My own account of my work; no file proves it. Kept on purpose | kept |
-| 135 | 148 | Claude Code wrote most of the code from my plans. | `docs/PROGRESS.md` | kept |
-| 136 | 149 | OpenAI Codex wrote some of the data scripts and tests and reviewed changes. | `docs/PROGRESS.md`; `docs/reviews` | kept |
-| 137 | 149 | No AI runs in the app or the extension: plain code makes every match and every verdict. | `lib/match.ts`, `lib/verdict.ts:30` | kept |
-| 138 | 151 | ## License | Heading or label, no claim | kept |
-| 139 | 152 | The code is under the [MIT License](LICENSE). | `LICENSE` | kept |
-| 140 | 152 | The listing data in `data/research/` is under [CC BY 4.0](data/research/LICENSE-DATA.md). | `data/research/LICENSE-DATA.md` | kept |
-| 141 | 153 | Not mine: the fonts Bricolage Grotesque and Hanken Grotesk (SIL Open Font License, texts in `public/design/fonts/`), the old plant pictures (public domain, sources in `docs/DESIGN.md`), plant names from the USDA PLANTS database, and the words of the official lists. | Font licences in `public/design/fonts`; sources named in the line | kept |
+| 20 | 22 | At least 135 entries from 43 of the lists aren't in the app yet, so it can miss a listed plant. | `source-audit:docs/source-audit/dropped.json` (branch `source-audit`, not merged): 135 entries with `covered` false, from 43 of the lists | changed |
+| 21 | 23 | Some lists only cover weed seeds in seed sold for planting, so those never count against a plant. | `tests/review-040.test.ts:59` | kept |
+| 22 | 24 | A clean result is not a guarantee, and none of this is legal advice. | `lib/verdict.ts:67` | kept |
+| 23 | 26 | ## Run it | Heading or label, no claim | kept |
+| 24 | 27 | Use Node 22 or newer. | No file requires 22, so it is advice now, not "you need" | changed |
+| 25 | 30 | npm install | `package.json` | kept |
+| 26 | 31 | npm run ext:build   # builds the extension and the demo shop's copy of it (needs the zip command) | `package.json`; `scripts/build-extension.mjs` | kept |
+| 27 | 32 | npm run dev         # http://localhost:3050 | `package.json` (port 3050) | kept |
+| 28 | 35 | Checks: `npm run typecheck`, `npm test`, `npm run build`. | `package.json` | kept |
+| 29 | 37 | To load the extension from source, run `npm run ext:build`, open `chrome://extensions`, turn on Developer mode, click "Load unpacked" and choose `extension/dist`. | `scripts/build-extension.mjs` | kept |
+| 30 | 40 | ## Where things are | Heading or label, no claim | kept |
+| 31 | 41 | `app/`: the website | Folder `app/` | kept |
+| 32 | 42 | `extension/`: the Chrome extension (Manifest V3) | `extension/manifest.json` | kept |
+| 33 | 43 | `lib/`: the name matcher, the verdict rules and the wording, shared by the site and the extension | `lib/match.ts`, `lib/verdict.ts:30`, `lib/copy.ts:9` | kept |
+| 34 | 44 | `public-data/live/`: the plant and list data the app uses | Folder `public-data/live/` | kept |
+| 35 | 45 | `data/state-lists.json`: lists for six states and Washington, D.C. added on Dec 23, copied line by line from the official lists (loaded by `scripts/add-state-lists.mjs`) | `data/state-lists.json`; `tests/state-lists.test.ts:40`. "I read by hand" had no proof | changed |
+| 36 | 46 | `scripts/benchmark/`: the name-reading test, with [how to rerun it](scripts/benchmark/README.md) | `scripts/benchmark/README.md` | kept |
+| 37 | 47 | `tests/`: automated tests | Folder `tests/` | kept |
+| 38 | 49 | ## Sources | Heading or label, no claim | kept |
+| 39 | 50 | Plant names, synonyms and native ranges: [USDA PLANTS Database](https://plants.usda.gov) | `public-data/live/bundle.json` (`taxa`) | kept |
+| 40 | 51 | Advice from experts, and what I did with it: [docs/FEEDBACK.md](docs/FEEDBACK.md) | `docs/FEEDBACK.md` | kept |
+| 41 | 52 | The 85 lists, one line each. | `tests/readme.test.ts:9` | kept |
+| 42 | 52 | The date I use for each list is in `public-data/live/bundle.json`. | `public-data/live/bundle.json` (`as_of`) | kept |
+| 43–132 | 57–141 | The 85 list lines, one per list (90 numbers, because my counter splits some lines at a period) | `tests/readme.test.ts:9` checks each line against `public-data/live/bundle.json` | kept |
+| 133 | 145 | ## Built with | Heading or label, no claim | kept |
+| 134 | 146 | TypeScript, Next.js 16, React 19, Zod, esbuild, Vitest, a Manifest V3 Chrome extension, Python for the data and audit scripts, and Vercel. | `package.json`; `extension/manifest.json`; the Python audit scripts are outside this repo except `scripts/audit-by-shop.py` | kept |
+| 135 | 148 | **How AI helped:** I designed the app, chose the rules and checked the results. | My own account of my work; no file proves it. Kept on purpose | kept |
+| 136 | 148 | Claude Code wrote most of the code from my plans. | `docs/PROGRESS.md` | kept |
+| 137 | 149 | OpenAI Codex wrote some of the data scripts and tests and reviewed changes. | `docs/PROGRESS.md`; `docs/reviews` | kept |
+| 138 | 149 | No AI runs in the app or the extension: plain code makes every match and every verdict. | `lib/match.ts`, `lib/verdict.ts:30` | kept |
+| 139 | 151 | ## License | Heading or label, no claim | kept |
+| 140 | 152 | The code is under the [MIT License](LICENSE). | `LICENSE` | kept |
+| 141 | 152 | The listing data in `data/research/` is under [CC BY 4.0](data/research/LICENSE-DATA.md). | `data/research/LICENSE-DATA.md` | kept |
+| 142 | 153 | Not mine: the fonts Bricolage Grotesque and Hanken Grotesk (SIL Open Font License, texts in `public/design/fonts/`), the old plant pictures (public domain, sources in `docs/DESIGN.md`), plant names from the USDA PLANTS database, and the words of the official lists. | Font licences in `public/design/fonts`; sources named in the line | kept |
 
 ## /method, line by line
 
@@ -419,8 +444,8 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 12 | I show which ones. | `lib/copy.ts:11` | kept |
 | 13 | On the invasive list (advice, not a law): a council or advisory list. | `lib/copy.ts:13` | kept |
 | 14 | It's good advice, but it is not a law. | `lib/copy.ts:13` | kept |
-| 15 | Not on any list I check: none of my lists name it. | `lib/copy.ts:14` | kept |
-| 16 | That doesn't make it native or harmless. | `lib/copy.ts:14` | kept |
+| 15 | Not on any list I check: none of the list rows I loaded name it. | `lib/copy.ts:14`. "None of my lists" was too much: some entries never got loaded | changed |
+| 16 | Some list entries are still missing (see Sources), and it doesn't mean the plant is native or harmless. | `source-audit:docs/source-audit/dropped.json` (branch `source-audit`, not merged): 135 entries with `covered` false, from 43 of the lists | changed |
 | 17 | I only have the federal list: the federal list doesn't name it, and I don't have your state's own lists yet. | `tests/review-040.test.ts:94` | kept |
 | 18 | So I can't say more than that. | `tests/review-040.test.ts:94` | kept |
 | 19 | Can't tell: I couldn't match the name to exactly one plant. | `lib/verdict.ts:259`; `tests/judge-walk.test.ts:52` | kept |
@@ -518,7 +543,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 111 | She said more research is needed. | `docs/experts/EXPERTS.md` | kept |
 | 112 | What I changed: a tree of heaven result now has a note under its native swaps: take the dead wood off the spot, let chipped wood sit somewhere else before you use it as mulch, and know that the timing is still being studied. | `lib/swap-notes.ts:29`; `tests/swap-notes.test.ts:21` | kept |
 | 113 | Her words are in the note, on the site and in the extension. | `lib/swap-notes.ts:29`; `tests/swap-notes.test.ts:21` | kept |
-| 114 | Her study: soil under decomposing tree of heaven wood held back seedlings for at least 18 months (Invasive Plant Science and Management, 2025) | Her abstract, `docs/story/RUBRIC.md:61` | kept |
+| 114 | Her study: soil under decomposing tree of heaven wood likely holds back some newly seeded plants for at least 18 months (Invasive Plant Science and Management, 2025) | Her abstract, `docs/story/RUBRIC.md:61` | changed |
 | 115 | A plant-invasion researcher at the University of Florida | Heading or label, no claim | kept |
 | 116 | Works on UF/IFAS's Assessment of Non-native Plants. | `docs/experts/EXPERTS.md`; `tests/experts.test.ts:27` | kept |
 | 117 | I didn't ask to quote this researcher, so this is my summary, by role only. | `docs/experts/EXPERTS.md`; `tests/experts.test.ts:27` | kept |
@@ -535,14 +560,14 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 128 | Invasive species specialist, Oregon State University Sea Grant. | `docs/experts/EXPERTS.md` | kept |
 | 129 | Email, Dec 20, 2026. | `docs/experts/EXPERTS.md` | kept |
 | 130 | Dr. Chan told me lists “are only fully effective as part of a layered biosecurity defense.” | `docs/experts/EXPERTS.md`, exact words; `tests/experts.test.ts:35` | kept |
-| 131 | A list can't catch bugs, snails or weed seeds riding along in a pot. | `docs/experts/EXPERTS.md`, exact words; `tests/experts.test.ts:35` | kept |
+| 131 | A list can't catch bugs, snails or weed seeds riding along in a pot. | `docs/experts/EXPERTS.md`, my summary | kept |
 | 132 | What I changed: every clean result now says a list check is not a guarantee. | `tests/honesty.test.ts:44`; `lib/copy.ts:137` | kept |
 | 133 | This page links the U.S. Fish and Wildlife Service's hitchhiker planning (HACCP) and California's invasive species list. | `tests/honesty.test.ts:44`; `lib/copy.ts:137` | kept |
 | 134 | Prof. Nicholas Tippery | Heading or label, no claim | kept |
 | 135 | University of Wisconsin–Whitewater. | `docs/experts/EXPERTS.md` | kept |
 | 136 | Advice about knotweeds. | `docs/experts/EXPERTS.md` | kept |
 | 137 | Email, December 2026. | `docs/experts/EXPERTS.md` | kept |
-| 138 | Knotweed species and their hybrids are hard to tell apart without a DNA test, and all of them are invasive in North America. | `docs/experts/EXPERTS.md`, exact words; `tests/experts.test.ts:35` | kept |
+| 138 | Knotweed species and their hybrids are hard to tell apart without a DNA test, and all of them are invasive in North America. | `docs/experts/EXPERTS.md`, my summary | kept |
 | 139 | Prof. Tippery told me lumping all three together “would be a good solution.” | `docs/experts/EXPERTS.md`, exact words; `tests/experts.test.ts:35` | kept |
 | 140 | Not in the app yet: my data still has Japanese knotweed, giant knotweed and their hybrid as three separate plants. | `tests/experts.test.ts:47`; knotweeds are separate rows in `public-data/live/bundle.json` | kept |
 | 141 | A state that lists only one can come back clean for the other two. | `tests/experts.test.ts:47`; knotweeds are separate rows in `public-data/live/bundle.json` | kept |
@@ -563,40 +588,42 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 156 | Every answer that a list flags shows its row with that link and those dates. | `tests/counts-and-dates.test.ts:52` | kept |
 | 157 | “Not on any list” and “Can't tell” answers have no row to show. | `tests/review-040.test.ts:134` | kept |
 | 158 | Lists checked Dec 20 to 23, 2026. | `public-data/live/bundle.json` (`read_on`) | kept |
-| 159 | See the plant listing data: listed plants I found for sale online in Minnesota, California, Oregon and Washington, with the files to download. | `app/data`; `data/research/stats.json` | kept |
-| 160 | What I check in each state | Heading or label, no claim | kept |
-| 161 | I check the federal list everywhere. | `lib/verdict.ts:30` | kept |
-| 162 | Arizona and Massachusetts get the federal list only, because I couldn't read their current official lists. | `data/state-lists.json` (`not_loaded`): the sites refused my reader | changed |
-| 163 | Seed laws aren't counted here. | `tests/state-lists.test.ts:193` | kept |
-| 164 | See all 50 states and Washington, D.C. [table: one row per state] | Table built from `public-data/live/bundle.json`; `tests/state-lists.test.ts:193` | kept |
-| 165 | Lists I don't have yet | Heading or label, no claim | kept |
-| 166 | Alabama: noxious weed list (not fetched) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 167 | Arkansas: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 168 | Colorado: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 169 | Connecticut: noxious weed list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 170 | Hawaii: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 171 | Idaho: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 172 | Indiana: noxious weed list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 173 | Kansas: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 174 | Kentucky: invasive council list (not fetched) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 175 | Louisiana: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 176 | Maine: invasive council list (not fetched) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 177 | Minnesota: separate list of prohibited water plants (not loaded) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 178 | Mississippi: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 179 | Nevada: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 180 | New Mexico: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 181 | Oklahoma: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 182 | Oregon: invasive council list (roster unavailable) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 183 | Rhode Island: noxious weed list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 184 | Tennessee: noxious weed list (not fetched) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 185 | Utah: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 186 | Washington, D.C.: noxious weed list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 187 | Wisconsin: noxious weed list (not fetched) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 188 | Wyoming: noxious weed list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
-| 189 | Native swaps | Heading or label, no claim | kept |
-| 190 | Swaps come from USDA PLANTS: I only suggest a plant USDA lists as native to your state, and never one that is on your state's lists. | `lib/actions.ts:26`; `tests/review-070.test.ts:50` | kept |
-| 191 | USDA doesn't publish sun or soil needs, so I don't claim a swap fits your yard. | `lib/actions.ts:26`; `tests/review-070.test.ts:50` | kept |
-| 192 | Limits | Heading or label, no claim | kept |
-| 193 | Lists change, and I may be behind. | Advice, no claim | kept |
-| 194 | This is not legal advice. | Advice, no claim | kept |
-| 195 | Check the linked source before you act. | Advice, no claim | kept |
+| 159 | On Dec 23, 2026 Claude compared the lists with my rows again and found at least 135 entries, from 43 of the lists, that never made it into the app. | `source-audit:docs/source-audit/dropped.json` (branch `source-audit`, not merged): 135 entries with `covered` false, from 43 of the lists | new |
+| 160 | Until I add them, the app can miss those plants. | `source-audit:docs/source-audit/dropped.json` (branch `source-audit`, not merged): 135 entries with `covered` false, from 43 of the lists | new |
+| 161 | See the plant listing data: listed plants I found for sale online in Minnesota, California, Oregon and Washington, with the files to download. | `app/data`; `data/research/stats.json` | kept |
+| 162 | What I check in each state | Heading or label, no claim | kept |
+| 163 | I check the federal list everywhere. | `lib/verdict.ts:30` | kept |
+| 164 | Arizona and Massachusetts get the federal list only, because I couldn't read their current official lists. | `data/state-lists.json` (`not_loaded`): the sites refused my reader | changed |
+| 165 | Seed laws aren't counted here. | `tests/state-lists.test.ts:193` | kept |
+| 166 | See all 50 states and Washington, D.C. [table: one row per state] | Table built from `public-data/live/bundle.json`; `tests/state-lists.test.ts:193` | kept |
+| 167 | Lists I don't have yet | Heading or label, no claim | kept |
+| 168 | Alabama: noxious weed list (not fetched) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 169 | Arkansas: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 170 | Colorado: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 171 | Connecticut: noxious weed list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 172 | Hawaii: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 173 | Idaho: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 174 | Indiana: noxious weed list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 175 | Kansas: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 176 | Kentucky: invasive council list (not fetched) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 177 | Louisiana: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 178 | Maine: invasive council list (not fetched) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 179 | Minnesota: separate list of prohibited water plants (not loaded) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 180 | Mississippi: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 181 | Nevada: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 182 | New Mexico: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 183 | Oklahoma: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 184 | Oregon: invasive council list (roster unavailable) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 185 | Rhode Island: noxious weed list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 186 | Tennessee: noxious weed list (not fetched) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 187 | Utah: invasive council list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 188 | Washington, D.C.: noxious weed list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 189 | Wisconsin: noxious weed list (not fetched) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 190 | Wyoming: noxious weed list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
+| 191 | Native swaps | Heading or label, no claim | kept |
+| 192 | Swaps come from USDA PLANTS: I only suggest a plant USDA lists as native to your state, and never one that is on your state's lists. | `lib/actions.ts:26`; `tests/review-070.test.ts:50` | kept |
+| 193 | USDA doesn't publish sun or soil needs, so I don't claim a swap fits your yard. | `lib/actions.ts:26`; `tests/review-070.test.ts:50` | kept |
+| 194 | Limits | Heading or label, no claim | kept |
+| 195 | Lists change, and I may be behind. | Advice, no claim | kept |
+| 196 | This is not legal advice. | Advice, no claim | kept |
+| 197 | Check the linked source before you act. | Advice, no claim | kept |
