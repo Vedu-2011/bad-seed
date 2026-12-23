@@ -12,18 +12,20 @@
 import { readFileSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, dirname } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const DATA = join(homedir(), "Hackathons/_data/cracklehacks/video");
 const { chromium } = await import(join(DATA, "node/node_modules/playwright-core/index.mjs"));
 const FONTS = join(dirname(fileURLToPath(import.meta.url)), "../public/design/fonts");
+// Embedded, because a page made with setContent may not load file:// fonts (it fell back to Helvetica without a warning).
+const font = (f) => `data:font/woff2;base64,${readFileSync(join(FONTS, f)).toString("base64")}`;
 
 const CAP_MAX_W = 1118; // px, caption box max width with padding; stays left of the Bad Seed card (x 1356) when CAP_X is 212
 const CAP_FONT = 38; // px
 
 const css = `
-@font-face { font-family: "Bricolage Grotesque"; src: url("${pathToFileURL(join(FONTS, "bricolage-latin.woff2"))}") format("woff2"); font-weight: 200 800; }
-@font-face { font-family: "Hanken Grotesk"; src: url("${pathToFileURL(join(FONTS, "hanken-latin.woff2"))}") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("${font("bricolage-latin.woff2")}") format("woff2"); font-weight: 200 800; }
+@font-face { font-family: "Hanken Grotesk"; src: url("${font("hanken-latin.woff2")}") format("woff2"); font-weight: 100 900; }
 html, body { margin: 0; background: transparent; width: 1920px; height: 1080px; overflow: hidden; }
 .cap { position: fixed; display: inline-block; max-width: ${CAP_MAX_W}px; padding: 18px 28px 20px; border-radius: 18px;
   background: rgba(26, 76, 51, 0.94); color: #F1EBD2; font: 600 ${CAP_FONT}px/1.28 "Hanken Grotesk", sans-serif;
@@ -31,7 +33,7 @@ html, body { margin: 0; background: transparent; width: 1920px; height: 1080px; 
 .label { display: inline-block; color: #F1EBD2; font: 700 64px/1.05 "Bricolage Grotesque", sans-serif; letter-spacing: -0.02em;
   max-width: 760px; }
 .panel { box-sizing: border-box; width: 360px; height: 360px; padding: 26px 28px; border-radius: 22px; background: #0C2A1B; color: #F1EBD2; }
-.panel .big { color: #F2C230; font: 800 176px/0.86 "Bricolage Grotesque", sans-serif; letter-spacing: -0.045em; }
+.panel .big { color: #F2C230; font: 800 176px/0.86 "Bricolage Grotesque", sans-serif; letter-spacing: -0.01em; }
 .panel .line { margin-top: 20px; font: 600 33px/1.12 "Bricolage Grotesque", sans-serif; letter-spacing: -0.015em; }
 .panel .src { margin-top: 12px; font: 500 19px/1.25 "Hanken Grotesk", sans-serif; }
 .label b { color: #F2C230; font-weight: 800; }
@@ -60,7 +62,9 @@ async function main() {
       const body = isCap ? esc(item.text) : item.text;
       const pos = isCap ? ` style="left:${job.capX}px;bottom:${job.capBottom}px"` : "";
       await page.setContent(`<style>${css}</style><div id="x" class="${item.kind}"${pos}>${body}</div>`);
-      await page.evaluate(() => document.fonts.ready);
+      const fonts = await page.evaluate(async () => { await document.fonts.ready;
+        return [...document.fonts].map((f) => f.status); });
+      if (!fonts.includes("loaded") || fonts.includes("error")) throw new Error(`the caption fonts did not load (${fonts})`);
       const el = page.locator("#x");
       const box = await el.boundingBox();
       const lines = Math.round((box.height - 38) / (CAP_FONT * 1.28));

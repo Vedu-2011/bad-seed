@@ -37,6 +37,7 @@ import shutil
 import subprocess
 import sys
 import wave
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 try:
@@ -75,6 +76,7 @@ CAP_X, CAP_BOTTOM = 212, 115  # caption box: left edge, gap to the bottom. Its t
 CAP_HOLD = 0.6  # keep a caption up through a pause shorter than this (no flicker between lines)
 CAP_TAIL = 0.35  # otherwise keep it this long after the line ends
 
+COLOR = ["-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
 FADE_IN, FADE_OUT = 0.3, 0.8
 VOICE_LEAD = 0.15  # --cut files carry this much quiet before and after the words
 MUSIC_UNDER_VOICE = 0.28  # music gain while he speaks
@@ -325,12 +327,13 @@ def integrated_lufs(path: Path, stream: int = 0) -> float:
 
 def encode(inputs: list[str], graph: str, n_frames: int, dst: Path) -> None:
     run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *inputs, "-filter_complex", graph, "-map", "[v]",
-         "-frames:v", str(n_frames), "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "14", "-pix_fmt", "yuv420p",
-         "-r", str(FPS), str(dst)])
+         "-frames:v", str(n_frames), "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p",
+         "-r", str(FPS), *COLOR, str(dst)])
 
 
 def norm(length: float) -> str:
-    return (f"scale={W}:{H}:flags=lanczos,setsar=1,fps={FPS},"
+    # one colour range and matrix for every segment: the clips are full range, the cards are TV range
+    return (f"scale={W}:{H}:flags=lanczos:out_range=tv:out_color_matrix=bt709,format=yuv420p,setsar=1,fps={FPS},"
             f"tpad=stop_mode=clone:stop_duration={length + 1:.2f}")
 
 
@@ -355,7 +358,7 @@ def scene_segment(scene: dict, dst: Path, label_png: Path, panel_png: Path) -> N
         graph = (
             f"[0:v]{norm(length)},split[x][y];"
             f"[x]trim=end={split:.3f},setpts=PTS-STARTPTS[a];"
-            f"[y]trim=start={split:.3f},setpts=PTS-STARTPTS,boxblur=26:2,eq=brightness=-0.3:saturation=0.6[bg];"
+            f"[y]trim=start={split:.3f},setpts=PTS-STARTPTS,boxblur=26:2,drawbox=c=0x0C2A1B@0.72:t=fill[bg];"
             f"[1:v]fps={FPS},tpad=stop_mode=clone:stop_duration={length:.2f},"
             f"pad=iw+{2 * POPUP_PAD}:ih+{2 * POPUP_PAD}:{POPUP_PAD}:{POPUP_PAD}:color=0xF1EBD2[p];"
             f"[bg][p]overlay={px}:{py}:shortest=0[b1];[b1][2:v]overlay={LABEL_XY[0]}:{LABEL_XY[1]}[b];"
@@ -431,11 +434,11 @@ def compose(voice_arg: str | None, out: Path, keep: bool = False, cut: bool = Fa
     print(f"timeline {tl['total']:.2f}s, {len(tl['scenes'])} scenes")
 
     render_captions(tl)
-    segs = []
-    for i, s in enumerate(tl["scenes"]):
-        dst = TMP / f"seg-{i:02d}.mp4"
-        scene_segment(s, dst, TMP / "caps/label-popup.png", TMP / "caps/panel-517.png")
-        segs.append(dst)
+    segs = [TMP / f"seg-{i:02d}.mp4" for i in range(len(tl["scenes"]))]
+    with ThreadPoolExecutor(max_workers=2) as pool:  # two scenes at a time; the segments are temporary, so a quick preset
+        list(pool.map(lambda job: scene_segment(job[0], job[1], TMP / "caps/label-popup.png", TMP / "caps/panel-517.png"),
+                      zip(tl["scenes"], segs)))
+    for s in tl["scenes"]:
         print(f"  {s['id']:<12} {s['start']:7.2f} → {s['end']:7.2f}")
     (TMP / "list.txt").write_text("".join(f"file '{p}'\n" for p in segs))
     base = TMP / "base.mp4"
@@ -477,12 +480,12 @@ def compose(voice_arg: str | None, out: Path, keep: bool = False, cut: bool = Fa
          "-vf", f"fps={FPS},format=argb", "-frames:v", str(frame(tl["total"])), "-c:v", "qtrle", str(caps_mov)])
     inputs = ["-i", str(base), "-i", str(caps_mov), "-i", str(TMP / "mix.wav"), "-i", str(TMP / "voice.wav")]
     graph = (f"[0:v]fade=t=in:st=0:d={FADE_IN},fade=t=out:st={tl['total'] - FADE_OUT:.3f}:d={FADE_OUT}[v0];"
-             f"[v0][1:v]overlay=0:0:format=auto,format=yuv420p[v]")
+             f"[v0][1:v]overlay=0:0:format=auto,scale=out_range=tv:out_color_matrix=bt709,format=yuv420p[v]")
     last, ai = "v", 2
     mix_title = "mix (voice + music)" if voice else "mix (music only)"
     run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *inputs, "-filter_complex", graph,
          "-map", f"[{last}]", "-map", f"{ai}:a", *([] if voice else ["-map", f"{ai + 1}:a"]), "-t", f"{tl['total']:.3f}",
-         "-c:v", "libx264", "-preset", "slow", "-crf", "18",
+         "-c:v", "libx264", "-preset", "medium", "-crf", "17", *COLOR,
          "-c:a", "aac", "-b:a", "192k", "-ar", str(SR),
          "-metadata:s:a:0", f"title={mix_title}", "-disposition:a:0", "default",
          *([] if voice else ["-metadata:s:a:1", "title=voice (empty; slots in voice-slots.txt)", "-disposition:a:1", "0"]),

@@ -318,7 +318,7 @@ const SCENES = {
     writeFileSync(join(CLIPS, "s10-popup.json"), JSON.stringify(size));
     await sleep(600);                          // let the resize settle before the first frame
     const r = new Recorder(page, "s10-popup");
-    r.pos = { x: size.w - 30, y: 20 };
+    r.pos = { x: 290 * POPUP_ZOOM / 1.35, y: 60 * POPUP_ZOOM / 1.35 };  // inside the frame, so the cursor is never cut off
     await r.start();
     await page.mouse.move(r.pos.x, r.pos.y);
     // Fixed points in the zoomed popup (CSS zoom makes element boxes and mouse coordinates disagree), measured at zoom 1.35.
