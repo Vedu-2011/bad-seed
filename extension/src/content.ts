@@ -2,7 +2,7 @@
  * Bad Seed page card. Injected by the popup ("Check this page"), and loaded as a normal script on the demo shop.
  * Reads only this page. Builds everything with textContent (never innerHTML). Never sends anything.
  */
-import { findPlantName } from "../../lib/pagename";
+import { labelledName, readPage, type PageRead } from "../../lib/pagename";
 import { verdictFor, rowsFor } from "../../lib/verdict";
 import { RUNG_ICON, RUNG_TONE, entryWords, formatAsOf, isSeedOnly, missingWords, shownLimits } from "../../lib/copy";
 import { chipWords } from "../../lib/dates";
@@ -51,6 +51,7 @@ function signals() {
     jsonLd: Array.from(document.querySelectorAll('script[type="application/ld+json"]')).map((n) => n.textContent ?? ""),
     ogTitle: document.querySelector('meta[property="og:title"]')?.getAttribute("content") ?? null,
     h1: document.querySelector("h1")?.textContent ?? null,
+    labelled: labelledName(document.body),
   };
 }
 
@@ -175,14 +176,14 @@ function toggle(card: HTMLElement, label: string, make: () => HTMLElement | null
   card.append(btn);
 }
 
-function buildCard(name: string, state: string, listing: string): HTMLElement {
+function buildCard({ name, from }: PageRead, state: string, listing: string): HTMLElement {
   const v = verdictFor(name, state, bundle, index);
   const card = el("div", "", "position:fixed;right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;z-index:2147483647;background:#fffdf6;color:#1d2a1f;font:15px/1.45 system-ui,sans-serif;text-align:left;overflow-wrap:anywhere;padding:14px 16px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.28)");
   card.id = CARD_ID;
   card.setAttribute("role", "status");
   card.setAttribute("aria-label", "Bad Seed check");
   card.append(el("div", "Bad Seed" + (bundle.is_sample ? " (SAMPLE data)" : ""), "font-weight:800;color:#1f5a36"));
-  card.append(el("div", `I read this as: ${name}`, "margin:4px 0"));
+  card.append(el("div", `I read this as: ${name}${from === "label" ? " (from the botanical name on this page)" : ""}`, "margin:4px 0"));
   if (v.usda_symbol) card.append(el("div", v.common_name ? `${cap(v.common_name)} (${v.name})` : v.name, "font-weight:700;margin:2px 0 6px"));
   card.append(el("div", `${RUNG_ICON[v.rung]} ${chipWords({ ...v, state })}`, `display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;${TONE[RUNG_TONE[v.rung]]}`));
   if (v.reason) card.append(el("div", v.reason, "margin-top:6px;overflow-wrap:anywhere"));
@@ -211,7 +212,7 @@ function buildCard(name: string, state: string, listing: string): HTMLElement {
   if (swaps.length) toggle(card, "Fix my cart", () => fixPanel(v, swaps));
   const pageUrl = (globalThis as any).location?.href as string | undefined;
   if (reportDraft(v)) toggle(card, "Report this listing", () => reportPanel(v, listing, pageUrl));
-  card.append(statePicker(state, async (s) => { await saveState(s); card.remove(); show(name, s, listing); }));
+  card.append(statePicker(state, async (s) => { await saveState(s); card.remove(); show({ name, from }, s, listing); }));
   if (v.usda_symbol) {
     const more = el("div", "", SMALL);
     more.append(link("USDA plant page", usdaUrl(v.usda_symbol)));
@@ -224,16 +225,16 @@ function buildCard(name: string, state: string, listing: string): HTMLElement {
   return card;
 }
 
-function show(name: string, state: string, listing: string) {
-  document.body.append(buildCard(name, state, listing));
+function show(read: PageRead, state: string, listing: string) {
+  document.body.append(buildCard(read, state, listing));
 }
 
 async function run() {
   if (document.getElementById(CARD_ID)) return;
   const s = signals();
-  const name = findPlantName(s);
-  if (!name) return; // never a blank card
-  const listing = (s.h1 ?? s.ogTitle ?? name).trim();
-  show(name, await savedState(), listing);
+  const read = readPage(s, index);
+  if (!read) return; // never a blank card
+  const listing = (s.h1 ?? s.ogTitle ?? read.name).trim();
+  show(read, await savedState(), listing);
 }
 run();
