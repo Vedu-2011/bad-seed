@@ -18,5 +18,6 @@
 .coverage th, .coverage td { padding: 9px 10px; text-align: right; vertical-align: top; }
 .coverage th:first-child { text-align: left; font-weight: 600; }
 .coverage thead th { font-size: .9em; }
+@media (max-width: 359.98px) { .coverage th, .coverage td { padding: 9px 4px; } }
 .coverage tbody tr:nth-child(odd) { background: var(--field-2, #123A26); }
 .coverage small { display: block; font-weight: 400; color: var(--advice, #F0D27A); }
