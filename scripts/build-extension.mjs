@@ -1,6 +1,7 @@
 import { build } from "esbuild";
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 
 // Live data by default (CK_DATA=sample forces the SAMPLE bundle). The extension gets a compact copy (lib/ext-bundle.ts).
 const useLive = process.env.CK_DATA !== "sample" && fs.existsSync("public-data/live/bundle.json");
@@ -39,7 +40,15 @@ fs.copyFileSync("extension/popup.html", "extension/dist/popup.html");
 fs.cpSync("extension/icons", "extension/dist/icons", { recursive: true });
 // The demo shop runs the same content script as a normal script.
 fs.copyFileSync("extension/dist/content.js", "public/bad-seed-content.js");
-fs.rmSync("public/bad-seed-extension.zip", { force: true });
-execFileSync("zip", ["-qr", "../../public/bad-seed-extension.zip", "."], { cwd: "extension/dist" });
+// One zip for both the Chrome Web Store and /extension. Only the files named here go in, so a stray file in dist can't.
+// Fixed times and order: the same code and data always give the same bytes, so the sha256 can be checked.
+const { version } = JSON.parse(fs.readFileSync("extension/manifest.json", "utf8"));
+const files = ["manifest.json", "popup.html", "popup.js", "content.js", "icons/16.png", "icons/48.png", "icons/128.png"];
+const storeZip = `extension/dist/bad-seed-${version}.zip`;
+for (const f of files) { fs.chmodSync(`extension/dist/${f}`, 0o644); fs.utimesSync(`extension/dist/${f}`, new Date("2026-01-01T00:00:00Z"), new Date("2026-01-01T00:00:00Z")); }
+fs.rmSync(storeZip, { force: true });
+execFileSync("zip", ["-qXD", `bad-seed-${version}.zip`, ...files], { cwd: "extension/dist", env: { ...process.env, TZ: "UTC" } });
+fs.copyFileSync(storeZip, "public/bad-seed-extension.zip");
 const kb = (f) => `${(fs.statSync(f).size / 1024).toFixed(0)} KB`;
 console.log(`extension built from ${dir}: ${countStates(states)}; data ${kb("extension/bundle.json")}, content.js ${kb("extension/dist/content.js")}, zip ${kb("public/bad-seed-extension.zip")}`);
+console.log(`${storeZip}: ${fs.statSync(storeZip).size} bytes, sha256 ${createHash("sha256").update(fs.readFileSync(storeZip)).digest("hex")}`);
