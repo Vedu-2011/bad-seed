@@ -13,6 +13,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>{/* the home page adds a class before React starts */}
       <head>
+        {/* the headline font first, so the big number does not jump when it arrives */}
+        <link rel="preload" href="/design/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="icon" href="/design/favicon.svg" type="image/svg+xml" />
       </head>
       <body>
