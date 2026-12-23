@@ -1,4 +1,4 @@
-import { loadBundle } from "@/lib/data";
+import { loadBundle, newestRead } from "@/lib/data";
 import { countStates, offeredStates, stateName } from "@/lib/states";
 import fs from "node:fs";
 import path from "node:path";
@@ -95,7 +95,8 @@ export default function Method() {
       {EXPERTS.map((x) => <ExpertBlock key={x.id} x={x} />)}
 
       <h2 id="sources">Sources</h2>
-      <p>{b.entries.length.toLocaleString("en-US")} list rows from {lists} lists: the federal noxious weed list (7 CFR 360.200) and lists for {countStates(states)}. Each row was read from the state's own page or law and keeps its link and date. Every answer that a list flags shows its row with that link and date. “Not on any list” and “Can't tell” answers have no row to show. Data built {formatAsOf(b.as_of)}. My sale-listing check for Minnesota and California, with the files to download, is on <a href="/data">its own page</a>.</p>
+      <p>{b.entries.length.toLocaleString("en-US")} list rows from {lists} lists: the federal noxious weed list (7 CFR 360.200) and lists for {countStates(states)}. Each row was read from the state's own page or law and keeps its link and date. Every answer that a list flags shows its row with that link and date. “Not on any list” and “Can't tell” answers have no row to show. Lists checked {formatAsOf(newestRead(b.as_of))}.</p>
+      <p><a href="/data">See the plant listing data</a>: listed plants I found for sale online in Minnesota and California, with the files to download.</p>
 
       <h2 id="coverage">What I check in each state</h2>
       <p>I check the federal list everywhere. {federalOnly.length === 0 ? "Every state has a list of its own too." : `${federalOnly.map((c) => c.name).join(" and ")} ${federalOnly.length === 1 ? "gets" : "get"} the federal list only, because I haven't loaded ${federalOnly.length === 1 ? "its" : "their"} own lists yet.`} Seed laws aren't counted here.</p>

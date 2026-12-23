@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import stateLists from "../data/state-lists.json";
 import { DataBundle } from "./schema";
 import { isSeedOnly } from "./copy";
 import { buildIndex, type NameIndex, type NameOnly } from "./match";
@@ -25,6 +26,11 @@ function load() {
   const swaps: SwapsByState = useLive && fs.existsSync(swapsFile) ? readJson(swapsFile) : {};
   cached = { bundle, index: buildIndex(bundle.taxa, extra), swaps };
   return cached;
+}
+
+/** The newest day I read a list: the first data build, or a list added after it. For "Lists checked" (never typed by hand). */
+export function newestRead(asOf: string, lists: { read_on: string }[] = stateLists.lists): string {
+  return [asOf, ...lists.map((l) => l.read_on)].sort().at(-1)!;
 }
 
 export const loadBundle = (): DataBundle => load().bundle;

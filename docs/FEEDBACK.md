@@ -10,7 +10,7 @@ Nobody here endorses Bad Seed.
 - What she said: after a tree of heaven is removed, its effect on the soil fades. How fast depends on rain, soil type
   and soil microbes, and more research is needed. Quoted on the site: "The wood from the tree(s) could be mulched and
   moved to a spot where the compounds can be allowed to leach out and then used as mulch for the planting area."
-- Her study: https://doi.org/10.1017/inp.2025.10034 (Invasive Plant Science and Management, 2026).
+- Her study: https://doi.org/10.1017/inp.2025.10034 (Invasive Plant Science and Management, 2025).
 - What changed: a tree of heaven result now has a planting note under its native swaps (take the dead wood off the
   spot, let chipped wood leach somewhere else before using it as mulch, timing still being studied), with her quote
   and study link, on the site and in the extension.

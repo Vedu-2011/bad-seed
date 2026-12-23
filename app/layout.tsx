@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { loadBundle } from "@/lib/data";
+import { loadBundle, newestRead } from "@/lib/data";
 import { formatAsOf } from "@/lib/copy";
 import "./globals.css";
 
@@ -30,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {b.is_sample && <p className="sample" role="note">SAMPLE DATA — these lists are made up for testing. Not real law.</p>}
         <main>{children}</main>
         <footer>
-          <p>Lists checked: {b.is_sample ? "SAMPLE data" : formatAsOf(b.as_of)}. <a href="/method#sources">Sources</a></p>
+          <p>Lists checked: {b.is_sample ? "SAMPLE data" : formatAsOf(newestRead(b.as_of))}. <a href="/method#sources">Sources</a></p>
           <p>Not legal advice. Check with your state agriculture office before you buy or sell.</p>
         </footer>
       </body>
