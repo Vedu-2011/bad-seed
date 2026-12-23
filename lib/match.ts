@@ -147,17 +147,23 @@ const RANKS = ["subsp", "var", "f"];
 /** Stands where a quoted cultivar was, so "var. 'Crimson Pygmy' shrub" isn't read as "var. shrub". */
 const QUOTE_MARK = "“";
 /** Words that say "a kind of this species" in any letter case. "f." and "variety" say it only sometimes: see rankedKinds. */
-const RANK = /^(?:subsp|ssp|subspecies|var|forma)\.?$/i;
+const RANK = /^(?:subsp|ssp|sub-?species|var|forma)[.:]?$/i;
 const NOT_A_KIND = /^(?:ex|et|and|or|of|in|with|pack|mix|mixed)$/i;
 const LEFT_OUT = /^(?:except|excluding|excludes?)$/i;
 const LOOSE = /^(?:not|other|syn|synonyms?)$/i;
-/** A person's name as botanists print it: "Thunb.", "L.", "Royle", "(l." */
-const AUTHOR = /^[A-Z]|\.$/;
+/** "not subsp. x", "not the native subsp. x", "other than subsp. x". Not "not invasive subsp. x", which sells x. */
+const DENIED = /\b(?:not|other than)(?: (?:the|our|an?)(?: \S+)?| native)?$/i;
+/** What comes before an "f." that isn't a rank: a person ("Thunb.", "Royle", "(l f)") or a temperature ("zone 5 f"). */
+const BEFORE_F = /^[A-Z]|\.$|^.$|\d/;
+/** Longer text is a description, not a name; reading all of it would be slow. */
+const MAX_WORDS = 60;
 
 interface RankedKind {
   own: string; before: string; after: string;
   /** False when the words may mean something else, so they count only if the data has that very kind. */
   sure: boolean;
+  /** Two words right before the rank that look like another Latin name: "brassica kaber", or "p communis" when it is shortened. */
+  pair: string | null;
 }
 /**
  * Every "rank word + name" after the species, wherever an author or a note in parentheses puts it ("Phragmites australis (Cav.) Trin. ex
@@ -169,7 +175,7 @@ function rankedKinds(text: string): RankedKind[] {
   const spaced = text.replace(/[([]/g, " ‹ ").replace(/[)\]]/g, " › ").replace(/\b(subsp|ssp|var)\.(?=[a-z])/gi, "$1. ").replace(/(^|\s)f\.(?=[a-z]{3})/g, "$1f. ");
   let inside = false;
   const tokens: { word: string; inside: boolean }[] = [];
-  for (const word of cleanPlantName(spaced).split(" ")) {
+  for (const word of cleanPlantName(spaced).split(" ").slice(0, MAX_WORDS)) {
     if (word === "‹" || word === "›") inside = word === "‹";
     else tokens.push({ word, inside });
   }
@@ -180,14 +186,13 @@ function rankedKinds(text: string): RankedKind[] {
     if (!own || NOT_A_KIND.test(own)) return [];
     const before = words(tokens.slice(0, i).filter((x) => t.inside || !x.inside));
     const prev = before[before.length - 1];
-    if (before.length < 2 || /^not$/i.test(prev) || before.some((w) => LEFT_OUT.test(w))) return [];
+    if (before.length < 2 || DENIED.test(before.slice(-4).join(" ")) || before.some((w) => LEFT_OUT.test(w))) return [];
     const form = /^f\.?$/.test(t.word) ? /^[a-z]/.test(own) : capitals && t.word === "F." && before.length === 2 && /(?:A|UM|US|IS|II)$/.test(own);
-    const variety = /^variety$/i.test(t.word);
+    const variety = /^variety:?$/i.test(t.word);
     if (!form && !variety && !RANK.test(t.word)) return [];
-    // "Sinapis arvensis (Brassica kaber var. pinnatifida)": the rank belongs to the second name.
-    const nested = before.length > 3 && /^[A-Z](?:[a-z]{2,}|\.)$/.test(before[before.length - 2]) && /^[a-z]{3,}$/.test(prev);
-    const loose = variety || nested || (form && before.length > 2 && AUTHOR.test(prev)) || before.some((w) => LOOSE.test(w.replace(/\W/g, "")));
-    return [{ own: own.toLowerCase(), before: [...before, t.word].join(" "), after: words(tokens.slice(i + 2)).join(" "), sure: !loose, inside: t.inside }];
+    const second = before.length > 3 && /^[A-Z](?:[a-z]{2,}|\.)$/.test(before[before.length - 2]) && /^[a-z]{3,}$/.test(prev);
+    const loose = variety || (form && before.length > 2 && BEFORE_F.test(prev)) || before.some((w) => LOOSE.test(w.replace(/\W/g, "")));
+    return [{ own: own.toLowerCase(), before: [...before, t.word].join(" "), after: words(tokens.slice(i + 2)).join(" "), sure: !loose, pair: second ? normalizeKey(before.slice(-2).join(" ")) : null, inside: t.inside }];
   });
   return [...found.filter((k) => !k.inside), ...found.filter((k) => k.inside)];
 }
@@ -197,7 +202,7 @@ export const namesKind = (text: string): boolean => rankedKinds(text.replace(/\b
 
 /** True when a list's own printed name is this kind of this species ("Centaurea stoebe ssp. australis"), and not as an exception. */
 export const printsKind = (listedAs: string, species: string, own: string): boolean =>
-  rankedKinds(listedAs).some((k) => k.sure && k.own === own && normalizeKey(k.before).startsWith(`${species} `));
+  rankedKinds(listedAs).some((k) => k.sure && (!k.pair || k.pair === species) && k.own === own && normalizeKey(k.before).startsWith(`${species} `));
 
 interface BelowSpecies { key: string | null; own: string; rest: string; typed: string }
 /**
@@ -209,10 +214,12 @@ function belowSpecies(text: string, words: string[], index: NameIndex): BelowSpe
   const species = words.slice(0, 2).join(" ");
   if (words.length < 3) return null;
   const keyOf = (own: string) => RANKS.map((r) => `${species} ${r} ${normalizeKey(own)}`).find((k) => index.sciKeys.has(k)) ?? null;
-  for (const { own, before, after, sure } of rankedKinds(text)) {
+  // "Sinapis arvensis (Brassica kaber var. pinnatifida)": the kind belongs to the second name. "Common reed" is not a second name.
+  const another = (pair: string | null) => !!pair && (/^[a-z] /.test(pair) ? pair.slice(2) !== words[1] : pair !== species && index.sciKeys.has(pair));
+  for (const { own, before, after, sure, pair } of rankedKinds(text)) {
     const key = keyOf(own);
     if (key) return { key, own, rest: after, typed: own };
-    if (!sure) continue;
+    if (!sure || another(pair)) continue;
     if (own === words[1] || !index.sciKeys.has(species)) return null;
     const parent = lookup(species, index).hit?.taxon.usda_symbol;
     if (parent && findCultivar(index.cultivars, parent, normalizeKey(`${own} ${after}`))) return null;

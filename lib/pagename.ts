@@ -62,8 +62,8 @@ const OTHER_KIND = /^(?:native|american|sterile|seedless|noninvasive)$/;
 /** "davidii" from "Buddleia davidii 'Black Knight'". Shops often spell the genus their own way, so agreement is on this word. */
 const epithet = (latin: string) => latin.replace(/ [x×] ?/, " ").toLowerCase().split(/\s+/)[1];
 
-/** A label without its synonyms in parentheses and without anything after the quoted variety ("'Fine Line' PPAF"). */
-const tidyLabel = (label: string) => cleanPlantName(label.replace(IN_PARENS, " ").replace(SYNONYM, " ").replace(new RegExp(`(\\s${QUOTE}[^'‘’"“”]+${QUOTE}).*$`), "$1"));
+/** A label without its synonyms in parentheses (but "(subsp. americanus)" stays) and without anything after the quoted variety ("'Fine Line' PPAF"). */
+const tidyLabel = (label: string) => cleanPlantName(label.replace(IN_PARENS, (m) => (/^\(\s*(?:subsp|ssp|sub-?species|var)\b/i.test(m) ? m : " ")).replace(SYNONYM, " ").replace(new RegExp(`(\\s${QUOTE}[^'‘’"“”]+${QUOTE}).*$`), "$1"));
 
 /**
  * The name to check for a product page. A title that matches a plant as written always wins. If it matches nothing:

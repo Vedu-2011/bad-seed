@@ -99,7 +99,8 @@ describe.each(both)("%s: a native kind of a listed species", (_where, b, index) 
   it.each([
     ["CT", "Hydrilla verticillata (L. f.) aquatic plant"], ["NC", "Vitex rotundifolia L. f. beach vitex"], ["FL", "Ficus microcarpa L. f. tree"],
     ["VT", "hydrilla verticillata (l. f.) royle"], ["TN", "Spiraea japonica L. f. var. fortunei (Planch.) Rehder"], ["CT", "POLYGONUM SACHALINENSE F. SCHMIDT"],
-  ])("%s: “L. f.” and “F.” in %s are people", (st, name) => {
+    ["NY", "Hydrilla verticillata (l f) royle"], ["OR", "Buddleja davidii hardy to -20 f plant"], ["OR", "Buddleja davidii zone 5 f to 9 f shrub"],
+  ])("%s: the f in %s is a person or a temperature", (st, name) => {
     expect(FLAGGED).toContain(v(name, st).rung);
   });
 
@@ -107,12 +108,18 @@ describe.each(both)("%s: a native kind of a listed species", (_where, b, index) 
     ["NY", "Phragmites australis (syn. P. communis) subsp. americanus"], ["NY", "Phragmites australis syn. communis ssp. americanus"], ["TX", "Calystegia sepium (syn. Convolvulus sepium) subsp. americana"],
     ["NY", "PHRAGMITES AUSTRALIS (NOT INVASIVE) SUBSP. AMERICANUS"], ["NY", "Phragmites australis, not the invasive one, subsp. americanus"], ["NY", "Phragmites australis variety Americanus"],
     ["NY", "PHRAGMITES AUSTRALIS VARIETY AMERICANUS"], ["NY", "Phragmites australis ssp.americanus"], ["OR", "Hedera helix Forma poetarum"], ["OR", "HEDERA HELIX F. POETARUM"],
+    ["NY", "Phragmites australis Common reed subsp. americana"], ["NY", "Phragmites australis (Phragmites australis subsp. americana)"], ["OR", "Lonicera japonica Japanese honeysuckle var. halliana"],
+    ["NY", "Phragmites australis subspecies: americanus"], ["NY", "Phragmites australis sub-species americanus"], ["NY", "Phragmites australis not the invasive ssp. australis but ssp. americanus"],
+    ["NY", "Phragmites australis not invasive subsp. americanus"],
   ])("%s: the kind in %s is read, so it isn't flagged", (st, name) => {
     expect(v(name, st).rung).toBe("CT");
   });
 
   it("“not subsp. americanus” is the listed reed", () => {
-    for (const n of ["Phragmites australis (not subsp. americanus)", "Phragmites australis except subsp. americanus"]) expect(v(n, "NY").rung, n).toBe("BAN");
+    for (const n of [
+      "Phragmites australis (not subsp. americanus)", "Phragmites australis except subsp. americanus", "Phragmites australis, not the native subsp. americanus",
+      "Phragmites australis (not our native subsp. americanus)", "Phragmites australis, other than subsp. americanus",
+    ]) expect(v(n, "NY").rung, n).toBe("BAN");
   });
 
   it("a row for the whole genus covers a kind the data doesn't have", () => {
@@ -124,8 +131,21 @@ describe.each(both)("%s: a native kind of a listed species", (_where, b, index) 
     }
   });
 
+  it("a whole-genus row that leaves some kinds out doesn't answer flatly for one", () => {
+    for (const [name, st] of [["Cuscuta americana", "NC"], ["Orobanche uniflora", "NC"], ["Orobanche fasciculata", "VT"]]) {
+      expect(v(name, st).rung, name).toBe("VAR");
+      expect(v(`${name} var. foo`, st).rung, name).toBe("CT");
+    }
+  });
+
+  it("a very long line is still quick", () => {
+    const from = performance.now();
+    matchName(`Phragmites australis ${"variety zz ".repeat(1000)}`, index, { suggest: false });
+    expect(performance.now() - from).toBeLessThan(3000);
+  });
+
   it("a label that names a kind after a synonym isn't overruled by the page title", () => {
-    for (const labelled of ["Phragmites australis syn communis subsp. americanus", "Phragmites australis subsp. americanus", "Phragmites australis not subsp. australis"]) {
+    for (const labelled of ["Phragmites australis syn communis subsp. americanus", "Phragmites australis subsp. americanus", "Phragmites australis not subsp. australis", "Phragmites australis (subsp. americanus)"]) {
       const read = readPage({ jsonLd: [], ogTitle: "Reed, Common 'Native'", h1: "Reed, Common 'Native'", labelled }, index)!;
       expect(v(read.name, "NY").rung, labelled).toBe("CT");
     }
