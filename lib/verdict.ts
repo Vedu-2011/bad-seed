@@ -118,6 +118,8 @@ function relativesFor(bundle: DataBundle): Relatives {
  * - rows for its genus and, when it is a variety or subspecies, its species (a list that names a group covers its members);
  * - rows for its own varieties or subspecies, marked "only some kinds" (kudzu: Oregon lists Pueraria montana var. lobata).
  */
+/** How make-live-bundle.mjs starts the note that names what a row leaves out. */
+const LEFT_OUT_NOTE = "Not listed:";
 const GENUS_WIDE = /\bspp\b|\ball other species\b|\bgenus\b/i;
 const HAS_EXCEPTION = /\bexcept|\bexcluding\b|\bnot to include\b|\bother than\b|\bnative\b|\bonly\b|\bexotics?\b|\bnon-?native\b/i;
 
@@ -130,6 +132,8 @@ function genusRowFor(e: ListEntry, genus: string, plant: string): ListEntry | nu
   const bare = new RegExp(`^${genus}\\b\\s*(L\\.|Mill\\.)?\\s*$`, "i").test(listed);
   // Never drop a genus row I can't read: that would answer "not on any list" (review 070). scripts/rekey-rules.json keeps this from happening.
   if (!bare && !GENUS_WIDE.test(listed)) return { ...e, variety_only: true, limits: [...(e.limits ?? []), `This row ("${listed}") is filed under ${genus}, so check whether it means ${plant}.`] };
+  // Some lists print the exceptions apart from the name ("Cuscuta spp." with "Not listed: Cuscuta americana, …").
+  if ((e.limits ?? []).some((l) => l.startsWith(LEFT_OUT_NOTE))) return { ...e, variety_only: true, limits: [...e.limits!, `This row names ${genus} but leaves some kinds out, so check whether ${plant} is left out.`] };
   if (!HAS_EXCEPTION.test(listed)) return { ...e, limits: [...(e.limits ?? []), `This row names the whole genus ${genus}, which includes ${plant}.`] };
   return { ...e, variety_only: true, limits: [...(e.limits ?? []), `This row names ${genus} with exceptions ("${listed}"), so check whether ${plant} is left out.`] };
 }
@@ -209,7 +213,7 @@ const printedName = (e: ListEntry): string => (e.listed_as ?? e.list_name).repla
 
 /** True when a row says it leaves this kind out ("Not listed: Foeniculum vulgare var. azoricum"). */
 const leavesOut = (e: ListEntry, own: string): boolean =>
-  (e.limits ?? []).some((l) => l.startsWith("Not listed:") && ` ${normalizeKey(l)} `.includes(` ${normalizeKey(own)} `));
+  (e.limits ?? []).some((l) => l.startsWith(LEFT_OUT_NOTE) && ` ${normalizeKey(l)} `.includes(` ${normalizeKey(own)} `));
 
 /**
  * A kind of a known species that USDA's names don't have ("Lonicera japonica var. halliana"). If a row in this state prints that very kind
