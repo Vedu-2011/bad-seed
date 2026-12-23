@@ -19,6 +19,11 @@ Run it with the video venv (it needs numpy):
       → ~/Hackathons/_data/cracklehacks/video/bad-seed-v1-voice.mp4 (and plan-voice.json, so
         record.mjs can re-record clips to the new times if an action lands too early or late)
 
+  $PY video/compose.py --voice <folder> --cut
+      files that are already cut and cleaned (NN.wav, 48 kHz mono, 0.15 s of quiet at each end). Nothing is trimmed.
+
+Every cut also gets an .srt with the caption times.
+
 Inputs: video/narration.json (lines, captions, target lengths), clips/<scene>.mp4 from video/record.mjs,
 cards.mp4 rendered from video/cards (HyperFrames). Captions are PNGs from video/captions.mjs because this
 ffmpeg build has no drawtext/subtitles filter.
@@ -52,20 +57,26 @@ TARGET_LUFS = -14.0
 TRUE_PEAK = -1.5
 
 # Where each card sits inside cards.mp4 (must match the data-start/data-duration in video/cards/index.html).
-CARD_WINDOWS = {"s1-number": (0.0, 10.5), "s8-proof": (10.5, 27.37), "s11-end": (27.37, 36.55)}
+CARD_WINDOWS = {"s8-proof": (0.0, 19.24), "s11-end": (19.24, 28.42)}
 REC_CLIPS = {
     "s2-flag": "s2-flag.mp4", "s3-state": "s3-state.mp4", "s4-advice": "s4-advice.mp4", "s5-fix": "s5-fix.mp4",
     "s6-report": "s6-report.mp4", "s7-canttell": "s7-canttell.mp4", "s9-audit": "s9-audit.mp4",
 }
 POPUP_SCENE, POPUP_ROW = "s10-proof2", 27  # the popup replaces the /extension page from row 27 on
-POPUP_XY, POPUP_PAD = (990, 70), 10
-LABEL_XY = (150, 150)
+POPUP_XY, POPUP_PAD = (990, 60), 10
+LABEL_XY = (240, 150)
 
-CAP_X, CAP_BOTTOM = 150, 56  # caption box: left edge, gap to the bottom of the frame
+# The 517 panel on the opening shot: from PANEL_IN until line 3 starts, over the plant pictures only.
+PANEL_SCENE, PANEL_UNTIL_ROW, PANEL_XY, PANEL_IN = "s2-flag", 3, (820, 470), 0.3
+PANEL_HTML = ('<div class="big">517</div><div class="line">plants are listed noxious or invasive in California</div>'
+              '<div class="src">4 plant lists, checked Dec 20, 2026</div>')
+
+CAP_X, CAP_BOTTOM = 212, 115  # caption box: left edge, gap to the bottom. Its text stays inside x 240-1680, y 135-945
 CAP_HOLD = 0.6  # keep a caption up through a pause shorter than this (no flicker between lines)
 CAP_TAIL = 0.35  # otherwise keep it this long after the line ends
 
 FADE_IN, FADE_OUT = 0.3, 0.8
+VOICE_LEAD = 0.15  # --cut files carry this much quiet before and after the words
 MUSIC_UNDER_VOICE = 0.28  # music gain while he speaks
 NUMBER_MAX_SEC = 1.2  # a first sound shorter than this in a voice file is the spoken line number
 AUDIO_EXT = {".wav", ".m4a", ".mp3", ".aac", ".caf", ".aiff", ".aif", ".flac", ".ogg", ".opus", ".mp4", ".mov"}
@@ -136,7 +147,7 @@ def cut_audio(src: Path, start: float, end: float, dst: Path) -> None:
          "-i", str(src), "-ac", "1", "-ar", str(SR), "-c:a", "pcm_s16le", str(dst)])
 
 
-def voice_from_folder(folder: Path, want: list[int]) -> dict[int, Path]:
+def voice_from_folder(folder: Path, want: list[int], cut: bool = False) -> dict[int, Path]:
     files: dict[int, Path] = {}
     # "line 12 take 2.m4a" -> 12; otherwise the number the name starts with ("07.m4a", "07 take 2.m4a").
     # Hidden files (macOS "._07.m4a" copies) are skipped. Several files for one line: the newest is the retake.
@@ -149,6 +160,8 @@ def voice_from_folder(folder: Path, want: list[int]) -> dict[int, Path]:
     missing = [n for n in want if n not in files]
     if missing:
         sys.exit(f"voice folder is missing line(s) {missing}. Start each file name with its line number, like 07.m4a.")
+    if cut:
+        return files
     out = {}
     for n, f in files.items():
         spans, _ = speech_spans(f, 0.35)
@@ -261,12 +274,12 @@ def make_music(total: float) -> np.ndarray:
     return out * fade[:, None]
 
 
-def place_voice(tl: dict, voice: dict[int, Path]) -> np.ndarray:
+def place_voice(tl: dict, voice: dict[int, Path], lead: float = 0.0) -> np.ndarray:
     n = int((tl["total"] + 0.5) * SR)
     stem = np.zeros(n, dtype=np.float32)
     for line in all_lines(tl):
         data = read_mono(voice[line["n"]])
-        a = int(line["start"] * SR)
+        a = int((line["start"] - lead) * SR)
         stem[a:a + len(data)] += data[: n - a]
     return stem
 
@@ -279,6 +292,17 @@ def duck_curve(tl: dict, n: int) -> np.ndarray:
         g[max(0, a):b] = np.minimum(g[max(0, a):b], MUSIC_UNDER_VOICE)
     kernel = np.ones(ramp, dtype=np.float32) / ramp
     return np.convolve(g, kernel, mode="same")
+
+
+def limit_to_target(src: Path, dst: Path) -> None:
+    """Bring a voice mix to TARGET_LUFS with a peak limiter. loudnorm would switch to its dynamic mode here (speech peaks
+    leave no room for plain gain) and pump the music between lines. Two rounds, because limiting lowers the level a bit."""
+    gain = 0.0
+    for _ in range(3):
+        run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(src), "-af",
+             f"volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.8:attack=3:release=60:level=disabled,aresample={SR}",
+             "-c:a", "pcm_s16le", str(dst)])
+        gain += TARGET_LUFS - integrated_lufs(dst)
 
 
 def loudnorm(src: Path, dst: Path) -> None:
@@ -310,13 +334,19 @@ def norm(length: float) -> str:
             f"tpad=stop_mode=clone:stop_duration={length + 1:.2f}")
 
 
-def scene_segment(scene: dict, dst: Path, label_png: Path) -> None:
+def scene_segment(scene: dict, dst: Path, label_png: Path, panel_png: Path) -> None:
     length = scene["end"] - scene["start"]
     n_frames = frame(scene["end"]) - frame(scene["start"])
     sid = scene["id"]
     if sid in CARD_WINDOWS:
         a, b = CARD_WINDOWS[sid]
         encode(["-ss", f"{a}", "-t", f"{b - a}", "-i", str(CARDS)], f"[0:v]{norm(length)},setpts=PTS-STARTPTS[v]", n_frames, dst)
+    elif sid == PANEL_SCENE:
+        off = next(l["start"] for l in scene["lines"] if l["n"] == PANEL_UNTIL_ROW) - scene["start"]
+        graph = (f"[0:v]{norm(length)}[a];[1:v]fps={FPS},format=rgba,fade=t=in:st={PANEL_IN}:d=0.25:alpha=1,"
+                 f"fade=t=out:st={off:.3f}:d=0.3:alpha=1[p];"
+                 f"[a][p]overlay={PANEL_XY[0]}:{PANEL_XY[1]}:enable='between(t,{PANEL_IN},{off + 0.35:.3f})'[v]")
+        encode(["-i", str(CLIPS / REC_CLIPS[sid]), "-loop", "1", "-i", str(panel_png)], graph, n_frames, dst)
     elif sid in REC_CLIPS:
         encode(["-i", str(CLIPS / REC_CLIPS[sid])], f"[0:v]{norm(length)}[v]", n_frames, dst)
     elif sid == POPUP_SCENE:
@@ -341,6 +371,7 @@ def render_captions(tl: dict) -> dict[str, list[int]]:
     items = [{"id": f"c{l['n']:02d}", "kind": "cap", "text": l["cap"]} for l in all_lines(tl)]
     items.append({"id": "blank", "kind": "blank", "text": ""})
     items.append({"id": "label-popup", "kind": "label", "text": "The Bad Seed <b>extension</b>"})
+    items.append({"id": "panel-517", "kind": "panel", "text": PANEL_HTML})
     job = TMP / "captions-job.json"
     job.write_text(json.dumps({"out": str(TMP / "caps"), "capX": CAP_X, "capBottom": CAP_BOTTOM, "items": items}))
     lines = run(["node", str(REPO / "video/captions.mjs"), str(job)], True).strip().splitlines()
@@ -365,12 +396,23 @@ def caption_windows(tl: dict) -> list[tuple[int, float, float]]:
 
 # ---------- main ----------
 
+def srt_time(t: float) -> str:
+    ms = int(round(t * 1000))
+    return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+
+
+def write_srt(tl: dict, path: Path) -> None:
+    caps = {l["n"]: l["cap"] for l in all_lines(tl)}
+    path.write_text("\n".join(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{caps[n]}\n"
+                              for i, (n, a, b) in enumerate(caption_windows(tl), 1)))
+
+
 def write_slots(tl: dict, path: Path) -> None:
     rows = [f"{l['start']:.3f}\t{l['start'] + l['dur']:.3f}\t{l['n']}. {l['say']}" for l in all_lines(tl)]
     path.write_text("\n".join(rows) + "\n")
 
 
-def compose(voice_arg: str | None, out: Path, keep: bool = False) -> None:
+def compose(voice_arg: str | None, out: Path, keep: bool = False, cut: bool = False) -> None:
     narr = json.loads((REPO / "video/narration.json").read_text())
     want = [l["n"] for s in narr["scenes"] for l in s["lines"]]
     for need in [CARDS, *(CLIPS / c for c in REC_CLIPS.values()), CLIPS / "s10-ext.mp4", CLIPS / "s10-popup.mp4"]:
@@ -382,8 +424,9 @@ def compose(voice_arg: str | None, out: Path, keep: bool = False) -> None:
     voice = None
     if voice_arg:
         vp = Path(voice_arg).expanduser()
-        voice = voice_from_folder(vp, want) if vp.is_dir() else voice_from_long_file(vp, want)
-    durs = {n: len(read_mono(p)) / SR for n, p in voice.items()} if voice else {}
+        voice = voice_from_folder(vp, want, cut) if vp.is_dir() else voice_from_long_file(vp, want)
+    lead = VOICE_LEAD if voice and cut else 0.0
+    durs = {n: len(read_mono(p)) / SR - 2 * lead for n, p in voice.items()} if voice else {}
     tl = build_timeline(narr, durs)
     print(f"timeline {tl['total']:.2f}s, {len(tl['scenes'])} scenes")
 
@@ -391,7 +434,7 @@ def compose(voice_arg: str | None, out: Path, keep: bool = False) -> None:
     segs = []
     for i, s in enumerate(tl["scenes"]):
         dst = TMP / f"seg-{i:02d}.mp4"
-        scene_segment(s, dst, TMP / "caps/label-popup.png")
+        scene_segment(s, dst, TMP / "caps/label-popup.png", TMP / "caps/panel-517.png")
         segs.append(dst)
         print(f"  {s['id']:<12} {s['start']:7.2f} → {s['end']:7.2f}")
     (TMP / "list.txt").write_text("".join(f"file '{p}'\n" for p in segs))
@@ -402,7 +445,7 @@ def compose(voice_arg: str | None, out: Path, keep: bool = False) -> None:
     music = make_music(tl["total"])
     n = len(music)
     if voice:
-        stem = place_voice(tl, voice)[:n]
+        stem = place_voice(tl, voice, lead)[:n]
         stem = stem * min(1.0, 0.89 / max(1e-9, float(np.abs(stem).max())))  # a hot phone take would clip at 0 dBFS
         mix = music * duck_curve(tl, n)[:, None] * 0.6 + stem[:, None]
         mix = mix * min(1.0, 0.89 / max(1e-9, float(np.abs(mix).max())))  # loudnorm sets the final level anyway
@@ -411,7 +454,7 @@ def compose(voice_arg: str | None, out: Path, keep: bool = False) -> None:
         mix = music
         write_wav(TMP / "voice.wav", np.zeros(n, dtype=np.float32))
     write_wav(TMP / "mix-raw.wav", mix)
-    loudnorm(TMP / "mix-raw.wav", TMP / "mix.wav")
+    (limit_to_target if voice else loudnorm)(TMP / "mix-raw.wav", TMP / "mix.wav")
 
     # One caption track: full-frame transparent PNGs joined by the concat demuxer, overlaid once.
     # (One ffmpeg input per caption deadlocked ffmpeg 9 at 0% CPU, so do not go back to that.)
@@ -436,17 +479,18 @@ def compose(voice_arg: str | None, out: Path, keep: bool = False) -> None:
     graph = (f"[0:v]fade=t=in:st=0:d={FADE_IN},fade=t=out:st={tl['total'] - FADE_OUT:.3f}:d={FADE_OUT}[v0];"
              f"[v0][1:v]overlay=0:0:format=auto,format=yuv420p[v]")
     last, ai = "v", 2
-    voice_title = "voice (his recording)" if voice else "voice (empty; slots in voice-slots.txt)"
     mix_title = "mix (voice + music)" if voice else "mix (music only)"
     run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *inputs, "-filter_complex", graph,
-         "-map", f"[{last}]", "-map", f"{ai}:a", "-map", f"{ai + 1}:a", "-t", f"{tl['total']:.3f}",
+         "-map", f"[{last}]", "-map", f"{ai}:a", *([] if voice else ["-map", f"{ai + 1}:a"]), "-t", f"{tl['total']:.3f}",
          "-c:v", "libx264", "-preset", "slow", "-crf", "18",
          "-c:a", "aac", "-b:a", "192k", "-ar", str(SR),
-         "-metadata:s:a:0", f"title={mix_title}", "-metadata:s:a:1", f"title={voice_title}",
-         "-disposition:a:0", "default", "-disposition:a:1", "0", "-movflags", "+faststart", str(out)])
+         "-metadata:s:a:0", f"title={mix_title}", "-disposition:a:0", "default",
+         *([] if voice else ["-metadata:s:a:1", "title=voice (empty; slots in voice-slots.txt)", "-disposition:a:1", "0"]),
+         "-movflags", "+faststart", str(out)])
 
     slots = DATA / ("voice-slots-voice.txt" if voice else "voice-slots.txt")
     write_slots(tl, slots)
+    write_srt(tl, out.with_suffix(".srt"))
     if voice:
         (DATA / "plan-voice.json").write_text(json.dumps(tl, indent=1))
     lufs = integrated_lufs(out)
@@ -461,11 +505,13 @@ def compose(voice_arg: str | None, out: Path, keep: bool = False) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description="Compose the Bad Seed demo video (captions; his voice optional).")
     ap.add_argument("--voice", help="folder with one file per line (01.m4a ...) or one long file")
+    ap.add_argument("--cut", action="store_true",
+                    help="the voice files are already cut: use them as they are, with 0.15 s of quiet at each end")
     ap.add_argument("--out", help="output mp4 path")
     ap.add_argument("--keep", action="store_true", help="keep the temp files in tmp-compose/ (for debugging)")
     args = ap.parse_args()
     default = "bad-seed-v1-voice.mp4" if args.voice else "bad-seed-v1-captions.mp4"
-    compose(args.voice, Path(args.out).expanduser() if args.out else DATA / default, args.keep)
+    compose(args.voice, Path(args.out).expanduser() if args.out else DATA / default, args.keep, args.cut)
 
 
 if __name__ == "__main__":

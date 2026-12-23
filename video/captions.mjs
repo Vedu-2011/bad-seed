@@ -1,8 +1,9 @@
 /**
  * Bad Seed video: renders caption and label PNGs (transparent) with the site's own fonts.
  *   node video/captions.mjs <job.json>
- * job.json = { "out": "<dir>", "capX": 150, "capBottom": 56,
- *              "items": [{ "id": "c01", "kind": "cap" | "label" | "blank", "text": "..." }] }
+ * job.json = { "out": "<dir>", "capX": 212, "capBottom": 115,
+ *              "items": [{ "id": "c01", "kind": "cap" | "label" | "panel" | "blank", "text": "..." }] }
+ * "panel" = the 517 panel that sits on the opening shot (html in "text", 360x360).
  * "cap" and "blank" = a full 1920x1080 transparent frame (caption box at capX / capBottom), so compose.py can join
  * them into ONE caption track; "label" = just the text. Prints { "<id>": [w, h], ... } (box size) as JSON.
  * Called by video/compose.py (this ffmpeg build has no drawtext/subtitles filter, so captions are PNG overlays).
@@ -17,7 +18,7 @@ const DATA = join(homedir(), "Hackathons/_data/cracklehacks/video");
 const { chromium } = await import(join(DATA, "node/node_modules/playwright-core/index.mjs"));
 const FONTS = join(dirname(fileURLToPath(import.meta.url)), "../public/design/fonts");
 
-const CAP_MAX_W = 1120; // px, caption box max width; stays left of the Bad Seed card (x≈1340) when CAP_X is 150
+const CAP_MAX_W = 1118; // px, caption box max width with padding; stays left of the Bad Seed card (x 1356) when CAP_X is 212
 const CAP_FONT = 38; // px
 
 const css = `
@@ -26,9 +27,13 @@ const css = `
 html, body { margin: 0; background: transparent; width: 1920px; height: 1080px; overflow: hidden; }
 .cap { position: fixed; display: inline-block; max-width: ${CAP_MAX_W}px; padding: 18px 28px 20px; border-radius: 18px;
   background: rgba(26, 76, 51, 0.94); color: #F1EBD2; font: 600 ${CAP_FONT}px/1.28 "Hanken Grotesk", sans-serif;
-  letter-spacing: -0.005em; }
+  letter-spacing: -0.005em; box-sizing: border-box; }
 .label { display: inline-block; color: #F1EBD2; font: 700 64px/1.05 "Bricolage Grotesque", sans-serif; letter-spacing: -0.02em;
   max-width: 760px; }
+.panel { box-sizing: border-box; width: 360px; height: 360px; padding: 26px 28px; border-radius: 22px; background: #0C2A1B; color: #F1EBD2; }
+.panel .big { color: #F2C230; font: 800 176px/0.86 "Bricolage Grotesque", sans-serif; letter-spacing: -0.045em; }
+.panel .line { margin-top: 20px; font: 600 33px/1.12 "Bricolage Grotesque", sans-serif; letter-spacing: -0.015em; }
+.panel .src { margin-top: 12px; font: 500 19px/1.25 "Hanken Grotesk", sans-serif; }
 .label b { color: #F2C230; font-weight: 800; }
 `;
 
@@ -51,10 +56,10 @@ async function main() {
         sizes[item.id] = [0, 0];
         continue;
       }
-      const isCap = item.kind !== "label";
+      const isCap = item.kind === "cap";
       const body = isCap ? esc(item.text) : item.text;
       const pos = isCap ? ` style="left:${job.capX}px;bottom:${job.capBottom}px"` : "";
-      await page.setContent(`<style>${css}</style><div id="x" class="${isCap ? "cap" : "label"}"${pos}>${body}</div>`);
+      await page.setContent(`<style>${css}</style><div id="x" class="${item.kind}"${pos}>${body}</div>`);
       await page.evaluate(() => document.fonts.ready);
       const el = page.locator("#x");
       const box = await el.boundingBox();

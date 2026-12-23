@@ -1,6 +1,8 @@
 /**
  * Bad Seed video: records every live shot in docs/story/VIDEO.md (v2) as real screen footage.
- *   node video/record.mjs [scene ...]      (server must be up: npx next start -p 3056)
+ *   BASE=https://bad-seed.vercel.app node video/record.mjs [scene ...]
+ * Without BASE it uses a local server (npx next start -p 3056), but then the report draft shows a localhost link.
+ * Run node video/plan.mjs first: clip lengths and line starts come from its plan.json.
  * Viewport 1280x720 at DPR 1.5 → 1920x1080 frames (a 150% zoom, so text reads on a phone).
  * Frames come from Chrome's own screencast (CDP), each with its timestamp, so the clip plays at real speed.
  * Output: ~/Hackathons/_data/cracklehacks/video/clips/<scene>.mp4 (30 fps, no audio).
@@ -35,6 +37,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));   // real time
 const sleep = (ms) => wait(ms * SLOW);                        // clip time
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const sceneLen = (id) => PLAN.scenes.find((s) => s.id === id)?.length ?? 10;
+/** Seconds into its own scene when spoken line n starts, so the cursor follows his real voice. */
+const lineAt = (n) => PLAN.scenes.flatMap((s) => s.lines).find((l) => l.n === n).start;
 
 // A drawn cursor: headless Chromium paints none, and a click with no cursor looks like magic.
 const CURSOR_JS = `
@@ -168,6 +172,7 @@ async function shopScene(ctx, name, path, act, fromList = null) {
   await page.waitForLoadState("networkidle");
   const r = new Recorder(page, name);
   if (fromList) {
+    r.pos = { x: 960, y: 440 };   // on the Tree of Heaven picture: the 517 panel (compose.py) must not hide the cursor
     await page.mouse.move(r.pos.x, r.pos.y);
     await r.start();
     await sleep(1300);
@@ -187,51 +192,55 @@ async function shopScene(ctx, name, path, act, fromList = null) {
 const SCENES = {
   // 0:10 — the card appears on the demo shop page by itself, then the cursor reads down the list rows.
   "s2-flag": (ctx) => shopScene(ctx, "s2-flag", "/demo-shop/tree-of-heaven", async (r) => {
-    await sleep(1800);
-    await r.toChip(1200);   // the red chip
-    await sleep(4200);
-    await r.moveTo(1040, 360, 1000);   // CDFA row
-    await sleep(3800);
+    await r.until(lineAt(3) + 0.2);
+    await r.moveTo(985, 160, 1000);    // "Bad Seed" at the top of the card
+    await r.until(lineAt(4) - 0.1);
+    await r.moveTo(1110, 212, 700);    // the plant's name
+    await r.until(lineAt(5) + 0.4);
+    await r.toChip(800);               // the red chip
+    await r.until(lineAt(5) + 2.4);
+    await r.moveTo(1040, 360, 900);    // CDFA row
+    await r.until(lineAt(6) + 0.8);
     await r.moveTo(1040, 456, 900);    // Cal-IPC row
   }, "Tree of Heaven 5 Gal."),
   // 0:30 — switch the state to Pennsylvania: the verdict and the quoted law change.
   "s3-state": (ctx) => shopScene(ctx, "s3-state", "/demo-shop/tree-of-heaven", async (r, page) => {
     await sleep(500);
     await r.click("#bad-seed-state", 900);
-    await sleep(350);
+    await r.until(lineAt(8) + 0.9);    // "Pennsylvania"
     await page.selectOption("#bad-seed-state", "PA");
-    await sleep(900);
+    await r.until(lineAt(8) + 2.4);    // "banned from sale"
     await r.toChip(900);
   }),
   "s4-advice": (ctx) => shopScene(ctx, "s4-advice", "/demo-shop/butterfly-bush", async (r) => {
-    await sleep(2200);
+    await r.until(lineAt(10) + 0.4);
     await r.toChip(1100);
   }),
   // 0:50 — Fix my cart, then scroll the card down to Dr. Huebner's note and quote.
   "s5-fix": (ctx) => shopScene(ctx, "s5-fix", "/demo-shop/tree-of-heaven", async (r, page) => {
-    await sleep(700);
+    await sleep(500);
     await r.click(`${CARD} button:has-text("Fix my cart")`, 900);
-    await sleep(4200);
+    await r.until(lineAt(13) - 0.7);
     await r.moveTo(1000, 640, 800);
     const y = await cardTop(page, "After you cut");
     await r.scroll(CARD, Math.max(0, (y ?? 590) - 120), 2200);
-    await sleep(3500);
+    await r.until(lineAt(14) - 0.3);
     await r.moveTo(1060, 470, 900);
   }),
   // 1:12 — Report this listing: the draft to the state's plant office. Hover "Open in my email app", never click it.
   "s6-report": (ctx) => shopScene(ctx, "s6-report", "/demo-shop/tree-of-heaven", async (r, page) => {
     await sleep(400);
     await r.click(`${CARD} button:has-text("Report this listing")`, 900);
-    await sleep(2500);
+    await r.until(lineAt(16) - 1.9);
     const btn = page.locator(`${CARD} :is(a,button):has-text("Open in my email app")`).first();
     await btn.scrollIntoViewIfNeeded().catch(() => {});
     const y = await cardTop(page, "Open in my email app");
-    if (y != null) await r.scroll(CARD, Math.max(0, y - 420), 1800);
-    await sleep(600);
+    if (y != null) await r.scroll(CARD, Math.max(0, y - 420), 1600);
+    await r.until(lineAt(16) + 0.5);
     await r.moveToEl(`${CARD} :is(a,button):has-text("Open in my email app")`, 900);
   }),
   "s7-canttell": (ctx) => shopScene(ctx, "s7-canttell", "/demo-shop/mystery-vine", async (r) => {
-    await sleep(1800);
+    await r.until(lineAt(17) + 2.9);   // "it says can't tell"
     await r.toChip(1000);
   }),
   // 1:47 — the shop audit: the "6 of 74" headline, the full sentence, then the "does and doesn't show" fold.
@@ -248,19 +257,20 @@ const SCENES = {
     await page.mouse.move(r.pos.x, r.pos.y);
     await r.until(0.8);
     await r.moveTo(620, 175, 1000);      // the big "6 of 74"
-    await r.until(3.2);
+    await r.until(lineAt(23) - 1);
     const lead = await r.box("h1 ~ p.lead");
     await r.scroll(null, lead.y - 250, 900);
     const now = await r.box("h1 ~ p.lead");
     const line = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("h1 ~ p.lead")).lineHeight));
     const lines = Math.round(now.height / line);
-    await r.until(5);                   // caption line 23 starts about here
+    await r.until(lineAt(23) + 0.1);
+    const each = (lineAt(24) - lineAt(23) - 0.6) / lines * 1000 - 300;   // done before line 24 starts
     for (let i = 0; i < lines; i++) {   // read the sentence line by line, the cursor just under the words
       const y = now.y + line * (i + 0.75), last = i === lines - 1;
       await r.moveTo(now.x + 20, y, 300);
-      await r.moveTo(now.x + (last ? 150 : 830), y, last ? 500 : 1800);
+      await r.moveTo(now.x + (last ? 150 : 830), y, last ? 500 : each);
     }
-    await r.until(13);                  // caption line 24: what this does and doesn't show
+    await r.until(lineAt(24) + 0.1);    // line 24: what this does and doesn't show
     await r.click(FOLD, 400);
     await sleep(300);
     const fold = await r.box(FOLD);
@@ -283,14 +293,14 @@ const SCENES = {
     const r = new Recorder(page, "s10-ext");
     await r.start();
     await page.mouse.move(r.pos.x, r.pos.y);
-    await sleep(1500);
-    await r.scroll(null, top, 2000);
-    await sleep(500);
+    await sleep(1200);
+    await r.scroll(null, top, 1800);
+    await sleep(200);
     // Under the first line of the "Lists: ..." note, start to end: that is the sentence caption 25 is about.
     const note = await r.box('p.note:has-text("Lists: the federal")');
     await r.moveTo(note.x + 60, note.y + 20, 1000);
     await r.moveTo(note.x + 660, note.y + 20, 2600);
-    await r.stop(10.3);
+    await r.stop(lineAt(27));
     await page.close();
   },
   "s10-popup": async (ctx) => {
@@ -313,13 +323,15 @@ const SCENES = {
     await page.mouse.move(r.pos.x, r.pos.y);
     // Fixed points in the zoomed popup (CSS zoom makes element boxes and mouse coordinates disagree), measured at zoom 1.35.
     const k = POPUP_ZOOM / 1.35;
-    await sleep(900);
-    await r.moveTo(180 * k, 172 * k, 1100);     // the state picker
-    await sleep(2200);
-    await r.moveTo(220 * k, 246 * k, 900);      // "Check this page" (hover only)
-    await sleep(1300);
+    // The clip starts 0.15 s before line 27 (compose.py cuts to it there).
+    const line28 = lineAt(28) - lineAt(27) + 0.15;
+    await sleep(300);
+    await r.moveTo(180 * k, 172 * k, 900);      // the state picker
+    await r.until(line28 - 1);
+    await r.moveTo(220 * k, 246 * k, 700);      // "Check this page" (hover only)
+    await r.until(line28 + 1.2);
     await r.moveTo(330 * k, 341 * k, 1000);     // the end of the privacy line, "Nothing is sent anywhere."
-    await r.stop(10.8, "scale=trunc(iw/2)*2:trunc(ih/2)*2");
+    await r.stop(sceneLen("s10-proof2") - lineAt(27) + 0.3, "scale=trunc(iw/2)*2:trunc(ih/2)*2");
     await page.close();
   },
 };
@@ -338,7 +350,7 @@ async function main() {
   mkdirSync(CLIPS, { recursive: true });
   const want = process.argv.slice(2);
   const names = want.length ? want : Object.keys(SCENES);
-  const profile = join(DATA, ".chromium-profile");
+  const profile = join(DATA, `.chromium-profile-${process.pid}`);   // own folder, so two runs can go at once
   rmSync(profile, { recursive: true, force: true });
   // Playwright's own Chromium, headless (never the Google Chrome app), with the built extension loaded.
   const ctx = await chromium.launchPersistentContext(profile, {
