@@ -259,7 +259,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
     card.remove();
     const next = show({ name, from }, s, listing);
     if (wasOpen) (next.querySelector(`#${SIZE_ID}`) as HTMLElement | null)?.click(); // an open sheet stays open
-    (next.querySelector(`#${STATE_ID}`) as HTMLElement | null)?.focus(); // the new card has the same picker, so a keyboard keeps its place
+    (next.querySelector(`#${STATE_ID}`) as HTMLElement | null)?.focus({ preventScroll: true }); // the same picker, so a keyboard keeps its place and the answer stays in view
   }));
   if (v.usda_symbol) {
     const more = el("div", "", SMALL);

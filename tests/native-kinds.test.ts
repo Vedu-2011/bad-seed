@@ -81,8 +81,54 @@ describe.each(both)("%s: a native kind of a listed species", (_where, b, index) 
     expect(v("Centaurea stoebe ssp. australis", "CA").rung).toBe("LAW");
   });
 
-  it("a kind a list leaves out is not flagged by the row that leaves it out", () => {
-    expect(v("Foeniculum vulgare var. azoricum", "WA").rung).toBe("CT");
+  it("a kind a list leaves out is not flagged by the row that leaves it out, and the card says so", () => {
+    const x = v("Foeniculum vulgare var. azoricum", "WA");
+    expect(x.rung).toBe("CT");
+    expect(x.reason).toContain("“azoricum” is one it leaves out");
+    expect(x.links?.length).toBeGreaterThan(0);
+  });
+
+  it.each([
+    ["NY", "Lythrum salicaria mixed variety perennial"], ["NY", "Berberis thunbergii (purple leaf variety) shrub"], ["ME", "Euonymus alatus compact variety shrub 3 gal"],
+    ["OH", "Pyrus calleryana flowering variety tree"], ["OR", "Buddleja davidii variety black knight"], ["NY", "Berberis thunbergii var. 'Crimson Pygmy' shrub"],
+  ])("%s: a shop's word “variety” in %s doesn't hide a listed plant", (st, name) => {
+    expect(v(name, st).rung).toBe(v(name.split(" ").slice(0, 2).join(" "), st).rung);
+    expect(FLAGGED).toContain(v(name, st).rung);
+  });
+
+  it.each([
+    ["CT", "Hydrilla verticillata (L. f.) aquatic plant"], ["NC", "Vitex rotundifolia L. f. beach vitex"], ["FL", "Ficus microcarpa L. f. tree"],
+    ["VT", "hydrilla verticillata (l. f.) royle"], ["TN", "Spiraea japonica L. f. var. fortunei (Planch.) Rehder"], ["CT", "POLYGONUM SACHALINENSE F. SCHMIDT"],
+  ])("%s: “L. f.” and “F.” in %s are people", (st, name) => {
+    expect(FLAGGED).toContain(v(name, st).rung);
+  });
+
+  it.each([
+    ["NY", "Phragmites australis (syn. P. communis) subsp. americanus"], ["NY", "Phragmites australis syn. communis ssp. americanus"], ["TX", "Calystegia sepium (syn. Convolvulus sepium) subsp. americana"],
+    ["NY", "PHRAGMITES AUSTRALIS (NOT INVASIVE) SUBSP. AMERICANUS"], ["NY", "Phragmites australis, not the invasive one, subsp. americanus"], ["NY", "Phragmites australis variety Americanus"],
+    ["NY", "PHRAGMITES AUSTRALIS VARIETY AMERICANUS"], ["NY", "Phragmites australis ssp.americanus"], ["OR", "Hedera helix Forma poetarum"], ["OR", "HEDERA HELIX F. POETARUM"],
+  ])("%s: the kind in %s is read, so it isn't flagged", (st, name) => {
+    expect(v(name, st).rung).toBe("CT");
+  });
+
+  it("“not subsp. americanus” is the listed reed", () => {
+    for (const n of ["Phragmites australis (not subsp. americanus)", "Phragmites australis except subsp. americanus"]) expect(v(n, "NY").rung, n).toBe("BAN");
+  });
+
+  it("a row for the whole genus covers a kind the data doesn't have", () => {
+    for (const [name, st] of [["Tamarix gallica var. indica", "TX"], ["Trapa natans var. japonica", "FL"], ["Striga asiatica var. lutea", "PA"]]) {
+      const x = v(name, st);
+      expect(FLAGGED, name).toContain(x.rung);
+      expect(x, name).toMatchObject({ name, rung: v(name.split(" ").slice(0, 2).join(" "), st).rung });
+      expect(x.top!.listed_as, name).toMatch(/spp/);
+    }
+  });
+
+  it("a label that names a kind after a synonym isn't overruled by the page title", () => {
+    for (const labelled of ["Phragmites australis syn communis subsp. americanus", "Phragmites australis subsp. americanus", "Phragmites australis not subsp. australis"]) {
+      const read = readPage({ jsonLd: [], ogTitle: "Reed, Common 'Native'", h1: "Reed, Common 'Native'", labelled }, index)!;
+      expect(v(read.name, "NY").rung, labelled).toBe("CT");
+    }
   });
 
   it("every name a list prints with a kind in it is flagged in its own state", () => {
