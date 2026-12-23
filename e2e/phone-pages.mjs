@@ -2,7 +2,7 @@
 import { chromium } from "playwright"; import fs from "node:fs"; import { createRequire } from "node:module";
 const axeSrc = fs.readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const BASE = process.env.BASE ?? "http://localhost:3061", out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
-const BREAK = process.env.BREAK; // "wide" or "notab": breaks the page on purpose, to prove the check notices
+const BREAK = process.env.BREAK; // "wide", "notab" or "cover": breaks the page on purpose, to prove the check notices
 const b = await chromium.launch(); const res = [];
 const measure = () => {
   const W = document.documentElement.clientWidth; // not innerWidth: a phone browser widens that to fit content that is too wide
@@ -31,6 +31,13 @@ const measure = () => {
   o.sizes = Object.entries([...document.querySelectorAll("main *")].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).reduce((a, e) => { const f = getComputedStyle(e).fontSize; a[f] = (a[f] ?? 0) + 1; return a; }, {})).map(([k, v]) => `${k}x${v}`).join(" ");
   return o;
 };
+// What a finger really hits: go down through every line of each link and count the pixels that land on it. A box can be 47px tall with text lying over part of it.
+const hits = () => [...document.querySelectorAll("main a, main button, main summary")].filter((e) => e.checkVisibility()).flatMap((e) => {
+  e.scrollIntoView({ block: "center", behavior: "instant" }); const all = e.getBoundingClientRect();
+  const worst = Math.min(...[...e.getClientRects()].flatMap((q) => [0.1, 0.5, 0.9].map((k) => q.left + q.width * k)).map((x) => { let best = 0, n = 0; for (let y = all.top - 2; y < all.bottom + 2; y++) { n = e.contains(document.elementFromPoint(x, y)) ? n + 1 : 0; best = Math.max(best, n); } return best; }));
+  return worst < 44 ? [`"${e.textContent.trim().slice(0, 45)}" only ${worst}px`] : [];
+});
+const LEAST = { "/data": { links: 9, parts: 0 }, "/audit": { links: 1, parts: 3 } }; // fewer than this means part of the page is gone
 async function run(path, w) {
   const phone = w < 700, tag = `${path.slice(1)}-${w}`;
   const ctx = await b.newContext({ viewport: { width: w, height: phone ? 812 : 900 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: phone ? 2 : 1 });
@@ -39,12 +46,14 @@ async function run(path, w) {
   const status = (await p.goto(BASE + path, { waitUntil: "load" })).status(); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
   await p.screenshot({ path: `${out}/${tag}-first.png` }); await p.screenshot({ path: `${out}/${tag}-full.png`, fullPage: true });
   if (BREAK === "wide") await p.evaluate(() => { document.querySelector("main .note").textContent = "x".repeat(80); });
+  if (BREAK === "cover") await p.addStyleTag({ content: "main a { position: static !important; }" });
   const closed = await p.evaluate(measure);
   fs.writeFileSync(`${out}/${tag}.txt`, await p.evaluate(() => document.querySelector("main").textContent)); // the words, to compare two versions
   // open every closed part the way a visitor would: touch on a phone, keyboard on a laptop
   const sums = p.locator("main summary"); let opened = 0;
   for (let i = 0; i < await sums.count(); i++) { const s = sums.nth(i); await s.scrollIntoViewIfNeeded(); if (phone) await s.tap({ timeout: 3000 }).catch(() => {}); /* a blocked tap shows up as a part that did not open */ else { await s.focus(); await p.keyboard.press("Enter"); } if (await s.evaluate((e) => e.parentElement.open)) opened++; }
   const open = await p.evaluate(measure); if (await sums.count()) await p.screenshot({ path: `${out}/${tag}-open.png`, fullPage: true });
+  const missed = await p.evaluate(hits), links = await p.locator("main a:visible").count();
   const cls = await p.evaluate(() => window.__cls);
   await p.addScriptTag({ content: axeSrc }); await p.evaluate(() => scrollTo(0, 0));
   const ax = await p.evaluate(async () => { const r = await axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] }); return r.violations.map((v) => `${v.id}[${v.impact}] ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`); });
@@ -59,7 +68,8 @@ async function run(path, w) {
   for (const [k, m] of [["closed", closed], ["open", open]]) { if (m.sideways > 0) problems.push(`${k} SIDEWAYS ${m.sideways}`); add(k + " TINY", m.tiny); add(k + " TAP<44", m.tap); add(k + " OVERLAP", m.overlap); add(k + " CUT", m.cut); add(k + " OFFSCREEN", m.off); }
   if (stops.length !== reach) problems.push(`TAB reaches ${stops.length} of ${reach}`);
   if (opened !== await sums.count()) problems.push(`only ${opened} of ${await sums.count()} parts opened`);
-  add("AXE", ax); add("ERR", errs); add("NO RING", stops.filter((s) => !s.ring).map((s) => s.t)); add("UNDER MENU", stops.filter((s) => s.hidden).map((s) => s.t)); if (!order) problems.push("TAB ORDER"); if (jumps || heads.filter((h) => h === 1).length !== 1) problems.push("HEADINGS"); if (cls > 0.02) problems.push("CLS " + cls);
+  if (links < LEAST[path].links || opened < LEAST[path].parts) problems.push(`MISSING: ${links} links, ${opened} parts`);
+  add("FINGER<44", missed); add("AXE", ax); add("ERR", errs); add("NO RING", stops.filter((s) => !s.ring).map((s) => s.t)); add("UNDER MENU", stops.filter((s) => s.hidden).map((s) => s.t)); if (!order) problems.push("TAB ORDER"); if (jumps || heads.filter((h) => h === 1).length !== 1) problems.push("HEADINGS"); if (cls > 0.02) problems.push("CLS " + cls);
   res.push({ tag, problems, stops: stops.length, cls: +cls.toFixed(4), closed, open }); await ctx.close();
 }
 const jobs = ["/data", "/audit"].flatMap((p) => [320, 375, 414, 1440].map((w) => [p, w]));

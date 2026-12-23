@@ -191,7 +191,7 @@
   "tag": "data-1440",
   "problems": [],
   "stops": 14,
-  "cls": 0.0004,
+  "cls": 0,
   "closed": {
    "sideways": 0,
    "tiny": [],

@@ -16,8 +16,8 @@
 .plant em { font:italic 400 1rem/1.2 var(--text); opacity:.85; margin-left:.35em; }
 .how { margin:.25em 0 0; font-size:16px; max-width:44em; }
 @media (min-width:760px) { .plants { grid-template-columns:1fr 1fr; gap:24px 40px; } }
-/* phones: a link in a sentence is 44px tall to tap (the extra room is see-through, the text does not move); lists don't lose 40px on the left */
-.tall { padding-block:12px !important; }
+/* a link in a sentence is 44px tall to tap: the extra room is see-through and the text does not move. position:relative keeps the next line of text from covering that room. Lists don't lose 40px on the left */
+.tall { position:relative; padding-block:12px !important; }
 .tall:focus-visible { padding-block:3px !important; } /* the keyboard ring hugs the link instead of crossing the lines around it */
 .list { padding-left:1.15em; }
 .list li + li { margin-top:16px; }

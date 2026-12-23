@@ -11,7 +11,7 @@ describe.each(["data", "audit"] as const)("/%s on a phone", (name) => {
     const links = page.replace(/<p className=\{s\.get\}>[\s\S]*?<\/p>/, "").match(/<a [^>]*>/g) ?? [];
     expect(links.length).toBeGreaterThan(0);
     for (const a of links) expect(a).toMatch(/className=\{(s|css)\.tall\}/);
-    expect(css).toContain(".tall { padding-block:12px !important; }");
+    expect(css).toContain(".tall { position:relative; padding-block:12px !important; }");
     expect(css).toContain(".tall:focus-visible { padding-block:3px !important; }");
   });
   it("every bullet list uses the short indent", () => {
@@ -23,5 +23,6 @@ describe.each(["data", "audit"] as const)("/%s on a phone", (name) => {
 });
 
 it("a screen reader does not read the plus and minus signs on /audit", () => {
-  expect(pages.audit[1].match(/content:"[+–]" \/ ""/g)).toHaveLength(2);
+  // the plain sign comes first, for browsers that don't know the second form
+  expect(pages.audit[1].match(/content:"([+–])"; content:"\1" \/ "";/g)).toHaveLength(2);
 });
