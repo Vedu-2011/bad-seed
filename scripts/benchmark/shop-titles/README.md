@@ -25,12 +25,13 @@ hash in `manifest.json` before any reader was run on the titles. The result will
 
 ## The score
 - One run, on the reader's frozen commit. `manifest.json` names that commit, and `score_once.py` stops if anything pinned there has changed.
+  If the run is cut off, it is finished from the answers already saved, and the result says so.
 - The paste box is the main result. The extension's reader is scored in the same run, as if each title were a shop page's title. On a real
   page it also reads the page's own labels, so this is only part of what it does.
 - Both run next to two exact-name matchers. Both need the whole title to equal a name:
-  - `baseline.py` uses the names printed on the state lists. It knows fewer plants than the app and more old spellings, so part of any
-    gap comes from the names, not the reading.
-  - `exact_same_names.py` uses every name the app knows, so that gap comes from the reading alone.
+  - `baseline.py` uses the names printed on the state lists. It knows fewer plants than the app, more old
+    spellings, and some plants twice under two spellings, so part of any gap comes from the names, not the reading.
+  - `exact_same_names.py` uses the app's own name data, so that gap comes mostly from the reading.
 - Some titles with a comma could be one plant or two. The page asks which one you mean, so those count as "Can't tell" (`page-asks.mjs`).
   The result also says how many there were, and the score without that step.
 - Right: the reader's accepted name is the same as the answer. Wrong: any other name, including a name for a title that should be blank. The rest is "Can't tell".

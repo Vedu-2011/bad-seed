@@ -31,5 +31,5 @@ Put any command after `--`. It gets one title per line and must print one JSON o
 - `public/benchmark/baseline-heldout.json` is the exact-name reader (`baseline.py`) on test set 1: 12 right, 0 wrong, 88 “Can't tell”.
   Its names file isn't in this repo, but its hash is in the result.
 - `shop-titles/` has the plan, script and hashes for a third test, on 100 real shop titles with AI-written answers.
-- The scores on `/method` are for the name reader I built for the shop audit. It is a separate Python program and isn't in this repo. The paste box
+- The shop audit used another name reader, and `/method` shows its scores too. It is a separate Python program and isn't in this repo. The paste box
   and the extension use the reader that `app-names.mjs` runs.

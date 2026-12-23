@@ -54,8 +54,7 @@ of states it doesn't ship to. But the page also says California has limits on th
 sends it there. I'd change it to `restriction_unclear`, which means `cant_tell`. That is a judgment call, so it isn't in
 the 1 of 122 above.
 
-None of these four rows is counted. The search can
-miss a limit that is worded another way.
+None of these four rows is counted. The search can miss a limit that is worded another way.
 
 ## What this can't show
 

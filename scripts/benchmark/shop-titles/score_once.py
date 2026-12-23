@@ -3,7 +3,7 @@
     python3 -B scripts/benchmark/shop-titles/score_once.py PRIVATE_FOLDER --lists LISTS_JSON
 
 manifest.json pins the titles, the answers, this code, the baseline's names file and the reader's frozen commit. It stops if any of them
-differ, or if a run was already started or saved. Every reader answer goes to the private folder. public/benchmark/shop-titles.json gets counts only."""
+differ, or if a run was already started or saved. If a run stops partway, --resume finishes it from the saved answers. Every reader answer goes to the private folder. public/benchmark/shop-titles.json gets counts only."""
 import argparse, csv, datetime, hashlib, io, json, math, os, subprocess, sys
 from pathlib import Path
 
@@ -13,7 +13,7 @@ sys.path.insert(0, str(HERE.parent))
 from baseline import key  # noqa: E402
 from score import Case, load_cases, parse_predictions, score  # noqa: E402
 
-READER_PATHS = ["lib/clean.ts", "lib/match.ts", "lib/title.ts", "lib/pagename.ts", "scripts/benchmark/app-names.mjs", "scripts/ext-names.mjs", "public-data/live/bundle.json", "public-data/live/names_other.json"]
+READER_PATHS = ["lib", "public-data", "scripts/benchmark/app-names.mjs", "scripts/ext-names.mjs"]
 
 
 def sha(path):
@@ -45,17 +45,23 @@ def summary(cases, answers):
 
 
 PAGE_ASKS = ["node", "scripts/benchmark/shop-titles/page-asks.mjs"]
-MADE_UP = ["Berberis thunbergii", "Ceramic pot, 8 in", "Spurge, Myrtle"]
+MADE_UP = ["Berberis thunbergii", "Ceramic pot, 8 in", "Spurge, Myrtle", "Abelia × grandiflora ‘Rosé’™ (2.5\" pot) \u2028 – 50% off!", "=Hedera, \"x\" & <b>", "🌿", "rose, " * 200 + "rose"]
 
 
 def run(command, titles, tries=6):
-    """One reader over all titles. A crash gives no answers, so it is tried again. A run that finishes is never repeated."""
-    for n in range(tries):
-        done = subprocess.run(command, input="".join(f"{t}\n" for t in titles), stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8", timeout=600, cwd=REPO)
-        if done.returncode == 0 and len(done.stdout.splitlines()) >= len(titles):
-            return done.stdout
-        print(f"{command[1]} crashed (try {n + 1})", file=sys.stderr)
-    raise RuntimeError(f"{command[1]} kept crashing: {done.stderr[-400:]}")
+    """One reader over all titles, and how many tries it took. Only a crash or a hang, which gives no usable answers, is tried again."""
+    why = ""
+    for n in range(1, tries + 1):
+        try:
+            done = subprocess.run(command, input="".join(f"{t}\n" for t in titles), stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8", timeout=600, cwd=REPO)
+        except subprocess.TimeoutExpired:
+            why = "took too long"
+        else:
+            if done.returncode == 0 and done.stdout.count("\n") == len(titles):
+                return done.stdout, n
+            why = f"exit {done.returncode}, {done.stdout.count(chr(10))} answers"
+        print(f"{command[1]}: {why} (try {n})", file=sys.stderr)
+    raise RuntimeError(f"{command[1]} gave no usable answers: {why}")
 
 
 def git(*args):
@@ -66,6 +72,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("folder", type=Path)
     p.add_argument("--lists", type=Path, required=True)
+    p.add_argument("--resume", action="store_true", help="finish a run that stopped: answers already saved are used as they are, never asked for again")
     a = p.parse_args()
     folder, lists, out = a.folder.resolve(), a.lists.resolve(), REPO / "public/benchmark/shop-titles.json"
     manifest = json.loads((HERE / "manifest.json").read_text())
@@ -86,7 +93,7 @@ def main():
     if sha(lists) != manifest["names_file_sha256"]:
         sys.exit("The baseline's names file is not the sealed one")
     commit = git("rev-parse", "--verify", manifest["reader_commit"] + "^{commit}")
-    if git("diff", "--name-only", commit, "--", "lib", "public-data", "scripts/benchmark/app-names.mjs", "scripts/ext-names.mjs"):
+    if git("diff", "--name-only", commit, "--", *READER_PATHS):
         sys.exit("The reader's files here are not the ones in the frozen commit")
     data = (folder / "set.csv").read_bytes()
     cases, titles = load_cases(data), json.loads((folder / "titles.json").read_text())
@@ -100,24 +107,40 @@ def main():
         "exact_names_baseline": [sys.executable, "-B", "scripts/benchmark/baseline.py", "--lists", str(lists)],
         "exact_names_with_the_apps_names": [sys.executable, "-B", "scripts/benchmark/shop-titles/exact_same_names.py"],
     }
-    made_up = [Case(t, None) for t in MADE_UP]
+    trial = [*MADE_UP, *(c.input for c in load_cases((HERE.parent / "dev.csv").read_bytes()))]
     for command in readers.values():
-        summary(made_up, parse_predictions(made_up, run(command, MADE_UP)))
-    if [json.loads(x) for x in run(PAGE_ASKS, MADE_UP).splitlines()] != [False, False, True]:
+        made_up = [Case(t, None) for t in trial]
+        summary(made_up, parse_predictions(made_up, run(command, trial)[0]))
+    if [json.loads(x) for x in run(PAGE_ASKS, trial)[0].splitlines()][:3] != [False, False, True]:
         sys.exit("page-asks.mjs no longer sees the page's own question")
+    known = {key(t["accepted_name"]) for t in json.loads((REPO / "public-data/live/bundle.json").read_text())["taxa"]}
+    known |= {key(t[1]) for t in json.loads((REPO / "public-data/live/names_other.json").read_text())}
+    head = git("rev-parse", "HEAD")
+    reader_files = {f: git("rev-parse", f"{commit}:{f}") for f in READER_PATHS}
 
     log = folder / "RUN-STARTED.json"
-    started = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
-    with open(log, "x") as f:  # fails if a run was already started
-        json.dump({"reader_commit": commit, "started_at_utc": started}, f)
+    if a.resume:
+        begun = json.loads(log.read_text())
+        if begun["reader_commit"] != commit:
+            sys.exit("The run that stopped was on another reader commit")
+    else:
+        begun = {"reader_commit": commit, "started_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
+        with open(log, "x") as f:  # fails if a run was already started
+            json.dump(begun, f)
 
-    raw = {}
-    for reader, command in readers.items():
-        raw[reader] = run(command, [c.input for c in cases])
-        (folder / f"answers-{reader}.jsonl").write_text(raw[reader])
-    asked_text = run(PAGE_ASKS, [c.input for c in cases])
-    (folder / "answers-page-asks.jsonl").write_text(asked_text)
-    asks = [json.loads(x) for x in asked_text.splitlines()]
+    raw, tries = {}, {}
+    for reader, command in {**readers, "page_asks": PAGE_ASKS}.items():
+        saved = folder / f"answers-{reader}.json"
+        if not saved.exists():
+            text, n = run(command, [c.input for c in cases])
+            part = saved.with_suffix(".part")
+            part.write_text(json.dumps({"tries": n, "output": text}))
+            part.rename(saved)
+        done = json.loads(saved.read_text())
+        raw[reader], tries[reader] = done["output"], done["tries"]
+    asks = [json.loads(x) for x in raw.pop("page_asks").splitlines()]
+    if len(asks) != len(cases):
+        raise RuntimeError("page-asks.mjs did not answer for every title")
 
     answers = {reader: parse_predictions(cases, text) for reader, text in raw.items()}
     without = answers["app_reader"]
@@ -132,18 +155,16 @@ def main():
             result[reader]["by_group"][g] = summary([cases[i] for i in keep], [got[i] for i in keep])
     result["app_reader"]["titles_where_the_page_asks"] = sum(asks)
     result["app_reader"]["if_asking_did_not_count_as_cant_tell"] = {k: score(cases, without)[k] for k in ("right", "wrong", "cant_tell")}
-    known = {key(t["accepted_name"]) for t in json.loads((REPO / "public-data/live/bundle.json").read_text())["taxa"]}
-    known |= {key(t[1]) for t in json.loads((REPO / "public-data/live/names_other.json").read_text())}
     report = {
         "set": "100 real shop titles (kept outside the repo)", "set_sha256": hashlib.sha256(data).hexdigest(), "reader_commit": commit,
-        "scored_at_commit": git("rev-parse", "HEAD"), "run_started_at_utc": started,
+        "scored_at_commit": head, "run_started_at_utc": begun["started_at_utc"],
+        "finished_after_a_stop": a.resume, "tries_until_each_reader_ran": tries,
         "answers_written_by": "AI labels: two AI labelers who worked apart and a third AI that settled the rest. No botanist checked them.",
         "titles_that_name_no_single_plant": sum(1 for c in cases if not c.accepted_name),
         "titles_whose_plant_is_not_in_the_apps_names": sum(1 for c in cases if c.accepted_name and key(c.accepted_name) not in known),
-        "names_file_sha256": sha(lists), "reader_files_sha256": {f: sha(REPO / f) for f in READER_PATHS},
+        "names_file_sha256": manifest["names_file_sha256"], "reader_files_git_hash": reader_files,
         "code_sha256": manifest["code_sha256"], **result}
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
-    os.chmod(log, 0o444)
     print(json.dumps({k: {x: result[k][x] for x in ("right", "wrong", "cant_tell", "same_species")} for k in result}, indent=2))
 
 
