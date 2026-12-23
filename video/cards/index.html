@@ -182,6 +182,7 @@
       tl.fromTo("#endurl", { opacity: 0 }, { opacity: 1, duration: 0.5 }, E + 3.9);
       tl.fromTo("#endgh", { opacity: 0 }, { opacity: 1, duration: 0.5 }, E + 4.4);
 
+      window.__timelines = window.__timelines || {};
       window.__timelines["main"] = tl;
       tl.seek(0);
     </script>
