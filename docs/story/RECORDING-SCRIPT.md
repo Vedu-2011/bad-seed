@@ -1,18 +1,17 @@
 # Bad Seed video — lines for Vedhanth to record
 
 30 short lines, about **2:37** in all. Read each line the way you'd say it to a friend. Every number is
-exactly as in NUMBERS.md and the tagline (517 comes first). The video already has these lines as captions,
-so the times below are where your voice goes. Going a little faster or slower is fine: `video/compose.py`
-stretches the picture to fit your real lines.
+from NUMBERS.md and the tagline (517 comes first). The times below are where your voice goes. Going a little
+faster or slower is fine: `video/compose.py` stretches the picture to fit your real lines.
 
 | # | Starts at | Target (s) | Say this | On screen |
 |---|---|---|---|---|
 | 1 | 0:00.6 | 4.6 | 517 plants are listed noxious or invasive in California. | Card: big gold 517 + "plants are listed noxious or invasive in California" |
-| 2 | 0:05.5 | 4.5 | The shop page selling one won't tell you. Bad Seed does. | Same card; the source line fades in |
+| 2 | 0:05.5 | 4.5 | The shop page selling one may not tell you. Bad Seed does. | Same card; the source line fades in |
 | 3 | 0:11.3 | 2.8 | This is a demo shop page for tree of heaven. | Made-up demo shop list; I click Tree of Heaven 5 Gal. |
 | 4 | 0:14.4 | 5.8 | My Chrome extension reads the plant name on the page and matches it to one scientific name. | The Bad Seed card pops up on the shop page |
 | 5 | 0:20.6 | 4.6 | In California, tree of heaven is on the noxious weed list, which is law. | Red chip: "On California's noxious weed list" |
-| 6 | 0:25.5 | 4.1 | The card shows every list it's on, with the source and the date. | The two list rows, each with source + date |
+| 6 | 0:25.5 | 4.1 | The card shows every list it's on, with the source. | The two list rows, each with its source |
 | 7 | 0:30.6 | 1.9 | Every state has its own rules. | Same page, cursor goes to "Your state" |
 | 8 | 0:32.8 | 6.3 | I switch to Pennsylvania, and the answer changes: banned from sale, with the exact line of the law. | Switch to Pennsylvania: "Banned from sale" + the quoted law |
 | 9 | 0:41.0 | 2.6 | It only says banned when the law says so. | Butterfly bush page, card appears |
@@ -31,8 +30,8 @@ stretches the picture to fit your real lines.
 | 22 | 1:47.9 | 4.0 | Then I read the public pages of 6 real online plant shops. | Shop audit page |
 | 23 | 1:52.3 | 8.1 | 6 of 74 listings whose pages name a regulated plant leave open a state where that state's sale ban is in force today. | The "6 of 74 listings" sentence |
 | 24 | 2:00.7 | 5.5 | I placed no orders, so this shows what the pages allow, not what was delivered. | The source line + "What this does and doesn't show" |
-| 25 | 2:07.5 | 7.7 | Every answer comes from 84 plant lists for 48 states, Washington, D.C. and the federal government, checked December 20th to 23rd. | Extension page, scrolls down to Privacy ("federal list plus 48 states and Washington, D.C.") |
-| 26 | 2:15.5 | 2.4 | 445 automated tests check the app. | Same page |
+| 25 | 2:07.5 | 7.7 | Every answer comes from 85 plant lists for 48 states, Washington, D.C. and the federal government, checked December 20th to 23rd. | Extension page, scrolls down to Privacy ("federal list plus 48 states and Washington, D.C.") |
+| 26 | 2:15.5 | 2.4 | More than 550 automated tests check the app. | Same page |
 | 27 | 2:18.2 | 3.6 | Pick your state once, and it runs on your computer. | The real extension popup: "Your state" |
 | 28 | 2:22.1 | 4.8 | It only reads the page you have open, and nothing is sent anywhere. | Popup privacy line: "Nothing is sent anywhere" |
 | 29 | 2:28.1 | 3.3 | Bad Seed. Know what you're planting before you buy it. | End card: Bad Seed + "Know what you're planting before you buy it" |
@@ -50,6 +49,10 @@ Line 30: say "bad seed dot vercel dot app".
 - Send the files to the planner: one file per line, or one long file with all 30 lines.
 
 ## For the planner (how the voice goes in)
+**Captions first (Dec 23, ck1 140):** lines 2, 6, 25 and 26 changed here, but `video/narration.json` (the captions) still has the old
+words. Change `say` and `cap` there to match before rendering, and give line 26 about 3 seconds.
+Line 26 says "more than 550" so it stays true when more tests are merged. The exact count is N16 in NUMBERS.md.
+
 `~/Hackathons/_data/cracklehacks/video/.venv/bin/python video/compose.py --voice <folder of files, or one long file>`
 (that venv has numpy) puts each line at its slot, cuts off the spoken line numbers, holds the picture where a line runs
 long, ducks the music under the voice and sets the mix to -14 LUFS. The cards (517, proof bars, end card) keep their
