@@ -56,7 +56,7 @@ describe("native plants on the same layouts are never flagged", () => {
   const states = [...new Set(bundle.entries.map((e) => e.state))].filter((s) => s !== "US");
   const cases: [string, string, string | null][] = [
     ["shop-a-4", "Asclepias tuberosa", "ASTU"],
-    ["shop-a-5", "Lobelia cardinalis", "LOCA2"],
+    ["shop-a-5", "Lobelia cardinalis 'Red'", "LOCA2"],
     ["shop-b-3", "Cercis canadensis 'Flame Thrower'", "CECA4"],
     // No label on the page, or a label with a typo in it: the plant isn't found, so "Can't tell", never a guess.
     ["shop-b-4", "Butterfly Weed Hello Yellow Asclepias", null],
@@ -86,7 +86,7 @@ describe("readPage picks between the title and the botanical name", () => {
   });
   it("turns a comma title around when that is a recorded name", () => {
     expect(at("Ivy, English")).toEqual({ name: "English Ivy", from: "title" });
-    expect(at("Burning Bush, Compacta")!.name).toMatch(/Burning Bush/);
+    expect(at("Milkweed, Butterfly", "Asclepias tuberosa")).toEqual({ name: "Butterfly Milkweed", from: "title" });
   });
   it("doesn't read a native look-alike or a product as a variety of a listed plant", () => {
     cantTell("Burning Bush, Eastern");
@@ -109,11 +109,22 @@ describe("readPage picks between the title and the botanical name", () => {
   it("keeps an exempt variety read from the label (Pennsylvania names 'Fine Line')", () => {
     const plain = verdictFor("Rhamnus frangula 'Fine Line'", "PA", bundle, index, DAY).rung;
     expect(plain).toBe("ADV");
-    for (const label of ["Rhamnus frangula 'Fine Line' PPAF", "Rhamnus frangula 'Fine Line' (syn. Frangula alnus)", "Rhamnus frangula (syn. Frangula alnus) ‘Fine Line’"]) {
+    for (const label of ["Rhamnus frangula 'Fine Line' PPAF", "Rhamnus frangula 'Fine Line' (syn. Frangula alnus)", "Rhamnus frangula (syn. Frangula alnus) ‘Fine Line’", "Frangula alnus syn. Rhamnus frangula 'Fine Line'"]) {
       const r = at("Fine Line Fernleaf Buckthorn", label)!;
       expect(r.from).toBe("label");
       expect(verdictFor(r.name, "PA", bundle, index, DAY).rung).toBe(plain);
     }
+  });
+  it("doesn't turn a title around when that drops a subspecies or variety the page gives", () => {
+    cantTell("Privet, Chinese", "Ligustrum sinense 'Sunshine'");
+    cantTell("Barberry, Japanese (Berberis thunbergii 'Aurea')");
+    cantTell("Reed, Common (Phragmites australis subsp. americanus)");
+  });
+  it("keeps the title's one extra word as the variety, so an exemption still counts", () => {
+    const rung = (title: string, label: string, state: string) => verdictFor(at(title, label)!.name, state, bundle, index, DAY).rung;
+    expect(at("Chinese Sunshine Privet", "Ligustrum sinense")).toEqual({ name: "Ligustrum sinense 'Sunshine'", from: "both" });
+    expect(rung("Chinese Sunshine Privet", "Ligustrum sinense", "FL")).toBe("ADV");
+    expect(rung("Japanese Aurea Barberry", "Berberis thunbergii", "NJ")).toBe("NL");
   });
   it("leaves unknown titles alone", () => {
     expect(at("Vine, Mystery")!.name).toBe("Vine Mystery");
@@ -139,8 +150,8 @@ describe("labelledName reads the label in common markup", () => {
     expect(labelledName(product(`<ul>${card}</ul>`))).toBeNull();
     expect(labelledName(product("<h2>You may also like</h2><p>Ivy</p><p>Botanical Name: Hedera helix</p>"))).toBeNull();
   });
-  it("stays quick on a page with thousands of labels", () => {
-    const doc = product("<a>Botanical Name:</a> <span>Hedera helix</span>".repeat(3000));
+  it.each(["Hedera helix", "none"])("stays quick on a page with thousands of labels (%s)", (value) => {
+    const doc = product(`<a>Botanical Name:</a> <span>${value}</span>`.repeat(3000));
     const t0 = performance.now();
     labelledName(doc);
     expect(performance.now() - t0).toBeLessThan(1000);
@@ -169,7 +180,7 @@ describe("the content script on the fixtures", () => {
   it.each([
     ["shop-a-3", "NY", "I read this as: Berberis thunbergii f. atropurpurea 'Rose Glow' (from the botanical name on this page)", "6 NYCRR"],
     ["shop-b-1", "OR", "I read this as: Black Knight Butterfly Bush", "Buddleja davidii"],
-    ["shop-a-5", "OR", "I read this as: Lobelia cardinalis (from the botanical name on this page)", "is not on any list I have for Oregon"],
+    ["shop-a-5", "OR", "I read this as: Lobelia cardinalis 'Red' (from the title and the botanical name on this page)", "is not on any list I have for Oregon"],
   ])("%s in %s", async (file, state, line, also) => {
     const doc = page(fs.readFileSync(path.join(DIR, `${file}.html`), "utf8"));
     const cards: CardNode[] = [];

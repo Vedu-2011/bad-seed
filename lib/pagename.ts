@@ -13,8 +13,7 @@ function productNameFromJsonLd(blocks: string[]): string | null {
     if (node && typeof node === "object") {
       const o = node as Record<string, unknown>;
       const t = o["@type"];
-      // A product sold in several sizes is a ProductGroup.
-      const isProduct = (Array.isArray(t) ? t : [t]).some((x) => x === "Product" || x === "ProductGroup");
+      const isProduct = t === "Product" || (Array.isArray(t) && t.includes("Product"));
       if (isProduct && typeof o.name === "string") return o.name;
       return walk(o["@graph"]);
     }
@@ -47,22 +46,26 @@ function flippedTitle(title: string): string | null {
   return parts.length === 2 ? `${parts[1]} ${parts[0]}` : null;
 }
 
-export interface PageRead { name: string; from: "title" | "label" }
+export interface PageRead { name: string; from: "title" | "label" | "both" }
 
 const IN_PARENS = /\([^)]*\)/g;
+const SYNONYM = /\bsyn\.?\s+[A-Z][a-z-]+ [a-z-]+/g;
+/** A Latin name that goes below the species ("subsp. americanus"): often the native kind of a listed plant. */
+const BELOW_SPECIES = /\s(?:subsp|ssp|var|f)\.?\s/i;
 const QUOTE = "['‘’\"“”]";
 const LATIN = /^[A-Z][a-z-]+ (?:[x×] ?)?[A-Za-z-]{3,}/;
 /** "davidii" from "Buddleia davidii 'Black Knight'". Shops often spell the genus their own way, so agreement is on this word. */
 const epithet = (latin: string) => latin.replace(/ [x×] ?/, " ").toLowerCase().split(/\s+/)[1];
 
 /** A label without its synonyms in parentheses and without anything after the quoted variety ("'Fine Line' PPAF"). */
-const tidyLabel = (label: string) => cleanPlantName(label.replace(IN_PARENS, " ").replace(new RegExp(`(\\s${QUOTE}[^'‘’"“”]+${QUOTE}).*$`), "$1"));
+const tidyLabel = (label: string) => cleanPlantName(label.replace(IN_PARENS, " ").replace(SYNONYM, " ").replace(new RegExp(`(\\s${QUOTE}[^'‘’"“”]+${QUOTE}).*$`), "$1"));
 
 /**
  * The name to check for a product page. A title that matches a plant as written always wins. If it matches nothing:
  * 1. the title with its comma turned around, if no Latin name on the page disagrees. When the rest is only read as a variety
- *    ("Eastern Burning Bush" is really another species), a Latin name on the page has to agree;
- * 2. the page's "Botanical Name" line, if the title backs it up (backsUp);
+ *    ("Eastern Burning Bush" is really another species), a Latin name on the page has to agree. Not when the Latin name gives a
+ *    subspecies or a variety that the turned title leaves out ("Privet, Chinese" and Ligustrum sinense 'Sunshine', which Florida exempts);
+ * 2. the page's "Botanical Name" line, if the title backs it up (backsUp), with the title's one extra word kept as the variety;
  * 3. the title as written, so the card says "Can't tell".
  */
 export function readPage(s: PageSignals, index: NameIndex): PageRead | null {
@@ -77,28 +80,32 @@ export function readPage(s: PageSignals, index: NameIndex): PageRead | null {
   const flipped = flippedTitle(title);
   const turned = flipped ? plant(flipped) : null;
   if (flipped && turned?.usda_symbol) {
-    const agree = latin.every((t) => epithet(t) === epithet(turned.proposed_name));
+    const hasVariety = !!(turned.variety_text || turned.cultivar_text);
+    const agree = latin.every((t) => epithet(t) === epithet(turned.proposed_name) && !BELOW_SPECIES.test(t) && (hasVariety || normalizeKey(t).replace(/ [x×] /, " ").split(" ").length === 2));
     if (agree && (latin.length > 0 || !turned.variety_text)) return { name: flipped, from: "title" };
   }
   const symbol = label ? plant(label).usda_symbol : null;
-  if (label && symbol && backsUp(title, label, index.bySymbol.get(symbol)?.common_names ?? [])) return { name: label, from: "label" };
-  return asWritten;
+  const extra = label && symbol ? backsUp(title, label, index.bySymbol.get(symbol)?.common_names ?? []) : null;
+  if (!label || extra === null) return asWritten;
+  return extra ? { name: `${label} '${extra}'`, from: "both" } : { name: label, from: "label" };
 }
 
 /**
- * Does the title fit the plant on the label? Yes if it has the label's variety ("Rose Glow Barberry Hedge" and 'Rose Glow'), or if it is
- * nearly one of the plant's common names ("Red Cardinal Flower" and cardinalflower): same last word, and at most one word not in the name.
- * So a label never hides a variety that only the title gives ("Fine Line Buckthorn" and Frangula alnus).
+ * Does the title fit the plant on the label? Null if not. It fits if it has the label's variety ("Rose Glow Barberry Hedge" and
+ * 'Rose Glow'), or if it is nearly one of the plant's common names ("Red Cardinal Flower" and cardinalflower): same last word, and at
+ * most one word not in the name. That word is returned, because it may be a variety some list exempts ("Japanese Aurea Barberry").
  */
-function backsUp(title: string, label: string, commonNames: string[]): boolean {
-  const words = normalizeKey(title).split(" ");
+function backsUp(title: string, label: string, commonNames: string[]): string | null {
+  const shown = cleanPlantName(title).split(" ").filter((w) => normalizeKey(w));
+  const words = shown.map(normalizeKey);
   const variety = normalizeKey(new RegExp(`${QUOTE}([^'‘’"“”]+)${QUOTE}`).exec(label)?.[1] ?? "");
-  if (variety) return ` ${words.join(" ")} `.includes(` ${variety} `);
-  return words.length > 1 && commonNames.some((c) => {
+  if (variety) return ` ${words.join(" ")} `.includes(` ${variety} `) ? "" : null;
+  for (const c of commonNames) {
     const name = normalizeKey(c).replace(/ /g, "");
-    const extra = words.filter((w) => !name.includes(w)).length;
-    return name.endsWith(words[words.length - 1]) && extra <= 1 && words.length - extra >= 2;
-  });
+    const extra = shown.filter((_, i) => !name.includes(words[i]));
+    if (name.endsWith(words[words.length - 1]) && extra.length <= 1 && words.length - extra.length >= 2) return extra[0] ?? "";
+  }
+  return null;
 }
 
 /** The few DOM fields labelledName reads, so tests can run it on a parsed fixture without a browser. */
@@ -150,9 +157,10 @@ export function labelledName(root: PageNode): string | null {
   type Step = [PageNode, number];
   const labels: { path: Step[]; value: string }[] = [];
   let title: Step[] | null = null;
+  let tried = 0;
   const valueAt = (path: Step[], text: string): string => {
     const m = LABEL.exec(text);
-    if (!m) return "";
+    if (!m || ++tried > MAX_LABELS) return "";
     const rest = text.slice(m[0].length);
     if (rest.trim() && !m[1]) return ""; // "Botanical name is on the tag": a sentence, not a label
     const [node, i] = path[path.length - 1];
@@ -162,7 +170,7 @@ export function labelledName(root: PageNode): string | null {
     return value.length <= 100 && LATIN.test(value) ? value : "";
   };
   const walk = (node: PageNode, path: Step[]) => {
-    for (let i = 0; i < node.childNodes.length && labels.length < MAX_LABELS; i++) {
+    for (let i = 0; i < node.childNodes.length && tried <= MAX_LABELS; i++) {
       const n = node.childNodes[i];
       path.push([node, i]);
       if (n.nodeType === 3) {
@@ -176,7 +184,7 @@ export function labelledName(root: PageNode): string | null {
     }
   };
   walk(root, []);
-  if (!title || new Set(labels.map((l) => l.value)).size !== 1) return null;
+  if (!title || tried > MAX_LABELS || new Set(labels.map((l) => l.value)).size !== 1) return null;
   const h1: Step[] = title;
   // The part of the page that holds the label but not the title.
   const partOf = ({ path }: { path: Step[] }) => {

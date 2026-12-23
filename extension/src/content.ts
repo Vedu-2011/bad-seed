@@ -176,6 +176,8 @@ function toggle(card: HTMLElement, label: string, make: () => HTMLElement | null
   card.append(btn);
 }
 
+const FROM: Record<PageRead["from"], string> = { title: "", label: " (from the botanical name on this page)", both: " (from the title and the botanical name on this page)" };
+
 function buildCard({ name, from }: PageRead, state: string, listing: string): HTMLElement {
   const v = verdictFor(name, state, bundle, index);
   const card = el("div", "", "position:fixed;right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;z-index:2147483647;background:#fffdf6;color:#1d2a1f;font:15px/1.45 system-ui,sans-serif;text-align:left;overflow-wrap:anywhere;padding:14px 16px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.28)");
@@ -183,7 +185,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
   card.setAttribute("role", "status");
   card.setAttribute("aria-label", "Bad Seed check");
   card.append(el("div", "Bad Seed" + (bundle.is_sample ? " (SAMPLE data)" : ""), "font-weight:800;color:#1f5a36"));
-  card.append(el("div", `I read this as: ${name}${from === "label" ? " (from the botanical name on this page)" : ""}`, "margin:4px 0"));
+  card.append(el("div", `I read this as: ${name}${FROM[from]}`, "margin:4px 0"));
   if (v.usda_symbol) card.append(el("div", v.common_name ? `${cap(v.common_name)} (${v.name})` : v.name, "font-weight:700;margin:2px 0 6px"));
   card.append(el("div", `${RUNG_ICON[v.rung]} ${chipWords({ ...v, state })}`, `display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;${TONE[RUNG_TONE[v.rung]]}`));
   if (v.reason) card.append(el("div", v.reason, "margin-top:6px;overflow-wrap:anywhere"));
