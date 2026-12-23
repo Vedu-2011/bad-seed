@@ -27,7 +27,7 @@ export const RUNG_ICON: Record<Rung, string> = { BAN: "⬣", LAW: "▲", VAR: "�
 export const RUNG_TONE: Record<Rung, "bad" | "warn" | "info" | "ok" | "na"> = {
   BAN: "bad", LAW: "bad", VAR: "warn", REG: "warn", ADV: "info", NL: "ok", CT: "na",
 };
-/** The tone to paint: green only when the state's own lists were checked too. The site and the extension both use this. */
+/** The tone to paint: "ok" only when the state's own lists were checked too. The site and the extension both use this. */
 export const toneOf = (v: Pick<Verdict, "rung" | "federal_only">) => (v.rung === "NL" && v.federal_only ? "na" : RUNG_TONE[v.rung]);
 
 /**

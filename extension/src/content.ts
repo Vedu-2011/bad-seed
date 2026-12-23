@@ -150,7 +150,7 @@ function reportPanel(v: Verdict, listing: string, pageUrl: string | undefined): 
   };
   const to = field("To", d.to, "input");
   if (!d.to) to.setAttribute("placeholder", "Find the address on the office page");
-  const office = el("div", "Office: ", "font-size:13px");
+  const office = el("div", "Office: ", "font-size:14px;line-height:1.4");
   office.append(link(d.officeName, d.officePage));
   panel.append(office);
   const subject = field("Subject", d.subject, "input");
@@ -160,7 +160,7 @@ function reportPanel(v: Verdict, listing: string, pageUrl: string | undefined): 
   const copy = el("button", "Copy draft", BTN);
   copy.setAttribute("type", "button");
   copy.addEventListener("click", () => copyText(`To: ${to.value}\nSubject: ${subject.value}\n\n${body.value}`, status));
-  const mail = el("a", "Open in my email app", BTN_ALT);
+  const mail = el("a", "Open in my email app", `${BTN_ALT};background:#F1EBD2`);
   const refresh = () => mail.setAttribute("href", mailtoFor({ ...d, to: to.value, subject: subject.value, body: body.value }));
   refresh();
   for (const f of [to, subject, body]) f.addEventListener("input", refresh);
@@ -265,7 +265,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
     card.remove();
     const next = show({ name, from }, s, listing);
     if (wasOpen) (next.querySelector(`#${SIZE_ID}`) as HTMLElement | null)?.click(); // an open sheet stays open
-    (next.querySelector(`#${STATE_ID}`) as HTMLElement | null)?.focus(); // the new card has the same picker, so a keyboard keeps its place
+    (next.querySelector(`#${STATE_ID}`) as HTMLElement | null)?.focus({ preventScroll: true }); // the same picker, so a keyboard keeps its place and the answer stays in view
   }));
   if (v.usda_symbol) {
     const more = el("div", "", SMALL);

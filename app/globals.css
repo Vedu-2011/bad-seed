@@ -25,7 +25,7 @@ h3 { font-size:1.4rem; }
 p { margin:.8em 0; }
 a { color:var(--paper); text-decoration-thickness:2px; text-underline-offset:3px; }
 a:hover { color:var(--gold); }
-:where(main, footer) :where(p, li, dd, td, span, div) > a { padding-block:3px; } /* a link in a line of text is at least 24px tall to tap; the text does not move */
+:where(main, footer) :where(p, li, dd, td, span, div) > a:not(:has(img)) { padding-block:3px; } /* a link in a line of text is at least 24px tall to tap; the text does not move */
 em { font-style:italic; }
 :focus-visible { outline:3px solid var(--gold); outline-offset:3px; border-radius:4px; }
 

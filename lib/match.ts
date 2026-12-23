@@ -144,33 +144,60 @@ export function suggestName(key: string, index: NameIndex): string | undefined {
 }
 
 const RANKS = ["subsp", "var", "f"];
-/**
- * The rank word and the kind's name, anywhere after the species, so an author in between doesn't hide it ("Phragmites australis (Cav.)
- * Trin. ex Steud. subsp. americanus"). "f." is a rank only in small letters before a small-letter word: "F. Schmidt" and "(L. f.) Royle"
- * are people. "variety" needs a small-letter word too: "variety Black Knight" is a cultivar.
- */
-const RANKED = /^(\S+\s+\S+\s(?:.*?\s)??)(?:(?:[Ss]ubsp|SUBSP|[Ss]sp|SSP|[Ss]ubspecies|SUBSPECIES|[Vv]ar|VAR)\b\.?\s*(?=[A-Za-z])|(?:variety|forma)\s+(?=[a-z])|f\b\.?\s*(?=[a-z]))([A-Za-z][A-Za-z-]+)/;
+/** Stands where a quoted cultivar was, so "var. 'Crimson Pygmy' shrub" isn't read as "var. shrub". */
+const QUOTE_MARK = "“";
+/** Words that say "a kind of this species" in any letter case. "f." and "variety" say it only sometimes: see rankedKinds. */
+const RANK = /^(?:subsp|ssp|subspecies|var|forma)\.?$/i;
 const NOT_A_KIND = /^(?:ex|et|and|or|of|in|with|pack|mix|mixed)$/i;
-/** Words that turn what follows into another plant or an exception: "Foeniculum vulgare except F. vulgare var. azoricum". */
-const TURNS = /\b(?:except|excluding|excludes?|not|other|syn|synonyms?)\b/i;
+const LEFT_OUT = /^(?:except|excluding|excludes?)$/i;
+const LOOSE = /^(?:not|other|syn|synonyms?)$/i;
+/** A person's name as botanists print it: "Thunb.", "L.", "Royle", "(l." */
+const AUTHOR = /^[A-Z]|\.$/;
 
-interface RankedKind { own: string; before: string; after: string }
-/** "Lonicera japonica Thunb. var. halliana" → own "halliana". Null when the text names no kind below the species. */
-function rankedKind(text: string): RankedKind | null {
-  const clean = cleanPlantName(text);
-  const m = RANKED.exec(clean);
-  if (!m || NOT_A_KIND.test(m[2]) || TURNS.test(m[1])) return null;
-  return { own: m[2].toLowerCase(), before: clean.slice(0, m[0].length - m[2].length), after: clean.slice(m[0].length).trim() };
+interface RankedKind {
+  own: string; before: string; after: string;
+  /** False when the words may mean something else, so they count only if the data has that very kind. */
+  sure: boolean;
+}
+/**
+ * Every "rank word + name" after the species, wherever an author or a note in parentheses puts it ("Phragmites australis (Cav.) Trin. ex
+ * Steud. subsp. americanus"). Ones outside parentheses come first, read as if the parentheses weren't there. Not sure: "variety"
+ * (shops write "mixed variety shrub"), "f." right after a person ("L. f." is Linnaeus's son), and a rank that may belong to
+ * another name in the text ("syn. Convolvulus sepium subsp. americanus"). "F. Schmidt" is a person, and "except var. x" isn't this plant.
+ */
+function rankedKinds(text: string): RankedKind[] {
+  const spaced = text.replace(/[([]/g, " ‹ ").replace(/[)\]]/g, " › ").replace(/\b(subsp|ssp|var)\.(?=[a-z])/gi, "$1. ").replace(/(^|\s)f\.(?=[a-z]{3})/g, "$1f. ");
+  let inside = false;
+  const tokens: { word: string; inside: boolean }[] = [];
+  for (const word of cleanPlantName(spaced).split(" ")) {
+    if (word === "‹" || word === "›") inside = word === "‹";
+    else tokens.push({ word, inside });
+  }
+  const capitals = !/[a-z]/.test(text);
+  const words = (list: typeof tokens) => list.map((t) => t.word).filter((w) => /[A-Za-z0-9×]/.test(w));
+  const found = tokens.flatMap((t, i) => {
+    const own = /^[A-Za-z][A-Za-z-]+/.exec(tokens[i + 1]?.word ?? "")?.[0];
+    if (!own || NOT_A_KIND.test(own)) return [];
+    const before = words(tokens.slice(0, i).filter((x) => t.inside || !x.inside));
+    const prev = before[before.length - 1];
+    if (before.length < 2 || /^not$/i.test(prev) || before.some((w) => LEFT_OUT.test(w))) return [];
+    const form = /^f\.?$/.test(t.word) ? /^[a-z]/.test(own) : capitals && t.word === "F." && before.length === 2 && /(?:A|UM|US|IS|II)$/.test(own);
+    const variety = /^variety$/i.test(t.word);
+    if (!form && !variety && !RANK.test(t.word)) return [];
+    // "Sinapis arvensis (Brassica kaber var. pinnatifida)": the rank belongs to the second name.
+    const nested = before.length > 3 && /^[A-Z](?:[a-z]{2,}|\.)$/.test(before[before.length - 2]) && /^[a-z]{3,}$/.test(prev);
+    const loose = variety || nested || (form && before.length > 2 && AUTHOR.test(prev)) || before.some((w) => LOOSE.test(w.replace(/\W/g, "")));
+    return [{ own: own.toLowerCase(), before: [...before, t.word].join(" "), after: words(tokens.slice(i + 2)).join(" "), sure: !loose, inside: t.inside }];
+  });
+  return [...found.filter((k) => !k.inside), ...found.filter((k) => k.inside)];
 }
 
-/** True when a Latin name goes below the species ("subsp. americanus"): often the native kind of a listed plant. */
-export const namesKind = (text: string): boolean => rankedKind(text) !== null;
+/** True when a Latin name goes below the species ("subsp. americanus", or "not subsp. australis"): often the native kind of a listed plant. */
+export const namesKind = (text: string): boolean => rankedKinds(text.replace(/\b(?:not|except|exclud(?:es?|ing))\b/gi, " ")).length > 0;
 
 /** True when a list's own printed name is this kind of this species ("Centaurea stoebe ssp. australis"), and not as an exception. */
-export function printsKind(listedAs: string, species: string, own: string): boolean {
-  const kind = rankedKind(listedAs);
-  return kind?.own === own && normalizeKey(kind.before).startsWith(`${species} `);
-}
+export const printsKind = (listedAs: string, species: string, own: string): boolean =>
+  rankedKinds(listedAs).some((k) => k.sure && k.own === own && normalizeKey(k.before).startsWith(`${species} `));
 
 interface BelowSpecies { key: string | null; own: string; rest: string; typed: string }
 /**
@@ -181,15 +208,18 @@ interface BelowSpecies { key: string | null; own: string; rest: string; typed: s
 function belowSpecies(text: string, words: string[], index: NameIndex): BelowSpecies | null {
   const species = words.slice(0, 2).join(" ");
   if (words.length < 3) return null;
-  const ranked = rankedKind(text);
-  const own = ranked?.own ?? words[2];
-  const rest = ranked?.after ?? cleanPlantName(text).split(" ").slice(3).join(" ");
-  const key = RANKS.map((r) => `${species} ${r} ${normalizeKey(own)}`).find((k) => index.sciKeys.has(k)) ?? null;
-  if (key) return { key, own, rest, typed: own };
-  if (!ranked || own === words[1] || !index.sciKeys.has(species)) return null;
-  const parent = lookup(species, index).hit?.taxon.usda_symbol;
-  if (parent && findCultivar(index.cultivars, parent, normalizeKey(`${own} ${ranked.after}`))) return null;
-  return { key: null, own, rest, typed: `${ranked.before.trim().split(" ").pop()} ${own}` };
+  const keyOf = (own: string) => RANKS.map((r) => `${species} ${r} ${normalizeKey(own)}`).find((k) => index.sciKeys.has(k)) ?? null;
+  for (const { own, before, after, sure } of rankedKinds(text)) {
+    const key = keyOf(own);
+    if (key) return { key, own, rest: after, typed: own };
+    if (!sure) continue;
+    if (own === words[1] || !index.sciKeys.has(species)) return null;
+    const parent = lookup(species, index).hit?.taxon.usda_symbol;
+    if (parent && findCultivar(index.cultivars, parent, normalizeKey(`${own} ${after}`))) return null;
+    return { key: null, own, rest: after, typed: `${before.split(" ").pop()} ${own}` };
+  }
+  const key = keyOf(words[2]); // "Phragmites australis americanus", without "subsp."
+  return key ? { key, own: words[2], rest: cleanPlantName(text.replace(QUOTE_MARK, " ")).split(" ").slice(3).join(" "), typed: words[2] } : null;
 }
 
 /** Code decides the match. More than one candidate, or none → no match (never a guess). */
@@ -197,8 +227,8 @@ export function matchName(input: string, index: NameIndex, opts: { suggest?: boo
   const keys = [normalizeKey(input), normalizeKey(input.replace(QUOTED, " "))];
   const words = keys[1].split(" ");
   const unquoted = input.replace(QUOTED, " ");
-  const kind = belowSpecies(unquoted, words, index);
-  if (kind?.key) keys.push(kind.key); // "Phragmites australis americanus", without "subsp."
+  const kind = belowSpecies(input.replace(QUOTED, ` ${QUOTE_MARK} `), words, index);
+  if (kind?.key) keys.push(kind.key);
   else if (!kind && words.length > 2 && index.sciKeys.has(words.slice(0, 2).join(" "))) keys.push(words.slice(0, 2).join(" ")); // "Buddleja davidii Black Knight"
   // The cultivar the match dropped, so a list's named exemption ('Fine Line') can be checked against it.
   const quoted = (input.match(QUOTED) ?? []).map((q) => q.slice(1, -1).trim()).filter(Boolean).join(" ");

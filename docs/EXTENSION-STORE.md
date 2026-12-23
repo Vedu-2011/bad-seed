@@ -10,17 +10,20 @@ Nothing is uploaded to any store. A judge installs it from the zip on `/extensio
 4. Open a plant page. The made-up one works: `/demo-shop/scotch-broom`.
 5. Click the puzzle piece at the top right of Chrome, then Bad Seed. Pick your state and press "Check this page".
 
+The demo shop already shows the card before you press anything, because it loads the same script for people who can't install. Press "Close" on it first; the card that comes back after "Check this page" is the installed extension.
+
 On a phone, use `/demo-shop`: the same card runs there with nothing to install.
 
 ## What was checked (`e2e/zip-install.mjs`)
 
 - The zip downloaded from `/extension`, unzipped and loaded with no changes: switched on, no errors, no warnings, and the popup opens.
-- One listing per kind of answer: a noxious weed list (Scotch broom, CA; butterfly bush, OR), advice (butterfly bush, CA), banned from sale (tree of heaven, PA), on no list (Pacific ninebark, CA) and can't tell (Mystery Vine, CA).
+- Seven listings, six of the seven kinds of answer: a noxious weed list (Scotch broom, CA; butterfly bush, OR), advice (butterfly bush, CA), banned from sale (tree of heaven, PA), depends on the variety (English ivy, WA), on no list (Pacific ninebark, CA) and can't tell (Mystery Vine, CA).
+- Not checked: "Allowed, with rules". No plant in the demo shop gives it.
 - A script can't press Chrome's toolbar button, and that press is what lets the extension read the page. So the answers were checked on a copy whose only change is permission for the demo shop's address. The press itself still needs one try by hand.
 
 ## Store pictures
 
-In `~/Hackathons/_data/cracklehacks/extension-store/` (not in git). Every card in them is the real extension on the demo shop.
+In `~/Hackathons/_data/cracklehacks/extension-store/` (not in git). Every card in them is the real extension on the demo shop, from the same copy with that one added permission.
 
 | File | Size | Shows |
 |---|---|---|

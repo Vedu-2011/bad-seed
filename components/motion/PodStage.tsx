@@ -8,7 +8,7 @@ export function PodStage() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas || !window.matchMedia(WIDE_QUERY).matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !hasGraphicsChip()) return;
+    if (!canvas || !window.matchMedia(WIDE_QUERY).matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let stop: (() => void) | undefined;
     let gone = false;
     const root = document.documentElement;
@@ -17,6 +17,7 @@ export function PodStage() {
     canvas.addEventListener("webglcontextlost", lost);
     const start = async () => {
       try {
+        if (gone || !hasGraphicsChip()) return; // asked after the opening animation, so it can't make it stutter
         const { startPod } = await import("../three/live-pod");
         if (gone) return;
         stop = startPod(canvas, () => root.classList.add(POD_LIVE_CLASS));

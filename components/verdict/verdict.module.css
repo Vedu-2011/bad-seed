@@ -42,6 +42,8 @@
 /* Long state names must not push the menu past the page edge on a phone. */
 .btns select { max-width: 100%; }
 .btn { min-height: 44px; padding: 10px 16px; border: 0; border-radius: 10px; background: var(--field-1, #0C2A1B); color: var(--paper, #F1EBD2); font: 700 16px/1.2 "Avenir Next", system-ui, sans-serif; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+/* The site-wide button hover is cream, the same as these cards, so the button would vanish. */
+@media (hover:hover) and (pointer:fine) { button.btn:hover, a.btn:hover { background: var(--field-3, #1A4C33); color: var(--paper, #F1EBD2); } button.btnAlt:hover, a.btnAlt:hover { background: rgb(40 50 30 / .18); color: var(--ink, #14180F); } }
 .btnAlt { composes: btn; background: rgb(40 50 30 / .1); color: var(--ink, #14180F); }
 .btn:focus-visible, .btnAlt:focus-visible, .field:focus-visible, .summary:focus-visible { outline: 3px solid var(--accent, #b4501e); outline-offset: 2px; }
 .status { font-size: 15px; }

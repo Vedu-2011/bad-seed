@@ -4,4 +4,4 @@ Real taps and clicks in Playwright's own Chromium. They never send anything. Pla
 
 - `node expected.mjs <repo folder>` works out the numbers the pages should show, from the app's own code and data.
 - `BASE=<url> node walk.mjs <out folder> [phone|laptop]` is the judge walk: it times every step, takes pictures and a recording, and lists stalls over 2 s, dead taps, small tap targets, cut text, sideways scroll, console errors and wrong numbers.
-- `BASE=<url> node zip-install.mjs <out folder>` downloads the extension zip from `/extension`, loads it unpacked and checks one listing per kind of answer.
+- `BASE=<url> node zip-install.mjs <out folder>` downloads the extension zip from `/extension`, loads it unpacked and checks seven listings, one or more for six of the seven kinds of answer. No plant in the demo shop gives "Allowed, with rules".

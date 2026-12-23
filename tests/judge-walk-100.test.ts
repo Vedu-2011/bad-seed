@@ -24,6 +24,10 @@ describe("one look for an answer, on the site and in the extension card", () => 
   it("the links on a card can be read", () => {
     for (const on of ["paper", "paper-2"]) expect(contrast(token("field-2"), token(on))).toBeGreaterThanOrEqual(4.5);
   });
+  it("a button does not turn the color of its card when the mouse is on it", () => {
+    expect(site).toMatch(/button\.btn:hover, a\.btn:hover \{ background: var\(--field-3/);
+    expect(card).toContain('"Open in my email app", `${BTN_ALT};background:#F1EBD2`');
+  });
   it("gives every link in the card a line tall enough to tap", () => {
     expect(card).toMatch(/const LINK = "padding:3px 0;/);
     expect(card).not.toMatch(/link\([^)]*, "color/);
