@@ -39,9 +39,9 @@ export async function numbers(){
   const plantLists=app.coverageFor(b,app.todayISO()).reduce((n,s)=>n+s.law+s.advice,0)+[...plant].filter((l)=>l.startsWith('US|')).length;
   if(plantLists!==plant.size||plantLists+seedLists!==allLists.size) throw new Error(`lists do not add up: ${plantLists} whole-plant (${plant.size} by rows) + ${seedLists} seed-only, but ${allLists.size} in all`);
   // the shop-audit name reader, rules only (AI off). set1 = partly disclosed, set2 = sealed, the clean test (see /method)
-  const score=(f)=>{const t=json(f); if(t.ai_enabled||t.right+t.wrong+t.cant_tell!==t.total) throw new Error('unexpected score file '+f); return {right:t.right,wrong:t.wrong,cantTell:t.cant_tell,total:t.total};};
+  const score=(f)=>{const t=json(f); if(t.ai_enabled||t.right+t.wrong+t.cant_tell!==t.total) throw new Error('unexpected score file '+f); return {right:t.right,wrong:t.wrong,cantTell:t.cant_tell,total:t.total,missed:t.missed_resolvable};};
   // the app's own paste-box reader, on real titles and on made-up ones
-  const tally=(t)=>{if(t.right+t.wrong+t.cant_tell!==t.total) throw new Error('reader score does not add up');return {right:t.right,wrong:t.wrong,cantTell:t.cant_tell,total:t.total};};
+  const tally=(t)=>{if(t.right+t.wrong+t.cant_tell!==t.total) throw new Error('reader score does not add up');return {right:t.right,wrong:t.wrong,cantTell:t.cant_tell,total:t.total,missed:t.missed_resolvable};};
   // the shop audit, with and without the shop that gave the most pages
   const a=json('public/data/audit-public.json'), shops=json('public/data/audit-by-shop.json').shops; const sum=(l,k)=>l.reduce((n,x)=>n+x[k],0), hit=(l)=>l.filter((x)=>x.open_and_sale_ban_in_force>0).length;
   const top=shops.reduce((x,y)=>y.page_confirms_species>x.page_confirms_species?y:x), rest=shops.filter((x)=>x!==top);

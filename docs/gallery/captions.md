@@ -1,6 +1,6 @@
 # Devpost gallery captions
 
-Made by `scripts/captions3.mjs` from the app at commit 2a738e8. Upload in this order. The thumbnail also works as the video thumbnail.
+Made by `scripts/captions3.mjs` from the app at commit 5f0b730. Upload in this order. The thumbnail also works as the video thumbnail.
 The numbers are read from the data; run live3, make3 and captions3 again after the data changes.
 
 ## thumbnail.png
@@ -19,9 +19,10 @@ Press “Check this page” on a plant page. The card names the lists, with a so
 - **no number of mine**: the price and the shop are samples, and the page says so. List dates come from each list’s row in `public-data/live/bundle.json`
 
 ## card-03.png
-Change the state to Pennsylvania: “Banned from sale”, with the state’s own words. Try it at bad-seed.vercel.app/demo-shop
+Change the state to Pennsylvania and the card quotes the state’s sale ban. Try it: bad-seed.vercel.app/demo-shop
 
 - **the quote**: `public-data/live/bundle.json`, tree of heaven, PA, `sale_quote`; state page: https://www.pa.gov/agencies/pda/plants-land-water/plant-industry/noxious-weeds-and-controlled-plants/controlled-plant-noxious-weed-lists
+- **3 CCR 3060.3**: https://www.law.cornell.edu/regulations/california/3-CCR-3060.3; the state’s summary: https://pi.cdfa.ca.gov/pqm/manual/htm/107.htm (read Dec 23, 2026)
 
 ## card-04.png
 Fix my cart: two listed plants out, two USDA-listed California natives in. The poppy wasn’t on a list, so it stays.
@@ -36,18 +37,18 @@ Fix my cart: two listed plants out, two USDA-listed California natives in. The p
 ## card-06.png
 Report this listing writes a draft with the plant, the list and the link. You change it and send it yourself.
 
-- **no number of mine**: the draft the app writes for tree of heaven in California
+- **no number of mine**: the draft the app writes for tree of heaven in California (`lib/actions.ts`); the three offices with an email are in `lib/offices.ts`
 
 ## card-07.png
-6 of 74 listings leave open a state that bans selling the plant. Without the biggest shop: 3 of 38.
+6 of 74 listings leave open a state that bans selling the plant. Without the shop with the most: 3 of 38.
 
 - **6 of 74, 3 of 6 shops, 5 sold out, read 2026-12-20**: `public/data/audit-public.json`, `public/data/audit-by-shop.json`, printed on https://bad-seed.vercel.app/audit
-- **3 of 36, 3 of 38, 2 of 5 shops**: `public/data/audit-by-shop.json`: the shop with the most pages, and the others
+- **3 of 36, 3 of 38, 2 of 5 shops**: `public/data/audit-by-shop.json`: the shop with the most of the 74 (not the one with the most pages), and the others
 
 ## card-08.png
-On 100 real shop titles: 15 right, 1 wrong, 84 “Can’t tell”. When it isn’t sure, it’s meant to say so.
+On 100 real shop titles: 15 right, 1 wrong, 84 “Can’t tell”. 73 of those were plants it missed.
 
-- **15 / 1 / 84**: `public/benchmark/shop-titles.json`, `app_reader`: one run, answers written by AI, no botanist
+- **15 / 1 / 84**: `public/benchmark/shop-titles.json`, `app_reader`: one run, answers written by AI, no botanist. 73 = `missed_resolvable`. Half the titles were picked because the shop’s text names a listed plant (13 of those 50 right, 2 of the other 50)
 - **64 / 12 / 24**: `public/benchmark/app-heldout.json`, `paste_box`, printed on https://bad-seed.vercel.app/method as set 1 (not a clean test)
 
 ## card-09.png

@@ -25,9 +25,9 @@ const list=(s)=>'/result?state=CA&list='+encodeURIComponent(s);
 const boxOf=(p,t)=>p.locator(`text=${t}`).first().locator('xpath=ancestor::*[self::section or self::article][1]');
 const blur=(p)=>p.evaluate(()=>document.activeElement?.blur());
 const shots={
-  thumbshop:async()=>{const p=await open(TREE,820,620); await must(p.locator(card),"On California's noxious weed list"); await p.screenshot(file('thumbshop'));},
+  thumbshop:async()=>{const p=await open(TREE,820,620); await must(p.locator(card),"On California's noxious weed list"); await p.addStyleTag({content:'header,nav{visibility:hidden!important}'}); /* the menu would show as a cut-off word behind the card */ await p.screenshot(file('thumbshop'));},
   shop:async()=>{const p=await open(TREE,900,480); await must(p.locator(card),"On California's noxious weed list",'Fix my cart'); await must(p.locator('body'),'made up, not a real store');
-    const end=await p.locator(card).getByRole('button',{name:'Report this listing'}).evaluate((e)=>e.getBoundingClientRect().bottom); await p.setViewportSize({width:900,height:Math.round(end)+20}); await p.waitForTimeout(200); await p.screenshot(file('shop'));},
+    const end=await p.locator(card).getByRole('button',{name:'Report this listing'}).evaluate((e)=>e.getBoundingClientRect().bottom); await p.setViewportSize({width:900,height:Math.round(end)+22}); await p.waitForTimeout(200); await p.screenshot(file('shop'));},
   'card-ca':async()=>{const p=await open(TREE,820,900); await must(p.locator(card),"On California's noxious weed list"); cuts['card-ca']=await firstRow(p); await p.locator(card).screenshot(file('card-ca'));},
   'card-pa':async()=>{const p=await open(TREE,820,900); await p.selectOption('#bad-seed-state','PA'); await p.waitForTimeout(500); await blur(p);
     await must(p.locator(card),'Banned from sale in Pennsylvania','cannot be sold, transported, planted, or otherwise propagated in Pennsylvania.'); cuts['card-pa']=await firstRow(p); await p.locator(card).screenshot(file('card-pa'));},
@@ -37,9 +37,9 @@ const shots={
   report:async()=>{const c=await b.newContext({viewport:{width:820,height:1400},deviceScaleFactor:3}); await c.route('https://bad-seed.vercel.app/**',async(r)=>{const u=new URL(r.request().url()); const x=await fetch(B+u.pathname+u.search); await r.fulfill({status:x.status,contentType:x.headers.get('content-type')??undefined,body:Buffer.from(await x.arrayBuffer())});});
     const p=await c.newPage(); await p.goto('https://bad-seed.vercel.app'+TREE,{waitUntil:'load'}); await p.waitForTimeout(1500); await p.locator(card).getByRole('button',{name:'Report this listing'}).click(); await p.waitForTimeout(500); await blur(p);
     const x=p.locator(card).getByText('A draft for you to change and send yourself. I never send it.').locator('xpath=..'); await must(x,'Office:','Copy draft');
-    const t=await x.locator('textarea').evaluate((e)=>{const q=getComputedStyle(e),lh=parseFloat(q.lineHeight),n=12; e.style.minHeight='0';e.style.paddingBottom='0';e.style.height=n*lh+parseFloat(q.paddingTop)+'px';e.style.resize='none'; return e.value;});
+    const t=await x.locator('textarea').evaluate((e)=>{const q=getComputedStyle(e),lh=parseFloat(q.lineHeight),n=1; e.style.minHeight='0';e.style.paddingBottom='0';e.style.height=n*lh+parseFloat(q.paddingTop)+'px';e.style.resize='none'; e.style.height=e.scrollHeight+4+'px'; return e.value;});  // the box pulled open to show the whole message
     if(!t.includes('https://bad-seed.vercel.app/demo-shop/tree-of-heaven')||/localhost/.test(t)) throw new Error('the draft shows the wrong address: '+t);
-    cuts.report=await x.evaluate((e)=>[...e.children].find((d)=>d.innerText.startsWith('Office:')).getBoundingClientRect().top-e.getBoundingClientRect().top); await x.screenshot(file('report'));},
+    cuts.report=await x.evaluate((e)=>[...e.children].find((d)=>d.innerText.startsWith('Message')).getBoundingClientRect().top-e.getBoundingClientRect().top); await x.screenshot(file('report'));},
   note:async()=>{const p=await open(TREE,820,1400); await p.locator(card).getByRole('button',{name:'Fix my cart'}).click(); await p.waitForTimeout(500);
     const x=p.locator(card).getByText('After you cut down a tree of heaven').locator('xpath=..'); await must(x,'Take the dead wood off the spot','Dr. Cynthia Huebner'); await x.screenshot(file('note'));},
   // the real extension, loaded into Playwright's own Chromium
