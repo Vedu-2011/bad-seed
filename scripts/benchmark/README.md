@@ -32,7 +32,8 @@ Put any command after `--`. It gets one title per line and must print one JSON o
 ## What isn't here
 - The two test sets behind the scores on `/method` aren't in this repo, so nobody (me included) can tune on them. The score files are
   in `public/benchmark/`, and each one has the hash of the `score.py` it used.
-- `public/benchmark/baseline-heldout.json` is the exact-name reader (`baseline.py`) on test set 1: 12 right, 0 wrong, 88 “Can't tell”.
+- `public/benchmark/baseline-heldout.json` is the exact-name reader (`baseline.py`) on test set 1: 12 right, 0 wrong, 88 “Can't tell”,
+  the same result as `baseline-set1.json`, run again on Dec 23 2026.
   Its names file isn't in this repo, but its hash is in the result.
 - `shop-titles/` has the plan, script and hashes for a third test, on 100 real shop titles with AI-written answers.
 - The shop audit used another name reader, and `/method` shows its scores too. It is a separate Python program and isn't in this repo. The paste box
