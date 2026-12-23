@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { INTRO_DONE_EVENT, POD_LIVE_CLASS, WIDE_QUERY } from "@/lib/motion/podState";
+import { hasGraphicsChip } from "./graphicsChip";
 
-/** The canvas for the live 3D pod. Wide screens with motion on get it after the load timeline; everyone else keeps the still picture. */
+/** The canvas for the live 3D pod. Wide screens with motion on and a graphics chip get it after the load timeline; everyone else keeps the still picture. */
 export function PodStage() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas || !window.matchMedia(WIDE_QUERY).matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!canvas || !window.matchMedia(WIDE_QUERY).matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !hasGraphicsChip()) return;
     let stop: (() => void) | undefined;
     let gone = false;
     const root = document.documentElement;
