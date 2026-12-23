@@ -58,6 +58,7 @@ export default function Data() {
         <a href="/data/state-lists.csv" download>State lists (CSV)</a>
         <a href="/data/stats.json" download>Every number (JSON)</a>
       </p>
+      <p className="note">Free to use if you give credit (<a href="/data/LICENSE-DATA.md" download>CC BY 4.0</a>).</p>
 
       <h2>Minnesota</h2>
       <p>{mn.plants_counted - special} of the {mn.plants_counted} are prohibited or restricted. The other {special} are specially regulated: they can still be sold, with extra rules.</p>

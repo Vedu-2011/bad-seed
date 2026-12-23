@@ -9,6 +9,7 @@ const FILES: Record<string, string> = {
   "method.json": "application/json; charset=utf-8",
   "recheck.json": "application/json; charset=utf-8",
   "CODEBOOK.md": "text/markdown; charset=utf-8",
+  "LICENSE-DATA.md": "text/markdown; charset=utf-8",
 };
 export const dynamic = "force-static";
 export const dynamicParams = false;
