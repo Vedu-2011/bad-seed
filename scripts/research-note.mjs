@@ -30,13 +30,13 @@ const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Listed
 @font-face { font-family:Display; src:${font("bricolage-latin.woff2")}; font-weight:200 800; font-stretch:75% 100%; }
 @font-face { font-family:Text; src:${font("hanken-latin.woff2")}; font-weight:100 900; }
 @page { size:Letter; margin:.55in .68in .5in; }
-body { margin:0; font:400 10pt/1.42 Text; color:#12261b; }
+body { margin:0; font:400 9.5pt/1.38 Text; color:#12261b; }
 h1 { font:800 24pt/1 Display; font-stretch:80%; letter-spacing:-.02em; margin:0; color:#0C2A1B; }
 h2 { font:800 13pt/1.1 Display; font-stretch:85%; margin:8.5pt 0 3pt; color:#1A4C33; break-after:avoid; }
 p { margin:0 0 4.2pt; } .by { margin:3pt 0 7pt; color:#2b5a41; }
 ul, ol { margin:0 0 4.2pt; padding-left:13pt; } li { margin:0 0 1.8pt; }
 a { color:#1A4C33; } code { font:.92em ui-monospace,Menlo,monospace; }
-table { border-collapse:collapse; width:100%; margin:2pt 0 6pt; font-size:9.2pt; line-height:1.28; break-inside:avoid; font-variant-numeric:tabular-nums; }
+table { border-collapse:collapse; width:100%; margin:2pt 0 6pt; font-size:8.8pt; line-height:1.25; break-inside:avoid; font-variant-numeric:tabular-nums; }
 th { text-align:left; font-weight:700; background:#1A4C33; color:#fff; padding:3pt 5pt; vertical-align:bottom; }
 td { padding:2.6pt 5pt; vertical-align:top; } tbody tr:nth-child(even) td { background:#edf3ee; }
 </style><body>${body}</body></html>`;

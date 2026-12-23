@@ -8,7 +8,23 @@
   "counted_rows": 32,
   "rows_checked": 20,
   "pages_loaded": 15,
-  "other_shipping_line": 8,
+  "other_shipping_text": {
+    "row_ids": [
+      "MN-062",
+      "MN-063",
+      "MN-106",
+      "OR-065",
+      "OR-067",
+      "WA-070",
+      "WA-072",
+      "WA-074"
+    ],
+    "excluded_states_row_ids": [
+      "MN-062",
+      "MN-063",
+      "MN-106"
+    ]
+  },
   "rows": [
     {
       "row_id": "CA-001",

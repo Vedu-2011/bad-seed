@@ -22,6 +22,6 @@ export async function GET(_: Request, { params }: { params: Promise<{ file: stri
   const type = Object.hasOwn(FILES, file) ? FILES[file] : undefined;
   if (!type) return new Response("Not found", { status: 404 });
   return new Response(readFileSync(join(process.cwd(), "data/research", file)), {
-    headers: { "content-type": type, "content-disposition": `attachment; filename="bad-seed-${file}"` },
+    headers: { "content-type": type, "content-disposition": `${file.endsWith(".pdf") ? "inline" : "attachment"}; filename="bad-seed-${file}"` },
   });
 }

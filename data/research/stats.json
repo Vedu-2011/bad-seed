@@ -109,6 +109,7 @@
         "sellers": 3
       },
       "if_exclusion_lists_not_counted": 2,
+      "fewest_without_one_seller": 3,
       "headline": "6 of 62 Minnesota-listed plants found for sale with shipping to Minnesota from 4 sellers, out of 19 I checked."
     },
     {
@@ -172,6 +173,7 @@
         "sellers": 2
       },
       "if_exclusion_lists_not_counted": 1,
+      "fewest_without_one_seller": 1,
       "headline": "3 of 175 California-listed plants found for sale with shipping to California from 2 sellers, out of 19 I checked."
     },
     {
@@ -237,6 +239,7 @@
         "sellers": 2
       },
       "if_exclusion_lists_not_counted": 1,
+      "fewest_without_one_seller": 1,
       "weed_list_only": {
         "listed_plants": 4,
         "listing_rows": 0,
@@ -318,6 +321,7 @@
         "sellers": 4
       },
       "if_exclusion_lists_not_counted": 3,
+      "fewest_without_one_seller": 3,
       "weed_list_only": {
         "listed_plants": 57,
         "listing_rows": 53,

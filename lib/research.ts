@@ -178,6 +178,8 @@ export function stateStats(rows: Row[], lists: Row[], state: string, sellersChec
     if_sold_out_counted: uniq(exact.filter(shipsConfirmed), "list_name").length,
     if_seasonal_not_counted: { plants: uniq(hit.filter((r) => !r.notes.includes(SEASONAL)), "list_name").length, sellers: uniq(hit.filter((r) => !r.notes.includes(SEASONAL)), "seller").length },
     if_exclusion_lists_not_counted: uniq(hit.filter((r) => r.evidence_type !== "excluded_states_listed"), "list_name").length,
+    /** The lowest count left after taking out any one seller: how much this state leans on a single shop. */
+    fewest_without_one_seller: sellers.length ? Math.min(...sellers.map((x) => uniq(hit.filter((r) => r.seller !== x), "list_name").length)) : 0,
     /** Plants on the state's weed list but not in its sale rule. Same counting rule, never part of the headline. */
     ...(weedEntries.length && { weed_list_only: { listed_plants: weedEntries.length, listing_rows: weedRows.length, rows_counted: weedHit.length, sellers_counted: uniq(weedHit, "seller").length, plants: plantRows(weedHit) } }),
     headline: `${plants.length} of ${entries.length} ${listed} found for sale with shipping to ${name} from ${sellers.length} ${sellers.length === 1 ? "seller" : "sellers"}, out of ${sellersChecked} I checked.`,
@@ -224,15 +226,23 @@ export function recheckTotal(rounds: Recheck[]): Recheck {
  * Only row ids and outcomes. "changed" and "gone" say what the shop did after the first read. "first_read_wrong" says the first read was a mistake.
  */
 export type LiveOutcome = "same" | "changed" | "gone" | "first_read_wrong";
-export type LiveRecheck = { seed: number; date_pt: string; hours_after_first_read: { from: number; to: number }; counted_rows: number; rows_checked: number; pages_loaded: number; /** Rows where the second reader rested "ships to the state" on another kind of shipping text than the first. */ other_shipping_line: number; rows: { row_id: string; outcome: LiveOutcome; what_changed?: string }[] };
+export type LiveRecheck = { seed: number; date_pt: string; hours_after_first_read: { from: number; to: number }; counted_rows: number; rows_checked: number; pages_loaded: number; /** Rows where the second reader rested "ships to the state" on another kind of shipping text than the first, and the ones among them where either reader used a list of excluded states. */ other_shipping_text: { row_ids: string[]; excluded_states_row_ids: string[] }; rows: { row_id: string; outcome: LiveOutcome; what_changed?: string }[] };
 export const liveCount = (l: LiveRecheck, o: LiveOutcome) => l.rows.filter((r) => r.outcome === o).length;
 export function liveSentence(l: LiveRecheck): string {
   const { from, to } = l.hours_after_first_read;
   const [same, changed, gone, wrong] = (["same", "changed", "gone", "first_read_wrong"] as const).map((o) => liveCount(l, o));
-  const what = [...new Set(l.rows.filter((r) => r.outcome === "changed").map((r) => r.what_changed))].join(", ");
+  const what = [...new Set(l.rows.filter((r) => r.outcome === "changed").map((r) => r.what_changed ?? "see the file"))].join(", ");
   const rest = [changed && `${changed} had changed (${what})`, gone && `${gone} ${gone === 1 ? "was" : "were"} gone`, wrong && `${wrong} ${wrong === 1 ? "was" : "were"} wrong the first time and ${wrong === 1 ? "is" : "are"} fixed`].filter(Boolean);
   const result = same === l.rows_checked ? `All ${same} matched: same plant, same price, still open to order, still shipping to the state.` : `${same} matched on plant, price, stock and shipping; ${rest.join("; ")}.`;
-  return `I also loaded ${l.rows_checked} of the ${l.counted_rows} rows behind the headline numbers again from the live shops (${l.pages_loaded} listing pages, since one page can count in several states), ${from === to ? `about ${from}` : `${from} to ${to}`} hours after the first read. An AI reader that hadn't seen the first answers read them. ${result}`;
+  return `I also loaded ${l.rows_checked} of the ${l.counted_rows} rows behind the headline numbers again from the live shops, picked at random with at least two per state (${l.pages_loaded} listing pages, since one page can count in several states), ${from === to ? `about ${from}` : `${from} to ${to}`} hours after the first read. An AI reader that hadn't seen the first answers read them. ${result} This can't find plants I missed.`;
+}
+/** How far the two readers differed on which shipping text settles it. Only lists of excluded states have their own row in the sensitivity numbers. */
+export function shippingTextSentence(l: LiveRecheck): string {
+  const all = l.other_shipping_text.row_ids.length, ex = l.other_shipping_text.excluded_states_row_ids;
+  if (!all) return "";
+  const where = Object.keys(STATE_NAMES).filter((s) => ex.some((id) => id.startsWith(s))).map((s) => STATE_NAMES[s]).join(" and ");
+  const head = `For ${all} of the rows, the second reader relied on a different kind of shipping text than the first.`;
+  return ex.length ? `${head} In ${ex.length} of them (${where}) one reader used a list of excluded states and the other didn't, so ${where}'s count without those lists depends partly on the reader.` : `${head} None of them involve a list of excluded states.`;
 }
 
 const SKIP_WORDS: Record<string, string> = {
@@ -267,7 +277,7 @@ export function codebookNumbers(stats: Stats, rounds: Recheck[], live: LiveReche
       "", `Second check, ${r.states.map((c) => STATE_NAMES[c]).join(" and ")} (${r.date_pt}, random seed ${r.seed}): ${recheckSentence(r)}`,
       ...(r.changed_after.length ? ["", "Changed after the checks:", "", ...r.changed_after.map((f) => `- ${f}`)] : []),
     ]),
-    "", `Live check (${live.date_pt}, random seed ${live.seed}): ${liveSentence(live)}`,
+    "", `Live check (${live.date_pt}, random seed ${live.seed}): ${[liveSentence(live), shippingTextSentence(live)].filter(Boolean).join(" ")}`,
   ].join("\n");
 }
 
