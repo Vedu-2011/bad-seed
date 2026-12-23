@@ -76,6 +76,7 @@ export const Verdict = z.object({
   suggestion: z.string().optional(), // "Did you mean …?" after a typo; never a verdict
   split: z.array(z.string()).optional(), // a comma line that may be several plants: the parts, offered as "Check as N plants"
   links: z.array(NoteLink).optional(), // sources for notes in the reason (exempt variety, seed law, NJDA guidance); never set the verdict
+  federal_only: z.boolean().optional(), // on no list, but I have none of the state's own lists that cover live plants: never shown as a clean result
   cultivar_note: z.string().optional(), // one plain line when a named variety gets its plant's answer (lib/cultivars.ts)
 });
 export type Verdict = z.infer<typeof Verdict>;

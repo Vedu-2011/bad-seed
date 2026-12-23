@@ -64,6 +64,7 @@ export default function Method() {
         <li><strong>Depends on the variety</strong>: the list names only some kinds, like certain cultivars. I show which ones.</li>
         <li><strong>On the invasive list (advice, not a law)</strong>: a council or advisory list. It's good advice, but it is not a law.</li>
         <li><strong>Not on any list I check</strong>: none of my lists name it. That doesn't make it native or harmless.</li>
+        <li><strong>I only have the federal list</strong>: the federal list doesn't name it, and I don't have your state's own lists yet. So I can't say more than that.</li>
         <li><strong>Can't tell</strong>: I couldn't match the name to exactly one plant. If the name fits a few plants, I say what each one is in your state and let you pick.</li>
         <li><strong>Dates</strong>: when a list says a plant comes off it on a date, like Wisconsin's updated list, I show the date instead of a plain yes or no.</li>
         <li><strong>New Jersey</strong>: its new law (P.L. 2025, c.290) phases in sale and growing limits, with exceptions. I haven't matched the start dates to the law yet, so I only say a plant is on New Jersey's invasive plant list and link the <a href="https://www.nj.gov/agriculture/divisions/pi/prog/InvasivePlants.shtml" target="_blank" rel="noreferrer">state's page</a>. I don't offer a report for these.</li>

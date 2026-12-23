@@ -1,5 +1,5 @@
 import type { ListEntry, Verdict } from "./schema";
-import { RUNG_LABEL, formatAsOf, phaseInFor } from "./copy";
+import { formatAsOf, phaseInFor, rungWords } from "./copy";
 import { stateName } from "./states";
 
 /**
@@ -72,8 +72,8 @@ export function prettyLimit(line: string): string {
 }
 
 /** The verdict chip's words, with "until <date>" when the top row comes off the list later. Site and extension both use it. */
-export function chipWords(v: Pick<Verdict, "rung" | "state" | "top">, today: string = todayISO()): string {
-  const label = RUNG_LABEL[v.rung](v.state, v.top);
+export function chipWords(v: Pick<Verdict, "rung" | "state" | "top" | "federal_only">, today: string = todayISO()): string {
+  const label = rungWords(v.rung, v.state, v.top, v.federal_only);
   const until = v.rung === "NL" || v.rung === "CT" ? "" : untilWords(v.top, today);
   return until ? `${label} ${until}` : label;
 }

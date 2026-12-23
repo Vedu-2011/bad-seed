@@ -4,7 +4,7 @@
  */
 import { labelledName, readPage, type PageRead } from "../../lib/pagename";
 import { verdictFor, rowsFor } from "../../lib/verdict";
-import { RUNG_ICON, RUNG_TONE, entryWords, formatAsOf, isSeedOnly, missingWords, shownLimits } from "../../lib/copy";
+import { RUNG_ICON, entryWords, formatAsOf, isSeedOnly, missingWords, shownLimits, toneOf } from "../../lib/copy";
 import { chipWords } from "../../lib/dates";
 import { indexFor } from "../../lib/match";
 import { fixCart, reportDraft, swapsFor, mailtoFor, usdaUrl, type SwapPick } from "../../lib/actions";
@@ -187,7 +187,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
   card.append(el("div", "Bad Seed" + (bundle.is_sample ? " (SAMPLE data)" : ""), "font-weight:800;color:#1f5a36"));
   card.append(el("div", `I read this as: ${name}${FROM[from]}`, "margin:4px 0"));
   if (v.usda_symbol) card.append(el("div", v.common_name ? `${cap(v.common_name)} (${v.name})` : v.name, "font-weight:700;margin:2px 0 6px"));
-  card.append(el("div", `${RUNG_ICON[v.rung]} ${chipWords({ ...v, state })}`, `display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;${TONE[RUNG_TONE[v.rung]]}`));
+  card.append(el("div", `${RUNG_ICON[v.rung]} ${chipWords({ ...v, state })}`, `display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;${TONE[toneOf(v)]}`));
   if (v.reason) card.append(el("div", v.reason, "margin-top:6px;overflow-wrap:anywhere"));
   if (v.cultivar_note) card.append(el("div", v.cultivar_note, SMALL));
   if (v.links?.length) {

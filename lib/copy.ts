@@ -1,4 +1,4 @@
-import type { ListEntry, Rung } from "./schema";
+import type { ListEntry, Rung, Verdict } from "./schema";
 import { stateName } from "./states";
 
 /**
@@ -15,6 +15,11 @@ export const RUNG_LABEL: Record<Rung, (state: string, top?: ListEntry | null) =>
   CT: () => "Can't tell",
 };
 
+/** A clean check in a place where the federal list is the only one I have is not "not on any list": say what I have instead (G3 #4). */
+export const federalOnlyLabel = (state: string): string => `I only have the federal list for ${stateName(state)}`;
+export const rungWords = (rung: Rung, state: string, top: ListEntry | null, federalOnly = false): string =>
+  rung === "NL" && federalOnly ? federalOnlyLabel(state) : RUNG_LABEL[rung](state, top);
+
 /** Icon shape per rung, so color is never the only signal. */
 export const RUNG_ICON: Record<Rung, string> = { BAN: "⬣", LAW: "▲", VAR: "◐", REG: "◧", ADV: "◆", NL: "○", CT: "?" };
 
@@ -22,6 +27,8 @@ export const RUNG_ICON: Record<Rung, string> = { BAN: "⬣", LAW: "▲", VAR: "�
 export const RUNG_TONE: Record<Rung, "bad" | "warn" | "info" | "ok" | "na"> = {
   BAN: "bad", LAW: "bad", VAR: "warn", REG: "warn", ADV: "info", NL: "ok", CT: "na",
 };
+/** The tone to paint: green only when the state's own lists were checked too. The site and the extension both use this. */
+export const toneOf = (v: Pick<Verdict, "rung" | "federal_only">) => (v.rung === "NL" && v.federal_only ? "na" : RUNG_TONE[v.rung]);
 
 /**
  * Lists whose start dates and exemptions I haven't reconciled with the law yet (review 2026-12-20, finding 3).

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ListEntry, Verdict } from "@/lib/schema";
-import { HACCP_URL, ISCC_URL, RUNG_ICON, RUNG_TONE, entryWords, formatAsOf, quoteLead, shownLimits } from "@/lib/copy";
+import { HACCP_URL, ISCC_URL, RUNG_ICON, entryWords, formatAsOf, quoteLead, shownLimits, toneOf } from "@/lib/copy";
 import { usdaUrl, type ReportDraft as Draft, type SwapPick } from "@/lib/actions";
 import { stateEnd } from "@/lib/states";
 import { swapNoteFor, type SwapNote } from "@/lib/swap-notes";
@@ -10,7 +10,7 @@ import s from "./verdict.module.css";
 
 export function VerdictChip({ v }: { v: Verdict }) {
   return (
-    <span className={`${s.chip} ${s[RUNG_TONE[v.rung]]}`}>
+    <span className={`${s.chip} ${s[toneOf(v)]}`}>
       <span aria-hidden="true">{RUNG_ICON[v.rung]}</span>
       {chipWords(v)}
     </span>

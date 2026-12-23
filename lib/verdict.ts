@@ -1,6 +1,6 @@
 import type { DataBundle, ListEntry, NameMatch, NoteLink, Rung, Taxon, Verdict, VerdictResult } from "./schema";
 import { matchName, indexFor, type NameIndex } from "./match";
-import { effectOf, formatAsOf, isSeedOnly, phaseInFor, RUNG_LABEL, EXEMPTIONS_MAY_APPLY } from "./copy";
+import { effectOf, formatAsOf, isSeedOnly, phaseInFor, rungWords, EXEMPTIONS_MAY_APPLY } from "./copy";
 import { normalizeKey, type TwoReadings } from "./clean";
 import { dateSentence, stillListed, todayISO } from "./dates";
 import { stateName } from "./states";
@@ -42,11 +42,11 @@ export function verdictForReadings(input: string, readings: TwoReadings, state: 
     const exact = verdictFor(query, state, bundle, index, today);
     // The query reads as another taxon ("Pueraria montana var. lobata"): preview that one, so the words match what the link checks (codex review 060 round 3).
     if (exact.usda_symbol && exact.usda_symbol !== c.symbol) {
-      const other = RUNG_LABEL[exact.rung](state, exact.top);
+      const other = rungWords(exact.rung, state, exact.top, exact.federal_only);
       return { symbol: exact.usda_symbol, name: exact.name, query, words: other.charAt(0).toLowerCase() + other.slice(1) };
     }
     if (exact.usda_symbol !== c.symbol) return { ...c, query };
-    const words = RUNG_LABEL[exact.rung](state, exact.top);
+    const words = rungWords(exact.rung, state, exact.top, exact.federal_only);
     return { ...c, query, words: words.charAt(0).toLowerCase() + words.slice(1) };
   });
   const one = candidates.map((c) => `${c.name}, ${c.words}`).join("; or ");
@@ -80,16 +80,16 @@ function reasonFor(rung: Rung, name: string, state: string, top: ListEntry | nul
     case "ADV": return top!.variety_only ? `${st}'s invasive list names only some kinds of ${name}. That is advice, not a law.` : `${st}'s invasive list names it. That is advice, not a law.`;
     case "NL": return loaded
       ? `${name} is not on any list I have for ${st}. ${NOT_A_GUARANTEE}`
-      : `I don't have ${st}'s own lists loaded yet. ${name} is not on the federal noxious weed list. ${NOT_A_GUARANTEE}`;
+      : `${name} is not on the federal noxious weed list, but it can still be on ${st}'s own lists, which I haven't loaded yet. ${NOT_A_GUARANTEE}`;
     default: return "";
   }
 }
 
 const loadedCache = new WeakMap<DataBundle, Set<string>>();
-/** States with at least one row of their own. */
+/** States with at least one row of their own that can flag a live plant (seed-law rows never do, so they don't count). */
 function hasStateRows(bundle: DataBundle, state: string): boolean {
   let set = loadedCache.get(bundle);
-  if (!set) { set = new Set(bundle.entries.map((e) => e.state)); loadedCache.set(bundle, set); }
+  if (!set) { set = new Set(bundle.entries.filter((e) => !isSeedOnly(e)).map((e) => e.state)); loadedCache.set(bundle, set); }
   return set.has(state);
 }
 
@@ -231,7 +231,7 @@ function verdictParts(match: NameMatch, state: string, bundle: DataBundle, index
     const reason = rung === "VAR" && listed !== "VAR"
       ? `${note} ${entryLabel(top!)} names ${match.proposed_name}. Some lists leave out certain varieties, so check the source.`
       : `${note} ${reasonFor(rung, match.proposed_name, state, top, loaded)}`;
-    return { ...base, rung, result: LEGACY[rung], usda_symbol: match.usda_symbol, name: match.proposed_name, common_name, entries, top, reason: withDates(withNotes(reason), top, today), ...links };
+    return { ...base, rung, result: LEGACY[rung], usda_symbol: match.usda_symbol, name: match.proposed_name, common_name, entries, top, reason: withDates(withNotes(reason), top, today), ...links, ...federalOnly(rung) };
   }
   // Every list that names the plant exempts this variety: lead with that, never with "not on any list".
   const reason = listed === "NL" && exempt.length
@@ -240,12 +240,13 @@ function verdictParts(match: NameMatch, state: string, bundle: DataBundle, index
   return {
     ...base, rung: listed, result: LEGACY[listed], usda_symbol: match.usda_symbol, name: match.proposed_name,
     common_name, entries, top,
-    reason: withDates(reason, top, today), ...links, ...cultivarLine,
+    reason: withDates(reason, top, today), ...links, ...cultivarLine, ...federalOnly(listed),
   };
 }
 
 /**
  * Links for the notes in a reason (review 050 P2): the NJDA guidance for a phase-in list, and the source of every row
+  const federalOnly = (r: Rung) => (r === "NL" && !loaded ? { federal_only: true } : {});
  * that only adds a note (exempt variety, seed law). Those rows stay out of `entries`, so they never set the verdict or a report.
  */
 function noteLinks(top: ListEntry | null, noteRows: ListEntry[], extra: NoteLink[] = []): { links?: NoteLink[] } {
