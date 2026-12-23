@@ -204,10 +204,10 @@ function keepPlace(lenis: Lenis): () => void {
   window.addEventListener("pagehide", save);
   if (window.matchMedia(PIN_QUERY).matches) {
     const how = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
-    let y = 0;
-    if (how === "reload" || how === "back_forward") { try { y = Number(sessionStorage.getItem(PLACE_KEY)) || 0; } catch { /* private mode */ } }
+    let y = -1; // -1: nothing saved. 0 is a real place: the top
+    if (how === "reload" || how === "back_forward") { try { const s = sessionStorage.getItem(PLACE_KEY); if (s !== null) y = Number(s); } catch { /* private mode */ } }
     const target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-    if (y > 0) lenis.scrollTo(y, { immediate: true, force: true });
+    if (y >= 0) lenis.scrollTo(y, { immediate: true, force: true });
     else if (target) lenis.scrollTo(target, { immediate: true, force: true });
   }
   return () => window.removeEventListener("pagehide", save);

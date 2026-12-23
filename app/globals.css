@@ -29,6 +29,7 @@ em { font-style:italic; }
 :focus-visible { outline:3px solid var(--gold); outline-offset:3px; border-radius:4px; }
 
 /* header: one floating capsule with the name and three links */
+.top a { scroll-margin-top:-90px; } /* focusing a menu link must not scroll the page */
 .top { position:sticky; top:14px; z-index:20; width:max-content; max-width:calc(100% - 24px); margin:14px auto 0; padding:6px 6px 6px 20px; display:flex; gap:22px; align-items:center; background:#08200F; border-radius:999px; box-shadow:0 10px 30px rgb(4 16 9 / .34), inset 0 1px 0 rgb(241 235 210 / .14); }
 .mark { font:800 23px/1 var(--display); font-stretch:75%; letter-spacing:-.015em; color:var(--paper); text-decoration:none; display:inline-flex; align-items:center; gap:.38em; min-height:44px; white-space:nowrap; }
 .mark::before { content:""; width:.62em; height:.62em; border-radius:50%; background:var(--ink); box-shadow:0 0 0 .1em var(--paper); }

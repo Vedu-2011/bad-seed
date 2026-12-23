@@ -7,8 +7,9 @@
 
 .hm-say::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:16px; background:conic-gradient(from 135deg at 50% 0,var(--field-1) 90deg,transparent 0) 50% 0/32px 16px repeat-x; }
 /* the menu steps aside on the way down; a keyboard user always gets it back */
-.top { transition:transform .35s cubic-bezier(.23,1,.32,1); }
-.top.is-away:not(:focus-within) { transform:translateY(-160%); }
+/* (wiped in place, not moved: focusing a link that sits off screen would scroll the page) */
+.top { clip-path:inset(-20px -50px -60px); transition:clip-path .35s cubic-bezier(.23,1,.32,1); }
+.top.is-away:not(:focus-within) { clip-path:inset(-20px -50px 130%); }
 
 /* first visit: a gold sheet with the crimped edge lifts off */
 .hm-sheet { display:none; position:fixed; inset:0 0 -24px; z-index:40; background:var(--gold); color:var(--ink); place-items:center; font:800 22vw/1 var(--display); font-stretch:75%; letter-spacing:-.01em; white-space:nowrap;
