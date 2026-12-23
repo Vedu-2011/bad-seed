@@ -33,8 +33,8 @@ interface Hit { taxon: Taxon; how: How; kind: Kind }
 
 export type NameOnly = [string, string, string[], string[]];
 
-/** Common names end in these too, but so does "with purple flowers". */
-const NOT_PLANT_WORD = /^(?:flowers?|roots?|fruits?|red|gold|white|beauty|plants?|variet(?:y|ies)|cultivars?)$/;
+/** Common names end in these too, but so does "with purple flowers": parts of a plant, colors and loose words. */
+const NOT_PLANT_WORD = /^(?:(?:flower|root|fruit|leaf|eye|edge|berry|star|thorn|heart|cone|bell|trumpet|button|ear|tail|foot|head|tongue|beard|seed|pod|spike|tree|bush|shrub|vine|weed|plant|cultivar)s?|leaves|berries|varieties|variety|red|gold|white|orange|pink|purple|blue|silver|yellow|green|black|beauty|glory|spring|breath|lace|clock|ladder|glass|pipe|not)$/;
 export function buildIndex(taxa: Taxon[], extra: NameOnly[] = [], cultivars: CultivarData = DEFAULT_CULTIVARS): NameIndex {
   const byKey: NameIndex["byKey"] = new Map();
   const sciKeys = new Set<string>();
@@ -351,8 +351,7 @@ function readStretch(words: string[], index: NameIndex): Read | null {
   const key = normalizeKey(text);
   if (!key || isShopWord(text)) return null;
   // "Hedera helix with spider plant": a second plant, but the "plant" was just trimmed off.
-  const added = /\b(?:with|plus)\s+(\S+) plants?$/i.exec(words.join(" "));
-  if (added && !isShopWord(added[1])) return null;
+  if (SOME_PLANT.test(words.join(" "))) return null;
   const { match, candidates } = plainMatch(text, index);
   if (match) return { match, sure: key.includes(" ") || index.sureNames.has(key) };
   return candidates.length ? { match: severalPlants(text, candidates), sure: false } : null;
@@ -370,7 +369,7 @@ function isShortLatin(words: string[], plant: string): boolean {
 /** Looks like a Latin name even when it isn't in the data: a capital, then a small-letter word with a Latin ending ("Buxus sempervirens"). */
 const LATIN_SHAPE = /^[A-Z][a-z]{2,} [a-z]{2,}(?:us|um|a|is|ii|i|oides|assipes|ens|ans|e|or|on)$/;
 /** The same with only the endings an English word rarely has, for words in front of a common name. */
-const SURE_LATIN = /(?:^|\s)[A-Z][a-z]{2,} [a-z]{3,}(?:us|um|is|ii|ae|oides|ens|ans|a)(?=\s|$)/;
+const SURE_LATIN = /(?:^|\s)[A-Z][a-z]{2,} (?!magenta|sienna|tiara|panda)[a-z]{3,}(?:us|um|is|ii|ae|oides|ens|ans|a)(?=\s|$)/;
 /** "Echinacea angustifolia E. purpurea": a second species, shortened, somewhere after the first. */
 function isOtherShortLatin(rest: string, genus: string, plant: Taxon, index: NameIndex): boolean {
   return [...rest.matchAll(/(?:^|\s)([A-Z])\.\s*([a-z]{3,})/g)].some(([, letter, second]) => {
@@ -383,6 +382,8 @@ function isOtherShortLatin(rest: string, genus: string, plant: Taxon, index: Nam
   });
 }
 
+/** "with spider plant", but not "with live plant" or "with 2 plants". */
+const SOME_PLANT = /\b(?:with|plus)\s+(?:\S+\s+)*?(?!(?:live|potted|rooted|starter|one|each|\d+)\s)\p{L}+ plants?$/iu;
 /**
  * "Hedera helix with Boston fern", "Acer rubrum not Norway maple": another plant after the first one. "with pot", "with Purple Flowers" and
  * "not subsp. americanus" are the same plant. Quoted cultivars are already out, so "not 'Aurea'" is only "not" here, and that is no kind I know.
@@ -394,7 +395,9 @@ function addsPlant(rest: string, index: NameIndex): boolean {
   if (!added.length) return !/^(?:with|plus)$/i.test(m[1]);
   // "spider plant" loses its "plant" above, so the whole text is looked up too.
   const known = [added.join(" "), m[2]].map((name) => lookup(normalizeKey(name), index)).some((r) => r.hit || r.many);
-  return known || (added.length > 1 && index.plantWords.has(normalizeKey(added[added.length - 1])));
+  // An unknown name: a genus ("Hosta"), "Snake Plant", or one that ends like a plant's name ("Boston ferns").
+  const last = normalizeKey(added[added.length - 1]);
+  return known || SOME_PLANT.test(rest) || index.species.has(last) || index.plantWords.has(last) || index.plantWords.has(last.replace(/s$/, ""));
 }
 
 /** A second Latin name after the first ("Lythrum salicaria Lythrum alatum"). The same plant said twice doesn't count. */
@@ -433,7 +436,10 @@ function agree(reads: Read[], index: NameIndex): NameMatch | "conflict" | null {
   const ownWords = (m: NameMatch) => m.cultivar_text ?? (isLatin(m, index) ? m.input_text.split(/\s+/).slice(2).join(" ") : "");
   const named = varieties.length || late.some(Boolean) || sure.some((m) => m.cultivar_text);
   const { variety_text: _, cultivar_text: __, ...plant } = best;
-  return { ...plant, ...varietyWords(varieties, named ? [...sure.map(ownWords), ...late] : []) };
+  // The plant's own name said again is no kind of it ("Caragana arborescens 'Pendula' (Siberian Peashrub)").
+  const isOwnName = (words: string) => lookup(normalizeKey(words), index).hit?.taxon.usda_symbol === best.usda_symbol;
+  const kinds = named ? [...sure.map(ownWords), ...late].filter((c) => c && !isOwnName(c)) : [];
+  return { ...plant, ...varietyWords(varieties, kinds) };
 }
 
 const distinct = (words: (string | undefined)[]): string[] => [...new Map(words.flatMap((w) => (w ? [[normalizeKey(w), w]] : []))).values()];

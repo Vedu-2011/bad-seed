@@ -225,11 +225,16 @@ describe("a second plant without a separator in front stays Can't tell", () => {
     "Black Bamboo plus English Ivy",
     "English Ivy (Hedera helix) with spider plant",
     "Hedera helix with boston fern",
+    "Hedera helix with Lavender",
+    "Hedera helix with Boston Ferns",
+    "Hedera helix with Snake Plant",
+    "English Ivy (Hedera helix) with Snake Plant",
   ])("%s", (title) => {
     for (const index of [site, extension]) expect(read(title, index).usda_symbol).toBeNull();
   });
   it("the paste box also knows Boston ivy, a name the extension's smaller list doesn't have", () => {
     expect(read("English Ivy (Hedera helix) | Boston Ivy").usda_symbol).toBeNull();
+    expect(read("Hedera helix with Hosta").usda_symbol).toBeNull(); // nor is Hosta in the smaller list
   });
   it("words that add nothing don't turn a plant into two", () => {
     expect(read("Hedera helix with pot").proposed_name).toBe("Hedera helix");
@@ -256,6 +261,18 @@ describe("words about one plant don't hide its answer", () => {
     ["OR", "Lythrum salicaria L. purple flowers", "LAW"],
     ["NJ", "Mimosa tree (one rooted liner)", "LAW"],
     ["NJ", "One leaf cape tulip starter", "LAW"],
+    // an exempt kind stays exempt when the plant's own common name follows it
+    ["WI", "Caragana arborescens 'Pendula' (Siberian Peashrub)", "NL"],
+    ["NJ", "Berberis thunbergii 'Aurea' (Japanese Barberry)", "NL"],
+    ["PA", "Rhamnus frangula 'Fine Line' Glossy Buckthorn", "ADV"],
+    ["MN", "Acer platanoides with purple leaf", "REG"],
+    ["OR", "Buddleja davidii with orange eye", "LAW"],
+    ["MN", "Euonymus alatus with red berry", "BAN"],
+    ["OR", "Buddleja davidii with 2 plants", "LAW"],
+    ["OR", "Dwarf magenta Butterfly Bush", "VAR"],
+    ["OR", "English Ivy 4 inch pot", "LAW"],
+    ["OR", "English Ivy, 4 inches", "LAW"],
+    ["OR", "English Ivy 4 in. pot", "LAW"],
   ])("%s: %s → %s", (state, title, rung) => {
     for (const index of [site, extension]) expect(verdictFor(cleanPlantName(title), state, bundle, index).rung).toBe(rung);
   });

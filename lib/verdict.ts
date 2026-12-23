@@ -354,7 +354,10 @@ function notListedIn(e: ListEntry, cultivar: string, plantNames: string[]): Exem
  * the list's own words "except the cultivars A, B, and C" (Wisconsin).
  */
 function exemptCultivar(e: ListEntry, cultivar: string, plantNames: string[]): string {
-  if (!cultivar || cultivar.includes(" / ")) return ""; // two kinds in one title ("Fire Ball / Seedless") are not one exempt kind
+  if (!cultivar) return "";
+  // Several kinds in one title ("Fire Ball / Seedless") are exempt only when each one is.
+  const kinds = cultivar.split(" / ").filter(Boolean);
+  if (kinds.length > 1) return kinds.every((kind) => exemptCultivar(e, kind, plantNames)) ? kinds.join(" / ") : "";
   const hit = notListedIn(e, cultivar, plantNames);
   if (hit?.sure) return hit.name;
   const rule = lawCultivarRule(e, cultivar, plantNames);

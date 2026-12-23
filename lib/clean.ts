@@ -1,7 +1,7 @@
 /** Strip sizes, pot sizes, prices and pack counts from a shop line. Pure, shared by the site and the extension. */
 const NOISE: RegExp[] = [
   /\$\s?\d[\d,]*(\.\d+)?/g,
-  /\b\d+(\.\d+)?\s?(gal(lon)?s?\.?|qt\.?|quarts?|oz\.?|ft\.?|feet|foot|in\.?|inch(es)?|cm|"|')/gi,
+  /\b\d+(\.\d+)?\s?(gal(lon)?s?\.?|qt\.?|quarts?|oz\.?|ft\.?|feet|foot|inch(es)?|in\.?|cm|"|')/gi,
   /#\s?\d+\s*(container|pot)?/gi,
   /\bpack of \d+\b/gi,
   /\b(in an? )?(pots?|containers?)\b/gi,
