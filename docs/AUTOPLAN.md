@@ -12,7 +12,7 @@ Confidence: HIGH for a top-11 finish (1st + 10 honorable mentions among 55 regis
    state law is new. Plant-theme winners elsewhere were plant-care/ID/crop apps (PlantMD Hack the Blight, Nature's Blueprint).
 2. It scores on all four 25% lines: Creativity (extension on real shop pages, state-by-state law), Technical (name resolver +
    USDA/state lists + validator vs exact-match baseline), Impact & Sustainability (61% of 1,285 invasive plants still sold,
-   Beaury et al. 2021; native swaps), Design (designed cards, calm UI). The judges are tech execs; an extension demo is tangible.
+   a 2021 nursery study, cited in PREP.md; native swaps), Design (designed cards, calm UI). The judges are tech execs; an extension demo is tangible.
 3. Head start no rival has: verified state lists, seller list, 40+ test cases, spec, copy and ~11 expert emails already done
    (docs only, no code before Sun 8:15 AM — rule kept).
 Status: LOCKED. Build starts Sun Dec 20 8:15 AM PT (queue/_paused/CK-START.md).
@@ -28,7 +28,7 @@ Status: LOCKED. Build starts Sun Dec 20 8:15 AM PT (queue/_paused/CK-START.md).
 - No AI-use limit on the page. The video uses my own voice or captions only, no AI voices.
 
 ## 2. Judges + organizers
-- Judges (Devpost): Dinesh Sinnathamby CIO, Roy Lu CTO, Richard Liu COO, Affan Nadeem CFO — all "@ Hyperlattice".
+- Judges (Devpost): four executives of the organizing company (CIO, CTO, COO, CFO). Names are on the event page, not here.
 - Organizer: Hyperlattice (Devpost). First event.
 - What this panel rewards (inferred from titles + rubric, not from their work): a demo that obviously works in seconds, clean
   design, a clear "why it matters" number, and visible tech depth (architecture diagram, test score). Don't over-index on ecology
@@ -44,19 +44,19 @@ Status: LOCKED. Build starts Sun Dec 20 8:15 AM PT (queue/_paused/CK-START.md).
 ## 4. Ideas considered → scored (0–2 each, 10 rows, max 20)
 | Idea | Score | Why not / why |
 |---|---|---|
-| **Bad Seed** (buy-side banned/invasive check, extension, fix cart, report) | 18 | Open lane, acts for user, real gov data, research upside (Beaury/Bradley line of work). |
+| **Bad Seed** (buy-side banned/invasive check, extension, fix cart, report) | 18 | Open lane, acts for user, real gov data, research upside (follows published nursery-trade studies). |
 | Plant ID + care app | 8 | 3+ past winners already, crowded (fails 1.11). |
 | Native-garden planner | 11 | Flower Power on Devpost already plans gardens; no law hook, weaker number. |
 | Crop disease photo doctor | 9 | Many clones (AgriScan, Conuco, CropWise). |
 | Urban tree-canopy heat map | 13 | Good data, but shows info, doesn't act; less "plants" for a judge. |
 
 ## 5. The locked idea (full spec: prep/SPEC.md; this is the summary)
-- Opener: "Researchers found 61% of the invasive plants they looked for still on sale at 1,330 US sellers (Beaury et al. 2021)."
+- Opener: "Researchers found 61% of the invasive plants they looked for still on sale at 1,330 US sellers" (2021 study, cited in PREP.md).
   + a person: a Pennsylvania gardener adding a burning bush (banned in PA) to an online cart. Ask Vedhanth for his own line.
 - Action: "Fix my cart" (native cart with find-it links) + "Report this listing" (draft to the state's official .gov address; user sends).
 - Form: Chrome extension first (matching on device), web app backup with /demo-shop so judges need no install.
 - How: AI proposes the scientific name → code matches USDA PLANTS + synonyms → code checks Federal + state noxious lists and state
-  invasive lists (+ neighboring states, Bradley's advice; RISCC database credited) → native swaps by code filter → "can't tell" when
+  invasive lists (+ neighboring states, an invasion ecologist's advice; RISCC database credited) → native swaps by code filter → "can't tell" when
   unsure. Validator: held-out tricky names vs exact-match baseline, score on /method.
 - Headline number: seller audit (share of listings at N online sellers that are regulated in at least one state they ship to),
   computed from data, never typed.
@@ -69,18 +69,18 @@ captions; write-up opens with "plants" + person + number, then Try-it-in-60-seco
 "What experts told me, and what I changed". Optional Graphify prize only if it does a real job (SPEC section 9).
 
 ## 7. Expert outreach plan — target 17 total, 3 waves (LEDGER.md is the record)
-- Wave 1 DONE (Dec 17–19, ~11): Beaury (NYBG), Bradley (UMass; replied with RISCC + neighbor-states advice), Cal-IPC, WA weed
-  board, Oregon ODA, Renz (Wisconsin, OOO to Dec 27), Enloe (Florida, back Jan 4), UF Wilson + Flory, Cornell. 
+- Wave 1 DONE (Dec 17–19, ~11): university researchers in four states, a botanical garden, one state invasive plant council and
+  two state weed programs. One reply so far (add plants listed in neighboring states). Who and when: the private ledger, not this repo.
 - Wave 2 = live link day (~Wed Dec 23), 6 new, ck3 finds official addresses: Penn State Extension invasive-plant specialist;
   PA Dept of Agriculture noxious weed / controlled plant program (demo state); National Plant Board (state plant regulators);
-  Mid-Atlantic Invasive Plant Council; one RISCC regional network coordinator (not Bradley again); one researcher on online
+  Mid-Atlantic Invasive Plant Council; one RISCC regional network coordinator (someone new); one researcher on online
   plant trade (find a paper on e-commerce sale of invasive plants; only if a real paper exists). Each gets the link + one question.
 - Wave 3 = results (Dec 28): send the audit number + dataset to everyone who replied; thank-you + quote-permission ask.
 - Follow-ups per LEDGER rule (10 days, holiday ones Tue Jan 5).
 
 ## 8. Research-paper path
 - What the build produces: a dated dataset of online plant listings × state regulated lists (which regulated plants are sold
-  into states that ban them), plus a name-resolver accuracy test. Bradley + Beaury's work (Beaury et al. 2021; RISCC) is
+  into states that ban them), plus a name-resolver accuracy test. The 2021 nursery study and RISCC are
   the direct line — e-commerce is the gap their nursery study flags.
 - Ask (wave 3 + Jan 5 follow-up, to whoever engaged): "Would you be open to advising a short write-up of this audit?" Offer the
   data + codebook + method page.

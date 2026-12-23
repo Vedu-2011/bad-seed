@@ -15,7 +15,7 @@
   stems. Builder: find and open the real paper link before citing it; never invent the citation.
 
 ## A plant-invasion researcher at the University of Florida's UF/IFAS Assessment (NO NAME, NO QUOTE)
-- QUOTE PERMISSION: NOT ASKED. Describe by role only. Never name him, never quote him, never imply endorsement.
+- QUOTE PERMISSION: NOT ASKED. Describe by role only. Never name them, never quote them, never imply endorsement.
 - Advice (email, Tue Dec 22 2026), paraphrased: UF's cultivar program wants a cultivar to be LESS likely to
   spread than its parent, so it must not revert or cross with the parent. Being able to tell it apart matters too:
   a cultivar that looks almost identical to the parent is a red flag. Most cultivars they have released are fully
