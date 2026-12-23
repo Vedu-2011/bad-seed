@@ -12,4 +12,4 @@ Source: https://cracklehacks.devpost.com (+ /rules, /details/dates)
   environmental benefit, theme) · Design & Presentation.
 - Judges: Hyperlattice execs (Dinesh Sinnathamby CIO, Roy Lu CTO, Richard Liu COO, Affan Nadeem CFO).
 - Prizes: 1st $20 Amazon card; 10 honorable mentions (.xyz domain); Best Use of Graphify (optional, not planned).
-- No AI-use restriction seen. AI voiceover not forbidden → project rule says use one.
+- No AI-use restriction seen. AI voiceover not forbidden by the event, but Vedhanth's rule (Dec 22 2026): no AI voices in any video, his own voice only.
