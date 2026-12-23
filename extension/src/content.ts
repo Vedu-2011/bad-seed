@@ -30,10 +30,13 @@ const TONE: Record<string, string> = {
   ok: "background:#E6DDBC;color:#14180F", na: "background:#E6DDBC;color:#14180F",
 };
 const STATE_ID = "bad-seed-state";
-const BTN = `min-height:40px;margin:8px 8px 0 0;padding:8px 12px;border:0;border-radius:8px;background:#0C2A1B;color:#F1EBD2;font:700 14px/1.2 ${TEXT};cursor:pointer`;
-const BTN_ALT = `min-height:40px;margin:8px 8px 0 0;padding:8px 12px;border:0;border-radius:8px;background:#E6DDBC;color:#14180F;font:700 14px/1.2 ${TEXT};cursor:pointer;display:inline-flex;align-items:center;text-decoration:none`;
-const FIELD = `display:block;width:100%;box-sizing:border-box;margin:2px 0 6px;padding:6px 8px;border:0;border-radius:6px;background:#FBF6E3;color:#14180F;font:14px/1.4 ${TEXT}`;
-const LINK = "padding:3px 0;color:#123A26;text-decoration:underline;text-underline-offset:3px"; // the padding makes it tall enough to tap without moving the text
+const BTN = `min-height:44px;margin:8px 8px 0 0;padding:8px 12px;border:0;border-radius:8px;background:#0C2A1B;color:#F1EBD2;font:700 14px/1.2 ${TEXT};cursor:pointer`;
+const BTN_ALT = `min-height:44px;margin:8px 8px 0 0;padding:8px 12px;border:0;border-radius:8px;background:#E6DDBC;color:#14180F;font:700 14px/1.2 ${TEXT};cursor:pointer;display:inline-flex;align-items:center;text-decoration:none`;
+const FIELD = `display:block;width:100%;box-sizing:border-box;min-height:44px;margin:2px 0 6px;padding:6px 8px;border:0;border-radius:6px;background:#FBF6E3;color:#14180F;font:16px/1.4 ${TEXT}`; // under 16px an iPhone zooms the page when you tap the box
+// The padding makes a link tall enough to tap without moving the text: 24px for a mouse, 44px on a phone. (position:relative keeps the next line from covering it.)
+const LINK = "padding:3px 0;color:#123A26;text-decoration:underline;text-underline-offset:3px";
+const LINK_PHONE = "color:#123A26;text-decoration:underline;text-underline-offset:3px;padding:13px 0;position:relative";
+const lineRoom = () => (thumbs() ? ";padding:12px 0" : ""); // a line of its own for each link in a list
 const SMALL = "font-size:14px;margin-top:6px";
 
 const chromeApi = () => (globalThis as any).chrome;
@@ -44,7 +47,7 @@ function el(tag: string, text = "", style = ""): HTMLElement {
   if (style) e.setAttribute("style", style);
   return e;
 }
-function link(text: string, href: string, style = LINK): HTMLElement {
+function link(text: string, href: string, style = thumbs() ? LINK_PHONE : LINK): HTMLElement {
   const a = el("a", text, style);
   a.setAttribute("href", href);
   a.setAttribute("target", "_blank");
@@ -106,7 +109,7 @@ function fixPanel(v: Verdict, swaps: SwapPick[]): HTMLElement {
   panel.append(el("div", "Plant one of these instead (USDA lists each as native to " + stateName(v.state) + "):", "font-weight:700;font-size:14px"));
   const ul = el("ul", "", "margin:4px 0 0;padding-left:18px");
   for (const w of swaps) {
-    const li = el("li", "", "font-size:14px");
+    const li = el("li", "", "font-size:14px" + lineRoom());
     li.append(link(cap(w.common), w.url), el("span", ` (${w.name})`));
     ul.append(li);
   }
@@ -142,7 +145,7 @@ function reportPanel(v: Verdict, listing: string, pageUrl: string | undefined): 
     const id = `bad-seed-${labelText.toLowerCase()}`;
     const l = el("label", labelText, "display:block;font-weight:700;font-size:13px;margin-top:6px");
     l.setAttribute("for", id);
-    const f = el(tag, "", FIELD + (tag === "textarea" ? ";min-height:180px;font-family:ui-monospace,Menlo,monospace;font-size:12px" : "")) as HTMLInputElement;
+    const f = el(tag, "", FIELD + (tag === "textarea" ? ";min-height:180px;font-family:ui-monospace,Menlo,monospace" + (isPhone() ? "" : ";font-size:12px") : "")) as HTMLInputElement;
     f.id = id;
     f.value = value;
     panel.append(l, f);
@@ -150,7 +153,7 @@ function reportPanel(v: Verdict, listing: string, pageUrl: string | undefined): 
   };
   const to = field("To", d.to, "input");
   if (!d.to) to.setAttribute("placeholder", "Find the address on the office page");
-  const office = el("div", "Office: ", "font-size:14px;line-height:1.4");
+  const office = el("div", "Office: ", "font-size:14px;line-height:1.4" + (thumbs() ? ";padding:10px 0" : ""));
   office.append(link(d.officeName, d.officePage));
   panel.append(office);
   const subject = field("Subject", d.subject, "input");
@@ -190,9 +193,10 @@ const CARD_LOOK = `position:fixed;overflow:auto;box-sizing:border-box;z-index:21
 const WIDE = CARD_LOOK + "right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:14px 16px;border-radius:14px";
 const PHONE = CARD_LOOK + "left:0;right:0;bottom:0;padding:0 16px 14px;border-radius:14px 14px 0 0;max-height:";
 const [SHORT, TALL] = ["42vh", "88vh"];
-const HEAD = "position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:4px 0;background:#F1EBD2";
+const HEAD = "position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:4px 0;background:#F1EBD2";
 const SIZE_ID = "bad-seed-size";
-const isPhone = (): boolean => (globalThis as any).matchMedia?.("(max-width:600px)").matches ?? false;
+const media = (q: string): boolean => (globalThis as any).matchMedia?.(q).matches ?? false;
+const isPhone = () => media("(max-width:600px)"), thumbs = () => media("(max-width:600px),(pointer:coarse)"); // a tablet keeps the small card but gets the big links
 
 /** The page's own bottom padding while my sheet is up, so taking the sheet away puts it back as it was. */
 let pagePadding: string | null = null;
@@ -204,7 +208,7 @@ function makeRoom(phone: boolean) {
 
 function buildCard({ name, from }: PageRead, state: string, listing: string): HTMLElement {
   const v = verdictFor(name, state, bundle, index);
-  const phone = isPhone();
+  const phone = isPhone(), roomy = thumbs(); // roomy: big links need big gaps, or they cover their neighbours
   const card = el("div", "", phone ? PHONE + SHORT : WIDE);
   card.id = CARD_ID;
   card.setAttribute("role", "status");
@@ -238,9 +242,11 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
   if (v.links?.length) {
     const also = el("div", "Also read: ", SMALL);
     v.links.forEach((l, i) => {
-      if (i > 0) also.append(el("span", " · "));
-      also.append(link(l.label, l.url));
-      if (l.as_of) also.append(el("span", `, ${dateWords({ as_of: l.as_of, read_on: l.read_on })}`));
+      const one = roomy ? el("div", "", "padding:12px 0") : also;
+      if (i > 0 && !roomy) also.append(el("span", " · "));
+      one.append(link(l.label, l.url));
+      if (l.as_of) one.append(el("span", `, ${dateWords({ as_of: l.as_of, read_on: l.read_on })}`));
+      if (roomy) also.append(one);
     });
     card.append(also);
   }
@@ -268,7 +274,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
     (next.querySelector(`#${STATE_ID}`) as HTMLElement | null)?.focus({ preventScroll: true }); // the same picker, so a keyboard keeps its place and the answer stays in view
   }));
   if (v.usda_symbol) {
-    const more = el("div", "", SMALL);
+    const more = el("div", "", SMALL + (roomy ? ";padding:10px 0" : ""));
     more.append(link("USDA plant page", usdaUrl(v.usda_symbol)));
     card.append(more);
   }

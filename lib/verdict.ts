@@ -74,7 +74,7 @@ function reasonFor(rung: Rung, name: string, state: string, top: ListEntry | nul
     return `${st}'s invasive plant list${some}. Under P.L. 2025, c.290, sale and growing limits phase in, with exceptions and waivers. For dates and exemptions, see the ${phase.label} link below.`;
   }
   switch (rung) {
-    case "BAN": return `The law says: “${top!.sale_quote}”`;
+    case "BAN": return `The state says: “${top!.sale_quote}”`;
     case "LAW": return top!.state === "US" ? "It is on the federal noxious weed list, which applies in every state." : `It is on ${st}'s noxious weed list, which is law.`;
     case "VAR": return `${top!.state === "US" ? "The federal" : `${st}'s`} noxious weed list names only some kinds of ${name}, so ${EXEMPTIONS_MAY_APPLY}.`;
     case "REG": return `${st} allows it with rules.`;

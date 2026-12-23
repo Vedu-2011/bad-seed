@@ -19,7 +19,7 @@ for (const [view, opt] of Object.entries(VIEWS)) { if (only && only !== view) co
     if (look) { const a = Date.now(); await p.waitForTimeout(500); await p.screenshot({ path: `${out}/${view}-${String(++i).padStart(2, "0")}-${name}.png`, timeout: 20000 }).catch((e) => console.log(view, name, "picture failed", String(e).split("\n")[0])); await check(name); spent += Date.now() - a; } }
   let spent = 0;
   async function check(name) { const r = await p.evaluate(() => { const vis = (e) => { const c = getComputedStyle(e), b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && c.visibility !== "hidden" && c.display !== "none" && !e.closest('[aria-hidden="true"]') && !(e.closest("details:not([open])") && !e.closest("summary")); };
-      const o = { side: document.documentElement.scrollWidth - innerWidth, small: [], cut: [], anchors: [], links: [] };
+      const o = { side: document.documentElement.scrollWidth - document.documentElement.clientWidth, small: [], cut: [], anchors: [], links: [] };
       for (const e of document.querySelectorAll("a[href],button,input:not([type=hidden]),select,textarea,summary")) { if (!vis(e)) continue; const b = e.getBoundingClientRect(); const inl = getComputedStyle(e).display === "inline";
         // the whole hit area of an inline link is every line box
         const h = inl ? Math.min(...[...e.getClientRects()].map((q) => q.height)) : b.height; if (h < 24 || b.width < 24) o.small.push(`${e.tagName} "${(e.textContent || e.name).trim().slice(0, 40)}" ${Math.round(b.width)}x${Math.round(h)}${inl ? " inline" : ""}`);
