@@ -276,6 +276,8 @@ describe("words about one plant don't hide its answer", () => {
     ["OR", "Buddleja davidii with purple blossoms", "LAW"],
     ["OR", "Buddleja davidii with healthy plant", "LAW"],
     ["OR", "Buddleja davidii with flowering plants", "LAW"],
+    ["NJ", "Berberis thunbergii 'Aurea' Live Japanese Barberry", "NL"],
+    ["PA", "Rhamnus frangula 'Fine Line' Potted Glossy Buckthorn", "ADV"],
     // but a word in front of that common name is a second kind, so neither one's exemption counts
     ["PA", "Rhamnus frangula 'Fine Line' Columnaris Glossy Buckthorn", "VAR"],
     ["NJ", "Berberis thunbergii 'Aurea' Atropurpurea Japanese Barberry", "VAR"],

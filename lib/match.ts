@@ -437,7 +437,7 @@ function agree(reads: Read[], index: NameIndex): NameMatch | "conflict" | null {
   // ("Rhamnus frangula Columnaris Glossy Buckthorn").
   const isOwnName = (words: string) => lookup(normalizeKey(words), index).hit?.taxon.usda_symbol === best.usda_symbol;
   const ownWords = (m: NameMatch) =>
-    m.cultivar_text && !isOwnName(m.cultivar_text) ? m.cultivar_text : isLatin(m, index) ? m.input_text.split(/\s+/).slice(2).join(" ") : "";
+    m.cultivar_text && !isOwnName(m.cultivar_text) ? m.cultivar_text : isLatin(m, index) ? trimShopWords(m.input_text.split(/\s+/).slice(2)).join(" ") : "";
   const named = varieties.length || late.some(Boolean) || sure.some((m) => m.cultivar_text);
   const { variety_text: _, cultivar_text: __, ...plant } = best;
   const kinds = named ? [...sure.map(ownWords), ...late].filter((c) => c && !isOwnName(c)) : [];
