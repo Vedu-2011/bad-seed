@@ -3,10 +3,10 @@ import { SeedCard, SeedCardStyles } from "@/components/design/SeedCard";
 import { HomeMotion, INTRO_WAIT_SCRIPT } from "@/components/motion/HomeMotion";
 import { PodStage } from "@/components/motion/PodStage";
 import { DEMO_PLANTS, SAMPLE_PRICE } from "@/lib/demo-shop";
-import { homeData } from "./home-data";
+import { SAMPLE_GARDEN, homeData, sampleGardenHref } from "./home-data";
+import shot from "@/public/clips/card-shot.json";
 import "./home.css";
 
-const SAMPLE_LIST = "Burning bush\nButterfly bush 3 Gal.\nCalifornia poppy\nScotch broom";
 const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -20,7 +20,7 @@ export default function Home() {
       <script dangerouslySetInnerHTML={{ __html: INTRO_WAIT_SCRIPT }} />
       <div className="hm-sheet" aria-hidden="true"><span>Bad Seed</span></div>
 
-      {/* 1. The headline, and one way in */}
+      {/* 1. The headline, what the app does, one sample to try, and a real picture of the card */}
       <section className="hm-hero" aria-labelledby="hero-claim">
         <h1 id="hero-claim">
           <span className="sr-only">{n} plants are on a noxious or invasive plant list in {h.stateName}.</span>
@@ -30,15 +30,32 @@ export default function Home() {
             <span data-line>invasive plant list in {h.stateName}.</span>
           </span>
           <span className="hm-lines-phone" aria-hidden="true">
-            <span data-line>plants are on a</span>
-            <span data-line>noxious or invasive</span>
-            <span data-line>plant list in</span>
-            <span data-line>{h.stateName}.</span>
+            <span data-line>plants</span>
+            <span data-line>are on a</span>
+            <span data-line>noxious or</span>
+            <span data-line>invasive plant list</span>
+            <span data-line>in {h.stateName}.</span>
           </span>
         </h1>
-        <div className="hm-pod" data-pod-slot="hero" aria-hidden="true">
-          <img className="hm-pod-still" src="/clips/pod.webp" alt="" width={1500} height={780} fetchPriority="high" />
+        <div className="hm-ask">
+          <p>Buying plants? Paste your list, or check a shop&apos;s plant page, and see which ones are on your state&apos;s noxious or invasive lists.</p>
+          <a className="btn" href={sampleGardenHref} data-magnetic>Try a sample garden</a>
         </div>
+        <figure className="hm-shot">
+          <picture>
+            <source media="(max-width:767px)" srcSet="/clips/card-phone.webp" width={shot.phone.width} height={shot.phone.height} />
+            <img src="/clips/card-wide.webp" alt={`The Bad Seed card on a shop page. It says: ${h.demo.plant}. ${h.demo.headline}. ${h.demo.reason}`} width={shot.wide.width} height={shot.wide.height} fetchPriority="high" />
+          </picture>
+          <figcaption>My Chrome extension on a made-up shop page</figcaption>
+        </figure>
+      </section>
+
+      {/* 2. One plant of your own, and the pod */}
+      <section className="hm-own" aria-labelledby="own-h">
+        <div className="hm-pod" data-pod-slot="hero" aria-hidden="true">
+          <img className="hm-pod-still" src="/clips/pod.webp" alt="" width={1500} height={780} loading="lazy" />
+        </div>
+        <h2 id="own-h">Got a plant in mind?</h2>
         <form className="hm-one" action="/result" method="get">
           <input type="hidden" name="state" value={h.state} />
           <input name="list" aria-label={`A plant to check in ${h.stateName}`} defaultValue={h.demo.plant} required spellCheck={false} autoComplete="off" />
@@ -46,7 +63,7 @@ export default function Home() {
         </form>
       </section>
 
-      {/* 2. What the number means, and one real record */}
+      {/* 3. What the number means, and one real record */}
       <section className="hm-say" aria-label="What the number means">
         <p className="hm-big" data-fill="paper">
           {/* one string on purpose: split text nodes let a phone break the line inside "California's" */}
@@ -70,7 +87,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. What the app does, in three steps */}
+      {/* 4. What the app does, in three steps */}
       <section className="hm-act" data-pin aria-labelledby="onshop-h">
         <SeedCardStyles />
         <h2 id="onshop-h" className="sr-only">Shopping instead of pasting?</h2>
@@ -119,7 +136,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4. Real answers, as seed packets */}
+      {/* 5. Real answers, as seed packets */}
       <section className="hm-row" data-row aria-labelledby="row-h">
         <h2 id="row-h" data-fill="field">{COUNT_WORDS[h.packets.length]} pretty plants. Every one is on a list.</h2>
         <div className="hm-row-view" data-row-view>
@@ -138,11 +155,11 @@ export default function Home() {
         <p className="hm-credit">Plant drawings: Otto Wilhelm Thomé, 1885, public domain.</p>
       </section>
 
-      {/* 5. The whole list */}
+      {/* 6. The whole list */}
       <section className="hm-close" id="check" aria-labelledby="close-h">
         <span className="hm-word" data-bgword aria-hidden="true">plant</span>
         <h2 id="close-h" data-close>Check before you plant.</h2>
-        <CheckForm stats={h.stats} defaultState={h.state} defaultList={SAMPLE_LIST} isSample={h.isSample} />
+        <CheckForm stats={h.stats} defaultState={h.state} defaultList={SAMPLE_GARDEN} isSample={h.isSample} />
       </section>
 
       <PodStage />

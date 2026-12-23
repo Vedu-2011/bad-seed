@@ -29,7 +29,7 @@ function endIntro(): void {
   window.dispatchEvent(new Event(INTRO_DONE_EVENT));
 }
 
-/** The first 2.5 s as ONE timeline: gold sheet lifts, number rises and counts, letters rise, the pod lands, the action comes in. */
+/** The first 2.5 s as ONE timeline: gold sheet lifts, number rises and counts, letters rise, the card slides in, the action comes in. */
 function heroIntro(splits: SplitText[]): void {
   const root = document.documentElement;
   if (!root.classList.contains("mw")) return; // too late (or a phone): the page already shows its final state
@@ -54,19 +54,19 @@ function heroIntro(splits: SplitText[]): void {
     tl.set(lines, { visibility: "visible" }, base + 0.2)
       .from(s.chars, { yPercent: 80, rotate: 6, filter: "blur(10px)", duration: 0.7, stagger: 0.011, clearProps: "transform,filter" }, base + 0.2);
   }
-  const pod = one(".hm-hero .hm-pod-still");
-  if (pod) {
-    tl.set(pod, { visibility: "visible" }, base + 0.3)
-      .from(pod, { xPercent: 62, yPercent: -34, rotate: 24, scale: 0.8, duration: 1.25, ease: "back.out(1.25)", clearProps: "transform" }, base + 0.3);
+  const shot = one(".hm-shot");
+  if (shot) {
+    tl.set(shot, { visibility: "visible" }, base + 0.3)
+      .from(shot, { xPercent: 40, yPercent: -14, rotate: 9, duration: 1.1, ease: "back.out(1.1)", clearProps: "transform" }, base + 0.3);
   }
-  const act = one(".hm-one");
+  const act = one(".hm-ask");
   if (act) {
     tl.set(act, { visibility: "visible" }, base + 0.95)
       .from(act, { y: 90, rotate: 1.5, duration: 0.75, clearProps: "transform" }, base + 0.95);
   }
 }
 
-/** Leaving the first screen: the lines slide apart, the pod opens wide, and the bad seed rolls away to the next screen. */
+/** Leaving the first screen, the lines slide apart. Leaving the next one, the pod opens wide and the bad seed rolls away to the record. */
 function heroOut(wide: boolean): void {
   const hero = one(".hm-hero");
   if (!hero) return;
@@ -76,12 +76,13 @@ function heroOut(wide: boolean): void {
   });
   // from 0 on purpose: the intro may still be holding the number lower when this is made
   gsap.fromTo(".hm-num", { yPercent: 0 }, { yPercent: -14, ease: "none", immediateRender: false, scrollTrigger: scrub() });
-  if (!wide) return;
-  gsap.to(podState.hero, { open: 1, turn: -0.35, ease: "none", scrollTrigger: scrub() });
+  const own = one(".hm-own");
+  if (!wide || !own) return;
+  gsap.to(podState.hero, { open: 1, turn: -0.35, ease: "none", scrollTrigger: { ...scrub(), trigger: own } });
   const land = one("[data-seed-slot]");
   if (land) {
     gsap.fromTo(podState, { fall: 0 }, { fall: 1, ease: "sine.inOut",
-      scrollTrigger: { trigger: hero, start: "top -4%", endTrigger: land, end: "center 62%", scrub: 0.5 } });
+      scrollTrigger: { trigger: own, start: "top -4%", endTrigger: land, end: "center 62%", scrub: 0.5 } });
   }
 }
 
