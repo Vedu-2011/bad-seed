@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const b = loadBundle();
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>{/* the home page adds a class before React starts */}
       <head>
         <link rel="icon" href="/design/favicon.svg" type="image/svg+xml" />
       </head>
@@ -20,9 +20,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* Plain links on purpose: a full page load clears the demo card that the extension script adds. */}
           <a href="/" className="mark">Bad Seed</a>
           <nav aria-label="Main">
-            <a href="/audit">Shop audit</a>
+            <a href="/audit"><span className="wide">Shop </span><span className="core">audit</span></a>
             <a href="/method">How it works</a>
-            <a href="/extension" className="pill">Get the extension</a>
+            <a href="/extension" className="pill"><span className="wide">Get the </span><span className="core">extension</span></a>
           </nav>
         </header>
         {b.is_sample && <p className="sample" role="note">SAMPLE DATA — these lists are made up for testing. Not real law.</p>}
