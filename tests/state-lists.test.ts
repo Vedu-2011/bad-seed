@@ -91,7 +91,9 @@ describe("states that still get the federal list only", () => {
 it("swaps in the added states never suggest a plant on that state's lists", () => {
   for (const { state } of data.lists) {
     const listed = new Set(rowsFor(bundle, state).map((e) => e.usda_symbol));
-    for (const sym of listed) {
+    const withSwaps = Object.keys(loadSwaps()[state] ?? {}); // plants without a swap list have nothing to check
+    expect(withSwaps.length, state).toBeGreaterThan(0);
+    for (const sym of withSwaps) {
       const name = index.bySymbol.get(sym)!.accepted_name;
       for (const s of swapsFor(v(name, state), loadSwaps()[state], index.bySymbol, listed)) expect(listed.has(s.symbol), `${state} ${name} → ${s.symbol}`).toBe(false);
     }
