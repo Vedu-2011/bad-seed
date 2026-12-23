@@ -13,7 +13,7 @@
   because the demo shop pages, the cards and `/audit` had changed. The old set is in `clips/old-6e3fd8f/`. The final video has not
   been rendered again yet, so the last mp4 still shows old numbers. The S1 card's source line changed too: render `video/cards`
   again (cards.mp4) before `compose.py`.
-- **The captions still have the old words.** `video/narration.json` lines 2, 6, 8, 25 and 26 must be changed to match the table below
+- **The captions still have the old words.** `video/narration.json` lines 2, 6, 8, 9, 25 and 26 must be changed to match the table below
   before the final render (RECORDING-SCRIPT.md already has the new words).
 - Before the final render: S6 shows the page link `http://localhost:3057/...` in the report draft. Once the site is live, run
   `BASE=https://bad-seed.vercel.app node video/record.mjs s6-report` so it shows the real address.
@@ -31,7 +31,7 @@
 | 0:00–0:10 | **S1 card.** "517" counts up in gold; "plants are listed noxious or invasive in California." Source line: 4 plant lists, checked Dec 20, 2026. | "517 plants are listed noxious or invasive in California. The shop page selling one may not tell you. Bad Seed does." | Impact (hook) |
 | 0:10–0:30 | **S2 live.** Demo shop list → click "Tree of Heaven 5 Gal." (made-up shop); the page loads. The Bad Seed card appears: chip "On California's noxious weed list", both list rows with their source. | "This is a demo shop page for tree of heaven. My Chrome extension reads the plant name on the page and matches it to one scientific name. In California, tree of heaven is on the noxious weed list, which is law. The card shows every list it's on, with the source." | Technical |
 | 0:30–0:40 | **S3 live.** "Your state" → Pennsylvania. Chip "Banned from sale in Pennsylvania" + the quoted law line. | "Every state has its own rules. I switch to Pennsylvania, and the answer changes: banned from sale, with the state's own words." | Creativity |
-| 0:40–0:50 | **S4 live.** "Butterfly Bush #2 container", California: "On California's invasive list (advice, not a law)". | "It only says banned when the law says so. In California, butterfly bush is on an advice list, not a law, so that's what it says." | Honesty |
+| 0:40–0:50 | **S4 live.** "Butterfly Bush #2 container", California: "On California's invasive list (advice, not a law)". | "It only says banned when I have a line to quote. In California, butterfly bush is on an advice list, not a law, so that's what it says." | Honesty |
 | 0:50–1:12 | **S5 live.** Tree of heaven, California → Fix my cart: 5 USDA-native swaps, then Dr. Huebner's note and quote in the card. | "One click fixes my cart. It suggests plants that USDA lists as native to my state, and never one that's on my state's lists. For tree of heaven, Doctor Cynthia Huebner, a USDA Forest Service botanist, told me what to do with the cut wood before planting. Her advice is right in the card." | Impact + experts |
 | 1:12–1:23 | **S6 live.** Report this listing → draft to the California Department of Food and Agriculture office; hover "Open in my email app" (not clicked). | "It also drafts a report to the state's plant office, with the list row and the page link. I check it and send it myself. The app never sends anything." | Impact (action) |
 | 1:23–1:30 | **S7 live.** "Mystery Vine 2 Gal." → "Can't tell". | "When it can't match a name to exactly one plant, it says can't tell, instead of guessing." | Honesty |
