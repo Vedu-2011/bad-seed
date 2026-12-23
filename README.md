@@ -16,7 +16,7 @@ Made by Vedhanth Mellamputi for CrackleHacks 2026.
 - Checks a plant name against 85 state and federal lists (48 states, Washington, D.C. and the federal noxious weed list).
 - Says what kind of list it is. "Banned from sale" appears only when I can quote the state's rule or its official page about it. A council list is called advice, not a law.
 - Shows the list, its link, the date it prints (or “no date printed”) and the day I read it on every flagged answer.
-- Says "Can't tell" when a name could mean more than one plant.
+- Says "Can't tell" when it sees that a name could mean more than one plant.
 - Suggests native swaps, and drafts a report that you send yourself.
 
 Arizona and Massachusetts get the federal list only, because I couldn't read their current official lists.
@@ -42,7 +42,7 @@ To load the extension from source, run `npm run ext:build`, open `chrome://exten
 - `extension/`: the Chrome extension (Manifest V3)
 - `lib/`: the name matcher, the verdict rules and the wording, shared by the site and the extension
 - `public-data/live/`: the plant and list data the app uses
-- `data/state-lists.json`: lists for six states and Washington, D.C. that I read by hand, line by line (loaded by `scripts/add-state-lists.mjs`)
+- `data/state-lists.json`: lists for six states and Washington, D.C. added on Dec 23, copied line by line from the official lists (loaded by `scripts/add-state-lists.mjs`)
 - `scripts/benchmark/`: the name-reading test, with [how to rerun it](scripts/benchmark/README.md)
 - `tests/`: automated tests
 
