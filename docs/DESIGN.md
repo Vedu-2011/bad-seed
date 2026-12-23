@@ -1,8 +1,10 @@
 # DESIGN — Bad Seed
 
 ## Home page, round 5 (Dec 23 2026, branch `redesign-hero`) — this section wins over the older notes below
-**First screen:** the menu, one two-tone headline that fills the width (number in gold, computed from the data), a 3D seed pod with
-one cracked seed, and a one-line plant input. Nothing else.
+**First screen (Dec 23, branch `first-screen`, waiting for Vedhanth's yes):** the menu, the two-tone headline (number in gold, computed from
+the data), one sentence that says what the app does and for whom, one button ("Try a sample garden", which opens the normal check with
+`SAMPLE_GARDEN` filled in), and a real screenshot of the extension's card with one line under it. Nothing else.
+**One scroll down:** the pod and the one-line plant input ("Got a plant in mind?").
 **Then, on scroll:** (1) what the number means, words filling in, plus one real record; (2) one pinned scene with the app's three steps:
 shop page, the real result card, native swaps; (3) eight real answers as seed packets with 1885 plates (Thomé, public domain);
 (4) "Check before you plant." with the full list form (`#check`).
@@ -15,6 +17,7 @@ seed takes its place.
 | Timelines (GSAP, ScrollTrigger, SplitText, Lenis) | `lib/motion/home.ts`; shared state in `lib/motion/podState.ts` |
 | 3D pod (plain three.js, drawn in code) | `components/three/*`; canvas in `components/motion/PodStage.tsx` |
 | Still pictures of the pod | `public/clips/pod.webp`, `seed.webp`, made by `scripts/pod-still.mjs` (rerun it after changing `pod.ts`) |
+| Card picture on the first screen | `public/clips/card-wide.webp`, `card-phone.webp`, `card-shot.json`, made by `scripts/card-shot.mjs` from the real extension; `tests/first-screen.test.ts` fails when its words are out of date |
 | Checks | `scripts/look.mjs` (screenshots), `scripts/axe-gate.mjs` (axe at 375 and 1440), `scripts/study-gpu.mjs` (video) |
 
 Plate sources (Otto Wilhelm Thomé, Flora von Deutschland, 1885, public domain; Wikimedia Commons `File:Illustration_<name>.jpg`):

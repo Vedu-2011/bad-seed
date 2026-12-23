@@ -1,0 +1,80 @@
+// The home page's first screen: one claim, one sentence, one sample to try, one real picture of the card.
+import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import Home from "@/app/page";
+import { SAMPLE_GARDEN, homeData, sampleGardenHref } from "@/app/home-data";
+import { checkList } from "@/lib/check";
+import shot from "@/public/clips/card-shot.json";
+
+
+const h = homeData();
+const page = renderToStaticMarkup(createElement(Home));
+const hero = page.slice(page.indexOf('<section class="hm-hero"'), page.indexOf('<section class="hm-own"'));
+const words = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
+
+describe("first screen", () => {
+  it("keeps the headline number and claim from the data", () => {
+    expect(words(hero)).toContain(`${h.total.toLocaleString("en-US")} plants are on a noxious or invasive plant list in ${h.stateName}.`);
+  });
+
+  it("says in one sentence what it does and for whom, in list words", () => {
+    expect(words(hero)).toContain("Buying plants? Paste your list, or check a shop's plant page, and see which ones are on your state's noxious or invasive lists.");
+    expect(words(hero)).not.toMatch(/\bban(s|ned)?\b/i);
+  });
+
+  it("has one button, the sample garden, and it opens the normal check with the sample filled in", () => {
+    expect(hero.match(/class="btn"/g)).toHaveLength(1);
+    expect(hero).toMatch(new RegExp(`<a class="btn" href="${sampleGardenHref.replace(/&/g, "&amp;").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"[^>]*>Try a sample garden</a>`));
+    const url = new URL(sampleGardenHref, "http://x");
+    expect(url.pathname).toBe("/result");
+    expect(url.searchParams.get("state")).toBe("CA");
+    expect(url.searchParams.get("list")).toBe(SAMPLE_GARDEN);
+  });
+
+  it("leaves the forms for one scroll down", () => {
+    expect(hero).not.toContain("<form");
+    expect(page.slice(page.indexOf('<section class="hm-own"'))).toContain("Check this plant");
+  });
+});
+
+describe("sample garden", () => {
+  const { items, notice, capped } = checkList(SAMPLE_GARDEN, "CA");
+  const rungs = Object.fromEntries(items.map((i) => [i.v.input_text, i.v.rung]));
+
+  it("reads every line as a plant", () => {
+    expect(items).toHaveLength(SAMPLE_GARDEN.split("\n").length);
+    expect(notice).toBeNull();
+    expect(capped).toBe(false);
+    for (const i of items) expect(i.v.usda_symbol, i.v.input_text).toBeTruthy();
+  });
+
+  it("has plants on a list and plants on no list", () => {
+    expect(rungs).toMatchInlineSnapshot(`
+      {
+        "Burning bush": "NL",
+        "Butterfly bush": "ADV",
+        "California poppy": "NL",
+        "Scotch broom": "LAW",
+      }
+    `);
+  });
+});
+
+describe("the card picture", () => {
+  it("shows the same answer the checker gives today (if this fails, rerun scripts/card-shot.mjs)", () => {
+    expect(shot.state).toBe(h.state);
+    expect(shot.plant).toBe(h.demo.plant.toLowerCase().replace(/ /g, "-"));
+    expect(shot.words).toContain(`▲ ${h.demo.headline}`);
+    expect(shot.words).toContain(h.demo.reason);
+  });
+
+  it("has the size the page says, wide and phone", () => {
+    for (const k of ["wide", "phone"] as const) {
+      const b = readFileSync(`public/clips/card-${k}.webp`);
+      expect(b.toString("latin1", 8, 12)).toBe("WEBP");
+      expect(hero).toContain(`width="${shot[k].width}" height="${shot[k].height}"`);
+    }
+  });
+});

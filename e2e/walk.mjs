@@ -35,6 +35,8 @@ for (const [view, opt] of Object.entries(VIEWS)) { if (only && only !== view) co
   await go("home", () => p.goto(BASE + "/", { waitUntil: "load" }), () => see(p.getByRole("button", { name: "Check this plant" })));
   const intro = Date.now(); await p.waitForFunction((v) => document.querySelector(".hm-num")?.textContent === v, n(X.ca.plants), { timeout: 8000 }).catch(() => bad.push("home: NUMBER headline never settles on " + X.ca.plants)); steps.push({ name: "headline settled", ms: Date.now() - intro, ok: true }); await p.screenshot({ path: `${out}/${view}-01-home-settled.png` });
   for (const t of [`${n(X.own)} are on California's own lists`, `${n(X.federalOnly)} more are only on the federal list`]) await has("home", t);
+  await go("sample-garden", () => tap(p.getByRole("link", { name: "Try a sample garden" })), async () => { await url(/\/result/); await see(p.getByText("On California's noxious weed list").first()); });
+  await go("home-again", () => p.goto(BASE + "/", { waitUntil: "load" }), () => see(p.getByRole("button", { name: "Check this plant" })));
   await go("type-plant", async () => { const f = p.locator(".hm-one input[name=list]"); await tap(f); await f.fill(""); await p.keyboard.type("Tree of heaven", { delay: 45 }); }, async () => {}, false);
   await go("check-plant", () => tap(p.getByRole("button", { name: "Check this plant" })), async () => { await url(/\/result/); await see(p.getByText("On California's noxious weed list").first()); });
   await go("fix-my-cart", () => tap(p.getByRole("button", { name: "Fix my cart" })), () => see(p.getByRole("region", { name: "Your new list" })));
