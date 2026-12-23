@@ -13,13 +13,14 @@ Made by Vedhanth Mellamputi for CrackleHacks 2026.
 - **See how it decides:** [/method](https://bad-seed.vercel.app/method).
 
 ## What it does
-- Checks a plant name against 77 state and federal lists (45 states plus the federal noxious weed list).
+- Checks a plant name against 83 state and federal lists (48 states, Washington, D.C. and the federal noxious weed list).
 - Says what kind of list it is. "Banned from sale" appears only when I can quote the rule. A council list is called advice, not a law.
 - Shows the list, link and date on every flagged answer.
 - Says "Can't tell" when a name could mean more than one plant.
 - Suggests native swaps, and drafts a report that you send yourself.
 
-Kentucky's and Louisiana's lists only cover weed seeds in seed sold for planting, so they never count against a plant.
+Arizona and Massachusetts get the federal list only, because I couldn't read their current official lists.
+Some lists only cover weed seeds in seed sold for planting, so those never count against a plant.
 A clean result is not a guarantee, and none of this is legal advice.
 
 ## Run it
@@ -41,27 +42,31 @@ To load the extension from source, run `npm run ext:build`, open `chrome://exten
 - `extension/`: the Chrome extension (Manifest V3)
 - `lib/`: the name matcher, the verdict rules and the wording, shared by the site and the extension
 - `public-data/live/`: the plant and list data the app uses
+- `data/state-lists.json`: six states' lists I read by hand, line by line (loaded by `scripts/add-state-lists.mjs`)
 - `tests/`: automated tests
 
 ## Sources
 - Plant names, synonyms and native ranges: [USDA PLANTS Database](https://plants.usda.gov)
 - Advice from experts, and what I did with it: [docs/FEEDBACK.md](docs/FEEDBACK.md)
-- The 77 lists, one line each. The date I use for each list is in `public-data/live/bundle.json`.
+- The 83 lists, one line each. The date I use for each list is in `public-data/live/bundle.json`.
 
 <details>
-<summary>All 77 lists</summary>
+<summary>All 83 lists</summary>
 
 - Federal: [7 CFR § 360.200 — Designation of noxious weeds](https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol5/xhtml/CFR-2026-title7-vol5-part360.html)
 - Alabama: [Alabama Invasive Plant Council 2012 List](https://www.se-eppc.org/alabama/2012-updatedALIPCinvasiveplantlist.pdf)
 - Alaska: [Alaska 11 AAC 34.020 Prohibited & Restricted Noxious Weeds](https://plants.alaska.gov/invasives/pdf/noxious-weeds.pdf)
 - Alaska: [Alaska Center for Conservation Science Non-Native Plant Species List](https://accs.uaa.alaska.edu/invasive-species/non-native-plant-species-list/)
+- Arkansas: [Arkansas 2 CAR § 50-101(f) Prohibited Plants](https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F2CARpt50.pdf)
 - California: [CDFA CCR 4500 Noxious Weeds](https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf)
 - California: [CDFA Weed Pest Ratings](https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf)
 - California: [Cal-IPC Inventory and Watch List](https://www.cal-ipc.org/paf-csv/)
+- Colorado: [Colorado 8 CCR 1206-2 Noxious Weed Lists A, B and C](https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=8+CCR+1206-2&ruleVersionId=11948)
 - Connecticut: [Connecticut Invasive Plants Council Invasive Plant List](https://cipwg.media.uconn.edu/wp-content/uploads/sites/244/2025/09/CT-Invasive-Plant-List-2025_Scientific-Name-3-pager.pdf)
 - Connecticut: [Connecticut Invasive Plants Council Invasive Plant List — Prohibited by Statute](https://cipwg.media.uconn.edu/wp-content/uploads/sites/244/2025/09/CT-Invasive-Plant-List-2025_Scientific-Name-3-pager.pdf)
 - Delaware: [Delaware Department of Agriculture Noxious Weeds](https://agriculture.delaware.gov/plant-industries/noxious-weeds/)
 - Delaware: [Delaware Invasive Species Council 2023 Assessment](https://delawareinvasives.net/blog1/wp-content/uploads/2024/02/2023-Invasive-Plant-Species-Assessement-Results.pdf)
+- District of Columbia: [DOEE Invasive Pollinator Plants](https://doee.dc.gov/service/native-and-invasive-pollinator-plants)
 - Florida: [Florida Invasive Species Council Plant List](https://www.floridainvasives.org/wp-content/uploads/2026/07/FISC-2026-Plant-List-Cat-I-II_April2026.pdf)
 - Florida: [Florida Rule 5B-57.007(1) Noxious Weed List](https://flrules.org/gateway/readFile.asp?sid=0&tid=23639596&type=1&file=5B-57.007.doc)
 - Florida: [Florida Rule 5B-57.007(2) Prohibited Aquatic Plants](https://flrules.org/gateway/readFile.asp?sid=0&tid=23639596&type=1&file=5B-57.007.doc)
@@ -74,8 +79,11 @@ To load the extension from source, run `npm run ext:build`, open `chrome://exten
 - Indiana: [Indiana Invasive Species Council Official Invasive Plant List](https://ag.purdue.edu/department/entm/iisc/invasive-plants.html)
 - Iowa: [Iowa Code § 317.1A Noxious weeds](https://www.legis.iowa.gov/docs/code/317.1A.pdf)
 - Iowa: [Iowa DNR Forest Invasive Species Guide](https://www.iowadnr.gov/programs-services/forestry-resources/forest-tree-health/invasive-plants)
+- Kansas: [Kansas K.A.R. 4-8-44 Designation of Noxious Weeds](https://sos.ks.gov/publications/Register/Volume-45/Issues/Issue-18/04-30-26-54120.html)
 - Kentucky: [Kentucky Noxious Weed Seeds](https://www.rs.uky.edu/regulatory/seed/industry/noxious.php)
+- Kentucky: [Kentucky KRS 176.051 and 603 KAR 3:100 Noxious Weeds and Invasive Plants](https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=46641)
 - Louisiana: [Louisiana LAC 7:XIII § 109 Noxious Weeds and Seed Limitations](https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/RulesAndRegulations/457_Seed%20Regulations.pdf)
+- Louisiana: [Louisiana LAC 76:VII.1101 Invasive Noxious Aquatic Plants](https://www.doa.la.gov/media/ln5kb5vu/76.docx)
 - Maine: [Maine CMR 01-001 Chapter 273 Invasive Plant Do Not Sell List](https://www1.maine.gov/DACF/php/horticulture/documents/InvasivePlantListHandoutUpdated2024.pdf)
 - Maryland: [Maryland Department of Agriculture Noxious Weeds](https://mda.maryland.gov/plants-pests/plant-protection-weed-management/noxious-weed-control)
 - Maryland: [Maryland Invasive Species Council Terrestrial Plants of Concern](https://mdinvasives.org/species-of-concern/terrestrial-plants/)

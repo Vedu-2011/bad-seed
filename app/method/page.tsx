@@ -1,10 +1,12 @@
 import { loadBundle } from "@/lib/data";
-import { offeredStates, stateName } from "@/lib/states";
+import { countStates, offeredStates, stateName } from "@/lib/states";
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { HACCP_URL, ISCC_URL, formatAsOf } from "@/lib/copy";
 import { CULTIVAR_LINE } from "@/lib/cultivars";
+import { todayISO } from "@/lib/dates";
+import { coverageFor } from "@/lib/stats";
 import { EXPERTS, type ExpertNote } from "@/lib/experts";
 import s from "./method.module.css";
 
@@ -27,6 +29,8 @@ export default function Method() {
   const saleBan = new Set(b.entries.filter((e) => e.legal_effect === "sale_ban" && e.sale_quote).map((e) => e.state));
   const bench = loadBenchmark();
   const missing = Object.entries(b.missing_lists ?? {}).sort(([a], [c]) => stateName(a).localeCompare(stateName(c)));
+  const coverage = coverageFor(b, todayISO());
+  const federalOnly = coverage.filter((c) => c.law + c.advice === 0);
   return (
     <>
       <h1>How I decide</h1>
@@ -63,7 +67,19 @@ export default function Method() {
       {EXPERTS.map((x) => <ExpertBlock key={x.id} x={x} />)}
 
       <h2 id="sources">Sources</h2>
-      <p>{b.entries.length.toLocaleString("en-US")} list rows from {lists} lists: the federal noxious weed list (7 CFR 360.200) and lists for {states.length} states. Each row was read from the state's own page or law and keeps its link and date. Every answer that a list flags shows its row with that link and date. “Not on any list” and “Can't tell” answers have no row to show. Data built {formatAsOf(b.as_of)}.</p>
+      <p>{b.entries.length.toLocaleString("en-US")} list rows from {lists} lists: the federal noxious weed list (7 CFR 360.200) and lists for {countStates(states)}. Each row was read from the state's own page or law and keeps its link and date. Every answer that a list flags shows its row with that link and date. “Not on any list” and “Can't tell” answers have no row to show. Data built {formatAsOf(b.as_of)}.</p>
+
+      <h2 id="coverage">What I check in each state</h2>
+      <p>I check the federal list everywhere. {federalOnly.length === 0 ? "Every state has a list of its own too." : `${federalOnly.map((c) => c.name).join(" and ")} ${federalOnly.length === 1 ? "gets" : "get"} the federal list only, because I haven't loaded ${federalOnly.length === 1 ? "its" : "their"} own lists yet.`} Seed laws aren't counted here.</p>
+      <details className={s.coverage}>
+        <summary>See all {coverage.length} rows, by state</summary>
+        <table>
+          <thead><tr><th scope="col">State</th><th scope="col">Law lists</th><th scope="col">Advice lists</th><th scope="col">Plants flagged</th></tr></thead>
+          <tbody>{coverage.map((c) => (
+            <tr key={c.code}><th scope="row">{c.name}{c.law + c.advice === 0 && <small>federal list only</small>}</th><td>{c.law}</td><td>{c.advice}</td><td>{c.plants}</td></tr>
+          ))}</tbody>
+        </table>
+      </details>
 
       <h2>Lists I don't have yet</h2>
       {missing.length === 0 ? <p>None.</p> : (

@@ -14,10 +14,10 @@ const MAX_CODE_SHOWN = 12;
 const DEFAULT_STATE = "CA";
 
 /**
- * Why a state gets the federal check only. A state whose only rows are seed laws (KY, LA) has lists loaded, but none flags a
+ * Why a state gets the federal check only. A state whose only rows are seed laws has lists loaded (none right now), but none flags a
  * live plant, so the notice says that instead of "no lists loaded" (codex review 050 round 3).
  */
-function federalOnlyNotice(st: string, hasSeedLaw: boolean): string {
+export function federalOnlyNotice(st: string, hasSeedLaw: boolean): string {
   return hasSeedLaw
     ? `The ${st} lists I have only cover weed seed in seed sold for planting, which never flags a live plant. So this checks live plants against the federal noxious weed list. A plant can still be on ${st}'s other lists.`
     : `I don't have ${st}'s own lists loaded yet, so this only checks the federal noxious weed list. A plant can still be on ${st}'s lists.`;

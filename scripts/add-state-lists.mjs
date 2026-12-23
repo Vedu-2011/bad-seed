@@ -58,6 +58,9 @@ export function addStateLists(taxa, entries, extra, data = STATE_LISTS) {
       if (!spareBy.has(sym)) throw new Error(`add-state-lists: ${sym} is in no data file`);
       core.set(sym, spareBy.get(sym));
     }
+    const plant = core.get(sym);
+    const more = (row.also_called ?? []).filter((n) => !plant.common_names.some((c) => c.toLowerCase() === n.toLowerCase()));
+    if (more.length) core.set(sym, { ...plant, common_names: [...plant.common_names, ...more] });
     const e = entryFor(list, row, sym);
     const id = JSON.stringify(e);
     if (!seen.has(id)) { seen.add(id); added.push(e); }

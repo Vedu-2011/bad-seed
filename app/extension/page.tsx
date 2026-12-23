@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { loadStates } from "@/lib/data";
+import { countStates } from "@/lib/states";
 
 export const metadata = { title: "Get the Bad Seed extension" };
 
 export default function Extension() {
-  const states = loadStates().length;
+  const states = countStates(loadStates());
   return (
     <>
       <h1>The Bad Seed extension</h1>
@@ -20,7 +21,7 @@ export default function Extension() {
       <p>No install? <Link href="/demo-shop">Try the card on the made-up demo shop.</Link></p>
       <h2>Privacy</h2>
       <p>It only reads the page you have open, on your computer. It never opens other pages, clicks, or adds to a cart. It sends nothing anywhere. “Report this listing” only writes a draft; you send it yourself.</p>
-      <p className="note">Lists: the federal noxious weed list plus {states} states, with the source and date on every flagged answer. <Link href="/method">How I decide</Link></p>
+      <p className="note">Lists: the federal noxious weed list plus {states}, with the source and date on every flagged answer. <Link href="/method">How I decide</Link></p>
     </>
   );
 }

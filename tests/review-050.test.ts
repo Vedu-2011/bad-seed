@@ -302,16 +302,20 @@ describe("P2 home counts leave out seed-only rows", () => {
     expect(ga.plants).toBe(244);
     expect(ga.lists).toBe(2);
   });
-  it("the home picker offers every state + DC; KY (seed law only) and AZ say federal list only and count the federal list (codex 050 round 2)", async () => {
+  it("the home picker offers every state + DC; a seed-law-only state and AZ say federal list only and count the federal list (codex 050 round 2)", async () => {
     const { statsFor } = await import("../lib/stats");
-    const { pickerStates } = await import("../lib/states");
-    const { loadStates } = await import("../lib/data");
-    const all = statsFor(bundle, pickerStates(loadStates()), TODAY);
+    const { pickerStates, offeredStates } = await import("../lib/states");
+    const { isSeedOnly } = await import("../lib/copy");
+    // No real state is seed-law-only since job 080 loaded KY's and LA's other lists, so keep only KY's seed rows here.
+    const seedOnly = { ...bundle, entries: bundle.entries.filter((e) => e.state !== "KY" || isSeedOnly(e)) };
+    expect(seedOnly.entries.some((e) => e.state === "KY")).toBe(true);
+    const all = statsFor(seedOnly, pickerStates(offeredStates(seedOnly.entries, (e) => !isSeedOnly(e))), TODAY);
     expect(Object.keys(all)).toHaveLength(51);
     expect(all.KY.label).toBe("Kentucky (federal list only)");
     expect(all.KY.name).toBe("Kentucky");
     expect(all.KY.lists).toBe(1);
     expect(all.KY.plants).toBe(all.AZ.plants);
+    expect(all.AZ.label).toBe("Arizona (federal list only)");
     expect(all.GA.label).toBe("Georgia");
   });
 });
@@ -356,21 +360,19 @@ describe("P2 the state picker offers every state + DC", () => {
     expect(all.CA).toBe("California");
     for (const s of Object.keys(all).filter((k) => !loaded.includes(k))) expect(all[s]).toMatch(/\(federal list only\)$/);
   });
-  it("states with only seed-law rows (KY, LA) are labelled federal-only; their seed notes still show (codex 050 P2)", async () => {
+  it("KY and LA have their own live-plant lists now, and their seed notes still show without flagging (codex 050 P2, job 080)", async () => {
     const { pickerStates } = await import("../lib/states");
     const { loadStates } = await import("../lib/data");
     const { isSeedOnly } = await import("../lib/copy");
     const all = Object.fromEntries(pickerStates(loadStates()));
-    for (const s of ["KY", "LA"]) {
-      expect(bundle.entries.filter((e) => e.state === s).every(isSeedOnly)).toBe(true);
-      expect(all[s]).toMatch(/\(federal list only\)$/);
+    for (const [st, name] of [["KY", "Kentucky"], ["LA", "Louisiana"]]) {
+      expect(bundle.entries.filter((e) => e.state === st).some(isSeedOnly)).toBe(true);
+      expect(all[st]).toBe(name);
+      expect(checkList("Allium vineale", st).notice).toBeNull();
+      const x = v("Allium vineale", st);
+      expect(x.rung).toBe("NL");
+      expect(x.reason).toMatch(/seed law/);
     }
-    expect(all.GA).toBe("Georgia");
-  });
-  it("Kentucky's notice says its seed laws never flag a live plant, not that no lists are loaded (codex 050 round 3 P2)", () => {
-    const ky = checkList("Cirsium arvense", "KY");
-    expect(ky.notice).toMatch(/only cover weed seed in seed sold for planting/);
-    expect(ky.notice).not.toMatch(/loaded yet/);
     expect(checkList("Cirsium arvense", "AZ").notice).toMatch(/loaded yet/);
   });
   it("a mistyped state code still gets a picker with Arizona in it", () => {

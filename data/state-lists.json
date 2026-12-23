@@ -1,5 +1,5 @@
 {
- "about": "Official state lists added after the first data build. scripts/add-state-lists.mjs loads them. 'listed_as' is the line as printed; 'name' is the plant it names, with source typos fixed. 'limit' is my plain note on what the law covers.",
+ "about": "Official state lists added after the first data build. scripts/add-state-lists.mjs loads them. 'listed_as' is the line as printed; 'name' is the plant it names, with source typos fixed. 'limit' is my plain note on what the law covers. 'also_called' is a common name the list prints that USDA doesn't, so people who type it find the plant.",
  "lists": [
   {
    "state": "AR",
@@ -63,7 +63,7 @@
     {"name": "Saponaria officinalis", "common": "Bouncingbet", "listed_as": "Bouncingbet (Saponaria officinalis)", "class": "List B"},
     {"name": "Cirsium vulgare", "common": "Bull thistle", "listed_as": "Bull thistle (Cirsium vulgare)", "class": "List B"},
     {"name": "Cirsium arvense", "common": "Canada thistle", "listed_as": "Canada thistle (Cirsium arvense)", "class": "List B"},
-    {"name": "Clematis orientalis", "common": "Chinese clematis", "listed_as": "Chinese clematis (Clematis orientalis)", "class": "List B"},
+    {"name": "Clematis orientalis", "common": "Chinese clematis", "listed_as": "Chinese clematis (Clematis orientalis)", "class": "List B", "also_called": ["Chinese clematis"]},
     {"name": "Tanacetum vulgare", "common": "Common tansy", "listed_as": "Common tansy (Tanacetum vulgare)", "class": "List B"},
     {"name": "Dipsacus fullonum", "common": "Common teasel", "listed_as": "Common teasel (Dipsacus fullonum)", "class": "List B"},
     {"name": "Dipsacus laciniatus", "common": "Cutleaf teasel", "listed_as": "Cutleaf teasel (Dipsacus laciniatus)", "class": "List B"},
@@ -92,7 +92,7 @@
     {"name": "Centaurea stoebe subsp. micranthos", "common": "Spotted knapweed", "listed_as": "Spotted knapweed (Centaurea stoebe ssp.micranthos)", "class": "List B"},
     {"name": "Centaurea", "common": "Spotted x diffuse knapweed hybrid", "listed_as": "Spotted x diffuse knapweed hybrid (Centaurea x psammogena)", "class": "List B", "one_kind": "Centaurea ×psammogena"},
     {"name": "Potentilla recta", "common": "Sulfur cinquefoil", "listed_as": "Sulfur cinquefoil (Potentilla recta)", "class": "List B"},
-    {"name": "Carum carvi", "common": "Wild caraway", "listed_as": "Wild caraway (Carum carvi)", "class": "List B"},
+    {"name": "Carum carvi", "common": "Wild caraway", "listed_as": "Wild caraway (Carum carvi)", "class": "List B", "also_called": ["Wild caraway"]},
     {"name": "Cyperus esculentus", "common": "Yellow nutsedge", "listed_as": "Yellow nutsedge (Cyperus esculentus)", "class": "List B"},
     {"name": "Linaria vulgaris", "common": "Yellow toadflax", "listed_as": "Yellow toadflax (Linaria vulgaris)", "class": "List B"},
     {"name": "Linaria vulgaris x Linaria dalmatica", "common": "Yellow x Dalmatian toadflax hybrid", "listed_as": "Yellow x Dalmatian toadflax hybrid (Linaria vulgaris x L. dalmatica)", "class": "List B", "no_usda": "USDA PLANTS has no entry for this hybrid. Both of its parents are on the list by themselves."},
@@ -147,8 +147,8 @@
     {"name": "Wisteria floribunda", "common": "Wisteria", "listed_as": "Wisteria (Wisteris sinensis or W. floribunda)"},
     {"name": "Akebia quinata", "common": "Chocolate Vine", "listed_as": "Chocolate Vine (Akebia quinata)"},
     {"name": "Vinca minor", "common": "Periwinkle", "listed_as": "Periwinkle (Vinca minor)"},
-    {"name": "Hemerocallis fulva", "common": "Common Daylily", "listed_as": "Common Daylily (Hemerocallis fulva)"},
-    {"name": "Hyacinthoides hispanica", "common": "Spanish Bluebells", "listed_as": "Spanish Bluebells (Hyacinthoides hispanica)"},
+    {"name": "Hemerocallis fulva", "common": "Common Daylily", "listed_as": "Common Daylily (Hemerocallis fulva)", "also_called": ["Common Daylily"]},
+    {"name": "Hyacinthoides hispanica", "common": "Spanish Bluebells", "listed_as": "Spanish Bluebells (Hyacinthoides hispanica)", "also_called": ["Spanish Bluebells"]},
     {"name": "Euonymus alatus", "common": "Winged Burning Bush", "listed_as": "Winged Burning Bush (Euonymus alatus)"},
     {"name": "Acer platanoides", "common": "Norway Maple", "listed_as": "Norway Maple (Acer platanoides)"},
     {"name": "Euonymus fortunei", "common": "Wintercreeper", "listed_as": "Wintercreeper (Euonymus fortunei)"},
@@ -184,7 +184,7 @@
     {"name": "Carduus nutans", "common": "musk thistle", "listed_as": "musk thistle, Carduus nutans", "class": "Category C"},
     {"name": "Lespedeza cuneata", "common": "sericea lespedeza", "listed_as": "sericea lespedeza, Lespedeza cuneata", "class": "Category C"},
     {"name": "Sorghum halepense", "common": "Johnsongrass", "listed_as": "Johnsongrass, Sorghum halepense", "class": "Category C"},
-    {"name": "Ambrosia grayi", "common": "bur ragweed", "listed_as": "bur ragweed, Ambrosia grayii", "class": "Category C"},
+    {"name": "Ambrosia grayi", "common": "bur ragweed", "listed_as": "bur ragweed, Ambrosia grayii", "class": "Category C", "also_called": ["bur ragweed"]},
     {"name": "Lonicera maackii", "common": "amur honeysuckle", "listed_as": "amur honeysuckle, Lonicera maackii", "class": "Category C"}
    ]
   },
@@ -227,10 +227,10 @@
    "limit": "This rule says nobody may bring it into Louisiana from another state or country without a state permit. It has no line about selling it.",
    "note": "The state's official code file for Title 76. The date is the last change printed under the section (LR 35:1140, June 2009).",
    "rows": [
-    {"name": "Aeschynomene", "common": "giant sensitive fern", "listed_as": "Aeschynomene fluitans (giant sensitive fern)", "one_kind": "Aeschynomene fluitans"},
+    {"name": "Aeschynomene", "common": "giant sensitive fern", "listed_as": "Aeschynomene fluitans (giant sensitive fern)", "one_kind": "Aeschynomene fluitans", "also_called": ["giant sensitive fern"]},
     {"name": "Casuarina", "common": "Australian pine", "listed_as": "Casuarina spp. (Australian pine)"},
     {"name": "Egeria densa", "common": "Brazilian elodea", "listed_as": "Egeria densa (Brazilian elodea)"},
-    {"name": "Eichhornia azurea", "common": "rooting water hyacinth", "listed_as": "Eichhornia azurea (rooting water hyacinth)"},
+    {"name": "Eichhornia azurea", "common": "rooting water hyacinth", "listed_as": "Eichhornia azurea (rooting water hyacinth)", "also_called": ["rooting water hyacinth"]},
     {"name": "Elodea canadensis", "common": "elodea", "listed_as": "Elodea canadensis (elodea)"},
     {"name": "Hydrilla verticillata", "common": "hydrilla", "listed_as": "Hydrilla verticillata (hydrilla)"},
     {"name": "Hygrophila polysperma", "common": "Indian swampweed", "listed_as": "Hygrophila polysperma (Indian swampweed)"},
