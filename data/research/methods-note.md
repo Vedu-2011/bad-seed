@@ -49,7 +49,7 @@ Claude, an AI assistant, read the pages and wrote the code, following the writte
 | Add sold-out listings | 8 | 4 | 3 | 4 | 16 | 0 | 8 | 6 |
 | Add shops that only say they ship in the U.S. | 14 | 8 | 16 | 14 | 26 | 0 | 8 | 8 |
 
-The shipping rule moves the counts most. They are small, and they lean on a few sellers.
+The shipping rule moves the counts most. The counts are small, and they lean on a few sellers.
 
 ## Checks
 

@@ -1,5 +1,5 @@
 /** The methods note (data/research/methods-note.md). Every number comes from stats.json, recheck.json, recheck2.json or recheck3.json. scripts/research-note.mjs writes it and prints the PDF. */
-import { NY_REGULATED, liveSentence, liveTotal, plantSpan, recheckTotal, sellerSpan, shippingTextSentence, stateList, STATE_NAMES, type LiveRecheck, type Recheck, type Stats } from "../lib/research";
+import { ERRORS_IN_SHORT, NY_REGULATED, liveSentence, liveTotal, plantSpan, recheckTotal, sellerSpan, shippingTextSentence, stateList, STATE_NAMES, type LiveRecheck, type Recheck, type Stats } from "../lib/research";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 /** 95% Wilson interval for k errors in n random rows. */
@@ -70,11 +70,11 @@ ${table(["Plants counted", ...S.map((s) => s.state)], [
     across("Add shops that only say they ship in the U.S.", (s) => s.if_general_us_shipping_counted),
   ])}
 
-The shipping rule moves the counts most. They are small, and they lean on a few sellers.
+The shipping rule moves the counts most. The counts are small, and they lean on a few sellers.
 
 ## Checks
 
-**Against the saved pages.** A second AI reader compared a seeded random sample with the saved pages, in ${rounds.length} rounds: ${rounds.map((r) => `${r.rows_checked} of ${r.rows_total} rows for ${stateList(r.states)} (${r.rows_with_an_error} with an error)`).join(", then ")}. Together that is ${total.rows_with_an_error} of ${total.rows_checked}, or ${pct(total.rows_with_an_error / total.rows_checked)} (95% interval ${pct(lo)} to ${pct(hi)}). It also read all ${total.counted_rows_checked} rows that met the three tests (${total.counted_rows_checked - counted} of them for the plant kept apart) and found ${total.counted_rows_with_an_error} with an error. Most were wrong prices, shipping lines or notes. Two changed a count: one New York row left it and one Wisconsin row joined it. All are fixed and listed in the codebook, and the rate is from before the fixes. Errors bunch by shop, so the real uncertainty is wider than that interval.
+**Against the saved pages.** A second AI reader compared a seeded random sample with the saved pages, in ${rounds.length} rounds: ${rounds.map((r) => `${r.rows_checked} of ${r.rows_total} rows for ${stateList(r.states)} (${r.rows_with_an_error} with an error)`).join(", then ")}. Together that is ${total.rows_with_an_error} of ${total.rows_checked}, or ${pct(total.rows_with_an_error / total.rows_checked)} (95% interval ${pct(lo)} to ${pct(hi)}). It also read all ${total.counted_rows_checked} rows that met the three tests (${total.counted_rows_checked - counted} of them for the plant kept apart) and found ${total.counted_rows_with_an_error} with an error. ${ERRORS_IN_SHORT} All are fixed and listed in the codebook, and the rate is from before the fixes. Errors bunch by shop, so the real uncertainty is wider than that interval.
 
 **Against the live shops.** ${liveSentence(live)} ${shippingTextSentence(live)} This tests the reading, not how listings change over weeks.
 

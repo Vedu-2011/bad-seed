@@ -254,6 +254,8 @@ export function recheckSentence(r: Recheck): string {
   const what = r.what_the_errors_were ? ` ${r.what_the_errors_were}` : "";
   return `A second AI reader compared ${r.rows_checked} random rows of ${r.rows_total} with the saved pages and ${errors}. It also checked all ${r.counted_rows_checked} counted rows, ${counted}.${what}${fixed}`;
 }
+/** What the second reader's errors were, in short. recheck.json has the long version for each round, and the codebook prints it. */
+export const ERRORS_IN_SHORT = "Most were wrong prices, shipping lines or notes. Two changed a count: one New York row left it and one Wisconsin row joined it.";
 /** All rounds together. Each round drew its own random sample from its own rows. */
 export function recheckTotal(rounds: Recheck[]): Recheck {
   const sum = (k: "rows_total" | "rows_checked" | "rows_with_an_error" | "counted_rows_checked" | "counted_rows_with_an_error") => rounds.reduce((a, r) => a + r[k], 0);
