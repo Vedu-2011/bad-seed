@@ -6,6 +6,7 @@ import s from "./data.module.css";
 
 export const metadata = { title: "Plant listing data — Bad Seed", description: "Online listings for plants on Minnesota's and California's noxious weed lists, as a file you can download." };
 
+const ISSUES_URL = "https://github.com/Vedu-2011/bad-seed/issues";
 const stats = raw as unknown as Stats;
 type State = Stats["states"][number];
 const n = (x: number) => x.toLocaleString("en-US");
@@ -82,7 +83,7 @@ export default function Data() {
       </ul>
 
       <h2>For researchers</h2>
-      {stats.seller_names !== "named" && <p>Sellers are numbered in this file, not named. Researchers can request the full version with seller names and listing URLs.</p>}
+      {stats.seller_names !== "named" && <p>Sellers are numbered in this file, not named. Researchers can <a href={ISSUES_URL} target="_blank" rel="noreferrer">request the full version on GitHub</a>, with seller names and listing URLs.</p>}
       <p>Two research projects on the same problem:</p>
       <ul>
         <li><a href="https://mitppc.umn.edu/research/research-projects/spread-invasive-plants-minnesota-through-e-commerce" target="_blank" rel="noreferrer">Spread of invasive plants into Minnesota through e-commerce</a>, Minnesota Invasive Terrestrial Plants and Pests Center.</li>
