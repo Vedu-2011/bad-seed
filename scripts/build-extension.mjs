@@ -41,7 +41,7 @@ fs.cpSync("extension/icons", "extension/dist/icons", { recursive: true });
 // The demo shop runs the same content script as a normal script.
 fs.copyFileSync("extension/dist/content.js", "public/bad-seed-content.js");
 // One zip for both the Chrome Web Store and /extension. Only the files named here go in, so a stray file in dist can't.
-// Fixed times and order: the same code and data always give the same bytes, so the sha256 can be checked.
+// Fixed times and order: the same code, data and tools give the same bytes, so the sha256 can be checked.
 const { version } = JSON.parse(fs.readFileSync("extension/manifest.json", "utf8"));
 const files = ["manifest.json", "popup.html", "popup.js", "content.js", "icons/16.png", "icons/48.png", "icons/128.png"];
 const storeZip = `extension/dist/bad-seed-${version}.zip`;
@@ -51,4 +51,12 @@ execFileSync("zip", ["-qXD", `bad-seed-${version}.zip`, ...files], { cwd: "exten
 fs.copyFileSync(storeZip, "public/bad-seed-extension.zip");
 const kb = (f) => `${(fs.statSync(f).size / 1024).toFixed(0)} KB`;
 console.log(`extension built from ${dir}: ${countStates(states)}; data ${kb("extension/bundle.json")}, content.js ${kb("extension/dist/content.js")}, zip ${kb("public/bad-seed-extension.zip")}`);
-console.log(`${storeZip}: ${fs.statSync(storeZip).size} bytes, sha256 ${createHash("sha256").update(fs.readFileSync(storeZip)).digest("hex")}`);
+const bytes = fs.statSync(storeZip).size;
+const sha = createHash("sha256").update(fs.readFileSync(storeZip)).digest("hex");
+console.log(`${storeZip}: ${bytes} bytes, sha256 ${sha}`);
+// The store page names the exact zip to upload, so its row follows the build.
+const storeDoc = "docs/EXTENSION-STORE.md";
+if (fs.existsSync(storeDoc)) {
+  const text = fs.readFileSync(storeDoc, "utf8");
+  fs.writeFileSync(storeDoc, text.replace(/^\| [\d.]+ \| [\d,]+ bytes \| `[0-9a-f]{64}` \|$/m, `| ${version} | ${bytes.toLocaleString("en-US")} bytes | \`${sha}\` |`));
+}

@@ -22,7 +22,7 @@ On a phone, use `/demo-shop`: the same card runs there with nothing to install.
 |---|---|---|
 | 0.1.0 | 258,557 bytes | `380f03f5b4d42e312103c6f37356b0f6778d0f428a07b6c3a54768f6ccbe4fd6` |
 
-Seven files, nothing else: `manifest.json`, `popup.html`, `popup.js`, `content.js`, `icons/16.png`, `icons/48.png`, `icons/128.png`. No source maps, tests or keys. The same code and data always give the same sha256. New list data changes `content.js`, so the sha changes too: run the build again and update this table. Every later upload needs a higher `version` in `extension/manifest.json`.
+Seven files, nothing else: `manifest.json`, `popup.html`, `popup.js`, `content.js`, `icons/16.png`, `icons/48.png`, `icons/128.png`. No source maps, tests or keys. The same code and data, built with the same tools, give the same sha256. New list data changes `content.js`, so the sha changes too. The build updates this table, and a test compares it with the zip. Before a merge, run the build and check `git diff --exit-code public/`: a difference means the committed zip was old. Every later upload needs a higher `version` in `extension/manifest.json`.
 
 ## Store listing tab
 
@@ -41,16 +41,16 @@ Seven files, nothing else: `manifest.json`, `popup.html`, `popup.js`, `content.j
 > Open a plant's page at an online shop. Click Bad Seed, pick your state and press "Check this page". A card on the page shows:
 >
 > • which lists in your state name that plant, and whether each one is law or advice
-> • the list's name, its date, and a link to the source
+> • the list's name, its date (or the day I read it), and a link to the source
 > • when it depends on the variety, which kinds the list names
 >
-> Then you can do something about it. "Fix my cart" names plants that USDA lists as native to your state. "Report this listing" writes a note to the right office. You read it, change it and send it yourself.
+> Then you can do something about it. "Fix my cart" names plants that USDA lists as native to your state. When a law list names the plant, "Report this listing" writes a draft that you read, change and send yourself. For California, Oregon and Washington it fills in the office's email. For other states it links to the list's own page.
 >
 > The lists cover the federal noxious weed list plus 48 states and Washington, D.C. The rest get the federal list only, and the card says so.
 >
 > When a name could be more than one plant, or I can't find it, the card says "Can't tell" instead of guessing. "Not on any list I check" doesn't mean a plant is native or harmless.
 >
-> Privacy: it reads only the page you have open, only when you press the button, and checks it on your computer. It sends nothing anywhere. It keeps one thing, the state you picked. No account, no ads.
+> Privacy: it reads only the page you have open, only when you press the button, and checks it on your computer. It sends nothing anywhere. It keeps one thing, the state in the picker. No account, no ads.
 >
 > Not legal advice. Check with your state agriculture office before you buy or sell.
 
@@ -75,14 +75,15 @@ There are no host permissions, no background script and no content script that r
 
 **Remote code:** No, I am not using remote code. All of the code and all of the plant lists are in the zip.
 
-**What user data do you collect?** The store counts data that is only used on the user's own computer, so two boxes get a tick even though nothing is sent:
+**What user data do you collect?** The store counts data that is only used on the user's own computer, so three boxes get a tick even though nothing is sent:
 
 | Box | Tick? | Why |
 |---|---|---|
 | Website content | **Yes** | Reads the product's name, botanical name and page address when the user presses the button. Used for the card and the report draft, not saved, not sent. |
-| Location | **Yes** | The state the user picks (a region). Saved in Chrome on that computer, not sent. It never asks for the device's location. |
+| Location | **Yes** | The state in the picker (a region). Saved in Chrome on that computer, not sent. It never asks for the device's location. |
 | Web history | No | It reads the address of the one page being checked, for the draft. It keeps no list of pages. |
-| Personally identifiable, health, financial, authentication, personal communications, user activity | No | It reads none of these. |
+| Personally identifiable information | **Yes** | The report draft ends with "(your name)". If the user types a name there, it goes only into their own email link or clipboard. Not saved, not sent. It never looks for a name on the page. |
+| Health, financial, authentication, personal communications, user activity | No | It doesn't look for any of these. |
 
 **Three promises to tick** (all true, see `/privacy`; the dashboard may word them a little differently, so read them there):
 - I do not sell or transfer user data to third parties, outside of the approved use cases.
@@ -135,19 +136,20 @@ An optional 440x280 tile is in `~/Hackathons/_data/cracklehacks/extension-store/
 | Nothing happens on a page until the button is pressed | Pass |
 | The only thing saved is `{"state":"CA"}` (or the state picked) | Pass |
 | Network: the popup and the card ask for nothing | Pass |
+| The demo shop gets the same requests with and without the extension (a doctored copy that calls the site fails this) | Pass |
 | Each permission taken away in turn: the extension stops working | Pass, all three |
 
-In Chrome's own network log there was one other address, `content-autofill.googleapis.com`. That is Chrome's autofill, which can look at any page with form boxes. The extension doesn't call it.
+Chrome's own network log is compared with a run that has no extension, so a hidden request to my own site would show too. It had one other address, `content-autofill.googleapis.com`. That is Chrome's autofill, which can look at any page with form boxes. The extension doesn't call it.
 
 **Not tested:** Google Chrome itself, real shops with this exact zip, and "Allowed, with rules" (no plant in the demo shop gives it).
 
 Run it again: `ZIP=<zip> BASE=<site> node e2e/store-check.mjs <outdir>`, and once more with `ABLATE=1` for the permissions.
 
-## To submit it (only Vedhanth can do these)
+## To submit it (by hand)
 
 1. Wait until the live site has `/privacy` and the new zip. Both links above must open.
 2. Pick the Google account that will own the extension. The developer email can't be changed later, and people can see the contact email. Turn on 2-Step Verification for it.
-3. Google's agreement asks for someone old enough to sign a contract, so ask a parent to do this step or to own the account.
+3. The account owner has to be old enough to sign Google's agreement.
 4. Open the Chrome Web Store developer dashboard, accept the agreement and pay the one-time fee. It shows the amount before you pay.
 5. On the Account page, fill in the publisher name and verify the contact email.
 6. Press "Add new item" and upload `bad-seed-0.1.0.zip` (the zip from `/extension` is the same file).

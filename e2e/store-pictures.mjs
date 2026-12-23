@@ -1,6 +1,7 @@
 // ZIP=extension/dist/bad-seed-<version>.zip BASE=<running build> node e2e/store-pictures.mjs <outdir>
 // The five Chrome Web Store pictures (1280x800). Every card is the untouched extension, opened with the real toolbar button on the
-// made-up demo shop. Only the background, the headline and the crop are added here.
+// made-up demo shop. Added here: the background, the headline and the crop.
+// The card's own shadow and round corners come off so it can be cropped, and the message box is stretched to show the whole draft.
 // Needs Playwright (not a dependency of the app): PLAYWRIGHT=<folder with node_modules> if it isn't found.
 import fs from "node:fs";
 import os from "node:os";

@@ -33,10 +33,11 @@ async function start(ext, name) {
   const netlog = path.join(tmp, `${name}.netlog.json`);
   const ctx = await chromium.launchPersistentContext(path.join(tmp, `profile-${name}`), {
     headless: !headed, channel: "chromium", viewport: { width: 1280, height: 800 },
-    args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, "--enable-unsafe-extension-debugging", `--log-net-log=${netlog}`, "--mute-audio"],
+    args: [...(ext ? [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, "--enable-unsafe-extension-debugging"] : []), `--log-net-log=${netlog}`, "--mute-audio"],
   });
   ctx.setDefaultTimeout(15000);
   const page = ctx.pages()[0] ?? await ctx.newPage();
+  if (!ext) { await page.route("**/bad-seed-content.js", (r) => r.abort()); return { ctx, page, netlog }; }
   await page.goto("chrome://extensions");
   const [info] = await page.evaluate(() => new Promise((r) => chrome.developerPrivate.getExtensionsInfo({}, r)));
   const cdp = await ctx.browser().newBrowserCDPSession();
@@ -92,6 +93,8 @@ async function press(b) {
     async close() { await run("setTimeout(() => window.close(), 0)").catch(() => {}); await sleep(200); b.cdp.off("Target.receivedMessageFromTarget", onMessage); },
   };
 }
+
+const noPlantPage = (page) => page.route("**/no-plant-here", (r) => r.fulfill({ contentType: "text/html", body: "<p>Opening hours</p>" }));
 
 async function check(b, slug, state) {
   await b.page.goto(`${BASE}/demo-shop/${slug}`);
@@ -180,13 +183,25 @@ if (process.env.ABLATE !== "1") {
   ok(await b.page.locator("#bad-seed-card").count() === 0, "Nothing happens on a page until the button is pressed");
   await b.page.goto("chrome://version");
   { const popup = await press(b); await popup.click("#check"); const says = await popup.message(); ok(/can't read this page/.test(says), "On a page Chrome protects, the popup says it can't read it", says); await popup.close(); }
-  await b.page.route("**/no-plant-here", (r) => r.fulfill({ contentType: "text/html", body: "<p>Opening hours</p>" }));
+  await noPlantPage(b.page);
   await b.page.goto(`${BASE}/no-plant-here`);
   { const popup = await press(b); await popup.click("#check"); const says = await popup.message(); ok(/couldn't find a plant name/.test(says), "On a page with no plant name, the popup says so", says); await popup.close(); }
 
   ok(!b.errors.length, "No errors on any page", b.errors.slice(0, 2).join(" ; "));
   ok(b.popupRequests.every((u) => u.startsWith("chrome-extension://") || u.startsWith("data:")), "The popup asks the network for nothing", b.popupRequests.filter((u) => /^http/.test(u)).join(", "));
   await b.ctx.close();
+  // The same pages with no extension at all. Anything the site was asked for only in the first run came from the extension,
+  // even if it went to my own site. _rsc is Next.js's cache number, which differs from page to page.
+  const plainRun = await start(null, "no-extension");
+  for (const slug of [...new Set(LISTINGS.map(([s]) => s))]) { await plainRun.page.goto(`${BASE}/demo-shop/${slug}`); await plainRun.page.waitForTimeout(700); }
+  await noPlantPage(plainRun.page);
+  await plainRun.page.goto(`${BASE}/no-plant-here`);
+  await plainRun.page.waitForTimeout(700);
+  await plainRun.ctx.close();
+  const own = (log) => [...new Set(addresses(log).map((u) => new URL(u)).filter((u) => u.host === new URL(BASE).host).map((u) => { u.searchParams.delete("_rsc"); return u.pathname + u.search; }))];
+  const usual = own(plainRun.netlog);
+  const extra = own(b.netlog).filter((u) => !usual.includes(u));
+  ok(usual.length > 5 && !extra.length, "The site got no request it doesn't get without the extension", extra.join(", ") || `${usual.length} addresses, all the same`);
   const hosts = [...new Set(addresses(b.netlog).map((u) => new URL(u).host))];
   const others = hosts.filter((h) => h !== new URL(BASE).host);
   fs.writeFileSync(path.join(out, "addresses.txt"), addresses(b.netlog).join("\n") + "\n");
@@ -202,9 +217,12 @@ if (process.env.ABLATE === "1") {
     fs.cpSync(unzipped, dir, { recursive: true });
     fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify({ ...manifest, permissions: manifest.permissions.filter((p) => p !== gone) }));
     const b = await start(dir, `without-${gone ?? "nothing"}`);
-    let saw = "", works = false;
-    try { const r = await check(b, "butterfly-bush", "OR"); works = /On Oregon's noxious weed list/i.test(r.text); saw = r.text ? `card: ${r.text.slice(0, 90)}` : `no card; popup says: "${r.says}"`; } catch (e) { saw = `error: ${plain(e.message).slice(0, 160)}`; }
-    ok(gone === null ? works : !works, gone === null ? "Control: all permissions in place, it works" : `Without "${gone}" it stops working`, saw);
+    // What a person would see without it. An error in this script is a fail, never proof.
+    const cannotRead = (r) => !r.text && /can't read this page/.test(r.says);
+    const expected = { activeTab: cannotRead, scripting: cannotRead, storage: (r) => !r.text && r.says === "" };
+    let saw = "", pass = false;
+    try { const r = await check(b, "butterfly-bush", "OR"); pass = gone === null ? /On Oregon's noxious weed list/i.test(r.text) : !!expected[gone]?.(r); saw = r.text ? `card: ${r.text.slice(0, 90)}` : `no card; popup says: "${r.says}"`; } catch (e) { saw = `error: ${plain(e.message).slice(0, 160)}`; }
+    ok(pass, gone === null ? "Control: all permissions in place, it works" : `Without "${gone}" it stops working`, saw);
     await b.ctx.close();
   }
 }
