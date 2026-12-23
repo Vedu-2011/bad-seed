@@ -178,13 +178,41 @@ function toggle(card: HTMLElement, label: string, make: () => HTMLElement | null
 
 const FROM: Record<PageRead["from"], string> = { title: "", label: " (from the botanical name on this page)", both: " (from the title and the botanical name on this page)" };
 
+// On a phone the card is a sheet along the bottom that takes under half the screen, so the shop page stays readable above it.
+const CARD_LOOK = "position:fixed;overflow:auto;box-sizing:border-box;z-index:2147483647;background:#fffdf6;color:#1d2a1f;font:15px/1.45 system-ui,sans-serif;text-align:left;overflow-wrap:anywhere;box-shadow:0 8px 28px rgba(0,0,0,.28);";
+const WIDE = CARD_LOOK + "right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:14px 16px;border-radius:14px";
+const PHONE = CARD_LOOK + "left:0;right:0;bottom:0;padding:0 16px 14px;border-radius:14px 14px 0 0;max-height:";
+const [SHORT, TALL] = ["42vh", "88vh"];
+const HEAD = "position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:4px 0;background:#fffdf6";
+const isPhone = (): boolean => (globalThis as any).matchMedia?.("(max-width:600px)").matches ?? false;
+
 function buildCard({ name, from }: PageRead, state: string, listing: string): HTMLElement {
   const v = verdictFor(name, state, bundle, index);
-  const card = el("div", "", "position:fixed;right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;z-index:2147483647;background:#fffdf6;color:#1d2a1f;font:15px/1.45 system-ui,sans-serif;text-align:left;overflow-wrap:anywhere;padding:14px 16px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.28)");
+  const phone = isPhone();
+  const card = el("div", "", phone ? PHONE + SHORT : WIDE);
   card.id = CARD_ID;
   card.setAttribute("role", "status");
   card.setAttribute("aria-label", "Bad Seed check");
-  card.append(el("div", "Bad Seed" + (bundle.is_sample ? " (SAMPLE data)" : ""), "font-weight:800;color:#1f5a36"));
+  const close = el("button", "Close", BTN_ALT);
+  close.setAttribute("type", "button");
+  close.addEventListener("click", () => { card.remove(); if (phone) document.body.style.paddingBottom = ""; });
+  const brand = el("div", "Bad Seed" + (bundle.is_sample ? " (SAMPLE data)" : ""), "font-weight:800;color:#1f5a36");
+  if (phone) {
+    const head = el("div", "", HEAD);
+    const size = el("button", "Show more", BTN_ALT);
+    size.setAttribute("type", "button");
+    size.setAttribute("aria-expanded", "false");
+    size.addEventListener("click", () => {
+      const open = size.getAttribute("aria-expanded") !== "true";
+      card.style.maxHeight = open ? TALL : SHORT;
+      size.setAttribute("aria-expanded", String(open));
+      size.textContent = open ? "Show less" : "Show more";
+    });
+    for (const b of [size, close]) { b.style.margin = "0"; b.style.minHeight = "44px"; }
+    brand.style.flex = "1";
+    head.append(brand, size, close);
+    card.append(head);
+  } else card.append(brand);
   card.append(el("div", `I read this as: ${name}${FROM[from]}`, "margin:4px 0"));
   if (v.usda_symbol) card.append(el("div", v.common_name ? `${cap(v.common_name)} (${v.name})` : v.name, "font-weight:700;margin:2px 0 6px"));
   card.append(el("div", `${RUNG_ICON[v.rung]} ${chipWords({ ...v, state })}`, `display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;${TONE[toneOf(v)]}`));
@@ -220,15 +248,13 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
     more.append(link("USDA plant page", usdaUrl(v.usda_symbol)));
     card.append(more);
   }
-  const close = el("button", "Close", BTN_ALT);
-  close.setAttribute("type", "button");
-  close.addEventListener("click", () => card.remove());
-  card.append(close);
+  if (!phone) card.append(close);
   return card;
 }
 
 function show(read: PageRead, state: string, listing: string) {
   document.body.append(buildCard(read, state, listing));
+  if (isPhone()) document.body.style.paddingBottom = SHORT; // the end of the page can still scroll clear of the sheet
 }
 
 async function run() {

@@ -35,6 +35,8 @@ await build({
 });
 fs.copyFileSync("extension/manifest.json", "extension/dist/manifest.json");
 fs.copyFileSync("extension/popup.html", "extension/dist/popup.html");
+// Icons are drawn from public/design/favicon.svg.
+fs.cpSync("extension/icons", "extension/dist/icons", { recursive: true });
 // The demo shop runs the same content script as a normal script.
 fs.copyFileSync("extension/dist/content.js", "public/bad-seed-content.js");
 fs.rmSync("public/bad-seed-extension.zip", { force: true });
