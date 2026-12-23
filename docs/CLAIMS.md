@@ -15,9 +15,9 @@ map without a status.
 "Recount" means I counted `public-data/live/bundle.json` again with a small script. That file is one long line, so rows are
 named by their fields instead of a line number.
 
-**Totals: 114 claims. 105 PROVEN, 3 STALE, 6 NO PROOF.**
+**Totals: 114 claims. 106 PROVEN, 3 STALE, 5 NO PROOF.**
 
-**Update, Dec 23 (job 500), against `next` @ `af8dcb0`:** 9 rows moved to PROVEN, 3 range rows are new, and the Minnesota row is
+**Update, Dec 23 (job 500), against `next` @ `af8dcb0`:** 10 rows moved to PROVEN, 3 range rows are new, and the Minnesota row is
 rewritten. Line numbers (D...) are from the first check. The counts in the rows below (84 lists, 6,088 rows, 1,742 plants, 445 tests,
 12 states) are also from the first check. `next` now has 85, 6,150, 1,744 and 13 states.
 
@@ -25,7 +25,7 @@ rewritten. Line numbers (D...) are from the first check. The counts in the rows 
 1. **The live site is older than the write-up.** It shows 519, not 517, and `/data` is a 404 (checked again Dec 23). The write-up's three
    pictures are broken too, because they aren't on `main` yet. Merge, then deploy, then check all of these again.
 2. **"67 vs 12" isn't the app's score.** The 67 is the shop audit's reader. The app's own reader gets 27 right, 9 wrong and 64 can't tell
-   on the same titles (run again Dec 23 on `af8dcb0`). The 12 still has no result file in this repo.
+   on the same titles (run again Dec 23 on `af8dcb0`). The 12 now has its result file (`scripts/benchmark/baseline-set1.json`).
 
 ## Counts and lists
 
@@ -49,8 +49,8 @@ rewritten. Line numbers (D...) are from the first check. The counts in the rows 
 | Every plant has a USDA symbol, with synonyms and common names | D95-96 | Recount: `taxa` in the bundle, each keyed by its USDA symbol | PROVEN |
 | Each list is linked in the README | D211 | README.md:49-142 "Sources": 84 list lines | PROVEN |
 | Every flagged answer shows its list, link and **date** | D77, R6, S2 | All 6,150 rows have the day I read them (`read_on`), and the card prints it, plus the list's own date when there is one (`lib/copy.ts:99-102`, `tests/counts-and-dates.test.ts`). 2,348 rows have no printed date | PROVEN |
-| Each row keeps the date printed on it | D93 | The write-up now says "the date the list prints (if it prints one), the day I read it". Same proof as the row above | PROVEN |
-| "The date on every answer already shows when they were checked" | D180 | Fixed: the write-up now says every flagged answer shows the day I read its list, and it does (`lib/copy.ts:99-102`) | PROVEN |
+| Each row keeps the date the list prints (if it prints one) and the day I read it | D93 | Same proof as the row above | PROVEN |
+| "Every flagged answer already shows the day I read its list" | D180 | It does (`lib/copy.ts:99-102`) | PROVEN |
 
 ## What the app does
 
@@ -90,9 +90,9 @@ rewritten. Line numbers (D...) are from the first check. The counts in the rows 
 | Claim | Where it appears | Proof | Status |
 |---|---|---|---|
 | Set 1: 67 right, 15 wrong, 18 can't tell, of 100 | D20, D48, D118, D165, R19-20, S8 | `public/benchmark/resolver-heldout.json:4-7`. I also ran the reader again on Dec 23 (it's outside this repo): 67 / 15 / 18 | PROVEN |
-| Plain exact-name matching: 12 right, 0 wrong, 88 can't tell | D21, D119, D165, R21, S8 | Not in this repo: no result file, not on `/method`. I ran `scripts/benchmark/baseline.py` with the names file and set 1 from my data folder and got 12 / 0 / 88, so it's right. Publish the result file | NO PROOF |
+| Plain exact-name matching: 12 right, 0 wrong, 88 can't tell | D21, D119, D165, R21, S8 | `scripts/benchmark/baseline-set1.json` (added Dec 23). I also ran `scripts/benchmark/baseline.py` again: 12 / 0 / 88. Not on `/method` yet | PROVEN |
 | Set 2 (sealed): 88 right, 0 wrong, 12 can't tell | D120, D165 | `public/benchmark/resolver-frozen-sealed-v2.json:4-7`. Not run again, to keep the set sealed | PROVEN |
-| 95% ranges: set 1, 67 (57 to 75) right and 15 (9 to 23) wrong; plain matching, 12 (7 to 20); set 2, 88 (80 to 93) right and 0 (0 to 4) wrong | Results table | Wilson ranges from the counts in the rows above; `scripts/benchmark/ranges.py` | PROVEN |
+| 95% ranges: set 1, 67 (57 to 75) right and 15 (9 to 23) wrong; plain matching, 12 (7 to 20) right and 0 (0 to 4) wrong; set 2, 88 (80 to 93) right and 0 (0 to 4) wrong | Results table | Wilson ranges from the counts in the rows above; `scripts/benchmark/ranges.py` | PROVEN |
 | Plant by plant, the range for set 1's 67 is about 49 to 83 | Under the results table | `scripts/benchmark/ranges-audit-set1.json` (18 plants, 5 titles each, plus 10 titles with no plant) | PROVEN |
 | The 100 titles are made up, and it was the first run | D20, D118, R19 | `scripts/benchmark/README.md`; `app/method/page.tsx:79`. Note: `/method` calls set 1 "partly disclosed" | PROVEN |
 | Tuned on a third set, not counted | D124-125 | `scripts/benchmark/README.md` (`dev.csv`); `app/method/page.tsx:77` | PROVEN |
@@ -113,8 +113,8 @@ rewritten. Line numbers (D...) are from the first check. The counts in the rows 
 | robots.txt obeyed, one request every 2 seconds, no logins, no orders | D102, R24 | `public/data/audit-public.json:26` says so. The crawler itself isn't in this repo, and the write-up says that (D105) | PROVEN |
 | I opened each matching page and read each state's rule about selling | D103-104 | `public/data/audit-public.json:28-29` (method) | PROVEN |
 | The app, the audit page and the write-up name no shop; anonymized counts are in the repo | D104-105, D154 | `public/data/audit-public.json` uses Shop A to F; `tests/data-page.test.ts:69` covers the research files | PROVEN |
-| 4 of the 10 shops' Terms forbid bots | D153 | True, but the proof isn't in this repo. My terms notes, kept outside it because they name shops: 4 of 10 have a quoted clause against bots or scraping (reread Dec 23). The audit read 6 shops, so have an answer ready | NO PROOF |
-| ...and I couldn't read 2 more | D153 | True, but the proof isn't in this repo. Same notes: 2 of the 10 terms pages blocked me | NO PROOF |
+| I checked the Terms of 10 shops: 4 forbid bots | D153 | True, but the proof isn't in this repo. My terms notes, kept outside it because they name shops: 4 of 10 have a quoted clause against bots or scraping (reread Dec 23). The audit read 6 shops, so have an answer ready | NO PROOF |
+| ...and 2 wouldn't load | D153 | True, but the proof isn't in this repo. Same notes: 2 of the same 10 terms pages blocked me. The old wording, "2 more", sounded like 12 shops | NO PROOF |
 
 **The question to be ready for:** the audit says sale bans are in force in California, Oregon and Washington. The app's 12 "Banned
 from sale" states don't include any of those three. All three plants show as "On the noxious weed list" there. `/data` also says
@@ -146,12 +146,12 @@ the app only says "banned" once the rule's exact line is in its data. `/audit` a
 | Claim | Where it appears | Proof | Status |
 |---|---|---|---|
 | 445 automated tests | D48, D106, R26 | I ran all 29 test files on this commit, one file at a time: 445 passed, 0 failed. Count again after the next merge | PROVEN |
-| "including every review bug turned into a test" | D106 | Fixed: the write-up now says "including tests for bugs the reviews found" (`tests/review-040.test.ts`, `review-050`, `review-060`, `review-070`) | PROVEN |
+| "including tests for bugs the reviews found" | D106 | The old wording said every review bug. Tests from the reviews: (`tests/review-040.test.ts`, `review-050`, `review-060`, `review-070`) | PROVEN |
 | Codex's review of the comma parser ran 9 rounds | D113, D151-152 | Git history: "codex review 050" round 2 to round 9 fixes (`4b41e9c`, `489dff1`, `fc44367`, `c296fc2`, `0996a3e`, `572b714`, `be2bfe6`, `679aa11`); `tests/cultivars-comma.test.ts:17` | PROVEN |
 | First commit Dec 20, 2026, 11:09 AM PT | D90 | `git log --reverse`: `5092d85`, 2026-12-20 11:09:46 -0800 | PROVEN |
 | Planning happened before Dec 20; all code and data work during the event | D89-90 | Planning docs are dated Dec 17 to 19 (`docs/PREP.md:1`, `docs/PLAN.md:1`); all 158 commits are Dec 20 to 23. But a state list index was also ready before (`docs/prep/STATE-LISTS-VERIFIED.csv`), and D89 says so | PROVEN |
 | Claude Code wrote most of the code, in several parallel lanes | D112, D211-212 | README.md:147; 8 merge commits | PROVEN |
-| Codex did code reviews (only) | D112, D212 | Fixed: the write-up now uses README.md's words (code reviews, some data scripts and tests) | PROVEN |
+| Codex did code reviews, some data scripts and tests | D112, D212 | README.md:148 says the same. The old wording left out the scripts and tests | PROVEN |
 | I designed the app, chose the rules and checked the results | D111 | README.md:147 says the same. It's a personal statement, so no file can prove it. Fine to keep | NO PROOF |
 | Built with: Next.js 16, React 19, Zod, esbuild, Vitest, three.js, GSAP, Lenis, Manifest V3 | D209-210 | `package.json:14-29`; `extension/manifest.json:2` | PROVEN |
 | Python for data and audit scripts | D210 | README.md:145; `scripts/benchmark/score.py`. The audit scripts are outside this repo (D105 says so) | PROVEN |

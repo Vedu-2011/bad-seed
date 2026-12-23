@@ -160,7 +160,7 @@ the limits are at [/data](https://bad-seed.vercel.app/data).
   read each state's rule and keep the words honest: "Banned from sale" appears for only 12 states, each with the quoted line.
 - **Comma names.** "Barberry, Japanese" is one plant; "Burning bush, Scotch broom" is two. Codex kept finding new edge cases for 9
   review rounds. When a line could go either way, the app now asks instead of guessing.
-- **Shop rules.** 4 of the 10 shops whose Terms I read forbid bots, and I couldn't read 2 more. So the extension only reads the
+- **Shop rules.** I checked the Terms of 10 shops: 4 forbid bots, and 2 wouldn't load. So the extension only reads the
   one page you opened, the demo uses a made-up shop, and the audit names no shop.
 - **Report addresses.** I only fill in an office email when I read it on the state's own page. That's 3 states so far
   (California, Oregon, Washington). For the rest, the draft links the list's source and you add the address.

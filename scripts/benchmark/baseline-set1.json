@@ -1,0 +1,18 @@
+{
+  "dataset": "heldout.csv",
+  "dataset_sha256": "1dba77ad732e7df4ad4bfea6e4d318685d0e132df112a159c91574aecdba7667",
+  "total": 100,
+  "right": 12,
+  "wrong": 0,
+  "cant_tell": 88,
+  "expected_resolvable": 90,
+  "correct_abstentions": 10,
+  "missed_resolvable": 78,
+  "precision": 1.0,
+  "recall": 0.13333333333333333,
+  "lists_commit": "3dea146c7fdb7faf89d4121722671c02422cab71",
+  "lists_sha256": "20dbc7bed95085390c3f6f72fa0a6c841ec0f130749400b18e3adcad9fe27e0d",
+  "lists_rows": 5981,
+  "scorer_commit": "17afeb4a843a0187e59d41f24009d063b20c97cf",
+  "completed_at_utc": "2026-12-20T20:11:06.903469+00:00"
+}
