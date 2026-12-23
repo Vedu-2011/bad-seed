@@ -17,7 +17,7 @@ export function ReportDraft({ draft }: { draft: Draft }) {
       <p className={s.small}>This is a draft. Change anything you want. I never send it; you do, from your own email.</p>
       <label className={s.label} htmlFor={`${id}-to`}>To</label>
       <input id={`${id}-to`} className={s.field} type="email" value={to} onChange={(e) => setTo(e.target.value)} placeholder="Find the address on the office page" />
-      <p className={s.small}>
+      <p className={`${s.small} ${s.office}`}>
         Office: <a href={draft.officePage} target="_blank" rel="noreferrer">{draft.officeName}</a>
         {!draft.to && " (I don't have a checked email for this office, so I left it blank.)"}
       </p>

@@ -3,7 +3,7 @@
 .input { margin: 0 0 4px; font: 400 15px/1.55 var(--text, system-ui, sans-serif); font-stretch: 100%; letter-spacing: normal; text-wrap: wrap; opacity: .8; overflow-wrap: anywhere; }
 .name { margin: 0 0 10px; font-size: 22px; line-height: 1.2; overflow-wrap: anywhere; }
 .name em { font-weight: 400; font-size: 17px; display: block; }
-.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 10px; font: 700 17px/1.25 "Avenir Next", system-ui, sans-serif; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 10px; font: 700 17px/1.25 var(--display, system-ui, sans-serif); font-stretch: 90%; }
 .bad { background: var(--flag, #FF5A36); color: var(--ink, #14180F); }
 .warn { background: #FFB49F; color: var(--ink, #14180F); }
 .info { background: var(--advice, #F0D27A); color: var(--ink, #14180F); }
@@ -29,7 +29,7 @@
 .swapNote blockquote { margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; background: rgb(255 255 255 / .7); font-style: italic; }
 .swapNote footer { width: auto; margin: 4px 0 0; font-style: normal; font-size: 15px; color: var(--ink, #14180F); background: none; padding: 0; opacity: .85; }
 .links { display: flex; flex-wrap: wrap; gap: 12px 18px; margin: 14px 0 0; font-size: 16px; }
-.links a { min-height: 44px; display: inline-flex; align-items: center; }
+.links a { min-height: 44px; padding-block: 0; display: inline-flex; align-items: center; }
 .card a, .panel a { color: var(--field-2, #123A26); }
 /* The site's gold focus ring can't be seen on these light cards. */
 .card a:focus-visible, .panel a:focus-visible { outline-color: var(--accent, #b4501e); }
@@ -41,19 +41,20 @@
 .btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
 /* Long state names must not push the menu past the page edge on a phone. */
 .btns select { max-width: 100%; }
-.btn { min-height: 44px; padding: 10px 16px; border: 0; border-radius: 10px; background: var(--field-1, #0C2A1B); color: var(--paper, #F1EBD2); font: 700 16px/1.2 "Avenir Next", system-ui, sans-serif; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.btn { min-height: 44px; padding: 10px 16px; border: 0; border-radius: 10px; background: var(--field-1, #0C2A1B); color: var(--paper, #F1EBD2); font: 700 16px/1.2 var(--display, system-ui, sans-serif); font-stretch: 90%; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
 /* The site-wide button hover is cream, the same as these cards, so the button would vanish. */
 @media (hover:hover) and (pointer:fine) { button.btn:hover, a.btn:hover { background: var(--field-3, #1A4C33); color: var(--paper, #F1EBD2); } button.btnAlt:hover, a.btnAlt:hover { background: rgb(40 50 30 / .18); color: var(--ink, #14180F); } }
 .btnAlt { composes: btn; background: rgb(40 50 30 / .1); color: var(--ink, #14180F); }
 .btn:focus-visible, .btnAlt:focus-visible, .field:focus-visible, .summary:focus-visible { outline: 3px solid var(--accent, #b4501e); outline-offset: 2px; }
 .status { font-size: 15px; }
 .report { margin: 14px 0 0; }
-.summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; font: 700 16px/1.2 "Avenir Next", system-ui, sans-serif; color: var(--field-2, #123A26); }
-.label { display: block; margin: 10px 0 4px; font-weight: 700; font-size: 15px; font-family: "Avenir Next", system-ui, sans-serif; }
+.summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; font: 700 16px/1.2 var(--display, system-ui, sans-serif); font-stretch: 90%; color: var(--field-2, #123A26); }
+.label { display: block; margin: 10px 0 4px; font-weight: 700; font-size: 15px; font-family: var(--text, system-ui, sans-serif); }
 .field { width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 10px; background: rgb(40 50 30 / .07); color: inherit; font: 16px/1.45 system-ui, sans-serif; }
 textarea.field { min-height: 260px; font-family: ui-monospace, Menlo, monospace; box-shadow: none; }
 /* A link alone on its line: 44px tall for thumbs. */
 .tap { display: inline-block; padding: 8px 0; }
-@media (max-width: 620px) { .swaps li { padding: 4px 0; } .swaps li a { padding: 6px 0; } }
+/* On a touch screen links in a list, or side by side in a sentence, get a 44px line each, so two never share the same spot. */
+@media (pointer: coarse) { .swaps li { padding: 9px 0; } .small.office { margin-top: 14px; } .fixes li { padding: 11px 0; } .each { display: block; padding: 11px 0; } .dot { display: none; } }
 .small { font-size: 15px; opacity: .85; margin: 8px 0 0; }
 @media (min-width: 900px) { .card, .panel { padding: 22px 26px; } }

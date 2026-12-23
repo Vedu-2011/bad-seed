@@ -52,8 +52,8 @@ Line 30: say "bad seed dot vercel dot app".
 **The opening is new (Dec 23, ck6 600). His voice can be recorded now. The picture needs these changes in `video/`, in this order,
 before a render.**
 1. `video/narration.json`: take out scene `s1-number`. Put lines 1 to 6 above in `s2-flag`, with pads `[0.6, 0.5]`. Lines 7 to 30
-   keep their numbers. Set `say`, `cap` and `sec` for lines 1 to 6, and `say` and `cap` for lines 8, 9, 25 and 26 (still the old
-   words there). Line 26 gets 3 seconds. Then run `node video/plan.mjs`, because `record.mjs` takes each clip's length from its output.
+   keep their numbers. Set `say`, `cap` and `sec` for lines 1 to 6 (lines 8, 9, 25 and 26 already have the new
+   words, ck2 200). Then run `node video/plan.mjs`, because `record.mjs` takes each clip's length from its output.
 2. Record `s2-flag` again. In the clip we have, the card is up at about 2.8 seconds, which is right, but it is 19.7 seconds long and the
    cursor moves too early: it would sit on the advice row while he says "which is law". In `video/record.mjs`, `s2-flag`, change the
    three waits to about `sleep(4300)`, `sleep(5500)` and `sleep(3800)`, so the cursor reaches the red chip at about 0:08, the first

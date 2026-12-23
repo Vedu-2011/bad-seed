@@ -96,7 +96,11 @@ export default function Method() {
           </tbody>
         ))}
       </table>
-      <p>In each set, {appSet1.paste_box.total - appSet1.paste_box.expected_resolvable} titles don't name one plant, so “Can't tell” is the right answer for those. On the rest it means I missed the plant. I would rather say “Can't tell” than give you the wrong plant. I ran this on {formatAsOf(appSet1.completed_at_utc.slice(0, 10))} (commit {appSet1.reader_commit.slice(0, 7)}). I have not run the paste box or the extension on set 2, the sealed set below, so they have no clean score yet. The scores as JSON: <a href={APP_FILES.dev}>practice titles</a>, <a href={APP_FILES.set1}>set 1</a>.</p>
+      <p>In each set, {appSet1.paste_box.total - appSet1.paste_box.expected_resolvable} titles don't name one plant, so “Can't tell” is the right answer for those. On the rest it means I missed the plant. I would rather say “Can't tell” than give you the wrong plant. I ran this on {formatAsOf(appSet1.completed_at_utc.slice(0, 10))} (commit {appSet1.reader_commit.slice(0, 7)}). I have not run the paste box or the extension on set 2, the sealed set below, so they have no clean score yet. The scores as JSON:</p>
+      <ul className={s.links}>
+        <li><a href={APP_FILES.dev}>practice titles</a></li>
+        <li><a href={APP_FILES.set1}>set 1, paste box and extension</a></li>
+      </ul>
 
       <h3>The shop audit's reader</h3>
       <p>This is a separate program, so its scores don't tell you how the paste box does. I tuned it on the practice titles too, and I don't count that score.</p>
@@ -106,7 +110,13 @@ export default function Method() {
       </ul>
       <p>So the AI step got {count(onSet2.right, "more name", "more names")} right on the clean set and {count(onSet1.right, "more name", "more names")} right on the other, and it added {count(onSet1.wrong + onSet2.wrong, "wrong answer", "wrong answers")}. Many of the {bench.wrong} wrong answers on set 1 are plants the USDA list files under a different name than the shop used (for example Japanese knotweed), and no AI step is allowed to fix that.</p>
       <p>The AI step is small on purpose. It runs only when my rules say “Can't tell”, and it can only <em>suggest</em> a scientific name. My code accepts the suggestion only if it matches a name or synonym on the USDA list exactly, and a suggestion that names only a species, when the USDA list has named varieties of it, stays “Can't tell”. Anything else stays “Can't tell”. The AI only suggests which plant a title names. It never decides a verdict, a list or a law. With no key, an error or a timeout, the reader gives the rules-only answer, and the paste box and the extension don't use it at all.</p>
-      <p>Each score is one run. Set 1 rules-only ran on {formatAsOf(bench.completed_at_utc.slice(0, 10))} (commit {bench.resolver_commit.slice(0, 7)}); the other three ran with the final reader (commit {sealedAi.resolver_commit.slice(0, 7)}). Only the AI step changed between those two commits, so the rules-only and AI numbers compare like for like. None of these tests, for either program, measures real shop pages or whether each state's answer is right. The scores as JSON: <a href={BENCHMARK_FILES.v1Rules}>set 1, rules only</a>, <a href={BENCHMARK_FILES.v1Ai}>set 1, with AI</a>, <a href={BENCHMARK_FILES.sealedRules}>set 2, rules only</a>, <a href={BENCHMARK_FILES.sealedAi}>set 2, with AI</a>.</p>
+      <p>Each score is one run. Set 1 rules-only ran on {formatAsOf(bench.completed_at_utc.slice(0, 10))} (commit {bench.resolver_commit.slice(0, 7)}); the other three ran with the final reader (commit {sealedAi.resolver_commit.slice(0, 7)}). Only the AI step changed between those two commits, so the rules-only and AI numbers compare like for like. None of these tests, for either program, measures real shop pages or whether each state's answer is right. The scores as JSON:</p>
+      <ul className={s.links}>
+        <li><a href={BENCHMARK_FILES.v1Rules}>set 1, rules only</a></li>
+        <li><a href={BENCHMARK_FILES.v1Ai}>set 1, with AI</a></li>
+        <li><a href={BENCHMARK_FILES.sealedRules}>set 2, rules only</a></li>
+        <li><a href={BENCHMARK_FILES.sealedAi}>set 2, with AI</a></li>
+      </ul>
 
       <h2 id="not-a-guarantee">A clean result is not a guarantee</h2>
       <p>A list check only knows the plant's name. It can't see bugs, snails or weed seeds riding along in the pot or the soil. Dr. Samuel Chan, an invasive species specialist at Oregon State University Sea Grant, told me lists “are only fully effective as part of a layered biosecurity defense.” So every clean result says this too.</p>

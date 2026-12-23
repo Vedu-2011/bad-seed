@@ -111,8 +111,8 @@
     },
     {
      "n": 8,
-     "say": "I switch to Pennsylvania, and the answer changes: banned from sale, with the exact line of the law.",
-     "cap": "I switch to Pennsylvania, and the answer changes: banned from sale, with the exact line of the law.",
+     "say": "I switch to Pennsylvania, and the answer changes: banned from sale, with the state's own words.",
+     "cap": "I switch to Pennsylvania, and the answer changes: banned from sale, with the state's own words.",
      "sec": 6.35
     }
    ]
@@ -123,8 +123,8 @@
    "lines": [
     {
      "n": 9,
-     "say": "It only says banned when the law says so.",
-     "cap": "It only says “banned” when the law says so.",
+     "say": "It only says banned when I have a line to quote.",
+     "cap": "It only says “banned” when I have a line to quote.",
      "sec": 2.61
     },
     {
@@ -255,15 +255,15 @@
    "lines": [
     {
      "n": 25,
-     "say": "Every answer comes from 84 plant lists for 48 states, Washington, D.C. and the federal government, checked December 20th to 23rd.",
-     "cap": "Every answer comes from 84 plant lists for 48 states, Washington, D.C. and the federal government, checked Dec 20 to 23, 2026.",
+     "say": "Every answer comes from 85 plant lists for 48 states, Washington, D.C. and the federal government, checked December 20th to 23rd.",
+     "cap": "Every answer comes from 85 plant lists for 48 states, Washington, D.C. and the federal government, checked Dec 20 to 23, 2026.",
      "sec": 7.7
     },
     {
      "n": 26,
-     "say": "445 automated tests check the app.",
-     "cap": "445 automated tests check the app.",
-     "sec": 2.42
+     "say": "More than 550 automated tests check the app.",
+     "cap": "More than 550 automated tests check the app.",
+     "sec": 3.0
     },
     {
      "n": 27,

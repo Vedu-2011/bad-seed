@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 // @ts-expect-error The HTML parser ships inside next without types; using it here avoids a new dependency.
 import { parse } from "next/dist/compiled/node-html-parser";
+import { cleanPlantName } from "../../lib/clean";
 import { compactBundle, expandBundle } from "../../lib/ext-bundle";
 import { indexFor, nameOnlyFor } from "../../lib/match";
 import { labelledName, readPage, type PageNode, type PageSignals } from "../../lib/pagename";
@@ -80,6 +81,12 @@ describe("readPage picks between the title and the botanical name", () => {
     expect(r.from).toBe("title");
     expect(verdictFor(r.name, "NY", bundle, index, DAY).rung).toBe("CT");
   };
+  /** The title as written settles it: exactly this plant, and exactly this answer in each state. */
+  const answers = (title: string, labelled: string | null, symbol: string, want: Record<string, string>) => {
+    const r = at(title, labelled)!;
+    expect(r).toEqual({ name: cleanPlantName(title), from: "title" });
+    for (const [state, rung] of Object.entries(want)) expect(verdictFor(r.name, state, bundle, index, DAY), `${title} ${state}`).toMatchObject({ usda_symbol: symbol, rung });
+  };
   it("a title that matches always wins over the label", () => {
     expect(at("Dwarf Burning Bush", "Euonymus alatus")).toEqual({ name: "Dwarf Burning Bush", from: "title" });
     expect(at("Burning Bush", "Lobelia cardinalis")).toEqual({ name: "Burning Bush", from: "title" });
@@ -90,7 +97,7 @@ describe("readPage picks between the title and the botanical name", () => {
     expect(at("Milkweed, Butterfly", "Asclepias tuberosa")).toEqual({ name: "Butterfly Milkweed", from: "title" });
   });
   it("doesn't take selling words in parentheses for a Latin name", () => {
-    expect(at("Barberry, Japanese (Bare Root)")!.name).toBe("Japanese Barberry");
+    answers("Barberry, Japanese (Bare Root)", null, "BETH", { NY: "BAN", NJ: "VAR" });
     expect(at("Olive, Autumn (Live Plant)")!.name).toBe("Autumn Olive");
     cantTell("Reed, Common (Native Plant)"); // the native kind isn't the listed one
     cantTell("Barberry, Japanese (Crimson Pygmy)"); // a variety
@@ -101,10 +108,12 @@ describe("readPage picks between the title and the botanical name", () => {
   });
   it("lets a title end in Plant or Shrub when the label backs it up", () => {
     expect(at("Purple Loosestrife Plant", "Lythrum salicaria")).toEqual({ name: "Lythrum salicaria", from: "label" });
-    for (const kind of ["Native", "American"]) cantTell(`${kind} Common Reed Plant`, "Phragmites australis");
+    cantTell("Native Common Reed Plant", "Phragmites australis");
+    answers("American Common Reed Plant", "Phragmites australis", "PHAUA6", { NJ: "NL", FL: "NL", OR: "NL" }); // USDA's name for the native reed
     cantTell("Native Common Reed Plant", "Phragmites australis subsp. americanus");
     cantTell("Common Native Reed", "Phragmites australis");
-    cantTell("Sterile Butterfly Bush Shrub", "Buddleja davidii");
+    answers("Sterile Butterfly Bush", "Buddleja davidii", "BUDA2", { NY: "NL", OR: "VAR" }); // "Sterile" is kept, so Oregon still asks which kind
+    answers("Sterile Butterfly Bush Shrub", "Buddleja davidii", "BUDA2", { NY: "NL", OR: "VAR" });
     cantTell("Chinese Sunshine Privet Shrub", "Ligustrum sinense");
     cantTell("Golden Ticket Privet Shrub", "Ligustrum vulgare");
     cantTell("Mystery Shrub Plant", "Berberis thunbergii");
@@ -140,7 +149,8 @@ describe("readPage picks between the title and the botanical name", () => {
   });
   it("doesn't turn a title around when that drops a subspecies or variety the page gives", () => {
     cantTell("Privet, Chinese", "Ligustrum sinense 'Sunshine'");
-    cantTell("Barberry, Japanese (Berberis thunbergii 'Aurea')");
+    // Read as written, so 'Aurea' is kept: banned in New York, exempt in New Jersey.
+    answers("Barberry, Japanese (Berberis thunbergii 'Aurea')", null, "BETH", { NY: "BAN", NJ: "NL" });
     cantTell("Reed, Common (Phragmites australis subsp. americanus)");
   });
   it("keeps the title's one extra word as the variety, so an exemption still counts", () => {

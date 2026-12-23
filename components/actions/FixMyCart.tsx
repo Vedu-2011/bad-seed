@@ -18,7 +18,7 @@ export function FixMyCart({ cart }: { cart: FixedCart }) {
       {!open && <div className={s.btns}><button type="button" className={s.btn} onClick={() => setOpen(true)}>Fix my cart</button></div>}
       {open && (
         <>
-          <ul className={s.small}>
+          <ul className={`${s.small} ${s.fixes}`}>
             {cart.lines.filter((l) => l.action === "swap" || l.action === "remove").map((l, i) => (
               <li key={i}>
                 {l.input} → {l.swap ? <a href={l.swap.url} target="_blank" rel="noreferrer">{l.swap.common.charAt(0).toUpperCase() + l.swap.common.slice(1)} (<em>{l.swap.name}</em>)</a> : "taken out, no native swap in my data"}
