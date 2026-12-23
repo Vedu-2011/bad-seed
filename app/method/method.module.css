@@ -4,3 +4,13 @@
 .expert p { margin: .5em 0 0; }
 .expert blockquote { margin: .7em 0 0; padding: 10px 14px; border-radius: 8px; background: var(--field-3, #1A4C33); color: var(--paper, #F1EBD2); font-style: italic; }
 .who { font-size: .95em; opacity: .85; }
+
+/* State coverage table: zebra tint instead of lines, fits 375px. */
+.coverage { margin: 1em 0 0; }
+.coverage summary { cursor: pointer; padding: 10px 0; font-weight: 700; }
+.coverage table { width: 100%; max-width: 640px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.coverage th, .coverage td { padding: 9px 10px; text-align: right; vertical-align: top; }
+.coverage th:first-child { text-align: left; font-weight: 600; }
+.coverage thead th { font-size: .9em; }
+.coverage tbody tr:nth-child(odd) { background: var(--field-2, #123A26); }
+.coverage small { display: block; font-weight: 400; color: var(--advice, #F0D27A); }

@@ -12,7 +12,7 @@ describe("README", () => {
     const lines = readme.split("<details>")[1].split("\n").filter((l) => l.startsWith("- "));
     expect(lines).toHaveLength(lists.size);
     for (const e of lists) expect(readme).toContain(`[${e.split("|")[1]}](`);
-    expect(readme).toContain(`against ${lists.size} state and federal lists (${states.size} states`);
+    expect(readme).toContain(`against ${lists.size} state and federal lists (${[...states].filter((s) => s !== "DC").length} states, Washington, D.C. and the federal`);
   });
   it("has the live link, sources and built-with sections", () => {
     for (const s of ["https://bad-seed.vercel.app", "## Sources", "## Built with", "Claude Code"]) expect(readme).toContain(s);

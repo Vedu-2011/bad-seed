@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ListEntry, Verdict } from "@/lib/schema";
 import { HACCP_URL, ISCC_URL, RUNG_ICON, RUNG_TONE, entryWords, formatAsOf, quoteLead, shownLimits } from "@/lib/copy";
 import { usdaUrl, type ReportDraft as Draft, type SwapPick } from "@/lib/actions";
-import { stateName } from "@/lib/states";
+import { stateEnd } from "@/lib/states";
 import { swapNoteFor, type SwapNote } from "@/lib/swap-notes";
 import { chipWords } from "@/lib/dates";
 import { ReportDraft } from "../actions/ReportDraft";
@@ -56,7 +56,7 @@ export function SwapList({ swaps, state, forSymbol }: { swaps: SwapPick[]; state
           <li key={w.symbol}><a href={w.url} target="_blank" rel="noreferrer">{capitalize(w.common)}</a> (<em>{w.name}</em>)</li>
         ))}
       </ul>
-      <p className={s.small}>USDA PLANTS lists each one as native to {stateName(state)}. Check sun and soil for your yard.</p>
+      <p className={s.small}>USDA PLANTS lists each one as native to {stateEnd(state)} Check sun and soil for your yard.</p>
       {note && <SwapNoteBox note={note} />}
     </div>
   );

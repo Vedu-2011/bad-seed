@@ -30,6 +30,7 @@ export const ListEntry = z.object({
   variety_only: z.boolean().optional(), // only some varieties are listed
   genus_wide: z.boolean().optional(), // the list covers the whole genus though the printed line doesn't say "spp."
   one_kind: z.string().optional(), // the row names this one hybrid, which USDA has no symbol for, so it sits on the genus
+  not_for: z.array(z.string()).optional(), // on a whole-genus row: species it doesn't reach (garden onion under "wild onion (Allium spp.)")
   sale_quote: z.string().optional(), // the law's own words, required for sale_ban
   sale_quote_where: z.string().optional(),
 }).refine((e) => e.legal_effect !== "sale_ban" || !!e.sale_quote, { message: "sale_ban needs a quoted line" });

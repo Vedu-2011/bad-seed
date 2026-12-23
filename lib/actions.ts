@@ -4,7 +4,7 @@
  */
 import type { ListEntry, Rung, Taxon, Verdict } from "./schema";
 import { entryWords, formatAsOf, isSeedOnly, phaseInFor, quoteLead, shownLimits } from "./copy";
-import { stateName } from "./states";
+import { stateEnd } from "./states";
 import { officeFor } from "./offices";
 import swapExclude from "./swap-exclude.json";
 
@@ -78,12 +78,11 @@ export function reportDraft(v: Verdict, opts: { listing?: string; pageUrl?: stri
   // Say less when unsure: seed-law rows and lists whose limits haven't started (or aren't reconciled) get no report.
   if (isSeedOnly(v.top) || phaseInFor(v.top)) return null;
   const office = officeFor(v.state);
-  const st = stateName(v.state);
   const plant = v.common_name ? `${cap(v.common_name)} (${v.name})` : v.name;
   const body = [
     "Hello,",
     "",
-    `I saw a plant for sale that may be on a noxious weed list that applies in ${st}. I wanted you to know about it.`,
+    `I saw a plant for sale that may be on a noxious weed list that applies in ${stateEnd(v.state)} I wanted you to know about it.`,
     "",
     `Listing: ${opts.listing ?? v.input_text}`,
     `Page: ${opts.pageUrl ?? "(paste the link here)"}`,
