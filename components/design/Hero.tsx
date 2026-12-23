@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 /** `label` is the picker text: the name, plus "(federal list only)" when the state has no lists of its own. */
 export interface StateStat { name: string; label: string; plants: number; lists: number }
@@ -15,6 +15,8 @@ interface Props {
 export function CheckForm({ stats, defaultState, defaultList, checkedOn, isSample }: Props) {
   const [code, setCode] = useState(defaultState);
   const cur = stats[code] ?? stats[defaultState];
+  // After a quiet spell the server takes 2 to 4 s to wake up. Wake it as this page opens, so the first answer is quick.
+  useEffect(() => { fetch("/result", { priority: "low" }).catch(() => { /* the button works without this */ }); }, []);
   return (
     <form id="check-form" className="packet" action="/result" method="get">
       <div className="packet-body">

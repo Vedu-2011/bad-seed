@@ -25,6 +25,7 @@ h3 { font-size:1.4rem; }
 p { margin:.8em 0; }
 a { color:var(--paper); text-decoration-thickness:2px; text-underline-offset:3px; }
 a:hover { color:var(--gold); }
+:where(main, footer) :where(p, li, dd, td, span, div) > a:not(:has(img)) { padding-block:3px; } /* a link in a line of text is at least 24px tall to tap; the text does not move */
 em { font-style:italic; }
 :focus-visible { outline:3px solid var(--gold); outline-offset:3px; border-radius:4px; }
 
@@ -97,3 +98,5 @@ textarea { width:100%; min-height:180px; resize:vertical; }
   nav a .core::first-letter { text-transform:uppercase; }
   select { max-width:100%; }
 }
+/* the smallest phones (and pages zoomed in a lot): the whole menu still fits */
+@media (max-width:359px) { .top { gap:4px; padding-left:12px; } .mark { font-size:18px; } nav { font-size:14px; } nav a { padding:0 5px; } nav a.pill { padding:0 10px; margin-left:2px; font-size:14px; } }
