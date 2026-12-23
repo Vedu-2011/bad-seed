@@ -43,6 +43,7 @@ To load the extension from source, run `npm run ext:build`, open `chrome://exten
 - `lib/`: the name matcher, the verdict rules and the wording, shared by the site and the extension
 - `public-data/live/`: the plant and list data the app uses
 - `data/state-lists.json`: lists for five states and Washington, D.C. that I read by hand, line by line (loaded by `scripts/add-state-lists.mjs`)
+- `scripts/benchmark/`: the name-reading test, with [how to rerun it](scripts/benchmark/README.md)
 - `tests/`: automated tests
 
 ## Sources
@@ -145,3 +146,6 @@ TypeScript, Next.js 16, React 19, Zod, esbuild, Vitest, a Manifest V3 Chrome ext
 
 **How AI helped:** I designed the app, chose the rules and checked the results. Claude Code wrote most of the code from my plans.
 OpenAI Codex wrote some of the data scripts and tests and reviewed changes. No AI runs in the app or the extension: plain code makes every match and every verdict.
+
+## License
+The code is under the [MIT License](LICENSE). The listing data in `data/research/` is under [CC BY 4.0](data/research/LICENSE-DATA.md).
