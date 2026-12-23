@@ -20,12 +20,13 @@ const PICKER = pickerStates(offeredStates(bundle.entries, (e) => !isSeedOnly(e))
 const STATES = PICKER.map(([s]) => s);
 const CARD_ID = "bad-seed-card";
 
-// Bad Seed's own colors (docs/DESIGN.md): paper, ink and field green; orange only for a plant a law lists, soft yellow only for advice.
+// Bad Seed's own colors (docs/DESIGN.md): paper, ink and field green; orange only for a plant a law lists (a light tint when it depends
+// on the variety or has conditions), soft yellow only for advice.
 // The fonts are the site's own where the page has them, and the closest ones on the computer everywhere else.
 const TEXT = "'Hanken Grotesk','Avenir Next',ui-sans-serif,system-ui,sans-serif";
 const DISPLAY = "'Bricolage Grotesque','Avenir Next Condensed','Arial Narrow',ui-sans-serif,sans-serif";
 const TONE: Record<string, string> = {
-  bad: "background:#FF5A36;color:#14180F", warn: "background:#F0D27A;color:#14180F", info: "background:#E6DDBC;color:#14180F",
+  bad: "background:#FF5A36;color:#14180F", warn: "background:#FFB49F;color:#14180F", info: "background:#F0D27A;color:#14180F",
   ok: "background:#E6DDBC;color:#14180F", na: "background:#E6DDBC;color:#14180F",
 };
 const STATE_ID = "bad-seed-state";

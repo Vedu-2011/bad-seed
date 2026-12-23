@@ -5,8 +5,8 @@
 .name em { font-weight: 400; font-size: 17px; display: block; }
 .chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 10px; font: 700 17px/1.25 "Avenir Next", system-ui, sans-serif; }
 .bad { background: var(--flag, #FF5A36); color: var(--ink, #14180F); }
-.warn { background: var(--advice, #F0D27A); color: var(--ink, #14180F); }
-.info { background: var(--paper-2, #E6DDBC); color: var(--ink, #14180F); }
+.warn { background: #FFB49F; color: var(--ink, #14180F); }
+.info { background: var(--advice, #F0D27A); color: var(--ink, #14180F); }
 .ok { background: var(--paper-2, #E6DDBC); color: var(--ink, #14180F); }
 .na { background: var(--paper-2, #E6DDBC); color: var(--ink, #14180F); }
 .reason { margin: 10px 0 0; overflow-wrap: anywhere; }

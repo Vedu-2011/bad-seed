@@ -1,0 +1,7 @@
+# Browser checks
+
+Real taps and clicks in Playwright's own Chromium. They never send anything. Playwright is not a dependency of the app: put it in a folder of your own, copy these files there, and run them from there.
+
+- `node expected.mjs <repo folder>` works out the numbers the pages should show, from the app's own code and data.
+- `BASE=<url> node walk.mjs <out folder> [phone|laptop]` is the judge walk: it times every step, takes pictures and a recording, and lists stalls over 2 s, dead taps, small tap targets, cut text, sideways scroll, console errors and wrong numbers.
+- `BASE=<url> node zip-install.mjs <out folder>` downloads the extension zip from `/extension`, loads it unpacked and checks one listing per kind of answer.
