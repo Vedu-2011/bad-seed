@@ -33,7 +33,7 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | 104 | 1,928 plant-and-state swap lists | native-swap data in `public-data/live/` (probe: 49 keys, sum 1928) | N13 |
 | 79 | up to 50 plants at once | `lib/check.ts:11` (`MAX_LINES = 50`) | N14 |
 | 172 | Terms of 10 shops checked: 4 forbid bots, 2 wouldn't load | `~/Hackathons/_data/cracklehacks/private-prep/SELLER-TERMS.md` (moved out of the repo) | N15 |
-| 50, 111 | More than 550 automated tests | `npx vitest run` on `ck2-judge-bundle`, Dec 23 2026: 36 files, 558 tests | N16 |
+| 50, 111 | More than 550 automated tests | `npx vitest run` on `ck2-judge-bundle`, Dec 23 2026: 36 files, 559 tests | N16 |
 | 56-58 | 61% of 1,285 invasive plants still sold, at 1,330 sellers | Beaury, Patrick & Bradley 2021 (doi link, line 57) + ESA press release (line 58) | N18 |
 | 94 | First commit Dec 20, 2026, 11:09 AM PT | `git log --reverse` first commit on the repo | — |
 | 118, 170 | Codex review of the comma parser ran 9 rounds | `~/Hackathons/_coord/handoffs/2026-12-21-0046--cracklehacks--codex--050-round-9-review.md` (round 9 of the job-050 review) | — |

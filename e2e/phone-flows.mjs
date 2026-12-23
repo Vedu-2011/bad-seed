@@ -1,11 +1,11 @@
-// BASE=<url> node e2e/phone-flows.mjs <outdir> [320,375]   Every live flow with real taps at five phone widths, measured at each stop.
+// BASE=<url> node e2e/phone-flows.mjs <outdir> [320,375]   Every live flow with real taps at five phone widths and one tablet, measured at each stop.
 // BREAK=wide, order, gold or cover breaks the pages on purpose; the check must then fail.
 // Needs `playwright` where Node can find it (see e2e/README.md). Never sends anything.
 import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module";
 const need = createRequire(process.env.TOOLS ? path.resolve(process.env.TOOLS, "x.js") : import.meta.url);
 const { chromium } = need("playwright");
 const BASE = process.env.BASE ?? "http://localhost:3061", out = path.resolve(process.argv[2] ?? "phone-flows-out");
-const WIDTHS = (process.argv[3] ?? "320,360,375,390,414").split(",").map(Number); const SHOTS = [320, 375];
+const WIDTHS = (process.argv[3] ?? "320,360,375,390,414,820").split(",").map(Number); const SHOTS = [320, 375];
 fs.mkdirSync(out, { recursive: true });
 
 // What a stop looks like: sideways scroll, words cut or off the screen, small tap targets, targets that lie on top of each other.
@@ -72,7 +72,7 @@ async function phone(b, w) {
   await stop("plant-page", open("/plant/CYSC4"), () => see(p.getByText("USDA symbol").first()));
   await stop("demo-shop", open("/demo-shop"), () => see(p.getByRole("link", { name: /Tree of Heaven/ }).first()));
   await stop("card", async () => { await tap(p.getByRole("link", { name: /Tree of Heaven/ }).first()); await p.waitForURL(/tree-of-heaven/, { waitUntil: "load" }); }, () => see(card));
-  await stop("card-open", () => tap(btn("Show more", card)), () => see(btn("Show less", card)));
+  if (w <= 600) await stop("card-open", () => tap(btn("Show more", card)), () => see(btn("Show less", card)));
   await stop("card-other-state", () => card.locator("#bad-seed-state").selectOption("PA"), () => see(card.getByText(/Banned from sale in Pennsylvania/).first()));
   await stop("card-fix", async () => { await card.locator("#bad-seed-state").selectOption("CA"); await tap(btn("Fix my cart", card)); }, () => see(btn("Copy swap", card)));
   await stop("card-report", () => tap(btn("Report this listing", card)), () => see(btn("Copy draft", card)));

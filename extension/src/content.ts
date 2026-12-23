@@ -208,7 +208,7 @@ function makeRoom(phone: boolean) {
 
 function buildCard({ name, from }: PageRead, state: string, listing: string): HTMLElement {
   const v = verdictFor(name, state, bundle, index);
-  const phone = isPhone();
+  const phone = isPhone(), roomy = thumbs(); // roomy: big links need big gaps, or they cover their neighbours
   const card = el("div", "", phone ? PHONE + SHORT : WIDE);
   card.id = CARD_ID;
   card.setAttribute("role", "status");
@@ -242,11 +242,11 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
   if (v.links?.length) {
     const also = el("div", "Also read: ", SMALL);
     v.links.forEach((l, i) => {
-      const one = phone ? el("div", "", "padding:12px 0") : also;
-      if (i > 0 && !phone) also.append(el("span", " · "));
+      const one = roomy ? el("div", "", "padding:12px 0") : also;
+      if (i > 0 && !roomy) also.append(el("span", " · "));
       one.append(link(l.label, l.url));
       if (l.as_of) one.append(el("span", `, ${dateWords({ as_of: l.as_of, read_on: l.read_on })}`));
-      if (phone) also.append(one);
+      if (roomy) also.append(one);
     });
     card.append(also);
   }
@@ -274,7 +274,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
     (next.querySelector(`#${STATE_ID}`) as HTMLElement | null)?.focus({ preventScroll: true }); // the same picker, so a keyboard keeps its place and the answer stays in view
   }));
   if (v.usda_symbol) {
-    const more = el("div", "", SMALL + (phone ? ";padding:10px 0" : ""));
+    const more = el("div", "", SMALL + (roomy ? ";padding:10px 0" : ""));
     more.append(link("USDA plant page", usdaUrl(v.usda_symbol)));
     card.append(more);
   }

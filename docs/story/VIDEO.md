@@ -57,5 +57,5 @@ No shop names on screen: only the app's made-up "Demo Garden Shop"; /audit names
 | 67 / 15 / 18 of 100; baseline 12 / 0 / 88 | `public/benchmark/resolver-heldout.json`; `_data/cracklehacks/tests/results/baseline-lists-heldout.json` (N5, N6). Said as the shop-audit name reader, as /method says | OK |
 | 6 of 74, 3 of 6 shops | `/audit` page (N1) | OK |
 | 85 lists, 48 states + D.C. + federal, Dec 20 to 23 2026 | bundle.json, recounted Dec 23 (ck1 140): 85 distinct state+list; `read_on` is 2026-12-20 for 77 of them and 2026-12-23 for the 8 added later (the site footer prints the newest day); /extension prints "48 states and Washington, D.C." (checked Dec 23 on port 3056) | OK |
-| More than 550 automated tests | `npx vitest run` on next @ af8dcb0: 35 files, 553 tests (Dec 23 2026, ck1 140). NUMBERS N16 | OK |
+| More than 550 automated tests | `npx vitest run` on `ck2-judge-bundle`: 36 files, 559 tests (Dec 23 2026, ck2 200). NUMBERS N16 | OK |
 | Runs on your computer; nothing sent | extension popup privacy line; manifest has no host permissions, no background script | OK |

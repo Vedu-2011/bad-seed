@@ -9,7 +9,7 @@ Rule: if a file changes, change the write-up, never the other way round.
 ## Recount of every number (Dec 23 2026, ck2 200, branch `ck2-judge-bundle`)
 This script counts each number again from the data, then finds it in `docs/story/`, `README.md`, `video/narration.json` and the pages
 the app serves, and compares. It exits 1 on a mismatch, or when a claim it knows is
-found nowhere. I planted 18 wrong numbers to test it and it caught all 18 (the first version missed two that a reviewer planted).
+found nowhere. I planted 27 wrong numbers to test it and it caught all 27 (two earlier versions missed seven that reviewers planted).
 Its limits: it only knows the sentences it has a pattern for, and for counts like "6 of 74" and "67 / 15 / 18" it checks that the
 group is one of the real ones, so it can't tell when two real ones are swapped. It can't check N15 (private notes), N18 (a cited paper) or N28 (`scripts/benchmark/ranges.py` does those).
 
@@ -18,7 +18,7 @@ Run it from the repo root after any change to the data or the write-ups. `TESTS`
 ```sh
 sed -n '/^```python$/,/^```$/p' docs/story/NUMBERS.md | sed '1d;$d' > /tmp/recount.py
 npx next start -p 3061 &   # after npm run build
-BASE=http://localhost:3061 TESTS=558 python3 /tmp/recount.py
+BASE=http://localhost:3061 TESTS=559 python3 /tmp/recount.py
 ```
 
 ```python
@@ -59,7 +59,20 @@ SCORES = {trio(x) for x in (set1, set2, set2ai, base, app, dev, (25, 9, 66))} # 
 OF = {trio(x) for x in [(c["open_and_sale_ban_in_force"], c["page_confirms_species"]), (c["page_blocks_every_listed_state"], c["page_confirms_species"]), (c["sale_ban_listings_by_shop_count"], c["sellers_read"]),
  *[(S[k]["plants_counted"], S[k]["listed_plants"]) for k in ("MN", "CA")], *[(low(k)["plants_low"], S[k]["plants_counted"], S[k]["listed_plants"]) for k in ("OR", "WA")], (S["CA"]["sellers_counted"], s["sellers_checked"]),
  (app[2], sum(app)), (set1[2], sum(set1)), (cant_ship, rows), (sum(x["rows_checked"] for x in J("data/research/recheck.json")), rows), (52, 55)]} # 52 of 55 is what Minnesota was before its list was loaded: history, kept by hand
+def wilson(k, m, z=1.96): # the 95% ranges in the results table
+    p, d = k / m, 1 + z * z / m; mid, half = p + z * z / (2 * m), z * (p * (1 - p) / m + z * z / (4 * m * m)) ** .5
+    return max(0, (mid - half) / d * 100), (mid + half) / d * 100
+R = rf"{N} \({N} to {N}\)"; ROW = rf"[^|]*\| {R} \| {R} \| {N} \|"
+cells = lambda x: tuple(str(v) for k in x[:2] for v in (k, *map(round, wilson(k, sum(x))))) + (str(x[2]),)
+def seller_row(k): # "6 of 62, from 4 sellers" or "1 to 3 of 133, from 1 to 2 sellers"
+    t, o = S[k], S[k].get("open_question"); to = lambda lo, hi: [str(lo), str(hi)] if o else [str(hi)]
+    return (*to(o and o["plants_low"], t["plants_counted"]), str(t["listed_plants"]), *to(o and o["sellers_low"], t["sellers_counted"]))
 CLAIMS = [
+ ("results table, reader set 1", rf"name reader, set 1:{ROW}", cells(set1)), ("results table, exact names", rf"exact-name matching, same{ROW}", cells(base)),
+ ("results table, reader set 2", rf"name reader, set 2:{ROW}", cells(set2)), ("audit rate and its range", r"\((\d+\.\d)%, range (\d+\.\d)% to (\d+\.\d)%", tuple(f"{x:.1f}" for x in (100 * c["open_and_sale_ban_in_force"] / c["page_confirms_species"], *wilson(c["open_and_sale_ban_in_force"], c["page_confirms_species"])))),
+ *[(f"seller table, {S[k]['state_name']}", rf"\| {S[k]['state_name']} \| {N}(?: to {N})? of {N}, from {N}(?: to {N})? sellers", seller_row(k)) for k in S],
+ ("app matcher, in the summary", rf"different program, and it got {N}\b", (str(app[0]),)), ("reader set 2, wrong out of answered", rf"set 2 the reader got {N} wrong out of {N}", (str(set2[1]), str(set2[0] + set2[1]))),
+ ("audit shops, in the summary", rf"I checked {N} online plant shops", (str(c["sellers_read"]),)),
  ("list rows", rf"{N}\s+list rows", (n(len(E)),)), ("rows and plants", rf"That's {N} rows tied to {N} USDA plants", (n(len(E)), n(len(b["taxa"])))),
  ("lists", rf"(?<!on )(?<!MN\.)\b(\d\d)\s+(?:state and federal |plant )?lists\b(?! \(|, checked|, 2026)(?!.{{0,3}}and 2026)", (n(len(lists)),)), ("states", rf"(?<!all )\b{N} states(?: and|,) (?:Washington, D\.C\.|D\.C\.|DC)", (str(states),)),
  ("sale-ban states", rf"\b{N} states(?: where I quote| with a quoted| so far\)| today|, each with the quoted)", None),
@@ -99,6 +112,7 @@ for name, rx, want in CLAIMS:
     if not seen: bad += 1
     print(f"{'ok' if seen else 'NOT FOUND':9} {name}: {' / '.join(next(iter(ok))) if len(ok) == 1 else f'{len(ok)} allowed'} in {sum(seen.values())} places" + (f" ({', '.join(seen)})" if seen else ""))
 if tests and tests <= said: bad += 1; print("MISMATCH tests: the write-ups say more than", said, "and this run has", tests)
+if not tests: print("\nNOT CHECKED: the test total. Give TESTS=<total> to check it")
 print("\nmismatches:", bad); sys.exit(bad > 0)
 ```
 
@@ -115,8 +129,19 @@ research MN 6 of 62 sellers 4 low None | strict 2 loose 14
 research CA 3 of 175 sellers 2 low None | strict 1 loose 8
 research OR 3 of 133 sellers 2 low 1 | strict 1 loose 16
 research WA 4 of 132 sellers 4 low 3 | strict 3 loose 14
-research sellers 19 skipped 87 rows 500 | tests in this run 558
+research sellers 19 skipped 87 rows 500 | tests in this run 559
 
+ok        results table, reader set 1: 67 / 57 / 75 / 15 / 9 / 23 / 18 in 1 places (DEVPOST.md)
+ok        results table, exact names: 12 / 7 / 20 / 0 / 0 / 4 / 88 in 1 places (DEVPOST.md)
+ok        results table, reader set 2: 88 / 80 / 93 / 0 / 0 / 4 / 12 in 1 places (DEVPOST.md)
+ok        audit rate and its range: 8.1 / 3.8 / 16.6 in 1 places (DEVPOST.md)
+ok        seller table, Minnesota: 6 / 62 / 4 in 1 places (DEVPOST.md)
+ok        seller table, California: 3 / 175 / 2 in 1 places (DEVPOST.md)
+ok        seller table, Oregon: 1 / 3 / 133 / 1 / 2 in 1 places (DEVPOST.md)
+ok        seller table, Washington: 3 / 4 / 132 / 3 / 4 in 1 places (DEVPOST.md)
+ok        app matcher, in the summary: 27 in 1 places (DEVPOST.md)
+ok        reader set 2, wrong out of answered: 0 / 88 in 1 places (DEVPOST.md)
+ok        audit shops, in the summary: 6 in 1 places (DEVPOST.md)
 ok        list rows: 6,150 in 4 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, page /method)
 ok        rows and plants: 6,150 / 1,744 in 1 places (DEVPOST.md)
 ok        lists: 85 in 14 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, README.md, video/narration.json, page /method)
@@ -169,7 +194,7 @@ mismatches: 0
 | N13 | **48** states and D.C. with native-swap lists (was 45), **1,928** (was 1,768) plant-and-state swap lists | How I built it | `public-data/live/swaps_by_state.json` | probe: key count 45, sum of per-state plant counts 1768 (FACTS F06, F07). Rechecked Dec 23 after ash and elm came out: same counts. ck1 080 added 40 each for AR, CO, DC and KS. Most flagged plants have no swap: in California 13 of the 517 do; over all places about 8% of plant-and-place pairs (rough count, ck1 140; don't publish the percent) |
 | N14 | **50** plants pasted at once | What it does | `lib/check.ts` → `MAX_LINES` | FACTS F45 |
 | N15 | I checked the Terms of **10** shops: **4** forbid bots, **2** wouldn't load (so 8 were read) | Challenges | `~/Hackathons/_data/cracklehacks/private-prep/SELLER-TERMS.md` (moved out of the repo) | FACTS F40–F42 The notes name shops, so they can't be linked or put in this repo |
-| N16 | **More than 550** automated tests (558 counted; was 553, 445, 305, 225) · 161 in the Dec 22 video script · 122 in older drafts | How I built it, judge's map, video S10 | `tests/*.test.ts` | `npx vitest run` on next, Dec 23 2026 (ck1 070): 20 files, 200 passed. After ck1 080: 21 files, 225 tests. After ck1 100 (all branches together, Dec 23): 25 files, 305 tests. On next @ b1bd488 (ck6 085, Dec 23): 29 files, 445 tests. On next @ af8dcb0 (ck1 140, Dec 23): 35 files, 553 tests. On `ck2-judge-bundle` (ck2 200, Dec 23): 36 files, 558 tests. The words say "more than 550" so they stay true when more tests are added. `video/narration.json` says it too since ck2 200 |
+| N16 | **More than 550** automated tests (559 counted; was 553, 445, 305, 225) · 161 in the Dec 22 video script · 122 in older drafts | How I built it, judge's map, video S10 | `tests/*.test.ts` | `npx vitest run` on next, Dec 23 2026 (ck1 070): 20 files, 200 passed. After ck1 080: 21 files, 225 tests. After ck1 100 (all branches together, Dec 23): 25 files, 305 tests. On next @ b1bd488 (ck6 085, Dec 23): 29 files, 445 tests. On next @ af8dcb0 (ck1 140, Dec 23): 35 files, 553 tests. On `ck2-judge-bundle` (ck2 200, Dec 23): 36 files, 559 tests. The words say "more than 550" so they stay true when more tests are added. `video/narration.json` says it too since ck2 200 |
 | N17 | **18 months** (Dr. Huebner's study) | The app's Fix my cart card (`lib/swap-notes.ts`); no longer in the write-up | `docs/experts/EXPERTS.md` | her exact words, quoted in context |
 | N18 | **61%** of **1,285** invasive plants still sold, **1,330** sellers (Beaury et al. 2021) | Inspiration | cited paper, link opened by ck6 research step (see RUBRIC.md "Citations") | from the paper's abstract; see the citation note for the exact sentence |
 | N19 | **Dec 20 to 23, 2026** lists checked (was Dec 20; 8 lists were added Dec 23). The site footer prints the newest day, Dec 23. California's 4 lists are all Dec 20, so the 517 at the start of the video keeps Dec 20 | What it does, video | `public-data/live/bundle.json` → `read_on` on each row: 2026-12-20 for 77 lists, 2026-12-23 for the other 8 | the recount script above |

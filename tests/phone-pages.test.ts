@@ -26,3 +26,10 @@ it("a screen reader does not read the plus and minus signs on /audit", () => {
   // the plain sign comes first, for browsers that don't know the second form
   expect(pages.audit[1].match(/content:"([+–])"; content:"\1" \/ "";/g)).toHaveLength(2);
 });
+
+it("the card's gaps grow with its links, so a link never covers its neighbours on a tablet", () => {
+  const card = read("extension/src/content.ts");
+  expect(card).toContain('roomy = thumbs()');
+  // every padding that makes room for a big link follows the same test as the big link itself
+  for (const line of card.split("\n").filter((l) => /padding:1[0-3]px 0/.test(l) && l.includes("?"))) expect(line).toMatch(/\b(roomy|thumbs\(\)) \?/);
+});

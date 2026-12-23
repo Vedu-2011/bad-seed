@@ -13,7 +13,7 @@ let bad = 0, scans = 0;
 const scan = async (page, name) => {
   scans++;
   const found = (await new AxeBuilder({ page }).analyze()).violations.filter((v) => ["serious", "critical"].includes(v.impact));
-  const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (over > 0) { bad++; console.log("FAIL", name, "sideways scroll", over); }
   for (const v of found) { bad++; console.log("FAIL", name, v.id, v.nodes.slice(0, 3).map((n) => `${n.target} | ${n.any[0]?.message ?? ""}`).join("\n   ")); }
 };
