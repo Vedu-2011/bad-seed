@@ -78,7 +78,7 @@ export default function Data() {
         <a href="/data/state-lists.csv" download>State lists (CSV)</a>
         <a href="/data/stats.json" download>Every number (JSON)</a>
       </p>
-      <p className="note">Free to use if you give credit (<a href="/data/LICENSE-DATA.md" download>CC BY 4.0</a>).</p>
+      <p className="note">Free to use if you give credit (<a className={s.tall} href="/data/LICENSE-DATA.md" download>CC BY 4.0</a>).</p>
 
       <h2>Minnesota</h2>
       <p>{mn.plants_counted - special} of the {mn.plants_counted} are prohibited or restricted. The other {special} are specially regulated: they can still be sold, with extra rules.</p>
@@ -108,18 +108,18 @@ export default function Data() {
       <p>{curly(liveSentence(live as LiveRecheck))}</p>
 
       <h2>What this doesn’t show</h2>
-      <ul>
+      <ul className={s.list}>
         <li>It doesn’t say any seller broke a law. It shows what a state list prints and what a shop page prints.</li>
         <li>I bought nothing, so I can’t say what would arrive or what a checkout would block.</li>
         <li>It’s a sample of sellers on one day. Listings may have changed since.</li>
       </ul>
 
       <h2>For researchers</h2>
-      {stats.seller_names !== "named" && <p>Sellers are numbered in this file, not named. Researchers can <a href={ISSUES_URL} target="_blank" rel="noreferrer">request the full version on GitHub</a>, with seller names and listing URLs.</p>}
+      {stats.seller_names !== "named" && <p>Sellers are numbered in this file, not named. Researchers can <a className={s.tall} href={ISSUES_URL} target="_blank" rel="noreferrer">request the full version on GitHub</a>, with seller names and listing URLs.</p>}
       <p>Two research projects on the same problem:</p>
-      <ul>
-        <li><a href="https://mitppc.umn.edu/research/research-projects/spread-invasive-plants-minnesota-through-e-commerce" target="_blank" rel="noreferrer">Spread of invasive plants into Minnesota through e-commerce</a>, Minnesota Invasive Terrestrial Plants and Pests Center.</li>
-        <li><a href="https://doi.org/10.3897/neobiota.87.104472" target="_blank" rel="noreferrer">Weed wide web: characterising illegal online trade of invasive plants in Australia</a>, NeoBiota, 2023.</li>
+      <ul className={s.list}>
+        <li><a className={s.tall} href="https://mitppc.umn.edu/research/research-projects/spread-invasive-plants-minnesota-through-e-commerce" target="_blank" rel="noreferrer">Spread of invasive plants into Minnesota through e-commerce</a>, Minnesota Invasive Terrestrial Plants and Pests Center.</li>
+        <li><a className={s.tall} href="https://doi.org/10.3897/neobiota.87.104472" target="_blank" rel="noreferrer">Weed wide web: characterising illegal online trade of invasive plants in Australia</a>, NeoBiota, 2023.</li>
       </ul>
     </>
   );
