@@ -29,28 +29,31 @@ const QUOTES = /['‘’"“”]/g;
 /** Letter case, spaces and quotes don't matter: 'Fire Ball' = FireBall = fireball. */
 export const cultivarKey = (text: string): string => normalizeKey(text.replace(QUOTES, " ")).replace(/ /g, "");
 
+/** Words that say nothing about which variety it is. */
+const PLAIN = /^(?:shrubs?|plants?|live)$/;
+export interface ExemptName { name: string; sure: boolean }
 /**
- * Which of a list's exempt names the typed text means, or "". Shops print a plant's code name and its trade name together
- * ("'NCEA1' Fire Ball Seedless® PP28,641"), so a match needs either a code name (it has a number, and belongs to one plant only)
- * or exempt names that cover every word. "Aurea Nana" is another plant than the exempt 'Aurea', so a leftover word means no match.
+ * Which of a list's exempt names the typed text means, or null. Shops print a plant's code name and its trade name together
+ * ("'NCEA1' Fire Ball Seedless® PP28,641"), so it is sure only when exempt names, and the plant's own names, cover every word.
+ * With other words left ("'Compactus', compare NCEA1", or "Aurea Nana", another plant than 'Aurea') it is not sure, so never "exempt".
  */
-export function exemptNameIn(names: string[], typed: string): string {
-  const whole = names.find((n) => cultivarKey(n) === cultivarKey(typed));
-  if (whole) return whole;
-  const words = normalizeKey(typed.replace(QUOTES, " ").replace(/\b(?:US)?PP(?:AF)?\s?#?[\d,]*/g, " ")).split(" ").filter(Boolean);
-  const covered = words.map(() => false);
-  const hits: string[] = [];
-  for (const name of names) {
-    const key = cultivarKey(name);
+export function exemptNameIn(names: string[], typed: string, plantNames: string[] = []): ExemptName | null {
+  const words = normalizeKey(typed.replace(QUOTES, " ")).split(" ").filter(Boolean);
+  const covered = words.map((w) => PLAIN.test(w));
+  const cover = (key: string): boolean => {
+    let hit = false;
     for (let from = 0; key && from < words.length; from++) {
       for (let to = from + 1; to <= words.length; to++) {
-        if (words.slice(from, to).join("") !== key) continue;
-        hits.push(name);
-        covered.fill(true, from, to);
+        if (words.slice(from, to).join("") === key) { covered.fill(true, from, to); hit = true; }
       }
     }
-  }
-  return hits.find((n) => /\d/.test(n)) ?? (covered.every(Boolean) ? hits[0] ?? "" : "");
+    return hit;
+  };
+  // The longest name first, so the answer quotes "Fire Ball Seedless" and not a part of it.
+  const hits = [...names].sort((a, b) => cultivarKey(b).length - cultivarKey(a).length).filter((n) => cover(cultivarKey(n)));
+  if (!hits.length) return null;
+  for (const n of plantNames) cover(cultivarKey(n));
+  return { name: hits[0], sure: covered.every(Boolean) };
 }
 
 /** The known cultivar row of this plant that the text names, or null. */
@@ -76,7 +79,7 @@ const SOME_LEFT_OUT = /\bexcept all cultivars\b|\bexcept male cultivars\b|\bcult
 
 const namesIn = (list: string): string[] => list.split(/,?\s+and\s+|,\s*/).map((n) => n.replace(QUOTES, "").trim()).filter(Boolean);
 
-export function lawCultivarRule(e: ListEntry, cultivar: string): LawCultivarRule {
+export function lawCultivarRule(e: ListEntry, cultivar: string, plantNames: string[] = []): LawCultivarRule {
   const want = cultivarKey(cultivar);
   if (!want) return null;
   for (const line of e.limits ?? []) {
@@ -86,8 +89,8 @@ export function lawCultivarRule(e: ListEntry, cultivar: string): LawCultivarRule
     if (only) return namesIn(only[1]).some((n) => cultivarKey(n) === want) ? null : { kind: "depends", words };
     const named = NAMED_EXCEPT.exec(words);
     if (named) {
-      const hit = exemptNameIn(namesIn(named[1]), cultivar);
-      if (hit) return { kind: "exempt", name: hit };
+      const hit = exemptNameIn(namesIn(named[1]), cultivar, plantNames);
+      if (hit) return hit.sure ? { kind: "exempt", name: hit.name } : { kind: "depends", words };
     }
     if (SOME_LEFT_OUT.test(words)) return { kind: "depends", words };
   }

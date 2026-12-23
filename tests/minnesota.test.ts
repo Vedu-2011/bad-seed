@@ -1,9 +1,11 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import data from "../data/state-lists.json";
+import { checkList } from "../lib/check";
 import { loadBundle, loadIndex } from "../lib/data";
 import { compactBundle, expandBundle } from "../lib/ext-bundle";
 import { indexFor, nameOnlyFor, type NameOnly } from "../lib/match";
+import { readPage } from "../lib/pagename";
 import { parseCsv } from "../lib/research";
 import { verdictFor } from "../lib/verdict";
 
@@ -58,7 +60,21 @@ describe("Minnesota's official noxious weed list", () => {
     for (const name of ["Euonymus alatus 'Fire Ball'", "Euonymus alatus 'Seedless'", "Burning bush Fire Ball", "Euonymus alatus 'Compactus' Fire Ball"]) expect([name, v(name).rung]).toEqual([name, "BAN"]);
     expect(v("Berberis thunbergii 'Aurea'", "NJ").reason).toMatch(/exempt variety/);
     expect(v("Berberis thunbergii 'Aurea Nana'", "NJ").reason).not.toMatch(/exempt variety/); // another plant than 'Aurea'
-    expect(v("Miscanthus sinensis 'NCMS1' My Fair Maiden", "NJ").reason).toMatch(/exempt variety/); // the code name is enough
+  });
+  const SURE = [["Euonymus alatus Fire Ball Seedless® PP28,641", "MN"], ["Euonymus alatus 'Fire Ball Seedless' PP28,641", "MN"], ["Euonymus alatus 'Fire Ball Seedless' Burning Bush", "MN"], ["Euonymus alatus 'Fire Ball Seedless' Shrub PPAF", "MN"], ["Fire Ball Seedless® Burning Bush PP28,641", "MN"], ["Fire Ball Seedless™ Burning Bush", "MN"], ["Euonymus alatus Fire Ball Seedless™", "MN"], ["Euonymus alatus 'ZeroSeed' ZeroSeed Blaze™", "MN"], ["Euonymus alatus ZeroSeed Blaze (TM)", "MN"], ["Caragana arborescens Green Spires™", "MN"], ["Ligustrum sinense 'Sunshine' PP20,379", "FL"], ["Ligustrum sinense Sunshine™", "FL"], ["Rhamnus frangula Fine Line™", "PA"]];
+  // An exempt name next to other words: never "exempt" (it could be a barred variety), never "banned" (it could be the exempt one).
+  const UNSURE = [["Euonymus alatus 'Compactus' (compare NCEA1)", "MN"], ["Euonymus alatus 'Compactus' not NCEA1", "MN"], ["Euonymus alatus 'Compactus' and 'NCEA1' 2 pack", "MN"], ["Euonymus alatus 'Fireball' NCEA1", "MN"], ["Berberis thunbergii 'Crimson Pygmy' like UCONNBTCP4N", "MN"], ["Berberis thunbergii 'Crimson Pygmy' like UCONNBTCP4N", "NJ"], ["Euonymus alatus Fire Ball Seedless Dwarf", "MN"]];
+  const page = (title: string, st: string) => { const r = readPage({ jsonLd: [], ogTitle: title, h1: title, labelled: null }, index)!; return v(r.name, st); };
+  const list = (title: string, st: string) => checkList(title, st).items.map((i) => i.v);
+  it.each(SURE)("shop title “%s” in %s is the exempt variety, on the site and on a shop page", (title, st) => {
+    const got = [...list(title, st), page(title, st)];
+    expect(got).toHaveLength(2);
+    for (const x of got) expect(x.reason).toMatch(/exempt variety/);
+  });
+  it.each(UNSURE)("shop title “%s” in %s says it depends", (title, st) => {
+    const got = [...list(title, st), page(title, st)];
+    expect(got).toHaveLength(2);
+    for (const x of got) { expect(x.rung).toBe("VAR"); expect(x.reason).not.toMatch(/exempt variety/); }
   });
   it("wild carrot's row says garden carrot is the same species", () => {
     expect(v("Wild carrot").top!.limits!.join(" ")).toMatch(/Garden carrot is the same species/);
@@ -86,7 +102,7 @@ describe("eastern burning bush is the native wahoo", () => {
   it("an origin word alone is never read as a variety of a listed plant", () => {
     for (const name of ["Native burning bush", "American burning bush", "North American Burning Bush", "US Native Burning Bush", "U.S. Native Burning Bush", "Indigenous burning bush"]) {
       expect(v(name).rung).toBe("CT");
-      expect(v(name).reason).toMatch(/different plant.*The plant without that word is Euonymus alatus: banned from sale in Minnesota\./);
+      expect(v(name).reason).toMatch(/different plant.*The shorter name means Euonymus alatus: banned from sale in Minnesota\./);
     }
     expect(v("Pink Cascade Butterfly Bush", "OR").usda_symbol).toBe("BUDA2"); // a trade name still is
   });

@@ -307,7 +307,7 @@ function headMatch(words: string[], typed: string[], index: NameIndex): Omit<Nam
 
 const MAX_VARIETY_WORDS = 3;
 /** Words that often mark a different plant, not a variety: "native burning bush" is not a kind of the invasive one. */
-const ORIGIN = /^(?:native|indigenous|american|north|eastern|western|northern|southern|canadian|us|u|s|usa)$/i;
+const ORIGIN = /^(?:native|indigenous|american|north|south|eastern|western|northern|southern|canadian|us|usa)$/i;
 /**
  * Shop titles often put a trade name before the plant type: "Pink Cascade Butterfly Bush".
  * If the last 2+ words are a COMMON name for exactly one plant and at most 3 words come before it, check that plant
