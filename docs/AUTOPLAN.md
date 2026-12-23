@@ -1,6 +1,6 @@
 # AUTOPLAN — CrackleHacks 2026 (written Sat Dec 19 2026 ~6:30 PM PT by the planner, thread "Auto-plan every new hackathon")
 Template: _coord/autoplan/TEMPLATE.md. Details already built: PLAN.md, prep/SPEC.md (screens, extension, actions, presentation),
-prep/TESTCASES.md, prep/STATE-LISTS-VERIFIED.csv, prep/SELLERS.md, prep/NAMES.md, prep/JUDGES.md, prep/COPY.md.
+prep/TESTCASES.md, prep/STATE-LISTS-VERIFIED.csv, prep/NAMES.md, prep/COPY.md. (Shop and judge notes are kept outside this repo.)
 
 ## 0. Verdict
 LOCKED IDEA (planner, Dec 19 6:30 PM PT, Vedhanth asked the planner to lock confidently): **Bad Seed** — a Chrome extension that
@@ -29,9 +29,7 @@ Status: LOCKED. Build starts Sun Dec 20 8:15 AM PT (queue/_paused/CK-START.md).
 
 ## 2. Judges + organizers
 - Judges (Devpost): Dinesh Sinnathamby CIO, Roy Lu CTO, Richard Liu COO, Affan Nadeem CFO — all "@ Hyperlattice".
-- Organizer: Devpost org "Hyperlattice"; manager contact is a personal Gmail (Dinesh). Devpost API search: CrackleHacks is
-  Hyperlattice's ONLY event (first edition). hyperlattice.com is a for-sale domain (prep/JUDGES.md). Web search Dec 18 + Dec 19:
-  no public profiles for the four names tied to Hyperlattice. Read: very likely a small student-run group, first event.
+- Organizer: Hyperlattice (Devpost). First event.
 - What this panel rewards (inferred from titles + rubric, not from their work): a demo that obviously works in seconds, clean
   design, a clear "why it matters" number, and visible tech depth (architecture diagram, test score). Don't over-index on ecology
   jargon. Never claim anything about the judges personally.

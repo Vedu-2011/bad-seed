@@ -55,7 +55,7 @@ state. If it is, the card shows what to plant instead, plus the two action butto
   on a shop, the popup asks "Check plant pages on {domain}?" No blanket `<all_urls>` at install.
 - It reads only the page the user already opened, in their own browser. It does not crawl, open other pages, click, add to cart
   or store page content. The session list (X3) keeps plant name + domain + time only, in `chrome.storage.session` on the device, so it is cleared when the browser closes.
-- **Shop Terms (SELLER-TERMS.md):** several shops ban robots and scrapers. An extension that reads the one page the person is viewing
+- **Shop Terms (my private shop-terms notes):** several shops ban robots and scrapers. An extension that reads the one page the person is viewing
   is not a crawler, but this is a judgment call → open question 5. The extension must never auto-browse or automate a shop page.
 - Store review can take days. Ship the zip on day 1 and submit to the Chrome Web Store as unlisted on day 2 (open question 6).
   The demo never depends on store approval: the X6 demo shop and the unpacked zip are always the fallback.
@@ -178,7 +178,7 @@ Empty / edge states:
 Only built from the audit data file; every number below is computed, with "checked on" dates.
 1. Headline sentence COPY A-1, e.g. "{N} of {M} plant listings I checked at {K} online shops were on a ban list in at least one state
    they ship to." (numbers from data).
-2. "How I checked" (COPY A-3): which shops, how many pages, the date range, robots.txt + Terms respected. **Per SELLER-TERMS.md only
+2. "How I checked" (COPY A-3): which shops, how many pages, the date range, robots.txt + Terms respected. **Per my private shop-terms notes only
    Nature Hills was clearly OK to read automatically on Dec 18; 4 of 10 shops' Terms forbid bots.** The page must say which shops
    were read by program, which by hand, and which were skipped because their Terms say no (COPY A-4). Never name a shop as
    "breaking the law": a listing on a ban list is not proof a shop ships it into that state (many shops block by ZIP). Say that (COPY A-6).
@@ -217,7 +217,7 @@ for the user's state. Each swap comes with real links where to buy it, plus Copy
      by hand, with the date checked).
   3. **A national native-plant finder** if ck2 finds a good one with Terms that allow linking. Otherwise leave it out.
   No affiliate links, no prices, no stock claims. Say "may carry it", never "in stock".
-- **The app does not change the shop's real cart.** Automating a shop's cart would mean a bot acting on the shop's site (SELLER-TERMS).
+- **The app does not change the shop's real cart.** Automating a shop's cart would mean a bot acting on the shop's site (my private shop-terms notes).
   Fixed cart outputs: **Copy list** (plain text with links), **Print**, **Share link** (`/cart?...` URL, no account, nothing stored).
 - **Rules:** a swap must not be on ANY list for that state (S5 rule, tested). If there's no swap for a plant, show COPY W-4 in that row.
   Never remove a plant from the list silently.
@@ -309,9 +309,9 @@ Backup if wifi dies: the same flow in the recorded video; the sample carts work 
    WA quarantine WAC 16-752, 7 CFR 360). Planner OK?
 3. California CDFA "A/B/C rated" weeds that are NOT marked CCR 4500 (giant hogweed, yellow flag iris): I treat them as rung 2 with
    the words "California rates it a weed pest" (COPY V-2b). Alternative: rung 5. Planner pick.
-4. The audit method after SELLER-TERMS.md (permission emails vs hand count vs only Nature Hills). S6 copy is written to work with
+4. The audit method after my private shop-terms notes (permission emails vs hand count vs only Nature Hills). S6 copy is written to work with
    any of the three.
-5. (job 040) **Shop Terms vs the extension.** Several shops' Terms ban "robots, spiders, scrapers" (SELLER-TERMS.md). My reading: an
+5. (job 040) **Shop Terms vs the extension.** Several shops' Terms ban "robots, spiders, scrapers" (my private shop-terms notes). My reading: an
    extension that reads only the one page the person opened, in their own browser, with no crawling, clicking or storing, is a
    reading aid, not a robot. That is a judgment, not legal advice. Safest choice taken in this spec: optional per-shop permission,
    no automation, nothing stored. Planner/Vedhanth OK?
