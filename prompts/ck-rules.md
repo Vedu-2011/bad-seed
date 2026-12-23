@@ -17,3 +17,4 @@
 - Commit messages: no Co-Authored-By or Claude-Session trailers (Vedhanth, Dec 21).
 - Follow the temporary Codex rule in ~/Hackathons/CLAUDE.md (line ~175). (Codex is nearly out until Sun Dec 27: one Codex review per project, right before its final merge; a fresh Claude subagent reviewer for every other push.)
 - Video voice: his own voice only (no AI voices, Vedhanth Dec 22). No Kokoro, macOS say, ElevenLabs or any TTS, even in drafts; captions-only until he records.
+- CLEANUP (Vedhanth Dec 22, so runners can keep going all night): When the job ends, delete its own rebuildable files (.next, node_modules in throwaway worktrees, .netlify/deploy, temp renders, caches). Never delete source, data, git history or backups.
