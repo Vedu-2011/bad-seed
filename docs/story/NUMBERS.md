@@ -27,13 +27,16 @@ J = lambda p: json.load(open(p))
 n = lambda x: f"{x:,}"
 # 1. Count everything again from the data.
 b = J("public-data/live/bundle.json"); E = b["entries"]; swaps = J("public-data/live/swaps_by_state.json")
-a = J("public/data/audit-public.json"); c = a["counts"]; s = J("data/research/stats.json"); S = {t["state"]: t for t in s["states"]}
+a = J("public/data/audit-public.json"); shops = J("public/data/audit-by-shop.json")["shops"]; c = a["counts"]; s = J("data/research/stats.json"); S = {t["state"]: t for t in s["states"]}
 today = s["read_date_pt"]
+top = max(shops, key=lambda x: x["page_confirms_species"]); rest = [x for x in shops if x is not top] # the audit without its biggest shop
+r_of, r_hit, r_shops = sum(x["page_confirms_species"] for x in rest), sum(x["open_and_sale_ban_in_force"] for x in rest), sum(x["open_and_sale_ban_in_force"] > 0 for x in rest)
 key = lambda e: (e["state"], e["list_name"])
 lists = {key(e) for e in E}; places = {e["state"] for e in E} - {"US"}; states = len(places - {"DC"})
 eff = C.Counter(e["legal_effect"] for e in E)
 ban = sorted({e["state"] for e in E if e["legal_effect"] == "sale_ban" and e.get("sale_quote")})
-ca = [e for e in E if e["state"] in ("CA", "US")]; mn = C.Counter(e["legal_effect"] for e in E if e["state"] == "MN")
+ca = [e for e in E if e["state"] in ("CA", "US")]; law = {e["usda_symbol"] for e in ca if e["legal_effect"] != "advisory"}; advice = {e["usda_symbol"] for e in ca} - law
+mn = C.Counter(e["legal_effect"] for e in E if e["state"] == "MN")
 days = {d: len({key(e) for e in E if e["read_on"] == d}) for d in sorted({e["read_on"] for e in E})}
 score = lambda p: [J(p)[k] for k in ("right", "wrong", "cant_tell")]
 set1, set2, set2ai = (score(f"public/benchmark/resolver-{x}.json") for x in ("heldout", "frozen-sealed-v2", "ai-sealed-v2"))
@@ -46,17 +49,18 @@ tests = int(os.environ.get("TESTS", 0)); said = 550
 print("list rows", len(E), dict(eff)); print("plants", len(b["taxa"]), "| lists", len(lists), "| by day read", days)
 print("states with a list", states, "+ DC", "DC" in places, "| sale ban with a quote", len(ban), " ".join(ban))
 print("sale-ban rows with no quote", sum(e["legal_effect"] == "sale_ban" and not e.get("sale_quote") for e in E), "| rows with no printed date", sum(e["as_of"] == "not printed" for e in E))
-print("California: plants", len({e["usda_symbol"] for e in ca}), "| lists", len({key(e) for e in ca}), "|| Minnesota", dict(mn))
+print("California: plants", len({e["usda_symbol"] for e in ca}), "| on a law list", len(law), "| advice only", len(advice), "| lists", len({key(e) for e in ca}), "|| Minnesota", dict(mn))
 print("swap places", len(swaps), "| swap lists", sum(map(len, swaps.values())), "| offices", offices, "| paste limit", paste)
 print("name reader set 1", set1, "set 2", set2, "set 2 with AI", set2ai, "| exact names", base, "| app matcher", app)
 print("audit", {k: c[k] for k in ("sellers_read", "listings_read", "matched_to_usda_plant", "on_a_state_law_list_by_resolver", "page_confirms_species", "page_blocks_every_listed_state", "open_and_sale_ban_in_force", "sale_ban_listings_by_shop_count")}, "| shops add up", sum(x["listings_read"] for x in a["shops"]) == c["listings_read"])
+print("audit without the biggest shop", r_hit, "of", r_of, f"{100 * r_hit / r_of:.1f}%", "at", r_shops, "of", len(rest), "shops | the biggest one", top["page_confirms_species"], "listings,", top["open_and_sale_ban_in_force"], "found")
 for k, t in S.items(): print("research", k, t["plants_counted"], "of", t["listed_plants"], "sellers", t["sellers_counted"], "low", (t.get("open_question") or {}).get("plants_low"), "| strict", t["if_exclusion_lists_not_counted"], "loose", t["if_general_us_shipping_counted"])
 print("research sellers", s["sellers_checked"], "skipped", skipped, "rows", rows, "| tests in this run", tests or "not given")
 # 2. Find each number in the write-ups, the README and the pages, and compare. (.) groups are the numbers.
 N = r"(\d[\d,]*)"; low = lambda k: S[k]["open_question"]
 trio = lambda x: tuple(map(str, x))
 SCORES = {trio(x) for x in (set1, set2, set2ai, base, app, dev, (25, 9, 66))} # the last one is the extension's own reading (N27), run by hand
-OF = {trio(x) for x in [(c["open_and_sale_ban_in_force"], c["page_confirms_species"]), (c["page_blocks_every_listed_state"], c["page_confirms_species"]), (c["sale_ban_listings_by_shop_count"], c["sellers_read"]),
+OF = {trio(x) for x in [(r_hit, r_of), (r_shops, len(rest)), (c["open_and_sale_ban_in_force"], c["page_confirms_species"]), (c["page_blocks_every_listed_state"], c["page_confirms_species"]), (c["sale_ban_listings_by_shop_count"], c["sellers_read"]),
  *[(S[k]["plants_counted"], S[k]["listed_plants"]) for k in ("MN", "CA")], *[(low(k)["plants_low"], S[k]["plants_counted"], S[k]["listed_plants"]) for k in ("OR", "WA")], (S["CA"]["sellers_counted"], s["sellers_checked"]),
  (app[2], sum(app)), (set1[2], sum(set1)), (cant_ship, rows), (sum(x["rows_checked"] for x in J("data/research/recheck.json")), rows), (52, 55)]} # 52 of 55 is what Minnesota was before its list was loaded: history, kept by hand
 def wilson(k, m, z=1.96): # the 95% ranges in the results table
@@ -71,7 +75,10 @@ CLAIMS = [
  ("results table, reader set 1", rf"name reader, set 1:{ROW}", cells(set1)), ("results table, exact names", rf"exact-name matching, same{ROW}", cells(base)),
  ("results table, reader set 2", rf"name reader, set 2:{ROW}", cells(set2)), ("audit rate and its range", r"\((\d+\.\d)%, range (\d+\.\d)% to (\d+\.\d)%", tuple(f"{x:.1f}" for x in (100 * c["open_and_sale_ban_in_force"] / c["page_confirms_species"], *wilson(c["open_and_sale_ban_in_force"], c["page_confirms_species"])))),
  *[(f"seller table, {S[k]['state_name']}", rf"\| {S[k]['state_name']} \| {N}(?: to {N})? of {N}, from {N}(?: to {N})? sellers", seller_row(k)) for k in S],
- ("app matcher, in the summary", rf"different program, and it got {N}\b", (str(app[0]),)), ("reader set 2, wrong out of answered", rf"set 2 the reader got {N} wrong out of {N}", (str(set2[1]), str(set2[0] + set2[1]))),
+ ("app matcher, next to the reader", rf"own matcher got {N}(?: right)?(?:,| on)", (str(app[0]),)), ("app matcher and exact names, judge's map", rf"own matcher got {N}, plain matching {N}", trio((app[0], base[0]))),
+ ("517 split, law and advice only", rf"{N} are on a law list, .{{0,60}}?other {N} are only on advice", trio((len(law), len(advice)))),
+ ("biggest shop's share", rf"One shop gave {N} of the {N} listings and {N} of the {N} I found", trio((top["page_confirms_species"], c["page_confirms_species"], top["open_and_sale_ban_in_force"], c["open_and_sale_ban_in_force"]))),
+ ("audit without the biggest shop", rf"Without (?:it|that shop),? it's {N} of {N} \((\d+\.\d)%\), at {N} of {N} shops", (str(r_hit), str(r_of), f"{100 * r_hit / r_of:.1f}", str(r_shops), str(len(rest)))), ("reader set 2, wrong out of answered", rf"set 2 the reader got {N} wrong out of {N}", (str(set2[1]), str(set2[0] + set2[1]))),
  ("audit shops, in the summary", rf"I checked {N} online plant shops", (str(c["sellers_read"]),)),
  ("list rows", rf"{N}\s+list rows", (n(len(E)),)), ("rows and plants", rf"That's {N} rows tied to {N} USDA plants", (n(len(E)), n(len(b["taxa"])))),
  ("lists", rf"(?<!on )(?<!MN\.)\b(\d\d)\s+(?:state and federal |plant )?lists\b(?! \(|, checked|, 2026)(?!.{{0,3}}and 2026)", (n(len(lists)),)), ("states", rf"(?<!all )\b{N} states(?: and|,) (?:Washington, D\.C\.|D\.C\.|DC)", (str(states),)),
@@ -178,6 +185,7 @@ mismatches: 0
 | # | Number as written | Where it is used | File (repo path unless marked) | How computed |
 |---|---|---|---|---|
 | N1 | **6 of 74** listings, 3 of 6 shops (ck3's exact sentence) | tagline area, Accomplishments, results table, video 1:40 | `public/data/audit-public.json` → `headline_sentences[0]`, `counts.open_and_sale_ban_in_force` = 6, `counts.page_confirms_species` = 74, `counts.sale_ban_listings_by_shop_count` = 3, `counts.sellers_read` = 6 | read directly. Same as FACTS F28, F24, F29, F20, F34. `/audit` renders it via `lib/audit.ts` |
+| N1b | Without the biggest shop: **3 of 38** (7.9%), at 2 of 5 shops. That shop gave **36** of the 74 listings and 3 of the 6 | under the results table, Accomplishments, `/audit` | `public/data/audit-by-shop.json`, made by `scripts/audit-by-shop.py` from the private audit files | recounted Dec 23 2026 (ck2 210). The 3 are all Scotch broom open to California, where 3 CCR 3060.3 says a noxious weed "may not be produced, held or offered for sale as nursery stock" |
 | N2 | **15,465** listings read | How I built it | `public/data/audit-public.json` → `counts.listings_read` | read directly (FACTS F21) |
 | N3 | **2,181** listings tied to a USDA plant | How I built it | `public/data/audit-public.json` → `counts.matched_to_usda_plant` | read directly (FACTS F22). 112 of the 2,181 were on a state law list (`counts.on_a_state_law_list_by_resolver`); only those product pages were opened, and 74 name the same species |
 | N4 | **32 of 74** blocked by the seller in every listed state | Accomplishments (the fair side) | `public/data/audit-public.json` → `counts.page_blocks_every_listed_state` | read directly (FACTS F25). Never written as a problem count |
@@ -210,7 +218,7 @@ Lead with Minnesota and California. Oregon and Washington are always a range, wi
 | # | Number as written | Where it is used | Key in stats.json | Notes |
 |---|---|---|---|---|
 | N22 | Minnesota **6 of 62**, 4 sellers | opener, results, Accomplishments | `states[MN].plants_counted` / `listed_plants` / `sellers_counted` | 2 of the 6 are specially regulated and can still be sold with extra rules (`plants_counted_by_kind`). 2 without rows that rest on a list of excluded states (`if_exclusion_lists_not_counted`); 14 with general U.S. shipping counted (`if_general_us_shipping_counted`) |
-| N23 | California **3 of 175**, 2 sellers | opener, results, Accomplishments | `states[CA]`, same keys | Being on California's list is not by itself a sale ban. 1 and 8 under the other two shipping rules |
+| N23 | California **3 of 175**, 2 sellers | opener, results, Accomplishments | `states[CA]`, same keys | A separate state rule, 3 CCR 3060.3, bars selling plants on California's noxious weed list as nursery stock (read Dec 23 2026 on Cornell LII; CDFA's own page says the same: https://pi.cdfa.ca.gov/pqm/manual/htm/107.htm). All 3 plants were sold as seed (the saved pages say so), and the rules next to it (3060.1, 3060.2) speak of nursery stock "other than seed", so I don't say those 3 sales are banned. 1 and 8 under the other two shipping rules |
 | N24 | Oregon **1 to 3 of 133**, 1 to 2 sellers | results | low: `states[OR].open_question.plants_low` / `sellers_low`; high: `plants_counted` / `sellers_counted` | Low end if the state reads "agricultural seed" (ORS 633.511) to cover the 2 sold as tree or shrub seed |
 | N25 | Washington **3 to 4 of 132**, 3 to 4 sellers | results | same keys under `states[WA]` | Low end if the state exempts all fennel, not just the bulbing kind |
 | N26 | **19** sellers read, **87** skipped | opener, results | `sellers_checked`; sum of `sellers_skipped` (28 + 9 + 9 + 30 + 11) | Sellers are numbered, never named |
@@ -224,6 +232,8 @@ Lead with Minnesota and California. Oregon and Washington are always a range, wi
   public-data/live/bundle.json (as_of 2026-12-20) for CA = 517 distinct USDA plants on 4 lists (California's lists + the federal list),
   past-end-date and seed-law rows left out; probe run Dec 23 2026. Same number as the home page hero ("N plants are on a noxious or
   invasive plant list in California"). Always say "in California": other states give other numbers.
+  The split (ck2 210, Dec 23): **265** are on a law list (171 on California's own, 111 on the federal one, 17 on both) and **252** are only on
+  advice lists. California's own list has 175 entries; the app ties it to 171 USDA plants.
 - "Online shoppers can still buy some" (tagline and video line 2, Dec 23): 3 plants on California's noxious weed list (joint-vetch, tree of
   heaven, Scotch broom) for sale with shipping to California, from 2 of the 19 sellers I checked, Dec 23, 2026
-  (`data/research/stats.json`). All 3 are in the 517. Keep the word "some". It doesn't say a sale is illegal.
+  (`data/research/stats.json`). All 3 are in the 517, all 3 are named in 3 CCR 4500, and all 3 were sold as seed. Keep the word "some". It doesn't say a sale is illegal.

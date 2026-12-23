@@ -13,14 +13,17 @@ Amy Morey, a research associate at the Minnesota Invasive Terrestrial Plants and
 invasive plants online and have them shipped to Minnesota. About 80% of the invasive plants she and other researchers looked at
 could be bought online, including many that are regulated in Minnesota
 ([CBS Minnesota, Apr 23 2025](https://www.cbsnews.com/minnesota/news/dangers-buying-invasive-plants-online)).
-I checked 6 online plant shops myself: **6 of 74 listings whose pages name a regulated plant leave open a state where that
-state's sale ban is in force today.** Then I checked 19 online plant sellers against state lists:
-**6 of Minnesota's 62 listed plants, and 3 of California's 175, were for sale with shipping to the state that lists them.**
-(175 is California's noxious weed list only. The 517 in my tagline also counts its advice lists and the federal list. The "some" in my tagline is those 3 plants.)
+**The result I'm proudest of comes from real shop pages.** I checked 6 online plant shops myself: **6 of 74 listings whose pages
+name a regulated plant leave open a state where that state's sale ban is in force today.** Then I checked 19 online plant sellers
+against state lists: **6 of Minnesota's 62 listed plants, and 3 of California's 175, were for sale with shipping to the state that
+lists them.**
+(175 is California's noxious weed list only. The 517 in my tagline counts every plant on four lists: 265 are on a law list,
+California's own or the federal one, and the other 252 are only on advice lists. The "some" in my tagline is those 3 plants: joint-vetch,
+tree of heaven and Scotch broom. All 3 are on California's noxious weed list, and all 3 were sold as seed.)
 
-**The result I'm proudest of: on 100 made-up shop titles it had never seen, my shop audit's name reader got 67 right. Plain
-exact-name matching got 12.** (The app's own matcher is a different program, and it got 27. Details and a second, sealed test are
-under Results.)
+**Reading a plant's name off a messy shop title is the hard part.** I tested two programs on the same 100 made-up titles. My shop
+audit's name reader got **67 right, 15 wrong and 18 "Can't tell"**. The app's own matcher got **27 right, 9 wrong and 64 "Can't tell"**.
+Plain exact-name matching got 12 right. (Details and a second, sealed test are under Results.)
 
 ![The Bad Seed card on the made-up demo shop: tree of heaven is "Banned from sale in Pennsylvania", with the state's own words](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/080/2-card-pennsylvania.jpg)
 
@@ -47,7 +50,7 @@ The four judging criteria (25% each), as named on the CrackleHacks page.
 | Criterion | Where to see it |
 |---|---|
 | **Creativity & Innovation** | Try it, steps 1–2: the check happens on the shop page itself, and the words change with the kind of list in your state. Video, about 0:00–0:43. |
-| **Technical Implementation** | "How I built it" below: 85 lists in one data model, one verdict function shared by the site and the extension, a shop-audit name reader tested on titles it never saw (67 vs 12), more than 550 automated tests. [/method](https://bad-seed.vercel.app/method) shows my rules and the shop audit reader's scores. Video, about 1:23. |
+| **Technical Implementation** | "How I built it" below: 85 lists in one data model, one verdict function shared by the site and the extension, a shop-audit name reader tested on titles it never saw (67 right; the app's own matcher got 27, plain matching 12), more than 550 automated tests. [/method](https://bad-seed.vercel.app/method) shows my rules and the shop audit reader's scores. Video, about 1:23. |
 | **Impact & Sustainability** | Fix my cart (native swaps) and Report this listing (Try it, step 3), the 6-shop audit ([/audit](https://bad-seed.vercel.app/audit)), the four-state listing data ([/data](https://bad-seed.vercel.app/data)), and expert advice that changed the app (bottom). Video, about 0:43–2:00. |
 | **Design & Presentation** | One calm card with plain words, this Try-it list, and [/method](https://bad-seed.vercel.app/method), which explains every word the app uses. The video. |
 
@@ -133,15 +136,17 @@ tend to pass or fail together. Counted plant by plant, the 95% range for set 1's
 out of 88 answers, and that still allows about 4% wrong, or more. The titles are made up, so none of this is a score on real shop pages.
 
 **The six shops are not a random sample.** Their range only covers the luck of 74 listings, so 8.1% isn't the rate for all online plant
-shops.
+shops. One shop gave 36 of the 74 listings and 3 of the 6 I found, all Scotch broom open to California. Without that shop it's 3 of 38
+(7.9%), at 2 of 5 shops.
 
 The two name tests scored the shop audit's name reader, a separate program. The app has its own matcher. On the same set 1 titles, the
 paste box got **27 right, 9 wrong and 64 "Can't tell"**, so it says "Can't tell" far more often. I looked at set 1's
 mistakes after the audit reader's first run, so set 2 is the clean one. I tuned on a third set of made-up titles, so I don't count
 that score.
 
-For the audit, Claude read the selling rule of each state a listing left open, from official pages. The app has no quoted line for
-California, Oregon or Washington yet, so there it says "On the noxious weed list", not "Banned from sale".
+For the audit, Claude read the selling rule of each state a listing left open, from official pages. California's is
+[3 CCR 3060.3](https://www.law.cornell.edu/regulations/california/3-CCR-3060.3): a plant on its noxious weed list "may not be
+produced, held or offered for sale as nursery stock" ([the state's own summary](https://pi.cdfa.ca.gov/pqm/manual/htm/107.htm)). The app has no quoted line for California, Oregon or Washington yet, so there it says "On the noxious weed list", not "Banned from sale".
 
 ![How often I read the name right: the two test sets on /method](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/080/4-accuracy-test.jpg)
 
@@ -153,7 +158,7 @@ scientific name (or a listed synonym), shows shipping to that state, and let me 
 | State | Listed plants found for sale, shipping to that state | What that state's list does |
 |---|---|---|
 | **Minnesota** | **6 of 62**, from 4 sellers | 4 are prohibited or restricted. The other 2 are "specially regulated": they can still be sold, with extra rules. |
-| **California** | **3 of 175**, from 2 sellers | A noxious weed list. Being on it is not by itself a ban on sales. |
+| **California** | **3 of 175**, from 2 sellers | A noxious weed list. A separate state rule, 3 CCR 3060.3, bars selling plants on it as nursery stock. All 3 I found were sold as seed, and I couldn't settle whether that rule covers seed. |
 | Oregon | 1 to 3 of 133, from 1 to 2 sellers | The quarantine rule bars sales. 2 of the 3 are sold as tree or shrub seed. Oregon's rule exempts "agricultural seed" (defined in ORS 633.511). If the state reads that to cover them, the count is 1. |
 | Washington | 3 to 4 of 132, from 3 to 4 sellers | The quarantine rule bars sales. 1 of the 4 is common fennel, sold as seed for its leaves or for microgreens. The only fennel Washington's rule exempts is the bulbing kind. The microgreen pages don't say which kind theirs is. If the state exempts all of it, the count is 3. |
 
@@ -178,11 +183,11 @@ the limits are at [/data](https://bad-seed.vercel.app/data).
 **Impact & Sustainability: it helps a buyer do the right thing on the spot (swap the plant, report the listing), and it
 measured a real problem.**
 - A real number from real shop pages: **6 of 74** listings that name a regulated plant leave open a state where its sale ban is in
-  force today. And the fair side: **32 of 74** are blocked by the seller in every state where the plant is on a law list.
+  force today (3 of 38 without the biggest shop). And the fair side: **32 of 74** are blocked by the seller in every state where the plant is on a law list.
 - **6 of 62** Minnesota-listed plants and **3 of 175** California-listed plants found for sale with shipping to that state, as data
   other people can download and check.
 - My shop audit's name reader: **67 right vs 12** for plain name matching, on titles it never saw, and **88 right, 0 wrong** on a
-  sealed set.
+  sealed set. The app's own matcher got 27 right on the first set, so that's the part to improve.
 - Advice from five experts is below; three of them changed the app within days.
 
 ## What I learned

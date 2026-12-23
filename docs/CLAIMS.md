@@ -112,6 +112,7 @@ The times in the judge's map moved.
 |---|---|---|---|
 | 6 of 74 listings leave open a state where its sale ban is in force | D16, D121, D161, R23 | `public/data/audit-public.json:8,12,21` | PROVEN |
 | 6 of 74 is 8.1%, range 3.8% to 16.6%, and the six shops are not a random sample | Results table and under it | Wilson range from `public/data/audit-public.json:8,12`. I picked the shops; nobody drew them at random | PROVEN |
+| Without the biggest shop: 3 of 38 (7.9%), at 2 of 5 shops | Under the results table, Accomplishments, `/audit` | `public/data/audit-by-shop.json`; a test in `tests/review-050.test.ts` adds it up | PROVEN |
 | At 3 of 6 shops | D121 | `public/data/audit-public.json:4,18` | PROVEN |
 | Italian arum, butterfly bush, Scotch broom; CA, OR, WA | D121 | `public/data/audit-public.json:21`. A judge may ask why the app doesn't say "Banned from sale" for these: see the note under this table | PROVEN |
 | 32 of 74 are blocked by the seller in every state where the plant is on a law list | D162 | `public/data/audit-public.json:9,23` | PROVEN |
@@ -124,8 +125,9 @@ The times in the judge's map moved.
 | ...and 2 wouldn't load | D153 | True, but the proof isn't in this repo. Same notes: 2 of the same 10 terms pages blocked me. The old wording, "2 more", sounded like 12 shops | NO PROOF |
 
 **The question to be ready for:** the audit says sale bans are in force in California, Oregon and Washington. The app's 13 "Banned
-from sale" states don't include any of those three. All three plants show as "On the noxious weed list" there. `/data` also says
-California's list "is not by itself a ban on sales". Honest answer: for the audit, Claude read each open state's separate sale rule on official pages, and
+from sale" states don't include any of those three. All three plants show as "On the noxious weed list" there. `/data` also
+says California has a separate rule, 3 CCR 3060.3: a plant on its noxious weed list "may not be produced, held or offered for sale as nursery stock".
+Honest answer: for the audit, Claude read each open state's separate sale rule on official pages, and
 the app only says "banned" once the rule's exact line is in its data. `/audit` already explains this
 (`app/audit/page.tsx:29-31`, "Why the checker says less than this"). Adding those lines to the data would be better still.
 
@@ -138,7 +140,7 @@ the app only says "banned" once the rule's exact line is in its data. `/audit` a
 | ...4 prohibited or restricted, 2 specially regulated | D136 | `data/research/stats.json:31-35`; `app/data/page.tsx:64` | PROVEN |
 | Minnesota would be 2 or 14 under other shipping rules | D142-143 | `data/research/stats.json:105,111` | PROVEN |
 | California: 3 of 175, from 2 sellers | D18, D137, D163 | `data/research/stats.json:118,124,125` | PROVEN |
-| California's list is not by itself a ban on sales | D137 | `app/data/page.tsx:71` | PROVEN |
+| A separate California rule, 3 CCR 3060.3, bars selling plants on its noxious weed list as nursery stock. The 3 I found were sold as seed, and I couldn't settle whether the rule covers seed | Seller table, `/data` | The rule's text, read Dec 23 2026 at law.cornell.edu/regulations/california/3-CCR-3060.3, and CDFA's page pi.cdfa.ca.gov/pqm/manual/htm/107.htm. The rules next to it (3060.1, 3060.2) say "other than seed". Seed: the saved listing pages, outside this repo | PROVEN |
 | Oregon: 1 to 3 of 133, from 1 to 2 sellers, with the seed caveat | D138 | `data/research/stats.json:181-259` (on `next` now) | PROVEN |
 | Washington: 3 to 4 of 132, from 3 to 4 sellers, with the fennel caveat | D139 | `data/research/stats.json:263-361` (on `next` now) | PROVEN |
 | Four states of data at `/data` | D49, D146, D220 | `app/data/page.tsx` has all four, and `/method` now names all four. The live `/data` is still a 404 until the merge to `main` (checked again Dec 23) | STALE |
