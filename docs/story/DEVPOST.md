@@ -1,9 +1,8 @@
 # Bad Seed — Devpost write-up (draft, ck6 060, Tue Dec 22 2026)
 
 > Draft for the planner. Every number is traced in `docs/story/NUMBERS.md`. Rubric fit: `docs/story/RUBRIC.md`.
-> "(after ck1 060)" = being built in ck1's job 060 now; drop the tag once it is on main, or cut the line if it doesn't ship.
-> "(after merge)" = on branch `next`, not yet on the live site.
-> Before pasting into Devpost: remove this box, the `[VEDHANTH: ...]` slot if he has no line, and every "(after ...)" tag.
+> Dec 23 (ck1 070): everything below is true on branch `next`. The live site matches it only after next is merged to main,
+> so merge before pasting. Then remove this box and the `[VEDHANTH: ...]` slot if he has no line.
 
 **Name:** Bad Seed
 
@@ -34,7 +33,7 @@ state's sale ban is in force today.**
 | 2. The real extension | Download the zip, unzip it, open `chrome://extensions`, turn on Developer mode, click "Load unpacked", pick the folder. Open any plant page, click the Bad Seed icon, pick your state, press "Check this page". | https://bad-seed.vercel.app/bad-seed-extension.zip |
 | 3. Paste a list | Paste up to 50 plant names, one per line, pick a state, press "Check my plants". | https://bad-seed.vercel.app |
 | How it decides | Every word it uses, the accuracy test, every source and date. | https://bad-seed.vercel.app/method |
-| Shop audit | The 6-shop check behind the number above, with the counts as JSON. (after merge) | https://bad-seed.vercel.app/audit |
+| Shop audit | The 6-shop check behind the number above, with the counts as JSON. | https://bad-seed.vercel.app/audit |
 
 Code: https://github.com/Vedu-2011/bad-seed (public). No sign-in anywhere.
 
@@ -64,7 +63,7 @@ your state's lists. Then it tells you in plain words, with the source.**
   in for California, Oregon and Washington, where I read it on the state's own page.
 - **Paste a list.** The web app checks up to 50 plants at once, with the same code.
 - **Every flagged answer shows its list, link and date.** 5,822 list rows from 77 lists: the federal noxious weed list
-  (7 CFR 360.200) and 43 states. Lists checked Dec 20, 2026.
+  (7 CFR 360.200) and 45 states (Kentucky's and Louisiana's only cover weed seeds in seed sold for planting, so 43 states have lists that can flag a plant). Lists checked Dec 20, 2026.
 - **Private.** The extension reads only the page you have open, on your computer. It doesn't open other pages, click, or send
   anything anywhere.
 
@@ -72,7 +71,7 @@ your state's lists. Then it tells you in plain words, with the source.**
 | Criterion | Where to look |
 |---|---|
 | Creativity & Innovation | The card on the shop page; switch the state and the words change with the kind of list |
-| Technical Implementation | Name reader + 77 lists in one model; held-out test vs exact-name baseline (table below); 122 automated tests |
+| Technical Implementation | Name reader + 77 lists in one model; held-out test vs exact-name baseline (table below); 169 automated tests |
 | Impact & Sustainability | Fix my cart (native swaps), Report this listing, the shop audit, expert advice that changed the app |
 | Design & Presentation | One calm card, plain words, the Try-it box, `/method` explains every word |
 
@@ -94,9 +93,9 @@ Research and planning (reading state rules, choosing the idea, writing test case
    state's lists.
 5. **Shop audit.** A polite crawler (robots.txt obeyed, one request every 2 seconds, no logins, no orders) read 15,465 listings at
    6 shops on Dec 20, 2026. 2,181 matched a USDA plant. Then I opened each matching product page, kept it only if the page names
-   the same species, and read each state's own rule about selling it. No real shop is named anywhere. The anonymized counts are in the repo (`public/data/audit-public.json`); the crawler and
+   the same species, and read each state's own rule about selling it. The app, the audit page and this write-up name no shop. The anonymized counts are in the repo (`public/data/audit-public.json`); the crawler and
    audit scripts live in my separate data folder. [PLANNER: publish them, or keep this line]
-6. **Tests.** 122 automated tests [recount before submit: ck1 060 adds tests] (Vitest), including every review bug turned into a test.
+6. **Tests.** 169 automated tests (Vitest), including every review bug turned into a test.
 
 **No AI runs in the app or the extension.** Code makes every match and every verdict. (The shop audit's name reader has an
 optional Claude step; it was off for the scored test below.)
@@ -130,7 +129,7 @@ name list, and this test didn't score it. I tuned on a different set of made-up 
 - A real number from real shop pages: **6 of 74** listings that name a regulated plant leave open a state where its sale ban is in
   force today. And the fair side: **32 of 74** are blocked by the seller in every state where the plant is on a law list.
 - **67 right vs 12** for plain name matching, on names the reader never saw.
-- Two scientists' advice changed the app within days (below). (after ck1 060)
+- Three experts' advice changed the app within days (below).
 
 ## What I learned
 - A list is not a law. Getting the words right mattered more than any feature.
@@ -151,17 +150,25 @@ soil at the site." She suggested: "The wood from the tree(s) could be mulched an
 out and then used as mulch for the planting area." Her study: [Huebner 2025, Invasive Plant Science and Management](https://doi.org/10.1017/inp.2025.10034).
 **What I changed:** the tree-of-heaven swap note now says to take the dead wood off the spot, mulch it and let it leach somewhere
 else before using it, that the effect fades once the tree is gone, and that how fast depends on rain, soil and soil microbes,
-which is still being studied. (after ck1 060)
+which is still being studied.
 
 **A plant-invasion researcher at the University of Florida's UF/IFAS Assessment** told me UF wants a cultivar to be less likely
 to spread than its parent plant, and to be easy to tell apart from it; a cultivar that looks almost the same as its parent is a red
 flag. **What I changed:** a trade or cultivar name now gets its parent plant's verdict, unless an official assessment list (like
-UF/IFAS's) documents that cultivar as sterile and easy to tell apart. (after ck1 060)
+UF/IFAS's) documents that cultivar as sterile and easy to tell apart.
+
+**Dr. Samuel Chan, invasive species specialist, Oregon State University Sea Grant,** told me lists "are only fully effective as
+part of a layered biosecurity defense." **What I changed:** every clean result now says a list check is not a guarantee, because a
+list can't catch bugs, snails or weed seeds riding along in the pot.
+
+**Not in the app yet.** Prof. Nicholas Tippery (University of Wisconsin-Whitewater) told me knotweeds and their hybrids are hard to
+tell apart without DNA, and that lumping all three together "would be a good solution." Dr. Bethany Bradley (University of
+Massachusetts Amherst) told me to also check the states next door. `/method` says plainly that neither is built.
 
 ## Built with
 TypeScript · Next.js 16 · React 19 · Zod · Chrome Extension (Manifest V3) · esbuild · Vitest · Python (data and audit scripts) ·
 Vercel · USDA PLANTS Database · 7 CFR 360.200 federal noxious weed list · state noxious weed laws and state invasive-plant
-council lists for 43 states (each one linked on /method) · Claude Code (built most of the code from my plans) · OpenAI Codex
+council lists for 45 states (each one linked in the README) · Claude Code (built most of the code from my plans) · OpenAI Codex
 (code reviews)
 
 ## Links
