@@ -52,6 +52,6 @@
 textarea.field { min-height: 260px; font-family: ui-monospace, Menlo, monospace; box-shadow: none; }
 /* A link alone on its line: 44px tall for thumbs. */
 .tap { display: inline-block; padding: 8px 0; }
-@media (max-width: 620px) { .swaps li a { display: inline-block; padding: 4px 0; } }
+@media (max-width: 620px) { .swaps li { padding: 4px 0; } .swaps li a { padding: 6px 0; } }
 .small { font-size: 15px; opacity: .85; margin: 8px 0 0; }
 @media (min-width: 900px) { .card, .panel { padding: 22px 26px; } }

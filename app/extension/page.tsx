@@ -1,6 +1,6 @@
+import { PreloadFonts } from "@/components/design/PreloadFonts";
 import Link from "next/link";
 import { loadStates } from "@/lib/data";
-import { PreloadFonts } from "@/components/design/PreloadFonts";
 
 export const metadata = { title: "Get the Bad Seed extension" };
 

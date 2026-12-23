@@ -55,9 +55,9 @@ export default function Method() {
 
       <h2 id="not-a-guarantee">A clean result is not a guarantee</h2>
       <p>A list check only knows the plant's name. It can't see bugs, snails or weed seeds riding along in the pot or the soil. Dr. Samuel Chan, an invasive species specialist at Oregon State University Sea Grant, told me lists “are only fully effective as part of a layered biosecurity defense.” So every clean result says this too.</p>
-      <ul>
-        <li><a className={s.tap} href={HACCP_URL} target="_blank" rel="noreferrer">How the U.S. Fish and Wildlife Service plans for hitchhikers (HACCP)</a></li>
-        <li><a className={s.tap} href={ISCC_URL} target="_blank" rel="noreferrer">California's invasive species list (ISCC)</a></li>
+      <ul className={s.links}>
+        <li><a href={HACCP_URL} target="_blank" rel="noreferrer">How the U.S. Fish and Wildlife Service plans for hitchhikers (HACCP)</a></li>
+        <li><a href={ISCC_URL} target="_blank" rel="noreferrer">California's invasive species list (ISCC)</a></li>
       </ul>
 
       <h2 id="experts">What experts told me, and what I changed</h2>

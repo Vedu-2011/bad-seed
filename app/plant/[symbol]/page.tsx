@@ -13,7 +13,7 @@ const titleFor = (t: Taxon) => t.common_names[0] ? t.common_names[0].charAt(0).t
 
 export async function generateMetadata({ params }: { params: Promise<{ symbol: string }> }) {
   const taxon = loadIndex().bySymbol.get((await params).symbol);
-  return taxon ? { title: `${titleFor(taxon)} — Bad Seed`, description: `The state and federal plant lists that name ${taxon.accepted_name}, with a source for each.` } : {};
+  return taxon ? { title: `${titleFor(taxon)} — Bad Seed`, description: `Which state and federal plant lists name ${taxon.accepted_name}, if any, with sources.` } : {};
 }
 
 export default async function Plant({ params }: { params: Promise<{ symbol: string }> }) {
