@@ -25,7 +25,7 @@ Status: LOCKED. Build starts Sun Dec 20 8:15 AM PT (queue/_paused/CK-START.md).
 - Rubric 4 x 25%: Creativity & Innovation · Technical Implementation · Impact & Sustainability (real-world use, environmental
   benefit, theme, long-term impact) · Design & Presentation (usability, visuals, how well you explain problem/solution/tech/impact).
 - Prizes: 1st = $20 Amazon card; 10 honorable mentions = free .xyz domain; Best Use of Graphify (1 month Pro + swag) — optional.
-- No AI-use limit on the page → AI voiceover allowed.
+- No AI-use limit on the page. The video uses my own voice or captions only, no AI voices.
 
 ## 2. Judges + organizers
 - Judges (Devpost): Dinesh Sinnathamby CIO, Roy Lu CTO, Richard Liu COO, Affan Nadeem CFO — all "@ Hyperlattice".
@@ -64,7 +64,7 @@ Status: LOCKED. Build starts Sun Dec 20 8:15 AM PT (queue/_paused/CK-START.md).
   "My extension catches banned plants before you buy, then swaps in natives."
 
 ## 6. Presentation plan — prep/SPEC.md section 8 (P1–P7) is the plan. Must-haves: 12 designed cards (card 1 = extension flagging a
-plant on a shop page = thumbnail), video hook ≤5 s with the flag on screen, result (validator vs baseline) by 15 s, AI voice,
+plant on a shop page = thumbnail), video hook ≤5 s with the flag on screen, result (validator vs baseline) by 15 s, my own voice or captions,
 captions; write-up opens with "plants" + person + number, then Try-it-in-60-seconds box, judge's map, results table,
 "What experts told me, and what I changed". Optional Graphify prize only if it does a real job (SPEC section 9).
 
@@ -91,7 +91,7 @@ captions; write-up opens with "plants" + person + number, then Try-it-in-60-seco
 ## 9. Build schedule (PT) — PLAN.md schedule stands
 Sun Dec 20 8:15 AM start ck1 (lead/extension+site), ck2 (data), ck3 (audit + resolver tests) · Dec 20–23 core end to end + audit
 number + G2 · Dec 23 live link + wave 2 emails · Dec 24–26 light rounds (mock judges, fixes) · Mon Dec 28 8 PM freeze ·
-Tue Dec 29 video (AI voice), Devpost, repo public (his OK), G3 + P gate · submit target Tue Dec 29 6 PM · hard close Wed Dec 30 2 PM.
+Tue Dec 29 video (own voice or captions, no AI voices), Devpost, repo public (his OK), G3 + P gate · submit target Tue Dec 29 6 PM · hard close Wed Dec 30 2 PM.
 
 ## 10. Needs Vedhanth
 His own one-line story (a plant his family bought?) · say "public" for the repo before submit · watch the video · submit (or say "submit").

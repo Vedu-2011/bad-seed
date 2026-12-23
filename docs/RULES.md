@@ -10,6 +10,12 @@ Source: https://cracklehacks.devpost.com (+ /rules, /details/dates)
   **demo video ~2–3 min**, images, tech list.
 - Judging: 4 x 25%, each /10: Creativity & Innovation · Technical Implementation · Impact & Sustainability (real-world use,
   environmental benefit, theme) · Design & Presentation.
-- Judges: Hyperlattice execs (Dinesh Sinnathamby CIO, Roy Lu CTO, Richard Liu COO, Affan Nadeem CFO).
-- Prizes: 1st $20 Amazon card; 10 honorable mentions (.xyz domain); Best Use of Graphify (optional, not planned).
-- No AI-use restriction seen. AI voiceover not forbidden → project rule says use one.
+- Judges: 4 Hyperlattice executives (CIO, CTO, COO, CFO).
+- Prizes, dates, criteria and judges **read live Dec 23 2026** (2:15 AM PT, Devpost, logged in):
+  - "$335 in prizes" is Devpost's value label, not cash.
+  - 1st Place Overall (1 winner): $20 Amazon gift card per team.
+  - Honourable Mention (10 winners): 1 free .xyz domain for the first year each, redeem by Jan 31 2027. "THIS IS NOT A CASH PRIZE".
+  - Best Use of Graphify (1 winner): 1 month of Graphify Pro + swag per member. "THIS IS NOT A CASH PRIZE". Optional, not planned.
+  - Criteria unchanged: Creativity & Innovation, Technical Implementation, Impact & Sustainability, Design & Presentation, 25% each.
+  - Dates unchanged: Dec 20-30, 2026.
+- No AI-use restriction seen. The video uses my own voice or captions only. No AI voices.
