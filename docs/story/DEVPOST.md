@@ -105,7 +105,8 @@ All code and all data processing were built during the event. First commit: Dec 
    never on that state's lists. Most flagged plants don't have a swap yet.
 5. **Shop audit.** A polite crawler (robots.txt obeyed, one request every 2 seconds, no logins, no orders) read 15,465 listings at
    6 shops on Dec 20, 2026. 2,181 matched a USDA plant, and 112 of those were on a state's law list. I opened those
-   product pages, kept a listing only if the page names the same species (74), and, for the 32 that left a listed state open, had that state's selling rule read too. The app, the audit page and this write-up name no shop. The
+   product pages and kept a listing only if the page names the same species (74). For the 32 that left a listed state open, Claude
+   also read that state's selling rule. The app, the audit page and this write-up name no shop. The
    anonymized counts are in the repo (`public/data/audit-public.json`); the crawler and audit scripts live in my separate data folder.
 6. **Tests.** More than 550 automated tests (Vitest), including tests for bugs the reviews found.
 
@@ -134,7 +135,7 @@ out of 88 answers, and that still allows about 4% wrong, or more. The titles are
 **The six shops are not a random sample.** Their range only covers the luck of 74 listings, so 8.1% isn't the rate for all online plant
 shops.
 
-These tests scored the shop audit's name reader, a separate program. The app has its own matcher. On the same set 1 titles, the
+The two name tests scored the shop audit's name reader, a separate program. The app has its own matcher. On the same set 1 titles, the
 paste box got **27 right, 9 wrong and 64 "Can't tell"**, so it says "Can't tell" far more often. I looked at set 1's
 mistakes after the audit reader's first run, so set 2 is the clean one. I tuned on a third set of made-up titles, so I don't count
 that score.

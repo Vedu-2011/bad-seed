@@ -15,7 +15,7 @@ map without a status.
 "Recount" means I counted `public-data/live/bundle.json` again with a small script. That file is one long line, so rows are
 named by their fields instead of a line number.
 
-**Totals: 114 claims. 109 PROVEN, 2 STALE, 3 NO PROOF.**
+**Totals: 115 claims. 105 PROVEN, 6 STALE, 4 NO PROOF.**
 
 **Update, Dec 23 (job 500), against `next` plus ck1's number sync:** the counts are recounted (85 lists, 6,150 rows, 1,744 plants, 553 tests,
 13 states), the finished word swaps are gone, and the range rows are new. Line numbers (D...) are from the first check, so search for the words.
@@ -23,6 +23,7 @@ named by their fields instead of a line number.
 ## Fix these first
 1. **The live site is older than the write-up.** It shows 519, not 517, and `/data` is a 404 (checked again Dec 23). The write-up's three
    pictures are broken too, because they aren't on `main` yet. Merge, then deploy, then check all of these again.
+   Every STALE row marked for this reason is right in the repo and wrong only on the live site. Other live counts are old too.
 2. **"67 vs 12" isn't the app's score.** The 67 is the shop audit's reader. The app's own reader gets 27 right, 9 wrong and 64 can't tell
    on the same titles (run again Dec 23 on `af8dcb0`). The 12 now has its result file (`scripts/benchmark/baseline-set1.json`).
 
@@ -30,7 +31,7 @@ named by their fields instead of a line number.
 
 | Claim | Where it appears | Proof | Status |
 |---|---|---|---|
-| 517 plants are listed noxious or invasive in California | D5, R1, S1 | Recount: 517 different plants on rows with state CA or US. `lib/stats.ts`. The live site still says 519 until the next deploy | PROVEN |
+| 517 plants are listed noxious or invasive in California | D5, R1, S1 | Recount: 517 different plants on rows with state CA or US. `lib/stats.ts`. The live site still says 519 until the next deploy | STALE |
 | 4 plant lists behind the 517, checked Dec 20, 2026 | S1 | Recount: 4 lists for CA + US; `as_of` 2026-12-20 in the bundle. 82 of the 517 are only on the federal list | PROVEN |
 | 85 lists | D48, D77, D92, R25 | Recount: 85 different state + list names. README.md:16. `app/method/page.tsx` prints the same count | PROVEN |
 | 6,150 list rows | D77, D94 | Recount: `entries` = 6,150 | PROVEN |
@@ -82,7 +83,7 @@ named by their fields instead of a line number.
 | Reads only the open page; opens no other page, clicks nothing | D80, R28 | `extension/manifest.json:6` (no site-wide permission, no background script); `extension/popup.html:29`; `app/extension/page.tsx:25` | PROVEN |
 | No AI runs in the app or the extension | D108 | No AI package in `package.json`; no AI call in `app/`, `lib/`, `components/`, `extension/` (searched) | PROVEN |
 | Every clean result says a check isn't a guarantee | D200-201 | `lib/verdict.ts:67`; `tests/honesty.test.ts:43-44` | PROVEN |
-| `/method` shows every rule and score | D48, D50 | `app/method/page.tsx:58-119`. It doesn't show the plain-matching score (12) | PROVEN |
+| `/method` shows my rules and the shop audit reader's scores | D48, D50 | `app/method/page.tsx`. It also shows the paste box's score on set 1, but not the plain-matching score (12) | PROVEN |
 
 ## Name test
 
@@ -95,7 +96,7 @@ named by their fields instead of a line number.
 | Plant by plant, the range for set 1's 67 is about 49 to 83 | Under the results table | `scripts/benchmark/ranges-audit-set1.json` (18 plants, 5 titles each, plus 10 titles with no plant) | PROVEN |
 | The 100 titles are made up, and it was the first run | D20, D118, R19 | `scripts/benchmark/README.md`; `app/method/page.tsx:79`. Note: `/method` calls set 1 "partly disclosed" | PROVEN |
 | Tuned on a third set, not counted | D124-125 | `scripts/benchmark/README.md` (`dev.csv`); `app/method/page.tsx:77` | PROVEN |
-| These tests scored the audit's reader, not the paste box or extension | D123-124, R19 | `app/method/page.tsx:84`; `scripts/benchmark/README.md`. The app's own matcher gets 36 / 1 / 63 on the tuning set (`scripts/benchmark/results-app-dev.json`) and 27 / 9 / 64 on set 1 (`scripts/benchmark/results-app-set1.json`, Dec 23), and the write-up says so under the table | PROVEN |
+| These tests scored the audit's reader, not the paste box or extension | D123-124, R19 | `app/method/page.tsx` ("How often I read the name right"); `scripts/benchmark/README.md`. The app's own matcher gets 36 / 1 / 63 on the tuning set (`scripts/benchmark/results-app-dev.json`) and 27 / 9 / 64 on set 1 (`scripts/benchmark/results-app-set1.json`, Dec 23), and the write-up says so under the table | PROVEN |
 | "A shop-audit name reader tested on titles it never saw (67 vs 12)" | D48 | `public/benchmark/resolver-heldout.json:4-7` and `scripts/benchmark/baseline-set1.json`. The write-up now says whose reader it is | PROVEN |
 | The audit's reader has an optional Claude step, off for this test | D108-109 | `public/benchmark/resolver-heldout.json` (`ai_enabled` false, `mode` code_only) | PROVEN |
 
@@ -110,14 +111,15 @@ named by their fields instead of a line number.
 | 32 of 74 are blocked by the seller in every state where the plant is on a law list | D162 | `public/data/audit-public.json:9,23` | PROVEN |
 | 15,465 listings read, 2,181 matched, Dec 20, 2026 | D102-103, D121 | `public/data/audit-public.json:2,5,6` | PROVEN |
 | robots.txt obeyed, one request every 2 seconds, no logins, no orders | D102, R24 | `public/data/audit-public.json:26` says so. The crawler itself isn't in this repo, and the write-up says that (D105) | PROVEN |
-| I opened each matching page and read each state's rule about selling | D103-104 | `public/data/audit-public.json:28-29` (method) | PROVEN |
+| Pages on a state's law list were opened; for the 32 listings that left a listed state open, that state's selling rule was read too | D103-104 | `public/data/audit-public.json` (`method`, `limits`, `page_leaves_a_listed_state_open` = 32) | PROVEN |
+| Claude did that rule reading, from official pages | Under the results table | ck1 job 140 put this in the write-up. The JSON and `app/audit/page.tsx:31` still say "I read". Make them match | NO PROOF |
 | The app, the audit page and the write-up name no shop; anonymized counts are in the repo | D104-105, D154 | `public/data/audit-public.json` uses Shop A to F; `tests/data-page.test.ts:69` covers the research files | PROVEN |
 | I checked the Terms of 10 shops: 4 forbid bots | D153 | True, but the proof isn't in this repo. My terms notes, kept outside it because they name shops: 4 of 10 have a quoted clause against bots or scraping (reread Dec 23). The audit read 6 shops, so have an answer ready | NO PROOF |
 | ...and 2 wouldn't load | D153 | True, but the proof isn't in this repo. Same notes: 2 of the same 10 terms pages blocked me. The old wording, "2 more", sounded like 12 shops | NO PROOF |
 
 **The question to be ready for:** the audit says sale bans are in force in California, Oregon and Washington. The app's 13 "Banned
 from sale" states don't include any of those three. All three plants show as "On the noxious weed list" there. `/data` also says
-California's list "is not by itself a ban on sales". Honest answer: the audit read each state's separate sale rule by hand, and
+California's list "is not by itself a ban on sales". Honest answer: for the audit, Claude read each open state's separate sale rule on official pages, and
 the app only says "banned" once the rule's exact line is in its data. `/audit` already explains this
 (`app/audit/page.tsx:29-31`, "Why the checker says less than this"). Adding those lines to the data would be better still.
 
@@ -133,12 +135,12 @@ the app only says "banned" once the rule's exact line is in its data. `/audit` a
 | California's list is not by itself a ban on sales | D137 | `app/data/page.tsx:71` | PROVEN |
 | Oregon: 1 to 3 of 133, from 1 to 2 sellers, with the seed caveat | D138 | `data/research/stats.json:181-259` (on `next` now) | PROVEN |
 | Washington: 3 to 4 of 132, from 3 to 4 sellers, with the fennel caveat | D139 | `data/research/stats.json:263-361` (on `next` now) | PROVEN |
-| Four states of data at `/data` | D49, D146, D220 | `app/data/page.tsx` has all four, and `/method` now names all four. The live `/data` is still a 404 until the merge to `main` (checked again Dec 23) | PROVEN |
+| Four states of data at `/data` | D49, D146, D220 | `app/data/page.tsx` has all four, and `/method` now names all four. The live `/data` is still a 404 until the merge to `main` (checked again Dec 23) | STALE |
 | 87 sites skipped, mostly for their rules or because I couldn't read the rules | D144-145 | `data/research/stats.json:5-11`: 28 + 9 + 9 + 30 + 11 = 87; `data/research/CODEBOOK.md:25` | PROVEN |
 | A plant counts only if the page prints the name, ships there, and could be ordered that day | D131-132 | `app/data/page.tsx:76`; `data/research/CODEBOOK.md` | PROVEN |
 | One listing can count in more than one state | D141-142 | `data/research/listings.csv`: Seller 01 and Seller 05 each have a tree of heaven row for both CA and MN, at the same price | PROVEN |
 | Claude read the pages; no botanist checked them; I bought nothing | D143-144 | `app/data/page.tsx:77,82` | PROVEN |
-| People can download and check the data | D163-164 | `app/data/page.tsx:55-61`; `tests/data-page.test.ts:13`. Not live yet (row above) | PROVEN |
+| People can download and check the data | D163-164 | `app/data/page.tsx:55-61`; `tests/data-page.test.ts:13`. Not live yet (row above) | STALE |
 
 ## Tests, build and history
 
@@ -148,13 +150,13 @@ the app only says "banned" once the rule's exact line is in its data. `/audit` a
 | "including tests for bugs the reviews found" | D106 | The old wording said every review bug. Tests from the reviews: `tests/review-040.test.ts`, `review-050`, `review-060`, `review-070` | PROVEN |
 | Codex's review of the comma parser ran 9 rounds | D113, D151-152 | Git history: "codex review 050" round 2 to round 9 fixes (`4b41e9c`, `489dff1`, `fc44367`, `c296fc2`, `0996a3e`, `572b714`, `be2bfe6`, `679aa11`); `tests/cultivars-comma.test.ts:17` | PROVEN |
 | First commit Dec 20, 2026, 11:09 AM PT | D90 | `git log --reverse`: `5092d85`, 2026-12-20 11:09:46 -0800 | PROVEN |
-| Planning happened before Dec 20; all code and data work during the event | D89-90 | Planning docs are dated Dec 17 to 19 (`docs/PREP.md:1`, `docs/PLAN.md:1`); all 158 commits are Dec 20 to 23. But a state list index was also ready before (`docs/prep/STATE-LISTS-VERIFIED.csv`), and D89 says so | PROVEN |
-| Claude Code wrote most of the code, in several parallel lanes | D112, D211-212 | README.md:147; 8 merge commits | PROVEN |
+| Planning happened before Dec 20; all code and data work during the event | D89-90 | Planning docs are dated Dec 17 to 19 (`docs/PREP.md:1`, `docs/PLAN.md:1`); every commit on this branch is Dec 20 to 23. But a state list index was also ready before (`docs/prep/STATE-LISTS-VERIFIED.csv`), and D89 says so | PROVEN |
+| Claude Code wrote most of the code, in several parallel lanes | D112, D211-212 | README.md:147; the merge commits in `git log --merges` | PROVEN |
 | Codex did code reviews, some data scripts and tests | D112, D212 | README.md:148 says the same. The old wording left out the scripts and tests | PROVEN |
 | I designed the app, chose the rules and checked the results | D111 | README.md:147 says the same. It's a personal statement, so no file can prove it. Fine to keep | NO PROOF |
 | Built with: Next.js 16, React 19, Zod, esbuild, Vitest, three.js, GSAP, Lenis, Manifest V3 | D209-210 | `package.json:14-29`; `extension/manifest.json:2` | PROVEN |
 | Python for data and audit scripts | D210 | README.md:145; `scripts/benchmark/score.py`. The audit scripts are outside this repo (D105 says so) | PROVEN |
-| Site, demo shop, method, audit, zip and code links open | D27, D35, D39, D48-50, D215-221 | All answered 200 on Dec 23, except `/data` (404, row above). They show the old build until the next deploy | PROVEN |
+| Site, demo shop, method, audit, zip and code links open | D27, D35, D39, D48-50, D215-221 | All answered 200 on Dec 23, except `/data` (404, row above). They show the old build until the next deploy | STALE |
 | The write-up's three pictures load | D23, D83, D127 | They link to `main`, but `docs/screenshots/080/` is only on `next`. All three were 404 on Dec 23. The merge to `main` fixes it | STALE |
 
 ## Other people's facts and words
@@ -190,4 +192,5 @@ the app only says "banned" once the rule's exact line is in its data. `/audit` a
 
 ## Words to swap in
 
-None left in the write-up. The Dec 23 number sync and this job put them in.
+None left in the write-up or the recording script. The Dec 23 number sync and this job put them in. The captions file
+(`video/narration.json`, lines 2, 6, 8, 9, 25 and 26) still has the old words and must be changed before the video is rendered.

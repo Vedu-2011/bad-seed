@@ -10,6 +10,7 @@ import { coverageFor } from "@/lib/stats";
 import { EXPERTS, type ExpertNote } from "@/lib/experts";
 import { PreloadFonts } from "@/components/design/PreloadFonts";
 import s from "./method.module.css";
+import appSet1 from "@/scripts/benchmark/results-app-set1.json";
 
 /** Blind runs copied from _data/cracklehacks/tests/results/*.json (aggregate fields only). Only these numbers are quoted. */
 const Benchmark = z.object({
@@ -60,7 +61,7 @@ export default function Method() {
 
       <h2>The words I use</h2>
       <ul>
-        <li><strong>Banned from sale</strong>: only when the state's own law has a line that stops sales, and I quote that line. Right now that's {saleBan.size} {saleBan.size === 1 ? "state" : "states"}: {[...saleBan].map(stateName).sort().join(", ") || "none"}.</li>
+        <li><strong>Banned from sale</strong>: only when I have a quoted line that bars or limits sales, from the state's rule or an official page about it, and I show that line. Right now that's {saleBan.size} {saleBan.size === 1 ? "state" : "states"}: {[...saleBan].map(stateName).sort().join(", ") || "none"}.</li>
         <li><strong>On the noxious weed list</strong>: a state or federal list that is law. Being on one doesn't always mean a shop can't sell it, so I don't say “banned” unless the law says so.</li>
         <li><strong>Depends on the variety</strong>: the list names only some kinds, like certain cultivars. I show which ones.</li>
         <li><strong>On the invasive list (advice, not a law)</strong>: a council or advisory list. It's good advice, but it is not a law.</li>
@@ -82,7 +83,7 @@ export default function Method() {
       </ul>
       <p>So the AI step got {count(onSet2.right, "more name", "more names")} right on the clean set and {count(onSet1.right, "more name", "more names")} right on the other, and it added {count(onSet1.wrong + onSet2.wrong, "wrong answer", "wrong answers")}. Many of the {bench.wrong} wrong answers on set 1 are plants the USDA list files under a different name than the shop used (for example Japanese knotweed), and no AI step is allowed to fix that.</p>
       <p>The AI step is small on purpose. It runs only when my rules say “Can't tell”, and it can only <em>suggest</em> a scientific name. My code accepts the suggestion only if it matches a name or synonym on the USDA list exactly, and a suggestion that names only a species, when the USDA list has named varieties of it, stays “Can't tell”. Anything else stays “Can't tell”. The AI only suggests which plant a title names. It never decides a verdict, a list or a law. With no key, an error or a timeout, the reader gives the rules-only answer, and the live site and the extension don't use it at all.</p>
-      <p>Each score is one run. Set 1 rules-only ran on {formatAsOf(bench.completed_at_utc.slice(0, 10))} (commit {bench.resolver_commit.slice(0, 7)}); the other three ran with the final reader (commit {sealedAi.resolver_commit.slice(0, 7)}). Only the AI step changed between those two commits, so the rules-only and AI numbers compare like for like. These numbers come from the shop-audit name reader. The paste box and the extension use their own matcher on the same USDA name list, and this test didn't score it. It also doesn't measure real shop pages or whether each state's answer is right. The scores as JSON: <a href={BENCHMARK_FILES.v1Rules}>set 1, rules only</a>, <a href={BENCHMARK_FILES.v1Ai}>set 1, with AI</a>, <a href={BENCHMARK_FILES.sealedRules}>set 2, rules only</a>, <a href={BENCHMARK_FILES.sealedAi}>set 2, with AI</a>.</p>
+      <p>Each score is one run. Set 1 rules-only ran on {formatAsOf(bench.completed_at_utc.slice(0, 10))} (commit {bench.resolver_commit.slice(0, 7)}); the other three ran with the final reader (commit {sealedAi.resolver_commit.slice(0, 7)}). Only the AI step changed between those two commits, so the rules-only and AI numbers compare like for like. These numbers come from the shop-audit name reader. The paste box and the extension use their own matcher on the same USDA name list. On the same set 1 titles, the paste box got <strong>{appSet1.right} right, {appSet1.wrong} wrong</strong>, and “Can't tell” on {appSet1.cant_tell} ({formatAsOf(appSet1.run_date)}). None of these tests measures real shop pages or whether each state's answer is right. The scores as JSON: <a href={BENCHMARK_FILES.v1Rules}>set 1, rules only</a>, <a href={BENCHMARK_FILES.v1Ai}>set 1, with AI</a>, <a href={BENCHMARK_FILES.sealedRules}>set 2, rules only</a>, <a href={BENCHMARK_FILES.sealedAi}>set 2, with AI</a>.</p>
 
       <h2 id="not-a-guarantee">A clean result is not a guarantee</h2>
       <p>A list check only knows the plant's name. It can't see bugs, snails or weed seeds riding along in the pot or the soil. Dr. Samuel Chan, an invasive species specialist at Oregon State University Sea Grant, told me lists “are only fully effective as part of a layered biosecurity defense.” So every clean result says this too.</p>

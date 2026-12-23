@@ -9,5 +9,7 @@
   "correct_abstentions": 10,
   "missed_resolvable": 54,
   "precision": 0.75,
-  "recall": 0.3
+  "recall": 0.3,
+  "app_commit": "3c45235",
+  "run_date": "2026-12-23"
 }
