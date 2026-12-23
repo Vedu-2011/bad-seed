@@ -6,9 +6,9 @@
 
 **Name:** Bad Seed
 
-**Tagline (15 words):** 519 plants are on California's noxious or invasive lists. I catch them on shop pages.
+**Tagline (15 words):** 519 plants are listed noxious or invasive in California. I catch them on shop pages.
 
-*(519 = distinct plants on California's state lists plus the federal noxious weed list, as the home page counts them; see NUMBERS.md. Old tagline, no number: "Catches banned and invasive plants on the shop page, using 77 state and federal lists.")*
+*(519 = 437 distinct plants on California's own lists plus 82 that are only on the federal noxious weed list, as the home page counts them. So don't write "on California's lists"; see NUMBERS.md. Old tagline, no number: "Catches banned and invasive plants on the shop page, using 77 state and federal lists.")*
 
 *(Other option, 12 words: "My extension catches banned plants before you buy, then swaps in natives." — no number, so second choice.)*
 
