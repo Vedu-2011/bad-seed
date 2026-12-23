@@ -18,8 +18,12 @@ To check the scorer itself: `cd scripts/benchmark && python3 -B -m unittest`.
 - `score.py`: the scorer. It counts right, wrong and "Can't tell".
 - `baseline.py`: the simplest reader, exact names only. It needs a names file that isn't in this repo, so give it your own:
   `-- python3 -B scripts/benchmark/baseline.py --lists <file>`.
+- `baseline-set1.json`: its result on set 1, from Dec 20 2026 (12 right, 0 wrong, 88 "Can't tell"). The names file had 5,981 rows then.
 - `app-names.mjs`: runs the site's name reader in the format the scorer wants.
+- `results-app-set1.json`: the site's reader on set 1, Dec 23 2026 (27 right, 9 wrong, 64 "Can't tell").
 - `test_score.py`: tests for the scorer.
+- `ranges.py`: 95% ranges for a score, counted title by title and plant by plant. Run it like `score.py`.
+- `ranges-audit-set1.json`: its result for the shop audit's reader on set 1 (Dec 23 2026, AI off).
 
 ## Test your own reader
 Put any command after `--`. It gets one title per line and must print one JSON object per line, in the same order, with `input`

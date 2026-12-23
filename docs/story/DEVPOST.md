@@ -52,7 +52,7 @@ The four judging criteria (25% each), as named on the CrackleHacks page.
 | **Design & Presentation** | One calm card with plain words, this Try-it list, and [/method](https://bad-seed.vercel.app/method), which explains every word the app uses. The video. |
 
 ## Inspiration
-**Shops still sell plants that the buyer's own state bans, and the shop page often doesn't tell you.**
+**Shops still sell plants that the buyer's own state bans, and the shop page may not tell you.**
 Researchers at UMass Amherst found 61% of 1,285 invasive plants in the U.S. still for sale
 ([Beaury, Patrick & Bradley 2021](https://doi.org/10.1002/fee.2392)), at 1,330 nurseries, garden centers and online retailers
 ([ESA press release](https://esa.org/?p=43430)). Online, a plant can be offered to buyers in a state that bans its sale.
@@ -105,7 +105,8 @@ All code and all data processing were built during the event. First commit: Dec 
    never on that state's lists. Most flagged plants don't have a swap yet.
 5. **Shop audit.** A polite crawler (robots.txt obeyed, one request every 2 seconds, no logins, no orders) read 15,465 listings at
    6 shops on Dec 20, 2026. 2,181 matched a USDA plant, and 112 of those were on a state's law list. I opened those
-   product pages, kept a listing only if the page names the same species (74), and, for the 32 that left a listed state open, had that state's selling rule read too. The app, the audit page and this write-up name no shop. The
+   product pages and kept a listing only if the page names the same species (74). For the 32 that left a listed state open, Claude
+   also read that state's selling rule. The app, the audit page and this write-up name no shop. The
    anonymized counts are in the repo (`public/data/audit-public.json`); the crawler and audit scripts live in my separate data folder.
 6. **Tests.** More than 550 automated tests (Vitest), including tests for bugs the reviews found.
 
@@ -119,12 +120,22 @@ tests and reviewed my changes; its review of the comma parser alone ran 9 rounds
 **Results**
 | Test | Right | Wrong | Can't tell |
 |---|---|---|---|
-| Shop audit's name reader, set 1: 100 made-up shop titles it never saw (first run, AI off) | **67** | 15 | 18 |
-| Plain exact-name matching, same 100 titles | 12 | 0 | 88 |
-| Shop audit's name reader, set 2: 100 sealed titles nobody looked at while I built it (rules only) | **88** | 0 | 12 |
-| Shop audit (6 shops, read Dec 20 2026) | 6 of 74 listings that name a regulated plant leave open a state where its sale ban is in force today (Italian arum, butterfly bush, Scotch broom; CA, OR, WA), at 3 of 6 shops | | |
+| Shop audit's name reader, set 1: 100 made-up shop titles it never saw (first run, AI off) | **67** (57 to 75) | 15 (9 to 23) | 18 |
+| Plain exact-name matching, same 100 titles | 12 (7 to 20) | 0 (0 to 4) | 88 |
+| Shop audit's name reader, set 2: 100 sealed titles nobody looked at while I built it (rules only) | **88** (80 to 93) | 0 (0 to 4) | 12 |
+| Shop audit (6 shops, read Dec 20 2026) | 6 of 74 listings (8.1%, range 3.8% to 16.6%) that name a regulated plant leave open a state where its sale ban is in force today (Italian arum, butterfly bush, Scotch broom; CA, OR, WA), at 3 of 6 shops | | |
 
-These tests scored the shop audit's name reader, a separate program. The app has its own matcher. On the same set 1 titles, the
+<!-- TODO (planner): the shipped reader's row goes right under the set 1 row above. Waiting for ck1 job 500's score. Until then its Dec 23 score, 27 / 9 / 64, is in the text below the table. Don't paste this comment into Devpost. -->
+
+The numbers in brackets are 95% ranges (Wilson method): how far a score could move just from which titles I happened to use. They're
+the narrow version, because each set has only 18 plants with 5 titles each (plus 10 titles that name no plant), and one plant's titles
+tend to pass or fail together. Counted plant by plant, the 95% range for set 1's 67 is about 49 to 83. On set 2 the reader got 0 wrong
+out of 88 answers, and that still allows about 4% wrong, or more. The titles are made up, so none of this is a score on real shop pages.
+
+**The six shops are not a random sample.** Their range only covers the luck of 74 listings, so 8.1% isn't the rate for all online plant
+shops.
+
+The two name tests scored the shop audit's name reader, a separate program. The app has its own matcher. On the same set 1 titles, the
 paste box got **27 right, 9 wrong and 64 "Can't tell"**, so it says "Can't tell" far more often. I looked at set 1's
 mistakes after the audit reader's first run, so set 2 is the clean one. I tuned on a third set of made-up titles, so I don't count
 that score.

@@ -18,9 +18,9 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | 106 | 15,465 listings read | `public/data/audit-public.json:5` | N2 |
 | 107 | 2,181 matched a USDA plant; 112 of those on a state's law list, and only those pages were opened | `public/data/audit-public.json` → `matched_to_usda_plant`, `on_a_state_law_list_by_resolver` | N3 |
 | 21, 122, 173 | 67 right, 15 wrong, 18 can't tell of 100 | `public/benchmark/resolver-heldout.json:4-7` | N5 |
-| 22, 123, 173 | exact-name matching 12 / 0 / 88 | `~/Hackathons/_data/cracklehacks/tests/` (score.py, NOTES.md; outside the repo); not shown on the site | N6 |
+| 22, 123, 173 | exact-name matching 12 / 0 / 88 | `scripts/benchmark/baseline-set1.json`; not shown on the site | N6 |
 | 124, 173 | sealed set 2: 88 right, 0 wrong, 12 can't tell | `public/benchmark/resolver-frozen-sealed-v2.json:4-7` | — |
-| 22, 128 | the app's own matcher (paste box) on the same 100 set 1 titles: 27 right, 9 wrong, 64 can't tell | `scripts/benchmark/app-names.mjs` run through `scripts/benchmark/score.py`, Dec 23 2026; the set 1 titles aren't in the repo | N27 |
+| 22, 128 | the app's own matcher (paste box) on the same 100 set 1 titles: 27 right, 9 wrong, 64 can't tell | `scripts/benchmark/app-names.mjs` run through `scripts/benchmark/score.py`, saved in `scripts/benchmark/results-app-set1.json`, Dec 23 2026; the set 1 titles aren't in the repo | N27 |
 | 80, 98 | 6,150 list rows | `public-data/live/bundle.json` → `entries.length` (recount: 6150) | N7 |
 | 50, 81, 96 | 85 lists | `public-data/live/bundle.json` → distinct lists (recount: 85) | N8 |
 | 81, 104, 219 | 48 states and Washington, D.C. | `public-data/live/bundle.json` (probe: `loadStates()` = 49 places, no AZ or MA); /extension prints the same words | N9 |
