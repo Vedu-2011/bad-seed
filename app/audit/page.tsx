@@ -4,6 +4,9 @@ import css from "./audit.module.css";
 
 export const metadata = { title: "Shop audit — Bad Seed" };
 
+/** A date like 2026-12-20 stays on one line; the words do not change. */
+const wholeDates = (t: string) => t.split(/(\d{4}-\d{2}-\d{2})/).map((x, i) => (i % 2 ? <span key={i} className={css.date}>{x}</span> : x));
+
 /** ck3's shop-audit sentence, its numbers read from the published audit data (review 050: no placeholder, no typed counts). */
 export default function Audit() {
   return (
@@ -18,12 +21,12 @@ export default function Audit() {
         <summary>How I checked</summary>
         <p>
           Source: {AUDIT.source}.{" "}
-          <a href={AUDIT.dataUrl}>The counts behind this sentence (JSON)</a>
+          <a className={css.tall} href={AUDIT.dataUrl}>The counts behind this sentence (JSON)</a>
         </p>
       </details>
       <details className={css.more}>
         <summary>What this does and doesn’t show</summary>
-        <ul>{AUDIT.limits.map((l) => <li key={l}>{l}</li>)}</ul>
+        <ul className={css.list}>{AUDIT.limits.map((l) => <li key={l}>{wholeDates(l)}</li>)}</ul>
       </details>
       <details className={css.more}>
         <summary>Why the checker says less than this</summary>
