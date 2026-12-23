@@ -1,5 +1,5 @@
 import { cleanPlantName, normalizeKey } from "./clean";
-import { matchName, type NameIndex } from "./match";
+import { matchName, namesKind, type NameIndex } from "./match";
 
 export interface PageSignals {
   jsonLd: string[]; ogTitle: string | null; h1: string | null;
@@ -50,8 +50,6 @@ export interface PageRead { name: string; from: "title" | "label" | "both" }
 
 const IN_PARENS = /\([^)]*\)/g;
 const SYNONYM = /\bsyn\.?\s+[A-Z][a-z-]+ [a-z-]+/g;
-/** A Latin name that goes below the species ("subsp. americanus"): often the native kind of a listed plant. */
-const BELOW_SPECIES = /\s(?:subsp|ssp|var|f)\.?\s/i;
 const QUOTE = "['‘’\"“”]";
 const LATIN = /^[A-Z][a-z-]+ (?:[x×] ?)?[A-Za-z-]{3,}/;
 /** Selling words. "(Bare Root)" or "(Live Plant)" looks like a Latin name but isn't one. "Native" is left out: it can mean another kind of plant. */
@@ -88,7 +86,7 @@ export function readPage(s: PageSignals, index: NameIndex): PageRead | null {
   const turned = flipped ? plant(flipped) : null;
   if (flipped && turned?.usda_symbol) {
     const hasVariety = !!(turned.variety_text || turned.cultivar_text);
-    const agree = latin.every((t) => epithet(t) === epithet(turned.proposed_name) && !BELOW_SPECIES.test(t) && (hasVariety || normalizeKey(t).replace(/ [x×] /, " ").split(" ").length === 2));
+    const agree = latin.every((t) => epithet(t) === epithet(turned.proposed_name) && !namesKind(t) && (hasVariety || normalizeKey(t).replace(/ [x×] /, " ").split(" ").length === 2));
     if (agree && (latin.length > 0 || !turned.variety_text)) return { name: flipped, from: "title" };
   }
   const symbol = label ? plant(label).usda_symbol : null;

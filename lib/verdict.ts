@@ -1,5 +1,5 @@
 import type { DataBundle, ListEntry, NameMatch, NoteLink, Rung, Taxon, Verdict, VerdictResult } from "./schema";
-import { matchName, indexFor, type NameIndex } from "./match";
+import { matchName, indexFor, printsKind, type NameIndex } from "./match";
 import { effectOf, formatAsOf, isSeedOnly, phaseInFor, rungWords, EXEMPTIONS_MAY_APPLY } from "./copy";
 import { normalizeKey, type TwoReadings } from "./clean";
 import { dateSentence, stillListed, todayISO } from "./dates";
@@ -204,8 +204,43 @@ export function verdictFromMatch(match: NameMatch, state: string, bundle: DataBu
   return { ...v, reason: v.reason.replace(/D\.C\.\.(?=\s|$)/g, "D.C.") }; // a sentence that ends in "D.C." needs one period
 }
 
+/** A row's printed name without the dot leaders and double spaces a PDF leaves in it. */
+const printedName = (e: ListEntry): string => (e.listed_as ?? e.list_name).replace(/[.…]{3,}/g, " ").replace(/\s+/g, " ").trim();
+
+/**
+ * A kind of a known species that USDA's names don't have ("Lonicera japonica var. halliana"). If a row in this state prints that very kind
+ * ("Centaurea stoebe ssp. australis"), those rows answer. If not, it stays "Can't tell", with the species' own rows named and linked.
+ */
+function unknownKind(match: NameMatch, kind: NonNullable<NameMatch["kind_of"]>, state: string, bundle: DataBundle, index: NameIndex | undefined, today: string): Verdict {
+  const base = { input_text: match.input_text, state };
+  const rows = kind.symbol ? rowsForPlant(kind.symbol, kind.name, state, bundle, today) : [];
+  const printed = bundle.entries.filter((e) => (e.state === state || e.state === "US") && !isSeedOnly(e) && stillListed(e, today) && printsKind(e.listed_as ?? "", kind.species, kind.own));
+  // Once a row names the kind, its species' other rows count too, as they do for any known kind: a law on the species outranks advice on the kind.
+  const same = (a: ListEntry, b: ListEntry) => a.list_name === b.list_name && a.listed_as === b.listed_as;
+  const entries = [...printed, ...rows.filter((r) => !printed.some((p) => same(p, r)))]
+    .sort((a, b) => ORDER.indexOf(rungOfEntry(a)) - ORDER.indexOf(rungOfEntry(b)) || (a.state === "US" ? 1 : 0) - (b.state === "US" ? 1 : 0));
+  if (printed.length) {
+    const top = entries[0];
+    const rung = rungOfEntry(top);
+    const name = `${kind.name} ${kind.typed}`;
+    const taxon = index?.bySymbol.get(top.usda_symbol);
+    return {
+      ...base, rung, result: LEGACY[rung], usda_symbol: top.usda_symbol, name, common_name: commonNameFor(taxon, match.input_text), entries, top,
+      reason: withDates(reasonFor(rung, name, state, top), top, today), ...noteLinks(top, []),
+    };
+  }
+  return {
+    ...base, rung: "CT", result: "Can't tell", usda_symbol: null, name: "", common_name: "", entries: [], top: null,
+    reason: rows.length
+      ? `I know ${kind.name}, but “${kind.typed}” isn't a kind of it in my data. ${entryLabel(rows[0])} names “${printedName(rows[0])}”, and I can't tell if that covers this kind. Check the list before you buy.`
+      : match.confidence_note,
+    ...noteLinks(null, rows),
+  };
+}
+
 function verdictParts(match: NameMatch, state: string, bundle: DataBundle, index: NameIndex | undefined, today: string): Verdict {
   const base = { input_text: match.input_text, state };
+  if (match.kind_of) return unknownKind(match, match.kind_of, state, bundle, index, today);
   if (!match.usda_symbol) {
     const candidates = match.candidates?.length ? candidatesFor(match.candidates, state, bundle, index, today) : [];
     const reason = candidates.length
@@ -221,11 +256,10 @@ function verdictParts(match: NameMatch, state: string, bundle: DataBundle, index
   const unclear = unclearRows(match.usda_symbol, match.proposed_name, bundle, found);
   const all = found.filter((e) => !unclear.includes(e));
   if (unclear.length && !all.some((e) => !isSeedOnly(e))) {
-    const printed = (unclear[0].listed_as ?? unclear[0].list_name).replace(/[.…]{3,}/g, " ").replace(/\s+/g, " ").trim();
     return {
       ...base, rung: "CT", result: "Can't tell", usda_symbol: match.usda_symbol, name: match.proposed_name,
       common_name: commonNameFor(taxon, match.input_text), entries: [], top: null,
-      reason: `${entryLabel(unclear[0])} names “${printed}”. USDA PLANTS says this kind, ${match.proposed_name}, is native in the lower 48 states, and I can't tell if the list means it too. Check the list before you buy.`,
+      reason: `${entryLabel(unclear[0])} names “${printedName(unclear[0])}”. USDA PLANTS says this kind, ${match.proposed_name}, is native in the lower 48 states, and I can't tell if the list means it too. Check the list before you buy.`,
       ...noteLinks(null, unclear),
     };
   }
