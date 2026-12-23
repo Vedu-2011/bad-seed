@@ -16,7 +16,8 @@ To check the scorer itself: `cd scripts/benchmark && python3 -B -m unittest`.
 ## Files
 - `dev.csv`: 100 titles with answers. 90 name a plant and 10 don't. I tuned on this set, so a score on it is not a fair test.
 - `score.py`: the scorer. It counts right, wrong and "Can't tell".
-- `baseline.py`: the simplest reader, exact names only. It needs a list file: `-- python3 -B scripts/benchmark/baseline.py --lists <file>`.
+- `baseline.py`: the simplest reader, exact names only. It needs a names file that isn't in this repo, so give it your own:
+  `-- python3 -B scripts/benchmark/baseline.py --lists <file>`.
 - `app-names.mjs`: runs the site's name reader in the format the scorer wants.
 - `test_score.py`: tests for the scorer.
 

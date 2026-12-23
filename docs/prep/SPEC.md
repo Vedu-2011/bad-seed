@@ -179,7 +179,7 @@ Only built from the audit data file; every number below is computed, with "check
 1. Headline sentence COPY A-1, e.g. "{N} of {M} plant listings I checked at {K} online shops were on a ban list in at least one state
    they ship to." (numbers from data).
 2. "How I checked" (COPY A-3): which shops, how many pages, the date range, robots.txt + Terms respected. **Per my private shop-terms notes only
-   Nature Hills was clearly OK to read automatically on Dec 18; 4 of 10 shops' Terms forbid bots.** The page must say which shops
+   one shop was clearly OK to read automatically on Dec 18; 4 of 10 shops' Terms forbid bots.** The page must say which shops
    were read by program, which by hand, and which were skipped because their Terms say no (COPY A-4). Never name a shop as
    "breaking the law": a listing on a ban list is not proof a shop ships it into that state (many shops block by ZIP). Say that (COPY A-6).
 3. Table (cards on phone): shop · listings checked · listings on any state ban list · how many of those the shop says it won't
@@ -309,7 +309,7 @@ Backup if wifi dies: the same flow in the recorded video; the sample carts work 
    WA quarantine WAC 16-752, 7 CFR 360). Planner OK?
 3. California CDFA "A/B/C rated" weeds that are NOT marked CCR 4500 (giant hogweed, yellow flag iris): I treat them as rung 2 with
    the words "California rates it a weed pest" (COPY V-2b). Alternative: rung 5. Planner pick.
-4. The audit method after my private shop-terms notes (permission emails vs hand count vs only Nature Hills). S6 copy is written to work with
+4. The audit method after my private shop-terms notes (permission emails vs hand count vs only that one shop). S6 copy is written to work with
    any of the three.
 5. (job 040) **Shop Terms vs the extension.** Several shops' Terms ban "robots, spiders, scrapers" (my private shop-terms notes). My reading: an
    extension that reads only the one page the person opened, in their own browser, with no crawling, clicking or storing, is a

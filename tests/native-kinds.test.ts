@@ -6,6 +6,8 @@ import { compactBundle, expandBundle } from "../lib/ext-bundle";
 import { indexFor, matchName, nameOnlyFor, type NameOnly } from "../lib/match";
 import NATIVE_KINDS from "../lib/native-kinds.json";
 import { readPage } from "../lib/pagename";
+import { isSeedOnly } from "../lib/copy";
+import { stillListed } from "../lib/dates";
 import { STATE_NAMES } from "../lib/states";
 import { verdictFor } from "../lib/verdict";
 
@@ -48,6 +50,49 @@ describe.each(both)("%s: a native kind of a listed species", (_where, b, index) 
     }
   });
 
+  it.each([
+    "Phragmites australis (Cav.) Trin. ex Steud. subsp. americanus Saltonst.", "Phragmites australis subspecies americanus",
+    "Phragmites australis (native) subsp. americanus", "PHRAGMITES AUSTRALIS SUBSP. AMERICANUS",
+  ])("%s is still the native reed", (name) => {
+    expect(v(name, "NY")).toMatchObject({ rung: "CT", usda_symbol: "PHAUA6" });
+  });
+
+  it.each([
+    ["CT", "Polygonum sachalinense F. Schmidt ex."], ["NH", "Reynoutria sachalinensis (F. Schmidt ex Maxim.) Nakai"],
+    ["AK", "Fallopia sachalinensis (F. Schmidt ex Maxim.) Ronse Decr."], ["AK", "Taraxacum officinale F.H. Wigg."],
+    ["VT", "Hydrilla verticillata (L. f.) Royle"],
+  ])("%s: an author's initial in %s is not a form", (st, name) => {
+    expect(FLAGGED).toContain(v(name, st).rung);
+  });
+
+  it("an unknown kind of a listed species is Can't tell, and says what the list names", () => {
+    for (const [name, st] of [["Lonicera japonica var. halliana", "NY"], ["Hedera helix f. poetarum", "OR"], ["Imperata cylindrica var. rubra", "FL"]]) {
+      const x = v(name, st);
+      expect(x, name).toMatchObject({ rung: "CT", usda_symbol: null, entries: [], top: null });
+      expect(x.reason).toContain(`names “${name.split(" ").slice(0, 2).join(" ")}`);
+      expect(x.links?.length, name).toBeGreaterThan(0);
+    }
+  });
+
+  it("a kind that only the state's own row prints gets that row, and a law on its species still counts", () => {
+    expect(v("Ligustrum obtusifolium ssp. suave", "MD").rung).toBe("ADV");
+    expect(v("Citrus reticulata var. unshu", "SC").rung).toBe("LAW");
+    expect(v("Phragmites australis subsp. altissimus", "CA").rung).toBe("ADV");
+    expect(v("Centaurea stoebe ssp. australis", "CA").rung).toBe("LAW");
+  });
+
+  it("a kind a list leaves out is not flagged by the row that leaves it out", () => {
+    expect(v("Foeniculum vulgare var. azoricum", "WA").rung).toBe("CT");
+  });
+
+  it("every name a list prints with a kind in it is flagged in its own state", () => {
+    // Not a plain Latin name: a common name in front, a misspelling, or no kind given. They read "Can't tell", never "not on any list".
+    const ODD = /^(?:Phragmities |Centaurea stobe |Water primrose - |Glossy buckthorn - |European privet - |Red rice |Spotted knapweed )/;
+    const rows = b.entries.filter((e) => e.state !== "US" && !isSeedOnly(e) && stillListed(e, "2026-12-23") && /^[A-Z][a-z]+ [a-z]+ .*\b(?:subsp|ssp|var|f)\b/.test(e.listed_as ?? "") && !/\bexcept/.test(e.listed_as!));
+    expect(rows.length).toBeGreaterThan(80);
+    for (const e of rows) expect(ODD.test(e.listed_as!) ? ["CT", ...FLAGGED] : FLAGGED, `${e.state} ${e.listed_as}`).toContain(v(e.listed_as!, e.state).rung);
+  }, 30_000);
+
   it("the species' own type and a bare cultivar still read as the species", () => {
     expect(v("Euonymus alatus var. alatus", "ME").rung).toBe("BAN");
     expect(v("Buddleja davidii Black Knight", "OR").usda_symbol).toBe("BUDA2");
@@ -64,7 +109,7 @@ describe.each(both)("%s: a native kind of a listed species", (_where, b, index) 
       const species = b.taxa.find((t) => t.accepted_name === name.split(" ").slice(0, 2).join(" "))?.usda_symbol;
       expect(x.entries.map((e) => e.usda_symbol), `${st} ${symbol}`).not.toContain(species);
     }
-  });
+  }, 30_000);
 });
 
 it("Fix my cart leaves a native kind alone and says why", () => {

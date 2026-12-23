@@ -1,5 +1,5 @@
 import type { DataBundle, NameMatch, Taxon } from "./schema";
-import { commaKey, normalizeKey, type NameCheck } from "./clean";
+import { cleanPlantName, commaKey, normalizeKey, type NameCheck } from "./clean";
 import { isSeedOnly } from "./copy";
 import SHARED from "./shared-names.json";
 import { DEFAULT_CULTIVARS, findCultivar, type CultivarData } from "./cultivars";
@@ -144,38 +144,65 @@ export function suggestName(key: string, index: NameIndex): string | undefined {
 }
 
 const RANKS = ["subsp", "var", "f"];
-const RANK_WORD = /^(?:subsp|var|f|forma)$/;
-interface BelowSpecies { key: string | null; used: number }
+/**
+ * The rank word and the kind's name, anywhere after the species, so an author in between doesn't hide it ("Phragmites australis (Cav.)
+ * Trin. ex Steud. subsp. americanus"). "f." is a rank only in small letters before a small-letter word: "F. Schmidt" and "(L. f.) Royle"
+ * are people. "variety" needs a small-letter word too: "variety Black Knight" is a cultivar.
+ */
+const RANKED = /^(\S+\s+\S+\s(?:.*?\s)??)(?:(?:[Ss]ubsp|SUBSP|[Ss]sp|SSP|[Ss]ubspecies|SUBSPECIES|[Vv]ar|VAR)\b\.?\s*(?=[A-Za-z])|(?:variety|forma)\s+(?=[a-z])|f\b\.?\s*(?=[a-z]))([A-Za-z][A-Za-z-]+)/;
+const NOT_A_KIND = /^(?:ex|et|and|or|of|in|with|pack|mix|mixed)$/i;
+/** Words that turn what follows into another plant or an exception: "Foeniculum vulgare except F. vulgare var. azoricum". */
+const TURNS = /\b(?:except|excluding|excludes?|not|other|syn|synonyms?)\b/i;
+
+interface RankedKind { own: string; before: string; after: string }
+/** "Lonicera japonica Thunb. var. halliana" → own "halliana". Null when the text names no kind below the species. */
+function rankedKind(text: string): RankedKind | null {
+  const clean = cleanPlantName(text);
+  const m = RANKED.exec(clean);
+  if (!m || NOT_A_KIND.test(m[2]) || TURNS.test(m[1])) return null;
+  return { own: m[2].toLowerCase(), before: clean.slice(0, m[0].length - m[2].length), after: clean.slice(m[0].length).trim() };
+}
+
+/** True when a Latin name goes below the species ("subsp. americanus"): often the native kind of a listed plant. */
+export const namesKind = (text: string): boolean => rankedKind(text) !== null;
+
+/** True when a list's own printed name is this kind of this species ("Centaurea stoebe ssp. australis"), and not as an exception. */
+export function printsKind(listedAs: string, species: string, own: string): boolean {
+  const kind = rankedKind(listedAs);
+  return kind?.own === own && normalizeKey(kind.before).startsWith(`${species} `);
+}
+
+interface BelowSpecies { key: string | null; own: string; rest: string; typed: string }
 /**
  * "Phragmites australis subsp. americanus": a species, then a kind of it. The kind is often the native one a list leaves out, so it is
  * never dropped (G3 fixes, item 2). `key` is the kind's own name in the data, or null when the data doesn't have it. Null = no kind is
  * named here: no rank word, the species' own type ("alatus var. alatus"), or a known cultivar written after "var.".
  */
-function belowSpecies(words: string[], index: NameIndex): BelowSpecies | null {
+function belowSpecies(text: string, words: string[], index: NameIndex): BelowSpecies | null {
   const species = words.slice(0, 2).join(" ");
-  if (words.length < 3 || !index.sciKeys.has(species)) return null;
-  const ranked = RANK_WORD.test(words[2]) && words.length > 3;
-  const own = ranked ? words[3] : words[2];
-  const used = ranked ? 4 : 3;
-  const key = RANKS.map((r) => `${species} ${r} ${own}`).find((k) => index.sciKeys.has(k)) ?? null;
-  if (key) return { key, used };
-  if (!ranked || own === words[1]) return null;
+  if (words.length < 3) return null;
+  const ranked = rankedKind(text);
+  const own = ranked?.own ?? words[2];
+  const rest = ranked?.after ?? cleanPlantName(text).split(" ").slice(3).join(" ");
+  const key = RANKS.map((r) => `${species} ${r} ${normalizeKey(own)}`).find((k) => index.sciKeys.has(k)) ?? null;
+  if (key) return { key, own, rest, typed: own };
+  if (!ranked || own === words[1] || !index.sciKeys.has(species)) return null;
   const parent = lookup(species, index).hit?.taxon.usda_symbol;
-  if (parent && findCultivar(index.cultivars, parent, words.slice(3).join(" "))) return null;
-  return { key: null, used };
+  if (parent && findCultivar(index.cultivars, parent, normalizeKey(`${own} ${ranked.after}`))) return null;
+  return { key: null, own, rest, typed: `${ranked.before.trim().split(" ").pop()} ${own}` };
 }
 
 /** Code decides the match. More than one candidate, or none → no match (never a guess). */
 export function matchName(input: string, index: NameIndex, opts: { suggest?: boolean } = {}): NameMatch {
   const keys = [normalizeKey(input), normalizeKey(input.replace(QUOTED, " "))];
   const words = keys[1].split(" ");
-  const kind = belowSpecies(words, index);
-  const used = kind?.key ? kind.used : 2;
+  const unquoted = input.replace(QUOTED, " ");
+  const kind = belowSpecies(unquoted, words, index);
   if (kind?.key) keys.push(kind.key); // "Phragmites australis americanus", without "subsp."
   else if (!kind && words.length > 2 && index.sciKeys.has(words.slice(0, 2).join(" "))) keys.push(words.slice(0, 2).join(" ")); // "Buddleja davidii Black Knight"
   // The cultivar the match dropped, so a list's named exemption ('Fine Line') can be checked against it.
   const quoted = (input.match(QUOTED) ?? []).map((q) => q.slice(1, -1).trim()).filter(Boolean).join(" ");
-  const typedRest = input.replace(QUOTED, " ").trim().split(/\s+/).slice(used).join(" ");
+  const typedRest = kind?.key ? kind.rest : unquoted.trim().split(/\s+/).slice(2).join(" ");
   let many = false;
   let candidates: string[] = [];
   for (const [i, key] of keys.entries()) {
@@ -194,11 +221,12 @@ export function matchName(input: string, index: NameIndex, opts: { suggest?: boo
   }
   const typedWords = input.replace(QUOTED, " ").trim().split(/\s+/);
   if (kind && !kind.key) {
-    const species = lookup(words.slice(0, 2).join(" "), index).hit?.taxon.accepted_name ?? typedWords.slice(0, 2).join(" ");
-    const typedKind = shownWords(typedWords, words).slice(2, 4).join(" ");
+    const parent = lookup(words.slice(0, 2).join(" "), index).hit?.taxon;
+    const species = parent?.accepted_name ?? typedWords.slice(0, 2).join(" ");
     return {
       input_text: input, proposed_name: "", usda_symbol: null, how: "none",
-      confidence_note: `I know ${species}, but “${typedKind}” isn't a kind of it in my data. A list can mean some kinds and not others, so I won't guess.`,
+      confidence_note: `I know ${species}, but “${kind.typed}” isn't a kind of it in my data. A list can mean some kinds and not others, so I won't guess.`,
+      kind_of: { species: words.slice(0, 2).join(" "), own: kind.own, typed: kind.typed, name: species, symbol: parent?.usda_symbol ?? null },
     };
   }
   const head = headMatch(words, typedWords, index);
@@ -304,7 +332,7 @@ export function nameOnlyFor({ taxa, entries }: Pick<DataBundle, "taxa" | "entrie
     const misread = (n: string) => {
       const as = matchName(n, index, { suggest: false }).usda_symbol;
       // A kind of a listed plant the extension doesn't have reads "Can't tell" there and has an answer on the site, so it needs the name too.
-      return as ? as !== sym : belowSpecies(normalizeKey(n).split(" "), index)?.key === null;
+      return as ? as !== sym : belowSpecies(n, normalizeKey(n).split(" "), index)?.key === null;
     };
     const old = commons.some(isShared) ? synonyms : synonyms.filter(misread);
     const common = commons.filter((c) => isShared(c) || misread(c));

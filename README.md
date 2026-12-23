@@ -149,3 +149,5 @@ OpenAI Codex wrote some of the data scripts and tests and reviewed changes. No A
 
 ## License
 The code is under the [MIT License](LICENSE). The listing data in `data/research/` is under [CC BY 4.0](data/research/LICENSE-DATA.md).
+Not mine: the fonts Bricolage Grotesque and Hanken Grotesk (SIL Open Font License, texts in `public/design/fonts/`), the old plant pictures (public
+domain, sources in `docs/DESIGN.md`), plant names from the USDA PLANTS database, and the words of the official lists.
