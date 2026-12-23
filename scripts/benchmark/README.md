@@ -20,6 +20,8 @@ To check the scorer itself: `cd scripts/benchmark && python3 -B -m unittest`.
   `-- python3 -B scripts/benchmark/baseline.py --lists <file>`.
 - `app-names.mjs`: runs the site's name reader in the format the scorer wants.
 - `test_score.py`: tests for the scorer.
+- `ranges.py`: 95% ranges for a score, counted title by title and plant by plant. Run it like `score.py`.
+- `ranges-audit-set1.json`: its result for the shop audit's reader on set 1 (Dec 23 2026, AI off).
 
 ## Test your own reader
 Put any command after `--`. It gets one title per line and must print one JSON object per line, in the same order, with `input`

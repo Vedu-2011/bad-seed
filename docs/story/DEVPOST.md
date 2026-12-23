@@ -122,9 +122,13 @@ tests and reviewed my changes; its review of the comma parser alone ran 9 rounds
 
 <!-- TODO (planner): the shipped reader's row goes right under the set 1 row above. Waiting for ck1 job 500's score. Don't paste this comment into Devpost. -->
 
-The numbers in brackets are 95% ranges (Wilson method): how far the score could move just from which 100 titles I happened to use.
-On set 2 the reader answered 88 titles and got none wrong, which still allows up to about 4% wrong answers. The range for the shops only
-covers the luck of 74 listings. **The six shops are not a random sample**, so 8.1% is not a rate for all online plant shops.
+The numbers in brackets are 95% ranges (Wilson method): how far a score could move just from which titles I happened to use. They're
+the narrow version, because each set has only 18 plants with 5 titles each (plus 10 titles that name no plant), and one plant's titles
+tend to pass or fail together. Counted plant by plant, set 1's 67 could be anywhere from 49 to 83. On set 2 the reader got 0 wrong
+out of 88 answers, and that still allows about 4% wrong, or more. The titles are made up, so none of this is a score on real shop pages.
+
+**The six shops are not a random sample.** Their range only covers the luck of 74 listings, so 8.1% isn't the rate for all online plant
+shops.
 
 These tests scored the shop audit's name reader. The paste box and the extension use their own matcher on the same USDA name
 list, and these tests didn't score it. I looked at set 1's mistakes after that first run, so set 2 is the clean one. I tuned on a
@@ -179,9 +183,10 @@ measured a real problem.**
 
 ## What's next
 - Read the report office for more states (right now 3 have an email filled in).
+- Add Minnesota's separate list of banned water plants (its noxious weed list is already in).
 - Load Arizona's and Massachusetts's own lists (today they get the federal list only).
 - Publish the extension on the Chrome Web Store so people don't need Developer mode.
-- Re-read the lists on a schedule; the date on every answer already shows when they were checked.
+- Re-read the lists on a schedule; every flagged answer already shows the day I read its list.
 - Write up the shop audit with the scientists who helped, and share the anonymized data.
 
 ## What experts told me, and what I changed
