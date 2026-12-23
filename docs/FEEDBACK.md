@@ -32,3 +32,19 @@ Nobody here endorses Bad Seed.
 - What Dr. Chan said: lists "are only fully effective as part of a layered biosecurity defense"; hitchhikers in pots and
   soil need pathway thinking (HACCP).
 - What changed: every clean result says a list check is not a guarantee and links HACCP and California's ISCC list.
+
+## Prof. Nicholas Tippery, University of Wisconsin-Whitewater
+- Date: email, December 2026.
+- Quote permission: YES.
+- What Prof. Tippery said: knotweed species and hybrids are hard to tell apart without DNA, all are invasive in North
+  America, and lumping all three together "would be a good solution".
+- What changed: nothing in the app yet, and /method says so. To build: one knotweed group plus a hybrid note.
+
+## Dr. Bethany Bradley, invasion ecologist, University of Massachusetts Amherst
+- Date: email Mon Dec 21 2026.
+- Quote permission: YES (Mon Dec 21 2026).
+- What Dr. Bradley said: include plants regulated in neighboring states; use a state-by-state regulated plant database
+  (RISCC); a native plant site for the Northeast. Quoted on the site: "We need more projects like this to help people learn
+  about invasive species".
+- What changed: the Northeast native plant site is linked on /method. The neighbor-state check is not in the app yet, and
+  /method says so.

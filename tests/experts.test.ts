@@ -32,13 +32,34 @@ describe("experts section (job 060 step 4)", () => {
     expect(`${u.said} ${u.changed}`).not.toMatch(/[“"]/);
   });
 
+  it("quotes Chan, Tippery and Bradley only with their exact words, each with permission on file", () => {
+    for (const [id, heading] of [["chan", "## Dr. Samuel Chan"], ["tippery", "## Prof. Nicholas Tippery"], ["bradley", "## Dr. Bethany Bradley"]]) {
+      const x = byId(id);
+      const b = block(heading);
+      expect(b).toContain("QUOTE PERMISSION: YES");
+      const allowed = b.split("\n").filter((l) => l.startsWith("> ")).map((l) => l.slice(2));
+      const used = [...(x.quote ? [x.quote] : []), ...[...`${x.said} ${x.changed}`.matchAll(/“([^”]+)”/g)].map((m) => m[1].replace(/\.$/, ""))];
+      expect(used.length, id).toBeGreaterThan(0);
+      for (const q of used) expect(allowed, id).toContain(q);
+    }
+  });
+
+  it("says so when advice is not built yet, and the docs agree", () => {
+    expect(EXPERTS.filter((x) => x.notYet).map((x) => x.id)).toEqual(["tippery", "bradley"]);
+    for (const h of ["## Prof. Nicholas Tippery", "## Dr. Bethany Bradley"]) expect(block(h)).toMatch(/NOT(HING)? IN THE APP YET/);
+  });
+
+  it("names nobody without a permission line", () => {
+    for (const x of EXPERTS.filter((x) => /^(Dr|Prof)\./.test(x.who))) expect(block(`## ${x.who}`), x.who).toContain("QUOTE PERMISSION: YES");
+  });
+
   it("never uses endorsement wording", () => {
     for (const x of EXPERTS) expect(`${x.who} ${x.role} ${x.said ?? ""} ${x.changed}`).not.toMatch(ENDORSE);
   });
 
   it("FEEDBACK.md lists each expert with date, permission and what changed", () => {
-    for (const label of ["Dr. Cynthia Huebner", "UF/IFAS", "Dr. Samuel Chan"]) expect(feedback).toContain(label);
+    for (const label of ["Dr. Cynthia Huebner", "UF/IFAS", "Dr. Samuel Chan", "Prof. Nicholas Tippery", "Dr. Bethany Bradley"]) expect(feedback).toContain(label);
     expect(feedback).toMatch(/Quote permission: NOT ASKED/);
-    expect((feedback.match(/What changed:/g) ?? []).length).toBeGreaterThanOrEqual(3);
+    expect((feedback.match(/What changed:/g) ?? []).length).toBeGreaterThanOrEqual(5);
   });
 });

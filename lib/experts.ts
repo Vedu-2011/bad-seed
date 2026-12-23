@@ -17,7 +17,10 @@ export interface ExpertNote {
   quote?: string;
   /** My paraphrase. */
   said?: string;
+  /** What changed in the app. If nothing has yet, set notYet and say so plainly. */
   changed: string;
+  /** True when the advice is NOT in the app yet: the page then says "Not in the app yet" instead of "What I changed". */
+  notYet?: true;
   link?: { label: string; url: string };
 }
 
@@ -48,5 +51,25 @@ export const EXPERTS: readonly ExpertNote[] = [
     date: "2026-12-20",
     said: "Dr. Chan told me lists “are only fully effective as part of a layered biosecurity defense.” A list can't catch bugs, snails or weed seeds riding along in a pot.",
     changed: "every clean result now says a list check is not a guarantee, and links the U.S. Fish and Wildlife Service's hitchhiker planning (HACCP) and California's invasive species list.",
+  },
+  {
+    id: "tippery",
+    who: "Prof. Nicholas Tippery",
+    role: "University of Wisconsin–Whitewater. I asked about telling knotweeds apart. Email, December 2026.",
+    date: "2026-12-21",
+    said: "Knotweed species and their hybrids are hard to tell apart without a DNA test, and all of them are invasive in North America. Prof. Tippery told me lumping all three together “would be a good solution.”",
+    changed: "my data still has Japanese knotweed, giant knotweed and their hybrid as three separate plants. A state that lists only one can come back clean for the other two. If one of them is on your state's list, treat all three the same way.",
+    notYet: true,
+  },
+  {
+    id: "bradley",
+    who: "Dr. Bethany Bradley",
+    role: "Invasion ecologist, University of Massachusetts Amherst. Email, Dec 21, 2026.",
+    date: "2026-12-21",
+    quote: "We need more projects like this to help people learn about invasive species",
+    said: "Dr. Bradley told me to also look at plants regulated in the states next to yours, and pointed me to a site for picking native plants in the Northeast.",
+    changed: "an answer covers only the state you pick and the federal list, so look up the states next door too. The Northeast native plant site is linked here.",
+    notYet: true,
+    link: { label: "Climate-smart native plants for the Northeast", url: "https://www.climatesmartnativeplants.org" },
   },
 ];

@@ -59,7 +59,7 @@ export default function Method() {
       </ul>
 
       <h2 id="experts">What experts told me, and what I changed</h2>
-      <p>I emailed people who study invasive plants and asked them to check my thinking. These are their points and what I changed because of them. They don't endorse Bad Seed, and any mistakes are mine.</p>
+      <p>I emailed people who study invasive plants and asked them to check my thinking. These are their points and what I changed because of them. Where I haven't built it yet, I say so. They don't endorse Bad Seed, and any mistakes are mine.</p>
       {EXPERTS.map((x) => <ExpertBlock key={x.id} x={x} />)}
 
       <h2 id="sources">Sources</h2>
@@ -86,7 +86,7 @@ function ExpertBlock({ x }: { x: ExpertNote }) {
       <p className={s.who}>{x.role}</p>
       {x.quote && <blockquote>“{x.quote}”</blockquote>}
       {x.said && <p>{x.said}</p>}
-      <p><strong>What I changed:</strong> {x.changed}</p>
+      <p><strong>{x.notYet ? "Not in the app yet:" : "What I changed:"}</strong> {x.changed}</p>
       {x.link && <p><a href={x.link.url} target="_blank" rel="noreferrer">{x.link.label}</a></p>}
     </section>
   );

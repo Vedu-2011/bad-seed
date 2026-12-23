@@ -23,3 +23,32 @@
   https://assessment.ifas.ufl.edu/assessments/?query=nandina
 - WHAT I CHANGED: a trade or cultivar name is treated as its parent species, unless a documented sterile AND
   distinguishable cultivar (an official assessment list such as UF/IFAS's) says otherwise.
+
+## Dr. Samuel Chan, invasive species specialist, Oregon State University Sea Grant
+- QUOTE PERMISSION: YES (Sun Dec 20 2026).
+- Email, Sun Dec 20 2026. Exact words I may quote:
+
+> are only fully effective as part of a layered biosecurity defense
+
+- Paraphrased: a list can't catch hitchhikers in potted plants (weeds, insects), so think about the pathway too (HACCP).
+- WHAT I CHANGED: every clean result says a list check is not a guarantee and links HACCP and California's ISCC list.
+
+## Prof. Nicholas Tippery, University of Wisconsin-Whitewater
+- QUOTE PERMISSION: YES (December 2026).
+- Exact words I may quote:
+
+> would be a good solution
+
+- Paraphrased: knotweed species and hybrids are hard to tell apart without DNA; every Reynoutria (knotweed) is invasive in
+  North America; the quoted words are about lumping all three together.
+- WHAT I CHANGED: NOTHING IN THE APP YET. /method says so. To build: one knotweed group plus a hybrid note.
+
+## Dr. Bethany Bradley, invasion ecologist, University of Massachusetts Amherst
+- QUOTE PERMISSION: YES (Mon Dec 21 2026).
+- Exact words I may quote:
+
+> We need more projects like this to help people learn about invasive species
+
+- Paraphrased: include plants regulated in neighboring states; use a state-by-state regulated plant database (RISCC);
+  native alternatives for the Northeast at climatesmartnativeplants.org.
+- WHAT I CHANGED: linked the Northeast native plant site on /method. The neighbor-state check is NOT IN THE APP YET.
