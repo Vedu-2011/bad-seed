@@ -72,7 +72,7 @@ export default function Method() {
       <h2 id="coverage">What I check in each state</h2>
       <p>I check the federal list everywhere. {federalOnly.length === 0 ? "Every state has a list of its own too." : `${federalOnly.map((c) => c.name).join(" and ")} ${federalOnly.length === 1 ? "gets" : "get"} the federal list only, because I haven't loaded ${federalOnly.length === 1 ? "its" : "their"} own lists yet.`} Seed laws aren't counted here.</p>
       <details className={s.coverage}>
-        <summary>See all {coverage.length} rows, by state</summary>
+        <summary>See all {countStates(coverage.map((c) => c.code))}</summary>
         <table>
           <thead><tr><th scope="col">State</th><th scope="col">Law lists</th><th scope="col">Advice lists</th><th scope="col">Plants flagged</th></tr></thead>
           <tbody>{coverage.map((c) => (
