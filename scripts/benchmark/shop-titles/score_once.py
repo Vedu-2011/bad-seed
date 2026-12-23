@@ -60,8 +60,8 @@ def run(command, titles, tries=6):
             if done.returncode == 0 and done.stdout.count("\n") == len(titles):
                 return done.stdout, n
             why = f"exit {done.returncode}, {done.stdout.count(chr(10))} answers"
-        print(f"{command[1]}: {why} (try {n})", file=sys.stderr)
-    raise RuntimeError(f"{command[1]} gave no usable answers: {why}")
+        print(f"{Path(command[2] if command[1] == "-B" else command[1]).name}: {why} (try {n})", file=sys.stderr)
+    raise RuntimeError(f"{Path(command[2] if command[1] == "-B" else command[1]).name} gave no usable answers: {why}")
 
 
 def git(*args):
@@ -111,7 +111,7 @@ def main():
     for command in readers.values():
         made_up = [Case(t, None) for t in trial]
         summary(made_up, parse_predictions(made_up, run(command, trial)[0]))
-    if [json.loads(x) for x in run(PAGE_ASKS, trial)[0].splitlines()][:3] != [False, False, True]:
+    if [json.loads(x)["asks"] for x in run(PAGE_ASKS, trial)[0].splitlines()][:3] != [False, False, True]:
         sys.exit("page-asks.mjs no longer sees the page's own question")
     known = {key(t["accepted_name"]) for t in json.loads((REPO / "public-data/live/bundle.json").read_text())["taxa"]}
     known |= {key(t[1]) for t in json.loads((REPO / "public-data/live/names_other.json").read_text())}
@@ -138,7 +138,8 @@ def main():
             part.rename(saved)
         done = json.loads(saved.read_text())
         raw[reader], tries[reader] = done["output"], done["tries"]
-    asks = [json.loads(x) for x in raw.pop("page_asks").splitlines()]
+    page = [json.loads(x) for x in raw.pop("page_asks").splitlines()]
+    asks = [x["asks"] for x in page]
     if len(asks) != len(cases):
         raise RuntimeError("page-asks.mjs did not answer for every title")
 
@@ -154,17 +155,21 @@ def main():
             keep = [i for i, x in enumerate(groups) if x == g]
             result[reader]["by_group"][g] = summary([cases[i] for i in keep], [got[i] for i in keep])
     result["app_reader"]["titles_where_the_page_asks"] = sum(asks)
+    # The page checks each part of these as its own plant, so there is no single answer to score.
+    result["app_reader"]["titles_split_into_several_items_counted_as_cant_tell"] = sum(x["items"] > 1 and not x["asks"] for x in page)
     result["app_reader"]["if_asking_did_not_count_as_cant_tell"] = {k: score(cases, without)[k] for k in ("right", "wrong", "cant_tell")}
     report = {
         "set": "100 real shop titles (kept outside the repo)", "set_sha256": hashlib.sha256(data).hexdigest(), "reader_commit": commit,
         "scored_at_commit": head, "run_started_at_utc": begun["started_at_utc"],
-        "finished_after_a_stop": a.resume, "tries_until_each_reader_ran": tries,
+        "finished_after_a_stop": a.resume, "tries_since_the_last_start": tries,
         "answers_written_by": "AI labels: two AI labelers who worked apart and a third AI that settled the rest. No botanist checked them.",
         "titles_that_name_no_single_plant": sum(1 for c in cases if not c.accepted_name),
         "titles_whose_plant_is_not_in_the_apps_names": sum(1 for c in cases if c.accepted_name and key(c.accepted_name) not in known),
         "names_file_sha256": manifest["names_file_sha256"], "reader_files_git_hash": reader_files,
         "code_sha256": manifest["code_sha256"], **result}
-    out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+    part = folder / "result.part"
+    part.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+    os.replace(part, out)
     print(json.dumps({k: {x: result[k][x] for x in ("right", "wrong", "cant_tell", "same_species")} for k in result}, indent=2))
 
 
