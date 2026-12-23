@@ -14,7 +14,7 @@ invasive plants online and have them shipped to Minnesota. About 80% of the inva
 could be bought online, including many that are regulated in Minnesota
 ([CBS Minnesota, Apr 23 2025](https://www.cbsnews.com/minnesota/news/dangers-buying-invasive-plants-online)).
 
-**The result I'm proudest of comes from real shop pages.** I checked 6 online plant shops: **6 of 74 listings whose pages
+My main result comes from real shop pages. I checked 6 online plant shops: **6 of 74 listings whose pages
 name a regulated plant leave open a state where that state's sale ban is in force today.** (5 of the 6 were sold out the day I read
 them. I counted which states a page leaves open, not what was in stock.) Then I checked 19 online plant sellers against state lists:
 **6 of Minnesota's 62 listed plants, and 3 of California's 175, were for sale with shipping to the state that lists them.**
@@ -54,7 +54,7 @@ The four judging criteria (25% each), as named on the [CrackleHacks page](https:
 | **Creativity & Innovation** | Try it, steps 1–2: the check happens on the shop page itself, and the words change with the kind of list in your state. Video, about 0:00–0:43. |
 | **Technical Implementation** | "How I built it" below: 85 lists in one data model, one verdict function shared by the site and the extension, a shop-audit name reader tested on made-up titles it never saw (67 right, plain matching 12), the app's own reader tested on 100 real shop titles (15 right, 1 wrong, 84 "Can't tell"), more than 550 automated tests. [/method](https://bad-seed.vercel.app/method) shows my rules and both readers' scores. Video, about 1:23. |
 | **Impact & Sustainability** | Fix my cart (native swaps) and Report this listing (Try it, step 3), the 6-shop audit ([/audit](https://bad-seed.vercel.app/audit)), the four-state listing data ([/data](https://bad-seed.vercel.app/data)), and expert advice that changed the app (bottom). Video, about 0:43–2:00. |
-| **Design & Presentation** | One calm card with plain words, this Try-it list, and [/method](https://bad-seed.vercel.app/method), which explains the words the app uses. The video. |
+| **Design & Presentation** | One card in plain words, this Try-it list, and [/method](https://bad-seed.vercel.app/method), which explains the words the app uses. The video. |
 
 ## Inspiration
 **Some shops still offer plants to buyers in states that ban their sale, and the shop page may not tell you.**
@@ -67,17 +67,17 @@ ecologist Jo Latimore told Bridge Magazine, asking people to look up their state
 Good lookups exist: pick a plant in [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/) and it lists the states and Canadian provinces that regulate it, and the [Regulated Plants Database](https://regulatedplants.unu.edu/) covers [13 countries and blocs](https://regulatedplants.unu.edu/method/). But you have to leave the shop page and look it up there. So I built one that works on the page where you're about to buy. For 13 states so far, the card shows the state's own words about sales right there. And it helps you fix your cart with native plants, when I have a swap. RISCC links [a sheet with the states' wording](https://docs.google.com/spreadsheets/d/1XdmtsDxd4A3fURZixemEsAvCmYQ8_XM9d10WezWCWlg/edit) too, and its view is wider: it shows all the states at once, and mine checks one state at a time.
 
 ## What it does
-**Creativity & Innovation: you open a plant page at an online shop. Bad Seed reads the plant name on the page, matches it to one
-scientific name, and checks your state's lists. Then it tells you in plain words, with the source.**
+**Creativity & Innovation:** You open a plant page at an online shop and press "Check this page". Bad Seed reads the plant name on the page,
+matches it to one scientific name, and checks your state's lists. Then it tells you what it found in plain words, with the source.
 - **The words follow the kind of list.** It says "Banned from sale" only when I have a quoted line that bars or limits sales, from
   the state's rule or an official page about it, and it shows that line (13 states so far). A state noxious weed list that's law gets "On the noxious weed list". A council or
   advisory list gets "On the invasive list (advice, not a law)". If it sees that a name fits more than one plant, it says "Can't tell"
   and shows each possibility it finds.
-- **Same plant, different state, different answer.** Butterfly bush on the demo shop: in California it's "On California's
-  invasive list (advice, not a law)". Switch to Oregon: "On Oregon's noxious weed list".
+- **The answer depends on your state.** On the demo shop, butterfly bush in California is "On California's
+  invasive list (advice, not a law)", but if you switch to Oregon it's "On Oregon's noxious weed list".
 - **Fix my cart.** One click swaps a flagged plant for one USDA lists as native to your state, when I have a swap for it (mostly
   common garden plants so far; most listed plants don't have one yet). If I don't, the paste-a-list page takes the plant out and says so, and the shop card doesn't show the button. It never
-  suggests a plant that's on your state's lists. Copy the new list. It never touches the shop's real cart.
+  suggests a plant that's on your state's lists. You can copy the new list, but Bad Seed never touches the shop's real cart.
 - **Report this listing.** For plants on a law list, it writes a ready-to-send note to the state agriculture office, with the
   exact list row and the page link. You send it from your own email; the app never sends anything. The office address is filled
   in for California, Oregon and Washington, where I read it on the state's own page.
@@ -86,14 +86,14 @@ scientific name, and checks your state's lists. Then it tells you in plain words
   list rows from 85 lists: the federal noxious weed list (7 CFR 360.200) and lists for 48 states and Washington, D.C. Arizona and
   Massachusetts get the federal list only, and the app says so, because I couldn't read their current official lists. Lists checked
   Dec 20 to 23, 2026.
-- **Private.** The extension reads only the page you have open, on your computer. It doesn't open other pages, click, or send
+- **What it reads.** The extension reads only the page you have open, on your computer. It doesn't open other pages, click, or send
   anything anywhere.
 
 ![Fix my cart: five trees USDA lists as native to California, and Dr. Huebner's note about the cut wood](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/080/3-fix-my-cart.jpg)
 
 ## How I built it
-**Technical Implementation: the hard part is turning a messy shop title like "Butterfly Bush #2 container" into one plant, then
-saying exactly what one state's lists say about it.**
+**Technical Implementation:** The hard part is turning a messy shop title like "Butterfly Bush #2 container" into one plant, then
+saying exactly what one state's lists say about it.
 
 Research and planning (reading state rules, choosing the idea, writing test cases and the list index) happened before Dec 20.
 All code and all data processing were built during the event. First commit: Dec 20, 2026, 11:09 AM PT.
@@ -108,8 +108,8 @@ All code and all data processing were built during the event. First commit: Dec 
    extension bundles the data at build time, so checks happen on your computer.
 4. **Native swaps.** From USDA PLANTS native ranges: 48 states and Washington, D.C., 1,928 plant-and-state swap lists. A swap is
    never on that state's lists. Most flagged plants don't have a swap yet.
-5. **Shop audit.** A polite crawler (robots.txt obeyed, one request every 2 seconds, no logins, no orders) read 15,465 listings at
-   6 shops on Dec 20, 2026. 2,181 matched a USDA plant, and 112 of those were on a state's law list. My scripts read those
+5. **Shop audit.** A crawler read 15,465 listings at 6 shops on Dec 20, 2026. It obeyed robots.txt, made one request every 2 seconds,
+   and never logged in or ordered. 2,181 matched a USDA plant, and 112 of those were on a state's law list. My scripts read those
    product pages and kept a listing only if the page names the same species (74). For the 32 that left a listed state open, Claude
    also read that state's selling rule. The app, the audit page and this write-up name no shop. The
    anonymized counts are in the repo (`public/data/audit-public.json`); the crawler and audit scripts live in my separate data folder.
@@ -188,22 +188,22 @@ the limits are at [/data](https://bad-seed.vercel.app/data).
   (California, Oregon, Washington). For the rest, the draft links the list's source and you add the address.
 
 ## Accomplishments that I'm proud of
-**Impact & Sustainability: it helps a buyer do the right thing on the spot (swap the plant, report the listing), and it
-measured a real problem.**
-- A real number from real shop pages: **6 of 74** listings that name a regulated plant leave open a state where its sale ban is in
-  force today (3 of 38 without the shop that had the most matches; 5 of the 6 were sold out that day). And the fair side: **32 of 74** are blocked by the seller in every state where the plant is on a law list.
+**Impact & Sustainability:** A buyer can report a listing, or swap the plant if I have a native swap for it. I also checked 6 shops
+for listings that leave open a state where selling that plant is banned.
+- On real shop pages, **6 of 74** listings that name a regulated plant leave open a state where its sale ban is in
+  force today (3 of 38 without the shop that had the most matches; 5 of the 6 were sold out that day). But **32 of 74** are blocked by the seller in every state where the plant is on a law list.
 - **6 of 62** Minnesota-listed plants and **3 of 175** California-listed plants found for sale with shipping to that state, as data
   other people can download and recount.
 - My shop audit's name reader: **67 right vs 12** for plain name matching, on titles it never saw, and **88 right, 0 wrong** on a
-  sealed set. The app's own reader is careful but misses most plants: on 100 real titles it got 15 right and 1 wrong.
-  That's the part to improve.
+  sealed set. The app's own reader is careful but misses most plants, so that's the part to improve.
+  On 100 real titles it got 15 right and 1 wrong.
 - Advice from five experts is below; three of them changed the app within days.
 
 ## What I learned
-**Design & Presentation: the plainest words were the hardest part.**
-- A list is not a law. Getting the words right mattered more than any feature.
-- "Can't tell" is a feature. A wrong "safe" answer is worse than an honest "I don't know".
-- Test on names you never tuned on, or the score lies to you.
+**Design & Presentation:** Finding plain words was the hardest part.
+- Being on a list doesn't always mean a plant is banned, so getting the words right mattered more than any feature.
+- A wrong "safe" answer is worse than "I don't know", so I made the app say "Can't tell" when it can't match a name to one plant. It still gets some wrong.
+- I have to test on names I never tuned on, because otherwise the score looks better than it is.
 
 ## What's next
 - Read the report office for more states (right now 3 have an email filled in).

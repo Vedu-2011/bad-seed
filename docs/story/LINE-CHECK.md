@@ -643,3 +643,16 @@ The counts and rows above are job 020's. These lines of the write-up changed aft
 | 67 | New: "And it helps you fix your cart with native plants, when I have a swap." | `lib/actions.ts:26` |
 | 67 | New: "RISCC links a sheet with the states' wording too, and its view is wider: it shows all the states at once, and mine checks one state at a time." | RISCC's page and the [sheet](https://docs.google.com/spreadsheets/d/1XdmtsDxd4A3fURZixemEsAvCmYQ8_XM9d10WezWCWlg/edit) it links (tab "Reg.Level Definitions", it has Pennsylvania's sentence); `lib/verdict.ts:30` takes one state |
 | 170 | Link added to [Cornell's copy](https://www.law.cornell.edu/regulations/oregon/Or-Admin-Code-SS-603-052-1200) of Oregon's rule | The state's own page can ask visitors to prove they're human. The copy has the sale ban and the "agricultural seed" exemption |
+
+## Plain wording (job ck8 040, Dec 23 2026)
+
+Only the wording changed on these lines. The file has the same number of lines, so the rows above still point to the right place, except that the two
+sentences on lines 198 and 199 swapped order. Three changes say something the old line didn't:
+
+| Line | What the new words add | What proves it |
+|---|---|---|
+| 70 | You press "Check this page" | Line 48; `extension/src/popup.ts:23` |
+| 191-192 | The swap needs "a native swap for it", and the shop check covered 6 shops | Lines 78-79 and 17 |
+| 205 | The app says "Can't tell" when it can't match a name to one plant, and it still gets some wrong | Lines 74-75; the wrong answers are on lines 128, 130 and 131 |
+
+The other lines: 17, 57, 71, 76-77, 80, 89, 95-96, 111-112, 193-194, 198-199, 203, 204 and 206. The tagline (line 5) stays as it is, because it's in the recorded voice and the video captions.
