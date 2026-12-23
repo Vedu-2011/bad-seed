@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
+import { hashId } from "../lib/motion/hash";
 
 // Breaks found in the ck2 100 judge walk (Dec 23, 2026). The walk itself is in e2e/.
 const read = (f: string) => fs.readFileSync(f, "utf8");
@@ -38,4 +39,14 @@ describe("install steps a judge can follow", () => {
   const page = read("app/extension/page.tsx");
   it("says where Chrome hides a new extension", () => expect(page).toContain("Click the puzzle piece"));
   it("tells a phone what to do instead", () => expect(page).toContain("No install, or on a phone?"));
+});
+
+describe("small things a judge can hit", () => {
+  it("a broken #part in the address does not stop the page", () => {
+    expect(hashId("#%")).toBe("%");
+    expect(hashId("#caf%C3%A9")).toBe("café");
+    expect(read("lib/motion/home.ts")).toContain("getElementById(hashId(location.hash))");
+  });
+  it("the closing heading is read as one sentence, not letter by letter", () => expect(read("lib/motion/home.ts")).toContain('SplitText.create(close, { type: "chars,words", aria: "auto" })'));
+  it("the menu has its own size for 320 px screens", () => expect(read("app/globals.css")).toMatch(/@media \(max-width:350px\) \{ \.top \{/));
 });

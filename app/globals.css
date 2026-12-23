@@ -98,3 +98,5 @@ textarea { width:100%; min-height:180px; resize:vertical; }
   nav a .core::first-letter { text-transform:uppercase; }
   select { max-width:100%; }
 }
+/* the smallest phones (and pages zoomed in a lot): the whole menu still fits */
+@media (max-width:350px) { .top { gap:4px; padding-left:12px; } .mark { font-size:18px; } nav { font-size:14px; } nav a { padding:0 5px; } nav a.pill { padding:0 10px; margin-left:2px; font-size:14px; } }
