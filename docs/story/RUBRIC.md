@@ -16,6 +16,9 @@
   3. The API's "themes" tags (Education, Gaming, Web) are Devpost's category tags, not the event theme. RULES.md says the
      theme is Plants. Check that the theme text is still "Plants".
 - Until someone re-reads the page, the write-up follows RULES.md. Re-check this file 3 days before the deadline (Sun Dec 27).
+- **Dec 23 2:15 AM PT: the planner re-read the live page.** Criteria unchanged (4 x 25%). $335 is Devpost's value label; real
+  prizes: 1st = $20 Amazon card per team; 10 Honourable Mentions = free .xyz domain (not cash); Best Use of Graphify = 1 month
+  Graphify Pro + swag. The write-up's line 1 aims at 1st Place Overall and doesn't claim Graphify (ck6 080).
 
 ## Requirements (submission)
 | # | Requirement (RULES.md / AUTOPLAN) | Where Bad Seed meets it | Status |
@@ -29,7 +32,7 @@
 | R7 | Demo video ~2–3 min | VIDEO.md script, 2:30 target | TO DO (recording after next is merged to main) |
 | R8 | Images | ck2 060 gallery + thumbnail | TO DO (ck2) |
 | R9 | Tech list ("Built with") | DEVPOST.md "Built with" | OK |
-| R10 | Credit every third-party resource | DEVPOST.md "How I built it" + "Built with": Claude Code, Codex, USDA PLANTS, every list kind, papers, libraries | OK. README.md has "Sources" (all 77 lists linked) and "Built with" |
+| R10 | Credit every third-party resource | DEVPOST.md "How I built it" + "Built with": Claude Code, Codex, USDA PLANTS, every list kind, papers, libraries | OK. README.md has "Sources" (all 84 lists linked) and "Built with" |
 | R11 | Any language / API / hardware | Next.js, TypeScript, Chrome extension (MV3) | OK |
 | R12 | AI use | No limit seen on Dec 17/19. DEVPOST says how AI helped build it and that no AI runs in the app | OK |
 
@@ -37,7 +40,7 @@
 | Criterion (RULES.md / AUTOPLAN words) | What the judge should see | Where in the write-up / video | Fit |
 |---|---|---|---|
 | Creativity & Innovation | Buy-side check on the shop page itself; same plant, different state, different answer; words change with the kind of list ("banned from sale" vs "advice, not a law") | DEVPOST "What it does" + judge's map; VIDEO 0:15–0:40 | Strong |
-| Technical Implementation | Name reader that turns shop titles into one USDA plant, 77 lists in one data model, 11 states with a quoted sale-ban line; held-out test 67 / 15 / 18 of 100 vs exact-name baseline 12 / 0 / 88; 200 tests; the same verdict code in the site and the extension | DEVPOST "How I built it" + results table; VIDEO 1:25–1:50 | Strong. Weak spot: the held-out test scored the audit's name reader, not the extension's matcher (the write-up says so) |
+| Technical Implementation | Name reader that turns shop titles into one USDA plant, 84 lists in one data model, 12 states with a quoted sale-ban line; held-out test 67 / 15 / 18 of 100 vs exact-name baseline 12 / 0 / 88, sealed set 88 / 0 / 12; 305 tests; the same verdict code in the site and the extension | DEVPOST "How I built it" + results table; VIDEO 1:25–1:50 | Strong. Weak spot: the held-out test scored the audit's name reader, not the extension's matcher (the write-up says so) |
 | Impact & Sustainability (real-world use, environmental benefit, theme, long-term impact) | Native swaps from USDA (Fix my cart), report draft to the state office, shop audit 6 of 74, expert advice changed the app (tree of heaven note, cultivar rule) | DEVPOST "What it does", Accomplishments, Experts, What's next; VIDEO 0:40–1:20, 1:50–2:15 | Strong |
 | Design & Presentation (usability, visuals, how well you explain problem/solution/tech/impact) | One card, plain words, Try-it box, designed gallery, produced video | Try-it box, gallery (ck2), video | Depends on ck2 gallery + the recorded video |
 

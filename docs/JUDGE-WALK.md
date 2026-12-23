@@ -78,3 +78,15 @@ Every number on screen and where it comes from:
 | "N plants are on a list" (result page, Fix my cart) | per paste | count of flagged verdicts for the pasted lines |
 
 Known, not changed: "onion" in GA says on a list (GA's seed-law row is "Allium spp."); "English ivy" in CA also shows a Hedera canariensis row (data). Wisconsin's source date reads "Jan 1, 2027" because that is the edition date of the list ck4 read.
+
+## Dec 23 2026 — ck6 080, Try-it walk for the write-up (story rebased on next @ 76ca2a5, `next start -p 3056`, Playwright Chromium, headless)
+- Demo shop → Tree of Heaven: card "On California's noxious weed list", CDFA CCR 4500 + Cal-IPC rows. State → Pennsylvania:
+  "Banned from sale in Pennsylvania" + the quoted law line. Back to CA → Fix my cart: boxelder, Pacific dogwood, ponderosa pine,
+  quaking aspen, western redcedar + Dr. Huebner's note. Report this listing: To ipcinfo@cdfa.ca.gov, draft only.
+- Butterfly bush: CA "advice, not a law"; OR "On Oregon's noxious weed list". Mystery Vine: "Can't tell".
+- Home paste (3 names, Oregon) → /result: butterfly bush + tree of heaven flagged, Fix my cart offered. 0 page errors.
+- Extension: zip from /bad-seed-extension.zip unpacked, test-only host permission for localhost:3056, the page's own copy of
+  content.js blocked. Popup state picker has 51 options. Oregon → "Check
+  this page" on Scotch broom → "Checked this page. Look at the bottom right." and the card "On Oregon's noxious weed list".
+- /extension prints "the federal noxious weed list plus 48 states and Washington, D.C."; /method prints 6,088 rows from 84 lists.
+- Screenshots for the write-up: docs/screenshots/080/ (1440 x 900).
