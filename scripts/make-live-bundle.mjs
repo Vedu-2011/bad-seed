@@ -9,7 +9,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { rekey } from "./rekey.mjs";
-import { addStateLists, keepSwaps, STATE_LISTS } from "./add-state-lists.mjs";
+import { addStateLists, groupsIn, keepSwaps, STATE_LISTS } from "./add-state-lists.mjs";
 
 const ROOT = process.env.DATA_ROOT ?? path.join(os.homedir(), "Hackathons/_data/cracklehacks");
 const OUT = "public-data/live";
@@ -118,7 +118,7 @@ const states = [...new Set(entries.map((e) => e.state))].filter((s) => s !== "US
 // swaps: keep only listed plants, per state we offer, and never a genus in lib/swap-exclude.json (ash: emerald ash borer).
 const swaps = {};
 for (const s of states) {
-  const kept = keepSwaps(swapsByState[s], listed, coreTaxa);
+  const kept = keepSwaps(swapsByState[s], listed, coreTaxa, groupsIn(s, entries, coreTaxa));
   if (Object.keys(kept).length) swaps[s] = kept;
 }
 

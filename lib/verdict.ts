@@ -124,6 +124,7 @@ const HAS_EXCEPTION = /\bexcept|\bexcluding\b|\bnot to include\b|\bother than\b|
 function genusRowFor(e: ListEntry, genus: string, plant: string): ListEntry | null {
   const listed = (e.listed_as ?? "").trim();
   if (e.one_kind) return null; // names one hybrid, and this is a different plant
+  if (e.not_for?.some((s) => plant === s || plant.startsWith(`${s} `))) return null; // the list means other species, or names this one in its own row
   if (e.genus_wide) return { ...e, limits: [...(e.limits ?? []), `This row covers ${genus} as a group, which includes ${plant}.`] };
   const bare = new RegExp(`^${genus}\\b\\s*(L\\.|Mill\\.)?\\s*$`, "i").test(listed);
   // Never drop a genus row I can't read: that would answer "not on any list" (review 070). scripts/rekey-rules.json keeps this from happening.
@@ -184,6 +185,11 @@ function candidatesFor(symbols: string[], state: string, bundle: DataBundle, ind
 }
 
 export function verdictFromMatch(match: NameMatch, state: string, bundle: DataBundle, index?: NameIndex, today: string = todayISO()): Verdict {
+  const v = verdictParts(match, state, bundle, index, today);
+  return { ...v, reason: v.reason.replace(/D\.C\.\.(?=\s|$)/g, "D.C.") }; // a sentence that ends in "D.C." needs one period
+}
+
+function verdictParts(match: NameMatch, state: string, bundle: DataBundle, index: NameIndex | undefined, today: string): Verdict {
   const base = { input_text: match.input_text, state };
   if (!match.usda_symbol) {
     const candidates = match.candidates?.length ? candidatesFor(match.candidates, state, bundle, index, today) : [];

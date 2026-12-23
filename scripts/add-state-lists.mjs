@@ -37,7 +37,9 @@ function entryFor(list, row, usda_symbol) {
     source_url: row.source_url ?? list.source_url, as_of: row.as_of ?? list.as_of, legal_effect: list.legal_effect, listed_as: row.listed_as,
     ...(limits.length ? { limits } : {}),
     ...(row.one_kind ? { one_kind: row.one_kind, variety_only: true } : {}),
+    ...(row.some_kinds ? { variety_only: true } : {}),
     ...(row.genus_wide ? { genus_wide: true } : {}),
+    ...(row.not_for ? { not_for: row.not_for } : {}),
     ...(list.sale_quote ? { sale_quote: list.sale_quote, sale_quote_where: list.sale_quote_where } : {}),
   };
 }
@@ -72,11 +74,17 @@ export function addStateLists(taxa, entries, extra, data = STATE_LISTS) {
   return { taxa: [...core.values()], entries: [...entries.filter((e) => !names.has(`${e.state}|${e.list_name}`)), ...added], added, skipped };
 }
 
-/** A state's swap lists: only for listed plants, never a genus in lib/swap-exclude.json. */
-export function keepSwaps(bySymbol, listed, taxa) {
+/** Genera a state's list names as a whole group (Cirsium spp.). */
+export function groupsIn(state, entries, taxa) {
+  const genera = new Map(taxa.filter((t) => !/\s/.test(t.accepted_name)).map((t) => [t.usda_symbol, t.accepted_name]));
+  return new Set(entries.filter((e) => e.state === state && !e.one_kind && genera.has(e.usda_symbol)).map((e) => genera.get(e.usda_symbol)));
+}
+
+/** A state's swap lists: only for listed plants, never a genus in lib/swap-exclude.json or a group the state lists. */
+export function keepSwaps(bySymbol, listed, taxa, groups = new Set()) {
   const genus = new Map(taxa.map((t) => [t.usda_symbol, genusOf(t.accepted_name)]));
   return Object.fromEntries(Object.entries(bySymbol ?? {})
-    .map(([k, v]) => [k, v.filter((sym) => !neverSwap.has(genus.get(sym)))])
+    .map(([k, v]) => [k, v.filter((sym) => !neverSwap.has(genus.get(sym)) && !groups.has(genus.get(sym)))])
     .filter(([k, v]) => listed.has(k) && v.length));
 }
 
@@ -91,7 +99,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const rawSwaps = read(path.join(root, "data/out/swaps_by_state.json"));
   const listed = new Set(entries.map((e) => e.usda_symbol));
   for (const s of new Set(STATE_LISTS.lists.map((l) => l.state))) {
-    const kept = keepSwaps(rawSwaps[s], listed, taxa);
+    const kept = keepSwaps(rawSwaps[s], listed, taxa, groupsIn(s, entries, taxa));
     if (Object.keys(kept).length) swaps[s] = kept;
   }
   const missing_lists = { ...bundle.missing_lists, ...STATE_LISTS.still_missing };

@@ -5,6 +5,9 @@ export const STATE_NAMES: Record<string, string> = names;
 
 export const stateName = (code: string): string => (code === "US" ? "the United States" : STATE_NAMES[code] ?? code);
 
+/** The name at the end of a sentence: "Washington, D.C." already has its period. */
+export const stateEnd = (code: string): string => stateName(code).replace(/\.?$/, ".");
+
 /** "48 states and Washington, D.C.": D.C. is not a state, so it never counts as one. */
 export function countStates(codes: string[]): string {
   const n = codes.filter((c) => c !== "DC").length;

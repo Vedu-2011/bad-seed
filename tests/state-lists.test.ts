@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import data from "../data/state-lists.json";
 import { checkList, federalOnlyNotice } from "../lib/check";
 import { loadBundle, loadIndex, loadStates, loadSwaps } from "../lib/data";
-import { countStates, pickerStates } from "../lib/states";
+import { compactBundle, expandBundle } from "../lib/ext-bundle";
+import { countStates, pickerStates, stateEnd } from "../lib/states";
 import { coverageFor } from "../lib/stats";
 import { verdictFor } from "../lib/verdict";
 import { ListEntry, type Rung } from "../lib/schema";
@@ -46,7 +47,7 @@ describe("each added state", () => {
       expect(ListEntry.parse(own).legal_effect, at).toBe(list.legal_effect);
       // The federal list or a sale ban may outrank this row; nothing may make the plant look clean.
       expect(["BAN", "LAW", "VAR", "REG", "ADV"], `${at} ${x.rung}`).toContain(x.rung);
-      if (x.top?.list_name === list.list_name) expect(x.rung, at).toBe("one_kind" in row && row.one_kind && list.legal_effect !== "advisory" ? "VAR" : RUNG_OF[list.legal_effect]);
+      if (x.top?.list_name === list.list_name) expect(x.rung, at).toBe((("one_kind" in row && row.one_kind) || ("some_kinds" in row && row.some_kinds)) && list.legal_effect !== "advisory" ? "VAR" : RUNG_OF[list.legal_effect]);
     }
   });
 });
@@ -79,8 +80,59 @@ describe("the words fit what each list says", () => {
       expect([p, x.rung]).toEqual([p, "LAW"]);
       expect(x.top!.limits!.join(" ")).toMatch(/public nuisance weed.*no line that stops sales/);
     }
-    expect(v("Allium cepa", "AR").rung).toBe("NL");
+    for (const p of ["Allium cepa", "Allium sativum", "Allium schoenoprasum var. sibiricum"]) expect([p, v(p, "AR").rung]).toEqual([p, "NL"]);
+    // The rule's group is wider than its words, so these depend and never look clean.
+    for (const p of ["Allium cernuum", "Allium tricoccum", "Ipomoea batatas", "Cnicus benedictus", "Centaurea solstitialis", "Echinops ritro"]) expect([p, v(p, "AR").rung]).toEqual([p, "VAR"]);
     expect(v("Oryza sativa", "AR").rung).toBe("VAR"); // the rule names red rice only
+  });
+  it("all 35 weeds Arkansas prints are loaded, word for word", () => {
+    const PRINTED = [
+      "Field bindweed (Convolvulus arvensis)",
+      "Nut grass (Cyperus rotundus)",
+      "Wild onion and/or wild garlic (Allium spp.)",
+      "Johnson grass (Sorghum halepense)",
+      "Dodder (Cuscuta spp.)",
+      "Bermudagrass (Cynodon dactylon)",
+      "Cheat or chess (Bromus secalinus) and/or (Bromus commutatus)",
+      "Darnel (Lolium temulentum)",
+      "Corncockle (Agrostemma githago)",
+      "Horsenettle (Solanum carolinense)",
+      "Purple nightshade (Solanum elaeagnifolium)",
+      "Buckhorn plantain (Plantago lanceolata)",
+      "Bracted plantain (Plantago aristata)",
+      "Rumex spp.",
+      "Blueweed (Helianthus ciliaris)",
+      "Morning glory (Ipomoea spp.)",
+      "Hedge bindweed (Calystegia sepium)",
+      "Red rice (Oryza sativa var.)",
+      "Curly indigo (Aeschynomene indica)",
+      "Tall indigo or coffee bean (Sesbania exaltata)",
+      "Giant foxtail (Setaria faberi)",
+      "Witchweed (Striga spp.)",
+      "Crotalaria (Crotalaria spp.)",
+      "Cocklebur (Xanthium spp.)",
+      "Moonflower (Calonyction muricatum)",
+      "Alligatorweed (Alternanthera spp.)",
+      "Balloonvine (Cardiospermum halicacabum)",
+      "Itchgrass (Rottboellia exaltata)",
+      "Thistle (Carduus, Cirsium, Onopordum, Silybum, Scolymus, Salsola, and other genera)",
+      "Serrated tussock (Nassella trichotoma)",
+      "Purple loosestrife (Lythrum salicaria)",
+      "Barnyard grass (Echinochloa crusgalli)",
+      "Water hyacinth (Eichhornia crassipes, E. azurea)",
+      "Japanese blood grass (Imperata cylindrica)",
+      "Tropical soda apple (Solanum viarum)",
+    ];
+    const loaded = new Set(bundle.entries.filter((e) => e.list_name === "Arkansas 2 CAR § 50-101(d) Noxious Weeds").map((e) => e.listed_as));
+    expect([...loaded].sort()).toEqual([...PRINTED].sort());
+  });
+  it("the extension gets the same answer for plants a group row leaves out", () => {
+    const ext = expandBundle(JSON.stringify(compactBundle(bundle, {}))).bundle;
+    for (const [p, rung] of [["Allium cepa", "NL"], ["Allium cernuum", "VAR"], ["Ipomoea batatas", "VAR"], ["Ipomoea tricolor", "LAW"]]) expect([p, verdictFor(p, "AR", ext, index, "2026-12-23").rung]).toEqual([p, rung]);
+  });
+  it("a sentence that ends in D.C. has one period", () => {
+    expect([stateEnd("DC"), stateEnd("AR")]).toEqual(["Washington, D.C.", "Arkansas."]);
+    for (const p of ["Echinacea purpurea", "bur ragweed"]) expect(v(p, "DC").reason).toMatch(/Washington, D\.C\.(?!\.)/);
   });
   it("a plant on both AR lists keeps the sale ban on top", () => {
     const x = v("Lythrum salicaria", "AR");
