@@ -176,9 +176,58 @@ describe("a title never earns an exemption for a plant that isn't the exempt kin
     ["PA", "Rhamnus frangula Columnaris / Rhamnus frangula Fine Line"],
     ["PA", "Rhamnus frangula + spiraea 'Fine Line'"],
     ["MN", "Euonymus alatus / not 'Fire Ball Seedless'"],
+    // From the second review: two kinds in one title, a second plant after an old name, and seeds, which don't come true to a cultivar.
+    ["NJ", "Berberis thunbergii syn. Berberis japonica not 'Aurea'"],
+    ["PA", "Rhamnus frangula syn. Frangula alnus Columnaris 'Fine Line'"],
+    ["PA", "Rhamnus frangula syn. Frangula alnus and Spiraea japonica 'Fine Line'"],
+    ["NJ", "Berberis thunbergii (syn. Berberis japonica), Spiraea japonica 'Aurea'"],
+    ["NJ", "Rose Glow Japanese Barberry (Berberis thunbergii 'Aurea')"],
+    ["NJ", "Rose Glow Japanese Barberry 'Aurea'"],
+    ["WI", "Sutherland Siberian Peashrub 'Pendula'"],
+    ["PA", "Columnaris Glossy Buckthorn 'Fine Line'"],
+    ["NJ", "Aurea Japanese Barberry / Rose Glow Japanese Barberry"],
+    ["NJ", "Aurea Japanese Barberry / Berberis thunbergii Atropurpurea"],
+    ["NJ", "Berberis thunbergii 'Aurea' seedlings"],
+    ["NJ", "Berberis thunbergii 'Aurea' seeds"],
+    ["NJ", "Aurea Japanese Barberry seeds"],
+    ["NJ", "Berberis thunbergii not 'Aurea'"],
   ])("%s: %s", (state, title) => {
     for (const index of [site, extension]) {
       expect(verdictFor(title, state, bundle, index).rung).toMatch(/^(VAR|CT)$/);
     }
+  });
+});
+
+describe("a second plant without a separator in front stays Can't tell", () => {
+  it.each([
+    "Norway Maple (Acer platanoides) Sugar Maple",
+    "Japanese Honeysuckle Lonicera japonica Trumpet Honeysuckle",
+    "Hedera helix Trachelospermum jasminoides",
+    "Trachelospermum jasminoides (English Ivy)",
+    "Reynoutria japonica (syn. Fallopia japonica) root killer",
+    "Euonymus alatus (syn. Celastrus alatus) and Itea virginica 1 gal",
+    "Celastrus orbiculatus Thunb. & C. scandens L.",
+    "Euonymus alatus Thunb. E. americanus",
+    "Hedera helix V. minor",
+    "Euonymus alatus & P.J.M. Rhododendron",
+    "Euonymus alatus & E. Redbud",
+    "Hedera helix & Vinca.",
+    "Hedera helix & Gray Dogwood",
+    "Burning Bush | Japanese Barberry",
+    "Virginia Creeper | English Ivy",
+    "Purple Coneflower | Butterfly Bush 1 gal",
+    "Hedera helix with Boston Fern",
+    "Acer rubrum not Norway Maple",
+  ])("%s", (title) => {
+    for (const index of [site, extension]) expect(read(title, index).usda_symbol).toBeNull();
+  });
+  it("the paste box also knows Boston ivy, a name the extension's smaller list doesn't have", () => {
+    expect(read("English Ivy (Hedera helix) | Boston Ivy").usda_symbol).toBeNull();
+  });
+  it("words that add nothing don't turn a plant into two", () => {
+    expect(read("Hedera helix with pot").proposed_name).toBe("Hedera helix");
+    expect(read("Berberis thunbergii syn. Berberis japonica 'Aurea' 1 gal")).toMatchObject({ proposed_name: "Berberis thunbergii", cultivar_text: "Aurea" });
+    expect(read("Mimosa tree (one rooted liner)").proposed_name).toBe("Albizia julibrissin");
+    expect(read("One leaf cape tulip starter").proposed_name).toBe("Moraea flaccida"); // "one" is part of this name
   });
 });

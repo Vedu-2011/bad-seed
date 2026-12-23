@@ -1,13 +1,13 @@
 /** Reads the shop words around a plant name ("Potted …", "… / tag: … / local pickup"). Pure words and spelling, no plant data. */
 import { normalizeKey } from "./clean";
 
-/** Selling phrases that end a name. They go before single words are looked at, because "stock" and "root" alone can be part of a name. */
-const PHRASE = /\b(?:in stock|local pickup|free shipping|bare[ -]?roots?|(?:botanical|scientific|latin|common|plant) name|(?:(?:usda|hardiness|growing) )*zones? ?\d+[ab]?(?: f\b)?(?: ?(?:[-–]|to\b) ?\d+[ab]?(?: f\b)?)?)(?![a-z\d])/gi;
+/** Selling phrases that end a name. They go before single words are looked at, because "stock", "root" and "one" alone can be part of a name. */
+const PHRASE = /\b(?:in stock|local pickup|free shipping|bare[ -]?roots?|(?:botanical|scientific|latin|common|plant) name|one(?= (?:potted|rooted|bare|plant|starter|liner|plug|seedling|cutting|gal|gallon|quart|pot)\b)|(?:(?:usda|hardiness|growing) )*zones? ?\d+[ab]?(?: f\b)?(?: ?(?:[-–]|to\b) ?\d+[ab]?(?: f\b)?)?)(?![a-z\d])/gi;
 export const SEPARATOR = /[/•·—–|;:()[\]{}+*&]|(?:^|\s)-+(?=\s|$)/;
 /** Words that say how a plant is sold, never which plant it is. Left out on purpose: "native", "hardy", "dwarf", "no", "or", "with". */
 const SELLING = new Set(("pot pots potted gal gallon gallons qt quart quarts pt in inch inches cm mm ft foot feet pack packs pk container containers trade size "
   + "starter starters plug plugs liner liners rooted cell cells tray trays trellis single unit units listing plant plants live tag tags reads label labeled botanical "
-  + "retail nursery seedling seedlings cutting cuttings one each ea sale").split(" "));
+  + "retail nursery seedling seedlings cutting cuttings each ea sale").split(" "));
 /** Words for the kind of plant. After a name they add nothing ("Norway maple tree"); before one they may ("tree peony"). */
 const TYPE = new Set("tree trees shrub shrubs vine vines hedge seed seeds bulb bulbs".split(" "));
 
@@ -22,14 +22,17 @@ export function titlePieces(text: string): string[][] {
 }
 
 /** Author pairs the lists print in full. Any other "A & B" may be two plants. */
-const AUTHOR_PAIRS = /\b(Sommier|Kartesz|Hooker|King|Banks|Greuter|Chevalier|Cavara|Weihe|Roemer|Gu|Chrtek|Humboldt|Bonpland),? & (?=(?:Levier|Gandhi|Arnott|Robinson|Solander|Burdet|Roehrich|Grande|Nees|Schultes|Raven|Chrtkov[aá]|Bonpland|Kunth)(?!\p{L}))/gu;
+const AUTHOR_PAIRS = /\b(Hooker|King|Banks|Chevalier|Cavara|Weihe|Roemer|Gu),? & (?=(?:Arnott|Robinson|Grande|Raven)(?!\p{L}))/gu;
+/** Authors the lists print after "&" whose names are not words for a plant, with or without initials in front. */
+const AUTHOR_AFTER = /&(?=\s*(?:\p{Lu}\.\s*)*(?:Levier|Gandhi|Solander|Burdet|Roehrich|Nees|Schult|Schultes|Chrtkov[aá]|Bonpland|Kunth|Koch|Zucc|Arn|Endl|Heldr|Graebn|Godr|Posl|Presl|Pav|Almeida|Predeep|Hook)(?!\p{L}))/gu;
+/** These can be a plant's word too ("& Gray dogwood"), so they need their initials ("Torr. & A. Gray"). */
+const AUTHOR_WITH_INITIALS = /&(?=\s*(?:\p{Lu}\.\s*)+(?:Gray|Robinson|Raven|Edgar|Bolus|Elias|Thomson|Arnott)(?!\p{L}))/gu;
 /**
- * The text without the marks an author's name brings after a Latin name: brackets ("(L. f.) Royle"), and "&" between two authors, where at
- * least one is shortened ("Siebold & Zucc.", "Torr. & A. Gray", "(Hartm.) Greuter & Burdet"). "& L. alatum" and "& St. John's wort" are plants.
+ * The text without the marks an author's name brings after a Latin name: brackets ("(L. f.) Royle"), and "&" in front of a known author
+ * ("Siebold & Zucc."). Any other "&" may start a second plant: "& L. alatum", "& E. Redbud", "& St. John's wort".
  */
-export const withoutAuthorMarks = (text: string): string => text.replace(/[()[\]{}]/g, " ").replace(/\s+/g, " ").replace(AUTHOR_PAIRS, "$1 ")
-  .replace(/(\p{Lu}\p{L}+\.\s+(?:\p{Lu}\p{L}+\s+)?)&/gu, "$1 ")
-  .replace(/&(?=\s*(?:(?!St\.|Mt\.|Dr\.|Mrs?\.)\p{Lu}\p{L}+\.|\p{Lu}\.\s*\p{Lu}))/gu, " ");
+export const withoutAuthorMarks = (text: string): string => text.replace(/[()[\]{}]/g, " ").replace(/\s+/g, " ")
+  .replace(AUTHOR_PAIRS, "$1 ").replace(AUTHOR_AFTER, " ").replace(AUTHOR_WITH_INITIALS, " ");
 
 /** Only the last words are searched for a name, so a very long line stays quick. */
 const MAX_NAME_WORDS = 12;
@@ -44,13 +47,16 @@ export function trimShopWords(words: string[], isName: (text: string) => boolean
   return words.slice(from, to);
 }
 
+const QUOTES = /['‘’"“”][^'‘’"“”]+['‘’"“”]/g;
 /**
- * The text without the old names given after a Latin name: "(syn. Fallopia japonica)", "syn. Fallopia japonica", "(Brassica arvensis)".
- * Quoted cultivars stay. Null when there are none, or when a separator after them may start another plant.
+ * The text without the old name given after a Latin name: "(syn. Fallopia japonica)", "syn. Fallopia japonica", "(Brassica arvensis)".
+ * Only quoted cultivars and shop words may follow. Null when there is no old name, or when anything else comes after it, which may be
+ * another plant ("syn. Berberis japonica and Spiraea japonica").
  */
 export function withoutOldNames(text: string): string | null {
-  const m = /^([A-Z][a-z-]+ (?:[x×] ?)?[a-z-]+)\s*,?\s*(?:\((?:(?:syn(?:onyms?)?\b[.:]?|formerly)\s|[A-Z][a-z]+ [a-z]{3,})[^()]*\)|(?:syn(?:onyms?)?\b[.:]?|formerly)\s([^/|;()+*&•·—–]*?))(\s*['‘"“][^'‘’"“”]+['’"”])?\s*$/.exec(text.replace(/\s+/g, " "));
-  return m && (!m[2] || !/\s-+\s/.test(m[2])) ? `${m[1]}${m[3] ?? ""}` : null;
+  const m = /^([A-Z][a-z-]+ (?:[x×] ?)?[a-z-]+)\s*,?\s*(?:\((?:(?:syn(?:onyms?)?\b[.:]?|formerly)\s|[A-Z][a-z]+ [a-z]{3,})[^()]*\)|(?:syn(?:onyms?)?\b[.:]?|formerly)\s+[A-Z](?:[a-z]{2,}|\.) (?:[x×] ?)?[a-z-]{3,})(?![\p{L}-])(.*)$/u.exec(text.replace(/\s+/g, " "));
+  if (!m || !m[2].replace(QUOTES, " ").split(/\s+/).filter(Boolean).every((w) => normalizeKey(w) && (isShopWord(w) || isTypeWord(w)))) return null;
+  return `${m[1]}${m[2]}`;
 }
 
 const MIN_TYPO_LETTERS = 5;

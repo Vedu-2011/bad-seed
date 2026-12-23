@@ -250,8 +250,20 @@ function belowSpecies(text: string, words: string[], index: NameIndex): BelowSpe
   return key ? { key, own: words[2], rest: cleanPlantName(text.replace(QUOTE_MARK, " ")).split(" ").slice(3).join(" "), typed: words[2] } : null;
 }
 
+const FROM_SEED = /\bseed(?:s|lings?)?\b/i;
+/** Seeds don't come true to a cultivar, so "'Aurea' seeds" keeps the word: a list that leaves 'Aurea' out doesn't leave its seeds out. */
+function withSeeds(m: NameMatch): NameMatch {
+  const variety = m.cultivar_text ?? m.variety_text;
+  if (!variety || FROM_SEED.test(variety) || !FROM_SEED.test(m.input_text.replace(QUOTED, " "))) return m;
+  return { ...m, [m.cultivar_text ? "cultivar_text" : "variety_text"]: `${variety} seeds` };
+}
+
 /** Code decides the match. More than one candidate, or none → no match (never a guess). */
 export function matchName(input: string, index: NameIndex, opts: { suggest?: boolean } = {}): NameMatch {
+  return withSeeds(readName(input, index, opts));
+}
+
+function readName(input: string, index: NameIndex, opts: { suggest?: boolean }): NameMatch {
   const plain = plainMatch(input, index);
   // A name with nothing around it, and a kind of a plant my data doesn't have, are settled.
   if (plain.match && (plain.exact || plain.match.kind_of)) return plain.match;
@@ -299,7 +311,7 @@ function plainMatch(input: string, index: NameIndex): PlainMatch {
     if (r.many && candidates.length === 0) candidates = r.candidates;
     if (r.hit) {
       const { taxon, how } = r.hit;
-      if (i === 2 && (meansOtherAfter(rest) || isOtherShortLatin(rest, words[0], taxon.accepted_name) || namesOtherLatin(rest, taxon, index))) return { match: null, exact: false, candidates: [] };
+      if (i === 2 && (meansOtherAfter(rest) || addsPlant(rest, index) || isOtherShortLatin(rest, words[0], taxon, index) || namesOtherLatin(rest, taxon, index))) return { match: null, exact: false, candidates: [] };
       const cultivar = i === 0 ? "" : [quoted, i === 2 ? typedRest : ""].filter(Boolean).join(" ");
       return { exact: i !== 2 || !rest.trim(), candidates: [], match: {
         input_text: input, proposed_name: taxon.accepted_name, usda_symbol: taxon.usda_symbol, how,
@@ -344,15 +356,34 @@ function isShortLatin(words: string[], plant: string): boolean {
   return more.length === 0 && letter?.length === 1 && genus.startsWith(letter) && second === species;
 }
 
-/** "Echinacea angustifolia E. purpurea": a second species, shortened, after the first. */
-function isOtherShortLatin(rest: string, genus: string, plant: string): boolean {
-  const m = /^([A-Z])\.\s*([a-z]{3,})/.exec(rest);
-  // "Lythrum salicaria L. seeds": that L. is Linnaeus.
-  return !!m && m[1].toLowerCase() === genus[0] && trimShopWords([m[2]]).length > 0 && !isShortLatin([m[1], m[2]], plant);
+/** Looks like a Latin name even when it isn't in the data: a capital, then a small-letter word with a Latin ending ("Buxus sempervirens"). */
+const LATIN_SHAPE = /^[A-Z][a-z]{2,} [a-z]{2,}(?:us|um|a|is|ii|i|es|ens|ans|e|or|on)$/;
+/** The same with only the endings an English word rarely has, for words in front of a common name. */
+const SURE_LATIN = /^[A-Z][a-z]{2,} [a-z]{3,}(?:us|um|is|ii|ae|oides|ens|ans|ata|ica|ora)$/;
+/** "Echinacea angustifolia E. purpurea": a second species, shortened, somewhere after the first. */
+function isOtherShortLatin(rest: string, genus: string, plant: Taxon, index: NameIndex): boolean {
+  return [...rest.matchAll(/(?:^|\s)([A-Z])\.\s*([a-z]{3,})/g)].some(([, letter, second]) => {
+    // "Lythrum salicaria L. seeds": that L. is Linnaeus. So is "L. var. …". Another genus needs a Latin ending ("Hedera helix V. minor").
+    if (/^(?:var|ssp|subsp|subvar|forma)$/.test(second) || !trimShopWords([second]).length || isShortLatin([letter, second], plant.accepted_name)) return false;
+    // "Centaurea virgata subsp. squarrosa (syn. C. squarrosa)": an old name of the same plant.
+    if (letter.toLowerCase() === genus[0] && lookup(`${genus} ${second}`, index).hit?.taxon.usda_symbol === plant.usda_symbol) return false;
+    return letter.toLowerCase() === genus[0] || (letter !== "L" && LATIN_SHAPE.test(`Xxx ${second}`));
+  });
 }
 
-/** Looks like a Latin name even when it isn't in the data: a capital, then a small-letter word with a Latin ending ("Buxus sempervirens"). */
-const LATIN_SHAPE = /^[A-Z][a-z]{2,} [a-z]{2,}(?:us|um|a|is|ii|i|ens|ans|e|or|on)$/;
+/**
+ * "Hedera helix with Boston fern", "Acer rubrum not Norway maple": another name after the first one. "with pot", "with purple flowers" and
+ * "not subsp. americanus" are the same plant. Quoted cultivars are already out, so "not 'Aurea'" is only "not" here, and that is no kind I know.
+ */
+function addsPlant(rest: string, index: NameIndex): boolean {
+  const m = /\b(with|plus|not|except|unlike)\b\s*(.*)$/i.exec(rest);
+  if (!m) return false;
+  const added = trimShopWords(m[2].split(/\s+/).filter(Boolean));
+  if (!added.length) return !/^(?:with|plus)$/i.test(m[1]);
+  const r = lookup(normalizeKey(added.join(" ")), index);
+  return !!r.hit || r.many || /^\p{Lu}/u.test(added[0]);
+}
+
 /** A second Latin name after the first ("Lythrum salicaria Lythrum alatum"). The same plant said twice doesn't count. */
 function namesOtherLatin(rest: string, plant: Taxon, index: NameIndex): boolean {
   const words = rest.split(/\s+/).filter((w) => normalizeKey(w));
@@ -382,34 +413,49 @@ function agree(reads: Read[], index: NameIndex): NameMatch | "conflict" | null {
   };
   if (!reads.every(fits)) return "conflict";
   // Words in front of a common name are a variety, unless a Latin name came first: then they can be its author ("… Sommier & Levier giant hogweed").
-  const late = isLatin(best, index) ? sure.slice(sure.indexOf(best) + 1).find((m) => m.variety_text)?.variety_text : undefined;
-  const variety = late ? undefined : sure.find((m) => m.variety_text)?.variety_text;
-  // Two different cultivars stay together, so neither one's exemption counts for the whole title.
+  const from = isLatin(best, index) ? sure.indexOf(best) : sure.length;
+  const varieties = distinct(sure.slice(0, from).map((m) => m.variety_text));
+  const late = sure.slice(from).map((m) => m.variety_text);
   // Some cultivars are old Latin names too ("Berberis thunbergii Atropurpurea"), so a third word counts as one here.
   const ownWords = (m: NameMatch) => m.cultivar_text ?? (isLatin(m, index) ? m.input_text.split(/\s+/).slice(2).join(" ") : "");
-  const cultivar = late || sure.some((m) => m.cultivar_text)
-    ? [...new Map([...sure.map(ownWords), late ?? ""].map((c) => [normalizeKey(c), c])).values()].filter(Boolean).join(" / ") : "";
-  return { ...best, ...(variety ? { variety_text: variety } : {}), ...(cultivar ? { cultivar_text: cultivar } : {}) };
+  const named = varieties.length || late.some(Boolean) || sure.some((m) => m.cultivar_text);
+  const { variety_text: _, cultivar_text: __, ...plant } = best;
+  return { ...plant, ...varietyWords(varieties, named ? [...sure.map(ownWords), ...late] : []) };
+}
+
+const distinct = (words: (string | undefined)[]): string[] => [...new Map(words.flatMap((w) => (w ? [[normalizeKey(w), w]] : []))).values()];
+/**
+ * The variety and cultivar words of a title. Different ones stay together, so neither one's exemption counts for the whole title:
+ * "Rose Glow Japanese Barberry 'Aurea'" is not simply 'Aurea'. "Crimson King Norway Maple 'Crimson King'" says one thing twice.
+ */
+function varietyWords(varieties: string[], cultivars: (string | undefined)[]): Pick<NameMatch, "variety_text" | "cultivar_text"> {
+  const named = distinct(cultivars);
+  if (!named.length) return varieties.length ? { variety_text: varieties.join(" / ") } : {};
+  const all = distinct([...named, ...varieties]);
+  return { ...(all.length > named.length ? { variety_text: varieties.join(" / ") } : {}), cultivar_text: all.join(" / ") };
 }
 
 const MAX_TITLE_WORDS = 14;
+/** One name, plus the name that follows it when the first is Latin: "Acer rubrum Norway maple" can be two plants instead of a cultivar. */
+function readOne(words: string[], index: NameIndex): Read[] | null {
+  const one = readStretch(words, index);
+  if (!one) return null;
+  const after = isLatin(one.match, index) && words.length > 3 ? readStretch(words.slice(2), index) : null;
+  // The words between the two names are an author, not a variety ("Solanum viarum Dunal tropical soda apple").
+  return after?.sure || after?.match.candidates ? [one, { ...after, match: { ...after.match, variety_text: undefined } }] : [one];
+}
+
 /** A stretch with no separators read as one name, or as two names side by side ("Norway Maple Acer platanoides"; brackets are already gone). */
 function readPiece(words: string[], index: NameIndex): Read[] | null {
   if (words.length > MAX_WORDS) return null;
-  const one = readStretch(words, index);
-  if (one) {
-    // "Acer rubrum Norway maple": what follows a Latin name can be a plant of its own instead of a cultivar.
-    const after = isLatin(one.match, index) && words.length > 3 ? readStretch(words.slice(2), index) : null;
-    // The words between the two names are an author, not a variety ("Solanum viarum Dunal tropical soda apple").
-    return after?.sure ? [one, { ...after, match: { ...after.match, variety_text: undefined } }] : [one];
-  }
-  if (words.length > MAX_TITLE_WORDS) return null;
+  const one = readOne(words, index);
+  if (one || words.length > MAX_TITLE_WORDS) return one;
   for (let cut = 1; cut < words.length; cut++) {
     const left = readStretch(words.slice(0, cut), index);
     if (!left) continue;
     const rest = words.slice(cut);
-    const right = readStretch(rest, index);
-    if (right) return [left, right];
+    const right = readOne(rest, index);
+    if (right) return [left, ...right];
     if (left.match.usda_symbol && isShortLatin(trimShopWords(rest), left.match.proposed_name)) return [left];
   }
   return null;
@@ -440,9 +486,8 @@ function titleMatch(input: string, index: NameIndex): NameMatch | null {
   // One name and nothing but shop words: whatever that name says, even "Can't tell" ("Burning bush starter", "Native burning bush, potted").
   const answer = found ?? (known.length === 1 && (known[0].match.candidates || known[0].match.near || known[0].match.kind_of) ? known[0].match : null);
   if (!answer || !answer.usda_symbol || !quoted) return answer;
-  const { variety_text, ...rest } = answer;
-  const repeats = !!variety_text && normalizeKey(variety_text) === normalizeKey(quoted); // "Crimson King Norway Maple (Acer platanoides 'Crimson King')"
-  return { ...rest, ...(variety_text && !repeats ? { variety_text } : {}), cultivar_text: [quoted, answer.cultivar_text].filter(Boolean).join(" ") };
+  const { variety_text, cultivar_text, ...plant } = answer;
+  return { ...plant, ...varietyWords(variety_text ? [variety_text] : [], [quoted, cultivar_text]) };
 }
 
 /**
@@ -514,7 +559,9 @@ function tailMatch(words: string[], typed: string[], index: NameIndex, quoted: s
       }
       if (meansOtherBefore(variety) || index.wholeNames.has(key)) return null; // "Norway maple or", "Alternative to"; "Prairie mimosa tree"
       // Another name in front: "Boston ivy English ivy", "Echinochloa crus-galli rough barnyardgrass".
-      if (start > 1 && (words[start - 1] === words[words.length - 1] || index.species.has(words[0]))) return null;
+      if (start > 1 && (words[start - 1] === words[words.length - 1] || index.species.has(words[0]) || SURE_LATIN.test(variety))) return null;
+      const front = start > 1 && lookup(words.slice(0, start).join(" "), index); // "Burning bush Japanese barberry"
+      if (front && (front.hit || front.many)) return null;
       const plantType = shown.slice(start).join(" ").toLowerCase();
       if (words.slice(0, start).every((w) => ORIGIN.test(w))) {
         return { proposed_name: "", usda_symbol: null, how: "none", near: r.hit.taxon.usda_symbol, confidence_note: `“${variety}” in front of “${plantType}” can mean a different plant, often a native one, so I won't guess. Type the scientific name to check it.` };
