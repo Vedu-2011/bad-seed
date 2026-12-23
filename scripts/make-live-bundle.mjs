@@ -4,7 +4,14 @@
 // Output: bundle.json (taxa + entries with legal effect, limits, sale quotes, missing lists),
 //         names_other.json (name-only plants so unlisted plants say "Not on any list", web app only),
 //         swaps_by_state.json (trimmed to listed plants).
-// Run: node scripts/make-live-bundle.mjs   (DATA_ROOT overrides ~/Hackathons/_data/cracklehacks)
+// Run: node scripts/make-live-bundle.mjs           writes to .cache/rebuild/ so you can compare it first
+//      node scripts/make-live-bundle.mjs --write   overwrites public-data/live/
+//      (DATA_ROOT overrides ~/Hackathons/_data/cracklehacks)
+// A rebuild is NOT the same as the data in git (checked Dec 23, 2026). The rows and plants match, but:
+//   - as_of becomes today, and the plants come out in another order.
+//   - 522 rows in 9 states get other sale quotes: SALE-EVIDENCE.md was edited after the bundle in git was made.
+//   - 180 swap lists come out shorter: ash, elm and state-listed groups were taken out of the git copy and the gaps
+//     refilled with other native plants by a one-time step. This script only takes them out.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -12,7 +19,7 @@ import { rekey } from "./rekey.mjs";
 import { addStateLists, groupsIn, keepSwaps, STATE_LISTS } from "./add-state-lists.mjs";
 
 const ROOT = process.env.DATA_ROOT ?? path.join(os.homedir(), "Hackathons/_data/cracklehacks");
-const OUT = "public-data/live";
+const OUT = process.argv.includes("--write") ? "public-data/live" : ".cache/rebuild";
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), "utf8"));
 const TODAY = new Date().toISOString().slice(0, 10);
 
