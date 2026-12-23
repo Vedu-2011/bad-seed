@@ -20,7 +20,10 @@ function Tray({ st }: { st: State }) {
   );
 }
 
-const cap = (t: string) => t[0].toUpperCase() + t.slice(1).toLowerCase();
+const curly = (t: string) => t.replace(/'/g, "’");
+/** Oregon prints "Broom: Scotch"; everyone else says Scotch broom. */
+const plain = (t: string) => t.split(": ").reverse().join(" ");
+const cap = (t: string) => plain(t)[0].toUpperCase() + plain(t).slice(1).toLowerCase();
 /** The evidence behind a counted plant, with the state named. */
 const shipping = (e: string, state: string) =>
   ({
@@ -71,14 +74,14 @@ export default function Data() {
       <Plants st={ca} />
 
       <h2>Oregon</h2>
-      <p>{or.headline}</p>
+      <p>{curly(or.headline)}</p>
       <Tray st={or} />
       <p>Oregon’s quarantine rule bars buying and selling these plants in the state. Some sterile butterfly bushes are allowed, so I left those out.</p>
       <Plants st={or} />
       <p>If I leave out listings where I worked out shipping from a list of other states, {or.if_exclusion_lists_not_counted} {or.if_exclusion_lists_not_counted === 1 ? "plant is" : "plants are"} left.</p>
 
       <h2>Washington</h2>
-      <p>{wa.headline}</p>
+      <p>{curly(wa.headline)}</p>
       <Tray st={wa} />
       <p>Washington’s quarantine rule bars selling these plants and their seeds. Bulbing fennel is allowed. The fennel I counted is sold for its leaves or as microgreens.</p>
       <Plants st={wa} />
