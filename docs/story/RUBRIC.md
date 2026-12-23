@@ -1,0 +1,60 @@
+# RUBRIC — CrackleHacks criteria and requirements, line by line (playbook row 3.17)
+
+## Where this comes from (read this first)
+- **The LIVE Devpost pages did NOT load for me on Tue Dec 22 2026.** cracklehacks.devpost.com, /rules and /details/dates all
+  returned HTTP 403 (Cloudflare "Just a moment...") to curl, WebFetch, headless Playwright and the Chrome DevTools browser.
+  The Wayback Machine has no copy.
+- So the lines below come from `docs/RULES.md` (read live, logged in, Dec 17 2026) and `docs/AUTOPLAN.md` section 1 (read live,
+  logged in, Dec 19 2026). They are summaries, not the page's exact words.
+- **What DID load:** Devpost's public API (`devpost.com/api/hackathons?search=cracklehacks`, HTTP 200) on Dec 22. It says:
+  "CrackleHacks", org "Hyperlattice", "Online", "Dec 20 - 30, 2026", registrations_count 97, prize_amount "$335",
+  prizes_counts cash 3, themes "Education", "Gaming", "Web".
+- **Two things changed or don't match** and need a person in a logged-in browser (planner, or Vedhanth):
+  1. Prizes: the API says $335 and 3 cash prizes; RULES.md (Dec 17) says 1st = $20 Amazon card + 10 honorable mentions +
+     Best Use of Graphify. The prize list may have been updated.
+  2. Registrations: 97 now (55 on Dec 19).
+  3. The API's "themes" tags (Education, Gaming, Web) are Devpost's category tags, not the event theme. RULES.md says the
+     theme is Plants. Check that the theme text is still "Plants".
+- Until someone re-reads the page, the write-up follows RULES.md. Re-check this file 3 days before the deadline (Sun Dec 27).
+
+## Requirements (submission)
+| # | Requirement (RULES.md / AUTOPLAN) | Where Bad Seed meets it | Status |
+|---|---|---|---|
+| R1 | Theme: Plants, "incorporates plants in a meaningful or creative way" | Line 1 of DEVPOST.md says plants; the whole app is about which plants you buy and plant | OK |
+| R2 | Developed during the event (Dec 20–30); earlier projects disqualified | Repo history starts Dec 20 2026 after 8:15 AM PT; DEVPOST "How I built it" says what existed before (planning docs only, no code) | OK, say it plainly |
+| R3 | High school, solo or team ≤4 | solo | OK (Vedhanth) |
+| R4 | Name | Bad Seed | OK |
+| R5 | Description: purpose, inspiration, function, theme link | DEVPOST.md: Inspiration, What it does, theme named in line 1 | OK |
+| R6 | Accessible (public) source repo | https://github.com/Vedu-2011/bad-seed (public since Dec 22) | OK |
+| R7 | Demo video ~2–3 min | VIDEO.md script, 2:30 target | TO DO (recording after next is merged to main) |
+| R8 | Images | ck2 060 gallery + thumbnail | TO DO (ck2) |
+| R9 | Tech list ("Built with") | DEVPOST.md "Built with" | OK |
+| R10 | Credit every third-party resource | DEVPOST.md "How I built it" + "Built with": Claude Code, Codex, USDA PLANTS, every list kind, papers, libraries | OK. Repo has no README yet: ck1 / planner should add one with "Sources" + "Built with" (ck-rules rule 6) |
+| R11 | Any language / API / hardware | Next.js, TypeScript, Chrome extension (MV3) | OK |
+| R12 | AI use | No limit seen on Dec 17/19. DEVPOST says how AI helped build it and that no AI runs in the app | OK |
+
+## Judging: 4 criteria x 25% (each /10)
+| Criterion (RULES.md / AUTOPLAN words) | What the judge should see | Where in the write-up / video | Fit |
+|---|---|---|---|
+| Creativity & Innovation | Buy-side check on the shop page itself; same plant, different state, different answer; words change with the kind of list ("banned from sale" vs "advice, not a law") | DEVPOST "What it does" + judge's map; VIDEO 0:15–0:40 | Strong |
+| Technical Implementation | Name reader that turns shop titles into one USDA plant, 77 lists in one data model, 11 states with a quoted sale-ban line; held-out test 67 / 15 / 18 of 100 vs exact-name baseline 12 / 0 / 88; 122 tests; the same verdict code in the site and the extension | DEVPOST "How I built it" + results table; VIDEO 1:25–1:50 | Strong. Weak spot: the held-out test scored the audit's name reader, not the extension's matcher (the write-up says so) |
+| Impact & Sustainability (real-world use, environmental benefit, theme, long-term impact) | Native swaps from USDA (Fix my cart), report draft to the state office, shop audit 6 of 74, expert advice changed the app (tree of heaven note, cultivar rule) | DEVPOST "What it does", Accomplishments, Experts, What's next; VIDEO 0:40–1:20, 1:50–2:15 | Strong |
+| Design & Presentation (usability, visuals, how well you explain problem/solution/tech/impact) | One card, plain words, Try-it box, designed gallery, produced video | Try-it box, gallery (ck2), video | Depends on ck2 gallery + the recorded video |
+
+## Optional prize: Best Use of Graphify
+Not used in the build (SPEC section 9 said "only if day-3 core is green"; no Graphify work exists in the repo on next @ 98f671e).
+The write-up does not mention Graphify. If the prize list changed (see above), the planner decides.
+
+## Citations opened for the write-up (Dec 22 2026)
+- Beaury EM, Patrick M, Bradley BA. "Invaders for sale: the ongoing spread of invasive species by the plant trade industry."
+  Frontiers in Ecology and the Environment 19(10): 550–556 (2021). https://doi.org/10.1002/fee.2392
+  (DOI resolves; Wiley blocks bots, abstract read through Crossref). Abstract, exact words: "we found that 61% of 1285 plant
+  species identified as invasive in the US remain available through the plant trade, including 50% of state‐regulated species
+  and 20% of federal noxious weeds."
+  "1,330" is NOT in the abstract. It is in the ESA press release https://esa.org/?p=43430 ("1,330 nurseries, garden centers and
+  online retailers are still offering hundreds of invasive plant species"). The write-up cites 1,330 to the press release.
+- Huebner C. "Native perennials' germination and growth response to decomposing tree of heaven (Ailanthus altissima) stems."
+  Invasive Plant Science and Management 19: e3 (published online Dec 12 2025). https://doi.org/10.1017/inp.2025.10034
+  (loads, HTTP 200). Abstract, exact words: "soil under decomposing A. altissima wood is likely to negatively impact germination
+  and growth of some newly seeded species for at least 18 mo." EXPERTS.md calls it "the 2025 study": it was published online
+  Dec 12 2025, in volume 19.

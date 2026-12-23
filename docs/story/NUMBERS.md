@@ -1,0 +1,39 @@
+# NUMBERS — every number in DEVPOST.md and VIDEO.md, traced to a file
+
+Checked Tue Dec 22 2026 by ck6 against branch `next` @ 98f671e (same commit as `story` base).
+App numbers were recomputed by running the app's own code (`lib/data.ts`, `lib/verdict.ts`, `lib/states.ts`) in a throwaway
+vitest probe on this commit (probe deleted, not committed). Audit and accuracy numbers come from the files below and match
+`~/Hackathons/_data/cracklehacks/audit/FACTS.md` (ck3's registry, rechecked by its `test_facts.py`).
+Rule: if a file changes, change the write-up, never the other way round.
+
+| # | Number as written | Where it is used | File (repo path unless marked) | How computed |
+|---|---|---|---|---|
+| N1 | **6 of 74** listings, 3 of 6 shops (ck3's exact sentence) | tagline area, Accomplishments, results table, video 1:50 | `public/data/audit-public.json` → `headline_sentences[0]`, `counts.open_and_sale_ban_in_force` = 6, `counts.page_confirms_species` = 74, `counts.sale_ban_listings_by_shop_count` = 3, `counts.sellers_read` = 6 | read directly. Same as FACTS F28, F24, F29, F20, F34. `/audit` renders it via `lib/audit.ts` |
+| N2 | **15,465** listings read | How I built it, results table | `public/data/audit-public.json` → `counts.listings_read` | read directly (FACTS F21) |
+| N3 | **2,181** listings tied to a USDA plant | How I built it | `public/data/audit-public.json` → `counts.matched_to_usda_plant` | read directly (FACTS F22) |
+| N4 | **32 of 74** blocked by the seller in every listed state | Accomplishments (the fair side) | `public/data/audit-public.json` → `counts.page_blocks_every_listed_state` | read directly (FACTS F25). Never written as a problem count |
+| N5 | **67 right, 15 wrong, 18 can't tell, of 100** (held-out) | tagline area, results table, video 1:35 | `public/benchmark/resolver-heldout.json` → `right`, `wrong`, `cant_tell`, `total` | read directly (FACTS F10–F13). `ai_enabled: false`, one run 2026-12-20. The ONLY accuracy claim allowed |
+| N6 | exact-name baseline **12 right, 0 wrong, 88 can't tell** | results table, video 1:35 | `~/Hackathons/_data/cracklehacks/tests/results/baseline-lists-heldout.json` (data repo, not the app repo) | FACTS F14–F16. Not shown on the live site yet; the write-up says where it comes from |
+| N7 | **5,822** list rows | What it does, How I built it | `public-data/live/bundle.json` → `entries.length` | probe: `loadBundle().entries.length` = 5822 (FACTS F05). `/method` prints the same |
+| N8 | **77** lists | What it does, How I built it | `public-data/live/bundle.json` | probe: distinct `state|list_name` = 77 (the `/method` formula). FACTS F03 counts 77 list_ids in the raw file too |
+| N9 | **43** states + the federal list | tagline area, What it does | `public-data/live/bundle.json` via `loadStates()` | probe: `loadStates().length` = 43 (the number `/extension` prints and ext:build logs). `offeredStates()` = 45 because KY and LA have seed-law rows only; the write-up says 43 |
+| N10 | **1,707** plants | How I built it | `public-data/live/bundle.json` → `taxa.length` | probe = 1707 (FACTS F04) |
+| N11 | **11** states where I quote a "banned from sale" line (CT, FL, ME, MS, MT, NH, NY, OH, PA, TX, UT) | What it does | `public-data/live/bundle.json` | probe: states with an entry where `legal_effect == "sale_ban"` and `sale_quote` set (the `/method` formula) |
+| N12 | **3** states with a verified report email (CA, OR, WA) | What it does, Challenges, What's next | `lib/offices.ts` → `OFFICES` keys | read directly. Every other state: blank "To", draft links the list's source |
+| N13 | **45** states with native-swap lists, **1,768** plant-and-state swap lists | How I built it | `public-data/live/swaps_by_state.json` | probe: key count 45, sum of per-state plant counts 1768 (FACTS F06, F07) |
+| N14 | **50** plants pasted at once | What it does | `lib/check.ts` → `MAX_LINES` | FACTS F45 |
+| N15 | **4 of 10** shops' Terms forbid bots, **2** more I couldn't read | Challenges | `docs/prep/SELLER-TERMS.md` | FACTS F40–F42 (and the "say 4 of 10, and 2 more" rule) |
+| N16 | **161** automated tests (video, Dec 22) · 122 in older drafts | How I built it, video S10 | `tests/*.test.ts` | `npx vitest run` on story @ 0fb3d26 (= next 6e3fd8f): 14 files, 161 passed, Dec 22 2026 (ck6 070). Was 122 at next 9aa3f5e. Recount before submit; DEVPOST.md still says 122 → planner/next job updates it |
+| N17 | **18 months** (Dr. Huebner's study) | Experts section | `docs/experts/EXPERTS.md` | her exact words, quoted in context |
+| N18 | **61%** of **1,285** invasive plants still sold, **1,330** sellers (Beaury et al. 2021) | Inspiration | cited paper, link opened by ck6 research step (see RUBRIC.md "Citations") | from the paper's abstract; see the citation note for the exact sentence |
+| N19 | **Dec 20, 2026** lists checked | What it does, video | `public-data/live/bundle.json` → `as_of` = 2026-12-20 | probe |
+| N20 | Demo-shop verdicts: PA tree of heaven = "Banned from sale in Pennsylvania"; CA Scotch broom = "On California's noxious weed list"; CA butterfly bush = "advice, not a law"; OR butterfly bush = "On Oregon's noxious weed list"; OR report To = info@oda.oregon.gov; Pacific ninebark = "Not on any list I check"; Mystery Vine = "Can't tell" | video shot list | `lib/demo-shop.ts` names, run through `verdictFor()` + `RUNG_LABEL` + `reportDraft()` on `bundle.json` | probe output, Dec 22 2026 |
+
+## Numbers I chose NOT to use
+- 81.7% precision / 74.4% recall: in the held-out JSON, but the rules allow only 67 / 15 / 18.
+- 90 / 0 / 10 dev-set score: tuned on, not an accuracy claim (FACTS F17).
+- 5,981 raw list rows: differs from the app's 5,822; never mix them.
+- 519 plants in California: MOVED to use (Dec 22). It now opens the tagline, matching gallery card 1. Source: `statsFor()` in lib/stats.ts on
+  public-data/live/bundle.json (as_of 2026-12-20) for CA = 519 distinct USDA plants on 4 lists (California's lists + the federal list),
+  past-end-date and seed-law rows left out; probe run Dec 22 2026. Same number as the home page hero ("N plants are on a noxious or
+  invasive plant list in California"). Always say "in California": other states give other numbers.
