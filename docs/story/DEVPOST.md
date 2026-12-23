@@ -76,7 +76,7 @@ scientific name, and checks your state's lists. Then it tells you in plain words
 - **Paste a list.** The web app checks up to 50 plants at once, with the same code.
 - **Every flagged answer shows its list, link and date.** 6,088 list rows from 84 lists: the federal noxious weed list
   (7 CFR 360.200) and lists for 48 states and Washington, D.C. Arizona and Massachusetts get the federal list only, and the app
-  says so, because I couldn't read their current official lists. Lists checked Dec 20, 2026.
+  says so, because I couldn't read their current official lists. Lists checked Dec 20 to 23, 2026.
 - **Private.** The extension reads only the page you have open, on your computer. It doesn't open other pages, click, or send
   anything anywhere.
 

@@ -31,8 +31,8 @@ stretches the picture to fit your real lines.
 | 22 | 1:47.9 | 4.0 | Then I read the public pages of 6 real online plant shops. | Shop audit page |
 | 23 | 1:52.3 | 8.1 | 6 of 74 listings whose pages name a regulated plant leave open a state where that state's sale ban is in force today. | The "6 of 74 listings" sentence |
 | 24 | 2:00.7 | 5.5 | I placed no orders, so this shows what the pages allow, not what was delivered. | The source line + "What this does and doesn't show" |
-| 25 | 2:07.5 | 7.7 | Every answer comes from 84 official lists, from 48 states, Washington, D.C. and the federal government, checked December 20th. | Extension page, scrolls down to Privacy ("federal list plus 48 states and Washington, D.C.") |
-| 26 | 2:15.5 | 2.4 | 305 automated tests check the app. | Same page |
+| 25 | 2:07.5 | 7.7 | Every answer comes from 84 official lists, from 48 states, Washington, D.C. and the federal government, checked December 20th to 23rd. | Extension page, scrolls down to Privacy ("federal list plus 48 states and Washington, D.C.") |
+| 26 | 2:15.5 | 2.4 | 445 automated tests check the app. | Same page |
 | 27 | 2:18.2 | 3.6 | Pick your state once, and it runs on your computer. | The real extension popup: "Your state" |
 | 28 | 2:22.1 | 4.8 | It only reads the page you have open, and nothing is sent anywhere. | Popup privacy line: "Nothing is sent anywhere" |
 | 29 | 2:28.1 | 3.3 | Bad Seed. Know what you're planting before you buy it. | End card: Bad Seed + "Know what you're planting before you buy it" |

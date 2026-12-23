@@ -65,7 +65,7 @@ class Recorder {
     this.cdp.on("Page.screencastFrame", async (f) => {
       const file = join(this.dir, `${String(this.frames.length).padStart(5, "0")}.jpg`);
       writeFileSync(file, Buffer.from(f.data, "base64"));
-      this.frames.push({ file, t: f.metadata.timestamp });
+      this.frames.push({ file, t: f.metadata.timestamp, size: `${f.metadata.deviceWidth}x${f.metadata.deviceHeight}` });
       await this.cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
     });
     await this.cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: 1920, maxHeight: 1080, everyNthFrame: 1 });
@@ -78,11 +78,13 @@ class Recorder {
     await this.cdp.send("Page.stopScreencast");
     await sleep(200);
     if (this.frames.length === 0) throw new Error(`${this.name}: no frames captured`);
+    // A frame from before a viewport resize has another size, and ffmpeg would squash every later frame to fit it.
+    this.frames = this.frames.filter((f) => f.size === this.frames.at(-1).size);
     const t0 = this.frames[0].t;
     const lines = [];
     this.frames.forEach((f, i) => {
       const next = this.frames[i + 1]?.t ?? t0 + len;
-      const d = Math.max(1 / FPS, next - f.t);
+      const d = Math.max(0.001, next - f.t);   // real gaps: rounding fast frames up to 1/FPS made the clip run late
       lines.push(`file '${f.file}'`, `duration ${d.toFixed(4)}`);
     });
     lines.push(`file '${this.frames.at(-1).file}'`);
@@ -95,16 +97,19 @@ class Recorder {
     rmSync(this.dir, { recursive: true, force: true });
     console.log(`${this.name}: ${this.frames.length} frames → ${out} (${len.toFixed(2)}s)`);
   }
+  /** Moves and scrolls are timed by the clock: on a busy Mac they take fewer steps instead of running late. */
   async moveTo(x, y, ms = 700) {
     const { x: x0, y: y0 } = this.pos;
-    const steps = Math.max(8, Math.round(ms / 16));
-    for (let i = 1; i <= steps; i++) {
-      const k = ease(i / steps);
-      await this.page.mouse.move(x0 + (x - x0) * k, y0 + (y - y0) * k);
-      await sleep(ms / steps);
+    const t0 = Date.now();
+    for (let k = 0; k < 1; ) {
+      k = Math.min(1, (Date.now() - t0) / ms);
+      await this.page.mouse.move(x0 + (x - x0) * ease(k), y0 + (y - y0) * ease(k));
+      await sleep(12);
     }
     this.pos = { x, y };
   }
+  /** Wait until `sec` seconds into the clip, so an action lands on its caption. */
+  async until(sec) { await sleep(Math.max(0, (this.t0 + sec) * 1000 - Date.now())); }
   async box(selector) {
     const b = await this.page.locator(selector).first().boundingBox();
     if (!b) throw new Error(`${this.name}: ${selector} not visible`);
@@ -123,13 +128,21 @@ class Recorder {
   }
   /** Smoothly scroll an element (or the page when selector is null) to `top` over `ms`. */
   async scroll(selector, top, ms = 1400) {
-    const from = await this.page.evaluate((s) => (s ? document.querySelector(s).scrollTop : scrollY), selector);
-    const steps = Math.round(ms / 16);
-    for (let i = 1; i <= steps; i++) {
-      const y = from + (top - from) * ease(i / steps);
-      await this.page.evaluate(([s, v]) => (s ? (document.querySelector(s).scrollTop = v) : scrollTo(0, v)), [selector, y]);
-      await sleep(ms / steps);
-    }
+    await this.page.evaluate(([s, top, ms]) => new Promise((done) => {
+      const el = s ? document.querySelector(s) : document.scrollingElement;
+      const from = el.scrollTop, t0 = performance.now();
+      const step = () => {
+        const k = Math.min(1, (performance.now() - t0) / ms);
+        el.scrollTop = from + (top - from) * (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
+        if (k < 1) requestAnimationFrame(step); else done();
+      };
+      step();
+    }), [selector, top, ms]);
+  }
+  /** Point at the verdict chip in the card (its height changes with the text, so read it from the page). */
+  async toChip(ms) {
+    const b = await this.box(`${CARD} > div[style*="inline-block"]`);
+    await this.moveTo(b.x + Math.min(b.width / 2, 150), b.y + b.height * 0.7, ms);
   }
 }
 
@@ -175,7 +188,7 @@ const SCENES = {
   // 0:10 — the card appears on the demo shop page by itself, then the cursor reads down the list rows.
   "s2-flag": (ctx) => shopScene(ctx, "s2-flag", "/demo-shop/tree-of-heaven", async (r) => {
     await sleep(1800);
-    await r.moveTo(1010, 242, 1200);   // the red chip
+    await r.toChip(1200);   // the red chip
     await sleep(4200);
     await r.moveTo(1040, 360, 1000);   // CDFA row
     await sleep(3800);
@@ -188,11 +201,11 @@ const SCENES = {
     await sleep(350);
     await page.selectOption("#bad-seed-state", "PA");
     await sleep(900);
-    await r.moveTo(1010, 250, 900);
+    await r.toChip(900);
   }),
   "s4-advice": (ctx) => shopScene(ctx, "s4-advice", "/demo-shop/butterfly-bush", async (r) => {
     await sleep(2200);
-    await r.moveTo(1010, 250, 1100);
+    await r.toChip(1100);
   }),
   // 0:50 — Fix my cart, then scroll the card down to Dr. Huebner's note and quote.
   "s5-fix": (ctx) => shopScene(ctx, "s5-fix", "/demo-shop/tree-of-heaven", async (r, page) => {
@@ -219,9 +232,10 @@ const SCENES = {
   }),
   "s7-canttell": (ctx) => shopScene(ctx, "s7-canttell", "/demo-shop/mystery-vine", async (r) => {
     await sleep(1800);
-    await r.moveTo(1010, 250, 1000);
+    await r.toChip(1000);
   }),
-  // 1:47 — the shop audit sentence and its source line.
+  // 1:47 — the shop audit: the "6 of 74" headline, the full sentence, then the "does and doesn't show" fold.
+  // Captions cover the bottom left (y > 580), so each part is scrolled up clear of them. Positions come from the page.
   "s9-audit": async (ctx) => {
     const page = await ctx.newPage();
     await page.addInitScript(CURSOR_JS);
@@ -229,19 +243,34 @@ const SCENES = {
     await page.waitForLoadState("networkidle");
     await page.evaluate(() => scrollTo(0, 0));
     const r = new Recorder(page, "s9-audit");
+    const FOLD = 'summary:has-text("What this does and doesn")';
     await r.start();
     await page.mouse.move(r.pos.x, r.pos.y);
-    await sleep(800);
-    await r.moveTo(260, 228, 1000);
-    for (const y of [228, 262, 297, 331]) { await r.moveTo(1000, y, 2600); await r.moveTo(270, y + 34, 500); }
-    await r.moveTo(520, 395, 900);      // source line
-    await sleep(2500);
-    await r.scroll(null, 330, 1800);    // what this does and doesn't show
+    await r.until(0.8);
+    await r.moveTo(620, 175, 1000);      // the big "6 of 74"
+    await r.until(3.2);
+    const lead = await r.box("h1 ~ p.lead");
+    await r.scroll(null, lead.y - 250, 900);
+    const now = await r.box("h1 ~ p.lead");
+    const line = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("h1 ~ p.lead")).lineHeight));
+    const lines = Math.round(now.height / line);
+    await r.until(5);                   // caption line 23 starts about here
+    for (let i = 0; i < lines; i++) {   // read the sentence line by line, the cursor just under the words
+      const y = now.y + line * (i + 0.75), last = i === lines - 1;
+      await r.moveTo(now.x + 20, y, 300);
+      await r.moveTo(now.x + (last ? 150 : 830), y, last ? 500 : 1800);
+    }
+    await r.until(13);                  // caption line 24: what this does and doesn't show
+    await r.click(FOLD, 400);
+    await sleep(300);
+    const fold = await r.box(FOLD);
+    await r.scroll(null, (await page.evaluate(() => scrollY)) + fold.y - 300, 900);
     await r.stop(sceneLen("s9-audit"));
     await page.close();
   },
-  // 2:07 — first half: the /extension page, down to Privacy and "the federal noxious weed list plus 43 states".
-  // (Not /method: its Sources line counts 45 states, because KY and LA have seed-law rows only; NUMBERS N9 says 43.)
+  // 2:07 — first half: the /extension page, down to Privacy and "the federal noxious weed list plus 48 states and
+  // Washington, D.C." That count is countStates(loadStates()) (lib/states.ts), so the page always matches the data;
+  // /method prints the same one. If it changes, change caption line 25 in narration.json too (NUMBERS N8, N9).
   "s10-ext": async (ctx) => {
     const page = await ctx.newPage();
     await page.addInitScript(CURSOR_JS);
@@ -257,9 +286,10 @@ const SCENES = {
     await sleep(1500);
     await r.scroll(null, top, 2000);
     await sleep(500);
-    await r.moveTo(560, 455, 1000);
-    await sleep(1800);
-    await r.moveTo(900, 505, 1400);
+    // Under the first line of the "Lists: ..." note, start to end: that is the sentence caption 25 is about.
+    const note = await r.box('p.note:has-text("Lists: the federal")');
+    await r.moveTo(note.x + 60, note.y + 20, 1000);
+    await r.moveTo(note.x + 660, note.y + 20, 2600);
     await r.stop(10.3);
     await page.close();
   },
@@ -276,6 +306,7 @@ const SCENES = {
       const d = document.documentElement; return { w: d.scrollWidth, h: d.scrollHeight, z }; }, POPUP_ZOOM);
     await page.setViewportSize({ width: Math.min(1200, size.w), height: Math.min(1000, size.h) });
     writeFileSync(join(CLIPS, "s10-popup.json"), JSON.stringify(size));
+    await sleep(600);                          // let the resize settle before the first frame
     const r = new Recorder(page, "s10-popup");
     r.pos = { x: size.w - 30, y: 20 };
     await r.start();

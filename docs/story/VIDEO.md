@@ -9,9 +9,11 @@
   `video/compose.py --voice <his files>` drops them in. "I", never "we".
 - Source of truth for the words: `video/narration.json` (`say` = what he says, `cap` = burned-in caption, `sec` = target
   length). The table below groups the same lines by scene; RECORDING-SCRIPT.md has them one per row.
-- Clips were recorded from branch `story` (= `next` @ 6e3fd8f + docs) on a local production build, port 3056, at 1920x1080.
-  Dec 23 (ck6 080): story is now rebased on next @ 76ca2a5 (48 states + D.C., 84 lists, 517). Re-record S10 (and any clip that
-  shows a count) with `video/record.mjs` before the final render, so the screen matches the captions.
+- Clips: all nine were re-recorded Wed Dec 23 (ck6 085) from a local production build of `next` @ b1bd488, port 3057, at 1920x1080,
+  because the demo shop pages, the cards and `/audit` had changed. The old set is in `clips/old-6e3fd8f/`. The final video has not
+  been rendered again yet, so the last mp4 still shows old numbers.
+- Before the final render: S6 shows the page link `http://localhost:3057/...` in the report draft. Once the site is live, run
+  `BASE=https://bad-seed.vercel.app node video/record.mjs s6-report` so it shows the real address.
 - Palette and fonts: the site's own (field #0C2A1B, paper #F1EBD2, gold #F2C230, flag #FF5A36; Bricolage Grotesque +
   Hanken Grotesk from public/design/fonts). Cards are HyperFrames compositions in `video/cards/`.
 - How the extension shows up: the demo shop pages load the same `content.js` the extension injects (`public/bad-seed-content.js`
@@ -31,14 +33,14 @@
 | 1:12–1:23 | **S6 live.** Report this listing → draft to the California Department of Food and Agriculture office; hover "Open in my email app" (not clicked). | "It also drafts a report to the state's plant office, with the list row and the page link. I check it and send it myself. The app never sends anything." | Impact (action) |
 | 1:23–1:30 | **S7 live.** "Mystery Vine 2 Gal." → "Can't tell". | "And when it can't match a name to exactly one plant, it says can't tell, instead of guessing." | Honesty |
 | 1:30–1:47 | **S8 card.** Two bars of 100: name reader 67 right · 15 wrong · 18 can't tell vs exact-name matching 12 · 0 · 88. Source line under it. | "Shop titles are messy. I tested the name reader from my shop audit on 100 made-up titles it had never seen. It got 67 right and 15 wrong, and said can't tell on 18. Plain exact-name matching got just 12 right." | Technical (proof) |
-| 1:47–2:07 | **S9 live.** `/audit`: the sentence and its source line. | "Then I read the public pages of 6 real online plant shops. 6 of 74 listings whose pages name a regulated plant leave open a state where that state's sale ban is in force today. I placed no orders, so this shows what the pages allow, not what was delivered." | Impact |
-| 2:07–2:28 | **S10 live.** `/extension` scrolled to Privacy ("the federal noxious weed list plus 48 states and Washington, D.C."), then the real popup from the built extension: state picker + privacy line. | "Every answer comes from 84 official lists, from 48 states, Washington, D.C. and the federal government, checked December 20th. 305 automated tests check the app. Pick your state once, and it runs on your computer. It only reads the page you have open, and nothing is sent anywhere." | Design + trust |
+| 1:47–2:07 | **S9 live.** `/audit`: the big "6 of 74", the full sentence with its date line, then "What this does and doesn't show" opens. | "Then I read the public pages of 6 real online plant shops. 6 of 74 listings whose pages name a regulated plant leave open a state where that state's sale ban is in force today. I placed no orders, so this shows what the pages allow, not what was delivered." | Impact |
+| 2:07–2:28 | **S10 live.** `/extension` scrolled to Privacy ("the federal noxious weed list plus 48 states and Washington, D.C."), then the real popup from the built extension: state picker + privacy line. | "Every answer comes from 84 official lists, from 48 states, Washington, D.C. and the federal government, checked December 20th to 23rd. 445 automated tests check the app. Pick your state once, and it runs on your computer. It only reads the page you have open, and nothing is sent anywhere." | Design + trust |
 | 2:28–2:37 | **S11 card.** "Bad Seed" + "Know what you're planting before you buy it." + bad-seed.vercel.app + github.com/Vedu-2011/bad-seed. | "Bad Seed. Know what you're planting before you buy it. Try the demo shop at bad seed dot vercel dot app." | CTA |
 
 No shop names on screen: only the app's made-up "Demo Garden Shop"; /audit names no shops. Experts: only Dr. Huebner
 (EXPERTS.md + LEDGER: QUOTE YES, name + title, Forest Service approved Dec 22). The UF/IFAS researcher is not named or quoted.
 
-## Claims check (each against the running app on port 3056, branch story @ next 6e3fd8f)
+## Claims check (first run on port 3056, next @ 6e3fd8f; the clips were looked at again Dec 23 on port 3057, next @ b1bd488)
 | Claim | Checked against | OK? |
 |---|---|---|
 | 517 plants, California, 4 lists, Dec 20, 2026 | `statsFor()` on bundle.json for CA, rerun Dec 23 (ck6 080); NUMBERS.md "517" note | OK |
@@ -51,6 +53,6 @@ No shop names on screen: only the app's made-up "Demo Garden Shop"; /audit names
 | Mystery Vine = "Can't tell" | card text | OK |
 | 67 / 15 / 18 of 100; baseline 12 / 0 / 88 | `public/benchmark/resolver-heldout.json`; `_data/cracklehacks/tests/results/baseline-lists-heldout.json` (N5, N6). Said as the shop-audit name reader, as /method says | OK |
 | 6 of 74, 3 of 6 shops | `/audit` page (N1) | OK |
-| 84 lists, 48 states + D.C. + federal, Dec 20 2026 | bundle.json: 84 distinct state+list, `as_of` 2026-12-20; /extension prints "48 states and Washington, D.C." (checked Dec 23 on port 3056) | OK |
-| 305 automated tests | `npx vitest run` on story rebased on next @ 76ca2a5: 25 files, 305 passed (Dec 23 2026). NUMBERS N16 | OK |
+| 84 lists, 48 states + D.C. + federal, Dec 20 to 23 2026 | bundle.json: 84 distinct state+list; `as_of` 2026-12-20 for 77 of them, `data/state-lists.json` `read_on` 2026-12-23 for the 7 added later (the site footer prints the newest day); /extension prints "48 states and Washington, D.C." (checked Dec 23 on port 3056) | OK |
+| 445 automated tests | `npx vitest run` on next @ b1bd488: 29 files, 445 tests (Dec 23 2026). NUMBERS N16 | OK; recount after the next merge |
 | Runs on your computer; nothing sent | extension popup privacy line; manifest has no host permissions, no background script | OK |

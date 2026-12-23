@@ -255,14 +255,14 @@
    "lines": [
     {
      "n": 25,
-     "say": "Every answer comes from 84 official lists, from 48 states, Washington, D.C. and the federal government, checked December 20th.",
-     "cap": "Every answer comes from 84 official lists, from 48 states, Washington, D.C. and the federal government, checked Dec 20, 2026.",
+     "say": "Every answer comes from 84 official lists, from 48 states, Washington, D.C. and the federal government, checked December 20th to 23rd.",
+     "cap": "Every answer comes from 84 official lists, from 48 states, Washington, D.C. and the federal government, checked Dec 20 to 23, 2026.",
      "sec": 7.7
     },
     {
      "n": 26,
-     "say": "305 automated tests check the app.",
-     "cap": "305 automated tests check the app.",
+     "say": "445 automated tests check the app.",
+     "cap": "445 automated tests check the app.",
      "sec": 2.42
     },
     {

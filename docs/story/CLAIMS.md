@@ -24,7 +24,7 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | 48, 77, 92 | 84 lists | `public-data/live/bundle.json` → distinct lists (probe: 84) | N8 |
 | 78, 100, 211 | 48 states and Washington, D.C. | `public-data/live/bundle.json` (probe: `loadStates()` = 49 places, no AZ or MA); /extension prints the same words | N9 |
 | 78, 178 | Arizona and Massachusetts get the federal list only | `/method` coverage table; probe: AZ and MA not in `loadStates()` | N21 |
-| 79 | Lists checked Dec 20, 2026 | `public-data/live/bundle.json` → `as_of` = 2026-12-20 | N19 |
+| 79 | Lists checked Dec 20 to 23, 2026 | `public-data/live/bundle.json` → `as_of` = 2026-12-20 (77 of the 84 lists); `data/state-lists.json` → `read_on` = 2026-12-23 (the other 7) | N19 |
 | 94 | 1,742 USDA plants | `public-data/live/bundle.json` → `taxa.length` (probe: 1742) | N10 |
 | 66, 150 | "Banned from sale" for 12 states | probe: states with a sale_ban row that carries a quoted line = AR, CT, FL, ME, MS, MT, NH, NY, OH, PA, TX, UT; label rule `lib/copy.ts:9` | N11 |
 | 75, 155, 175 | Office email filled in for 3 states (CA, OR, WA) | `lib/offices.ts:8-10` | N12 |
