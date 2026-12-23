@@ -9,7 +9,7 @@ fs.mkdirSync("extension/dist", { recursive: true });
 
 // Compact the data with the same TypeScript code the content script uses to read it.
 await build({ entryPoints: ["scripts/ext-data-entry.ts"], bundle: true, platform: "node", format: "esm", outfile: ".cache/ext-data.mjs", logLevel: "error" });
-const { compactBundle, DataBundle, isSeedOnly, nameOnlyFor } = await import(`../.cache/ext-data.mjs?t=${Date.now()}`);
+const { compactBundle, DataBundle, isSeedOnly, nameOnlyFor, countStates } = await import(`../.cache/ext-data.mjs?t=${Date.now()}`);
 const bundle = DataBundle.parse(JSON.parse(fs.readFileSync(`${dir}/bundle.json`, "utf8")));
 const swapsFile = `${dir}/swaps_by_state.json`;
 const swaps = fs.existsSync(swapsFile) ? JSON.parse(fs.readFileSync(swapsFile, "utf8")) : {};
@@ -18,6 +18,7 @@ if (fs.existsSync(otherFile)) bundle.name_only = nameOnlyFor(bundle, JSON.parse(
 fs.writeFileSync("extension/bundle.json", JSON.stringify(compactBundle(bundle, swaps)));
 
 // Popup picker: states whose own rows can change a verdict; seed-law-only states show as federal-only (codex review 050 P2).
+// D.C. is on the picker but is not a state, so the count says so (countStates in lib/states.ts).
 const states = [...new Set(bundle.entries.filter((e) => !isSeedOnly(e)).map((e) => e.state))].filter((s) => s !== "US");
 const names = JSON.parse(fs.readFileSync("lib/states.json", "utf8"));
 states.sort((a, b) => names[a].localeCompare(names[b]));
@@ -39,4 +40,4 @@ fs.copyFileSync("extension/dist/content.js", "public/bad-seed-content.js");
 fs.rmSync("public/bad-seed-extension.zip", { force: true });
 execFileSync("zip", ["-qr", "../../public/bad-seed-extension.zip", "."], { cwd: "extension/dist" });
 const kb = (f) => `${(fs.statSync(f).size / 1024).toFixed(0)} KB`;
-console.log(`extension built from ${dir}: ${states.length} states, data ${kb("extension/bundle.json")}, content.js ${kb("extension/dist/content.js")}, zip ${kb("public/bad-seed-extension.zip")}`);
+console.log(`extension built from ${dir}: ${countStates(states)}; data ${kb("extension/bundle.json")}, content.js ${kb("extension/dist/content.js")}, zip ${kb("public/bad-seed-extension.zip")}`);
