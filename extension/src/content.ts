@@ -20,14 +20,19 @@ const PICKER = pickerStates(offeredStates(bundle.entries, (e) => !isSeedOnly(e))
 const STATES = PICKER.map(([s]) => s);
 const CARD_ID = "bad-seed-card";
 
+// Bad Seed's own colors (docs/DESIGN.md): paper, ink and field green; orange only for a plant a law lists, soft yellow only for advice.
+// The fonts are the site's own where the page has them, and the closest ones on the computer everywhere else.
+const TEXT = "'Hanken Grotesk','Avenir Next',ui-sans-serif,system-ui,sans-serif";
+const DISPLAY = "'Bricolage Grotesque','Avenir Next Condensed','Arial Narrow',ui-sans-serif,sans-serif";
 const TONE: Record<string, string> = {
-  bad: "background:#9b2226;color:#fff", warn: "background:#f3d98a;color:#3a2800", info: "background:#e9dcae;color:#2f2600",
-  ok: "background:#cfe6d6;color:#12391f", na: "background:#e6e0cf;color:#1d2a1f",
+  bad: "background:#FF5A36;color:#14180F", warn: "background:#F0D27A;color:#14180F", info: "background:#E6DDBC;color:#14180F",
+  ok: "background:#E6DDBC;color:#14180F", na: "background:#E6DDBC;color:#14180F",
 };
 const STATE_ID = "bad-seed-state";
-const BTN = "min-height:40px;margin:8px 8px 0 0;padding:8px 12px;border:0;border-radius:8px;background:#1f5a36;color:#fff;font:700 14px/1.2 system-ui,sans-serif;cursor:pointer";
-const BTN_ALT = "min-height:40px;margin:8px 8px 0 0;padding:8px 12px;border:0;border-radius:8px;background:#e6e0cf;color:#1d2a1f;font:700 14px/1.2 system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none";
-const FIELD = "display:block;width:100%;box-sizing:border-box;margin:2px 0 6px;padding:6px 8px;border:0;border-radius:6px;background:#efe9d8;color:#1d2a1f;font:14px/1.4 system-ui,sans-serif";
+const BTN = `min-height:40px;margin:8px 8px 0 0;padding:8px 12px;border:0;border-radius:8px;background:#0C2A1B;color:#F1EBD2;font:700 14px/1.2 ${TEXT};cursor:pointer`;
+const BTN_ALT = `min-height:40px;margin:8px 8px 0 0;padding:8px 12px;border:0;border-radius:8px;background:#E6DDBC;color:#14180F;font:700 14px/1.2 ${TEXT};cursor:pointer;display:inline-flex;align-items:center;text-decoration:none`;
+const FIELD = `display:block;width:100%;box-sizing:border-box;margin:2px 0 6px;padding:6px 8px;border:0;border-radius:6px;background:#FBF6E3;color:#14180F;font:14px/1.4 ${TEXT}`;
+const LINK = "padding:3px 0;color:#123A26;text-decoration:underline;text-underline-offset:3px"; // the padding makes it tall enough to tap without moving the text
 const SMALL = "font-size:14px;margin-top:6px";
 
 const chromeApi = () => (globalThis as any).chrome;
@@ -38,7 +43,7 @@ function el(tag: string, text = "", style = ""): HTMLElement {
   if (style) e.setAttribute("style", style);
   return e;
 }
-function link(text: string, href: string, style = "color:#1f5a36"): HTMLElement {
+function link(text: string, href: string, style = LINK): HTMLElement {
   const a = el("a", text, style);
   a.setAttribute("href", href);
   a.setAttribute("target", "_blank");
@@ -96,7 +101,7 @@ function statePicker(state: string, onChange: (s: string) => void): HTMLElement 
 }
 
 function fixPanel(v: Verdict, swaps: SwapPick[]): HTMLElement {
-  const panel = el("div", "", "margin-top:8px;padding:10px;border-radius:8px;background:#efe9d8");
+  const panel = el("div", "", "margin-top:8px;padding:10px;border-radius:8px;background:#E6DDBC");
   panel.append(el("div", "Plant one of these instead (USDA lists each as native to " + stateName(v.state) + "):", "font-weight:700;font-size:14px"));
   const ul = el("ul", "", "margin:4px 0 0;padding-left:18px");
   for (const w of swaps) {
@@ -108,7 +113,7 @@ function fixPanel(v: Verdict, swaps: SwapPick[]): HTMLElement {
   const note = swapNoteFor(v.usda_symbol);
   if (note) {
     // Dr. Huebner's planting note for tree of heaven, in her words, with her study (docs/experts/EXPERTS.md).
-    const box = el("div", "", "margin-top:8px;padding:8px 10px;border-radius:8px;background:#fffdf6;font-size:14px");
+    const box = el("div", "", "margin-top:8px;padding:8px 10px;border-radius:8px;background:#F1EBD2;font-size:14px");
     box.append(el("div", note.title, "font-weight:700"), el("div", note.steps), el("div", `“${note.quote}”`, "margin-top:6px;font-style:italic"), el("div", `— ${note.who}`));
     const study = el("div", "", "margin-top:4px");
     study.append(link(note.study.label, note.study.url));
@@ -130,7 +135,7 @@ function fixPanel(v: Verdict, swaps: SwapPick[]): HTMLElement {
 function reportPanel(v: Verdict, listing: string, pageUrl: string | undefined): HTMLElement | null {
   const d = reportDraft(v, { listing, pageUrl });
   if (!d) return null;
-  const panel = el("div", "", "margin-top:8px;padding:10px;border-radius:8px;background:#efe9d8");
+  const panel = el("div", "", "margin-top:8px;padding:10px;border-radius:8px;background:#E6DDBC");
   panel.append(el("div", "A draft for you to change and send yourself. I never send it.", "font-size:13px"));
   const field = (labelText: string, value: string, tag: "input" | "textarea") => {
     const id = `bad-seed-${labelText.toLowerCase()}`;
@@ -180,11 +185,11 @@ function toggle(card: HTMLElement, label: string, make: () => HTMLElement | null
 const FROM: Record<PageRead["from"], string> = { title: "", label: " (from the botanical name on this page)", both: " (from the title and the botanical name on this page)" };
 
 // On a phone the card is a sheet along the bottom that takes under half the screen, so the shop page stays readable above it.
-const CARD_LOOK = "position:fixed;overflow:auto;box-sizing:border-box;z-index:2147483647;background:#fffdf6;color:#1d2a1f;font:15px/1.45 system-ui,sans-serif;text-align:left;overflow-wrap:anywhere;box-shadow:0 8px 28px rgba(0,0,0,.28);";
+const CARD_LOOK = `position:fixed;overflow:auto;box-sizing:border-box;z-index:2147483647;background:#F1EBD2;color:#14180F;font:15px/1.45 ${TEXT};text-align:left;overflow-wrap:anywhere;box-shadow:0 8px 28px rgba(0,0,0,.28);`;
 const WIDE = CARD_LOOK + "right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:14px 16px;border-radius:14px";
 const PHONE = CARD_LOOK + "left:0;right:0;bottom:0;padding:0 16px 14px;border-radius:14px 14px 0 0;max-height:";
 const [SHORT, TALL] = ["42vh", "88vh"];
-const HEAD = "position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:4px 0;background:#fffdf6";
+const HEAD = "position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:4px 0;background:#F1EBD2";
 const SIZE_ID = "bad-seed-size";
 const isPhone = (): boolean => (globalThis as any).matchMedia?.("(max-width:600px)").matches ?? false;
 
@@ -206,7 +211,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
   const close = el("button", "Close", BTN_ALT);
   close.setAttribute("type", "button");
   close.addEventListener("click", () => { card.remove(); makeRoom(false); });
-  const brand = el("div", "Bad Seed" + (bundle.is_sample ? " (SAMPLE data)" : ""), "font-weight:800;color:#1f5a36");
+  const brand = el("div", "Bad Seed" + (bundle.is_sample ? " (SAMPLE data)" : ""), `font:800 19px/1.2 ${DISPLAY};font-stretch:75%;letter-spacing:-.01em;color:#14180F`);
   if (phone) {
     const head = el("div", "", HEAD);
     const size = el("button", "Show more", BTN_ALT);
@@ -239,7 +244,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
     card.append(also);
   }
   for (const e of v.entries) {
-    const row = el("div", "", "margin-top:6px;padding:6px 8px;border-radius:8px;background:#f3eedf;font-size:14px");
+    const row = el("div", "", "margin-top:6px;padding:6px 8px;border-radius:8px;background:#E6DDBC;font-size:14px");
     row.append(el("div", entryWords(e) + (e.listed_as ? ` as “${e.listed_as}”` : ""), "font-weight:700"));
     for (const l of shownLimits(e)) row.append(el("div", `• ${l}`));
     const src = el("div", "Source: ");

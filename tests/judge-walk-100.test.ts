@@ -1,0 +1,32 @@
+import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+
+// Breaks found in the ck2 100 judge walk (Dec 23, 2026). The walk itself is in e2e/.
+const read = (f: string) => fs.readFileSync(f, "utf8");
+
+describe("one look for an answer, on the site and in the extension card", () => {
+  const card = read("extension/src/content.ts"), site = read("components/verdict/verdict.module.css"), globals = read("app/globals.css");
+  const token = (name: string) => globals.match(new RegExp(`--${name}:(#[0-9A-Fa-f]{6})`))![1];
+  const lum = (hex: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const contrast = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  it("uses the site's own colors for each kind of answer", () => {
+    for (const [tone, name] of [["bad", "flag"], ["warn", "advice"], ["info", "paper-2"], ["ok", "paper-2"], ["na", "paper-2"]]) {
+      expect(card).toContain(`${tone}: "background:${token(name)};color:${token("ink")}"`);
+      expect(site).toContain(`.${tone} { background: var(--${name}, ${token(name)}); color: var(--ink, ${token("ink")}); }`);
+      expect(contrast(token(name), token("ink"))).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  it("the links on a card can be read", () => {
+    for (const on of ["paper", "paper-2"]) expect(contrast(token("field-2"), token(on))).toBeGreaterThanOrEqual(4.5);
+  });
+  it("gives every link in the card a line tall enough to tap", () => {
+    expect(card).toMatch(/const LINK = "padding:3px 0;/);
+    expect(card).not.toMatch(/link\([^)]*, "color/);
+  });
+});
+
+describe("install steps a judge can follow", () => {
+  const page = read("app/extension/page.tsx");
+  it("says where Chrome hides a new extension", () => expect(page).toContain("Click the puzzle piece"));
+  it("tells a phone what to do instead", () => expect(page).toContain("No install, or on a phone?"));
+});
