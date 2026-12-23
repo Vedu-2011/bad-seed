@@ -50,3 +50,10 @@ describe("small things a judge can hit", () => {
   it("the closing heading is read as one sentence, not letter by letter", () => expect(read("lib/motion/home.ts")).toContain('SplitText.create(close, { type: "chars,words", aria: "auto" })'));
   it("the menu has its own size for 320 px screens", () => expect(read("app/globals.css")).toMatch(/@media \(max-width:350px\) \{ \.top \{/));
 });
+
+describe("the first answer is quick", () => {
+  it("the home page wakes the check page when it opens, and sends nothing with it", () => {
+    expect(read("components/design/Hero.tsx")).toMatch(/useEffect\(\(\) => \{ fetch\("\/result", \{ priority: "low" \}\)\.catch\(/);
+    expect(read("app/page.tsx")).toContain("<CheckForm ");
+  });
+});
