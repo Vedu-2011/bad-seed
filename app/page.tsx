@@ -49,7 +49,8 @@ export default function Home() {
       {/* 2. What the number means, and one real record */}
       <section className="hm-say" aria-label="What the number means">
         <p className="hm-big" data-fill="paper">
-          {h.own} are on {h.stateName}&apos;s own lists. {h.federalOnly} more are only on the federal list. Some of those lists are{" "}
+          {/* one string on purpose: split text nodes let a phone break the line inside "California's" */}
+          {`${h.own} are on ${h.stateName}'s own lists. ${h.federalOnly} more are only on the federal list. Some of those lists are `}
           <span className="hm-mark is-law">law.</span> Some are <span className="hm-mark is-advice">advice.</span> I tell you which.
         </p>
         <div className="hm-proof">

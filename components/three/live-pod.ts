@@ -81,6 +81,7 @@ export function startPod(canvas: HTMLCanvasElement, onFirstFrame: () => void): (
       pod.loose.position.z += Math.sin(fall * Math.PI) * 0.8;
       pod.loose.scale.setScalar(THREE.MathUtils.lerp(pod.badRadius * scale, (seedRect.width / 2) * unit, settle));
       pod.loose.rotation.set(0.1 + (1 - fall) * 2.2 + lean.y * 0.4, -0.1 + lean.x * 0.7, (1 - fall) * FALL_TURNS + 0.2 * fall);
+      seedSlot?.style.setProperty("--land", String(settle)); // its shadow grows as it lands
       looseOn = true;
     }
     pod.loose.visible = looseOn;
@@ -96,6 +97,7 @@ export function startPod(canvas: HTMLCanvasElement, onFirstFrame: () => void): (
 
   return () => {
     gsap.ticker.remove(tick);
+    seedSlot?.style.removeProperty("--land");
     window.removeEventListener("resize", resize);
     window.removeEventListener("pointermove", move);
     scene.traverse((o) => {

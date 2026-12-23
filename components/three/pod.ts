@@ -157,7 +157,7 @@ export function createPod(): Pod {
   const goodMat = new THREE.MeshPhysicalMaterial({ color: "#a9cf4e", roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.14, sheen: 0.5, sheenColor: new THREE.Color("#f6ffc8") });
   const goldMat = new THREE.MeshPhysicalMaterial({ color: "#f2c230", roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.12 });
   const { map, glow } = crackMaps();
-  const badMat = new THREE.MeshPhysicalMaterial({ map, emissive: "#ffffff", emissiveMap: glow, emissiveIntensity: 1.5, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.12 });
+  const badMat = new THREE.MeshPhysicalMaterial({ map, emissive: "#ffffff", emissiveMap: glow, emissiveIntensity: 2, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.12 });
   const ball = new THREE.SphereGeometry(1, 56, 40);
   const seat = (i: number) => new THREE.Vector3(SEEDS_X[i], curveY(SEEDS_X[i]) + 0.06, 0.2);
   const seeds = SEEDS_X.map((_, i) => {
@@ -175,6 +175,10 @@ export function createPod(): Pod {
   const loose = new THREE.Mesh(ball, badMat);
   loose.castShadow = true;
 
+  // the cracks light up the pod and the seeds next to them
+  const ember = new THREE.PointLight("#ff5a2c", 0, 3.2, 1.6);
+  group.add(ember);
+
   const home = seat(BAD);
   const facing = -0.1; // turns the crack toward the camera
   let shaped = -1;
@@ -190,6 +194,8 @@ export function createPod(): Pod {
       bad.visible = showBad && e < 0.999;
       // up and out toward the camera, then away over the right end
       bad.position.set(home.x + e * 3.4, home.y + Math.sin(e * Math.PI * 0.72) * 3.1 + (e === 0 ? Math.sin(time * 9) * 0.008 : 0), home.z + Math.sin(e * Math.PI) * 1.6);
+      ember.position.set(bad.position.x, bad.position.y + 0.1, bad.position.z + 0.95);
+      ember.intensity = bad.visible ? 5 + Math.sin(time * 2.2) * 1.2 : 0;
       bad.rotation.set(e * 5, facing + e * 3, -e * 6);
       const s = clamp01(pose.swap);
       fresh.visible = s > 0.001;

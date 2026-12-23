@@ -15,7 +15,7 @@ const PREVIEW_FIRST = "Scotch broom";
 const flagged = (v: Verdict) => v.rung === "BAN" || v.rung === "LAW";
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** Plants I have an old drawing of. The words on each packet come from a real check, never from here. */
+/** Plants I have an old drawing of. Law or advice on each packet comes from a real check, never from here. */
 const PLATES = [
   ["Scotch broom", "scotch-broom"], ["Foxglove", "foxglove"], ["Giant reed", "giant-reed"], ["Yellow flag iris", "yellow-flag-iris"],
   ["English ivy", "english-ivy"], ["Gorse", "gorse"], ["English holly", "english-holly"], ["Fennel", "fennel"],
@@ -48,7 +48,7 @@ export function homeData() {
   const { plant, v } = demoPlant(b, index);
   const packets = PLATES.map(([name, file]) => ({ name, file, v: verdictFor(name, HOME_STATE, b, index) }))
     .filter((p) => flagged(p.v) || p.v.rung === "ADV")
-    .map((p) => ({ name: p.name, file: p.file, law: flagged(p.v), words: RUNG_LABEL[p.v.rung](HOME_STATE, p.v.top), href: resultHref(p.name) }));
+    .map((p) => ({ name: p.name, file: p.file, law: flagged(p.v), words: flagged(p.v) ? "Law: noxious weed list" : "Advice: invasive plant list", href: resultHref(p.name) }));
   return {
     stats, total, own, federalOnly: total - own, stateName: stats[HOME_STATE].name, state: HOME_STATE,
     checkedOn: formatAsOf(b.as_of), isSample: b.is_sample, packets,

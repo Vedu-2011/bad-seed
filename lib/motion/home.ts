@@ -125,7 +125,7 @@ function pinScene(sec: HTMLElement): () => void {
     .to(card, { xPercent: 240, rotate: 14, duration: 0.6, ease: "power2.in" }, T.swap)
     .set(swap, { visibility: "visible" }, T.swap + 0.15)
     .fromTo(swap, { yPercent: 110, rotate: -7 }, { yPercent: -50, rotate: 1.5, duration: 0.65, ease: "power3.out" }, T.swap + 0.15)
-    .to(shop, { yPercent: -64, scale: 0.86, duration: 0.65 }, T.swap + 0.15)
+    .to(shop, { yPercent: -56, scale: 0.86, duration: 0.65 }, T.swap + 0.15)
     .fromTo(podState.pin, { swap: 0 }, { swap: 1, duration: 0.7, ease: "bounce.out" }, T.swap + 0.2)
     .to(podState.pin, { turn: 0.1, open: 0.8, duration: 0.6 }, T.swap + 0.3)
     .to({}, { duration: 0.01 }, T.end);
@@ -148,8 +148,8 @@ function packetRow(sec: HTMLElement): () => void {
   const cards = all(".hm-packet", track);
   const slide = gsap.to(track, { x: () => -distance(), ease: "none",
     scrollTrigger: { trigger: sec, start: "top top", end: () => `+=${distance()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true } });
-  gsap.from(cards, { y: 260, rotate: (i: number) => (i % 2 ? 12 : -12), duration: 0.95, ease: OUT, stagger: 0.07, clearProps: "transform",
-    scrollTrigger: { trigger: sec, start: "top 58%", once: true } });
+  gsap.from(cards, { y: 190, rotate: (i: number) => (i % 2 ? 12 : -12), duration: 0.95, ease: OUT, stagger: 0.07, clearProps: "transform",
+    scrollTrigger: { trigger: sec, start: "top 88%", once: true } });
   // Tab key: bring the focused packet on screen by scrolling the page to its place in the slide
   const focus = (e: FocusEvent) => {
     const li = (e.target as HTMLElement).closest("li");
