@@ -3,6 +3,7 @@ import { cleanPlantName, commaKey, normalizeKey, type NameCheck } from "./clean"
 import { isSeedOnly } from "./copy";
 import SHARED from "./shared-names.json";
 import { DEFAULT_CULTIVARS, findCultivar, type CultivarData } from "./cultivars";
+import { isShopWord, isSlip, meansOtherAfter, meansOtherBefore, slipsOf, SPLITS_PLANTS, titlePieces, trimShopWords } from "./title";
 
 type How = "exact" | "synonym";
 type Kind = "accepted" | "common" | "synonym";
@@ -17,6 +18,10 @@ export interface NameIndex {
   commaNames: Map<string, string[]>;
   /** Known cultivars of listed plants (lib/cultivars.json), so "Burning bush fireball" reads as the plant + its cultivar. */
   cultivars: CultivarData;
+  /** Genus → every species word used with it, for a typo in the second word of a Latin name. */
+  species: Map<string, Set<string>>;
+  /** Keys of the names shared-names.json says belong to one plant only, so one word is enough ("kudzu"). */
+  sureNames: Set<string>;
 }
 
 /** Name-only plants (not on any list) as [symbol, accepted, synonyms, common names]. */
@@ -31,6 +36,7 @@ export function buildIndex(taxa: Taxon[], extra: NameOnly[] = [], cultivars: Cul
   const seenNames = new Set<string>();
   const listedNames: NameIndex["listedNames"] = [];
   const commaNames: NameIndex["commaNames"] = new Map();
+  const sureNames = new Set<string>();
   for (const t of taxa) {
     for (const shown of [...t.common_names, t.accepted_name]) {
       const key = normalizeKey(shown);
@@ -74,9 +80,18 @@ export function buildIndex(taxa: Taxon[], extra: NameOnly[] = [], cultivars: Cul
   }
   for (const { names, symbol } of SHARED.means) {
     const taxon = bySymbol.get(symbol);
-    if (taxon) for (const n of names) byKey.set(normalizeKey(n), [{ taxon, how: "exact", kind: "common" }]);
+    if (taxon) for (const n of names) { byKey.set(normalizeKey(n), [{ taxon, how: "exact", kind: "common" }]); sureNames.add(normalizeKey(n)); }
   }
-  return { byKey, sciKeys, bySymbol, listedNames, commaNames, cultivars };
+  return { byKey, sciKeys, bySymbol, listedNames, commaNames, cultivars, species: speciesWords(sciKeys), sureNames };
+}
+
+function speciesWords(sciKeys: Iterable<string>): NameIndex["species"] {
+  const out: NameIndex["species"] = new Map();
+  for (const key of sciKeys) {
+    const [genus, second] = key.replace(/×/g, "").split(" ");
+    if (second) out.set(genus, (out.get(genus) ?? new Set()).add(second));
+  }
+  return out;
 }
 
 /**
@@ -235,6 +250,29 @@ function belowSpecies(text: string, words: string[], index: NameIndex): BelowSpe
 
 /** Code decides the match. More than one candidate, or none → no match (never a guess). */
 export function matchName(input: string, index: NameIndex, opts: { suggest?: boolean } = {}): NameMatch {
+  const plain = plainMatch(input, index);
+  // A name with nothing around it, and a kind of a plant my data doesn't have, are settled.
+  if (plain.match && (plain.exact || plain.match.kind_of)) return plain.match;
+  const title = titleMatch(input, index) ?? typoMatch(input, index);
+  if (title) return { ...title, input_text: input };
+  if (plain.match && !namesUnknownLatin(input, index)) return plain.match;
+  if (plain.candidates.length) return severalPlants(input, plain.candidates);
+  const suggestion = opts.suggest === false ? undefined : suggestName(normalizeKey(input.replace(QUOTED, " ")), index);
+  return {
+    input_text: input, proposed_name: "", usda_symbol: null, how: "none",
+    confidence_note: suggestion ? `I couldn't find a plant with that name in my data. Did you mean “${suggestion}”?` : "I couldn't find a plant with that name in my data.",
+    ...(suggestion ? { suggestion } : {}),
+  };
+}
+
+const severalPlants = (input: string, candidates: string[]): NameMatch =>
+  ({ input_text: input, proposed_name: "", usda_symbol: null, how: "none", candidates, confidence_note: "That name fits more than one plant, so I won't guess." });
+
+/** `exact`: the text is a plant's name, maybe with a cultivar after it. Otherwise a variety was read off the words around a name. */
+interface PlainMatch { match: NameMatch | null; exact: boolean; candidates: string[] }
+
+/** The text read as one name, with no shop words in it. */
+function plainMatch(input: string, index: NameIndex): PlainMatch {
   const keys = [normalizeKey(input), normalizeKey(input.replace(QUOTED, " "))];
   const words = keys[1].split(" ");
   const unquoted = input.replace(QUOTED, " ");
@@ -243,7 +281,9 @@ export function matchName(input: string, index: NameIndex, opts: { suggest?: boo
   else if (!kind && words.length > 2 && index.sciKeys.has(words.slice(0, 2).join(" "))) keys.push(words.slice(0, 2).join(" ")); // "Buddleja davidii Black Knight"
   // The cultivar the match dropped, so a list's named exemption ('Fine Line') can be checked against it.
   const quoted = (input.match(QUOTED) ?? []).map((q) => q.slice(1, -1).trim()).filter(Boolean).join(" ");
-  const typedRest = kind?.key ? kind.rest : unquoted.trim().split(/\s+/).slice(2).join(" ");
+  const rest = kind?.key ? kind.rest : unquoted.trim().split(/\s+/).slice(2).join(" ");
+  // Only the words before a "/" can be a cultivar, and shop words can't ("Acer rubrum / red maple / 3 gal", "Hedera helix 4 in pot").
+  const typedRest = trimShopWords(rest.split(SPLITS_PLANTS)[0].split(/\s+/).filter(Boolean)).join(" ");
   let many = false;
   let candidates: string[] = [];
   for (const [i, key] of keys.entries()) {
@@ -252,37 +292,139 @@ export function matchName(input: string, index: NameIndex, opts: { suggest?: boo
     if (r.many && candidates.length === 0) candidates = r.candidates;
     if (r.hit) {
       const { taxon, how } = r.hit;
+      if (i === 2 && (meansOtherAfter(rest) || isOtherShortLatin(rest, taxon.accepted_name))) return { match: null, exact: false, candidates: [] };
       const cultivar = i === 0 ? "" : [quoted, i === 2 ? typedRest : ""].filter(Boolean).join(" ");
-      return {
+      return { exact: i !== 2 || !SPLITS_PLANTS.test(rest), candidates: [], match: {
         input_text: input, proposed_name: taxon.accepted_name, usda_symbol: taxon.usda_symbol, how,
         confidence_note: how === "exact" ? "Name matches exactly." : "Matched an older or alternate name.",
         ...(cultivar ? { cultivar_text: cultivar } : {}),
-      };
+      } };
     }
   }
   const typedWords = input.replace(QUOTED, " ").trim().split(/\s+/);
   if (kind && !kind.key) {
     const parent = lookup(words.slice(0, 2).join(" "), index).hit?.taxon;
     const species = parent?.accepted_name ?? typedWords.slice(0, 2).join(" ");
-    return {
+    return { exact: false, candidates: [], match: {
       input_text: input, proposed_name: "", usda_symbol: null, how: "none",
       confidence_note: `I know ${species}, but “${kind.typed}” isn't a kind of it in my data. A list can mean some kinds and not others, so I won't guess.`,
       kind_of: { species: words.slice(0, 2).join(" "), own: kind.own, typed: kind.typed, name: species, symbol: parent?.usda_symbol ?? null },
-    };
+    } };
   }
-  const head = headMatch(words, typedWords, index);
-  if (head) return { input_text: input, ...head };
-  const tail = tailMatch(words, typedWords, index, quoted);
-  if (tail) return { input_text: input, ...tail };
-  if (many) {
-    return { input_text: input, proposed_name: "", usda_symbol: null, how: "none", candidates, confidence_note: "That name fits more than one plant, so I won't guess." };
-  }
-  const suggestion = opts.suggest === false ? undefined : suggestName(keys[1], index);
-  return {
-    input_text: input, proposed_name: "", usda_symbol: null, how: "none",
-    confidence_note: suggestion ? `I couldn't find a plant with that name in my data. Did you mean “${suggestion}”?` : "I couldn't find a plant with that name in my data.",
-    ...(suggestion ? { suggestion } : {}),
+  const near = headMatch(words, typedWords, index) ?? tailMatch(words, typedWords, index, quoted);
+  return { match: near && { input_text: input, ...near }, exact: false, candidates: many ? candidates : [] };
+}
+
+/** What one stretch of a title names. `sure` is false for a one-word name ("olive", "lily"), which can back up another name but never decide. */
+interface Read { match: NameMatch; sure: boolean }
+
+/** Reads a stretch of a title that has to be a name from end to end, apart from the shop words around it. */
+function readStretch(words: string[], index: NameIndex): Read | null {
+  const text = trimShopWords(words, (s) => index.byKey.has(normalizeKey(s))).join(" ");
+  const key = normalizeKey(text);
+  if (!key || isShopWord(text)) return null;
+  const { match, candidates } = plainMatch(text, index);
+  if (match) return { match, sure: key.includes(" ") || index.sureNames.has(key) };
+  return candidates.length ? { match: severalPlants(text, candidates), sure: false } : null;
+}
+
+const isLatin = (m: NameMatch, index: NameIndex) => index.sciKeys.has(normalizeKey(m.input_text).split(" ").slice(0, 2).join(" "));
+
+/** "E. angustifolia" after a full name: the same plant when the letter and the species word fit. */
+function isShortLatin(words: string[], plant: string): boolean {
+  const [letter, second, ...more] = normalizeKey(words.join(" ")).split(" ");
+  const [genus, species] = plant.toLowerCase().split(/\s+/);
+  return more.length === 0 && letter?.length === 1 && genus.startsWith(letter) && second === species;
+}
+
+/** "Echinacea angustifolia E. purpurea": a second species, shortened, after the first. */
+const isOtherShortLatin = (rest: string, plant: string): boolean => /^[A-Z]\.\s*[a-z]{3,}/.test(rest) && !isShortLatin(rest.replace(".", ". ").split(/\s+/).slice(0, 2), plant);
+
+/** A Latin name of its own after a separator that I can't read ("Euonymus alatus / Euonymus americanus" when only the first is in the data). */
+const namesUnknownLatin = (input: string, index: NameIndex): boolean => SPLITS_PLANTS.test(input) && titlePieces(input.replace(QUOTED, " "))
+  .some((p) => p.length > 1 && index.species.has(normalizeKey(p[0])) && /^[a-z]{3,}$/.test(p[1]) && !readPiece(p, index));
+
+/**
+ * Every name in the title has to mean one plant. A Latin name beats a common name for the same species ("Kudzu (Pueraria montana)").
+ * "conflict" = the names mean different plants; null = nothing here is sure.
+ */
+function agree(reads: Read[], index: NameIndex): NameMatch | "conflict" | null {
+  const nameOf = (m: NameMatch) => m.proposed_name.toLowerCase();
+  const sure = reads.filter((r) => r.sure && r.match.usda_symbol).map((r) => r.match);
+  const best = sure.find((m) => isLatin(m, index)) ?? sure[0];
+  if (!best) return null;
+  const within = (a: string, b: string) => a === b || a.startsWith(`${b} `);
+  const fits = ({ match: m, sure: s }: Read) => {
+    if (!m.usda_symbol) return !!m.candidates?.includes(best.usda_symbol!);
+    if (m.usda_symbol === best.usda_symbol) return true;
+    // A species and its own variety, or a one-word genus name ("Euonymus"), when the Latin name settles which.
+    return (isLatin(best, index) || !s) && (within(nameOf(best), nameOf(m)) || (nameOf(m).split(" ").length > 1 && within(nameOf(m), nameOf(best))));
   };
+  if (!reads.every(fits)) return "conflict";
+  const variety = sure.find((m) => m.variety_text)?.variety_text;
+  const cultivar = sure.find((m) => m.cultivar_text)?.cultivar_text;
+  return { ...best, ...(variety ? { variety_text: variety } : {}), ...(cultivar ? { cultivar_text: cultivar } : {}) };
+}
+
+const MAX_TITLE_WORDS = 14;
+/** A stretch with no separators read as one name, or as two names side by side ("Norway Maple Acer platanoides"; brackets are already gone). */
+function readPiece(words: string[], index: NameIndex): Read[] | null {
+  const one = readStretch(words, index);
+  if (one) return [one];
+  if (words.length > MAX_TITLE_WORDS) return null;
+  for (let cut = 1; cut < words.length; cut++) {
+    const left = readStretch(words.slice(0, cut), index);
+    if (!left) continue;
+    const rest = words.slice(cut);
+    const right = readStretch(rest, index);
+    if (right) return [left, right];
+    if (left.match.usda_symbol && isShortLatin(trimShopWords(rest), left.match.proposed_name)) return [left];
+  }
+  return null;
+}
+
+/**
+ * A shop title: a plant's name, maybe twice (common and Latin), with shop words and separators around it. Every word has to be accounted
+ * for, so "Yellow Foxtail Lily starter" or "Scotch broom alternative" stays "Can't tell". Null when the title has a word I can't place.
+ */
+function titleMatch(input: string, index: NameIndex): NameMatch | null {
+  const quoted = (input.match(QUOTED) ?? []).map((q) => q.slice(1, -1).trim()).filter(Boolean).join(" ");
+  const pieces = titlePieces(input.replace(QUOTED, " "));
+  if (!pieces.length) return null;
+  const reads = pieces.map((p) => readPiece(p, index));
+  const known = reads.flatMap((r) => r ?? []);
+  const found = agree(known, index);
+  if (found === "conflict") {
+    const symbols = [...new Set(known.flatMap((r) => r.match.usda_symbol ?? r.match.candidates ?? []))];
+    return severalPlants(input, symbols);
+  }
+  if (reads.some((r) => !r)) return null;
+  // One name and nothing but shop words: whatever that name says, even "Can't tell" ("Burning bush starter", "Native burning bush, potted").
+  const answer = found ?? (known.length === 1 && (known[0].match.candidates || known[0].match.near || known[0].match.kind_of) ? known[0].match : null);
+  if (!answer || !answer.usda_symbol || !quoted) return answer;
+  const { variety_text, ...rest } = answer;
+  const repeats = !!variety_text && normalizeKey(variety_text) === normalizeKey(quoted); // "Crimson King Norway Maple (Acer platanoides 'Crimson King')"
+  return { ...rest, ...(variety_text && !repeats ? { variety_text } : {}), cultivar_text: [quoted, answer.cultivar_text].filter(Boolean).join(" ") };
+}
+
+/**
+ * A Latin name with one slipped letter in its second word ("Lythrum saalicaria"). Only when the genus is spelled right and exactly one of
+ * its species is that close. A typo in a common name only ever gets a "Did you mean …?".
+ */
+function typoMatch(input: string, index: NameIndex): NameMatch | null {
+  const words = input.split(/\s+/);
+  for (let i = 0; i + 1 < words.length; i++) {
+    const known = index.species.get(normalizeKey(words[i]));
+    const typed = normalizeKey(words[i + 1]);
+    if (!known || !/^[a-z]+$/.test(typed) || known.has(typed) || isShopWord(typed)) continue;
+    const close = [...known].filter((s) => isSlip(typed, s));
+    if (close.length !== 1) continue;
+    const fixed = [...words.slice(0, i + 1), close[0], ...words.slice(i + 2)].join(" ");
+    const plain = plainMatch(fixed, index);
+    const m = plain.match && plain.exact ? plain.match : plain.match?.kind_of ? null : titleMatch(fixed, index);
+    return m?.usda_symbol ? { ...m, spelling_note: `I read “${typed}” as “${close[0]}”.` } : null;
+  }
+  return null;
 }
 
 /** Words in the shopper's spelling when they line up one to one with the normalized words. */
@@ -329,6 +471,7 @@ function tailMatch(words: string[], typed: string[], index: NameIndex, quoted: s
       if (findCultivar(index.cultivars, r.hit.taxon.usda_symbol, variety)) {
         return { proposed_name: r.hit.taxon.accepted_name, usda_symbol: r.hit.taxon.usda_symbol, how: "exact", cultivar_text: variety, confidence_note: `I read “${variety}” as a named variety of ${r.hit.taxon.accepted_name}.` };
       }
+      if (meansOtherBefore(variety) || SPLITS_PLANTS.test(typed.join(" "))) return null; // "Norway maple or", "Alternative to", "Sugar maple /"
       const plantType = shown.slice(start).join(" ").toLowerCase();
       if (words.slice(0, start).every((w) => ORIGIN.test(w))) {
         return { proposed_name: "", usda_symbol: null, how: "none", near: r.hit.taxon.usda_symbol, confidence_note: `“${variety}” in front of “${plantType}” can mean a different plant, often a native one, so I won't guess. Type the scientific name to check it.` };
@@ -349,7 +492,8 @@ function tailMatch(words: string[], typed: string[], index: NameIndex, quoted: s
  * - plants that share a common name with one of those or with a listed plant, or are in shared-names.json, with only the shared common names.
  *   Without them the extension would pick one plant for a name the site calls "Can't tell", and without their old Latin names
  *   it would miss them in "Agrostis indica smut grass";
- * - any other name the extension would read as the wrong plant ("Utah bird's-foot trefoil", a native, as a variety of the listed trefoil).
+ * - any other name the extension would read as the wrong plant ("Utah bird's-foot trefoil", a native, as a variety of the listed trefoil);
+ * - Latin names one typo away from the same misspelling as a listed one, so "Acer saccharium" (saccharum or saccharinum?) stays "Can't tell".
  */
 export function nameOnlyFor({ taxa, entries }: Pick<DataBundle, "taxa" | "entries">, other: NameOnly[]): NameOnly[] {
   const nameOf = new Map(taxa.map((t) => [t.usda_symbol, t.accepted_name.toLowerCase()]));
@@ -372,7 +516,7 @@ export function nameOnlyFor({ taxa, entries }: Pick<DataBundle, "taxa" | "entrie
   });
   const index = buildIndex(taxa, first);
   const have = new Set(first.map(([sym]) => sym));
-  return other.flatMap((plant): NameOnly[] => {
+  const named = other.flatMap((plant): NameOnly[] => {
     const [sym, name, synonyms, commons] = plant;
     if (kept.has(sym)) return [plant];
     const misread = (n: string) => {
@@ -385,6 +529,42 @@ export function nameOnlyFor({ taxa, entries }: Pick<DataBundle, "taxa" | "entrie
     const common = commons.filter((c) => isShared(c) || misread(c));
     return have.has(sym) || old.length || common.length || misread(name) ? [[sym, name, old, common]] : [];
   });
+  return withTies(taxa, named, other);
+}
+
+/** Adds the Latin names one typo away from a misspelling the extension would otherwise fix, and then their own, until there are none left. */
+function withTies(taxa: Taxon[], named: NameOnly[], other: NameOnly[]): NameOnly[] {
+  const split = (name: string) => normalizeKey(name).replace(/×/g, "").split(" ");
+  const latin = [...taxa.map((t) => [t.accepted_name, ...t.synonyms]), ...named.map(([, name, synonyms]) => [name, ...synonyms])];
+  const known = speciesWords(latin.flat().map(normalizeKey));
+  const missing = new Map<string, Map<string, { plant: NameOnly; name: string }[]>>(); // genus → species word → who uses it
+  for (const plant of other) {
+    for (const name of [plant[1], ...plant[2]]) {
+      const [genus, second] = split(name);
+      if (!second || !known.has(genus) || known.get(genus)!.has(second)) continue;
+      const words = missing.get(genus) ?? new Map();
+      missing.set(genus, words.set(second, [...(words.get(second) ?? []), { plant, name }]));
+    }
+  }
+  const out = new Map(named.map((p) => [p[0], p]));
+  for (const [genus, words] of missing) {
+    const fixed = new Set([...known.get(genus)!].flatMap((w) => [...slipsOf(w)]));
+    const slips = new Map([...words.keys()].map((w) => [w, slipsOf(w)]));
+    for (let grew = true; grew; ) {
+      grew = false;
+      for (const [word, typos] of slips) {
+        if (![...typos].some((typed) => fixed.has(typed))) continue;
+        slips.delete(word);
+        typos.forEach((typed) => fixed.add(typed));
+        grew = true;
+        for (const { plant: [sym, accepted], name } of words.get(word)!) {
+          const [, , synonyms, commons] = out.get(sym) ?? [sym, accepted, [], []];
+          out.set(sym, [sym, accepted, name === accepted || synonyms.includes(name) ? synonyms : [...synonyms, name], commons]);
+        }
+      }
+    }
+  }
+  return [...out.values()];
 }
 
 const cache = new WeakMap<DataBundle, NameIndex>();

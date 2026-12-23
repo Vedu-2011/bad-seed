@@ -288,6 +288,7 @@ function verdictParts(match: NameMatch, state: string, bundle: DataBundle, index
   const entries = all.filter((e) => !isSeedOnly(e) && !exempt.includes(e)).map((e) => lawDepends(e, match.cultivar_text ?? "", ownNames))
     .sort((a, b) => ORDER.indexOf(rungOfEntry(a)) - ORDER.indexOf(rungOfEntry(b)) || (a.state === "US" ? 1 : 0) - (b.state === "US" ? 1 : 0));
   const notes = [
+    ...(match.spelling_note ? [match.spelling_note] : []),
     ...exempt.filter((e) => exemptCultivar(e, cultivar, ownNames)).map((e) => `${entryLabel(e)} names ‘${exemptCultivar(e, cultivar, ownNames)}’ as an exempt variety, so that row doesn't count here.`),
     ...(entries.length || exempt.length ? cv.notes : []),
     ...seedNotes(all.filter(isSeedOnly)),

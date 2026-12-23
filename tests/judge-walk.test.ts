@@ -23,10 +23,15 @@ describe("B3: a genus that shares its species' common name never wins", () => {
 });
 
 describe("B4: a list that names only a variety or subspecies", () => {
-  it("kudzu in Oregon: the list names Pueraria montana var. lobata, so it depends on the variety", () => {
-    const x = v("Kudzu", "OR");
+  it("Pueraria montana in Oregon: the list names only its var. lobata, so it depends on the variety", () => {
+    const x = v("Pueraria montana", "OR");
     expect(x.rung).toBe("VAR");
     expect(x.entries.length).toBeGreaterThan(0);
+  });
+  it("the plant people call kudzu is var. lobata, so Oregon's list counts in full", () => {
+    const x = v("Kudzu", "OR");
+    expect(x.name).toBe("Pueraria montana var. lobata");
+    expect(x.rung).toBe("LAW");
   });
   it("every listed CA/OR/WA plant's first common name gives a listed verdict or a Can't tell, never 'not on any list'", () => {
     const states = new Map<string, Set<string>>();
