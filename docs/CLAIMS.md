@@ -15,17 +15,17 @@ map without a status.
 "Recount" means I counted `public-data/live/bundle.json` again with a small script. That file is one long line, so rows are
 named by their fields instead of a line number.
 
-**Totals: 111 claims. 93 PROVEN, 9 STALE, 9 NO PROOF.**
+**Totals: 114 claims. 105 PROVEN, 3 STALE, 6 NO PROOF.**
+
+**Update, Dec 23 (job 500), against `next` @ `af8dcb0`:** 9 rows moved to PROVEN, 3 range rows are new, and the Minnesota row is
+rewritten. Line numbers (D...) are from the first check. The counts in the rows below (84 lists, 6,088 rows, 1,742 plants, 445 tests,
+12 states) are also from the first check. `next` now has 85, 6,150, 1,744 and 13 states.
 
 ## Fix these first
-1. **The live site is older than the write-up.** It shows 519, not 517, and `/data` is a 404 (checked Dec 23). The write-up links to
-   `/data` three times. Oregon and Washington numbers aren't on `next` either; they are on `ck3-research-2`. The write-up's three pictures
-   are broken too (404), because they aren't on `main` yet. Merge, then deploy, then check all of these again.
-2. **"67 vs 12" can't be reproduced from this repo, and it isn't the app's score.** The 12 has no file here. The 67 is the shop
-   audit's reader. The write-up says that near the end, but the app's own matcher scores much lower (see "Name test").
-3. **"Every flagged answer shows its date" isn't true.** 2,348 of 6,088 rows (39%) have no printed date, and the card says
-   "no date printed". That includes two of the four tree of heaven rows in Try-it steps 1 and 2, and one of them is Pennsylvania's
-   sale ban.
+1. **The live site is older than the write-up.** It shows 519, not 517, and `/data` is a 404 (checked again Dec 23). The write-up's three
+   pictures are broken too, because they aren't on `main` yet. Merge, then deploy, then check all of these again.
+2. **"67 vs 12" isn't the app's score.** The 67 is the shop audit's reader. The app's own reader gets 27 right, 9 wrong and 64 can't tell
+   on the same titles (run again Dec 23 on `af8dcb0`). The 12 still has no result file in this repo.
 
 ## Counts and lists
 
@@ -43,14 +43,14 @@ named by their fields instead of a line number.
 | Lists checked Dec 20 to 23, 2026 | D79, R25 | `as_of` 2026-12-20 in the bundle; `read_on` 2026-12-23 in `data/state-lists.json` for the 7 added later | PROVEN |
 | 1,928 plant-and-state swap lists, 48 states and D.C. | D100 | Recount of `public-data/live/swaps_by_state.json`: 49 places, 1,928 lists | PROVEN |
 | "Banned from sale" for 12 states, and only with a quoted line of law | D65-66, D150, R9, S4 | Recount: AR, CT, FL, ME, MS, MT, NH, NY, OH, PA, TX, UT. `lib/copy.ts:83-87`; `tests/live.test.ts:63` | PROVEN |
-| The checker has only Minnesota's advisory council list, so it says "advice, not a law" there | D176-177 | Recount: all 311 MN rows are advisory. (D16-18 lead with Minnesota, so a judge may try it) | PROVEN |
+| Minnesota's noxious weed list is in the checker; its separate list of banned water plants isn't yet | D176-177 | `bundle.json` → `missing_lists.MN` (Minnesota Rules, part 6216.0250, not loaded); the noxious weed list is loaded: `tests/minnesota.test.ts` | PROVEN |
 | "Most lists are advice, not law" | D149 | Recount: 27 of the 84 lists are advice only. The other 57 are law or federal lists | STALE |
 | Each row says what it legally does: sale ban, law list, advice, seed law | D93-94 | Recount: every row has `legal_effect` and `list_kind`; `lib/copy.ts:9-15` | PROVEN |
 | Every plant has a USDA symbol, with synonyms and common names | D95-96 | Recount: `taxa` in the bundle, each keyed by its USDA symbol | PROVEN |
 | Each list is linked in the README | D211 | README.md:49-142 "Sources": 84 list lines | PROVEN |
-| Every flagged answer shows its list, link and **date** | D77, R6, S2 | List and link: yes. Date: 2,348 of 6,088 rows are `as_of` "not printed", shown as "no date printed" (`lib/copy.ts:92`). Repo: 3,740 of 6,088 rows have a date. Same words in README.md:18, `app/extension/page.tsx:26`, `app/method/page.tsx:98` | STALE |
-| Each row keeps the date printed on it | D93 | Same count: true for 3,740 of 6,088. Say "the date printed on it, when there is one" | STALE |
-| "The date on every answer already shows when they were checked" | D180 | The card shows the list's own printed date, not the day I checked (`extension/src/content.ts:246`, `components/verdict/VerdictCard.tsx:28`). The day checked is only in the site footer | STALE |
+| Every flagged answer shows its list, link and **date** | D77, R6, S2 | All 6,150 rows have the day I read them (`read_on`), and the card prints it, plus the list's own date when there is one (`lib/copy.ts:99-102`, `tests/counts-and-dates.test.ts`). 2,348 rows have no printed date | PROVEN |
+| Each row keeps the date printed on it | D93 | The write-up now says "the date the list prints (if it prints one), the day I read it". Same proof as the row above | PROVEN |
+| "The date on every answer already shows when they were checked" | D180 | Fixed: the write-up now says every flagged answer shows the day I read its list, and it does (`lib/copy.ts:99-102`) | PROVEN |
 
 ## What the app does
 
@@ -59,7 +59,7 @@ named by their fields instead of a line number.
 | A Chrome extension that tells you on the shop page | D9, D63, R4 | `extension/src/content.ts`, `extension/manifest.json:6-8`; `tests/extension/pages.test.ts` (36 tests) | PROVEN |
 | No sign-in anywhere | D26 | No login page or account code in `app/`; live pages open with no login (checked Dec 23) | PROVEN |
 | Tree of heaven in California: "On California's noxious weed list", two list rows | D27-28, R5 | Recount: AIAL in CA has the CDFA CCR 4500 row (law) and the Cal-IPC row (advice). `lib/copy.ts:10`; `docs/JUDGE-WALK.md:83` | PROVEN |
-| ...each with its source and **date** | D29 | The CDFA row says 2021-06-22. The Cal-IPC row is "not printed", so the card says "no date printed" | STALE |
+| ...each with its source and **date** | D29 | Both rows now show the day I read them; the Cal-IPC row says "no date printed" first (`lib/copy.ts:92,99-102`) | PROVEN |
 | In Pennsylvania: "Banned from sale", with the quoted law | D30-31, R8, S3 | Recount: AIAL in PA, `sale_ban`, same words in `sale_quote`. `lib/verdict.ts:77`; `docs/JUDGE-WALK.md:84` | PROVEN |
 | Fix my cart in California: boxelder, Pacific dogwood, ponderosa pine, quaking aspen, western redcedar | D32-33, S5 | Recount: AIAL swaps in CA = those 5. `docs/JUDGE-WALK.md:84-85` | PROVEN |
 | A USDA Forest Service botanist's note about the cut wood is in the card | D33-34, R13-14 | `lib/swap-notes.ts:15,22-29`; `tests/swap-notes.test.ts:15` | PROVEN |
@@ -92,6 +92,8 @@ named by their fields instead of a line number.
 | Set 1: 67 right, 15 wrong, 18 can't tell, of 100 | D20, D48, D118, D165, R19-20, S8 | `public/benchmark/resolver-heldout.json:4-7`. I also ran the reader again on Dec 23 (it's outside this repo): 67 / 15 / 18 | PROVEN |
 | Plain exact-name matching: 12 right, 0 wrong, 88 can't tell | D21, D119, D165, R21, S8 | Not in this repo: no result file, not on `/method`. I ran `scripts/benchmark/baseline.py` with the names file and set 1 from my data folder and got 12 / 0 / 88, so it's right. Publish the result file | NO PROOF |
 | Set 2 (sealed): 88 right, 0 wrong, 12 can't tell | D120, D165 | `public/benchmark/resolver-frozen-sealed-v2.json:4-7`. Not run again, to keep the set sealed | PROVEN |
+| 95% ranges: set 1, 67 (57 to 75) right and 15 (9 to 23) wrong; plain matching, 12 (7 to 20); set 2, 88 (80 to 93) right and 0 (0 to 4) wrong | Results table | Wilson ranges from the counts in the rows above; `scripts/benchmark/ranges.py` | PROVEN |
+| Plant by plant, set 1's 67 could be 49 to 83 | Under the results table | `scripts/benchmark/ranges-audit-set1.json` (18 plants, 5 titles each, plus 10 titles with no plant) | PROVEN |
 | The 100 titles are made up, and it was the first run | D20, D118, R19 | `scripts/benchmark/README.md`; `app/method/page.tsx:79`. Note: `/method` calls set 1 "partly disclosed" | PROVEN |
 | Tuned on a third set, not counted | D124-125 | `scripts/benchmark/README.md` (`dev.csv`); `app/method/page.tsx:77` | PROVEN |
 | These tests scored the audit's reader, not the paste box or extension | D123-124, R19 | `app/method/page.tsx:84`; `scripts/benchmark/README.md`. The app's own matcher gets 36 / 1 / 63 on the tuning set (`scripts/benchmark/results-app-dev.json`) and 27 / 9 / 64 on set 1 (my run, Dec 23) | PROVEN |
@@ -103,6 +105,7 @@ named by their fields instead of a line number.
 | Claim | Where it appears | Proof | Status |
 |---|---|---|---|
 | 6 of 74 listings leave open a state where its sale ban is in force | D16, D121, D161, R23 | `public/data/audit-public.json:8,12,21` | PROVEN |
+| 6 of 74 is 8.1%, range 3.8% to 16.6%, and the six shops are not a random sample | Results table and under it | Wilson range from `public/data/audit-public.json:8,12`. I picked the shops; nobody drew them at random | PROVEN |
 | At 3 of 6 shops | D121 | `public/data/audit-public.json:4,18` | PROVEN |
 | Italian arum, butterfly bush, Scotch broom; CA, OR, WA | D121 | `public/data/audit-public.json:21`. A judge may ask why the app doesn't say "Banned from sale" for these: see the note under this table | PROVEN |
 | 32 of 74 are blocked by the seller in every state where the plant is on a law list | D162 | `public/data/audit-public.json:9,23` | PROVEN |
@@ -110,8 +113,8 @@ named by their fields instead of a line number.
 | robots.txt obeyed, one request every 2 seconds, no logins, no orders | D102, R24 | `public/data/audit-public.json:26` says so. The crawler itself isn't in this repo, and the write-up says that (D105) | PROVEN |
 | I opened each matching page and read each state's rule about selling | D103-104 | `public/data/audit-public.json:28-29` (method) | PROVEN |
 | The app, the audit page and the write-up name no shop; anonymized counts are in the repo | D104-105, D154 | `public/data/audit-public.json` uses Shop A to F; `tests/data-page.test.ts:69` covers the research files | PROVEN |
-| 4 of the 10 shops' Terms forbid bots | D153 | Only a planning note: `docs/prep/SPEC.md:182`. The same note says only one shop was clearly OK to read by program, and the audit read 6. Have an answer ready | NO PROOF |
-| ...and I couldn't read 2 more | D153 | Nothing in this repo | NO PROOF |
+| 4 of the 10 shops' Terms forbid bots | D153 | True, but the proof isn't in this repo. My terms notes, kept outside it because they name shops: 4 of 10 have a quoted clause against bots or scraping (reread Dec 23). The audit read 6 shops, so have an answer ready | NO PROOF |
+| ...and I couldn't read 2 more | D153 | True, but the proof isn't in this repo. Same notes: 2 of the 10 terms pages blocked me | NO PROOF |
 
 **The question to be ready for:** the audit says sale bans are in force in California, Oregon and Washington. The app's 12 "Banned
 from sale" states don't include any of those three. All three plants show as "On the noxious weed list" there. `/data` also says
@@ -129,9 +132,9 @@ the app only says "banned" once the rule's exact line is in its data. `/audit` a
 | Minnesota would be 2 or 14 under other shipping rules | D142-143 | `data/research/stats.json:105,111` | PROVEN |
 | California: 3 of 175, from 2 sellers | D18, D137, D163 | `data/research/stats.json:117,123,124` | PROVEN |
 | California's list is not by itself a ban on sales | D137 | `app/data/page.tsx:71` | PROVEN |
-| Oregon: 1 to 3 of 133, from 1 to 2 sellers, with the seed caveat | D138 | Not on `next`: `data/research/stats.json` has only MN and CA. It matches `ck3-research-2:data/research/stats.json:180-259` | NO PROOF |
-| Washington: 3 to 4 of 132, from 3 to 4 sellers, with the fennel caveat | D139 | Not on `next`. It matches `ck3-research-2:data/research/stats.json:262-361` | NO PROOF |
-| Four states of data at `/data` | D49, D146, D220 | `next` has two states, and `app/method/page.tsx:99` says "Minnesota and California". The live `/data` is a 404 | STALE |
+| Oregon: 1 to 3 of 133, from 1 to 2 sellers, with the seed caveat | D138 | `data/research/stats.json:181-259` (on `next` now) | PROVEN |
+| Washington: 3 to 4 of 132, from 3 to 4 sellers, with the fennel caveat | D139 | `data/research/stats.json:263-361` (on `next` now) | PROVEN |
+| Four states of data at `/data` | D49, D146, D220 | `app/data/page.tsx` has all four, and `/method` now names all four. The live `/data` is still a 404 until the merge to `main` (checked again Dec 23) | PROVEN |
 | 87 sites skipped, mostly for their rules or because I couldn't read the rules | D144-145 | `data/research/stats.json:5-11`: 28 + 9 + 9 + 30 + 11 = 87; `data/research/CODEBOOK.md:25` | PROVEN |
 | A plant counts only if the page prints the name, ships there, and could be ordered that day | D131-132 | `app/data/page.tsx:76`; `data/research/CODEBOOK.md` | PROVEN |
 | One listing can count in more than one state | D141-142 | `data/research/listings.csv`: Seller 01 and Seller 05 each have a tree of heaven row for both CA and MN, at the same price | PROVEN |
@@ -143,12 +146,12 @@ the app only says "banned" once the rule's exact line is in its data. `/audit` a
 | Claim | Where it appears | Proof | Status |
 |---|---|---|---|
 | 445 automated tests | D48, D106, R26 | I ran all 29 test files on this commit, one file at a time: 445 passed, 0 failed. Count again after the next merge | PROVEN |
-| "including every review bug turned into a test" | D106 | Many are (`tests/review-040.test.ts`, `review-050`, `review-060`, `review-070`). Nothing shows that every one is. Say "including tests for bugs the reviews found" | NO PROOF |
+| "including every review bug turned into a test" | D106 | Fixed: the write-up now says "including tests for bugs the reviews found" (`tests/review-040.test.ts`, `review-050`, `review-060`, `review-070`) | PROVEN |
 | Codex's review of the comma parser ran 9 rounds | D113, D151-152 | Git history: "codex review 050" round 2 to round 9 fixes (`4b41e9c`, `489dff1`, `fc44367`, `c296fc2`, `0996a3e`, `572b714`, `be2bfe6`, `679aa11`); `tests/cultivars-comma.test.ts:17` | PROVEN |
 | First commit Dec 20, 2026, 11:09 AM PT | D90 | `git log --reverse`: `5092d85`, 2026-12-20 11:09:46 -0800 | PROVEN |
 | Planning happened before Dec 20; all code and data work during the event | D89-90 | Planning docs are dated Dec 17 to 19 (`docs/PREP.md:1`, `docs/PLAN.md:1`); all 158 commits are Dec 20 to 23. But a state list index was also ready before (`docs/prep/STATE-LISTS-VERIFIED.csv`), and D89 says so | PROVEN |
 | Claude Code wrote most of the code, in several parallel lanes | D112, D211-212 | README.md:147; 8 merge commits | PROVEN |
-| Codex did code reviews (only) | D112, D212 | README.md:148 says Codex also "wrote some of the data scripts and tests". Use the README's words | STALE |
+| Codex did code reviews (only) | D112, D212 | Fixed: the write-up now uses README.md's words (code reviews, some data scripts and tests) | PROVEN |
 | I designed the app, chose the rules and checked the results | D111 | README.md:147 says the same. It's a personal statement, so no file can prove it. Fine to keep | NO PROOF |
 | Built with: Next.js 16, React 19, Zod, esbuild, Vitest, three.js, GSAP, Lenis, Manifest V3 | D209-210 | `package.json:14-29`; `extension/manifest.json:2` | PROVEN |
 | Python for data and audit scripts | D210 | README.md:145; `scripts/benchmark/score.py`. The audit scripts are outside this repo (D105 says so) | PROVEN |
@@ -190,15 +193,8 @@ the app only says "banned" once the rule's exact line is in its data. `/audit` a
 
 | Where | Now | Say instead |
 |---|---|---|
-| D77 | Every flagged answer shows its list, link and date. | Every flagged answer shows its list and link, and the list's own date when it prints one. |
-| D29 | each with its source and date | each with its source |
-| D93 | the date printed on it | the date printed on it (when there is one) |
-| D180 | the date on every answer already shows when they were checked | the site footer shows the last day I checked |
 | D48 | a name reader tested on titles it never saw (67 vs 12) | a shop-audit name reader tested on titles it never saw (67 vs 12) |
 | D68 | It never guesses. | It asks instead of guessing. |
 | D149 | Most lists are advice, not law | Many lists are advice, not law (27 of my 84) |
 | D53 | nobody at the checkout tells you | the shop page often doesn't tell you |
 | R2 | The shop page selling one won't tell you. | The shop page selling one may not tell you. |
-| D106 | including every review bug turned into a test | including tests for bugs the reviews found |
-| D212 | OpenAI Codex (code reviews) | OpenAI Codex (code reviews, some data scripts and tests) |
-| R6 | with the source and the date | with the source |
