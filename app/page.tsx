@@ -114,7 +114,9 @@ export default function Home() {
           <a className="btn" href="/extension" data-magnetic>Get the extension</a>
           <a className="btn alt" href="/demo-shop">Try the demo shop</a>
         </p>
-        <div className="hm-pod hm-pod-pin" data-pod-slot="pin" aria-hidden="true" />
+        <div className="hm-pod hm-pod-pin" data-pod-slot="pin" aria-hidden="true">
+          <img className="hm-pod-still" src="/clips/pod.webp" alt="" width={1500} height={780} loading="lazy" />
+        </div>
       </section>
 
       {/* 4. Real answers, as seed packets */}

@@ -5,6 +5,11 @@
 /* the crimped packet edge on top of a scene, in the scene's own color */
 .hm-say::before, .hm-row::before, .hm-close::before { content:""; position:absolute; left:0; right:0; top:-15px; height:16px; background:conic-gradient(from 135deg at 50% 0,var(--edge) 90deg,transparent 0) 50% 0/32px 16px repeat-x; }
 
+.hm-say::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:16px; background:conic-gradient(from 135deg at 50% 0,var(--field-1) 90deg,transparent 0) 50% 0/32px 16px repeat-x; }
+/* the menu steps aside on the way down; a keyboard user always gets it back */
+.top { transition:transform .35s cubic-bezier(.23,1,.32,1); }
+.top.is-away:not(:focus-within) { transform:translateY(-160%); }
+
 /* first visit: a gold sheet with the crimped edge lifts off */
 .hm-sheet { display:none; position:fixed; inset:0 0 -24px; z-index:40; background:var(--gold); color:var(--ink); place-items:center; font:800 22vw/1 var(--display); font-stretch:75%; letter-spacing:-.01em; white-space:nowrap;
   -webkit-mask:conic-gradient(from -45deg at 50% 100%,#000 90deg,transparent 0) 50% 100%/32px 16px repeat-x, linear-gradient(#000 0 0) 0 0/100% calc(100% - 15px) no-repeat; mask:conic-gradient(from -45deg at 50% 100%,#000 90deg,transparent 0) 50% 100%/32px 16px repeat-x, linear-gradient(#000 0 0) 0 0/100% calc(100% - 15px) no-repeat; }
@@ -21,7 +26,7 @@
 .hm-lines-wide { display:none; }
 .hm-pod { position:relative; }
 .hm-pod-still { position:absolute; left:50%; top:50%; width:120%; height:auto; max-width:none; translate:-50% -50%; }
-.pod-live .hm-pod-still { visibility:hidden; }
+.pod-live .hm-pod-still { visibility:hidden !important; } /* the load timeline leaves an inline visibility behind */
 .pod-live .hm-seed-still { visibility:hidden; }
 .hm-pod-canvas { position:fixed; inset:0; width:100%; height:100%; z-index:5; pointer-events:none; }
 .hm-one { position:relative; z-index:6; display:flex; background:var(--paper); border-radius:0 0 16px 16px; padding:8px; gap:8px; box-shadow:0 22px 50px rgb(3 16 8 / .42); }
@@ -50,7 +55,7 @@
   .hm-lines-wide [data-line] { line-height:.93; }
   .hm-lines-wide [data-line]:nth-child(1) { font-size:min(11.85cqw,20.2svh); }
   .hm-lines-wide [data-line]:nth-child(2) { font-size:min(10cqw,17.05svh); }
-  .hm-hero .hm-pod { position:absolute; z-index:0; right:calc(var(--gut) * .9); width:62%; top:78px; height:44svh; }
+  .hm-hero .hm-pod { position:absolute; z-index:0; right:calc(var(--gut) * .9); width:57%; top:78px; height:44svh; }
   .hm-one { margin-top:clamp(20px,3.6vh,40px); width:min(680px,100%); }
 }
 
@@ -74,7 +79,7 @@
 .hm-record h2 { font-size:clamp(2rem,3.6vw,3.6rem); line-height:.98; margin-bottom:.35em; }
 .hm-record p { margin:.55em 0; }
 .hm-record a { display:inline-block; padding:2px 0; }
-@media (min-width:900px) { .hm-proof { grid-template-columns:minmax(240px,1fr) minmax(0,2.3fr); gap:5vw; } .hm-seed { width:min(24vw,360px); justify-self:center; } .hm-record { grid-template-columns:minmax(0,.8fr) 1fr; } .hm-record img { aspect-ratio:auto; min-height:420px; } .hm-record > div { padding:40px 38px; align-self:center; } }
+@media (min-width:900px) { .hm-proof { grid-template-columns:minmax(240px,1fr) minmax(0,2.3fr); gap:5vw; } .hm-seed { width:min(18vw,250px); justify-self:center; } .hm-record { grid-template-columns:minmax(0,.8fr) 1fr; } .hm-record img { aspect-ratio:auto; min-height:420px; } .hm-record > div { padding:40px 38px; align-self:center; } }
 
 /* 3. the app in three steps */
 .hm-act { background:radial-gradient(50% 60% at 78% 46%,#2C7A52 0,transparent 72%), radial-gradient(44% 46% at 16% 88%,#24694A 0,transparent 76%), var(--field-1); padding:clamp(90px,14vh,150px) var(--gut); overflow:clip; }
@@ -109,8 +114,8 @@
 .hm-act.is-pinned { height:100vh; padding:0 var(--gut); }
 .is-pinned .hm-steps { display:block; }
 .is-pinned [data-step] { position:absolute; inset:0 var(--gut); pointer-events:none; }
-.is-pinned .hm-step-text { position:absolute; left:0; top:15vh; width:53%; visibility:hidden; }
-.is-pinned .is-on .hm-step-text { visibility:visible; }
+.is-pinned .hm-step-text { position:absolute; left:0; top:15vh; width:53%; clip-path:inset(100%); }
+.is-pinned .is-on .hm-step-text { clip-path:none; }
 .is-pinned .hm-panel { position:absolute; margin:0; pointer-events:auto; right:4vw; width:min(40vw,64vh,620px); max-width:none; top:50%; translate:0 -50%; }
 .is-pinned .hm-shop { top:51%; }
 .is-pinned .hm-card { right:10vw; width:min(35vw,540px); top:58%; z-index:2; }
@@ -140,8 +145,8 @@
 .hm-row.is-pinned .hm-row-view { overflow:hidden; padding:48px 0 60px; }
 
 /* 5. closing */
-.hm-close { --edge:var(--gold); background:radial-gradient(60% 60% at 80% 10%,#FFDC6A 0,transparent 70%), var(--gold); color:var(--ink); padding:clamp(100px,17vh,200px) var(--gut) clamp(48px,7vh,90px); clip-path:inset(-16px 0 0); scroll-margin-top:0; display:grid; gap:clamp(28px,5vh,60px); }
-.hm-word { position:absolute; left:0; top:-2vw; font:800 58vw/.8 var(--display); font-stretch:75%; letter-spacing:-.05em; color:#E0AE1C; user-select:none; white-space:nowrap; }
+.hm-close { --edge:var(--gold); background:radial-gradient(60% 60% at 80% 10%,#FFDC6A 0,transparent 70%), var(--gold); color:var(--ink); padding:clamp(100px,17vh,200px) var(--gut) clamp(48px,7vh,90px); clip-path:inset(-16px 0 0); scroll-margin-top:-90px; display:grid; gap:clamp(28px,5vh,60px); }
+.hm-word { position:absolute; right:-2vw; top:3vw; font:800 44vw/.8 var(--display); font-stretch:75%; letter-spacing:-.05em; color:#FFDA70; user-select:none; white-space:nowrap; }
 .hm-close h2 { position:relative; font-size:clamp(4rem,min(14.2vw,21vh),17rem); line-height:.88; letter-spacing:-.008em; font-stretch:75%; text-wrap:balance; }
 .hm-close .packet { border-radius:0 0 22px 22px; padding:clamp(28px,3vw,44px); gap:clamp(20px,2.4vw,36px); box-shadow:0 40px 80px rgb(90 66 0 / .34); }
 .hm-close .packet .note { font-size:16px; }

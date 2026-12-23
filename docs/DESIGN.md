@@ -1,4 +1,34 @@
-# DESIGN — Bad Seed (ck2 job 020, Dec 20 2026)
+# DESIGN — Bad Seed
+
+## Home page, round 5 (Dec 23 2026, branch `redesign-hero`) — this section wins over the older notes below
+**First screen:** the menu, one two-tone headline that fills the width (number in gold, computed from the data), a 3D seed pod with
+one cracked seed, and a one-line plant input. Nothing else.
+**Then, on scroll:** (1) what the number means, words filling in, plus one real record; (2) one pinned scene with the app's three steps:
+shop page, the real result card, native swaps; (3) eight real answers as seed packets with 1885 plates (Thomé, public domain);
+(4) "Check before you plant." with the full list form (`#check`).
+**The story object:** the cracked bad seed. It rolls out of the pod, rolls in beside the record, gets thrown out in the pinned scene and a gold
+seed takes its place.
+
+| What | Where |
+|---|---|
+| Page, styles, data for it | `app/page.tsx`, `app/home.css`, `app/home-data.ts` |
+| Timelines (GSAP, ScrollTrigger, SplitText, Lenis) | `lib/motion/home.ts`; shared state in `lib/motion/podState.ts` |
+| 3D pod (plain three.js, drawn in code) | `components/three/*`; canvas in `components/motion/PodStage.tsx` |
+| Still pictures of the pod | `public/clips/pod.webp`, `seed.webp`, made by `scripts/pod-still.mjs` (rerun it after changing `pod.ts`) |
+| Checks | `scripts/look.mjs` (screenshots), `scripts/axe-gate.mjs` (axe at 375 and 1440), `scripts/study-gpu.mjs` (video) |
+
+Plate sources (Otto Wilhelm Thomé, Flora von Deutschland, 1885, public domain; Wikimedia Commons `File:Illustration_<name>.jpg`):
+scotch-broom = `Cytisus_scoparius0`; foxglove = `Digitalis_purpurea0`; giant-reed = `Arundo_donax0`; yellow-flag-iris = `Iris_pseudacorus0`; english-ivy = `Hedera_helix0`; gorse = `Ulex_europaeus0`; english-holly = `Ilex_aquifolium0`; fennel = `Foeniculum_vulgare (0 or 1)`.
+
+Rules for the motion:
+- Reduced motion loads no GSAP, Lenis or three.js and shows the final state.
+- Phones have no load timeline and no 3D; the scripts wait for the first scroll or touch.
+- Never animate opacity on text. Use transform, blur, clip-path or fill color.
+- The seed never crosses words. Panels in the pinned scene sit at yPercent -50.
+
+---
+
+# Older notes (ck2 job 020, Dec 20 2026). The palette, fonts and extension card still hold; the hero layout, "no GSAP/three" and motion notes do not.
 
 Read first: `_coord/design/VEDHANTH-TASTE.md`, `DESIGN-GUIDE.md` (section 5 slop check, section 6 row "Bad Seed"), `premium-ui`.
 Owner of the look: ck2 (branch `design-first-screen`). ck1 owns app logic. Files ck2 may edit: `app/page.tsx`, `app/globals.css`,

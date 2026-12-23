@@ -11,6 +11,9 @@ export function PodStage() {
     let stop: (() => void) | undefined;
     let gone = false;
     const root = document.documentElement;
+    // the graphics chip can drop the canvas at any time: go back to the still pictures for good
+    const lost = () => { stop?.(); stop = undefined; root.classList.remove(POD_LIVE_CLASS); };
+    canvas.addEventListener("webglcontextlost", lost);
     const start = async () => {
       try {
         const { startPod } = await import("../three/live-pod");
@@ -23,6 +26,7 @@ export function PodStage() {
     else void start();
     return () => {
       gone = true;
+      canvas.removeEventListener("webglcontextlost", lost);
       window.removeEventListener(INTRO_DONE_EVENT, start);
       stop?.();
       root.classList.remove(POD_LIVE_CLASS);

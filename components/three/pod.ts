@@ -84,25 +84,53 @@ function shapeShell(g: THREE.BufferGeometry, open: number): void {
   g.computeVertexNormals();
 }
 
-/** A crack drawn once on a canvas: dark skin map + the same line as a glow map. */
-function crackMaps(): { map: THREE.Texture; glow: THREE.Texture } {
-  const make = (bg: string, line: string, wide: number, blur: number) => {
+/** A crack drawn once on a canvas: thin at the tips, wide where branches meet, a little ragged. Skin map, glow map, and a height map. */
+function crackMaps(): { map: THREE.Texture; glow: THREE.Texture; bump: THREE.Texture } {
+  // each branch: points on the 1024 x 512 skin, then the width at its start and at its end
+  const branches: [number[][], number, number][] = [
+    [[[262, 262], [246, 214], [272, 162], [230, 96], [238, 62]], 21, 2],
+    [[[262, 262], [300, 262], [268, 318], [312, 372], [294, 430], [306, 462]], 21, 2],
+    [[[246, 214], [190, 236], [166, 280], [138, 292]], 13, 1.5],
+    [[[300, 262], [360, 250], [398, 286], [430, 284]], 14, 1.5],
+    [[[268, 318], [220, 350], [204, 384]], 11, 1.5],
+    [[[272, 162], [318, 150], [338, 122]], 9, 1.5],
+    [[[360, 250], [376, 212]], 7, 1], [[[312, 372], [352, 384]], 7, 1], [[[190, 236], [172, 206]], 6, 1],
+  ];
+  let seed = 7;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; // same crack every time
+  const blobs: [number, number, number][] = [];
+  for (const [pts, w0, w1] of branches) {
+    const steps = (pts.length - 1) * 26;
+    let wob = 0;
+    for (let i = 0; i <= steps; i++) {
+      const k = Math.min(pts.length - 2, Math.floor(i / 26)), f = i / 26 - k;
+      wob = wob * 0.7 + (rand() - 0.5) * 3.4;
+      blobs.push([pts[k][0] + (pts[k + 1][0] - pts[k][0]) * f + wob, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * f + wob, (w0 + (w1 - w0) * (i / steps)) * (0.74 + rand() * 0.5) / 2]);
+    }
+  }
+  const make = (bg: string, passes: { color: string; grow: number; blur?: number }[], grain: number, srgb: boolean) => {
     const c = document.createElement("canvas");
     c.width = 1024; c.height = 512;
     const x = c.getContext("2d")!;
     x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height);
-    x.strokeStyle = line; x.lineJoin = "round"; x.lineCap = "round"; x.shadowColor = line; x.shadowBlur = blur;
-    const path = (pts: number[][], w: number) => { x.lineWidth = w; x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo(a - 470, b) : x.moveTo(a - 470, b))); x.stroke(); };
-    path([[700, 96], [742, 160], [716, 210], [770, 262], [738, 318], [782, 372], [764, 430]], wide);
-    path([[716, 210], [660, 236], [636, 280]], wide * 0.62);
-    path([[770, 262], [830, 250], [868, 286]], wide * 0.62);
-    path([[738, 318], [690, 350]], wide * 0.45);
+    for (let i = 0; i < grain; i++) { // faint pits in the skin
+      x.fillStyle = rand() > 0.5 ? "rgb(255 240 210 / .05)" : "rgb(0 0 0 / .16)";
+      x.beginPath(); x.arc(rand() * 1024, rand() * 512, 1 + rand() * 4, 0, 7); x.fill();
+    }
+    for (const p of passes) {
+      x.fillStyle = p.color; x.shadowColor = p.color; x.shadowBlur = p.blur ?? 0;
+      for (const [a, b, r] of blobs) { const q = r * p.grow; if (q > 0.35) { x.beginPath(); x.arc(a, b, q, 0, 7); x.fill(); } }
+    }
     const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
     return t;
   };
-  return { map: make("#1b1a16", "#ff5a36", 15, 0), glow: make("#000000", "#ff4a22", 13, 26) };
+  return {
+    map: make("#1d1a15", [{ color: "#0b0705", grow: 1.7 }, { color: "#ff5a36", grow: 0.8 }], 2600, true),
+    glow: make("#000000", [{ color: "rgb(150 28 6 / .06)", grow: 2.6, blur: 22 }, { color: "#e23a12", grow: 0.85 }, { color: "#ffb15c", grow: 0.4 }], 0, true),
+    bump: make("#a0a0a0", [{ color: "rgb(205 205 205 / .25)", grow: 2.3 }, { color: "#202020", grow: 1.15 }], 2600, false),
+  };
 }
 
 export interface Pod {
@@ -156,8 +184,8 @@ export function createPod(): Pod {
 
   const goodMat = new THREE.MeshPhysicalMaterial({ color: "#a9cf4e", roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.14, sheen: 0.5, sheenColor: new THREE.Color("#f6ffc8") });
   const goldMat = new THREE.MeshPhysicalMaterial({ color: "#f2c230", roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.12 });
-  const { map, glow } = crackMaps();
-  const badMat = new THREE.MeshPhysicalMaterial({ map, emissive: "#ffffff", emissiveMap: glow, emissiveIntensity: 2, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.12 });
+  const { map, glow, bump } = crackMaps();
+  const badMat = new THREE.MeshPhysicalMaterial({ map, emissive: "#ffffff", emissiveMap: glow, emissiveIntensity: 2.1, bumpMap: bump, bumpScale: 5, roughness: 0.5, clearcoat: 0.6, clearcoatRoughness: 0.26 });
   const ball = new THREE.SphereGeometry(1, 56, 40);
   const seat = (i: number) => new THREE.Vector3(SEEDS_X[i], curveY(SEEDS_X[i]) + 0.06, 0.2);
   const seeds = SEEDS_X.map((_, i) => {

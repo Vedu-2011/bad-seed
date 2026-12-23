@@ -4,7 +4,7 @@ import { REST, type PodPose } from "@/components/three/pod-pose";
 export const podState: { hero: PodPose; pin: PodPose; fall: number } = {
   hero: { ...REST },
   pin: { ...REST },
-  fall: 0, // the bad seed's trip from the hero pod down to its spot on the next screen: 0 in the pod, 1 landed
+  fall: 0, // the bad seed's trip from the hero pod to its spot on the next screen: 0 in the pod, 1 landed
 };
 
 export function resetPodState(): void {

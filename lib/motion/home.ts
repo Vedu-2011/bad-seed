@@ -65,7 +65,7 @@ function heroIntro(splits: SplitText[]): void {
   }
 }
 
-/** Leaving the first screen: the lines slide apart, the pod opens wide, and the bad seed drops onto the next screen. */
+/** Leaving the first screen: the lines slide apart, the pod opens wide, and the bad seed rolls away to the next screen. */
 function heroOut(wide: boolean): void {
   const hero = one(".hm-hero");
   if (!hero) return;
@@ -111,25 +111,36 @@ function pinScene(sec: HTMLElement): () => void {
     if (text) gsap.fromTo(text.children, { y: 44, filter: "blur(8px)" }, { y: 0, filter: "blur(0px)", duration: 0.45, ease: OUT, stagger: 0.06, overwrite: true, clearProps: "filter,transform" });
   };
   setActive(0);
-  gsap.set([card, swap], { visibility: "hidden" });
+  // cut away, not visibility:hidden, so the Tab key and screen readers still find what is inside
+  gsap.set([card, swap], { clipPath: "inset(100%)" });
   gsap.from(shop, { yPercent: 40, rotate: 7, ease: "none", scrollTrigger: { trigger: sec, start: "top 90%", end: "top top", scrub: 0.5 } });
   const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: {
     trigger: sec, start: "top top", end: `+=${PIN_SCREENS * 100}%`, pin: true, scrub: 0.6,
     onUpdate: () => { const t = tl.time(); setActive(t < T.card + 0.25 ? 0 : t < T.swap + 0.25 ? 1 : 2); },
   } });
   tl.fromTo(podState.pin, { open: 0.45, turn: 0 }, { open: 1, turn: -0.18, duration: 0.7, ease: "power1.inOut" }, 0.1)
-    .set(card, { visibility: "visible" }, T.card)
+    .set(card, { clipPath: "none" }, T.card)
     .fromTo(card, { yPercent: 110, rotate: 9 }, { yPercent: -50, rotate: -2, duration: 0.6, ease: "power3.out" }, T.card)
     .to(shop, { scale: 0.94, filter: "blur(3px)", duration: 0.5 }, T.card)
     .fromTo(podState.pin, { eject: 0 }, { eject: 1, duration: 0.95, ease: "power1.in" }, T.card + 0.1)
     .to(card, { xPercent: 240, rotate: 14, duration: 0.6, ease: "power2.in" }, T.swap)
-    .set(swap, { visibility: "visible" }, T.swap + 0.15)
+    .set(swap, { clipPath: "none" }, T.swap + 0.15)
     .fromTo(swap, { yPercent: 110, rotate: -7 }, { yPercent: -50, rotate: 1.5, duration: 0.65, ease: "power3.out" }, T.swap + 0.15)
     .to(shop, { yPercent: -56, scale: 0.86, duration: 0.65 }, T.swap + 0.15)
     .fromTo(podState.pin, { swap: 0 }, { swap: 1, duration: 0.7, ease: "bounce.out" }, T.swap + 0.2)
     .to(podState.pin, { turn: 0.1, open: 0.8, duration: 0.6 }, T.swap + 0.3)
     .to({}, { duration: 0.01 }, T.end);
-  return () => { sec.classList.remove("is-pinned"); steps.forEach((s) => s.classList.remove("is-on")); };
+  // Tab key: scroll to the moment the focused panel is on screen
+  const arrive = [0, T.card + 0.62, T.end];
+  const focus = (e: FocusEvent) => {
+    const el = e.target as HTMLElement;
+    const i = steps.findIndex((s) => s.contains(el));
+    const st = tl.scrollTrigger;
+    if (i < 0 || !st || !el.matches(":focus-visible")) return;
+    window.scrollTo({ top: st.start + (arrive[i] / tl.duration()) * (st.end - st.start) - 2 });
+  };
+  sec.addEventListener("focusin", focus);
+  return () => { sec.classList.remove("is-pinned"); sec.removeEventListener("focusin", focus); steps.forEach((s) => s.classList.remove("is-on")); };
 }
 
 /** Phones and tablets: the steps stay stacked and each panel rises as it comes in. */
@@ -183,6 +194,25 @@ function pointerFeel(): () => void {
   return () => offs.forEach((f) => f());
 }
 
+const PLACE_KEY = "bs-home-y";
+/**
+ * The browser jumps to #check (or back to where you were) before the pinned scenes add their scroll length, so it lands in the
+ * wrong scene. Once the page has its real length, go to the right place. Returns a cleanup.
+ */
+function keepPlace(lenis: Lenis): () => void {
+  const save = () => { try { sessionStorage.setItem(PLACE_KEY, String(Math.round(window.scrollY))); } catch { /* private mode */ } };
+  window.addEventListener("pagehide", save);
+  if (window.matchMedia(PIN_QUERY).matches) {
+    const how = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
+    let y = 0;
+    if (how === "reload" || how === "back_forward") { try { y = Number(sessionStorage.getItem(PLACE_KEY)) || 0; } catch { /* private mode */ } }
+    const target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (y > 0) lenis.scrollTo(y, { immediate: true, force: true });
+    else if (target) lenis.scrollTo(target, { immediate: true, force: true });
+  }
+  return () => window.removeEventListener("pagehide", save);
+}
+
 export function startHome(): () => void {
   gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
   CustomEase.create(RISE, "0.65,0,0.35,1");
@@ -192,6 +222,9 @@ export function startHome(): () => void {
 
   const lenis = new Lenis({ autoRaf: false, lerp: 0.11, anchors: true });
   lenis.on("scroll", ScrollTrigger.update);
+  // the menu steps aside while you read down the page, and comes back on the first scroll up
+  const bar = one("header.top");
+  lenis.on("scroll", (l: Lenis) => { if (l.direction) bar?.classList.toggle("is-away", l.direction > 0 && l.scroll > window.innerHeight * 0.4); });
   const raf = (t: number) => lenis.raf(t * 1000);
   gsap.ticker.add(raf);
   gsap.ticker.lagSmoothing(0);
@@ -228,16 +261,20 @@ export function startHome(): () => void {
   });
   const offFeel = pointerFeel();
   ScrollTrigger.refresh();
+  lenis.resize();
+  const offPlace = keepPlace(lenis);
   const settle = () => ScrollTrigger.refresh();
   document.fonts?.ready.then(settle).catch(() => {});
 
   return () => {
     offFeel();
+    offPlace();
     mm.revert();
     intro.revert();
     splits.forEach((s) => s.revert());
     gsap.ticker.remove(raf);
     lenis.destroy();
+    bar?.classList.remove("is-away");
     resetPodState();
   };
 }

@@ -5,8 +5,9 @@ import { CAMERA_Z, FOV, POD_LENGTH, createPod, lightScene, makeRenderer, restAng
 
 const MAX_PIXEL_RATIO = 1.75;
 const MARGIN = 260; // px outside the screen where the pod still draws (its stem and tip stick out of the slot)
-const FALL_TURNS = 7; // radians the seed rolls on its way down
-const LANE = 0.055; // the seed falls down the right margin (this share of the width from the edge) so it never covers words
+/* The bad seed never crosses words: it rolls out over the right end of the pod, then rolls in from the left edge beside the record. */
+const GONE = 0.3; // by this share of the trip it has left the screen on the right
+const BACK = 0.62; // from here on it rolls in from the left
 
 /**
  * Draws the pod on one see-through canvas that covers the screen, glued to whichever [data-pod-slot] is in view, and the
@@ -74,15 +75,19 @@ export function startPod(canvas: HTMLCanvasElement, onFirstFrame: () => void): (
       const { scale } = place(hero, time, false);
       pod.badSeat(from);
       toWorld(seedRect.left + seedRect.width / 2, seedRect.top + seedRect.height / 2, to);
-      pod.loose.position.lerpVectors(from, to, fall);
-      const lane = (vw * (0.5 - LANE)) * unit;
-      const settle = THREE.MathUtils.smoothstep(fall, 0.7, 1);
-      pod.loose.position.x = THREE.MathUtils.lerp(THREE.MathUtils.lerp(from.x, lane, THREE.MathUtils.smoothstep(fall, 0, 0.3)), to.x, settle);
-      pod.loose.position.z += Math.sin(fall * Math.PI) * 0.8;
-      pod.loose.scale.setScalar(THREE.MathUtils.lerp(pod.badRadius * scale, (seedRect.width / 2) * unit, settle));
-      pod.loose.rotation.set(0.1 + (1 - fall) * 2.2 + lean.y * 0.4, -0.1 + lean.x * 0.7, (1 - fall) * FALL_TURNS + 0.2 * fall);
-      seedSlot?.style.setProperty("--land", String(settle)); // its shadow grows as it lands
-      looseOn = true;
+      const leaving = fall < BACK;
+      const r = leaving ? pod.badRadius * scale : (seedRect.width / 2) * unit;
+      const edge = (vw / 2) * unit + r * 1.6; // just past the side of the screen
+      const out = Math.min(1, fall / GONE), back = (fall - BACK) / (1 - BACK);
+      const settle = 1 - Math.pow(1 - THREE.MathUtils.clamp(back, 0, 1), 2);
+      if (leaving) {
+        pod.loose.position.set(THREE.MathUtils.lerp(from.x, edge, out * out), from.y + Math.sin(out * Math.PI * 0.8) * r * 1.5, from.z + Math.sin(out * Math.PI) * 0.8);
+      } else pod.loose.position.set(THREE.MathUtils.lerp(-edge, to.x, settle), to.y, to.z);
+      pod.loose.scale.setScalar(r);
+      const rolled = (pod.loose.position.x - (leaving ? from.x : to.x)) / r; // a ball turns one radian per radius it travels
+      pod.loose.rotation.set(0.1 + lean.y * 0.4, -0.1 + lean.x * 0.7, (leaving ? 0 : 0.2) - rolled);
+      seedSlot?.style.setProperty("--land", String(THREE.MathUtils.smoothstep(back, 0.75, 1))); // its shadow comes once it stops
+      looseOn = !leaving || out < 1;
     }
     pod.loose.visible = looseOn;
     const inView = slots.find((s) => near(s.getBoundingClientRect()));
