@@ -1,0 +1,32 @@
+{
+  "source": "USDA PLANTS (plants.usda.gov): the kind is native in the lower 48 states, and its species is introduced there or has introduced kinds too",
+  "read_on": "2026-12-23",
+  "checked": 171,
+  "kinds": {
+    "AMARP": "Ambrosia artemisiifolia var. paniculata",
+    "ARBID": "Artemisia biennis var. diffusa",
+    "BRINP": "Bromus inermis subsp. pumpellianus",
+    "BRINA": "Bromus inermis subsp. pumpellianus var. arcticus",
+    "BRINP5": "Bromus inermis subsp. pumpellianus var. pumpellianus",
+    "CASEA2": "Calystegia sepium subsp. americana",
+    "CASEA3": "Calystegia sepium subsp. angulata",
+    "CASEA4": "Calystegia sepium subsp. appalachiana",
+    "CASEB": "Calystegia sepium subsp. binghamiae",
+    "CASEE": "Calystegia sepium subsp. erratica",
+    "CASEL": "Calystegia sepium subsp. limnophila",
+    "CHALM2": "Chenopodium album var. missouriense",
+    "CHALS": "Chenopodium album var. stevensii",
+    "CHALS2": "Chenopodium album var. striatum",
+    "CYESH": "Cyperus esculentus var. hermannii",
+    "CYESM": "Cyperus esculentus var. macrostachyus",
+    "LUPEG2": "Ludwigia peploides subsp. glabrescens",
+    "OPHIS": "Oplismenus hirtellus subsp. setarius",
+    "PHAUA6": "Phragmites australis subsp. americanus",
+    "PHAUB2": "Phragmites australis subsp. berlandieri",
+    "POPRA6": "Poa pratensis subsp. alpigena",
+    "TAOFC": "Taraxacum officinale subsp. ceratophorum",
+    "URDIG": "Urtica dioica subsp. gracilis",
+    "URDIH": "Urtica dioica subsp. holosericea",
+    "VIOPA2": "Viburnum opulus var. americanum"
+  }
+}

@@ -48,8 +48,8 @@ export function fixCart(verdicts: Verdict[], swapsOf: (v: Verdict) => SwapPick[]
     return { picks: [...acc.picks, pick], used: pick ? new Set([...acc.used, pick.symbol]) : acc.used };
   }, { picks: [], used: new Set() }).picks;
   const lines: CartLine[] = verdicts.map((v, i) => {
-    if (v.rung === "CT") return { input: v.input_text, action: "check", swap: null, why: "I couldn't tell what plant this is, so I left it." };
-    if (!FLAGGED.has(v.rung)) return { input: v.input_text, action: "keep", swap: null, why: "Not on any list I check." };
+    if (v.rung === "CT") return { input: v.input_text, action: "check", swap: null, why: v.usda_symbol ? "I can't tell if the list means this native kind, so I left it." : "I couldn't tell what plant this is, so I left it." };
+    if (!FLAGGED.has(v.rung)) return { input: v.input_text, action: "keep", swap: null, why: v.federal_only ? "Not on the federal list, the only one I have here." : "Not on any list I check." };
     const swap = taken[i];
     const words = v.top ? entryWords(v.top) : "";
     return swap ? { input: v.input_text, action: "swap", swap, why: words } : { input: v.input_text, action: "remove", swap: null, why: words };

@@ -299,6 +299,6 @@ export function replaceItem(text: string, at: number, replacement: string, check
 }
 
 export function normalizeKey(name: string): string {
-  return cleanPlantName(name).toLowerCase().replace(/[‘’']/g, "").replace(/[^a-z0-9× ]+/g, " ").replace(/\s+/g, " ")
+  return cleanPlantName(name).toLowerCase().replace(/[‘’']/g, "").replace(/[^a-z0-9× ]+/g, " ").replace(/\bssp\b/g, "subsp").replace(/\s+/g, " ")
     .replace(/([a-z]{3,}) (?:x|×) (?=[a-z]{3,})/g, "$1 ×").trim(); // "Typha x glauca" = "Typha ×glauca"
 }

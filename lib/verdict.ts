@@ -4,6 +4,7 @@ import { effectOf, formatAsOf, isSeedOnly, phaseInFor, rungWords, EXEMPTIONS_MAY
 import { normalizeKey, type TwoReadings } from "./clean";
 import { dateSentence, stillListed, todayISO } from "./dates";
 import { stateName } from "./states";
+import NATIVE_KINDS from "./native-kinds.json";
 import { CULTIVAR_LINE, DEFAULT_CULTIVARS, findCultivar, isException, lawCultivarRule, type CultivarData, type CultivarRow } from "./cultivars";
 
 const LEGACY: Record<Rung, VerdictResult> = {
@@ -163,6 +164,18 @@ function allRowsForPlant(symbol: string, name: string, state: string, bundle: Da
   return [...rows, ...fromGenus, ...kids].sort((a, b) => ORDER.indexOf(rungOfEntry(a)) - ORDER.indexOf(rungOfEntry(b)) || (a.state === "US" ? 1 : 0) - (b.state === "US" ? 1 : 0));
 }
 
+const isNativeKind = (symbol: string): boolean => Object.hasOwn(NATIVE_KINDS.kinds, symbol);
+/**
+ * Rows that name only the species of a kind USDA PLANTS calls native ("Phragmites australis" for its subsp. americanus). They don't say
+ * if they mean the native kind too, so on their own they never flag it: the answer is "Can't tell" (G3 fixes, item 2).
+ * Rows for the kind itself, or for the whole genus, still count.
+ */
+function unclearRows(symbol: string, name: string, bundle: DataBundle, rows: ListEntry[]): ListEntry[] {
+  if (!isNativeKind(symbol)) return [];
+  const species = relativesFor(bundle).byName.get(name.toLowerCase().split(/\s+/).slice(0, 2).join(" ")) ?? [];
+  return rows.filter((e) => !isSeedOnly(e) && e.usda_symbol !== symbol && species.includes(e.usda_symbol));
+}
+
 /** The common name the person typed, if it is one of this plant's; otherwise USDA's first one. */
 function commonNameFor(taxon: Taxon | undefined, input: string): string {
   if (!taxon) return "";
@@ -177,9 +190,11 @@ function candidatesFor(symbols: string[], state: string, bundle: DataBundle, ind
   return symbols.slice(0, MAX_CANDIDATES).flatMap((symbol) => {
     const name = index?.bySymbol.get(symbol)?.accepted_name ?? relativesFor(bundle).nameOf.get(symbol);
     if (!name) return [];
-    const top = rowsForPlant(symbol, name, state, bundle, today)[0] ?? null;
-    const rung: Rung = top ? rungOfEntry(top) : "NL";
-    const words = RUNG_LABEL[rung](state, top);
+    const rows = rowsForPlant(symbol, name, state, bundle, today);
+    const unclear = unclearRows(symbol, name, bundle, rows);
+    const top = rows.find((e) => !unclear.includes(e)) ?? null;
+    const rung: Rung = top ? rungOfEntry(top) : unclear.length ? "CT" : "NL";
+    const words = rungWords(rung, state, top, !hasStateRows(bundle, state));
     return [{ symbol, name, words: words.charAt(0).toLowerCase() + words.slice(1) }];
   });
 }
@@ -202,7 +217,18 @@ function verdictParts(match: NameMatch, state: string, bundle: DataBundle, index
     };
   }
   const taxon: Taxon | undefined = index?.bySymbol.get(match.usda_symbol);
-  const all = allRowsForPlant(match.usda_symbol, match.proposed_name, state, bundle, today);
+  const found = allRowsForPlant(match.usda_symbol, match.proposed_name, state, bundle, today);
+  const unclear = unclearRows(match.usda_symbol, match.proposed_name, bundle, found);
+  const all = found.filter((e) => !unclear.includes(e));
+  if (unclear.length && !all.some((e) => !isSeedOnly(e))) {
+    const printed = (unclear[0].listed_as ?? unclear[0].list_name).replace(/[.…]{3,}/g, " ").replace(/\s+/g, " ").trim();
+    return {
+      ...base, rung: "CT", result: "Can't tell", usda_symbol: match.usda_symbol, name: match.proposed_name,
+      common_name: commonNameFor(taxon, match.input_text), entries: [], top: null,
+      reason: `${entryLabel(unclear[0])} names “${printed}”. USDA PLANTS says this kind, ${match.proposed_name}, is native in the lower 48 states, and I can't tell if the list means it too. Check the list before you buy.`,
+      ...noteLinks(null, unclear),
+    };
+  }
   const cultivar = match.cultivar_text ?? match.variety_text ?? "";
   const cv = cultivarRuleFor(match, state, index?.cultivars ?? DEFAULT_CULTIVARS);
   // A row that names this cultivar as exempt doesn't count for it (Pennsylvania: Rhamnus 'Fine Line'), nor does the invasive list of
@@ -220,6 +246,7 @@ function verdictParts(match: NameMatch, state: string, bundle: DataBundle, index
   const listed: Rung = top ? rungOfEntry(top) : "NL";
   const common_name = commonNameFor(taxon, match.input_text);
   const loaded = hasStateRows(bundle, state);
+  const federalOnly = (r: Rung) => (r === "NL" && !loaded ? { federal_only: true } : {});
   const links = noteLinks(top, [...exempt, ...all.filter(isSeedOnly)], entries.length || exempt.length ? cv.links : []);
   // One plain line when a named variety gets its plant's answer (UF/IFAS advice; docs/experts/EXPERTS.md).
   const cultivarLine = match.cultivar_text && !exempt.length && (["BAN", "LAW", "REG", "ADV"] as Rung[]).includes(listed) ? { cultivar_note: CULTIVAR_LINE } : {};
@@ -246,7 +273,6 @@ function verdictParts(match: NameMatch, state: string, bundle: DataBundle, index
 
 /**
  * Links for the notes in a reason (review 050 P2): the NJDA guidance for a phase-in list, and the source of every row
-  const federalOnly = (r: Rung) => (r === "NL" && !loaded ? { federal_only: true } : {});
  * that only adds a note (exempt variety, seed law). Those rows stay out of `entries`, so they never set the verdict or a report.
  */
 function noteLinks(top: ListEntry | null, noteRows: ListEntry[], extra: NoteLink[] = []): { links?: NoteLink[] } {

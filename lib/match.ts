@@ -143,14 +143,39 @@ export function suggestName(key: string, index: NameIndex): string | undefined {
   return best <= max && new Set(found.map((f) => f.toLowerCase())).size === 1 ? found[0] : undefined;
 }
 
+const RANKS = ["subsp", "var", "f"];
+const RANK_WORD = /^(?:subsp|var|f|forma)$/;
+interface BelowSpecies { key: string | null; used: number }
+/**
+ * "Phragmites australis subsp. americanus": a species, then a kind of it. The kind is often the native one a list leaves out, so it is
+ * never dropped (G3 fixes, item 2). `key` is the kind's own name in the data, or null when the data doesn't have it. Null = no kind is
+ * named here: no rank word, the species' own type ("alatus var. alatus"), or a known cultivar written after "var.".
+ */
+function belowSpecies(words: string[], index: NameIndex): BelowSpecies | null {
+  const species = words.slice(0, 2).join(" ");
+  if (words.length < 3 || !index.sciKeys.has(species)) return null;
+  const ranked = RANK_WORD.test(words[2]) && words.length > 3;
+  const own = ranked ? words[3] : words[2];
+  const used = ranked ? 4 : 3;
+  const key = RANKS.map((r) => `${species} ${r} ${own}`).find((k) => index.sciKeys.has(k)) ?? null;
+  if (key) return { key, used };
+  if (!ranked || own === words[1]) return null;
+  const parent = lookup(species, index).hit?.taxon.usda_symbol;
+  if (parent && findCultivar(index.cultivars, parent, words.slice(3).join(" "))) return null;
+  return { key: null, used };
+}
+
 /** Code decides the match. More than one candidate, or none → no match (never a guess). */
 export function matchName(input: string, index: NameIndex, opts: { suggest?: boolean } = {}): NameMatch {
   const keys = [normalizeKey(input), normalizeKey(input.replace(QUOTED, " "))];
   const words = keys[1].split(" ");
-  if (words.length > 2 && index.sciKeys.has(words.slice(0, 2).join(" "))) keys.push(words.slice(0, 2).join(" ")); // "Buddleja davidii Black Knight"
+  const kind = belowSpecies(words, index);
+  const used = kind?.key ? kind.used : 2;
+  if (kind?.key) keys.push(kind.key); // "Phragmites australis americanus", without "subsp."
+  else if (!kind && words.length > 2 && index.sciKeys.has(words.slice(0, 2).join(" "))) keys.push(words.slice(0, 2).join(" ")); // "Buddleja davidii Black Knight"
   // The cultivar the match dropped, so a list's named exemption ('Fine Line') can be checked against it.
   const quoted = (input.match(QUOTED) ?? []).map((q) => q.slice(1, -1).trim()).filter(Boolean).join(" ");
-  const typedRest = input.replace(QUOTED, " ").trim().split(/\s+/).slice(2).join(" ");
+  const typedRest = input.replace(QUOTED, " ").trim().split(/\s+/).slice(used).join(" ");
   let many = false;
   let candidates: string[] = [];
   for (const [i, key] of keys.entries()) {
@@ -168,6 +193,14 @@ export function matchName(input: string, index: NameIndex, opts: { suggest?: boo
     }
   }
   const typedWords = input.replace(QUOTED, " ").trim().split(/\s+/);
+  if (kind && !kind.key) {
+    const species = lookup(words.slice(0, 2).join(" "), index).hit?.taxon.accepted_name ?? typedWords.slice(0, 2).join(" ");
+    const typedKind = shownWords(typedWords, words).slice(2, 4).join(" ");
+    return {
+      input_text: input, proposed_name: "", usda_symbol: null, how: "none",
+      confidence_note: `I know ${species}, but “${typedKind}” isn't a kind of it in my data. A list can mean some kinds and not others, so I won't guess.`,
+    };
+  }
   const head = headMatch(words, typedWords, index);
   if (head) return { input_text: input, ...head };
   const tail = tailMatch(words, typedWords, index, quoted);
@@ -268,7 +301,11 @@ export function nameOnlyFor({ taxa, entries }: Pick<DataBundle, "taxa" | "entrie
   return other.flatMap((plant): NameOnly[] => {
     const [sym, name, synonyms, commons] = plant;
     if (kept.has(sym)) return [plant];
-    const misread = (n: string) => { const as = matchName(n, index, { suggest: false }).usda_symbol; return !!as && as !== sym; };
+    const misread = (n: string) => {
+      const as = matchName(n, index, { suggest: false }).usda_symbol;
+      // A kind of a listed plant the extension doesn't have reads "Can't tell" there and has an answer on the site, so it needs the name too.
+      return as ? as !== sym : belowSpecies(normalizeKey(n).split(" "), index)?.key === null;
+    };
     const old = commons.some(isShared) ? synonyms : synonyms.filter(misread);
     const common = commons.filter((c) => isShared(c) || misread(c));
     return have.has(sym) || old.length || common.length || misread(name) ? [[sym, name, old, common]] : [];
