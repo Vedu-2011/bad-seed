@@ -8,7 +8,10 @@ Updated Wed Dec 23 2026 (ck1 job 500, on top of ck2 job 200). Nothing here has b
   change it before ck3's sealed test.
 - **Added since (ck1 job 600):** tests only, for titles like "Burning Bush (Euonymus alatus)". Now 737 of 737 tests in 39 files; typecheck,
   extension build and `next build` pass again. No app code changed.
-- **Fix first in the write-up:** `docs/story/*` still gives the old reader's scores (27 / 9 / 64 and 36 / 1 / 63). The site shows the new ones.
+- **Added since (ck2 job 210):** the write-up has the new reader's scores, and leads with the one on 100 real shop titles (15 right, 1 wrong,
+  84 "Can't tell"). `/audit` says 5 of the 6 finds were sold out and shows the count without the biggest shop. `/data` quotes California's rule.
+- **Fix on `/method` before the deploy:** it says the paste box and the extension "have no clean score yet". They have one now, the real-title
+  score in `public/benchmark/shop-titles.json`. That page is ck1's, so I left it.
 - **main today:** `af8dcb0` (merged and live since the last list: the live home says 517 and `/data` opens). It is an ancestor of next, so this is
   a fast-forward.
 - **Preview:** https://next--bad-seed-previews.netlify.app (made before job 500, so it doesn't show the new reader)
@@ -16,6 +19,16 @@ Updated Wed Dec 23 2026 (ck1 job 500, on top of ck2 job 200). Nothing here has b
 
 `ck2-mobile`, `ck2-judge-bundle` and `shipped-reader` are now in next. Not in next: `ck8-store` (ck8), `ck3-research-3`
 and `ck3-titles-test` (ck3). If next gets any more code, run the gate again.
+
+## Gate, run for ck2 job 210 (on top of ae71e17)
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| Extension build, typecheck, `next build` | PASS | |
+| Tests | @TESTS@ | 39 files, two groups with one worker each. Files whose test compiler was stopped from outside ran again until each had a result. No test or limit was changed |
+| Smoke, 375 and 1440 | PASS | `/`, `/audit`, `/data` |
+| Axe, serious and critical | PASS | 52 scans, 0 problems |
+| Number recount, docs and served pages | PASS | 0 mismatches (`docs/story/NUMBERS.md`) |
 
 ## Gate, run for 8b44cdb (ck1 500)
 
@@ -71,7 +84,7 @@ Counted again from the files on Dec 23, not copied from other docs.
 | Name test, set 1 (the shop audit's name reader, not the matcher in the app; see the ck6 140 handoff): 67 right, 15 wrong, 18 can't tell (rules, and with AI) | `public/benchmark/resolver-heldout.json`, `resolver-ai-heldout.json` (run earlier, not rerun after the job 130 name fixes) |
 | Name test, set 2: rules 88 / 0 / 12, with AI 89 / 0 / 11 | `resolver-frozen-sealed-v2.json`, `resolver-ai-sealed-v2.json` (same) |
 | /data: Minnesota 6 of 62 plants, 4 sellers; California 3 of 175, 2 sellers; Oregon 1 to 3 of 133; Washington 3 to 4 of 132 | `data/research/stats.json` |
-| 719 tests | the 8b44cdb gate |
+| 738 tests | the ck2 210 gate |
 
 ## Findings from job 120
 
@@ -111,7 +124,7 @@ site needs step 5. The Mac mini is not logged in to Vercel.
    ```bash
    cd ~/Hackathons/CrackleHacks && git fetch origin
    git rev-parse origin/main                      # af8dcb0…
-   git diff --name-only 8b44cdb origin/next       # only files under docs/
+   git log --oneline ae71e17..origin/next         # only ck2 210's commits, or run the gate again
    git merge-base --is-ancestor origin/main origin/next && echo "fast-forward OK"
    ```
 3. Make a clean folder at that exact commit:

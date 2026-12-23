@@ -194,8 +194,8 @@ measured a real problem.**
 - **6 of 62** Minnesota-listed plants and **3 of 175** California-listed plants found for sale with shipping to that state, as data
   other people can download and check.
 - My shop audit's name reader: **67 right vs 12** for plain name matching, on titles it never saw, and **88 right, 0 wrong** on a
-  sealed set. The app's own reader got 15 right and 1 wrong
-  on 100 real titles. It's careful, but it misses most plants, so that's the part to improve.
+  sealed set. The app's own reader is careful but misses most plants: on 100 real titles it got 15 right and 1 wrong.
+  That's the part to improve.
 - Advice from five experts is below; three of them changed the app within days.
 
 ## What I learned
