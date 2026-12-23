@@ -1,6 +1,6 @@
 # Judge Q&A: the 10 hardest questions about Bad Seed
 
-**Numbers checked at dd3c54d** (branch `story-qa`). Line numbers are for that commit. If the data changes, check them again before using this page.
+**Numbers checked at 6a2e862** (branch `story-qa`). Line numbers are for that commit. If the data changes, check them again before using this page.
 
 Each answer is meant to be said out loud in well under a minute. The proof under it is for looking up, not for reading out.
 In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" means `public-data/live/bundle.json`, the data the site and the extension both use.
@@ -26,10 +26,10 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ## 2. How often is the checker wrong?
 
-**Say:** "It says 'Can't tell' far more often than it's wrong. On 100 made-up shop titles it named the right plant on 27, said 'Can't tell' on 64, and got 9 marked wrong, and all 9 were the right plant under another scientific name. The worst miss I know of was Minnesota, where 52 of 55 banned or restricted plants came up as 'advice' until I loaded the state's own list. In my listing data, a second AI reader checked 51 of 500 rows and found a mistake in 4, and the 20 rows I reloaded from the live shops all matched."
+**Say:** "It says 'Can't tell' far more often than it's wrong. On 100 made-up shop titles, the website's checker named the right plant on 27, said 'Can't tell' on 64, and got 9 marked wrong, and all 9 were the right plant under another scientific name. The worst miss I know of was Minnesota, where 52 of 55 banned or restricted plants came up as 'advice' until I loaded the state's own list, and five other places still have that gap. In my listing data, a second AI reader checked 51 of 500 rows and found a mistake in 4, and the 20 rows I reloaded from the live shops all matched."
 
 **Proof**
-- The checker's own score: 27 right, 9 wrong, 64 "Can't tell" on my first test set (`heldout.csv`). I ran it on this commit with `scripts/benchmark/score.py:95` and `scripts/benchmark/app-names.mjs`, the paste box's name reader. 10 of the 64 are titles that name no plant, so "Can't tell" was the right answer there. The test titles aren't in the repo (`scripts/benchmark/README.md:29`).
+- The checker's own score: 27 right, 9 wrong, 64 "Can't tell" on my first test set (`heldout.csv`). I ran it on this commit with `scripts/benchmark/score.py:95` and `scripts/benchmark/app-names.mjs`, the website paste box's name reader. 10 of the 64 are titles that name no single species, so "Can't tell" was the right answer there. On the other 54 it missed a plant it should have named. The extension reads a page title its own way: with the same titles I got 25 right, 9 wrong, 66 "Can't tell". The test titles aren't in the repo (`scripts/benchmark/README.md:29`).
 - A judge can repeat this one: the 100 tuning titles in `scripts/benchmark/dev.csv` give 36 right, 1 wrong, 63 "Can't tell" (`scripts/benchmark/results-app-dev.json`, same result today). I tuned on that set, so it isn't a fair test.
 - The 9 marked wrong: water hyacinth twice, fountain grass once, Japanese knotweed three times, Brazilian pepper three times. The answer key uses a newer name, and my data uses USDA's.
 - Don't mix these up with the higher scores on /method. Those are for the shop audit's name reader, a separate program: 67 right, 15 wrong, 18 "Can't tell" on the same titles, and 88, 0 and 12 on a second, sealed set (`public/benchmark/resolver-heldout.json`, `public/benchmark/resolver-frozen-sealed-v2.json`; `docs/story/DEVPOST.md:123`).
@@ -80,7 +80,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 - The rule in code: no single plant means "Can't tell", with up to 4 possible plants listed (`lib/verdict.ts:259`, `lib/verdict.ts:191`).
 - The second case: the name fits one plant, but the list may mean a different kind of it (`lib/verdict.ts:278`). Example: "American cranberrybush" in Ohio.
 - The extension card lists the possible plants as text and has no pick button yet (`lib/verdict.ts:263`).
-- A loose name read as one plant: type "Bittersweet" for New York and the checker answers for Solanum dulcamara, "not on any list". Type "Oriental bittersweet" and it says banned from sale. I ran both at this commit.
+- A loose name read as one plant: type "Bittersweet" for New York and the checker answers for Solanum dulcamara, "not on any list". Type "Celastrus orbiculatus", the banned one, and it says banned from sale. "Oriental bittersweet" says "Can't tell" and shows two plants, because the name fits both. I ran all three at this commit, on the site's code and the extension's.
 - Test: "says can't tell for an unknown name, never a guess", `tests/verdict.test.ts:31`.
 - Real pages: 2 of the 10 test pages end in "Can't tell", because their botanical name is missing or misspelled (`tests/extension/pages.test.ts:62`).
 - It is a different answer from "Not on any list I check" (`lib/copy.ts:14`), and that one carries its own warning: "That is not a guarantee" (`lib/verdict.ts:67`).
@@ -104,15 +104,16 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ## 7. Didn't your checker get Minnesota wrong?
 
-**Say:** "It did: 52 of the 55 plants Minnesota bans or restricts came up as 'advice, not a law', because the state's page wouldn't open for my reader and I only had an advisory council's ratings. A review caught it on December 23, and I loaded the state's official list the same day. Now all 55 get their answer from that list, though 2 say 'Depends on the variety' because the list leaves some varieties out. Five other places, like Tennessee and Alabama, still have the same gap."
+**Say:** "It did: 52 of the 55 plants Minnesota bans or restricts came up as 'advice, not a law', because the state's page wouldn't open for my reader and I only had an advisory council's ratings. A review caught it on December 23, and I loaded the state's official list the same day. Now, by scientific name, 53 of them say banned and 2 say 'Depends on the variety', but a few common names, like purple loosestrife, still say 'Can't tell' because they fit more than one plant. Five other places, like Tennessee and Alabama, still have the same gap."
 
 **Proof**
 - The 55: `data/research/state-lists.csv`, rows for MN, counted by `list_kind`: 17 "Prohibited (eradicate)" + 16 "Prohibited (control)" + 22 "Restricted". Another 7 are "Specially regulated", which makes the 62 on /data.
-- Before (commit 66b6eee), I ran all 55 names through the checker (`verdictFor`): 52 said advice, 1 was on the federal weed list, 1 said "Can't tell" (Thladiantha dubia) and 1 said it was on no list (Alopecurus arundinaceus).
-- After (this commit), same 55 names: 53 say banned from sale, 2 say "Depends on the variety" (Pastinaca sativa, Berberis thunbergii), 0 say advice, 0 say "not on any list".
+- Before (commit 66b6eee), I ran all 55 scientific names through the site's code: 52 said advice, 1 was on the federal weed list, and 2 said they were on no list (Alopecurus arundinaceus, Thladiantha dubia). The extension differed on one: it said "Can't tell" for Thladiantha dubia.
+- After (this commit), same 55 names: 53 say banned from sale, 2 say "Depends on the variety" (Pastinaca sativa, Berberis thunbergii), 0 say advice, 0 say "not on any list". Site and extension agree.
+- By common name (the first one in my data for each of the 55): 46 say banned, 2 say "Depends on the variety", and 7 say "Can't tell", such as purple loosestrife, Johnsongrass and Oriental bittersweet. The answer for those lists each possible plant, and marks the banned one as banned from sale in Minnesota.
 - Tests: `tests/minnesota.test.ts:27` runs all 55, `tests/minnesota.test.ts:42` covers the other 7, and `tests/minnesota.test.ts:22` checks that the checker and /data use the same list.
 - Minnesota in the bundle now: 56 sale-ban rows, 6 allowed with rules, 311 advice. The list and its date: `data/state-lists.json:366`, dated 2026-01-30.
-- The places with only advice rows and no weed-law list: AL, DC, IN, RI, TN. Question 10 counts more places without that list because CT, WI, WY lack it too, but have another law list loaded.
+- The places with only advice rows and no weed-law list: AL, DC, IN, RI, TN. Question 10 counts more places without that list because CT, WI, WY are marked as missing it too, but have a law list loaded. Wyoming's is the weed council's copy of the state's list, not the state's own page.
 
 **If they push:** Minnesota still isn't complete. Its separate list of banned water plants isn't loaded, and the bundle says so (`missing_lists.MN`: "Minnesota Rules, part 6216.0250, lists prohibited invasive water plants apart from the noxious weed list.").
 
@@ -122,7 +123,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ## 8. What does the extension really do on a real shop page?
 
-**Say:** "Nothing, until you press 'Check this page'. Then it reads the plant name on that one page and checks it on your own computer against the lists I have for your state. If it can read a name, it puts a card in the corner with the answer, and a source for each of those lists that names the plant. It can suggest native swaps or draft a report, but you send the report yourself, and it never touches the shop's cart."
+**Say:** "Nothing, until you press 'Check this page'. Then it reads the plant name on that one page and checks it on your own computer against the lists I have for your state. If it can read a name, it puts a card in the corner with the answer, and when it's sure which plant it is, a source for each list that names it. It can suggest native swaps or draft a report, but you send the report yourself, and it never touches the shop's cart."
 
 **Proof**
 - It runs only on the button press: `extension/src/popup.ts:23`. Its permissions are `storage`, `activeTab` and `scripting`, with no standing access to any site: `extension/manifest.json:6`.
@@ -154,12 +155,13 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ## 10. What isn't done yet?
 
-**Say:** "It isn't on the Chrome Web Store yet, so you have to load it by hand. Arizona and Massachusetts only get the federal list, and 23 other places are missing one list; for 8 of them it's the weed-law list, so some answers there can be too weak. The lists don't update by themselves, and no botanist has checked my plant matches. Next I'd fill in those lists, cut down the 'Can't tell' answers, and test it on lots of real shop pages."
+**Say:** "It isn't on the Chrome Web Store yet, so you have to load it by hand. Arizona and Massachusetts only get the federal list, and 23 other places are marked as missing a list; for 8 of them it's the weed-law list, so some answers there can be too weak. The lists don't update by themselves, and no botanist has checked my plant matches. Next I'd fill in those lists, cut down the 'Can't tell' answers, and test it on lots of real shop pages."
 
 **Proof**
 - Not in the store: the write-up tells people to use Developer mode and "Load unpacked" (`docs/story/DEVPOST.md:40`), and lists the store under "What's next" (`docs/story/DEVPOST.md:179`).
 - Arizona and Massachusetts have no rows of their own in the bundle. What I tried is in `data/state-lists.json`, `not_loaded`. Test: `tests/state-lists.test.ts:148`.
 - Places missing one list: `missing_lists` in the bundle, 23 entries (AL, AR, CO, CT, DC, HI, ID, IN, KS, KY, LA, ME, MN, MS, NM, NV, OK, OR, RI, TN, UT, WI, WY). For 8 of them it's the weed-law list. When a result there is clean or only advice, the card says which list is missing (`extension/src/content.ts:256`).
+- 23 is what the app marks, not every gap: IL, MI, ND, NH, NJ, NY, SD, TX have no advice list loaded, and the app doesn't mark them.
 - Lists on a schedule: `docs/story/DEVPOST.md:180`. No botanist: `data/research/methods-note.md:59`.
 - "Can't tell" on 64 of 100 test titles, and no error rate on real shop pages: question 2.
 - Report emails: 3 states so far (`lib/offices.ts:7`). Everywhere else you add the address.
