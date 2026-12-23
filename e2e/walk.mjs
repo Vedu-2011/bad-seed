@@ -60,7 +60,13 @@ for (const [view, opt] of Object.entries(VIEWS)) { if (only && only !== view) co
   // Every link the walk saw on this site must answer (dead taps).
   const mine = [...new Set([...links].filter((l) => new URL(l).origin === new URL(BASE).origin).map((l) => l.split("#")[0]))];
   await Promise.all([0, 1, 2, 3].map(async () => { while (mine.length) { const l = mine.shift(); const r = await p.request.get(l); if (r.status() !== 200) bad.push(`LINK ${r.status()} ${l}`); } }));
-  await ctx.close(); const web = fs.readdirSync(vid)[0]; fs.renameSync(path.join(vid, web), `${out}/${view}-walk.webm`); fs.rmSync(vid, { recursive: true }); await b.close();
+  await ctx.close(); const web = fs.readdirSync(vid)[0]; fs.renameSync(path.join(vid, web), `${out}/${view}-walk.webm`); fs.rmSync(vid, { recursive: true });
+  // The menu must sit inside its own bar at every phone width.
+  if (view === "phone") { const q = await b.newPage({ viewport: { width: 320, height: 640 } }); await q.goto(BASE + "/method"); await q.evaluate(() => document.fonts.ready);
+    for (const w of [320, 340, 351, 355, 359, 360, 375, 390, 430]) { await q.setViewportSize({ width: w, height: 640 }); await q.waitForTimeout(350);
+      const over = await q.evaluate(() => { const bar = document.querySelector(".top").getBoundingClientRect(); return Math.round(Math.max(...[...document.querySelectorAll(".top a")].map((x) => x.getBoundingClientRect().right)) - bar.right); });
+      if (over > -4) bad.push(`MENU at ${w}px ends ${over}px from the bar's edge`); } }
+  await b.close();
   if (bad.length || errs.length || sent.length || steps.some((s) => !s.ok)) process.exitCode = 1;
   all[view] = { base: BASE, total_ms: total, steps, bad, errs, sent, links: links.size, outside: [...links].filter((l) => !l.startsWith(BASE)) };
   console.log(`\n== ${view}: ${(total / 1000).toFixed(1)} s`); for (const s of steps) console.log(`${String(s.ms).padStart(6)} ms ${s.ok ? "ok  " : "FAIL"} ${s.name} ${s.why || ""}`); console.log("PROBLEMS", bad.length); bad.forEach((x) => console.log(" -", x)); console.log("CONSOLE", errs.length, errs.slice(0, 12)); console.log("NON-GET", sent.length, sent);

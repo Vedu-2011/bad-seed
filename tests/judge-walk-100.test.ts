@@ -26,6 +26,7 @@ describe("one look for an answer, on the site and in the extension card", () => 
     for (const on of ["paper", "paper-2"]) expect(contrast(token("field-2"), token(on))).toBeGreaterThanOrEqual(4.5);
   });
   it("a button does not turn the color of its card when the mouse is on it", () => {
+    expect(site).toMatch(/button\.btnAlt:hover, a\.btnAlt:hover \{ background: rgb/);
     expect(site).toMatch(/button\.btn:hover, a\.btn:hover \{ background: var\(--field-3/);
     expect(card).toContain('"Open in my email app", `${BTN_ALT};background:#F1EBD2`');
   });
@@ -48,7 +49,7 @@ describe("small things a judge can hit", () => {
     expect(read("lib/motion/home.ts")).toContain("getElementById(hashId(location.hash))");
   });
   it("the closing heading is read as one sentence, not letter by letter", () => expect(read("lib/motion/home.ts")).toContain('SplitText.create(close, { type: "chars,words", aria: "auto" })'));
-  it("the menu has its own size for 320 px screens", () => expect(read("app/globals.css")).toMatch(/@media \(max-width:350px\) \{ \.top \{/));
+  it("the menu has its own size under 360 px (e2e/walk.mjs measures that it fits)", () => expect(read("app/globals.css")).toMatch(/@media \(max-width:359px\) \{ \.top \{/));
 });
 
 describe("the first answer is quick", () => {

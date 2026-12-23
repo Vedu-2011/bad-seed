@@ -19,7 +19,7 @@ On a phone, use `/demo-shop`: the same card runs there with nothing to install.
 - The zip downloaded from `/extension`, unzipped and loaded with no changes: switched on, no errors, no warnings, and the popup opens.
 - Seven listings, six of the seven kinds of answer: a noxious weed list (Scotch broom, CA; butterfly bush, OR), advice (butterfly bush, CA), banned from sale (tree of heaven, PA), depends on the variety (English ivy, WA), on no list (Pacific ninebark, CA) and can't tell (Mystery Vine, CA).
 - Not checked: "Allowed, with rules". No plant in the demo shop gives it.
-- A script can't press Chrome's toolbar button, and that press is what lets the extension read the page. So the answers were checked on a copy whose only change is permission for the demo shop's address. The press itself still needs one try by hand.
+- A script can't press Chrome's toolbar button, and that press is what lets the extension read the page. So the answers were checked on a copy whose only change is permission for the demo shop's address, with the shop's own copy of the script blocked, so every card came from the extension. The press itself still needs one try by hand.
 
 ## Store pictures
 
