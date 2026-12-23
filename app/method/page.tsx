@@ -6,6 +6,7 @@ import { z } from "zod";
 import { HACCP_URL, ISCC_URL, formatAsOf } from "@/lib/copy";
 import { CULTIVAR_LINE } from "@/lib/cultivars";
 import { EXPERTS, type ExpertNote } from "@/lib/experts";
+import { PreloadFonts } from "@/components/design/PreloadFonts";
 import s from "./method.module.css";
 
 /** ck5's one held-out run (copied from _data/cracklehacks/tests/results/resolver-heldout.json). Only these numbers are quoted. */
@@ -29,6 +30,7 @@ export default function Method() {
   const missing = Object.entries(b.missing_lists ?? {}).sort(([a], [c]) => stateName(a).localeCompare(stateName(c)));
   return (
     <>
+      <PreloadFonts />
       <h1>How I decide</h1>
       <p>I match each plant name to one plant in the USDA PLANTS name list. My code makes the match and picks the words. AI never decides a verdict. If a name could be more than one plant, or I can't find it, I say “Can't tell” instead of guessing.</p>
 
@@ -54,8 +56,8 @@ export default function Method() {
       <h2 id="not-a-guarantee">A clean result is not a guarantee</h2>
       <p>A list check only knows the plant's name. It can't see bugs, snails or weed seeds riding along in the pot or the soil. Dr. Samuel Chan, an invasive species specialist at Oregon State University Sea Grant, told me lists “are only fully effective as part of a layered biosecurity defense.” So every clean result says this too.</p>
       <ul>
-        <li><a href={HACCP_URL} target="_blank" rel="noreferrer">How the U.S. Fish and Wildlife Service plans for hitchhikers (HACCP)</a></li>
-        <li><a href={ISCC_URL} target="_blank" rel="noreferrer">California's invasive species list (ISCC)</a></li>
+        <li><a className={s.tap} href={HACCP_URL} target="_blank" rel="noreferrer">How the U.S. Fish and Wildlife Service plans for hitchhikers (HACCP)</a></li>
+        <li><a className={s.tap} href={ISCC_URL} target="_blank" rel="noreferrer">California's invasive species list (ISCC)</a></li>
       </ul>
 
       <h2 id="experts">What experts told me, and what I changed</h2>
@@ -87,7 +89,7 @@ function ExpertBlock({ x }: { x: ExpertNote }) {
       {x.quote && <blockquote>“{x.quote}”</blockquote>}
       {x.said && <p>{x.said}</p>}
       <p><strong>{x.notYet ? "Not in the app yet:" : "What I changed:"}</strong> {x.changed}</p>
-      {x.link && <p><a href={x.link.url} target="_blank" rel="noreferrer">{x.link.label}</a></p>}
+      {x.link && <p><a className={s.tap} href={x.link.url} target="_blank" rel="noreferrer">{x.link.label}</a></p>}
     </section>
   );
 }

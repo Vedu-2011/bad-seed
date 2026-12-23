@@ -118,7 +118,8 @@ interface VerdictCardProps {
 export function VerdictCard({ v, swaps, draft, missing, recheck }: VerdictCardProps) {
   return (
     <article className={s.card}>
-      <p className={s.input}>You typed: {v.input_text}</p>
+      {/* No plant name to use as the heading on a "Can't tell" card, so the typed line is the heading. Looks the same. */}
+      {v.usda_symbol ? <p className={s.input}>You typed: {v.input_text}</p> : <h2 className={s.input}>You typed: {v.input_text}</h2>}
       {v.usda_symbol && (
         <h2 className={s.name}>{v.common_name ? capitalize(v.common_name) : v.name}{v.common_name && <em>{v.name}</em>}</h2>
       )}

@@ -5,7 +5,16 @@ import { stateName } from "@/lib/states";
 import { currentRows, todayISO } from "@/lib/dates";
 import { usdaUrl } from "@/lib/actions";
 import { EntryRow } from "@/components/verdict/VerdictCard";
+import { PreloadFonts } from "@/components/design/PreloadFonts";
+import type { Taxon } from "@/lib/schema";
 import s from "@/components/verdict/verdict.module.css";
+
+const titleFor = (t: Taxon) => t.common_names[0] ? t.common_names[0].charAt(0).toUpperCase() + t.common_names[0].slice(1) : t.accepted_name;
+
+export async function generateMetadata({ params }: { params: Promise<{ symbol: string }> }) {
+  const taxon = loadIndex().bySymbol.get((await params).symbol);
+  return taxon ? { title: `${titleFor(taxon)} — Bad Seed`, description: `The state and federal plant lists that name ${taxon.accepted_name}, with a source for each.` } : {};
+}
 
 export default async function Plant({ params }: { params: Promise<{ symbol: string }> }) {
   const { symbol } = await params;
@@ -15,17 +24,17 @@ export default async function Plant({ params }: { params: Promise<{ symbol: stri
   const entries = currentRows(loadBundle().entries.filter((e) => e.usda_symbol === symbol), todayISO())
     .sort((a, b) => (a.state === "US" ? -1 : b.state === "US" ? 1 : stateName(a.state).localeCompare(stateName(b.state))));
   const states = new Set(entries.map((e) => e.state));
-  const title = taxon.common_names[0] ? taxon.common_names[0].charAt(0).toUpperCase() + taxon.common_names[0].slice(1) : taxon.accepted_name;
   return (
     <>
-      <h1>{title}</h1>
+      <PreloadFonts />
+      <h1 className={s.plantName}>{titleFor(taxon)}</h1>
       <p><em>{taxon.accepted_name}</em> · USDA symbol {symbol} · <a href={usdaUrl(symbol)} target="_blank" rel="noreferrer">USDA plant page</a></p>
       {entries.length === 0
         ? <p>I have no list that names this plant. That doesn't make it native or harmless.</p>
         : <p>{entries.length === 1 ? "1 list names it" : `${entries.length} list rows name it`}, in {states.size === 1 ? "1 place" : `${states.size} places`} (the federal list counts as one).</p>}
       <p>Lists that name a whole group, like a genus, show on your check, not here.</p>
-      <ul className={s.rows}>{entries.map((e, i) => <EntryRow e={e} key={i} />)}</ul>
-      <p><Link href="/">Check a list</Link></p>
+      <ul className={`${s.rows} ${s.onField}`}>{entries.map((e, i) => <EntryRow e={e} key={i} />)}</ul>
+      <p><Link className={s.tap} href="/">Check a list</Link></p>
     </>
   );
 }

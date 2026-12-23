@@ -25,7 +25,7 @@ export function FixMyCart({ cart }: { cart: FixedCart }) {
               </li>
             ))}
           </ul>
-          <pre ref={listRef} tabIndex={-1} className={s.out} aria-label="Your new list">{cart.text}</pre>
+          <pre ref={listRef} tabIndex={-1} role="region" className={s.out} aria-label="Your new list">{cart.text}</pre>
           <div className={s.btns}><CopyButton text={cart.text} label="Copy new list" /></div>
         </>
       )}
