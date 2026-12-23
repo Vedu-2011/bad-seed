@@ -44,7 +44,7 @@ name resolver test (_data/cracklehacks/audit). Repo: https://github.com/Vedu-201
 ## Schedule (PT)
 - Sun Dec 20 8:15 AM: start (NOT before). Day-1 jobs = queue/_paused/ck1..ck3. Start steps: queue/_paused/CK-START.md.
 - Dec 20–23: core working end to end + audit number. Dec 24–26: holidays, light rounds (mock judges, fixes).
-- Mon Dec 28: feature freeze 8 PM. Tue Dec 29: video (AI voiceover), Devpost, repo public (his OK), merge on "merge".
+- Mon Dec 28: feature freeze 8 PM. Tue Dec 29: video (his own voice only, no AI voices, Vedhanth Dec 22), Devpost, repo public (his OK), merge on "merge".
 - Submit target Tue Dec 29 6 PM. Hard deadline Wed Dec 30 2:00 PM PT.
 ## Vedhanth must do
 Tap lock. Say "public" for the repo before submitting. Watch/approve the video. Submit on Devpost himself (or say "submit").
