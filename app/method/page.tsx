@@ -4,6 +4,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { HACCP_URL, ISCC_URL, formatAsOf } from "@/lib/copy";
+import { CULTIVAR_LINE } from "@/lib/cultivars";
+import { EXPERTS, type ExpertNote } from "@/lib/experts";
+import s from "./method.module.css";
 
 /** ck5's one held-out run (copied from _data/cracklehacks/tests/results/resolver-heldout.json). Only these numbers are quoted. */
 const Benchmark = z.object({
@@ -40,6 +43,7 @@ export default function Method() {
         <li><strong>Dates</strong>: when a list says a plant comes off it on a date, like Wisconsin's updated list, I show the date instead of a plain yes or no.</li>
         <li><strong>New Jersey</strong>: its new law (P.L. 2025, c.290) phases in sale and growing limits, with exceptions. I haven't matched the start dates to the law yet, so I only say a plant is on New Jersey's invasive plant list and link the <a href="https://www.nj.gov/agriculture/divisions/pi/prog/InvasivePlants.shtml" target="_blank" rel="noreferrer">state's page</a>. I don't offer a report for these.</li>
         <li><strong>Seed laws</strong>: some states list a plant only as a weed seed in seed sold for planting. That's about seed purity, so it never flags a live plant. I mention it in the answer.</li>
+        <li><strong>Named varieties</strong>: {CULTIVAR_LINE} I keep a short list of official cultivar assessments for that. None of the ones I have shows a cultivar is sterile and easy to tell apart, so right now every named variety gets its plant's answer.</li>
         <li><strong>Named exemptions</strong>: if a list exempts a variety by name, like Pennsylvania's ‘Fine Line’ buckthorn, and your listing names it, that row doesn't count.</li>
       </ul>
 
@@ -53,6 +57,10 @@ export default function Method() {
         <li><a href={HACCP_URL} target="_blank" rel="noreferrer">How the U.S. Fish and Wildlife Service plans for hitchhikers (HACCP)</a></li>
         <li><a href={ISCC_URL} target="_blank" rel="noreferrer">California's invasive species list (ISCC)</a></li>
       </ul>
+
+      <h2 id="experts">What experts told me, and what I changed</h2>
+      <p>I emailed people who study invasive plants and asked them to check my thinking. These are their points and what I changed because of them. They don't endorse Bad Seed, and any mistakes are mine.</p>
+      {EXPERTS.map((x) => <ExpertBlock key={x.id} x={x} />)}
 
       <h2 id="sources">Sources</h2>
       <p>{b.entries.length.toLocaleString("en-US")} list rows from {lists} lists: the federal noxious weed list (7 CFR 360.200) and lists for {states.length} states. Each row was read from the state's own page or law and keeps its link and date. Every answer that a list flags shows its row with that link and date. “Not on any list” and “Can't tell” answers have no row to show. Data built {formatAsOf(b.as_of)}.</p>
@@ -68,5 +76,18 @@ export default function Method() {
       <h2>Limits</h2>
       <p>Lists change, and I may be behind. This is not legal advice. Check the linked source before you act.</p>
     </>
+  );
+}
+
+function ExpertBlock({ x }: { x: ExpertNote }) {
+  return (
+    <section className={s.expert} aria-labelledby={`expert-${x.id}`}>
+      <h3 id={`expert-${x.id}`}>{x.who}</h3>
+      <p className={s.who}>{x.role}</p>
+      {x.quote && <blockquote>“{x.quote}”</blockquote>}
+      {x.said && <p>{x.said}</p>}
+      <p><strong>What I changed:</strong> {x.changed}</p>
+      {x.link && <p><a href={x.link.url} target="_blank" rel="noreferrer">{x.link.label}</a></p>}
+    </section>
   );
 }

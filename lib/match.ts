@@ -1,5 +1,6 @@
 import type { DataBundle, NameMatch, Taxon } from "./schema";
 import { commaKey, normalizeKey, type NameCheck } from "./clean";
+import { DEFAULT_CULTIVARS, findCultivar, type CultivarData } from "./cultivars";
 
 type How = "exact" | "synonym";
 type Kind = "accepted" | "common" | "synonym";
@@ -12,6 +13,8 @@ export interface NameIndex {
   listedNames: { key: string; shown: string }[];
   /** Names recorded with a comma ("Buckthorn, Glossy"), by commaKey → plants, for the comma rule in clean.ts. */
   commaNames: Map<string, string[]>;
+  /** Known cultivars of listed plants (lib/cultivars.json), so "Burning bush fireball" reads as the plant + its cultivar. */
+  cultivars: CultivarData;
 }
 
 /** Name-only plants (not on any list) as [symbol, accepted, synonyms, common names]. */
@@ -19,7 +22,7 @@ interface Hit { taxon: Taxon; how: How; kind: Kind }
 
 export type NameOnly = [string, string, string[], string[]];
 
-export function buildIndex(taxa: Taxon[], extra: NameOnly[] = []): NameIndex {
+export function buildIndex(taxa: Taxon[], extra: NameOnly[] = [], cultivars: CultivarData = DEFAULT_CULTIVARS): NameIndex {
   const byKey: NameIndex["byKey"] = new Map();
   const sciKeys = new Set<string>();
   const bySymbol = new Map<string, Taxon>();
@@ -57,7 +60,7 @@ export function buildIndex(taxa: Taxon[], extra: NameOnly[] = []): NameIndex {
       if (!list.includes(t.usda_symbol)) commaNames.set(key, [...list, t.usda_symbol]);
     }
   }
-  return { byKey, sciKeys, bySymbol, listedNames, commaNames };
+  return { byKey, sciKeys, bySymbol, listedNames, commaNames, cultivars };
 }
 
 /**
@@ -152,7 +155,10 @@ export function matchName(input: string, index: NameIndex, opts: { suggest?: boo
       };
     }
   }
-  const tail = tailMatch(words, input.replace(QUOTED, " ").trim().split(/\s+/), index);
+  const typedWords = input.replace(QUOTED, " ").trim().split(/\s+/);
+  const head = headMatch(words, typedWords, index);
+  if (head) return { input_text: input, ...head };
+  const tail = tailMatch(words, typedWords, index);
   if (tail) return { input_text: input, ...tail };
   if (many) {
     return { input_text: input, proposed_name: "", usda_symbol: null, how: "none", candidates, confidence_note: "That name fits more than one plant, so I won't guess." };
@@ -163,6 +169,26 @@ export function matchName(input: string, index: NameIndex, opts: { suggest?: boo
     confidence_note: suggestion ? `I couldn't find a plant with that name in my data. Did you mean “${suggestion}”?` : "I couldn't find a plant with that name in my data.",
     ...(suggestion ? { suggestion } : {}),
   };
+}
+
+/** Words in the shopper's spelling when they line up one to one with the normalized words. */
+const shownWords = (typed: string[], words: string[]): string[] => (typed.length === words.length ? typed : words);
+
+/**
+ * A plant name followed by a KNOWN cultivar of that plant, in any letter case: "Burning bush fireball" = Euonymus alatus 'FireBall'.
+ * Only cultivars in lib/cultivars.json count, so an unknown word after a plant is never read as a cultivar here.
+ */
+function headMatch(words: string[], typed: string[], index: NameIndex): Omit<NameMatch, "input_text"> | null {
+  for (let end = words.length - 1; end >= 1; end--) {
+    const r = lookup(words.slice(0, end).join(" "), index);
+    if (!r.hit) continue;
+    const row = findCultivar(index.cultivars, r.hit.taxon.usda_symbol, words.slice(end).join(" "));
+    if (!row) continue;
+    const { taxon, how } = r.hit;
+    const cultivar = shownWords(typed, words).slice(end).join(" ");
+    return { proposed_name: taxon.accepted_name, usda_symbol: taxon.usda_symbol, how, cultivar_text: cultivar, confidence_note: `I read “${cultivar}” as a named variety of ${taxon.accepted_name}.` };
+  }
+  return null;
 }
 
 const MAX_VARIETY_WORDS = 3;
@@ -177,8 +203,12 @@ function tailMatch(words: string[], typed: string[], index: NameIndex): Omit<Nam
     const r = lookup(key, index);
     if (r.hit && r.hit.kind === "common") {
       // Keep the shopper's own spelling when the words line up one to one.
-      const shown = typed.length === words.length ? typed : words;
+      const shown = shownWords(typed, words);
       const variety = shown.slice(0, start).join(" ");
+      // A known cultivar of this plant ("Fireball Burning Bush") gets the plant's own answer, not "depends".
+      if (findCultivar(index.cultivars, r.hit.taxon.usda_symbol, variety)) {
+        return { proposed_name: r.hit.taxon.accepted_name, usda_symbol: r.hit.taxon.usda_symbol, how: "exact", cultivar_text: variety, confidence_note: `I read “${variety}” as a named variety of ${r.hit.taxon.accepted_name}.` };
+      }
       const plantType = shown.slice(start).join(" ").toLowerCase();
       return {
         proposed_name: r.hit.taxon.accepted_name, usda_symbol: r.hit.taxon.usda_symbol, how: "exact", variety_text: variety,
@@ -205,8 +235,9 @@ export function indexFor(bundle: DataBundle, extra?: NameOnly[]): NameIndex {
  * the result page asks again for every retry link.
  */
 export function nameCheckFor(index: NameIndex): NameCheck {
-  const seen = new Map<string, { symbol: string | null; named: boolean; cultivar: string | null; scientific: boolean }>();
+  const seen = new Map<string, { symbol: string | null; named: boolean; cultivar: string | null; variety: string | null; scientific: boolean; genus: boolean }>();
   return {
+    knownCultivar: (symbol, text) => !!findCultivar(index.cultivars, symbol, text),
     commaName: (parts) => index.commaNames.get(commaKey(parts)) ?? [],
     part: (text) => {
       const known = seen.get(text);
@@ -214,7 +245,8 @@ export function nameCheckFor(index: NameIndex): NameCheck {
       const m = text ? matchName(text, index, { suggest: false }) : null;
       const accepted = m?.usda_symbol ? index.bySymbol.get(m.usda_symbol)?.accepted_name : undefined;
       const scientific = !!accepted && normalizeKey(text) === normalizeKey(accepted);
-      const answer = { symbol: m?.usda_symbol ?? null, named: !!m?.usda_symbol || (m?.candidates?.length ?? 0) > 0, cultivar: m?.cultivar_text ?? null, scientific };
+      const genus = !!accepted && !text.trim().includes(" ") && normalizeKey(text) === normalizeKey(accepted.split(" ")[0]);
+      const answer = { symbol: m?.usda_symbol ?? null, named: !!m?.usda_symbol || (m?.candidates?.length ?? 0) > 0, cultivar: m?.cultivar_text ?? null, variety: m?.variety_text ?? null, scientific, genus };
       seen.set(text, answer);
       return answer;
     },

@@ -60,6 +60,7 @@ export function checkList(text: string, wanted: string | undefined, nameCheck: N
     capped: all.length > MAX_LINES,
     missing,
     items: verdicts.map((v) => ({ v, swaps: swapsOf(v), draft: reportDraft(v) })),
-    cart: fixCart(verdicts, swapsOf),
+    // A line that reads two ways goes into the fixed cart as typed, commas kept, so pasting it back still asks (codex review 060 round 2).
+    cart: fixCart(verdicts.map((v, i) => (lines[i].raw ? { ...v, input_text: lines[i].raw } : v)), swapsOf),
   };
 }

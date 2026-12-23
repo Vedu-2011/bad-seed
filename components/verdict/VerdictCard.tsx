@@ -3,6 +3,7 @@ import type { ListEntry, Verdict } from "@/lib/schema";
 import { HACCP_URL, ISCC_URL, RUNG_ICON, RUNG_TONE, entryWords, formatAsOf, quoteLead, shownLimits } from "@/lib/copy";
 import { usdaUrl, type ReportDraft as Draft, type SwapPick } from "@/lib/actions";
 import { stateName } from "@/lib/states";
+import { swapNoteFor, type SwapNote } from "@/lib/swap-notes";
 import { chipWords } from "@/lib/dates";
 import { ReportDraft } from "../actions/ReportDraft";
 import s from "./verdict.module.css";
@@ -29,8 +30,24 @@ export function EntryRow({ e }: { e: ListEntry }) {
   );
 }
 
-export function SwapList({ swaps, state }: { swaps: SwapPick[]; state: string }) {
+/** An expert's planting note for this plant's swaps (tree of heaven: Dr. Huebner), with her words and her study. */
+function SwapNoteBox({ note }: { note: SwapNote }) {
+  return (
+    <div className={s.swapNote}>
+      <h4>{note.title}</h4>
+      <p>{note.steps}</p>
+      <blockquote>
+        <p>“{note.quote}”</p>
+        <footer>{note.who}</footer>
+      </blockquote>
+      <p className={s.src}><a href={note.study.url} target="_blank" rel="noreferrer">{note.study.label}</a></p>
+    </div>
+  );
+}
+
+export function SwapList({ swaps, state, forSymbol }: { swaps: SwapPick[]; state: string; forSymbol?: string | null }) {
   if (swaps.length === 0) return null;
+  const note = swapNoteFor(forSymbol);
   return (
     <div className={s.swaps}>
       <h3>Plant one of these instead</h3>
@@ -40,6 +57,7 @@ export function SwapList({ swaps, state }: { swaps: SwapPick[]; state: string })
         ))}
       </ul>
       <p className={s.small}>USDA PLANTS lists each one as native to {stateName(state)}. Check sun and soil for your yard.</p>
+      {note && <SwapNoteBox note={note} />}
     </div>
   );
 }
@@ -106,12 +124,13 @@ export function VerdictCard({ v, swaps, draft, missing, recheck }: VerdictCardPr
       )}
       <VerdictChip v={v} />
       <p className={s.reason}>{v.reason}</p>
+      {v.cultivar_note && <p className={s.small}>{v.cultivar_note}</p>}
       <NoteLinks v={v} />
       <TryInstead v={v} recheck={recheck} />
       {v.entries.length > 0 && <ul className={s.rows}>{v.entries.map((e, j) => <EntryRow e={e} key={j} />)}</ul>}
       {v.rung === "NL" && <NotAGuarantee state={v.state} />}
       {(v.rung === "NL" || v.rung === "ADV") && missing.map((m, i) => <p className={s.missing} key={i}>{m}</p>)}
-      <SwapList swaps={swaps} state={v.state} />
+      <SwapList swaps={swaps} state={v.state} forSymbol={v.usda_symbol} />
       {draft && <ReportDraft draft={draft} />}
       {v.usda_symbol && (
         <p className={s.links}>

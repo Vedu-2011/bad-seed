@@ -1,0 +1,71 @@
+import raw from "./cultivars.json";
+import { normalizeKey } from "./clean";
+import type { ListEntry } from "./schema";
+
+/**
+ * The cultivar rule (UF/IFAS researcher's advice, docs/experts/EXPERTS.md): a trade or cultivar name gets its parent plant's
+ * verdict, unless an official assessment shows the cultivar is sterile AND easy to tell apart. Look-alikes never get an exception.
+ * An assessment speaks for its own state only (UF/IFAS = Florida), never for another state's law.
+ */
+export interface CultivarSource { name: string; short: string; kind: "assessment" | "reference"; state?: string; url: string }
+export interface CultivarRow {
+  name: string; aka?: string[]; source: string; url: string; read_on: string;
+  status?: string; sterile?: string; tell_apart?: string; evidence?: string;
+}
+export interface CultivarData { sources: Record<string, CultivarSource>; bySymbol: Map<string, CultivarRow[]> }
+
+interface CultivarFile { sources: Record<string, CultivarSource>; plants: { usda_symbol: string; cultivars: CultivarRow[] }[] }
+
+export function cultivarData(file: CultivarFile): CultivarData {
+  return { sources: file.sources, bySymbol: new Map(file.plants.map((p) => [p.usda_symbol, p.cultivars])) };
+}
+
+export const DEFAULT_CULTIVARS: CultivarData = cultivarData(raw as CultivarFile);
+
+/** One plain line for a card whose plant was typed with a variety name. */
+export const CULTIVAR_LINE = "A named variety gets the same answer as its plant, unless an official list shows it is sterile and easy to tell apart.";
+
+const QUOTES = /['‘’"“”]/g;
+/** Letter case, spaces and quotes don't matter: 'Fire Ball' = FireBall = fireball. */
+export const cultivarKey = (text: string): string => normalizeKey(text.replace(QUOTES, " ")).replace(/ /g, "");
+
+/** The known cultivar row of this plant that the text names, or null. */
+export function findCultivar(data: CultivarData, symbol: string, text: string): CultivarRow | null {
+  const want = cultivarKey(text);
+  if (!want) return null;
+  return (data.bySymbol.get(symbol) ?? []).find((r) => [r.name, ...(r.aka ?? [])].some((n) => cultivarKey(n) === want)) ?? null;
+}
+
+/** Only an official assessment row that shows the cultivar is sterile AND easy to tell apart earns an exception. */
+export function isException(row: CultivarRow, data: CultivarData): boolean {
+  const src = data.sources[row.source];
+  return src?.kind === "assessment" && !!src.state && row.sterile === "yes" && row.tell_apart === "yes";
+}
+
+/** What a law row's own words say about a typed cultivar: it names it as left out, or it leaves some cultivars out ("depends"). */
+export type LawCultivarRule = { kind: "exempt"; name: string } | { kind: "depends"; words: string } | null;
+
+const SAYS = /^The list says: (.+)$/;
+const NAMED_EXCEPT = /\bexcept the cultivars? (.+)$/i;
+const ONLY_INCLUDED = /\bincluding the cultivars? (.+?) and excluding all other cultivars\b/i;
+const SOME_LEFT_OUT = /\bexcept all cultivars\b|\bexcept male cultivars\b|\bcultivated varieties are exempt\b|\bexempted varieties\b|\bvarieties may be exempted\b/i;
+
+const namesIn = (list: string): string[] => list.split(/,?\s+and\s+|,\s*/).map((n) => n.replace(QUOTES, "").trim()).filter(Boolean);
+
+export function lawCultivarRule(e: ListEntry, cultivar: string): LawCultivarRule {
+  const want = cultivarKey(cultivar);
+  if (!want) return null;
+  for (const line of e.limits ?? []) {
+    const words = SAYS.exec(line)?.[1];
+    if (!words) continue;
+    const only = ONLY_INCLUDED.exec(words);
+    if (only) return namesIn(only[1]).some((n) => cultivarKey(n) === want) ? null : { kind: "depends", words };
+    const named = NAMED_EXCEPT.exec(words);
+    if (named) {
+      const hit = namesIn(named[1]).find((n) => cultivarKey(n) === want);
+      if (hit) return { kind: "exempt", name: hit };
+    }
+    if (SOME_LEFT_OUT.test(words)) return { kind: "depends", words };
+  }
+  return null;
+}

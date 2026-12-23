@@ -1,0 +1,72 @@
+{
+  "about": "Named varieties (cultivars) of listed plants, read by hand on Dec 22 2026 (1 request every 2 s, robots.txt checked). A cultivar gets its parent plant's verdict unless a row from an official assessment shows it is sterile AND easy to tell apart (UF/IFAS advice, docs/experts/EXPERTS.md). Reference rows only say the cultivar exists, so a name like 'Fireball' after 'Burning bush' is read as that cultivar.",
+  "sources": {
+    "ufifas": {
+      "name": "UF/IFAS Assessment of Non-Native Plants in Florida's Natural Areas",
+      "short": "UF/IFAS's Florida assessment",
+      "kind": "assessment",
+      "state": "FL",
+      "url": "https://assessment.ifas.ufl.edu/assessments/?query=nandina"
+    },
+    "cornell": {
+      "name": "Cornell Woody Plants Database",
+      "short": "Cornell's Woody Plants Database",
+      "kind": "reference",
+      "url": "https://woodyplants.cals.cornell.edu/plant/89"
+    },
+    "ncsu": {
+      "name": "NC State Extension Gardener Plant Toolbox",
+      "short": "NC State Extension",
+      "kind": "reference",
+      "url": "https://plants.ces.ncsu.edu/plants/euonymus-alatus/"
+    }
+  },
+  "plants": [
+    {
+      "usda_symbol": "NADO",
+      "parent": "Nandina domestica",
+      "cultivars": [
+        { "name": "Blush Pink", "source": "ufifas", "url": "https://assessment.ifas.ufl.edu/assessments/nandina-domestica-cv-blush-pink/", "read_on": "2026-12-22",
+          "status": "Not a problem species (un-documented) in all 3 Florida zones", "sterile": "not shown", "tell_apart": "no",
+          "evidence": "UF's ITP form (2022): it did not flower or fruit in the study, but field staff would have a hard time telling it apart from other nandinas." },
+        { "name": "Firehouse", "source": "ufifas", "url": "https://assessment.ifas.ufl.edu/assessments/nandina-domestica-cv-firehouse/", "read_on": "2026-12-22",
+          "status": "Not a problem species (un-documented) in all 3 Florida zones", "sterile": "not shown", "tell_apart": "no",
+          "evidence": "UF's ITP form (2022) answers NO to 'easy to tell apart': it did not flower or fruit in the study, but field staff would have a hard time telling it apart from other nandinas." },
+        { "name": "Firepower", "source": "ufifas", "url": "https://assessment.ifas.ufl.edu/assessments/nandina-domestica-cv-firepower/", "read_on": "2026-12-22",
+          "status": "Not a problem species (un-documented) in all 3 Florida zones", "sterile": "not shown", "tell_apart": "not shown",
+          "evidence": "UF's page (2008) says it makes fewer seeds than the parent. It does not say it is sterile or easy to tell apart." },
+        { "name": "Firestorm", "source": "ufifas", "url": "https://assessment.ifas.ufl.edu/assessments/nandina-domestica-cv-firestorm/", "read_on": "2026-12-22",
+          "status": "Not a problem species (un-documented) in all 3 Florida zones", "sterile": "not shown", "tell_apart": "no",
+          "evidence": "UF's ITP form (2022): it did not flower or fruit in the study, but field staff would have a hard time telling it apart from other nandinas." },
+        { "name": "Gulf Stream", "source": "ufifas", "url": "https://assessment.ifas.ufl.edu/assessments/nandina-domestica-cv-gulf-stream/", "read_on": "2026-12-22",
+          "status": "Invasive (No Uses) in North and Central Florida; Caution in South Florida", "sterile": "no", "tell_apart": "not shown",
+          "evidence": "UF's ITP form (2010, 2020): a diploid cultivar that made flowers, fruit and viable seed." },
+        { "name": "Harbour Dwarf", "aka": ["Harbor Dwarf"], "source": "ufifas", "url": "https://assessment.ifas.ufl.edu/assessments/nandina-domestica-cv-harbour-dwarf/", "read_on": "2026-12-22",
+          "status": "Not a problem species (un-documented) in all 3 Florida zones", "sterile": "not shown", "tell_apart": "not shown",
+          "evidence": "UF's page (2009) says it makes fewer seeds than the parent. It does not say it is sterile or easy to tell apart." },
+        { "name": "Jaytee Harbour Belle", "aka": ["Harbour Belle", "Harbor Belle", "Jaytee"], "source": "ufifas", "url": "https://assessment.ifas.ufl.edu/assessments/nandina-domestica-cv-jaytee-harbour-belle/", "read_on": "2026-12-22",
+          "status": "Invasive in North and Central Florida; Caution in South Florida", "sterile": "not shown", "tell_apart": "not shown",
+          "evidence": "UF's page (2010) gives it the same answer as the parent in North and Central Florida." },
+        { "name": "Monfar", "aka": ["Sienna Sunrise", "Monfar Sienna Sunrise"], "source": "ufifas", "url": "https://assessment.ifas.ufl.edu/assessments/nandina-domestica-cv-monfar-sienna-sunrise/", "read_on": "2026-12-22",
+          "status": "UF's page says Not a problem species (un-documented); UF's ITP form (2022) says Invasive, not recommended", "sterile": "no", "tell_apart": "no",
+          "evidence": "UF's ITP form (2022): a diploid cultivar that made flowers, fruit and seed, and field staff would have a hard time telling it apart. Its page and its form disagree." }
+      ]
+    },
+    {
+      "usda_symbol": "EUAL13",
+      "parent": "Euonymus alatus",
+      "cultivars": [
+        { "name": "Apterus", "source": "cornell", "url": "https://woodyplants.cals.cornell.edu/plant/89", "read_on": "2026-12-22" },
+        { "name": "Chicago Fire", "aka": ["Timber Creek"], "source": "cornell", "url": "https://woodyplants.cals.cornell.edu/cultivar/10940", "read_on": "2026-12-22" },
+        { "name": "Compacta", "aka": ["Compactus"], "source": "cornell", "url": "https://woodyplants.cals.cornell.edu/plant/89", "read_on": "2026-12-22" },
+        { "name": "FireBall", "aka": ["Fire Ball"], "source": "cornell", "url": "https://woodyplants.cals.cornell.edu/cultivar/10939", "read_on": "2026-12-22" },
+        { "name": "Kosho Mayune", "source": "cornell", "url": "https://woodyplants.cals.cornell.edu/plant/89", "read_on": "2026-12-22" },
+        { "name": "Little Moses", "aka": ["Odum"], "source": "cornell", "url": "https://woodyplants.cals.cornell.edu/plant/89", "read_on": "2026-12-22" },
+        { "name": "Monstrosus", "source": "cornell", "url": "https://woodyplants.cals.cornell.edu/plant/89", "read_on": "2026-12-22" },
+        { "name": "Pipsqueak", "source": "cornell", "url": "https://woodyplants.cals.cornell.edu/plant/89", "read_on": "2026-12-22" },
+        { "name": "Rudy Haag", "source": "cornell", "url": "https://woodyplants.cals.cornell.edu/plant/89", "read_on": "2026-12-22" },
+        { "name": "Unforgettable Fire", "aka": ["Hayman"], "source": "cornell", "url": "https://woodyplants.cals.cornell.edu/cultivar/12419", "read_on": "2026-12-22" }
+      ]
+    }
+  ]
+}

@@ -11,6 +11,7 @@ import { fixCart, reportDraft, swapsFor, mailtoFor, usdaUrl, type SwapPick } fro
 import { expandBundle } from "../../lib/ext-bundle";
 import { offeredStates, pickerStates, stateName } from "../../lib/states";
 import type { Verdict } from "../../lib/schema";
+import { swapNoteFor } from "../../lib/swap-notes";
 import raw from "../bundle.json";
 
 const { bundle, swapsByState } = expandBundle(raw);
@@ -102,6 +103,16 @@ function fixPanel(v: Verdict, swaps: SwapPick[]): HTMLElement {
     ul.append(li);
   }
   panel.append(ul);
+  const note = swapNoteFor(v.usda_symbol);
+  if (note) {
+    // Dr. Huebner's planting note for tree of heaven, in her words, with her study (docs/experts/EXPERTS.md).
+    const box = el("div", "", "margin-top:8px;padding:8px 10px;border-radius:8px;background:#fffdf6;font-size:14px");
+    box.append(el("div", note.title, "font-weight:700"), el("div", note.steps), el("div", `“${note.quote}”`, "margin-top:6px;font-style:italic"), el("div", `— ${note.who}`));
+    const study = el("div", "", "margin-top:4px");
+    study.append(link(note.study.label, note.study.url));
+    box.append(study);
+    panel.append(box);
+  }
   const cart = fixCart([v], () => swaps);
   const text = `${cart.text}\n(instead of ${v.input_text})`;
   const out = el("pre", text, "white-space:pre-wrap;margin:8px 0 0;font:13px/1.4 ui-monospace,Menlo,monospace");
@@ -175,6 +186,7 @@ function buildCard(name: string, state: string, listing: string): HTMLElement {
   if (v.usda_symbol) card.append(el("div", v.common_name ? `${cap(v.common_name)} (${v.name})` : v.name, "font-weight:700;margin:2px 0 6px"));
   card.append(el("div", `${RUNG_ICON[v.rung]} ${chipWords({ ...v, state })}`, `display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;${TONE[RUNG_TONE[v.rung]]}`));
   if (v.reason) card.append(el("div", v.reason, "margin-top:6px;overflow-wrap:anywhere"));
+  if (v.cultivar_note) card.append(el("div", v.cultivar_note, SMALL));
   if (v.links?.length) {
     const also = el("div", "Also read: ", SMALL);
     v.links.forEach((l, i) => {
