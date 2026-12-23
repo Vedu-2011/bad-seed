@@ -1,13 +1,13 @@
 # Bad Seed video — lines for Vedhanth to record
 
 30 short lines, about **2:37** in all. Read each line the way you'd say it to a friend. Every number is
-exactly as in NUMBERS.md and the tagline (519 comes first). The video already has these lines as captions,
+exactly as in NUMBERS.md and the tagline (517 comes first). The video already has these lines as captions,
 so the times below are where your voice goes. Going a little faster or slower is fine: `video/compose.py`
 stretches the picture to fit your real lines.
 
 | # | Starts at | Target (s) | Say this | On screen |
 |---|---|---|---|---|
-| 1 | 0:00.6 | 4.6 | 519 plants are on California's noxious or invasive lists. | Card: big gold 519 + "plants are on California's noxious or invasive lists" |
+| 1 | 0:00.6 | 4.6 | 517 plants are listed noxious or invasive in California. | Card: big gold 517 + "plants are listed noxious or invasive in California" |
 | 2 | 0:05.5 | 4.5 | The shop page selling one won't tell you. Bad Seed does. | Same card; the source line fades in |
 | 3 | 0:11.3 | 2.8 | This is a demo shop page for tree of heaven. | Made-up demo shop list; I click Tree of Heaven 5 Gal. |
 | 4 | 0:14.4 | 5.8 | My Chrome extension reads the plant name on the page and matches it to one scientific name. | The Bad Seed card pops up on the shop page |
@@ -31,14 +31,14 @@ stretches the picture to fit your real lines.
 | 22 | 1:47.9 | 4.0 | Then I read the public pages of 6 real online plant shops. | Shop audit page |
 | 23 | 1:52.3 | 8.1 | 6 of 74 listings whose pages name a regulated plant leave open a state where that state's sale ban is in force today. | The "6 of 74 listings" sentence |
 | 24 | 2:00.7 | 5.5 | I placed no orders, so this shows what the pages allow, not what was delivered. | The source line + "What this does and doesn't show" |
-| 25 | 2:07.5 | 7.7 | Every answer comes from 77 official lists, from 43 states and the federal government, checked December 20th. | Extension page, scrolls down to Privacy ("federal list plus 43 states") |
-| 26 | 2:15.5 | 2.4 | 161 automated tests check the app. | Same page |
+| 25 | 2:07.5 | 7.7 | Every answer comes from 84 official lists, from 48 states, Washington, D.C. and the federal government, checked December 20th. | Extension page, scrolls down to Privacy ("federal list plus 48 states and Washington, D.C.") |
+| 26 | 2:15.5 | 2.4 | 305 automated tests check the app. | Same page |
 | 27 | 2:18.2 | 3.6 | Pick your state once, and it runs on your computer. | The real extension popup: "Your state" |
 | 28 | 2:22.1 | 4.8 | It only reads the page you have open, and nothing is sent anywhere. | Popup privacy line: "Nothing is sent anywhere" |
 | 29 | 2:28.1 | 3.3 | Bad Seed. Know what you're planting before you buy it. | End card: Bad Seed + "Know what you're planting before you buy it" |
 | 30 | 2:31.7 | 3.0 | Try the demo shop at bad seed dot vercel dot app. | End card: bad-seed.vercel.app + GitHub link |
 
-How to say a few words: "519" = "five hundred nineteen". "USDA" = "U-S-D-A". "Huebner" = "HEEB-ner".
+How to say a few words: "517" = "five hundred seventeen". "USDA" = "U-S-D-A". "Huebner" = "HEEB-ner".
 Line 30: say "bad seed dot vercel dot app".
 
 ## Recording tips
@@ -52,5 +52,5 @@ Line 30: say "bad seed dot vercel dot app".
 ## For the planner (how the voice goes in)
 `~/Hackathons/_data/cracklehacks/video/.venv/bin/python video/compose.py --voice <folder of files, or one long file>`
 (that venv has numpy) puts each line at its slot, cuts off the spoken line numbers, holds the picture where a line runs
-long, ducks the music under the voice and sets the mix to -14 LUFS. The cards (519, proof bars, end card) keep their
+long, ducks the music under the voice and sets the mix to -14 LUFS. The cards (517, proof bars, end card) keep their
 fixed timing; if his lines run very different from the targets, re-time video/cards/index.html and re-render cards.mp4.

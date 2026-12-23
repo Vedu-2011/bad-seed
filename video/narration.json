@@ -57,8 +57,8 @@
    "lines": [
     {
      "n": 1,
-     "say": "519 plants are on California's noxious or invasive lists.",
-     "cap": "519 plants are on California's noxious or invasive lists.",
+     "say": "517 plants are listed noxious or invasive in California.",
+     "cap": "517 plants are listed noxious or invasive in California.",
      "sec": 4.59
     },
     {
@@ -255,14 +255,14 @@
    "lines": [
     {
      "n": 25,
-     "say": "Every answer comes from 77 official lists, from 43 states and the federal government, checked December 20th.",
-     "cap": "Every answer comes from 77 official lists, from 43 states and the federal government, checked Dec 20, 2026.",
+     "say": "Every answer comes from 84 official lists, from 48 states, Washington, D.C. and the federal government, checked December 20th.",
+     "cap": "Every answer comes from 84 official lists, from 48 states, Washington, D.C. and the federal government, checked Dec 20, 2026.",
      "sec": 7.7
     },
     {
      "n": 26,
-     "say": "161 automated tests check the app.",
-     "cap": "161 automated tests check the app.",
+     "say": "305 automated tests check the app.",
+     "cap": "305 automated tests check the app.",
      "sec": 2.42
     },
     {
