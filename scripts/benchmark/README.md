@@ -10,7 +10,8 @@ You need Python 3.10 or newer (nothing to install) and, for my name reader, Node
 python3 -B scripts/benchmark/score.py scripts/benchmark/dev.csv -- node scripts/benchmark/app-names.mjs
 ```
 
-That runs the paste box's own name reader on `dev.csv`. My last run is saved in `results-app-dev.json`.
+That runs the paste box's own name reader on `dev.csv`. The newest run is in `public/benchmark/app-dev.json`
+(89 right, 0 wrong, 11 "Can't tell"). `results-app-dev.json` is the reader before that (36, 1, 63).
 To check the scorer itself: `cd scripts/benchmark && python3 -B -m unittest`.
 
 ## Files
@@ -20,7 +21,8 @@ To check the scorer itself: `cd scripts/benchmark && python3 -B -m unittest`.
   `-- python3 -B scripts/benchmark/baseline.py --lists <file>`.
 - `baseline-set1.json`: its result on set 1, from Dec 20 2026 (12 right, 0 wrong, 88 "Can't tell"). The names file had 5,981 rows then.
 - `app-names.mjs`: runs the site's name reader in the format the scorer wants.
-- `results-app-set1.json`: the site's reader on set 1, Dec 23 2026 (27 right, 9 wrong, 64 "Can't tell").
+- `results-app-set1.json`: the site's older reader on set 1, Dec 23 2026 (27 right, 9 wrong, 64 "Can't tell"). The reader in use now got 64, 12
+  and 24: `public/benchmark/app-heldout.json`.
 - `test_score.py`: tests for the scorer.
 - `ranges.py`: 95% ranges for a score, counted title by title and plant by plant. Run it like `score.py`.
 - `ranges-audit-set1.json`: its result for the shop audit's reader on set 1 (Dec 23 2026, AI off).

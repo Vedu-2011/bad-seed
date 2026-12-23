@@ -26,8 +26,8 @@ One run on December 23, 2026, on reader commit `eac9168`. Ranges are 95%.
 - I took out every title and page I had used before: the shop audit, the research rows and the tuning set. That left 9,013 titles.
 - A fixed random seed (20261228) put them in order, taking turns between shops. I went down the order and skipped things that aren't
   plants, seeds or bulbs, such as tools, soil and gift cards. An AI (Claude) made those choices by reading the titles, before any answer existed.
-- 50 titles are `listed-search`: the shop's own text prints the scientific name of a plant on a list the app uses, with at most two
-  titles per plant. The other 50 are `any`: any plant listing. I report the two groups apart, because the first is not a normal mix of plants.
+- 50 titles are `listed-search`: the shop's own text prints the scientific name of a plant in the app's main plant file, with at most two
+  titles per plant. That file also has plants no list names, such as native ones. 27 of these 50 matched a plant on a state or federal list. The other 50 are `any`: any plant listing. I report the two groups apart, because the first is not a normal mix of plants.
 
 ## The answers
 - Two AI labelers (Claude) each got only the titles, in a different order, with no web, no shop text and no reader output. They wrote
