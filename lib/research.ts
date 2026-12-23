@@ -205,7 +205,7 @@ export function recheckSentence(r: Recheck): string {
   const pct = Math.round((r.rows_with_an_error / r.rows_checked) * 100);
   const errors = r.rows_with_an_error === 0 ? "found no errors" : `found ${r.rows_with_an_error} with an error (${pct}%)`;
   const counted = r.counted_rows_with_an_error === 0 ? "with no errors" : `with ${r.counted_rows_with_an_error} ${r.counted_rows_with_an_error === 1 ? "error" : "errors"}`;
-  const fixed = !r.changed_after.length ? "" : r.rows_with_an_error + r.counted_rows_with_an_error ? " I fixed them and list every change in the codebook." : " Its remarks led to a few small changes, listed in the codebook.";
+  const fixed = !r.changed_after.length ? "" : r.rows_with_an_error + r.counted_rows_with_an_error ? " Everything it found is fixed, and the changes are listed in the codebook." : " Its remarks led to a few small changes, listed in the codebook.";
   const what = r.what_the_errors_were ? ` ${r.what_the_errors_were}` : "";
   return `A second AI reader compared ${r.rows_checked} random rows of ${r.rows_total} with the saved pages and ${errors}. It also checked all ${r.counted_rows_checked} counted rows, ${counted}.${what}${fixed}`;
 }

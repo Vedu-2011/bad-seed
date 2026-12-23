@@ -67,7 +67,7 @@ describe("second check", () => {
     expect(recheckSentence(r)).toBe("A second AI reader compared 10 random rows of 100 with the saved pages and found no errors. It also checked all 5 counted rows, with no errors.");
     expect(recheckSentence({ ...r, rows_with_an_error: 1, changed_after: ["x"] })).toContain("found 1 with an error (10%)");
     expect(recheckSentence({ ...r, counted_rows_with_an_error: 1 })).toContain("with 1 error.");
-    expect(recheckSentence({ ...r, rows_with_an_error: 1, changed_after: ["x"], what_the_errors_were: "A price." })).toMatch(/A price\. I fixed them and list every change in the codebook\.$/);
+    expect(recheckSentence({ ...r, rows_with_an_error: 1, changed_after: ["x"], what_the_errors_were: "A price." })).toMatch(/A price\. Everything it found is fixed, and the changes are listed in the codebook\.$/);
   });
 });
 

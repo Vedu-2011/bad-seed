@@ -50,14 +50,14 @@ Changed after the checks:
 - Notes now say when a price is for 10 packets, and what the list says about specially regulated plants.
 - A separate review of the files led to new seller numbers, rows ordered by those numbers, standard plant spellings, and one wrong saltcedar synonym removed. No counts changed.
 
-Second check, Oregon and Washington (2026-12-23, random seed 20261224): A second AI reader compared 37 random rows of 364 with the saved pages and found 4 with an error (11%). It also checked all 23 counted rows, with 5 errors. One row is in both groups. Six of those eight rows gave only the smallest size's price, and two missed a line about where the shop doesn't ship. None changed which rows count. I fixed them and list every change in the codebook.
+Second check, Oregon and Washington (2026-12-23, random seed 20261224): A second AI reader compared 37 random rows of 364 with the saved pages and found 4 with an error (11%). It also checked all 23 counted rows, with 5 errors. That is eight different rows. Six gave only the smallest size's price, and two missed a line about where the shop doesn't ship. None changed which rows count. Everything it found is fixed, and the changes are listed in the codebook.
 
 Changed after the checks:
 
 - One shop's prices covered only its smallest size. 14 Washington rows now show the full range of sizes in stock. The same mistake was in 5 Minnesota and California rows that were not in the first check's sample, and those are fixed too.
 - 10 uncounted butterfly bush rows from one shop went from `us_general` to `excluded_states_listed`, because the page lists places it does not ship to and the state is not one. All 10 were sold out.
-- Oregon's butterfly bush entry now includes the exemption the state prints with it.
-- One fennel row lost a note its page did not support, and five rows for one butterfly bush cultivar now say that another shop prints it as a hybrid.
+- Oregon's butterfly bush entry now includes the exemption the state prints with it. In the list file, 57 Washington weed-list names have a new read date, because I checked them against the state's 2026 document.
+- One fennel row lost a note its page did not support, and eight rows for two butterfly bush cultivars now say that another shop prints them as hybrids.
 - One Washington row went from `exact synonym` to `exact name`, because *Buddleja* and *Buddleia* are two spellings of one name.
 - A separate review of the files led to clearer wording about Oregon's seed exemption, Washington's sale rule and butterfly bush hybrids. No counts changed.
 <!-- numbers:end -->

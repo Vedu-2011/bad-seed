@@ -76,21 +76,21 @@ export default function Data() {
       <h2>Oregon</h2>
       <p>{curly(or.headline)}</p>
       <Tray st={or} />
-      <p>Oregon’s quarantine rule bars buying and selling these plants in the state. It allows some butterfly bushes, sterile kinds and certain hybrids, so I left those out. It also exempts agricultural seed, such as crop and lawn seed. I counted tree and shrub seeds, because they aren’t that.</p>
+      <p>Oregon’s quarantine rule bars buying and selling these plants in the state. It allows some butterfly bushes, sterile kinds and certain hybrids, so I left those out. It also exempts agricultural seed, such as farm grass and lawn seed. I took that not to cover tree and shrub seeds, so I counted those.</p>
       <Plants st={or} />
       <p>If I leave out listings where I worked out shipping from a list of other states, {or.if_exclusion_lists_not_counted} {or.if_exclusion_lists_not_counted === 1 ? "plant is" : "plants are"} left.</p>
 
       <h2>Washington</h2>
       <p>{curly(wa.headline)}</p>
       <Tray st={wa} />
-      <p>Washington’s quarantine rule bars buying and selling these plants, and selling their seed packets.{wa.plants.some((p) => p.list_name === "Foeniculum vulgare") && " Bulbing fennel is allowed. The fennel I counted is sold for its leaves or as microgreens."}</p>
+      <p>Washington’s quarantine rule bars buying and selling these plants, and selling their seed packets. Accepted sterile butterfly bushes are allowed.{wa.plants.some((p) => p.list_name === "Foeniculum vulgare") && " So is bulbing fennel. The fennel I counted is sold for its leaves or as microgreens."}</p>
       <Plants st={wa} />
       <p>Another {weeds.listed_plants} plant names are on Washington’s weed list, but I found no rule against selling them. {weeds.plants.length ? <>{weeds.plants.length} of those {weeds.plants.length === 1 ? "is" : "are"} for sale with shipping to Washington: {weeds.plants.map((p) => p.list_common).join(", ")}. {weeds.plants.length === 1 ? "It’s" : "They’re"} not in the number above.</> : "I found none of those for sale with shipping to Washington."}</p>
 
       <h2>How I did it</h2>
       <p>I read the public product lists of {stats.sellers_checked} online plant sellers, {n(stats.product_addresses_read)} product pages’ names and addresses in all, and opened the pages that could be a listed plant. I skipped {skipped} other sites because their rules don’t allow this kind of reading, their rules weren’t clear, or I couldn’t load or find them. That includes the big marketplaces.</p>
       <p>To count, a page had to print the plant’s listed scientific name or a listed synonym, show shipping to the state, and let you order it that day. The file has {n(stats.states.reduce((a, st) => a + st.listing_rows, 0))} rows, and most don’t meet all three. They stay in, with the reason.</p>
-      <p>Claude, an AI assistant, read the saved pages and matched the plants, following the rules in the codebook. {recheckSentence(recheckTotal(recheck))} No botanist has checked the rows.</p>
+      <p>Claude, an AI assistant, read the saved pages and matched the plants, following the rules in the codebook. {curly(recheckSentence(recheckTotal(recheck)))} No botanist has checked the rows.</p>
 
       <h2>What this doesn’t show</h2>
       <ul>
