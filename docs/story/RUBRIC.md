@@ -29,7 +29,7 @@
 | R4 | Name | Bad Seed | OK |
 | R5 | Description: purpose, inspiration, function, theme link | DEVPOST.md: Inspiration, What it does, theme named in line 1 | OK |
 | R6 | Accessible (public) source repo | https://github.com/Vedu-2011/bad-seed (public since Dec 22) | OK |
-| R7 | Demo video ~2–3 min | VIDEO.md script, 2:30 target | TO DO (recording after next is merged to main) |
+| R7 | Demo video ~2–3 min | VIDEO.md script, 2:37 planned | TO DO (recording after next is merged to main) |
 | R8 | Images | ck2 060 gallery + thumbnail | TO DO (ck2) |
 | R9 | Tech list ("Built with") | DEVPOST.md "Built with" | OK |
 | R10 | Credit every third-party resource | DEVPOST.md "How I built it" + "Built with": Claude Code, Codex, USDA PLANTS, every list kind, papers, libraries | OK. README.md has "Sources" (all 85 lists linked) and "Built with" |
@@ -39,9 +39,9 @@
 ## Judging: 4 criteria x 25% (each /10)
 | Criterion (RULES.md / AUTOPLAN words) | What the judge should see | Where in the write-up / video | Fit |
 |---|---|---|---|
-| Creativity & Innovation | Buy-side check on the shop page itself; same plant, different state, different answer; words change with the kind of list ("banned from sale" vs "advice, not a law") | DEVPOST "What it does" + judge's map; VIDEO 0:15–0:40 | Strong |
-| Technical Implementation | Name reader that turns shop titles into one USDA plant, 85 lists in one data model, 13 states with a quoted sale-ban line; the shop audit's name reader 67 / 15 / 18 of 100 on held-out titles vs exact-name baseline 12 / 0 / 88, sealed set 88 / 0 / 12; the app's own matcher 27 / 9 / 64 on the same held-out titles; more than 550 tests; the same verdict code in the site and the extension | DEVPOST "How I built it" + results table; VIDEO 1:25–1:50 | Strong. Weak spot: the held-out test scored the audit's name reader, not the app's matcher, which gets 27 (the write-up says both) |
-| Impact & Sustainability (real-world use, environmental benefit, theme, long-term impact) | Native swaps from USDA (Fix my cart), report draft to the state office, shop audit 6 of 74, expert advice changed the app (tree of heaven note, cultivar rule) | DEVPOST "What it does", Accomplishments, Experts, What's next; VIDEO 0:40–1:20, 1:50–2:15 | Strong |
+| Creativity & Innovation | Buy-side check on the shop page itself; same plant, different state, different answer; words change with the kind of list ("banned from sale" vs "advice, not a law") | DEVPOST "What it does" + judge's map; VIDEO 0:10–0:50 | Strong |
+| Technical Implementation | Name reader that turns shop titles into one USDA plant, 85 lists in one data model, 13 states with a quoted sale-ban line; the shop audit's name reader 67 / 15 / 18 of 100 on held-out titles vs exact-name baseline 12 / 0 / 88, sealed set 88 / 0 / 12; the app's own matcher 27 / 9 / 64 on the same held-out titles; more than 550 tests; the same verdict code in the site and the extension | DEVPOST "How I built it" + results table; VIDEO 1:30–1:47 | Strong. Weak spot: the held-out test scored the audit's name reader, not the app's matcher, which gets 27 (the write-up says both) |
+| Impact & Sustainability (real-world use, environmental benefit, theme, long-term impact) | Native swaps from USDA (Fix my cart), report draft to the state office, shop audit 6 of 74, expert advice changed the app (tree of heaven note, cultivar rule) | DEVPOST "What it does", Accomplishments, Experts, What's next; VIDEO 0:50–1:23, 1:47–2:07 | Strong |
 | Design & Presentation (usability, visuals, how well you explain problem/solution/tech/impact) | One card, plain words, Try-it box, designed gallery, produced video | Try-it box, gallery (ck2), video | Depends on ck2 gallery + the recorded video |
 
 ## Optional prize: Best Use of Graphify

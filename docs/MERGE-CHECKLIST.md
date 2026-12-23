@@ -4,7 +4,7 @@ Updated Wed Dec 23 2026 (job 130, after the job 120 review). Nothing here has be
 
 - **Ready to merge: YES.** The five problems from the last review that could mislead a judge are fixed. The deploy still needs one
   extra build step (step 4 below).
-- **Code reviewed:** `453ab4c11c7a1a45a1762ccfc4fab320d6db713e`. The commit on top of it adds only this file.
+- **Code reviewed:** `453ab4c11c7a1a45a1762ccfc4fab320d6db713e`. The commits on top of it change only files under docs/.
 - **main today:** `5ebe3448bb2ffe397f73a95f5e6db050e1682f96`. It is an ancestor of next, so this is a fast-forward.
 - **Preview:** https://next--bad-seed-previews.netlify.app
 - **Merging still needs Vedhanth to say "merge".**
@@ -94,7 +94,7 @@ site needs step 5. The Mac mini is not logged in to Vercel.
    ```bash
    cd ~/Hackathons/CrackleHacks && git fetch origin
    git rev-parse origin/main                      # 5ebe344…
-   git diff --name-only 453ab4c origin/next       # only docs/MERGE-CHECKLIST.md
+   git diff --name-only 453ab4c origin/next       # only files under docs/
    git merge-base --is-ancestor origin/main origin/next && echo "fast-forward OK"
    ```
 3. Make a clean folder at that exact commit:

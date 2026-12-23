@@ -16,12 +16,13 @@ could be bought online, including many that are regulated in Minnesota
 I checked 6 online plant shops myself: **6 of 74 listings whose pages name a regulated plant leave open a state where that
 state's sale ban is in force today.** Then I checked 19 online plant sellers against state lists:
 **6 of Minnesota's 62 listed plants, and 3 of California's 175, were for sale with shipping to the state that lists them.**
+(175 is California's noxious weed list only. The 517 in my tagline also counts its advice lists and the federal list.)
 
 **The result I'm proudest of: on 100 made-up shop titles it had never seen, my shop audit's name reader got 67 right. Plain
 exact-name matching got 12.** (The app's own matcher is a different program, and it got 27. Details and a second, sealed test are
 under Results.)
 
-![The Bad Seed card on the made-up demo shop: tree of heaven is "Banned from sale in Pennsylvania", with the law's own words](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/080/2-card-pennsylvania.jpg)
+![The Bad Seed card on the made-up demo shop: tree of heaven is "Banned from sale in Pennsylvania", with the state's own words](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/080/2-card-pennsylvania.jpg)
 
 ## Try it in 60 seconds
 No sign-in anywhere.
@@ -29,7 +30,7 @@ No sign-in anywhere.
    store). You'll see the Bad Seed card in the bottom right: "On California's noxious weed list", with both California list rows,
    each with its source and the day I read it.
 2. **In the card, change "Your state" to Pennsylvania.** The answer changes to "Banned from sale in Pennsylvania" and quotes the
-   law: "cannot be sold, transported, planted, or otherwise propagated in Pennsylvania."
+   state's agriculture department: "cannot be sold, transported, planted, or otherwise propagated in Pennsylvania."
 3. **Switch back to California and press "Fix my cart".** You'll see 5 trees USDA lists as native to California (boxelder,
    Pacific dogwood, ponderosa pine, quaking aspen, western redcedar) and a note from a USDA Forest Service botanist about the cut
    wood. "Report this listing" opens a draft to California's agriculture office that you send yourself.
@@ -46,7 +47,7 @@ The four judging criteria (25% each), as named on the CrackleHacks page.
 | Criterion | Where to see it |
 |---|---|
 | **Creativity & Innovation** | Try it, steps 1–2: the check happens on the shop page itself, and the words change with the kind of list in your state. Video, about 0:10–0:50. |
-| **Technical Implementation** | "How I built it" below: 85 lists in one data model, one verdict function shared by the site and the extension, a shop-audit name reader tested on titles it never saw (67 vs 12), more than 550 automated tests. [/method](https://bad-seed.vercel.app/method) shows every rule and score. Video, about 1:30. |
+| **Technical Implementation** | "How I built it" below: 85 lists in one data model, one verdict function shared by the site and the extension, a shop-audit name reader tested on titles it never saw (67 vs 12), more than 550 automated tests. [/method](https://bad-seed.vercel.app/method) shows my rules and the shop audit reader's scores. Video, about 1:30. |
 | **Impact & Sustainability** | Fix my cart (native swaps) and Report this listing (Try it, step 3), the 6-shop audit ([/audit](https://bad-seed.vercel.app/audit)), the four-state listing data ([/data](https://bad-seed.vercel.app/data)), and expert advice that changed the app (bottom). Video, about 0:50–2:07. |
 | **Design & Presentation** | One calm card with plain words, this Try-it list, and [/method](https://bad-seed.vercel.app/method), which explains every word the app uses. The video. |
 
@@ -63,14 +64,15 @@ So I built the thing that looks it up for you, on the page where you're about to
 ## What it does
 **Creativity & Innovation: you open a plant at any online shop. Bad Seed reads the plant name on the page, matches it to one
 scientific name, and checks your state's lists. Then it tells you in plain words, with the source.**
-- **The words follow the law.** It says "Banned from sale" only when the state's own law has a line that stops sales, and it
-  quotes that line (13 states so far). A state noxious weed list that's law gets "On the noxious weed list". A council or
+- **The words follow the kind of list.** It says "Banned from sale" only when I have a quoted line that bars or limits sales, from
+  the state's rule or an official page about it, and it shows that line (13 states so far). A state noxious weed list that's law gets "On the noxious weed list". A council or
   advisory list gets "On the invasive list (advice, not a law)". If a name could be more than one plant, it says "Can't tell"
   and shows each possibility it finds.
 - **Same plant, different state, different answer.** Butterfly bush on the demo shop: in California it's "On California's
   invasive list (advice, not a law)". Switch to Oregon: "On Oregon's noxious weed list".
-- **Fix my cart.** One click swaps each flagged plant for plants USDA lists as native to your state, and never one that's on
-  your state's lists. Copy the new list. It never touches the shop's real cart.
+- **Fix my cart.** One click swaps a flagged plant for one USDA lists as native to your state, when I have a swap for it (mostly
+  common garden plants so far; most listed plants don't have one yet). If I don't, it takes the plant out and tells you. It never
+  suggests a plant that's on your state's lists. Copy the new list. It never touches the shop's real cart.
 - **Report this listing.** For plants on a law list, it writes a ready-to-send note to the state agriculture office, with the
   exact list row and the page link. You send it from your own email; the app never sends anything. The office address is filled
   in for California, Oregon and Washington, where I read it on the state's own page.
@@ -100,17 +102,17 @@ All code and all data processing were built during the event. First commit: Dec 
 3. **Verdicts.** One pure function decides the verdict for (plant, state). The website and the extension run the same code: the
    extension bundles the data at build time, so checks happen on your computer.
 4. **Native swaps.** From USDA PLANTS native ranges: 48 states and Washington, D.C., 1,928 plant-and-state swap lists. A swap is
-   never on that state's lists.
+   never on that state's lists. Most flagged plants don't have a swap yet.
 5. **Shop audit.** A polite crawler (robots.txt obeyed, one request every 2 seconds, no logins, no orders) read 15,465 listings at
-   6 shops on Dec 20, 2026. 2,181 matched a USDA plant. Then I opened each matching product page, kept it only if the page names
-   the same species, and read each state's own rule about selling it. The app, the audit page and this write-up name no shop. The
+   6 shops on Dec 20, 2026. 2,181 matched a USDA plant, and 112 of those were on a state's law list. I opened those
+   product pages, kept a listing only if the page names the same species (74), and read each state's own rule about selling it. The app, the audit page and this write-up name no shop. The
    anonymized counts are in the repo (`public/data/audit-public.json`); the crawler and audit scripts live in my separate data folder.
 6. **Tests.** More than 550 automated tests (Vitest), including tests for bugs the reviews found.
 
 **No AI runs in the app or the extension.** Code makes every match and every verdict. (The shop audit's name reader has an
 optional Claude step; it was off for the 67-vs-12 test below.)
 
-**How AI helped me build it.** I designed the app, chose the rules (like "only say banned when the law says so") and checked the
+**How AI helped me build it.** I designed the app, chose the rules (like "only say banned when I can quote the line") and checked the
 results. Claude Code wrote most of the code from my plans, in several parallel lanes. OpenAI Codex wrote some data scripts and
 tests and reviewed my changes; its review of the comma parser alone ran 9 rounds.
 
@@ -126,6 +128,9 @@ These tests scored the shop audit's name reader, a separate program. The app has
 paste box got **27 right, 9 wrong and 64 "Can't tell"**, so it says "Can't tell" far more often. I looked at set 1's
 mistakes after the audit reader's first run, so set 2 is the clean one. I tuned on a third set of made-up titles, so I don't count
 that score.
+
+For the audit I read California's, Oregon's and Washington's selling rules by hand. The app has no quoted line for them yet, so there it
+says "On the noxious weed list", not "Banned from sale".
 
 ![How often I read the name right: the two test sets on /method](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/080/4-accuracy-test.jpg)
 

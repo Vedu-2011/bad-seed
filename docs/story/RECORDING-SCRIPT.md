@@ -13,7 +13,7 @@ faster or slower is fine: `video/compose.py` stretches the picture to fit your r
 | 5 | 0:20.6 | 4.6 | In California, tree of heaven is on the noxious weed list, which is law. | Red chip: "On California's noxious weed list" |
 | 6 | 0:25.5 | 4.1 | The card shows every list it's on, with the source. | The two list rows, each with its source |
 | 7 | 0:30.6 | 1.9 | Every state has its own rules. | Same page, cursor goes to "Your state" |
-| 8 | 0:32.8 | 6.3 | I switch to Pennsylvania, and the answer changes: banned from sale, with the exact line of the law. | Switch to Pennsylvania: "Banned from sale" + the quoted law |
+| 8 | 0:32.8 | 6.3 | I switch to Pennsylvania, and the answer changes: banned from sale, with the state's own words. | Switch to Pennsylvania: "Banned from sale" + the quoted law |
 | 9 | 0:41.0 | 2.6 | It only says banned when the law says so. | Butterfly bush page, card appears |
 | 10 | 0:43.9 | 5.5 | In California, butterfly bush is on an advice list, not a law, so that's what it says. | Yellow chip: "advice, not a law" |
 | 11 | 0:50.8 | 1.6 | One click fixes my cart. | Tree of heaven, I click Fix my cart |
@@ -49,7 +49,7 @@ Line 30: say "bad seed dot vercel dot app".
 - Send the files to the planner: one file per line, or one long file with all 30 lines.
 
 ## For the planner (how the voice goes in)
-**Captions first (Dec 23, ck1 140):** lines 2, 6, 25 and 26 changed here, but `video/narration.json` (the captions) still has the old
+**Captions first (Dec 23, ck1 140):** lines 2, 6, 8, 25 and 26 changed here, but `video/narration.json` (the captions) still has the old
 words. Change `say` and `cap` there to match before rendering, and give line 26 about 3 seconds.
 Line 26 says "more than 550" so it stays true when more tests are merged. The exact count is N16 in NUMBERS.md.
 
