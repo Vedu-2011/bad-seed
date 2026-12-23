@@ -24,8 +24,13 @@ h2 { font-size:clamp(1.7rem,3.4vw,2.6rem); margin:1.6em 0 .4em; }
 h3 { font-size:1.4rem; }
 p { margin:.8em 0; }
 a { color:var(--paper); text-decoration-thickness:2px; text-underline-offset:3px; }
-a:hover { color:var(--gold); }
-:where(main, footer) :where(p, li, dd, td, span, div) > a:not(:has(img)) { padding-block:3px; } /* a link in a line of text is at least 24px tall to tap; the text does not move */
+@media (hover:hover) { a:hover { color:var(--gold); } } /* a phone keeps :hover after a tap, which turned gold buttons gold on gold */
+:where(main, footer) :where(p, li, dd, td, span, div) > a:not(:has(img)) { padding-block:3px; } /* a link in a line of text is at least 24px tall to click; the text does not move */
+/* on a touch screen it is 44px tall. The extra room is see-through, and position:relative keeps the next line of text from covering it */
+@media (pointer:coarse) {
+  :where(main, footer) :where(p, li, dd, td, span, div) > a:not(:has(img)) { position:relative; padding-block:calc(23px - .65em); }
+  :where(main, footer) :where(p, li, dd, td, span, div) > a:not(:has(img)):focus-visible { padding-block:3px; } /* the keyboard ring hugs the link */
+}
 em { font-style:italic; }
 :focus-visible { outline:3px solid var(--gold); outline-offset:3px; border-radius:4px; }
 
@@ -99,4 +104,4 @@ textarea { width:100%; min-height:180px; resize:vertical; }
   select { max-width:100%; }
 }
 /* the smallest phones (and pages zoomed in a lot): the whole menu still fits */
-@media (max-width:359px) { .top { gap:4px; padding-left:12px; } .mark { font-size:18px; } nav { font-size:14px; } nav a { padding:0 5px; } nav a.pill { padding:0 10px; margin-left:2px; font-size:14px; } }
+@media (max-width:359px) { .top { gap:4px; padding-left:12px; } .mark { font-size:18px; } nav { font-size:14px; } nav a { padding:0 5px; min-width:44px; justify-content:center; } nav a.pill { padding:0 10px; margin-left:2px; font-size:14px; } }

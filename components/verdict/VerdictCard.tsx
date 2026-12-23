@@ -87,8 +87,8 @@ function NoteLinks({ v }: { v: Verdict }) {
     <p className={s.src}>
       Also read:{" "}
       {v.links.map((l, i) => (
-        <span key={l.url + l.label}>
-          {i > 0 && " · "}
+        <span className={s.each} key={l.url + l.label}>
+          {i > 0 && <span className={s.dot}> · </span>}
           <a href={l.url} target="_blank" rel="noreferrer">{l.label}</a>{l.as_of ? `, ${dateWords({ as_of: l.as_of, read_on: l.read_on })}` : ""}
         </span>
       ))}
@@ -100,8 +100,8 @@ function NoteLinks({ v }: { v: Verdict }) {
 function NotAGuarantee({ state }: { state: string }) {
   return (
     <p className={s.small}>
-      Plants can carry pests and weed seeds in the pot. <a href={HACCP_URL} target="_blank" rel="noreferrer">How the U.S. Fish and Wildlife Service plans for hitchhikers</a>
-      {state === "CA" && <> · <a href={ISCC_URL} target="_blank" rel="noreferrer">California's invasive species list (ISCC)</a></>}
+      Plants can carry pests and weed seeds in the pot. <span className={s.each}><a href={HACCP_URL} target="_blank" rel="noreferrer">How the U.S. Fish and Wildlife Service plans for hitchhikers</a></span>
+      {state === "CA" && <span className={s.each}><span className={s.dot}> · </span><a href={ISCC_URL} target="_blank" rel="noreferrer">California's invasive species list (ISCC)</a></span>}
     </p>
   );
 }
