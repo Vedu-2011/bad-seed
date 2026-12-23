@@ -14,7 +14,8 @@ invasive plants online and have them shipped to Minnesota. About 80% of the inva
 could be bought online, including many that are regulated in Minnesota
 ([CBS Minnesota, Apr 23 2025](https://www.cbsnews.com/minnesota/news/dangers-buying-invasive-plants-online)).
 I checked 6 online plant shops myself: **6 of 74 listings whose pages name a regulated plant leave open a state where that
-state's sale ban is in force today.**
+state's sale ban is in force today.** Then I checked 19 online plant sellers against state lists:
+**6 of Minnesota's 62 listed plants, and 3 of California's 175, were for sale with shipping to the state that lists them.**
 
 **The result I'm proudest of: on 100 made-up shop titles it had never seen, my name reader got 67 right. Plain exact-name
 matching got 12.** (Details and a second, sealed test are under Results.)
@@ -44,8 +45,8 @@ The four judging criteria (25% each), as named on the CrackleHacks page.
 | Criterion | Where to see it |
 |---|---|
 | **Creativity & Innovation** | Try it, steps 1–2: the check happens on the shop page itself, and the words change with the kind of list in your state. Video, about 0:10–0:50. |
-| **Technical Implementation** | "How I built it" below: 84 lists in one data model, one verdict function shared by the site and the extension, a name reader tested on titles it never saw (67 vs 12), 305 automated tests. [/method](https://bad-seed.vercel.app/method) shows every rule and score. Video, about 1:30. |
-| **Impact & Sustainability** | Fix my cart (native swaps) and Report this listing (Try it, step 3), the 6-shop audit ([/audit](https://bad-seed.vercel.app/audit)), and expert advice that changed the app (bottom). Video, about 0:50–2:07. |
+| **Technical Implementation** | "How I built it" below: 84 lists in one data model, one verdict function shared by the site and the extension, a name reader tested on titles it never saw (67 vs 12), 445 automated tests. [/method](https://bad-seed.vercel.app/method) shows every rule and score. Video, about 1:30. |
+| **Impact & Sustainability** | Fix my cart (native swaps) and Report this listing (Try it, step 3), the 6-shop audit ([/audit](https://bad-seed.vercel.app/audit)), the four-state listing data ([/data](https://bad-seed.vercel.app/data)), and expert advice that changed the app (bottom). Video, about 0:50–2:07. |
 | **Design & Presentation** | One calm card with plain words, this Try-it list, and [/method](https://bad-seed.vercel.app/method), which explains every word the app uses. The video. |
 
 ## Inspiration
@@ -102,7 +103,7 @@ All code and all data processing were built during the event. First commit: Dec 
    6 shops on Dec 20, 2026. 2,181 matched a USDA plant. Then I opened each matching product page, kept it only if the page names
    the same species, and read each state's own rule about selling it. The app, the audit page and this write-up name no shop. The
    anonymized counts are in the repo (`public/data/audit-public.json`); the crawler and audit scripts live in my separate data folder.
-6. **Tests.** 305 automated tests (Vitest), including every review bug turned into a test.
+6. **Tests.** 445 automated tests (Vitest), including every review bug turned into a test.
 
 **No AI runs in the app or the extension.** Code makes every match and every verdict. (The shop audit's name reader has an
 optional Claude step; it was off for the 67-vs-12 test below.)
@@ -125,6 +126,25 @@ third set of made-up titles, so I don't count that score.
 
 ![How often I read the name right: the two test sets on /method](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/080/4-accuracy-test.jpg)
 
+**Listed plants I found for sale in four states** (read Dec 23, 2026; separate from the 6-shop audit above)
+
+I also checked 19 online plant sellers against four states' own official lists. A plant counts only if the page prints its listed
+scientific name (or a listed synonym), shows shipping to that state, and let me order it that day.
+
+| State | Listed plants found for sale, shipping to that state | What that state's list does |
+|---|---|---|
+| **Minnesota** | **6 of 62**, from 4 sellers | 4 are prohibited or restricted. The other 2 are "specially regulated": they can still be sold, with extra rules. |
+| **California** | **3 of 175**, from 2 sellers | A noxious weed list. Being on it is not by itself a ban on sales. |
+| Oregon | 1 to 3 of 133, from 1 to 2 sellers | The quarantine rule bars sales. 2 of the 3 are sold as tree or shrub seed. Oregon's rule exempts "agricultural seed" (defined in ORS 633.511). If the state reads that to cover them, the count is 1. |
+| Washington | 3 to 4 of 132, from 3 to 4 sellers | The quarantine rule bars sales. 1 of the 4 is common fennel, sold as seed for its leaves or for microgreens. The only fennel Washington's rule exempts is the bulbing kind. The microgreen pages don't say which kind theirs is. If the state exempts all of it, the count is 3. |
+
+Please don't add the states together: it's the same 19 sellers, and one listing can count in more than one state. The counts are
+small and depend on how strictly I read shipping. Minnesota's 6 would be 2 if I dropped pages that only name the states they don't
+ship to, and 14 if I counted every shop that just says it ships in the U.S. Claude, an AI assistant, read the pages by written
+rules, and no botanist has checked them. I bought nothing. I skipped 87 other sites, mostly because their rules don't allow this
+kind of reading, or because I couldn't find or read those rules. This doesn't say any seller broke a law. The data, the method and
+the limits are at [/data](https://bad-seed.vercel.app/data).
+
 ## Challenges I ran into
 - **"Banned" is a legal word.** Most lists are advice, not law, and even a noxious weed list doesn't always stop sales. I had to
   read each state's rule and keep the words honest: "Banned from sale" appears for only 12 states, each with the quoted line.
@@ -140,6 +160,8 @@ third set of made-up titles, so I don't count that score.
 measured a real problem.**
 - A real number from real shop pages: **6 of 74** listings that name a regulated plant leave open a state where its sale ban is in
   force today. And the fair side: **32 of 74** are blocked by the seller in every state where the plant is on a law list.
+- **6 of 62** Minnesota-listed plants and **3 of 175** California-listed plants found for sale with shipping to that state, as data
+  other people can download and check.
 - **67 right vs 12** for plain name matching, on names the reader never saw, and **88 right, 0 wrong** on a sealed set.
 - Advice from five experts is below; three of them changed the app within days.
 
@@ -151,6 +173,8 @@ measured a real problem.**
 
 ## What's next
 - Read the report office for more states (right now 3 have an email filled in).
+- Load Minnesota's official noxious weed list into the checker. My listing data uses it, but the checker has only the Minnesota
+  Invasive Species Advisory Council's list so far, so it says "advice, not a law" even for plants Minnesota restricts by law.
 - Load Arizona's and Massachusetts's own lists (today they get the federal list only).
 - Publish the extension on the Chrome Web Store so people don't need Developer mode.
 - Re-read the lists on a schedule; the date on every answer already shows when they were checked.
@@ -193,6 +217,7 @@ weed laws and state invasive-plant council lists for 48 states and Washington, D
 - Extension zip: https://bad-seed.vercel.app/bad-seed-extension.zip
 - How it decides: https://bad-seed.vercel.app/method
 - Shop audit: https://bad-seed.vercel.app/audit
+- Listing data for four states: https://bad-seed.vercel.app/data
 - Code: https://github.com/Vedu-2011/bad-seed
 
 Not legal advice. Check with your state agriculture office before you buy or sell.

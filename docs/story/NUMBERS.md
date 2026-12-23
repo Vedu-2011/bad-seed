@@ -1,6 +1,6 @@
 # NUMBERS — every number in DEVPOST.md and VIDEO.md, traced to a file
 
-Checked Tue Dec 22 2026 by ck6 against branch `next` @ 98f671e (same commit as `story` base).
+First checked Tue Dec 22 2026 by ck6 against branch `next` @ 98f671e. Rechecked Wed Dec 23 (ck6 085) against `next` @ b1bd488.
 App numbers were recomputed by running the app's own code (`lib/data.ts`, `lib/verdict.ts`, `lib/states.ts`) in a throwaway
 vitest probe on this commit (probe deleted, not committed). Audit and accuracy numbers come from the files below and match
 `~/Hackathons/_data/cracklehacks/audit/FACTS.md` (ck3's registry, rechecked by its `test_facts.py`).
@@ -22,13 +22,28 @@ Rule: if a file changes, change the write-up, never the other way round.
 | N12 | **3** states with a verified report email (CA, OR, WA) | What it does, Challenges, What's next | `lib/offices.ts` → `OFFICES` keys | read directly. Every other state: blank "To", draft links the list's source |
 | N13 | **48** states and D.C. with native-swap lists (was 45), **1,928** (was 1,768) plant-and-state swap lists | How I built it | `public-data/live/swaps_by_state.json` | probe: key count 45, sum of per-state plant counts 1768 (FACTS F06, F07). Rechecked Dec 23 after ash and elm came out: same counts. ck1 080 added 40 each for AR, CO, DC and KS |
 | N14 | **50** plants pasted at once | What it does | `lib/check.ts` → `MAX_LINES` | FACTS F45 |
-| N15 | **4 of 10** shops' Terms forbid bots, **2** more I couldn't read | Challenges | `docs/prep/SELLER-TERMS.md` | FACTS F40–F42 (and the "say 4 of 10, and 2 more" rule) |
-| N16 | **305** automated tests (was 225) · 161 in the Dec 22 video script · 122 in older drafts | How I built it, judge's map, video S10 | `tests/*.test.ts` | `npx vitest run` on next, Dec 23 2026 (ck1 070): 20 files, 200 passed. After ck1 080: 21 files, 225 tests. After ck1 100 (all branches together, Dec 23): 25 files, 305 tests. VIDEO.md, RECORDING-SCRIPT.md and video/narration.json now say 305 (ck6 080, Dec 23) |
+| N15 | **4 of 10** shops' Terms forbid bots, **2** more I couldn't read | Challenges | `~/Hackathons/_data/cracklehacks/private-prep/SELLER-TERMS.md` (moved out of the repo) | FACTS F40–F42 (and the "say 4 of 10, and 2 more" rule) |
+| N16 | **445** automated tests (was 305, 225) · 161 in the Dec 22 video script · 122 in older drafts | How I built it, judge's map, video S10 | `tests/*.test.ts` | `npx vitest run` on next, Dec 23 2026 (ck1 070): 20 files, 200 passed. After ck1 080: 21 files, 225 tests. After ck1 100 (all branches together, Dec 23): 25 files, 305 tests. On next @ b1bd488 (ck6 085, Dec 23): 29 files, 445 tests; DEVPOST, VIDEO, RECORDING-SCRIPT and narration.json say 445. **Recount after ck2-judge-walk and ck3-research-2 merge** |
 | N17 | **18 months** (Dr. Huebner's study) | Experts section | `docs/experts/EXPERTS.md` | her exact words, quoted in context |
 | N18 | **61%** of **1,285** invasive plants still sold, **1,330** sellers (Beaury et al. 2021) | Inspiration | cited paper, link opened by ck6 research step (see RUBRIC.md "Citations") | from the paper's abstract; see the citation note for the exact sentence |
 | N19 | **Dec 20, 2026** lists checked | What it does, video | `public-data/live/bundle.json` → `as_of` = 2026-12-20 | probe |
 | N21 | **2** places say "federal list only": Arizona and Massachusetts (was 8: AR, AZ, CO, DC, KS, KY, LA, MA) | /method coverage table, state picker | `data/state-lists.json` → `not_loaded`; `coverageFor()` in lib/stats.ts | Arizona's and Massachusetts's own sites turned away automated readers on Dec 23, so I skipped them instead of trusting old copies |
 | N20 | Demo-shop verdicts: PA tree of heaven = "Banned from sale in Pennsylvania"; CA Scotch broom = "On California's noxious weed list"; CA butterfly bush = "advice, not a law"; OR butterfly bush = "On Oregon's noxious weed list"; OR report To = info@oda.oregon.gov; Pacific ninebark = "Not on any list I check"; Mystery Vine = "Can't tell" | video shot list | `lib/demo-shop.ts` names, run through `verdictFor()` + `RUNG_LABEL` + `reportDraft()` on `bundle.json` | probe output, Dec 22 2026 |
+
+## Four-state listing research (N22–N26): NOT ON `next` YET
+Source: `origin/ck3-research-2:data/research/stats.json` @ 66b6eee, read Dec 23 2026 by ck6 085. `next` @ b1bd488 still has the older
+Minnesota + California file, so /data doesn't show Oregon and Washington until the planner merges ck3-research-2.
+**After the merge, re-check every row here against `data/research/stats.json` on next.** This study (19 sellers) is separate from
+the 6-shop audit (N1–N4). Never add the states together: it's the same 19 sellers, and one listing can count in several states.
+Lead with Minnesota and California. Oregon and Washington are always a range, with the caveat.
+
+| # | Number as written | Where it is used | Key in stats.json | Notes |
+|---|---|---|---|---|
+| N22 | Minnesota **6 of 62**, 4 sellers | opener, results, Accomplishments | `states[MN].plants_counted` / `listed_plants` / `sellers_counted` | 2 of the 6 are specially regulated and can still be sold with extra rules (`plants_counted_by_kind`). 2 without rows that rest on a list of excluded states (`if_exclusion_lists_not_counted`); 14 with general U.S. shipping counted (`if_general_us_shipping_counted`) |
+| N23 | California **3 of 175**, 2 sellers | opener, results, Accomplishments | `states[CA]`, same keys | Being on California's list is not by itself a sale ban. 1 and 8 under the other two shipping rules |
+| N24 | Oregon **1 to 3 of 133**, 1 to 2 sellers | results | low: `states[OR].open_question.plants_low` / `sellers_low`; high: `plants_counted` / `sellers_counted` | Low end if the state reads "agricultural seed" (ORS 633.511) to cover the 2 sold as tree or shrub seed |
+| N25 | Washington **3 to 4 of 132**, 3 to 4 sellers | results | same keys under `states[WA]` | Low end if the state exempts all fennel, not just the bulbing kind |
+| N26 | **19** sellers read, **87** skipped | opener, results | `sellers_checked`; sum of `sellers_skipped` (28 + 9 + 9 + 30 + 11) | Sellers are numbered, never named |
 
 ## Numbers I chose NOT to use
 - 81.7% precision / 74.4% recall: in the held-out JSON, but I only use the right / wrong / can't tell counts (N5).
