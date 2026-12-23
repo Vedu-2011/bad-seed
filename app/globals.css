@@ -28,7 +28,7 @@ a { color:var(--paper); text-decoration-thickness:2px; text-underline-offset:3px
 :where(main, footer) :where(p, li, dd, td, span, div) > a:not(:has(img)) { padding-block:3px; } /* a link in a line of text is at least 24px tall to click; the text does not move */
 /* on a touch screen it is 44px tall. The extra room is see-through, and position:relative keeps the next line of text from covering it */
 @media (pointer:coarse) {
-  :where(main, footer) :where(p, li, dd, td, span, div) > a:not(:has(img)) { position:relative; padding-block:calc(23px - .65em); }
+  :where(main, footer) :where(p, li, dd, td, span, div) > a:not(:has(img)) { position:relative; padding-block:calc(22.3px - .65em); }
   :where(main, footer) :where(p, li, dd, td, span, div) > a:not(:has(img)):focus-visible { padding-block:3px; } /* the keyboard ring hugs the link */
 }
 em { font-style:italic; }

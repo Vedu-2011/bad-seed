@@ -153,7 +153,7 @@ function reportPanel(v: Verdict, listing: string, pageUrl: string | undefined): 
   };
   const to = field("To", d.to, "input");
   if (!d.to) to.setAttribute("placeholder", "Find the address on the office page");
-  const office = el("div", "Office: ", "font-size:14px;line-height:1.4");
+  const office = el("div", "Office: ", "font-size:14px;line-height:1.4" + (isPhone() ? ";padding:10px 0" : ""));
   office.append(link(d.officeName, d.officePage));
   panel.append(office);
   const subject = field("Subject", d.subject, "input");
@@ -273,7 +273,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
     (next.querySelector(`#${STATE_ID}`) as HTMLElement | null)?.focus({ preventScroll: true }); // the same picker, so a keyboard keeps its place and the answer stays in view
   }));
   if (v.usda_symbol) {
-    const more = el("div", "", SMALL);
+    const more = el("div", "", SMALL + (phone ? ";padding:10px 0" : ""));
     more.append(link("USDA plant page", usdaUrl(v.usda_symbol)));
     card.append(more);
   }

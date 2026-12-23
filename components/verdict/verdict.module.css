@@ -55,6 +55,6 @@ textarea.field { min-height: 260px; font-family: ui-monospace, Menlo, monospace;
 /* A link alone on its line: 44px tall for thumbs. */
 .tap { display: inline-block; padding: 8px 0; }
 /* On a touch screen links in a list, or side by side in a sentence, get a 44px line each, so two never share the same spot. */
-@media (pointer: coarse) { .swaps li { padding: 8px 0; } .fixes li { padding: 11px 0; } .each { display: block; padding: 11px 0; } .dot { display: none; } }
+@media (pointer: coarse) { .swaps li { padding: 9px 0; } .small.office { margin-top: 14px; } .fixes li { padding: 11px 0; } .each { display: block; padding: 11px 0; } .dot { display: none; } }
 .small { font-size: 15px; opacity: .85; margin: 8px 0 0; }
 @media (min-width: 900px) { .card, .panel { padding: 22px 26px; } }

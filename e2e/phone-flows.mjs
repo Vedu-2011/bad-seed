@@ -23,7 +23,8 @@ const measure = () => {
   }
   const taps = [...document.querySelectorAll("a[href],button,summary,select,textarea,input:not([type=hidden])")].filter(seen);
   const boxes = taps.map((e) => (getComputedStyle(e).display === "inline" ? [...e.getClientRects()] : [e.getBoundingClientRect()]));
-  taps.forEach((e, i) => { const h = Math.min(...boxes[i].map((q) => q.height)), w = Math.max(...boxes[i].map((q) => q.width)); if (Math.round(h) < 44 || Math.round(w) < 44) o.small.push(`[${where(e)}] ${name(e)} ${Math.round(w)}x${Math.round(h)}`); });
+  taps.forEach((e, i) => { const h = Math.max(e.offsetHeight * (getComputedStyle(e).display !== "inline"), Math.min(...boxes[i].map((q) => q.height))), w = Math.max(e.offsetWidth, ...boxes[i].map((q) => q.width)); // (offset sizes: a button shrinks a little while it is pressed)
+    if (Math.round(h) < 44 || Math.round(w) < 44) o.small.push(`[${where(e)}] ${name(e)} ${Math.round(w)}x${Math.round(h)}`); });
   taps.forEach((a, i) => taps.slice(i + 1).forEach((z, k) => { if (where(a) !== where(z) || a.contains(z)) return; if (boxes[i].some((x) => boxes[i + 1 + k].some((y) => x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1))) o.overlap.push(`${name(a)} + ${name(z)}`); }));
   // Words the same color as the button under them, and a one-line box that cuts what it starts with (an email's subject line may run on).
   for (const e of taps) { const c = getComputedStyle(e); if (e.textContent.trim() && c.backgroundColor === c.color) o.invisible.push(name(e)); if (e.tagName === "INPUT" && !e.closest("details,#bad-seed-card") && e.scrollWidth > e.clientWidth + 1) o.cut.push(`box "${e.value}"`); }
