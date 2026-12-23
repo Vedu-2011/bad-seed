@@ -405,6 +405,8 @@ describe("P3 demo prices and the audit page", () => {
     expect(sum("open_and_sale_ban_in_force")).toBe(data.counts.open_and_sale_ban_in_force);
     expect(shops.map((s: Record<string, unknown>) => [s.shop, s.open_and_sale_ban_in_force])).toEqual(data.shops.map((s: Record<string, unknown>) => [s.shop, s.open_and_sale_ban_in_force]));
     expect(AUDIT.biggestShop).toBe("One shop gave 36 of the 74 listings and 3 of the 6 I found. Without it, it’s 3 of 38 (7.9%), at 2 of 5 shops.");
+    expect(sum("of_those_in_stock")).toBe(1);
+    expect(AUDIT.stock).toBe("5 of the 6 were sold out that day. I counted which states a page leaves open, not what was in stock.");
   });
   const PUBLIC_AUDIT = `${process.env.HOME}/Hackathons/_data/cracklehacks/audit/out/audit-public.json`;
   it.skipIf(!fs.existsSync(PUBLIC_AUDIT))("the published audit data is ck3's current public export, byte for byte", () => {

@@ -61,7 +61,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ## 4. Why don't you add the four states into one big number?
 
-**Say:** "Because it would count the same thing more than once. It's the same 19 sellers in every state, and one listing can count in more than one state. The lists also do different jobs: Oregon's and Washington's rules bar sales, but being on California's list isn't a sales ban by itself. So I give you each state on its own: 6 of 62 in Minnesota, 3 of 175 in California."
+**Say:** "Because it would count the same thing more than once. It's the same 19 sellers in every state, and one listing can count in more than one state. The lists also do different jobs: Oregon's and Washington's rules bar sales. California has a rule that bars selling its noxious weeds as nursery stock, but the 3 plants I found there were sold as seed, and I couldn't settle whether the rule covers seed. So I give you each state on its own: 6 of 62 in Minnesota, 3 of 175 in California."
 
 **Proof**
 - `stats.json`: `sellers_checked` 19; Minnesota `plants_counted` 6, `listed_plants` 62; California `plants_counted` 3, `listed_plants` 175.
@@ -90,7 +90,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ## 6. You found sellers offering listed plants. Why won't you name them?
 
-**Say:** "Because I can't show that anyone broke a law, and I don't want people to read it that way. I only read what the pages said on one day, and I never placed an order, so a shop could still block the sale at checkout. The public file numbers the sellers instead, and researchers can ask me for the full version."
+**Say:** "Because I can't show that anyone broke a law, and I don't want people to read it that way. I only read what the pages said on one day, and I never placed an order, so a shop could still block the sale at checkout. And 5 of the 6 were sold out the day I read them. The public file numbers the sellers instead, and researchers can ask me for the full version."
 
 **Proof**
 - `stats.json`: `seller_names` is "replaced with numbers".

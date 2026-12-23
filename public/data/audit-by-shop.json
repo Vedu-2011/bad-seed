@@ -4,32 +4,38 @@
   {
    "shop": "Shop A",
    "page_confirms_species": 10,
-   "open_and_sale_ban_in_force": 1
+   "open_and_sale_ban_in_force": 1,
+   "of_those_in_stock": 0
   },
   {
    "shop": "Shop B",
    "page_confirms_species": 11,
-   "open_and_sale_ban_in_force": 2
+   "open_and_sale_ban_in_force": 2,
+   "of_those_in_stock": 1
   },
   {
    "shop": "Shop C",
    "page_confirms_species": 3,
-   "open_and_sale_ban_in_force": 0
+   "open_and_sale_ban_in_force": 0,
+   "of_those_in_stock": 0
   },
   {
    "shop": "Shop D",
    "page_confirms_species": 7,
-   "open_and_sale_ban_in_force": 0
+   "open_and_sale_ban_in_force": 0,
+   "of_those_in_stock": 0
   },
   {
    "shop": "Shop E",
    "page_confirms_species": 36,
-   "open_and_sale_ban_in_force": 3
+   "open_and_sale_ban_in_force": 3,
+   "of_those_in_stock": 0
   },
   {
    "shop": "Shop F",
    "page_confirms_species": 7,
-   "open_and_sale_ban_in_force": 0
+   "open_and_sale_ban_in_force": 0,
+   "of_those_in_stock": 0
   }
  ]
 }
