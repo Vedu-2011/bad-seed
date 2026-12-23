@@ -92,7 +92,7 @@ describe("live check", () => {
     expect(read("recheck2.json")).not.toMatch(/https?:|www\.|\.com\b/);
   });
   it("says it plainly when rows changed, went away or were wrong", () => {
-    const l: LiveRecheck = { seed: 1, date_pt: "2026-12-23", hours_after_first_read: { from: 1, to: 3 }, counted_rows: 9, rows_checked: 2, pages_loaded: 2, rows: [{ row_id: "a", outcome: "same" }, { row_id: "b", outcome: "same" }] };
+    const l: LiveRecheck = { seed: 1, date_pt: "2026-12-23", hours_after_first_read: { from: 1, to: 3 }, counted_rows: 9, rows_checked: 2, pages_loaded: 2, other_shipping_line: 0, rows: [{ row_id: "a", outcome: "same" }, { row_id: "b", outcome: "same" }] };
     expect(liveSentence(l)).toContain("1 to 3 hours after the first read");
     expect(liveSentence(l)).toContain("All 2 matched");
     expect(liveSentence({ ...l, rows: [{ row_id: "a", outcome: "changed", what_changed: "price" }, { row_id: "b", outcome: "gone" }] })).toMatch(/0 matched on plant, price, stock and shipping; 1 had changed \(price\); 1 was gone\.$/);
