@@ -1,19 +1,33 @@
 # Merge checklist: next → main
 
-Updated Wed Dec 23 2026 (ck2 job 200, on top of jobs 120 and 130). Nothing here has been merged to main or deployed.
+Updated Wed Dec 23 2026 (ck1 job 500, on top of ck2 job 200). Nothing here has been merged to main or deployed.
 
-- **Ready to merge: YES.** Since the last list: phones got bigger tap targets and tidier pages, and the story numbers were counted
-  again from the data. The deploy still needs one extra build step (step 4 below).
-- **Code reviewed:** `16b1404370efeb459c312860e47fd7b533109255`. The commits on top of it change only files under docs/.
+- **Ready to merge: YES.** Since the last list: the paste box and the extension read whole shop titles, and `/method` shows their own
+  score. Before that: bigger tap targets on phones, and story numbers counted again from the data. The deploy still needs one extra build step (step 4 below).
+- **Code reviewed:** `8b44cdb`. The commits on top of it change only files under docs/. The name reader is frozen at `eac9168`: don't
+  change it before ck3's sealed test.
+- **Fix first in the write-up:** `docs/story/*` still gives the old reader's scores (27 / 9 / 64 and 36 / 1 / 63). The site shows the new ones.
 - **main today:** `af8dcb0` (merged and live since the last list: the live home says 517 and `/data` opens). It is an ancestor of next, so this is
   a fast-forward.
-- **Preview:** https://next--bad-seed-previews.netlify.app
+- **Preview:** https://next--bad-seed-previews.netlify.app (made before job 500, so it doesn't show the new reader)
 - **Merging still needs Vedhanth to say "merge".**
 
-`ck2-mobile` and `ck2-judge-bundle` are now in next. Not in next: `shipped-reader` (ck1 500), `ck8-store` (ck8), `ck3-research-3`
+`ck2-mobile`, `ck2-judge-bundle` and `shipped-reader` are now in next. Not in next: `ck8-store` (ck8), `ck3-research-3`
 and `ck3-titles-test` (ck3). If next gets any more code, run the gate again.
 
-## Gate, run for 16b1404
+## Gate, run for 8b44cdb (ck1 500)
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| Extension build, typecheck, `next build` | PASS | |
+| Tests | PASS | 719 of 719 tests, 38 files, run in groups of 5 files because the test compiler stopped on a busy Mac. No limit was changed. The 5 files that touch `/method` ran again after its last change |
+| Smoke and axe, 375 and 1440 | PASS | `/method`, `/result`, home and the demo shop only |
+| Phone check, 320 to 414 wide, and a tablet | PASS | Every stop clean at every width, `/method` too |
+| Real extension from the zip, headed Playwright Chromium | PASS | 8 demo listings, popup opens. A script can't press the real toolbar button |
+
+Not run again for this one: Lighthouse, the judge walk, the other routes in the smoke test, a real phone, real Chrome, Codex review.
+
+## Gate, run for 16b1404 (ck2 200)
 
 | Check | Result | Notes |
 | --- | --- | --- |
@@ -37,7 +51,7 @@ The live site already has 517, 85 lists and `/data`. These are new since main:
 - Phones and tablets: every link and button takes a tap over 44 px (all pages but `/method`), and the menu, card and lists fit at 320 px.
 - A wrong address gets a real page with a way back, instead of the plain error.
 - The card and the site say "The state says" before a quote, not "The law says", because some quotes come from the state's web page.
-- `/method` shows the paste box's own test score next to the shop audit reader's.
+- The paste box and the extension read whole shop titles, and `/method` shows their own test scores next to the shop audit reader's.
 - A new extension zip with the card changes. People who already loaded the old one must load it again.
 - The write-up, video script, claims and judge answers in `docs/story/`, with a script that recounts their numbers.
 
@@ -55,7 +69,7 @@ Counted again from the files on Dec 23, not copied from other docs.
 | Name test, set 1 (the shop audit's name reader, not the matcher in the app; see the ck6 140 handoff): 67 right, 15 wrong, 18 can't tell (rules, and with AI) | `public/benchmark/resolver-heldout.json`, `resolver-ai-heldout.json` (run earlier, not rerun after the job 130 name fixes) |
 | Name test, set 2: rules 88 / 0 / 12, with AI 89 / 0 / 11 | `resolver-frozen-sealed-v2.json`, `resolver-ai-sealed-v2.json` (same) |
 | /data: Minnesota 6 of 62 plants, 4 sellers; California 3 of 175, 2 sellers; Oregon 1 to 3 of 133; Washington 3 to 4 of 132 | `data/research/stats.json` |
-| 559 tests | this gate |
+| 719 tests | the 8b44cdb gate |
 
 ## Findings from job 120
 
@@ -76,8 +90,8 @@ Found and fixed while clearing these: a variety that Minnesota exempts was calle
 ('NCEA1' Fire Ball Seedless), a ™ or a patent number. A title that names an exempt variety next to words I can't place now says
 "Depends on the variety".
 
-Still open, medium, older than this job: a title with the common name first and the Latin name in brackets, like "Burning Bush (Euonymus
-alatus)", says "Can't tell". That is safe but easy for a judge to hit. It needs its own small job before the freeze.
+Fixed in job 500: a title with the common name first and the Latin name in brackets, like "Burning Bush (Euonymus alatus)", gets an answer
+when I know both names.
 
 ## Must NOT ship
 
@@ -95,7 +109,7 @@ site needs step 5. The Mac mini is not logged in to Vercel.
    ```bash
    cd ~/Hackathons/CrackleHacks && git fetch origin
    git rev-parse origin/main                      # af8dcb0…
-   git diff --name-only 16b1404 origin/next       # only files under docs/
+   git diff --name-only 8b44cdb origin/next       # only files under docs/
    git merge-base --is-ancestor origin/main origin/next && echo "fast-forward OK"
    ```
 3. Make a clean folder at that exact commit:
