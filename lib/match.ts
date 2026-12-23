@@ -24,6 +24,8 @@ export interface NameIndex {
   sureNames: Set<string>;
   /** Keys of names that mean another plant with a word in front ("prairie mimosa tree"), so they only count whole. */
   wholeNames: Set<string>;
+  /** Last words of common names ("fern", "ivy"): an unknown name that ends in one is probably a plant too. */
+  plantWords: Set<string>;
 }
 
 /** Name-only plants (not on any list) as [symbol, accepted, synonyms, common names]. */
@@ -31,6 +33,8 @@ interface Hit { taxon: Taxon; how: How; kind: Kind }
 
 export type NameOnly = [string, string, string[], string[]];
 
+/** Common names end in these too, but so does "with purple flowers". */
+const NOT_PLANT_WORD = /^(?:flowers?|roots?|fruits?|red|gold|white|beauty|plants?|variet(?:y|ies)|cultivars?)$/;
 export function buildIndex(taxa: Taxon[], extra: NameOnly[] = [], cultivars: CultivarData = DEFAULT_CULTIVARS): NameIndex {
   const byKey: NameIndex["byKey"] = new Map();
   const sciKeys = new Set<string>();
@@ -84,7 +88,8 @@ export function buildIndex(taxa: Taxon[], extra: NameOnly[] = [], cultivars: Cul
     const taxon = bySymbol.get(symbol);
     if (taxon) for (const n of names) { byKey.set(normalizeKey(n), [{ taxon, how: "exact", kind: "common" }]); sureNames.add(normalizeKey(n)); }
   }
-  return { byKey, sciKeys, bySymbol, listedNames, commaNames, cultivars, species: speciesWords(sciKeys), sureNames, wholeNames: new Set(SHARED.means.flatMap((m) => ("whole" in m && m.whole ? m.names.map(normalizeKey) : []))) };
+  const plantWords = new Set(all.flatMap((t) => t.common_names).flatMap((c) => normalizeKey(c).split(" ").slice(1).slice(-1)).filter((w) => !NOT_PLANT_WORD.test(w)));
+  return { plantWords, byKey, sciKeys, bySymbol, listedNames, commaNames, cultivars, species: speciesWords(sciKeys), sureNames, wholeNames: new Set(SHARED.means.flatMap((m) => ("whole" in m && m.whole ? m.names.map(normalizeKey) : []))) };
 }
 
 function speciesWords(sciKeys: Iterable<string>): NameIndex["species"] {
@@ -250,6 +255,8 @@ function belowSpecies(text: string, words: string[], index: NameIndex): BelowSpe
   return key ? { key, own: words[2], rest: cleanPlantName(text.replace(QUOTE_MARK, " ")).split(" ").slice(3).join(" "), typed: words[2] } : null;
 }
 
+/** Letters without a space for longer than any plant word: nothing to read, and slow to try. */
+const NO_WORD = /\p{L}{80}/u;
 const FROM_SEED = /\bseed(?:s|lings?)?\b/i;
 /** Seeds don't come true to a cultivar, so "'Aurea' seeds" keeps the word: a list that leaves 'Aurea' out doesn't leave its seeds out. */
 function withSeeds(m: NameMatch): NameMatch {
@@ -260,6 +267,7 @@ function withSeeds(m: NameMatch): NameMatch {
 
 /** Code decides the match. More than one candidate, or none → no match (never a guess). */
 export function matchName(input: string, index: NameIndex, opts: { suggest?: boolean } = {}): NameMatch {
+  if (NO_WORD.test(input)) return { input_text: input, proposed_name: "", usda_symbol: null, how: "none", confidence_note: "I couldn't find a plant with that name in my data." };
   return withSeeds(readName(input, index, opts));
 }
 
@@ -342,6 +350,9 @@ function readStretch(words: string[], index: NameIndex): Read | null {
   const text = trimShopWords(words, (s) => index.byKey.has(normalizeKey(s))).join(" ");
   const key = normalizeKey(text);
   if (!key || isShopWord(text)) return null;
+  // "Hedera helix with spider plant": a second plant, but the "plant" was just trimmed off.
+  const added = /\b(?:with|plus)\s+(\S+) plants?$/i.exec(words.join(" "));
+  if (added && !isShopWord(added[1])) return null;
   const { match, candidates } = plainMatch(text, index);
   if (match) return { match, sure: key.includes(" ") || index.sureNames.has(key) };
   return candidates.length ? { match: severalPlants(text, candidates), sure: false } : null;
@@ -357,9 +368,9 @@ function isShortLatin(words: string[], plant: string): boolean {
 }
 
 /** Looks like a Latin name even when it isn't in the data: a capital, then a small-letter word with a Latin ending ("Buxus sempervirens"). */
-const LATIN_SHAPE = /^[A-Z][a-z]{2,} [a-z]{2,}(?:us|um|a|is|ii|i|es|ens|ans|e|or|on)$/;
+const LATIN_SHAPE = /^[A-Z][a-z]{2,} [a-z]{2,}(?:us|um|a|is|ii|i|oides|assipes|ens|ans|e|or|on)$/;
 /** The same with only the endings an English word rarely has, for words in front of a common name. */
-const SURE_LATIN = /^[A-Z][a-z]{2,} [a-z]{3,}(?:us|um|is|ii|ae|oides|ens|ans|ata|ica|ora)$/;
+const SURE_LATIN = /(?:^|\s)[A-Z][a-z]{2,} [a-z]{3,}(?:us|um|is|ii|ae|oides|ens|ans|a)(?=\s|$)/;
 /** "Echinacea angustifolia E. purpurea": a second species, shortened, somewhere after the first. */
 function isOtherShortLatin(rest: string, genus: string, plant: Taxon, index: NameIndex): boolean {
   return [...rest.matchAll(/(?:^|\s)([A-Z])\.\s*([a-z]{3,})/g)].some(([, letter, second]) => {
@@ -367,12 +378,13 @@ function isOtherShortLatin(rest: string, genus: string, plant: Taxon, index: Nam
     if (/^(?:var|ssp|subsp|subvar|forma)$/.test(second) || !trimShopWords([second]).length || isShortLatin([letter, second], plant.accepted_name)) return false;
     // "Centaurea virgata subsp. squarrosa (syn. C. squarrosa)": an old name of the same plant.
     if (letter.toLowerCase() === genus[0] && lookup(`${genus} ${second}`, index).hit?.taxon.usda_symbol === plant.usda_symbol) return false;
-    return letter.toLowerCase() === genus[0] || (letter !== "L" && LATIN_SHAPE.test(`Xxx ${second}`));
+    if (letter === "L") return genus[0] === "l" && SURE_LATIN.test(`Xxx ${second}`); // "Lythrum salicaria L. purple flowers"
+    return letter.toLowerCase() === genus[0] || LATIN_SHAPE.test(`Xxx ${second}`);
   });
 }
 
 /**
- * "Hedera helix with Boston fern", "Acer rubrum not Norway maple": another name after the first one. "with pot", "with purple flowers" and
+ * "Hedera helix with Boston fern", "Acer rubrum not Norway maple": another plant after the first one. "with pot", "with Purple Flowers" and
  * "not subsp. americanus" are the same plant. Quoted cultivars are already out, so "not 'Aurea'" is only "not" here, and that is no kind I know.
  */
 function addsPlant(rest: string, index: NameIndex): boolean {
@@ -380,8 +392,9 @@ function addsPlant(rest: string, index: NameIndex): boolean {
   if (!m) return false;
   const added = trimShopWords(m[2].split(/\s+/).filter(Boolean));
   if (!added.length) return !/^(?:with|plus)$/i.test(m[1]);
-  const r = lookup(normalizeKey(added.join(" ")), index);
-  return !!r.hit || r.many || /^\p{Lu}/u.test(added[0]);
+  // "spider plant" loses its "plant" above, so the whole text is looked up too.
+  const known = [added.join(" "), m[2]].map((name) => lookup(normalizeKey(name), index)).some((r) => r.hit || r.many);
+  return known || (added.length > 1 && index.plantWords.has(normalizeKey(added[added.length - 1])));
 }
 
 /** A second Latin name after the first ("Lythrum salicaria Lythrum alatum"). The same plant said twice doesn't count. */

@@ -175,6 +175,7 @@ describe("a title never earns an exemption for a plant that isn't the exempt kin
     ["NJ", "Berberis thunbergii / not 'Aurea'"],
     ["PA", "Rhamnus frangula Columnaris / Rhamnus frangula Fine Line"],
     ["PA", "Rhamnus frangula + spiraea 'Fine Line'"],
+    ["MN", "Seedless Burning Bush 'Fire Ball'"], // the exempt kind is 'Fire Ball Seedless'; plain 'Fire Ball' is banned
     ["MN", "Euonymus alatus / not 'Fire Ball Seedless'"],
     // From the second review: two kinds in one title, a second plant after an old name, and seeds, which don't come true to a cultivar.
     ["NJ", "Berberis thunbergii syn. Berberis japonica not 'Aurea'"],
@@ -218,6 +219,12 @@ describe("a second plant without a separator in front stays Can't tell", () => {
     "Purple Coneflower | Butterfly Bush 1 gal",
     "Hedera helix with Boston Fern",
     "Acer rubrum not Norway Maple",
+    "Lavender (Lavandula angustifolia), English Ivy",
+    "Rosemary (Salvia rosmarinus), Burning Bush",
+    "Hosta (Hosta plantaginea), Burning Bush",
+    "Black Bamboo plus English Ivy",
+    "English Ivy (Hedera helix) with spider plant",
+    "Hedera helix with boston fern",
   ])("%s", (title) => {
     for (const index of [site, extension]) expect(read(title, index).usda_symbol).toBeNull();
   });
@@ -229,5 +236,32 @@ describe("a second plant without a separator in front stays Can't tell", () => {
     expect(read("Berberis thunbergii syn. Berberis japonica 'Aurea' 1 gal")).toMatchObject({ proposed_name: "Berberis thunbergii", cultivar_text: "Aurea" });
     expect(read("Mimosa tree (one rooted liner)").proposed_name).toBe("Albizia julibrissin");
     expect(read("One leaf cape tulip starter").proposed_name).toBe("Moraea flaccida"); // "one" is part of this name
+  });
+});
+
+describe("words about one plant don't hide its answer", () => {
+  it.each([
+    ["MN", "Euonymus alatus 'Compactus' with Red Fall Color", "BAN"],
+    ["OR", "Buddleja davidii with Purple Flowers", "LAW"],
+    ["OR", "Hedera helix 'Glacier' with White Edges", "LAW"],
+    ["NJ", "Berberis thunbergii 'Rose Glow' with Pink Leaves", "VAR"],
+    ["OR", "Hedera helix (Not Hardy)", "LAW"],
+    ["NJ", "Berberis thunbergii Red leaves", "VAR"],
+    ["OR", "Buddleja davidii Purple spikes", "LAW"],
+    ["OR", "Hedera helix Variegated leaves", "LAW"],
+    ["OR", "English Ivy - One Live Plant", "LAW"],
+    ["OR", "English Ivy, one each", "LAW"],
+    ["OR", "One English Ivy Plant", "LAW"],
+    ["OR", "Vinca minor - Common Periwinkle - Lot of 50", "NL"],
+    ["OR", "Lythrum salicaria L. purple flowers", "LAW"],
+    ["NJ", "Mimosa tree (one rooted liner)", "LAW"],
+    ["NJ", "One leaf cape tulip starter", "LAW"],
+  ])("%s: %s → %s", (state, title, rung) => {
+    for (const index of [site, extension]) expect(verdictFor(cleanPlantName(title), state, bundle, index).rung).toBe(rung);
+  });
+  it("one endless word is answered at once", () => {
+    const start = performance.now();
+    expect(read("a".repeat(8000)).usda_symbol).toBeNull();
+    expect(performance.now() - start).toBeLessThan(1000);
   });
 });

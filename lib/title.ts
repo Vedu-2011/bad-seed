@@ -1,13 +1,13 @@
 /** Reads the shop words around a plant name ("Potted …", "… / tag: … / local pickup"). Pure words and spelling, no plant data. */
 import { normalizeKey } from "./clean";
 
-/** Selling phrases that end a name. They go before single words are looked at, because "stock", "root" and "one" alone can be part of a name. */
-const PHRASE = /\b(?:in stock|local pickup|free shipping|bare[ -]?roots?|(?:botanical|scientific|latin|common|plant) name|one(?= (?:potted|rooted|bare|plant|starter|liner|plug|seedling|cutting|gal|gallon|quart|pot)\b)|(?:(?:usda|hardiness|growing) )*zones? ?\d+[ab]?(?: f\b)?(?: ?(?:[-–]|to\b) ?\d+[ab]?(?: f\b)?)?)(?![a-z\d])/gi;
+/** Selling phrases that end a name. They go before single words are looked at, because "stock" and "root" alone can be part of a name. */
+const PHRASE = /\b(?:in stock|local pickup|free shipping|bare[ -]?roots?|(?:botanical|scientific|latin|common|plant) name|lot of(?= \d)|(?:(?:usda|hardiness|growing) )*zones? ?\d+[ab]?(?: f\b)?(?: ?(?:[-–]|to\b) ?\d+[ab]?(?: f\b)?)?)(?![a-z\d])/gi;
 export const SEPARATOR = /[/•·—–|;:()[\]{}+*&]|(?:^|\s)-+(?=\s|$)/;
 /** Words that say how a plant is sold, never which plant it is. Left out on purpose: "native", "hardy", "dwarf", "no", "or", "with". */
 const SELLING = new Set(("pot pots potted gal gallon gallons qt quart quarts pt in inch inches cm mm ft foot feet pack packs pk container containers trade size "
   + "starter starters plug plugs liner liners rooted cell cells tray trays trellis single unit units listing plant plants live tag tags reads label labeled botanical "
-  + "retail nursery seedling seedlings cutting cuttings each ea sale").split(" "));
+  + "retail nursery seedling seedlings cutting cuttings one each ea sale").split(" "));
 /** Words for the kind of plant. After a name they add nothing ("Norway maple tree"); before one they may ("tree peony"). */
 const TYPE = new Set("tree trees shrub shrubs vine vines hedge seed seeds bulb bulbs".split(" "));
 
@@ -34,6 +34,8 @@ const AUTHOR_WITH_INITIALS = /&(?=\s*(?:\p{Lu}\.\s*)+(?:Gray|Robinson|Raven|Edga
 export const withoutAuthorMarks = (text: string): string => text.replace(/[()[\]{}]/g, " ").replace(/\s+/g, " ")
   .replace(AUTHOR_PAIRS, "$1 ").replace(AUTHOR_AFTER, " ").replace(AUTHOR_WITH_INITIALS, " ");
 
+/** "One-leaf Cape tulip" and "one-cone pine" are names. Any other "one" in front is how many you get. */
+const ONE_IN_NAME = /^one (?:leaf|nerved|cone|seed|flower|sided|spike)/;
 /** Only the last words are searched for a name, so a very long line stays quick. */
 const MAX_NAME_WORDS = 12;
 /** The words without the shop words at either end. Stops as soon as the rest is a known name, so "mimosa tree" keeps its "tree". */
@@ -42,7 +44,7 @@ export function trimShopWords(words: string[], isName: (text: string) => boolean
   const known = (at = from) => isName(words.slice(at, to).join(" "));
   // In "orange black-eyed Susan vine" the vine is part of the name, so the last words are looked at without the ones in front.
   const knownEnd = () => known() || words.slice(-MAX_NAME_WORDS).some((_, i, end) => { const at = words.length - end.length + i; return at > from && at < to - 1 && known(at); });
-  while (from < to && !known() && isShopWord(words[from])) from++;
+  while (from < to && !known() && isShopWord(words[from]) && !ONE_IN_NAME.test(normalizeKey(words.slice(from, from + 2).join(" ")))) from++;
   while (to > from && (isShopWord(words[to - 1]) || isTypeWord(words[to - 1])) && !knownEnd()) to--;
   return words.slice(from, to);
 }
@@ -77,7 +79,7 @@ export function isSlip(typed: string, right: string): boolean {
 const OTHER_THING = /\b(?:alternatives?|replacements?|substitutes?|instead|look[ -]?a?likes?|fake|faux|artificial|killers?|herbicides?)\b/i;
 /** Words in front of a common name that say the title is about something else ("alternative to …", "Norway maple or …", "stand for …"). */
 export const meansOtherBefore = (words: string): boolean =>
-  OTHER_THING.test(words) || /\b(?:not|non|spp?)\b/i.test(words) || /\b(?:and|or|no|to|than|for|with|from|like|vs|versus)\.?$/i.test(words.trim());
+  OTHER_THING.test(words) || /\b(?:not|non|spp?)\b/i.test(words) || /\b(?:and|or|no|to|than|for|with|plus|from|like|vs|versus)\.?$/i.test(words.trim());
 /**
  * The same after a Latin name: a stand-in, a second plant ("and Ilex verticillata"), or a cross with another species ("x scandens").
  * Quoted cultivars are already out of the words, so "'Compactus' and 'NCEA1' 2 pack" is only "and 2 pack" here, and that is one plant.
