@@ -9,6 +9,7 @@ const FILES: Record<string, string> = {
   "method.json": "application/json; charset=utf-8",
   "recheck.json": "application/json; charset=utf-8",
   "recheck2.json": "application/json; charset=utf-8",
+  "recheck3.json": "application/json; charset=utf-8",
   "methods-note.pdf": "application/pdf",
   "methods-note.md": "text/markdown; charset=utf-8",
   "CODEBOOK.md": "text/markdown; charset=utf-8",

@@ -31,7 +31,7 @@
     "rows_with_an_error": 4,
     "counted_rows_checked": 23,
     "counted_rows_with_an_error": 5,
-    "what_the_errors_were": "That is eight different rows. Six gave only the smallest size's price, and two missed a line about where the shop doesn't ship. None changed which rows count.",
+    "what_the_errors_were": "In the Oregon and Washington round, that was eight different rows. Six gave only the smallest size's price, and two missed a line about where the shop doesn't ship. None changed which rows count.",
     "changed_after": [
       "One shop's prices covered only its smallest size. 14 Washington rows now show the full range of sizes in stock. The same mistake was in 5 Minnesota and California rows that were not in the first check's sample, and those are fixed too.",
       "10 uncounted butterfly bush rows from one shop went from `us_general` to `excluded_states_listed`, because the page lists places it does not ship to and the state is not one. All 10 were sold out.",
@@ -39,6 +39,30 @@
       "One fennel row lost a note its page did not support, and eight rows for two butterfly bush cultivars now say that another shop prints them as hybrids.",
       "One Washington row went from `exact synonym` to `exact name`, because *Buddleja* and *Buddleia* are two spellings of one name.",
       "A separate review of the files led to clearer wording about Oregon's seed exemption, Washington's sale rule and butterfly bush hybrids. No counts changed."
+    ]
+  },
+  {
+    "states": [
+      "WI",
+      "MI",
+      "NY",
+      "PA"
+    ],
+    "seed": 20261226,
+    "date_pt": "2026-12-23",
+    "rows_total": 372,
+    "rows_checked": 38,
+    "rows_with_an_error": 7,
+    "counted_rows_checked": 59,
+    "counted_rows_with_an_error": 2,
+    "what_the_errors_were": "In the round for Wisconsin, Michigan, New York and Pennsylvania, it was eight different rows. Two were listings of another clematis that shares an old name with the listed one, two had a wrong or missing price, two missed what the shop says about shipping, and two had a note about a page that never loaded. Two of the eight changed the count: one New York row left it and one Wisconsin row joined it.",
+    "changed_after": [
+      "One counted New York listing for sweet autumn clematis describes a New Zealand clematis that shares an old name with it. It is now `other` and no longer counts. An uncounted listing with the same mix-up is `other` too. The plant still counts in New York through another shop.",
+      "One Wisconsin crown vetch listing went from `cant_tell` to `excluded_states_listed`. Its page names three states the shop does not ship to, and Wisconsin is not one. It now counts.",
+      "One shop's prices were missing or covered a three-pack. I read all of that shop's pages again, in every state's rows. 29 rows have a new price, and five rows that said `yes` for stock are really sold out. One of the five is an Oregon row. None of the five counted before.",
+      "Two more rows that had no price now have one.",
+      "Seven uncounted bush clover and reed canary grass rows from one shop went from `us_general` to `all_lower_48`, because their small bags are covered by the shop's free shipping line.",
+      "Three rows for pages that never loaded now say that the plant is known only from the web address."
     ]
   }
 ]

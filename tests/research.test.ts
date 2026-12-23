@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { computeStats, counts, FENNEL_NOTE, OREGON_SEED_NOTE, parseCsv, plantSpan, sellerSpan, publicRow, toCsv, publicName, PUBLIC_COLUMNS, type Method, type Row } from "../lib/research";
+import { computeStats, counts, FENNEL_NOTE, NY_REGULATED, OREGON_SEED_NOTE, PA_SEED_NOTE, parseCsv, plantSpan, sellerSpan, publicRow, toCsv, publicName, PUBLIC_COLUMNS, type Method, type Row } from "../lib/research";
 
 const dir = join(__dirname, "../data/research");
 const file = (f: string) => readFileSync(join(dir, f), "utf8");
@@ -73,6 +73,16 @@ describe("ranges for Oregon and Washington", () => {
     expect([plantSpan(s), sellerSpan(s)]).toEqual(["1 to 2", "1"]);
     expect(s.open_question!.caveat).toBe("1 of the 2 is Plantus testus, sold as seed for its leaves or for microgreens. The only fennel Washington's rule exempts is the bulbing kind. The microgreen pages don't say which kind theirs is. If the state exempts all of it, the count is 1.");
   });
+  it("Pennsylvania: takes out a plant whose only counted listing is seed", () => {
+    const s = stat("PA", [row({ notes: PA_SEED_NOTE }), row({ list_name: "Plantus alter", seller: "Other" })]);
+    expect([plantSpan(s), sellerSpan(s)]).toEqual(["1 to 2", "1 to 2"]);
+    expect(s.open_question!.caveat).toMatch(/^1 of the 2, Plantus testus, is in the count only because of seed\. .*7 Pa\. Code Chapter 111.* the count is 1\.$/);
+  });
+  it("a state with rows but nothing counted says zero", () => {
+    const s = stat("MI", [row({ available_when_checked: "no" })]);
+    expect([s.plants_counted, s.sellers_counted, s.fewest_without_one_seller, s.open_question]).toEqual([0, 0, 0, undefined]);
+    expect(s.headline).toBe("0 of 3 Michigan-listed plants found for sale with shipping to Michigan from 0 sellers, out of 5 I checked.");
+  });
   it("keeps a plant that also has a listing outside the question, so there is no range", () => {
     const s = stat("OR", [row({ notes: OREGON_SEED_NOTE }), row({ seller: "Other" })]);
     expect(s.open_question).toBeUndefined();
@@ -118,8 +128,8 @@ describe("the anonymous copy", () => {
 describe("the published files", () => {
   const stats = JSON.parse(file("stats.json"));
   it("stats.json is what the script computes today", () => expect(stats).toEqual(JSON.parse(JSON.stringify(computeStats(listings, lists, method)))));
-  it("covers all four states, and every listed entry is in one count or the other", () => {
-    expect(stats.states.map((s: { state: string }) => s.state)).toEqual(["MN", "CA", "OR", "WA"]);
+  it("covers all eight states, and every listed entry is in one count or the other", () => {
+    expect(stats.states.map((s: { state: string }) => s.state)).toEqual(["MN", "CA", "OR", "WA", "WI", "MI", "NY", "PA"]);
     for (const s of stats.states) {
       expect(s.listing_rows, s.state).toBeGreaterThan(0);
       expect(s.listed_plants + (s.weed_list_only?.listed_plants ?? 0)).toBe(lists.filter((l) => l.state === s.state).length);
@@ -134,6 +144,15 @@ describe("the published files", () => {
     expect(or.open_question.plants).toEqual(["Ailanthus altissima", "Cytisus scoparius"]);
     expect(wa.open_question.plants).toEqual(["Foeniculum vulgare"]);
     for (const s of stats.states) expect(s.headline.startsWith(`${plantSpan(s)} of ${s.listed_plants} `), s.state).toBe(true);
+  });
+  it("the four states added last: a zero for Michigan, and a range only for Pennsylvania", () => {
+    const [wi, mi, ny, pa] = stats.states.slice(4);
+    expect([wi, mi, ny, pa].map(plantSpan)).toEqual(["14", "0", "6", "4 to 5"]);
+    expect([wi, mi, ny, pa].map(sellerSpan)).toEqual(["9", "0", "5", "2 to 3"]);
+    expect([wi, mi, ny].map((s) => s.open_question)).toEqual([undefined, undefined, undefined]);
+    expect(pa.open_question.plants).toEqual(["Ailanthus altissima"]);
+    expect(ny.plants_counted_by_kind[NY_REGULATED] + ny.plants_counted_by_kind.Prohibited).toBe(ny.plants_counted);
+    for (const r of listings.filter((r) => r.state !== "PA")) expect(r.notes, r.row_id).not.toContain(PA_SEED_NOTE);
   });
   it("each state's outcomes add up to its rows", () => {
     for (const s of stats.states) expect(Object.values(s.rows_by_outcome as Record<string, number>).reduce((a, b) => a + b, 0)).toBe(s.listing_rows);

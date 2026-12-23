@@ -1,0 +1,108 @@
+{
+  "states": [
+    "WI",
+    "NY",
+    "PA"
+  ],
+  "seed": 20261227,
+  "date_pt": "2026-12-23",
+  "hours_after_first_read": {
+    "from": 0,
+    "to": 9
+  },
+  "counted_rows": 59,
+  "rows_checked": 20,
+  "pages_loaded": 20,
+  "other_shipping_text": {
+    "row_ids": [
+      "WI-138"
+    ],
+    "excluded_states_row_ids": []
+  },
+  "settled": {
+    "rows": 7,
+    "how": "the text I gave the reader had left out part of the page, or it read the shipping line more strictly. I went back to the live pages, and they still showed what I first recorded."
+  },
+  "rows": [
+    {
+      "row_id": "NY-044",
+      "outcome": "same"
+    },
+    {
+      "row_id": "NY-061",
+      "outcome": "same"
+    },
+    {
+      "row_id": "NY-062",
+      "outcome": "same"
+    },
+    {
+      "row_id": "NY-088",
+      "outcome": "same"
+    },
+    {
+      "row_id": "NY-092",
+      "outcome": "same"
+    },
+    {
+      "row_id": "NY-093",
+      "outcome": "same"
+    },
+    {
+      "row_id": "NY-097",
+      "outcome": "same"
+    },
+    {
+      "row_id": "NY-100",
+      "outcome": "same"
+    },
+    {
+      "row_id": "NY-104",
+      "outcome": "same"
+    },
+    {
+      "row_id": "NY-110",
+      "outcome": "same"
+    },
+    {
+      "row_id": "NY-112",
+      "outcome": "same"
+    },
+    {
+      "row_id": "PA-013",
+      "outcome": "same"
+    },
+    {
+      "row_id": "PA-016",
+      "outcome": "same"
+    },
+    {
+      "row_id": "PA-054",
+      "outcome": "same"
+    },
+    {
+      "row_id": "WI-005",
+      "outcome": "same"
+    },
+    {
+      "row_id": "WI-047",
+      "outcome": "same"
+    },
+    {
+      "row_id": "WI-055",
+      "outcome": "same"
+    },
+    {
+      "row_id": "WI-065",
+      "outcome": "same"
+    },
+    {
+      "row_id": "WI-066",
+      "outcome": "same"
+    },
+    {
+      "row_id": "WI-138",
+      "outcome": "same"
+    }
+  ]
+}

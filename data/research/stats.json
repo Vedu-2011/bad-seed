@@ -370,14 +370,14 @@
         "Restricted": 63
       },
       "listing_rows": 163,
-      "rows_counted": 17,
-      "plants_counted": 13,
-      "sellers_counted": 8,
+      "rows_counted": 18,
+      "plants_counted": 14,
+      "sellers_counted": 9,
       "sellers_with_any_row": 17,
       "plants_counted_by_kind": {
         "Prohibited": 3,
         "Prohibited or restricted, by county": 1,
-        "Restricted": 9
+        "Restricted": 10
       },
       "plants": [
         {
@@ -408,6 +408,16 @@
           "sellers": 1,
           "evidence": [
             "names_state"
+          ]
+        },
+        {
+          "list_name": "Coronilla varia",
+          "list_common": "Crown vetch",
+          "list_kind": "Restricted",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "excluded_states_listed"
           ]
         },
         {
@@ -513,21 +523,21 @@
         }
       ],
       "rows_by_outcome": {
-        "counted": 17,
+        "counted": 18,
         "not_an_exact_match": 73,
         "does_not_ship_to_state": 13,
-        "shipping_cant_tell": 58,
+        "shipping_cant_tell": 57,
         "ships_but_not_in_stock": 2
       },
-      "if_general_us_shipping_counted": 28,
-      "if_sold_out_counted": 15,
+      "if_general_us_shipping_counted": 26,
+      "if_sold_out_counted": 16,
       "if_seasonal_not_counted": {
-        "plants": 10,
-        "sellers": 7
+        "plants": 11,
+        "sellers": 8
       },
       "if_exclusion_lists_not_counted": 9,
-      "fewest_without_one_seller": 10,
-      "headline": "13 of 145 Wisconsin-listed plants found for sale with shipping to Wisconsin from 8 sellers, out of 19 I checked."
+      "fewest_without_one_seller": 11,
+      "headline": "14 of 145 Wisconsin-listed plants found for sale with shipping to Wisconsin from 9 sellers, out of 19 I checked."
     },
     {
       "state": "MI",
@@ -570,7 +580,7 @@
         "Regulated (may be sold with a warning label)": 6
       },
       "listing_rows": 121,
-      "rows_counted": 32,
+      "rows_counted": 31,
       "plants_counted": 6,
       "sellers_counted": 5,
       "sellers_with_any_row": 16,
@@ -593,11 +603,10 @@
           "list_name": "Clematis terniflora",
           "list_common": "Japanese Virgin's Bower",
           "list_kind": "Regulated (may be sold with a warning label)",
-          "listings": 2,
-          "sellers": 2,
+          "listings": 1,
+          "sellers": 1,
           "evidence": [
-            "excluded_states_listed",
-            "names_state"
+            "excluded_states_listed"
           ]
         },
         {
@@ -644,20 +653,20 @@
         }
       ],
       "rows_by_outcome": {
-        "counted": 32,
-        "not_an_exact_match": 24,
+        "counted": 31,
+        "not_an_exact_match": 26,
         "does_not_ship_to_state": 29,
-        "shipping_cant_tell": 19,
+        "shipping_cant_tell": 18,
         "ships_but_not_in_stock": 17
       },
-      "if_general_us_shipping_counted": 10,
+      "if_general_us_shipping_counted": 8,
       "if_sold_out_counted": 8,
       "if_seasonal_not_counted": {
         "plants": 6,
         "sellers": 4
       },
-      "if_exclusion_lists_not_counted": 4,
-      "fewest_without_one_seller": 5,
+      "if_exclusion_lists_not_counted": 3,
+      "fewest_without_one_seller": 4,
       "headline": "6 of 75 New York-listed plants found for sale with shipping to New York from 5 sellers, out of 19 I checked."
     },
     {
@@ -753,7 +762,7 @@
         "plants": [
           "Ailanthus altissima"
         ],
-        "caveat": "1 of the 5, Tree-of-heaven, is sold only as seed. Pennsylvania's law (3 Pa.C.S. 1511(c)) sends the seed of noxious weeds to the state's seed rule, 7 Pa. Code Chapter 111, and that rule doesn't name this plant. If the state reads that to allow the seed, the count is 4."
+        "caveat": "1 of the 5, Tree-of-heaven, is in the count only because of seed. Pennsylvania's law (3 Pa.C.S. 1511(c)) sends the seed of noxious weeds to the state's seed rule, 7 Pa. Code Chapter 111, and that rule doesn't name this plant. If the state reads that to allow the seed, the count is 4."
       },
       "headline": "4 to 5 of 164 Pennsylvania-listed plants found for sale with shipping to Pennsylvania from 2 to 3 sellers, out of 19 I checked."
     }

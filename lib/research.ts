@@ -87,7 +87,9 @@ export const PUBLIC_NOTES = [
   "The page misspells the scientific name.",
   "The page sells cuttings for grafting from several mulberry kinds together.",
   "A variety the list does not name.",
-  "The page would not load for me, so its stock and price are not recorded.",
+  "The page would not load for me, so the plant is known only from its web address and no stock or price is recorded.",
+  "The page describes a New Zealand clematis that shares an old name with the listed plant, so it is kept out of the counts.",
+  "The price is for the first of two sizes.",
 ];
 
 /** Letters only, with "subsp." read as "ssp.": pages and the USDA list write it both ways. */
@@ -148,7 +150,7 @@ const isAre = (k: number) => (k === 1 ? "is" : "are");
 const OPEN_QUESTIONS: Record<string, { note: string; why: (q: Question) => string }> = {
   OR: { note: OREGON_SEED_NOTE, why: (q) => `${q.out.length} of the ${q.high} ${isAre(q.out.length)} sold as tree or shrub seed. Oregon's rule exempts "agricultural seed" (defined in ORS 633.511). If the state reads that to cover them, the count is ${q.low}.` },
   WA: { note: FENNEL_NOTE, why: (q) => `${q.out.length} of the ${q.high} ${isAre(q.out.length)} ${q.out.map((p) => p.list_common).join(", ")}, sold as seed for its leaves or for microgreens. The only fennel Washington's rule exempts is the bulbing kind. The microgreen pages don't say which kind theirs is. If the state exempts all of it, the count is ${q.low}.` },
-  PA: { note: PA_SEED_NOTE, why: (q) => `${q.out.length} of the ${q.high}, ${q.out.map((p) => p.list_common).join(", ")}, ${isAre(q.out.length)} sold only as seed. Pennsylvania's law (3 Pa.C.S. 1511(c)) sends the seed of noxious weeds to the state's seed rule, 7 Pa. Code Chapter 111, and that rule doesn't name ${q.out.length === 1 ? "this plant" : "these plants"}. If the state reads that to allow the seed, the count is ${q.low}.` },
+  PA: { note: PA_SEED_NOTE, why: (q) => `${q.out.length} of the ${q.high}, ${q.out.map((p) => p.list_common).join(", ")}, ${isAre(q.out.length)} in the count only because of seed. Pennsylvania's law (3 Pa.C.S. 1511(c)) sends the seed of noxious weeds to the state's seed rule, 7 Pa. Code Chapter 111, and that rule doesn't name ${q.out.length === 1 ? "this plant" : "these plants"}. If the state reads that to allow the seed, the count is ${q.low}.` },
 };
 export const span = (low: number, high: number) => (low === high ? `${high}` : `${low} to ${high}`);
 /** "3" for a firm count, "1 to 3" where a state has an open question. */
@@ -267,7 +269,7 @@ export function recheckTotal(rounds: Recheck[]): Recheck {
  * Only row ids and outcomes. "changed" and "gone" say what the shop did after the first read. "first_read_wrong" says the first read was a mistake.
  */
 export type LiveOutcome = "same" | "changed" | "gone" | "first_read_wrong";
-export type LiveRecheck = { /** The states this round drew from. */ states: string[]; seed: number; date_pt: string; hours_after_first_read: { from: number; to: number }; counted_rows: number; rows_checked: number; pages_loaded: number; /** Rows where the second reader rested "ships to the state" on another kind of shipping text than the first, and the ones among them where either reader used a list of excluded states. */ other_shipping_text: { row_ids: string[]; excluded_states_row_ids: string[] }; rows: { row_id: string; outcome: LiveOutcome; what_changed?: string }[] };
+export type LiveRecheck = { /** The states this round drew from. */ states: string[]; seed: number; date_pt: string; hours_after_first_read: { from: number; to: number }; counted_rows: number; rows_checked: number; pages_loaded: number; /** Rows where the second reader rested "ships to the state" on another kind of shipping text than the first, and the ones among them where either reader used a list of excluded states. */ other_shipping_text: { row_ids: string[]; excluded_states_row_ids: string[] }; /** How many rows the two reads did not settle by themselves, and how I settled them. */ settled?: { rows: number; how: string }; rows: { row_id: string; outcome: LiveOutcome; what_changed?: string }[] };
 /** Both live rounds together. Each drew its own random sample from its own states' counted rows. */
 export function liveTotal(rounds: LiveRecheck[]): LiveRecheck {
   const sum = (k: "counted_rows" | "rows_checked" | "pages_loaded") => rounds.reduce((a, r) => a + r[k], 0);
@@ -276,6 +278,7 @@ export function liveTotal(rounds: LiveRecheck[]): LiveRecheck {
     hours_after_first_read: { from: Math.min(...rounds.map((r) => r.hours_after_first_read.from)), to: Math.max(...rounds.map((r) => r.hours_after_first_read.to)) },
     other_shipping_text: { row_ids: rounds.flatMap((r) => r.other_shipping_text.row_ids), excluded_states_row_ids: rounds.flatMap((r) => r.other_shipping_text.excluded_states_row_ids) },
     rows: rounds.flatMap((r) => r.rows),
+    settled: rounds.find((r) => r.settled)?.settled,
   };
 }
 export const liveCount = (l: LiveRecheck, o: LiveOutcome) => l.rows.filter((r) => r.outcome === o).length;
@@ -286,7 +289,7 @@ export function liveSentence(l: LiveRecheck, named = false): string {
   const what = [...new Set(l.rows.filter((r) => r.outcome === "changed").map((r) => r.what_changed ?? "see the file"))].join(", ");
   const rest = [changed && `${changed} had changed (${what})`, gone && `${gone} ${gone === 1 ? "was" : "were"} gone`, wrong && `${wrong} ${wrong === 1 ? "was" : "were"} wrong the first time and ${wrong === 1 ? "is" : "are"} fixed`].filter(Boolean);
   const result = same === l.rows_checked ? `All ${same} matched: same plant, same price, still open to order, still shipping to the state.` : `${same} matched on plant, price, stock and shipping; ${rest.join("; ")}.`;
-  return `I also loaded ${l.rows_checked} of the ${l.counted_rows} rows behind the headline numbers${where} again from the live shops, picked at random with at least two per state that has any (${l.pages_loaded} listing pages, since one page can count in several states), ${from === to ? `about ${from}` : `${from} to ${to}`} hours after the first read. An AI reader that hadn't seen the first answers read them. ${result} This can't find plants I missed.`;
+  return `I also loaded ${l.rows_checked} of the ${l.counted_rows} rows behind the headline numbers${where} again from the live shops, picked at random with at least two per state that has any (${l.pages_loaded} listing pages, since one page can count in several states), ${from === to ? `about ${from}` : `${from} to ${to}`} hours after the first read. An AI reader that hadn't seen the first answers read them. ${result}${l.settled ? ` For ${l.settled.rows} of them, ${l.settled.how}` : ""} This can't find plants I missed.`;
 }
 /** How far the two readers differed on which shipping text settles it. Only lists of excluded states have their own row in the sensitivity numbers. */
 export function shippingTextSentence(l: LiveRecheck): string {
