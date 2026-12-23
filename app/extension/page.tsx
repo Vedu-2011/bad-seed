@@ -23,7 +23,7 @@ export default function Extension() {
       <p>No install, or on a phone? <Link href="/demo-shop">Try the card on the made-up demo shop.</Link></p>
       <h2>Privacy</h2>
       <p>It only reads the page you have open, on your computer. It never opens other pages, clicks, or adds to a cart. It sends nothing anywhere. “Report this listing” only writes a draft; you send it yourself.</p>
-      <p className="note">Lists: the federal noxious weed list plus {states}, with the source and date on every flagged answer. <Link href="/method">How I decide</Link></p>
+      <p className="note">Lists: the federal noxious weed list plus {states}, with the source and the day I read it on every flagged answer. <Link href="/method">How I decide</Link></p>
     </>
   );
 }

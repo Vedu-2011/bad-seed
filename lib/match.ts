@@ -72,6 +72,10 @@ export function buildIndex(taxa: Taxon[], extra: NameOnly[] = [], cultivars: Cul
     const genus = (byKey.get(key) ?? []).filter((h) => h.taxon.usda_symbol === symbol);
     if (genus.length) byKey.set(key, genus);
   }
+  for (const { names, symbol } of SHARED.means) {
+    const taxon = bySymbol.get(symbol);
+    if (taxon) for (const n of names) byKey.set(normalizeKey(n), [{ taxon, how: "exact", kind: "common" }]);
+  }
   return { byKey, sciKeys, bySymbol, listedNames, commaNames, cultivars };
 }
 
@@ -302,6 +306,8 @@ function headMatch(words: string[], typed: string[], index: NameIndex): Omit<Nam
 }
 
 const MAX_VARIETY_WORDS = 3;
+/** Words that often mark a different plant, not a variety: "native burning bush" is not a kind of the invasive one. */
+const ORIGIN = /^(?:native|american|eastern|western|northern|southern|canadian)$/i;
 /**
  * Shop titles often put a trade name before the plant type: "Pink Cascade Butterfly Bush".
  * If the last 2+ words are a COMMON name for exactly one plant and at most 3 words come before it, check that plant
@@ -324,6 +330,9 @@ function tailMatch(words: string[], typed: string[], index: NameIndex, quoted: s
         return { proposed_name: r.hit.taxon.accepted_name, usda_symbol: r.hit.taxon.usda_symbol, how: "exact", cultivar_text: variety, confidence_note: `I read “${variety}” as a named variety of ${r.hit.taxon.accepted_name}.` };
       }
       const plantType = shown.slice(start).join(" ").toLowerCase();
+      if (words.slice(0, start).every((w) => ORIGIN.test(w))) {
+        return { proposed_name: "", usda_symbol: null, how: "none", confidence_note: `“${variety}” in front of “${plantType}” can mean a different plant, often a native one, so I won't guess. Type the scientific name to check it.` };
+      }
       return {
         proposed_name: r.hit.taxon.accepted_name, usda_symbol: r.hit.taxon.usda_symbol, how: "exact", variety_text: variety,
         confidence_note: `I read “${variety}” as a variety name and checked the plant type, ${plantType}.`,

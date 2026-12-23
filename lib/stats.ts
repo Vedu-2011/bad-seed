@@ -1,10 +1,10 @@
 import type { DataBundle } from "./schema";
 import { currentRows } from "./dates";
-import { effectOf, isSeedOnly } from "./copy";
+import { effectOf, isSeedOnly, readWords } from "./copy";
 import { pickerStates, stateName } from "./states";
 
-/** `label` is the picker text: the name, plus "(federal list only)" when the state has no lists of its own. */
-export interface StateStat { name: string; label: string; plants: number; lists: number }
+/** `label` is the picker text: the name, plus "(federal list only)" when the state has no lists of its own. `checked` is when I read these lists. */
+export interface StateStat { name: string; label: string; plants: number; lists: number; checked: string }
 
 /**
  * Distinct plants and lists the checker uses for each state: that state's rows plus the federal list.
@@ -16,7 +16,7 @@ export function statsFor(b: DataBundle, states: [string, string][], today: strin
   const out: Record<string, StateStat> = {};
   for (const [code, label] of states) {
     const rows = used.filter((e) => e.state === code || e.state === "US");
-    out[code] = { name: stateName(code), label, plants: new Set(rows.map((e) => e.usda_symbol)).size, lists: new Set(rows.map((e) => e.list_name)).size };
+    out[code] = { name: stateName(code), label, plants: new Set(rows.map((e) => e.usda_symbol)).size, lists: new Set(rows.map((e) => e.list_name)).size, checked: readWords(rows, b.as_of) };
   }
   return out;
 }

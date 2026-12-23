@@ -1,0 +1,79 @@
+import fs from "node:fs";
+import { describe, expect, it } from "vitest";
+import data from "../data/state-lists.json";
+import { loadBundle, loadIndex } from "../lib/data";
+import { compactBundle, expandBundle } from "../lib/ext-bundle";
+import { indexFor, nameOnlyFor, type NameOnly } from "../lib/match";
+import { parseCsv } from "../lib/research";
+import { verdictFor } from "../lib/verdict";
+
+// Job 130: the checker uses the same official Minnesota list as the /data page (data/research/state-lists.csv).
+const bundle = loadBundle();
+const index = loadIndex();
+const v = (name: string, st = "MN") => verdictFor(name, st, bundle, index, "2026-12-23");
+const LIST = "Minnesota Department of Agriculture Noxious Weed List";
+const official = parseCsv(fs.readFileSync("data/research/state-lists.csv", "utf8")).filter((r) => r.state === "MN");
+const barred = official.filter((r) => /^(Prohibited|Restricted)/.test(r.list_kind));
+const special = official.filter((r) => r.list_kind === "Specially regulated");
+
+describe("Minnesota's official noxious weed list", () => {
+  it("has 55 prohibited or restricted plants and 7 specially regulated ones, and the checker has the same 62 lines", () => {
+    expect([barred.length, special.length]).toEqual([55, 7]);
+    const loaded = data.lists.filter((l) => l.state === "MN").flatMap((l) => l.rows.map((r) => r.listed_as));
+    expect([...loaded].sort()).toEqual(official.map((r) => r.list_entry).sort());
+  });
+  it("every one of the 55 says law with the official list on top, never advice or 'not on any list'", () => {
+    // These two rows leave some kinds out in their own words, so the answer is "some kinds", still from the law list.
+    const SOME = ["Berberis thunbergii", "Pastinaca sativa"];
+    for (const r of barred) {
+      const x = v(r.list_name);
+      expect([r.list_name, x.rung]).toEqual([r.list_name, SOME.includes(r.list_name) ? "VAR" : "BAN"]);
+      expect(x.top, r.list_name).toMatchObject({ list_name: LIST, state: "MN", listed_as: r.list_entry, as_of: "2026-01-30" });
+      expect(x.reason, r.list_name).not.toMatch(/advice|not on any list/i);
+    }
+  });
+  it.each(["Tree of heaven", "Red hailstone", "Goldencreeper", "Thladiantha dubia", "Creeping meadow foxtail", "Alopecurus arundinaceus", "Golden honeysuckle vine", "Hooked hair hops", "Winged burning bush", "Crown vetch", "Non-native phragmites", "Spotted knapweed"])("%s may not be sold, in the state's own words", (name) => {
+    const x = v(name);
+    expect(x.rung).toBe("BAN");
+    expect(x.reason).toMatch(/sold in Minnesota|May not be sold/);
+  });
+  it("the 7 specially regulated plants are never called banned: 6 are allowed with rules, and corktree depends on the kind", () => {
+    for (const r of special) expect([r.list_name, v(r.list_name).rung]).toEqual([r.list_name, r.list_name === "Phellodendron amurense" ? "VAR" : "REG"]);
+    expect(v("Rowan mountain ash").name).toBe("Sorbus aucuparia");
+  });
+  it("the varieties Minnesota exempts are not called banned; another variety of the same plant is", () => {
+    for (const name of ["Euonymus alatus 'Fire Ball Seedless'", "Euonymus alatus 'ZeroSeed'", "Caragana arborescens 'Jefarb'", "Berberis thunbergii 'Mini Maroon'"]) {
+      const x = v(name);
+      expect([name, x.rung]).toEqual([name, "ADV"]);
+      expect(x.reason).toMatch(/exempt variety/);
+    }
+    expect(v("Euonymus alatus 'Compactus'").rung).toBe("BAN");
+  });
+  it("no longer says the noxious weed list is missing, and says the water-plant list is", () => {
+    expect(bundle.missing_lists!.MN.map((m) => m.kind)).toEqual(["water"]);
+  });
+});
+
+describe("eastern burning bush is the native wahoo", () => {
+  const other = JSON.parse(fs.readFileSync("public-data/live/names_other.json", "utf8")) as NameOnly[];
+  const ext = expandBundle(JSON.stringify(compactBundle({ ...bundle, name_only: nameOnlyFor(bundle, other) }, {}))).bundle;
+  const extIndex = indexFor(ext);
+  it.each(["MN", "CA", "PA", "WI", "MA"])("%s: never reads as Euonymus alatus, on the site or in the extension", (st) => {
+    for (const name of ["Eastern burning bush", "eastern burningbush", "Eastern Burning Bush"]) {
+      const x = v(name, st);
+      expect([x.name, x.rung]).toEqual(["Euonymus atropurpureus", "NL"]);
+      const y = verdictFor(name, st, ext, extIndex, "2026-12-23");
+      expect([y.name, y.rung]).toEqual([x.name, x.rung]);
+    }
+  });
+  it("burning bush and winged burning bush are still the invasive one", () => {
+    for (const name of ["Burning bush", "Winged burning bush"]) expect(v(name).name).toBe("Euonymus alatus");
+  });
+  it("an origin word alone is never read as a variety of a listed plant", () => {
+    for (const name of ["Native burning bush", "American burning bush"]) {
+      expect(v(name).rung).toBe("CT");
+      expect(v(name).reason).toMatch(/different plant/);
+    }
+    expect(v("Pink Cascade Butterfly Bush", "OR").usda_symbol).toBe("BUDA2"); // a trade name still is
+  });
+});

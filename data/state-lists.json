@@ -360,9 +360,133 @@
     {"name": "Solanum tampicense", "common": "aquatic soda apple", "listed_as": "Solanum tampicense (aquatic soda apple)"},
     {"name": "Urochloa mutica", "common": "paragrass", "listed_as": "Urochloa mutica (paragrass)"}
    ]
+  },
+  {
+   "state": "MN",
+   "list_name": "Minnesota Department of Agriculture Noxious Weed List",
+   "list_kind": "state_noxious",
+   "legal_effect": "sale_ban",
+   "source_url": "https://www.lrl.mn.gov/docs/2026/mandated/260239.pdf",
+   "as_of": "2026-01-30",
+   "read_on": "2026-12-23",
+   "where_in_source": "Prohibited Noxious Weeds, pages 1 and 2",
+   "note": "Land plants only. The state's separate list of prohibited invasive water plants (Minnesota Rules, part 6216.0250) is not loaded. The rows match data/research/state-lists.csv.",
+   "sale_quote": "These species cannot be transported illegally, propagated, or sold in Minnesota.",
+   "sale_quote_where": "Prohibited Noxious Weeds, page 1",
+   "rows": [
+    {"name": "Cynanchum louiseae", "common": "Black swallow-wort", "listed_as": "Black swallow-wort – Cynanchum louiseae Kartesz & Gandhi"},
+    {"name": "Centaurea jacea", "common": "Brown knapweed", "listed_as": "Brown knapweed – Centaurea jacea L."},
+    {"name": "Dipsacus fullonum", "common": "Common teasel", "listed_as": "Common teasel – Dipsacus fullonum L."},
+    {"name": "Dipsacus laciniatus", "common": "Cutleaf teasel", "listed_as": "Cutleaf teasel – Dipsacus laciniatus L."},
+    {"name": "Linaria dalmatica", "common": "Dalmatian toadflax", "listed_as": "Dalmatian toadflax – Linaria dalmatica (L.) Mill."},
+    {"name": "Centaurea diffusa", "common": "Diffuse knapweed", "listed_as": "Diffuse knapweed – Centaurea diffusa L."},
+    {"name": "Heracleum mantegazzianum", "common": "Giant hogweed", "listed_as": "Giant hogweed* – Heracleum mantegazzianum Sommier & Levier"},
+    {"name": "Lonicera japonica", "common": "Golden honeysuckle vine (formerly Japanese honeysuckle)", "listed_as": "Golden honeysuckle vine (formerly Japanese honeysuckle) – Lonicera japonica Thunb.", "also_called": ["Golden honeysuckle vine"]},
+    {"name": "Digitalis lanata", "common": "Grecian foxglove", "listed_as": "Grecian foxglove – Digitalis lanata Ehrh."},
+    {"name": "Humulus japonicus", "common": "Hooked hair hops (formerly Japanese hops)", "listed_as": "Hooked hair hops (formerly Japanese hops) – Humulus japonicus Siebold & Zucc.", "also_called": ["Hooked hair hops"]},
+    {"name": "Sorghum halepense", "common": "Johnsongrass", "listed_as": "Johnsongrass* – Sorghum halepense L."},
+    {"name": "Cynanchum rossicum", "common": "Pale swallow-wort", "listed_as": "Pale swallow-wort – Cynanchum rossicum Kleopow"},
+    {"name": "Amaranthus palmeri", "common": "Palmer amaranth", "listed_as": "Palmer amaranth – Amaranthus palmeri S. Watson"},
+    {"name": "Thladiantha dubia", "common": "Red hailstone/goldencreeper", "listed_as": "Red hailstone/goldencreeper – Thladiantha dubia Bunge", "also_called": ["Red hailstone", "Goldencreeper"]},
+    {"name": "Microstegium vimineum", "common": "Stiltgrass", "listed_as": "Stiltgrass – Microstegium vimineum"},
+    {"name": "Ailanthus altissima", "common": "Tree of heaven", "listed_as": "Tree of heaven – Ailanthus altissima (Mill.) Swingle"},
+    {"name": "Centaurea solstitialis", "common": "Yellow starthistle", "listed_as": "Yellow starthistle* – Centaurea solstitialis L."},
+    {"name": "Polygonum x bohemicum", "common": "Bohemian knotweed", "listed_as": "Bohemian knotweed – Polygonum x bohemicum (J. Chrtek & Chrtkova) Zika & Jacobson"},
+    {"name": "Cirsium arvense", "common": "Canada thistle", "listed_as": "Canada thistle – Cirsium arvense (L.) Scop."},
+    {"name": "Berberis vulgaris", "common": "Common barberry", "listed_as": "Common barberry – Berberis vulgaris L."},
+    {"name": "Tanacetum vulgare", "common": "Common tansy", "listed_as": "Common tansy – Tanacetum vulgare L."},
+    {"name": "Polygonum sachalinense", "common": "Giant knotweed", "listed_as": "Giant knotweed – Polygonum sachalinense F. Schmidt ex Maxim"},
+    {"name": "Polygonum cuspidatum", "common": "Japanese knotweed", "listed_as": "Japanese knotweed – Polygonum cuspidatum Seibold & Zucc."},
+    {"name": "Euphorbia esula", "common": "Leafy spurge", "listed_as": "Leafy spurge – Euphorbia esula L.", "symbol": "EUES"},
+    {"name": "Centaurea x moncktonii", "common": "Meadow knapweed", "listed_as": "Meadow knapweed – Centaurea x moncktonii C.E. Britton"},
+    {"name": "Cardamine impatiens", "common": "Narrowleaf bittercress", "listed_as": "Narrowleaf bittercress – Cardamine impatiens L."},
+    {"name": "Phragmites australis ssp. australis", "common": "Non-native phragmites", "listed_as": "Non-native phragmites – Phragmites australis (Cav.) Trin ex Steud. ssp. australis", "symbol": "PHAUA7", "also_called": ["Non-native phragmites"]},
+    {"name": "Carduus acanthoides", "common": "Plumeless thistle", "listed_as": "Plumeless thistle – Carduus acanthoides L."},
+    {"name": "Conium maculatum", "common": "Poison hemlock", "listed_as": "Poison hemlock – Conium maculatum L."},
+    {"name": "Lythrum salicaria", "common": "Purple loosestrife", "listed_as": "Purple loosestrife – Lythrum salicaria (L.)", "symbol": "LYSA2"},
+    {"name": "Celastrus orbiculatus", "common": "Round leaf bittersweet", "listed_as": "Round leaf bittersweet – Celastrus orbiculatus Thunb.", "also_called": ["Round leaf bittersweet"]},
+    {"name": "Centaurea stoebe ssp. micranthos", "common": "Spotted knapweed", "listed_as": "Spotted knapweed – Centaurea stoebe L. ssp. micranthos (Gugler) Hayek", "symbol": "CEST8"},
+    {"name": "Pastinaca sativa", "common": "Wild parsnip", "listed_as": "Wild parsnip – Pastinaca sativa L. (except for non-wild cultivated varieties)", "some_kinds": true, "limit": "The list says: except for non-wild cultivated varieties. Garden parsnip is the same species, so check which one you have."}
+   ]
+  },
+  {
+   "state": "MN",
+   "list_name": "Minnesota Department of Agriculture Noxious Weed List",
+   "list_kind": "state_noxious",
+   "legal_effect": "sale_ban",
+   "source_url": "https://www.lrl.mn.gov/docs/2026/mandated/260239.pdf",
+   "as_of": "2026-01-30",
+   "read_on": "2026-12-23",
+   "where_in_source": "Restricted Noxious Weeds, page 2",
+   "sale_quote": "May not be sold or transported illegally in Minnesota.",
+   "sale_quote_where": "Restricted Noxious Weeds, page 2",
+   "rows": [
+    {"name": "Lonicera maackii", "common": "Amur honeysuckle", "listed_as": "Amur honeysuckle – Lonicera maackii (Rupr.) Herder"},
+    {"name": "Elaeagnus umbellata", "common": "Autumn Olive", "listed_as": "Autumn Olive – Elaeagnus umbellata"},
+    {"name": "Lonicera x bella", "common": "Bell’s honeysuckle", "listed_as": "Bell’s honeysuckle – Lonicera x bella Zabel"},
+    {"name": "Robinia pseudoacacia", "common": "Black locust", "listed_as": "Black locust – Robinia pseudoacacia L."},
+    {"name": "Pyrus calleryana", "common": "Callery pear", "listed_as": "Callery pear – Pyrus calleryana Decne."},
+    {"name": "Rhamnus cathartica", "common": "Common or European buckthorn", "listed_as": "Common or European buckthorn – Rhamnus cathartica L.", "also_called": ["European buckthorn", "Common buckthorn"]},
+    {"name": "Alopecurus arundinaceus", "common": "Creeping meadow foxtail", "listed_as": "Creeping meadow foxtail – Alopecurus arundinaceus"},
+    {"name": "Miscanthus sacchariflorus", "common": "Creeping miscanthus (formerly Amur silvergrass)", "listed_as": "Creeping miscanthus (formerly Amur silvergrass) – Miscanthus sacchariflorus (Maxim.) Franch.", "also_called": ["Creeping miscanthus"]},
+    {"name": "Securigera varia", "common": "Crown vetch", "listed_as": "Crown vetch – Securigera varia (L.) Lassen – formerly named Coronilla varia L."},
+    {"name": "Alnus glutinosa", "common": "European alder", "listed_as": "European alder – Alnus glutinosa (L.) Gaertn."},
+    {"name": "Alliaria petiolata", "common": "Garlic mustard", "listed_as": "Garlic mustard – Alliaria petiolata (M. Bieb.) Cavara & Grande"},
+    {"name": "Frangula alnus", "common": "Glossy buckthorn (all cultivars)", "listed_as": "Glossy buckthorn (all cultivars) – Frangula alnus Mill."},
+    {"name": "Berberis thunbergii", "common": "Japanese barberry cultivars", "listed_as": "Japanese barberry cultivars** – Berberis thunbergii DC. (exemption for ‘UCONNBTCP4N’ (PP30,095): Crimson Cutie®, ‘UCONNBTB039’ (PP30,128): Mr. Green Genes®, ‘UCONNBTB048’ (PP30,127): Lemon Glow®, ‘UCONNBTB113’ (PP30,094): Lemon Cutie®, Proven Winners® Sunjoy® cultivar: ‘NCBT1’ (PP30,330): Mini Maroon®)", "some_kinds": true, "limit": ["The list restricts named cultivars and leaves these out. Other cultivars are in a phase-out until December 31, 2028, says the state booklet \"Minnesota Noxious Weeds\" (2026).", "These varieties are not listed: UCONNBTCP4N, Crimson Cutie, UCONNBTB039, Mr. Green Genes, UCONNBTB048, Lemon Glow, UCONNBTB113, Lemon Cutie, NCBT1, Mini Maroon, Sunjoy Mini Maroon"]},
+    {"name": "Ficaria verna", "common": "Lesser celandine", "listed_as": "Lesser celandine – Ficaria verna L.", "symbol": "RAFI"},
+    {"name": "Lonicera morrowii", "common": "Morrow’s honeysuckle", "listed_as": "Morrow’s honeysuckle – Lonicera morrowii A. Gray"},
+    {"name": "Rosa multiflora", "common": "Multiflora rose", "listed_as": "Multiflora rose – Rosa multiflora Thunb."},
+    {"name": "Ampelopsis brevipedunculata", "common": "Porcelain berry", "listed_as": "Porcelain berry – Ampelopsis brevipedunculata (Maxim.) Trautv."},
+    {"name": "Tamarix ramosissima", "common": "Saltcedar", "listed_as": "Saltcedar – Tamarix ramosissima Ledeb."},
+    {"name": "Caragana arborescens", "common": "Siberian peashrub", "listed_as": "Siberian peashrub – Caragana arborescens Lam. (exemption for Green Spires® Caragana - Caragana 'Jefarb')", "limit": "These varieties are not listed: Green Spires, Jefarb"},
+    {"name": "Lonicera tatarica", "common": "Tatarian honeysuckle", "listed_as": "Tatarian honeysuckle – Lonicera tatarica L."},
+    {"name": "Daucus carota", "common": "Wild carrot/Queen Anne’s lace", "listed_as": "Wild carrot/Queen Anne’s lace – Daucus carota L."},
+    {"name": "Euonymus alatus", "common": "Winged burning bush", "listed_as": "Winged burning bush – Euonymus alatus Thunb. (exemption for ‘ZeroSeed’ (ZeroSeed Blaze TM) and Proven Winners ® ‘NCEA1’: Fire Ball Seedless TM)", "limit": "These varieties are not listed: ZeroSeed, ZeroSeed Blaze, NCEA1, Fire Ball Seedless"}
+   ]
+  },
+  {
+   "state": "MN",
+   "list_name": "Minnesota Department of Agriculture Noxious Weed List",
+   "list_kind": "state_noxious",
+   "legal_effect": "sale_ban",
+   "source_url": "https://www.lrl.mn.gov/docs/2026/mandated/260239.pdf",
+   "as_of": "2026-01-30",
+   "read_on": "2026-12-23",
+   "where_in_source": "Specially Regulated Plants, page 2, item 1",
+   "sale_quote": "Only sales of named male cultivars are permitted. Sales of all other Phellodendron amurense are prohibited.",
+   "sale_quote_where": "Specially Regulated Plants, page 2",
+   "rows": [
+    {"name": "Phellodendron amurense", "common": "Amur corktree", "listed_as": "Amur corktree – Phellodendron amurense Rupr.", "some_kinds": true, "limit": "The list says: Only sales of named male cultivars are permitted. Sales of all other Phellodendron amurense are prohibited."}
+   ]
+  },
+  {
+   "state": "MN",
+   "list_name": "Minnesota Department of Agriculture Noxious Weed List",
+   "list_kind": "state_noxious",
+   "legal_effect": "regulated",
+   "source_url": "https://www.lrl.mn.gov/docs/2026/mandated/260239.pdf",
+   "as_of": "2026-01-30",
+   "read_on": "2026-12-23",
+   "where_in_source": "Specially Regulated Plants, pages 2 and 3",
+   "rows": [
+    {"name": "Acer ginnala", "common": "Amur maple", "listed_as": "Amur maple – Acer ginnala Maxim.", "symbol": "ACGI", "limit": "Sellers must add a label telling buyers to plant it only where seedlings will be controlled, by mowing or other means, and at least 100 yards from natural areas."},
+    {"name": "Petasites hybridus", "common": "Common butterbur", "listed_as": "Common butterbur – Petasites hybridus (L.) G. Gaertn., B. Mey, & Scherb.", "also_called": ["Common butterbur"], "limit": "The list says: Three-year production phase-out period, after which sale of this species will be prohibited and the species will be designated as Restricted in 2029."},
+    {"name": "Petasites japonicus", "common": "Giant butterbur", "listed_as": "Giant butterbur – Petasites japonicus (Siebold & Zucc.) Maxim.", "also_called": ["Giant butterbur"], "limit": "The list says: Three-year production phase-out period, after which sale of this species will be prohibited and the species will be designated as Restricted in 2029."},
+    {"name": "Acer platanoides", "common": "Norway maple (and all cultivars)", "listed_as": "Norway maple (and all cultivars) – Acer platanoides L.", "limit": "Sellers must add a label telling buyers to plant it only where seedlings will be controlled, by mowing or other means, and at least 100 yards from natural areas."},
+    {"name": "Sorbus aucuparia", "common": "Rowan mountain ash", "listed_as": "Rowan mountain ash – Sorbus aucuparia", "also_called": ["Rowan mountain ash", "Rowan"], "limit": "The list says: Three-year production phase-out period, after which sale of this species will be prohibited and the species will be designated as Restricted in 2029."},
+    {"name": "Acer tataricum", "common": "Tatarian maple", "listed_as": "Tatarian maple – Acer tataricum L.", "limit": "Sellers must add a label telling buyers to plant it only where seedlings will be controlled, by mowing or other means, and at least 100 yards from natural areas."}
+   ]
   }
  ],
  "still_missing": {
+  "MN": [
+   {
+    "kind": "water",
+    "status": "Not loaded",
+    "note": "Minnesota Rules, part 6216.0250, lists prohibited invasive water plants apart from the noxious weed list."
+   }
+  ],
   "AR": [
    {
     "kind": "invasive",

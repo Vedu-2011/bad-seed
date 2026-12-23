@@ -5,7 +5,7 @@ import { normalizeKey, type TwoReadings } from "./clean";
 import { dateSentence, stillListed, todayISO } from "./dates";
 import { stateName } from "./states";
 import NATIVE_KINDS from "./native-kinds.json";
-import { CULTIVAR_LINE, DEFAULT_CULTIVARS, findCultivar, isException, lawCultivarRule, type CultivarData, type CultivarRow } from "./cultivars";
+import { CULTIVAR_LINE, cultivarKey, DEFAULT_CULTIVARS, findCultivar, isException, lawCultivarRule, type CultivarData, type CultivarRow } from "./cultivars";
 
 const LEGACY: Record<Rung, VerdictResult> = {
   BAN: "Illegal here", LAW: "Illegal here", VAR: "Illegal here", REG: "Illegal here",
@@ -328,7 +328,7 @@ function noteLinks(top: ListEntry | null, noteRows: ListEntry[], extra: NoteLink
   const phase = top ? phaseInFor(top) : null;
   const all: NoteLink[] = [
     ...(phase ? [{ label: phase.label, url: phase.url }] : []),
-    ...noteRows.map((e) => ({ label: e.list_name, url: e.source_url, as_of: e.as_of })),
+    ...noteRows.map((e) => ({ label: e.list_name, url: e.source_url, as_of: e.as_of, ...(e.read_on ? { read_on: e.read_on } : {}) })),
     ...extra,
   ];
   const seen = new Set<string>();
@@ -343,10 +343,10 @@ const NOT_LISTED = /^These varieties are not listed: (.+)$/;
  */
 function exemptCultivar(e: ListEntry, cultivar: string): string {
   if (!cultivar) return "";
-  const want = normalizeKey(cultivar);
+  const want = cultivarKey(cultivar);
   for (const l of e.limits ?? []) {
     const m = NOT_LISTED.exec(l);
-    const hit = m?.[1].split(/,\s*/).find((c) => normalizeKey(c) === want);
+    const hit = m?.[1].split(/,\s*/).find((c) => cultivarKey(c) === want);
     if (hit) return hit;
   }
   const rule = lawCultivarRule(e, cultivar);

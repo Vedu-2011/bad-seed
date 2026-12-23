@@ -108,7 +108,7 @@ for (const e of ck2Entries) {
   const varietyOnly = infra || lf.varietyOnly;
   joined.push({
     usda_symbol: e.usda_symbol, state: e.state, list_kind: e.list_kind, list_name: e.list_name,
-    source_url: e.source_url, as_of: e.as_of, legal_effect: legal, listed_as: r.source_entry || e.listed_as,
+    source_url: e.source_url, as_of: e.as_of, read_on: r.fetched_on, legal_effect: legal, listed_as: r.source_entry || e.listed_as,
     ...(limits.length ? { limits } : {}), ...(varietyOnly ? { variety_only: true } : {}), ...sale,
   });
 }

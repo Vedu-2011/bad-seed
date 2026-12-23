@@ -13,9 +13,9 @@ Made by Vedhanth Mellamputi for CrackleHacks 2026.
 - **See how it decides:** [/method](https://bad-seed.vercel.app/method).
 
 ## What it does
-- Checks a plant name against 84 state and federal lists (48 states, Washington, D.C. and the federal noxious weed list).
+- Checks a plant name against 85 state and federal lists (48 states, Washington, D.C. and the federal noxious weed list).
 - Says what kind of list it is. "Banned from sale" appears only when I can quote the rule. A council list is called advice, not a law.
-- Shows the list, link and date on every flagged answer.
+- Shows the list, its link, the date it prints (or “no date printed”) and the day I read it on every flagged answer.
 - Says "Can't tell" when a name could mean more than one plant.
 - Suggests native swaps, and drafts a report that you send yourself.
 
@@ -49,10 +49,10 @@ To load the extension from source, run `npm run ext:build`, open `chrome://exten
 ## Sources
 - Plant names, synonyms and native ranges: [USDA PLANTS Database](https://plants.usda.gov)
 - Advice from experts, and what I did with it: [docs/FEEDBACK.md](docs/FEEDBACK.md)
-- The 84 lists, one line each. The date I use for each list is in `public-data/live/bundle.json`.
+- The 85 lists, one line each. The date I use for each list is in `public-data/live/bundle.json`.
 
 <details>
-<summary>All 84 lists</summary>
+<summary>All 85 lists</summary>
 
 - Federal: [7 CFR § 360.200 — Designation of noxious weeds](https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol5/xhtml/CFR-2026-title7-vol5-part360.html)
 - Alabama: [Alabama Invasive Plant Council 2012 List](https://www.se-eppc.org/alabama/2012-updatedALIPCinvasiveplantlist.pdf)
@@ -91,6 +91,7 @@ To load the extension from source, run `npm run ext:build`, open `chrome://exten
 - Maryland: [Maryland Invasive Species Council Terrestrial Plants of Concern](https://mdinvasives.org/species-of-concern/terrestrial-plants/)
 - Michigan: [Michigan Part 413 Prohibited and Restricted Plant Species](https://www.michigan.gov/invasives/id-report/prohibitedrestricted)
 - Michigan: [Michigan Seed Law Noxious Weeds](https://www.michigan.gov/mdard/-/media/Project/Websites/mdard/documents/pesticide-plant-pest/planthealth/michigan_prohibited_and_restricted_weeds.pdf)
+- Minnesota: [Minnesota Department of Agriculture Noxious Weed List](https://www.lrl.mn.gov/docs/2026/mandated/260239.pdf)
 - Minnesota: [Minnesota Invasive Species Advisory Council Ratings](https://www.mninvasives.org/s/Spreadsheet-of-species-ratings.xlsx)
 - Mississippi: [Mississippi BPI Rule 136.01 Noxious Weed List](https://agnet.mdac.ms.gov/agManage/uploads/1631.pdf)
 - Missouri: [Missouri Department of Agriculture Noxious Weed List](https://agriculture.mo.gov/plants/pests/noxiousweedlist.php)

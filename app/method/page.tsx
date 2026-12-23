@@ -1,9 +1,9 @@
-import { loadBundle, newestRead } from "@/lib/data";
+import { loadBundle } from "@/lib/data";
 import { countStates, offeredStates, stateName } from "@/lib/states";
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { HACCP_URL, ISCC_URL, formatAsOf } from "@/lib/copy";
+import { HACCP_URL, ISCC_URL, formatAsOf, readWords } from "@/lib/copy";
 import { CULTIVAR_LINE } from "@/lib/cultivars";
 import { todayISO } from "@/lib/dates";
 import { coverageFor } from "@/lib/stats";
@@ -42,6 +42,7 @@ export default function Method() {
   const b = loadBundle();
   const states = offeredStates(b.entries); // every state with a list loaded, seed laws included
   const lists = new Set(b.entries.map((e) => `${e.state}|${e.list_name}`)).size;
+  const undated = b.entries.filter((e) => e.as_of === "not printed").length;
   const saleBan = new Set(b.entries.filter((e) => e.legal_effect === "sale_ban" && e.sale_quote).map((e) => e.state));
   const bench = loadBenchmark();
   const v1Ai = loadBenchmark(BENCHMARK_FILES.v1Ai);
@@ -95,7 +96,7 @@ export default function Method() {
       {EXPERTS.map((x) => <ExpertBlock key={x.id} x={x} />)}
 
       <h2 id="sources">Sources</h2>
-      <p>{b.entries.length.toLocaleString("en-US")} list rows from {lists} lists: the federal noxious weed list (7 CFR 360.200) and lists for {countStates(states)}. Each row was read from the state's own page or law and keeps its link and date. Every answer that a list flags shows its row with that link and date. “Not on any list” and “Can't tell” answers have no row to show. Lists checked {formatAsOf(newestRead(b.as_of))}.</p>
+      <p>{b.entries.length.toLocaleString("en-US")} list rows from {lists} lists: the federal noxious weed list (7 CFR 360.200) and lists for {countStates(states)}. Each row was read from the state's own page or law and keeps its link, the date the list prints, and the day I read it. {undated.toLocaleString("en-US")} rows come from lists that print no date, so those say “no date printed” and the day I read them. Every answer that a list flags shows its row with that link and those dates. “Not on any list” and “Can't tell” answers have no row to show. Lists checked {readWords(b.entries, b.as_of)}.</p>
       <p><a href="/data">See the plant listing data</a>: listed plants I found for sale online in Minnesota and California, with the files to download.</p>
 
       <h2 id="coverage">What I check in each state</h2>
@@ -112,7 +113,7 @@ export default function Method() {
 
       <h2>Lists I don't have yet</h2>
       {missing.length === 0 ? <p>None.</p> : (
-        <ul>{missing.map(([st, ms]) => <li key={st}>{stateName(st)}: {ms.map((m) => `${m.kind === "invasive" ? "invasive council list" : "noxious weed list"} (${m.status.toLowerCase()})`).join("; ")}</li>)}</ul>
+        <ul>{missing.map(([st, ms]) => <li key={st}>{stateName(st)}: {ms.map((m) => `${m.kind === "water" ? "separate list of prohibited water plants" : m.kind === "invasive" ? "invasive council list" : "noxious weed list"} (${m.status.toLowerCase()})`).join("; ")}</li>)}</ul>
       )}
 
       <h2>Native swaps</h2>

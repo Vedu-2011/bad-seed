@@ -2,17 +2,16 @@
 import { useEffect, useState } from "react";
 
 /** `label` is the picker text: the name, plus "(federal list only)" when the state has no lists of its own. */
-export interface StateStat { name: string; label: string; plants: number; lists: number }
+export interface StateStat { name: string; label: string; plants: number; lists: number; checked: string }
 interface Props {
   stats: Record<string, StateStat>;
   defaultState: string;
   defaultList: string;
-  checkedOn: string; // "Dec 20, 2026"
   isSample: boolean;
 }
 
 /** The whole-list form: pick a state (the count follows it), paste a list, get every answer on one page. */
-export function CheckForm({ stats, defaultState, defaultList, checkedOn, isSample }: Props) {
+export function CheckForm({ stats, defaultState, defaultList, isSample }: Props) {
   const [code, setCode] = useState(defaultState);
   const cur = stats[code] ?? stats[defaultState];
   // After a quiet spell the server takes 2 to 4 s to wake up. Wake it as this page opens, so the first answer is quick.
@@ -25,7 +24,7 @@ export function CheckForm({ stats, defaultState, defaultList, checkedOn, isSampl
           {Object.entries(stats).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
         </select>
         <p className="note" aria-live="polite">
-          {cur.plants.toLocaleString("en-US")} plants on {cur.lists} official {cur.lists === 1 ? "list" : "lists"}, checked {checkedOn}{isSample ? ", SAMPLE data" : ""}.
+          {cur.plants.toLocaleString("en-US")} plants on {cur.lists} official {cur.lists === 1 ? "list" : "lists"}, checked {cur.checked}{isSample ? ", SAMPLE data" : ""}.
         </p>
       </div>
       <div className="packet-body">

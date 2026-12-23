@@ -1,5 +1,5 @@
 {
- "about": "Common names shops use for several plants, though USDA gives them to only one. A name here always answers \"Can't tell\" and offers each plant. Symbols are USDA's. 'groups' are names of a whole genus that USDA also gives to one little-known species (\"oat\"): they mean the genus.",
+ "about": "Common names shops use for several plants, though USDA gives them to only one. A name here always answers \"Can't tell\" and offers each plant. Symbols are USDA's. 'groups' are names of a whole genus that USDA also gives to one little-known species (\"oat\"): they mean the genus. 'means' are names that belong to one plant only, though USDA's names don't settle it: 'eastern burning bush' is the native wahoo, never a variety of the invasive burning bush.",
  "shared": [
   {
    "names": [
@@ -78,6 +78,36 @@
   {
    "name": "mesquite",
    "symbol": "PROSO"
+  }
+ ],
+ "means": [
+  {
+   "names": [
+    "eastern burning bush",
+    "eastern burningbush"
+   ],
+   "symbol": "EUAT5"
+  },
+  {
+   "names": [
+    "winged burning bush",
+    "winged burningbush"
+   ],
+   "symbol": "EUAL13"
+  },
+  {
+   "names": [
+    "crown vetch",
+    "crownvetch"
+   ],
+   "symbol": "SEVA4"
+  },
+  {
+   "names": [
+    "non-native phragmites",
+    "nonnative phragmites"
+   ],
+   "symbol": "PHAUA7"
   }
  ]
 }

@@ -4,7 +4,7 @@
  */
 import { labelledName, readPage, type PageRead } from "../../lib/pagename";
 import { verdictFor, rowsFor } from "../../lib/verdict";
-import { RUNG_ICON, entryWords, formatAsOf, isSeedOnly, missingWords, shownLimits, toneOf } from "../../lib/copy";
+import { RUNG_ICON, dateWords, entryWords, isSeedOnly, missingWords, shownLimits, toneOf } from "../../lib/copy";
 import { chipWords } from "../../lib/dates";
 import { indexFor } from "../../lib/match";
 import { fixCart, reportDraft, swapsFor, mailtoFor, usdaUrl, type SwapPick } from "../../lib/actions";
@@ -240,7 +240,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
     v.links.forEach((l, i) => {
       if (i > 0) also.append(el("span", " · "));
       also.append(link(l.label, l.url));
-      if (l.as_of) also.append(el("span", `, ${formatAsOf(l.as_of)}`));
+      if (l.as_of) also.append(el("span", `, ${dateWords({ as_of: l.as_of, read_on: l.read_on })}`));
     });
     card.append(also);
   }
@@ -249,7 +249,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
     row.append(el("div", entryWords(e) + (e.listed_as ? ` as “${e.listed_as}”` : ""), "font-weight:700"));
     for (const l of shownLimits(e)) row.append(el("div", `• ${l}`));
     const src = el("div", "Source: ");
-    src.append(link(e.list_name, e.source_url), el("span", `, ${formatAsOf(e.as_of)}`));
+    src.append(link(e.list_name, e.source_url), el("span", `, ${dateWords(e)}`));
     row.append(src);
     card.append(row);
   }

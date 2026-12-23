@@ -1,9 +1,9 @@
-import { loadBundle, loadStates, newestRead } from "@/lib/data";
+import { loadBundle, loadStates } from "@/lib/data";
 import { pickerStates } from "@/lib/states";
 import { indexFor } from "@/lib/match";
 import { verdictFor } from "@/lib/verdict";
 import { checkList } from "@/lib/check";
-import { RUNG_LABEL, entryWords, formatAsOf, isSeedOnly } from "@/lib/copy";
+import { RUNG_LABEL, entryWords, isSeedOnly } from "@/lib/copy";
 import { currentRows, todayISO } from "@/lib/dates";
 import { statsFor } from "@/lib/stats";
 import { kindFor } from "@/components/design/seed-card-data";
@@ -51,7 +51,7 @@ export function homeData() {
     .map((p) => ({ name: p.name, file: p.file, law: flagged(p.v), words: flagged(p.v) ? "Law: noxious weed list" : "Advice: invasive plant list", href: resultHref(p.name) }));
   return {
     stats, total, own, federalOnly: total - own, stateName: stats[HOME_STATE].name, state: HOME_STATE,
-    checkedOn: formatAsOf(newestRead(b.as_of)), isSample: b.is_sample, packets,
+    checkedOn: stats[HOME_STATE].checked, isSample: b.is_sample, packets,
     demo: {
       plant, href: resultHref(plant), kind: kindFor(v.result), headline: RUNG_LABEL[v.rung](v.state, v.top), reason: v.reason,
       notes: v.top ? [`${entryWords(v.top)}: ${v.top.list_name}`] : [], source: v.top, plate: PLATES.find(([n]) => n === plant)?.[1],
