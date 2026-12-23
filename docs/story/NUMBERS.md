@@ -101,3 +101,6 @@ Lead with Minnesota and California. Oregon and Washington are always a range, wi
   public-data/live/bundle.json (as_of 2026-12-20) for CA = 517 distinct USDA plants on 4 lists (California's lists + the federal list),
   past-end-date and seed-law rows left out; probe run Dec 23 2026. Same number as the home page hero ("N plants are on a noxious or
   invasive plant list in California"). Always say "in California": other states give other numbers.
+- "Online shoppers can still buy some" (tagline and video line 2, Dec 23): 3 plants on California's noxious weed list (joint-vetch, tree of
+  heaven, Scotch broom) for sale with shipping to California, from 2 of the 19 sellers I checked, Dec 23, 2026
+  (`data/research/stats.json`). All 3 are in the 517. Keep the word "some". It doesn't say a sale is illegal.

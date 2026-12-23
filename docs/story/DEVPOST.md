@@ -2,7 +2,7 @@
 
 **Name:** Bad Seed
 
-**Tagline (15 words):** 517 plants are listed noxious or invasive in California. I warn people buying plants online.
+**Tagline (15 words):** 517 plants are listed noxious or invasive in California. Online shoppers can still buy some.
 
 ---
 
@@ -16,7 +16,7 @@ could be bought online, including many that are regulated in Minnesota
 I checked 6 online plant shops myself: **6 of 74 listings whose pages name a regulated plant leave open a state where that
 state's sale ban is in force today.** Then I checked 19 online plant sellers against state lists:
 **6 of Minnesota's 62 listed plants, and 3 of California's 175, were for sale with shipping to the state that lists them.**
-(175 is California's noxious weed list only. The 517 in my tagline also counts its advice lists and the federal list.)
+(175 is California's noxious weed list only. The 517 in my tagline also counts its advice lists and the federal list. The "some" in my tagline is those 3 plants.)
 
 **The result I'm proudest of: on 100 made-up shop titles it had never seen, my shop audit's name reader got 67 right. Plain
 exact-name matching got 12.** (The app's own matcher is a different program, and it got 27. Details and a second, sealed test are
