@@ -1,0 +1,17 @@
+/* /data: a seed tray, one seed per listed plant. Gold keeps its one job: the number that was found. */
+.lead { max-width:860px !important; }
+.tray { display:grid; grid-template-columns:repeat(auto-fill,minmax(20px,1fr)); gap:12px 8px; margin:28px auto 18px !important; }
+.tray i { display:block; width:14px; height:20px; border-radius:50% 50% 50% 50% / 62% 62% 38% 38%; background:var(--field-4); rotate:12deg; }
+.tray i:nth-child(3n) { rotate:-16deg; }
+.tray i:nth-child(5n) { rotate:34deg; }
+.tray .found { background:var(--gold); scale:1.35; }
+.tray[data-dense] { grid-template-columns:repeat(auto-fill,minmax(14px,1fr)); gap:9px 6px; }
+.tray[data-dense] i { width:10px; height:14px; }
+.get { display:flex; flex-wrap:wrap; gap:4px 24px; align-items:center; margin-top:26px !important; }
+.get a:not(:first-child) { padding:10px 0; }
+.get a:first-child { margin-bottom:6px; }
+.plants { list-style:none; padding:0; margin:22px 0; display:grid; gap:20px; }
+.plant { margin:0; font:700 1.3rem/1.15 var(--display); font-stretch:88%; }
+.plant em { font:italic 400 1rem/1.2 var(--text); opacity:.85; margin-left:.35em; }
+.how { margin:.25em 0 0; font-size:16px; max-width:44em; }
+@media (min-width:760px) { .plants { grid-template-columns:1fr 1fr; gap:24px 40px; } }

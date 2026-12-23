@@ -1,0 +1,93 @@
+import { formatAsOf } from "@/lib/copy";
+import raw from "@/data/research/stats.json";
+import recheck from "@/data/research/recheck.json";
+import { EVIDENCE_WORDS, recheckSentence, SPECIAL_RULES, type Stats } from "@/lib/research";
+import s from "./data.module.css";
+
+export const metadata = { title: "Plant listing data — Bad Seed", description: "Online listings for plants on Minnesota's and California's noxious weed lists, as a file you can download." };
+
+const stats = raw as unknown as Stats;
+type State = Stats["states"][number];
+const n = (x: number) => x.toLocaleString("en-US");
+const skipped = Object.values(stats.sellers_skipped).reduce((a, b) => a + b, 0);
+
+/** One seed per plant on the state's list; the gold ones are the plants found for sale. */
+function Tray({ st }: { st: State }) {
+  return (
+    <div className={s.tray} data-dense={st.listed_plants > 100 || undefined} aria-hidden="true">
+      {Array.from({ length: st.listed_plants }, (_, i) => <i key={i} className={i < st.plants_counted ? s.found : undefined} />)}
+    </div>
+  );
+}
+
+const cap = (t: string) => t[0].toUpperCase() + t.slice(1).toLowerCase();
+/** The evidence behind a counted plant, with the state named. */
+const shipping = (e: string, state: string) =>
+  ({
+    names_state: `The shop names ${state} as a state it ships to.`,
+    all_lower_48: "The shop says it ships to all 48 lower states, or to every state.",
+    excluded_states_listed: `The listing names the states it won’t ship to, and ${state} isn’t one.`,
+  })[e] ?? EVIDENCE_WORDS[e as keyof typeof EVIDENCE_WORDS];
+
+function Plants({ st }: { st: State }) {
+  return (
+    <ul className={s.plants}>
+      {st.plants.map((p) => (
+        <li key={p.list_name}>
+          <p className={s.plant}>{cap(p.list_common)} <em>{p.list_name}</em></p>
+          <p className={s.how}>{st.state === "MN" && `${p.list_kind}. ${p.list_kind === "Specially regulated" ? `${SPECIAL_RULES[p.list_name] ?? ""} ` : ""}`}{p.listings} {p.listings === 1 ? "listing" : "listings"} from {p.sellers} {p.sellers === 1 ? "seller" : "sellers"}. {p.evidence.map((e) => shipping(e, st.state_name)).join(" Or: ")}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function Data() {
+  const [mn, ca] = stats.states;
+  const special = mn.plants_counted_by_kind["Specially regulated"] ?? 0;
+  return (
+    <>
+      <h1>Listed plants, for sale online</h1>
+      <p className={`lead ${s.lead}`}>{mn.headline}</p>
+      <Tray st={mn} />
+      <p className="note">Each seed is one plant on Minnesota’s noxious weed list. Gold means I found it for sale. Read {formatAsOf(stats.read_date_pt)}.</p>
+      <p className={s.get}>
+        <a className="btn" href="/data/listings.csv" download>Download the listings (CSV)</a>
+        <a href="/data/CODEBOOK.md" download>Codebook</a>
+        <a href="/data/state-lists.csv" download>State lists (CSV)</a>
+        <a href="/data/stats.json" download>Every number (JSON)</a>
+      </p>
+
+      <h2>Minnesota</h2>
+      <p>{mn.plants_counted - special} of the {mn.plants_counted} are prohibited or restricted. The other {special} are specially regulated: they can still be sold, with extra rules.</p>
+      <Plants st={mn} />
+      <p>If I leave out listings where I worked out shipping from a list of other states, {mn.if_exclusion_lists_not_counted} plants are left. If I also counted shops that only say they ship in the U.S., it would be {mn.if_general_us_shipping_counted}.</p>
+
+      <h2>California</h2>
+      <p>{ca.headline}</p>
+      <Tray st={ca} />
+      <p>California’s list names noxious weeds. Being on it is not by itself a ban on sales.</p>
+      <Plants st={ca} />
+
+      <h2>How I did it</h2>
+      <p>I read the public product lists of {stats.sellers_checked} online plant sellers, {n(stats.product_addresses_read)} product pages’ names and addresses in all, and opened the pages that could be a listed plant. I skipped {skipped} other sites because their rules don’t allow this kind of reading, their rules weren’t clear, or I couldn’t load or find them. That includes the big marketplaces.</p>
+      <p>To count, a page had to print the plant’s listed scientific name or a listed synonym, show shipping to the state, and let you order it that day. The file has {mn.listing_rows + ca.listing_rows} rows, and most don’t meet all three. They stay in, with the reason.</p>
+      <p>Claude, an AI assistant, read the saved pages and matched the plants, following the rules in the codebook. {recheckSentence(recheck)} No botanist has checked the rows.</p>
+
+      <h2>What this doesn’t show</h2>
+      <ul>
+        <li>It doesn’t say any seller broke a law. It shows what a state list prints and what a shop page prints.</li>
+        <li>I bought nothing, so I can’t say what would arrive or what a checkout would block.</li>
+        <li>It’s a sample of sellers on one day. Listings may have changed since.</li>
+      </ul>
+
+      <h2>For researchers</h2>
+      {stats.seller_names !== "named" && <p>Sellers are numbered in this file, not named. Researchers can request the full version with seller names and listing URLs.</p>}
+      <p>Two research projects on the same problem:</p>
+      <ul>
+        <li><a href="https://mitppc.umn.edu/research/research-projects/spread-invasive-plants-minnesota-through-e-commerce" target="_blank" rel="noreferrer">Spread of invasive plants into Minnesota through e-commerce</a>, Minnesota Invasive Terrestrial Plants and Pests Center.</li>
+        <li><a href="https://doi.org/10.3897/neobiota.87.104472" target="_blank" rel="noreferrer">Weed wide web: characterising illegal online trade of invasive plants in Australia</a>, NeoBiota, 2023.</li>
+      </ul>
+    </>
+  );
+}
