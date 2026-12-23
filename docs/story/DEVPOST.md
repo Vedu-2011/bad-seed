@@ -2,7 +2,7 @@
 
 **Name:** Bad Seed
 
-**Tagline (15 words):** 517 plants are listed noxious or invasive in California. I warn people buying plants online.
+**Tagline (15 words):** 517 plants are listed noxious or invasive in California. Online shoppers can still buy some.
 
 ---
 
@@ -16,7 +16,7 @@ could be bought online, including many that are regulated in Minnesota
 I checked 6 online plant shops myself: **6 of 74 listings whose pages name a regulated plant leave open a state where that
 state's sale ban is in force today.** Then I checked 19 online plant sellers against state lists:
 **6 of Minnesota's 62 listed plants, and 3 of California's 175, were for sale with shipping to the state that lists them.**
-(175 is California's noxious weed list only. The 517 in my tagline also counts its advice lists and the federal list.)
+(175 is California's noxious weed list only. The 517 in my tagline also counts its advice lists and the federal list. The "some" in my tagline is those 3 plants.)
 
 **The result I'm proudest of: on 100 made-up shop titles it had never seen, my shop audit's name reader got 67 right. Plain
 exact-name matching got 12.** (The app's own matcher is a different program, and it got 27. Details and a second, sealed test are
@@ -46,9 +46,9 @@ Developer mode, click "Load unpacked" and pick the folder. On any plant page, cl
 The four judging criteria (25% each), as named on the CrackleHacks page.
 | Criterion | Where to see it |
 |---|---|
-| **Creativity & Innovation** | Try it, steps 1–2: the check happens on the shop page itself, and the words change with the kind of list in your state. Video, about 0:10–0:50. |
-| **Technical Implementation** | "How I built it" below: 85 lists in one data model, one verdict function shared by the site and the extension, a shop-audit name reader tested on titles it never saw (67 vs 12), more than 550 automated tests. [/method](https://bad-seed.vercel.app/method) shows my rules and the shop audit reader's scores. Video, about 1:30. |
-| **Impact & Sustainability** | Fix my cart (native swaps) and Report this listing (Try it, step 3), the 6-shop audit ([/audit](https://bad-seed.vercel.app/audit)), the four-state listing data ([/data](https://bad-seed.vercel.app/data)), and expert advice that changed the app (bottom). Video, about 0:50–2:07. |
+| **Creativity & Innovation** | Try it, steps 1–2: the check happens on the shop page itself, and the words change with the kind of list in your state. Video, about 0:00–0:43. |
+| **Technical Implementation** | "How I built it" below: 85 lists in one data model, one verdict function shared by the site and the extension, a shop-audit name reader tested on titles it never saw (67 vs 12), more than 550 automated tests. [/method](https://bad-seed.vercel.app/method) shows my rules and the shop audit reader's scores. Video, about 1:23. |
+| **Impact & Sustainability** | Fix my cart (native swaps) and Report this listing (Try it, step 3), the 6-shop audit ([/audit](https://bad-seed.vercel.app/audit)), the four-state listing data ([/data](https://bad-seed.vercel.app/data)), and expert advice that changed the app (bottom). Video, about 0:43–2:00. |
 | **Design & Presentation** | One calm card with plain words, this Try-it list, and [/method](https://bad-seed.vercel.app/method), which explains every word the app uses. The video. |
 
 ## Inspiration

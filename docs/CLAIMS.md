@@ -2,7 +2,7 @@
 
 Checked Wed Dec 23 2026 on `next` @ `833b502` (branch `ck6-claims-audit`). Nothing else in the repo was changed.
 
-**What I read:** `docs/story/DEVPOST.md` (the newest write-up), `docs/story/VIDEO.md` (script v3),
+**What I read:** `docs/story/DEVPOST.md` (the newest write-up), `docs/story/VIDEO.md` (script v4),
 `docs/story/RECORDING-SCRIPT.md` and `video/narration.json`. These replace nothing in `docs/story/CLAIMS.md`, which is the older
 map without a status.
 
@@ -15,10 +15,13 @@ map without a status.
 "Recount" means I counted `public-data/live/bundle.json` again with a small script. That file is one long line, so rows are
 named by their fields instead of a line number.
 
-**Totals: 115 claims. 105 PROVEN, 6 STALE, 4 NO PROOF.**
+**Totals: 118 claims. 107 PROVEN, 7 STALE, 4 NO PROOF.**
 
 **Update, Dec 23 (job 500), against `next` plus ck1's number sync:** the counts are recounted (85 lists, 6,150 rows, 1,744 plants, 553 tests,
 13 states), the finished word swaps are gone, and the range rows are new. Line numbers (D...) are from the first check, so search for the words.
+
+**Update, Dec 23 (job 600):** the video opens on the demo shop now, the tagline has a new second sentence, and both match. Scene S1 is gone.
+The times in the judge's map moved.
 
 ## Fix these first
 1. **The live site is older than the write-up.** It shows 519, not 517, and `/data` is a 404 (checked again Dec 23). The write-up's three
@@ -31,8 +34,9 @@ named by their fields instead of a line number.
 
 | Claim | Where it appears | Proof | Status |
 |---|---|---|---|
-| 517 plants are listed noxious or invasive in California | D5, R1, S1 | Recount: 517 different plants on rows with state CA or US. `lib/stats.ts`. The live site still says 519 until the next deploy | STALE |
-| 4 plant lists behind the 517, checked Dec 20, 2026 | S1 | Recount: 4 lists for CA + US; `as_of` 2026-12-20 in the bundle. 82 of the 517 are only on the federal list | PROVEN |
+| 517 plants are listed noxious or invasive in California | D5, R1, S2 | Recount: 517 different plants on rows with state CA or US. `lib/stats.ts`. The live site still says 519 until the next deploy | STALE |
+| Online shoppers can still buy some of the 517 | D5, D19, R2, S2 | `data/research/stats.json:118,124,125`: 3 of the 175 plants on California's noxious weed list (joint-vetch, tree of heaven, Scotch broom) were for sale with shipping to California, from 2 of 19 sellers, Dec 23, 2026. Recount: all 3 are in the 517. Only 3 are proven, so keep the word "some". It doesn't say a sale is illegal | PROVEN |
+| 4 plant lists behind the 517, checked Dec 20, 2026 | S2 | Recount: 4 lists for CA + US; `as_of` 2026-12-20 in the bundle. 82 of the 517 are only on the federal list | PROVEN |
 | 85 lists | D48, D77, D92, R25 | Recount: 85 different state + list names. README.md:16. `app/method/page.tsx` prints the same count | PROVEN |
 | 6,150 list rows | D77, D94 | Recount: `entries` = 6,150 | PROVEN |
 | 1,744 USDA plants | D94 | Recount: `taxa` = 1,744 | PROVEN |
@@ -56,9 +60,11 @@ named by their fields instead of a line number.
 
 | Claim | Where it appears | Proof | Status |
 |---|---|---|---|
-| A Chrome extension that tells you on the shop page | D9, D63, R4 | `extension/src/content.ts`, `extension/manifest.json:6-8`; `tests/extension/pages.test.ts` (36 tests) | PROVEN |
+| A Chrome extension that tells you on the shop page | D9, D63, R3 | `extension/src/content.ts`, `extension/manifest.json:6-8`; `tests/extension/pages.test.ts` (36 tests) | PROVEN |
+| The Bad Seed card flags a plant on screen by 0:03, with 517 in the same shot | R1, S2 | In the recorded clip (`s2-flag.mp4`, outside this repo) the card with the red chip is up at about 2.8 seconds. The 517 isn't on the picture yet: that's a change in `video/`, with steps in `docs/story/RECORDING-SCRIPT.md`, "For the planner". That clip has to be recorded again too, to fit the new lines | STALE |
+| Bad Seed, my Chrome extension, flagged one on this demo shop | R3, S2 | The demo shop runs the extension's own file, `content.js`, on the page (`public/bad-seed-content.js`, copied by `npm run ext:build`), so the card shows without installing anything. If a judge asks, say that | PROVEN |
 | No sign-in anywhere | D26 | No login page or account code in `app/`; live pages open with no login (checked Dec 23) | PROVEN |
-| Tree of heaven in California: "On California's noxious weed list", two list rows | D27-28, R5 | Recount: AIAL in CA has the CDFA CCR 4500 row (law) and the Cal-IPC row (advice). `lib/copy.ts:10`; `docs/JUDGE-WALK.md:83` | PROVEN |
+| Tree of heaven in California: "On California's noxious weed list", two list rows | D27-28, R4-6, S2 | Recount: AIAL in CA has the CDFA CCR 4500 row (law) and the Cal-IPC row (advice). `lib/copy.ts:10`; `docs/JUDGE-WALK.md:83` | PROVEN |
 | ...each with its source and **date** | D29 | Both rows now show the day I read them; the Cal-IPC row says "no date printed" first (`lib/copy.ts:92,99-102`) | PROVEN |
 | In Pennsylvania: "Banned from sale", with the quoted law | D30-31, R8, S3 | Recount: AIAL in PA, `sale_ban`, same words in `sale_quote`. `lib/verdict.ts:77`; `docs/JUDGE-WALK.md:84` | PROVEN |
 | Fix my cart in California: boxelder, Pacific dogwood, ponderosa pine, quaking aspen, western redcedar | D32-33, S5 | Recount: AIAL swaps in CA = those 5. `docs/JUDGE-WALK.md:84-85` | PROVEN |
@@ -131,7 +137,7 @@ the app only says "banned" once the rule's exact line is in its data. `/audit` a
 | Minnesota: 6 of 62, from 4 sellers | D18, D136, D163 | `data/research/stats.json:19,28,29` | PROVEN |
 | ...4 prohibited or restricted, 2 specially regulated | D136 | `data/research/stats.json:31-35`; `app/data/page.tsx:64` | PROVEN |
 | Minnesota would be 2 or 14 under other shipping rules | D142-143 | `data/research/stats.json:105,111` | PROVEN |
-| California: 3 of 175, from 2 sellers | D18, D137, D163 | `data/research/stats.json:117,123,124` | PROVEN |
+| California: 3 of 175, from 2 sellers | D18, D137, D163 | `data/research/stats.json:118,124,125` | PROVEN |
 | California's list is not by itself a ban on sales | D137 | `app/data/page.tsx:71` | PROVEN |
 | Oregon: 1 to 3 of 133, from 1 to 2 sellers, with the seed caveat | D138 | `data/research/stats.json:181-259` (on `next` now) | PROVEN |
 | Washington: 3 to 4 of 132, from 3 to 4 sellers, with the fennel caveat | D139 | `data/research/stats.json:263-361` (on `next` now) | PROVEN |
@@ -169,7 +175,7 @@ the app only says "banned" once the rule's exact line is in its data. `/audit` a
 | 61% of 1,285 invasive plants still for sale | D54-55 | DOI link at D55; abstract words in `docs/story/RUBRIC.md:54` | PROVEN |
 | 1,330 nurseries, garden centers and online retailers | D55-56 | ESA link at D56; `docs/story/RUBRIC.md:57` | PROVEN |
 | Shops still sell plants that the buyer's own state bans; a plant can be offered to buyers in a state that bans its sale | D53, D56 | `public/data/audit-public.json:12,21`: 6 listings leave such a state open. Nobody placed an order | PROVEN |
-| "The shop page may not tell you" | D53, R2, S1 | The old wording said nobody tells you. The audit found the seller blocks every listed state on 32 of 74 listings, and 6 of 74 leave a sale-ban state open. No checkout was tested | PROVEN |
+| "The shop page may not tell you" | D53 | The old wording said nobody tells you. The audit found the seller blocks every listed state on 32 of 74 listings, and 6 of 74 leave a sale-ban state open. No checkout was tested | PROVEN |
 | Rules differ by state, and lists are spread over dozens of websites, PDFs and laws | D57, R7, S3 | README.md "Sources": 85 lists from 48 states, D.C. and the federal government | PROVEN |
 | Jo Latimore: "a lot to ask of a consumer" | D57-59 | Bridge Michigan link at D59; `docs/story/OPENER-OPTIONS.md:22-31` ("Exact lines") | PROVEN |
 | Dr. Cynthia Huebner's three quotes | D184-188, R13 | `docs/experts/EXPERTS.md:9` (exact words), `:4` (permission) | PROVEN |
@@ -186,11 +192,12 @@ the app only says "banned" once the rule's exact line is in its data. `/audit` a
 | Claim | Where it appears | Proof | Status |
 |---|---|---|---|
 | Four criteria, 25% each | D44 | `docs/RULES.md:11-12,19` | PROVEN |
-| The video times in the judge's map | D47-49 | `docs/story/VIDEO.md`, script table (0:10 to 0:50, 1:30, 0:50 to 2:07) | PROVEN |
-| The video is 2:37 | VIDEO.md:3 | `video/narration.json`: line lengths, gaps and pads add up to 2:37. This is the plan; the final video isn't rendered yet | PROVEN |
-| The picture matches the words | S1-S11 | `docs/story/VIDEO.md` says the last mp4 still shows old numbers, and S6 shows a `localhost` address. Render again after the deploy | STALE |
+| The video times in the judge's map | D47-49 | `docs/story/VIDEO.md`, script table (0:00 to 0:43, 1:23, 0:43 to 2:00), changed Dec 23 with the new opening | PROVEN |
+| The video is 2:30 | VIDEO.md:3 | The target lengths in RECORDING-SCRIPT.md, plus the gaps and pads in `video/narration.json`, add up to 2:30. That file still has the old opening (2:37). This is the plan; the final video isn't rendered yet | PROVEN |
+| The picture matches the words | S2-S11 | `docs/story/VIDEO.md` says the last mp4 still shows old numbers, and S6 shows a `localhost` address. The new opening isn't in `video/` yet. Render again after the deploy | STALE |
 
 ## Words to swap in
 
 None left in the write-up or the recording script. The Dec 23 number sync and this job put them in. The captions file
-(`video/narration.json`, lines 2, 6, 8, 9, 25 and 26) still has the old words and must be changed before the video is rendered.
+(`video/narration.json`, lines 1 to 6, 8, 9, 25 and 26) still has the old words or the old scenes and must be changed before the video is
+rendered.
