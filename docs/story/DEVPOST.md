@@ -71,7 +71,7 @@ scientific name, and checks your state's lists. Then it tells you in plain words
 - **Same plant, different state, different answer.** Butterfly bush on the demo shop: in California it's "On California's
   invasive list (advice, not a law)". Switch to Oregon: "On Oregon's noxious weed list".
 - **Fix my cart.** One click swaps a flagged plant for one USDA lists as native to your state, when I have a swap for it (mostly
-  common garden plants so far; most listed plants don't have one yet). If I don't, it takes the plant out and tells you. It never
+  common garden plants so far; most listed plants don't have one yet). If I don't, the paste-a-list page takes the plant out and says so, and the shop card doesn't show the button. It never
   suggests a plant that's on your state's lists. Copy the new list. It never touches the shop's real cart.
 - **Report this listing.** For plants on a law list, it writes a ready-to-send note to the state agriculture office, with the
   exact list row and the page link. You send it from your own email; the app never sends anything. The office address is filled
@@ -105,7 +105,7 @@ All code and all data processing were built during the event. First commit: Dec 
    never on that state's lists. Most flagged plants don't have a swap yet.
 5. **Shop audit.** A polite crawler (robots.txt obeyed, one request every 2 seconds, no logins, no orders) read 15,465 listings at
    6 shops on Dec 20, 2026. 2,181 matched a USDA plant, and 112 of those were on a state's law list. I opened those
-   product pages, kept a listing only if the page names the same species (74), and read each state's own rule about selling it. The app, the audit page and this write-up name no shop. The
+   product pages, kept a listing only if the page names the same species (74), and, for the 32 that left a listed state open, had that state's selling rule read too. The app, the audit page and this write-up name no shop. The
    anonymized counts are in the repo (`public/data/audit-public.json`); the crawler and audit scripts live in my separate data folder.
 6. **Tests.** More than 550 automated tests (Vitest), including tests for bugs the reviews found.
 
@@ -139,8 +139,8 @@ paste box got **27 right, 9 wrong and 64 "Can't tell"**, so it says "Can't tell"
 mistakes after the audit reader's first run, so set 2 is the clean one. I tuned on a third set of made-up titles, so I don't count
 that score.
 
-For the audit I read California's, Oregon's and Washington's selling rules by hand. The app has no quoted line for them yet, so there it
-says "On the noxious weed list", not "Banned from sale".
+For the audit, Claude read the selling rule of each state a listing left open, from official pages. The app has no quoted line for
+California, Oregon or Washington yet, so there it says "On the noxious weed list", not "Banned from sale".
 
 ![How often I read the name right: the two test sets on /method](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/080/4-accuracy-test.jpg)
 

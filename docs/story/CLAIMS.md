@@ -49,14 +49,14 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | DEVPOST line | Claim | Source |
 |---|---|---|
 | 30 | Tree of heaven in CA: "On California's noxious weed list" | `lib/copy.ts:10` (LAW label); walked on port 3056 Dec 23 (`docs/JUDGE-WALK.md`, Dec 23 entry) |
-| 32-33 | PA: "Banned from sale in Pennsylvania" + a quoted line from the state's agriculture department | `lib/copy.ts:9`; quoted line is the PA row's `sale_quote` (schema `lib/schema.ts:34`) in `public-data/live/bundle.json`; walked Dec 23 |
+| 32-33 | PA: "Banned from sale in Pennsylvania" + a quoted line from the state's agriculture department | `lib/copy.ts:9`; quoted line is the PA row's `sale_quote` (schema `lib/schema.ts:35`) in `public-data/live/bundle.json`; walked Dec 23 |
 | 69 | "On the invasive list (advice, not a law)" | `lib/copy.ts:13` |
 | 69, 70 | "Can't tell", with each possibility it finds | `lib/copy.ts:15`; Mystery Vine walked Dec 23 |
 | 205 | "Depends on the variety" | `lib/copy.ts:11` |
 | 34-36 | Fix my cart: 5 CA native trees + Dr. Huebner's note | `lib/swap-notes.ts:29` (AIAL note), quote `lib/swap-notes.ts:15`; walked Dec 23 |
 | 36, 76 | Report draft, never sent by the app | `lib/actions.ts` builds a `mailto:` draft; walked Dec 23 (To ipcinfo@cdfa.ca.gov = `lib/offices.ts:8`) |
 | 112 | No AI runs in the app or the extension | `lib/match.ts`, `lib/verdict.ts` are pure code; no model calls in `app/` or `extension/` |
-| 208-210 | Clean result says a list check is not a guarantee; /method links HACCP | `lib/verdict.ts:67` (`NOT_A_GUARANTEE`), `app/method/page.tsx:86-89`, `lib/copy.ts:123` (`HACCP_URL`) |
+| 208-210 | Clean result says a list check is not a guarantee; /method links HACCP | `lib/verdict.ts:67` (`NOT_A_GUARANTEE`), `app/method/page.tsx:86-90`, `lib/copy.ts:137` (`HACCP_URL`) |
 
 ## People and quotes
 
