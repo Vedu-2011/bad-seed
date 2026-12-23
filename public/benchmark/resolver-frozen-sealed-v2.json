@@ -1,0 +1,29 @@
+{
+  "dataset": "sealed-v2",
+  "dataset_sha256": "see tests/sealed-v2/HASHES.txt (titles.csv and answers.csv verified)",
+  "total": 100,
+  "right": 88,
+  "wrong": 0,
+  "cant_tell": 12,
+  "expected_resolvable": 90,
+  "correct_abstentions": 10,
+  "missed_resolvable": 2,
+  "precision": 1.0,
+  "recall": 0.9777777777777777,
+  "resolver_commit": "9bef823c8fe364713649c0b77c19ea8150012fa0",
+  "mode": "code_only",
+  "ai_enabled": false,
+  "python": "3.14.4",
+  "input_sha256": {
+    "audit/resolve": "28ab35ebfd948e376267a313ac368717502c750b57bf763cf1f6865af13d94dd",
+    "audit/resolver/ai_stage.py": "d2e647184f9e0b19a18d4159ade0a9d1c4171d0fdeee9bf7be546101b16750c4",
+    "audit/resolver/aliases.csv": "47b7237770563174a856565bb6330613a181e6004e1b58173152ef373af79cd7",
+    "audit/resolver/fuzzy.py": "06eb56f03d96c9d938a314fc877f5584cb0fe27cfff17cbced6dee6da6914894",
+    "audit/resolver/index.py": "f610010ced910c0f6cec7761372f2996aa9fd8301926b29aa2a9396fb1029cb9",
+    "audit/resolver/names.py": "5168ab20a84115d5b37322b6c85cf8c577fee9671bcdbc77f2eddf5138409085",
+    "audit/resolver/resolver.py": "c6ed263913957ba639ef4c32f4c164a3f96ed1635ec3f622974a2c7e8c415416",
+    "audit/resolver/scan.py": "721e5ddca15eb8b53cbefa8203a937767cb2eb1981478ac24ec56180a89b69b3",
+    "score.py": "4561f47ad352775198b56deca777e8b9836c8386fab10592c235a0970ce7cd3d"
+  },
+  "completed_at_utc": "2026-12-23T07:33:51.686859+00:00"
+}
