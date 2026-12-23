@@ -1,16 +1,22 @@
-{
-  "seed": 20261223,
-  "date_pt": "2026-12-23",
-  "rows_total": 136,
-  "rows_checked": 14,
-  "rows_with_an_error": 0,
-  "counted_rows_checked": 13,
-  "counted_rows_with_an_error": 0,
-  "changed_after": [
-    "One counted mountain ash listing is a potted tree, and the shop's chart that names Minnesota is for bare-root plants. Its evidence went from `names_state` to the weaker `excluded_states_listed`. It still counts.",
-    "One uncounted listing for mountain ash cuttings went from `yes` to `cant_tell` for the same reason.",
-    "One uncounted St. John's wort listing went from `none` to `us_general`.",
-    "Notes now say when a price is for 10 packets, and what the list says about specially regulated plants.",
-    "A separate review of the files led to new seller numbers, rows ordered by those numbers, standard plant spellings, and one wrong saltcedar synonym removed. No counts changed."
-  ]
-}
+[
+  {
+    "states": [
+      "MN",
+      "CA"
+    ],
+    "seed": 20261223,
+    "date_pt": "2026-12-23",
+    "rows_total": 136,
+    "rows_checked": 14,
+    "rows_with_an_error": 0,
+    "counted_rows_checked": 13,
+    "counted_rows_with_an_error": 0,
+    "changed_after": [
+      "One counted mountain ash listing is a potted tree, and the shop's chart that names Minnesota is for bare-root plants. Its evidence went from `names_state` to the weaker `excluded_states_listed`. It still counts.",
+      "One uncounted listing for mountain ash cuttings went from `yes` to `cant_tell` for the same reason.",
+      "One uncounted St. John's wort listing went from `none` to `us_general`.",
+      "Notes now say when a price is for 10 packets, and what the list says about specially regulated plants.",
+      "A separate review of the files led to new seller numbers, rows ordered by those numbers, standard plant spellings, and one wrong saltcedar synonym removed. No counts changed."
+    ]
+  }
+]

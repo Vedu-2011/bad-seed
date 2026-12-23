@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { GET, generateStaticParams } from "../app/data/[file]/route";
-import { codebookNumbers, computeStats, parseCsv, putNumbers, recheckSentence, SPECIAL_RULES, type Recheck } from "../lib/research";
+import { codebookNumbers, computeStats, parseCsv, putNumbers, recheckSentence, recheckTotal, SPECIAL_RULES, type Recheck } from "../lib/research";
 
 const dir = join(process.cwd(), "data/research");
 const read = (f: string) => readFileSync(join(dir, f), "utf8");
@@ -49,12 +49,19 @@ describe("specially regulated plants", () => {
 });
 
 describe("second check", () => {
-  const r: Recheck = { seed: 1, date_pt: "2026-12-23", rows_total: 100, rows_checked: 10, rows_with_an_error: 0, counted_rows_checked: 5, counted_rows_with_an_error: 0, changed_after: [] };
-  it("covers at least a tenth of the rows", () => {
-    const real: Recheck = JSON.parse(read("recheck.json"));
-    expect(real.rows_total).toBe(parseCsv(read("listings.csv")).length);
-    expect(real.rows_checked / real.rows_total).toBeGreaterThanOrEqual(0.1);
-    expect(real.seed).toBe(20261223);
+  const r: Recheck = { states: ["MN"], seed: 1, date_pt: "2026-12-23", rows_total: 100, rows_checked: 10, rows_with_an_error: 0, counted_rows_checked: 5, counted_rows_with_an_error: 0, changed_after: [] };
+  it("covers every state once, and at least a tenth of the rows in each round", () => {
+    const rounds: Recheck[] = JSON.parse(read("recheck.json"));
+    const rows = parseCsv(read("listings.csv"));
+    expect(rounds.flatMap((x) => x.states).sort()).toEqual([...new Set(rows.map((x) => x.state))].sort());
+    for (const x of rounds) {
+      expect(x.rows_total).toBe(rows.filter((y) => x.states.includes(y.state)).length);
+      expect(x.rows_checked / x.rows_total).toBeGreaterThanOrEqual(0.1);
+    }
+    expect(rounds.map((x) => x.seed)).toEqual([20261223, 20261224]);
+  });
+  it("adds the rounds up", () => {
+    expect(recheckTotal([r, { ...r, states: ["OR"], rows_total: 50, rows_checked: 5, rows_with_an_error: 1, changed_after: ["x"] }])).toMatchObject({ states: ["MN", "OR"], rows_total: 150, rows_checked: 15, rows_with_an_error: 1, counted_rows_checked: 10, changed_after: ["x"] });
   });
   it("says it plainly with and without errors", () => {
     expect(recheckSentence(r)).toBe("A second AI reader compared 10 random rows of 100 with the saved pages and found no errors. It also checked all 5 counted rows, with no errors.");

@@ -48,10 +48,10 @@ export const EVIDENCE_WORDS: Record<string, string> = {
 export const PUBLIC_COLUMNS = ["row_id", "state", "list_entry", "list_kind", "list_source_url", "list_name", "scientific_name_matched", "match_confidence", "seller", "date_checked_pt", "price_shown", "available_when_checked", "ships_to_state", "evidence_type", "ships_to_state_evidence", "cant_tell", "notes"] as const;
 export const NAMED_COLUMNS = ["row_id", "state", "list_entry", "list_kind", "list_source_url", "list_name", "scientific_name_matched", "match_confidence", "seller", "listing_url", "listing_title", "date_checked_pt", "price_shown", "available_when_checked", "ships_to_state", "evidence_type", "ships_to_state_evidence", "evidence_url", "cant_tell", "notes"] as const;
 
-/** Only these note sentences may appear in the anonymous copy. Anything else is dropped, so a new note can't leak a shop. */
 /** Shops that take orders all year and ship in season; the page shows no stock count. */
 export const SEASONAL = "Sold by season; the price range can include multi-plant packs.";
 
+/** Only these note sentences may appear in the anonymous copy. Anything else is dropped, so a new note can't leak a shop. */
 export const PUBLIC_NOTES = [
   "Page prints Acer tataricum ssp. ginnala, a USDA synonym.",
   "Page prints Rhamnus frangula, a USDA synonym.",
@@ -70,6 +70,10 @@ export const PUBLIC_NOTES = [
   SEASONAL,
   "The page names only the genus for this plant.",
   "The cultivar name differs from the one the list exempts, so it is kept out to be safe.",
+  "The page prints a hybrid or cultivar name, not the listed species by itself.",
+  "Another shop prints this cultivar as a hybrid.",
+  "Bulbing fennel, which the list exempts.",
+  "Fennel sold for its leaves or as microgreens; the list exempts only bulbing fennel.",
 ];
 
 /** Letters only, with "subsp." read as "ssp.": pages and the USDA list write it both ways. */
@@ -109,7 +113,9 @@ export const SPECIAL_RULES: Record<string, string> = {
   "Sorbus aucuparia": "It’s in a three-year production phase-out. After that, its sale will be prohibited.",
 };
 
-export const STATE_NAMES: Record<string, string> = { MN: "Minnesota", CA: "California" };
+export const STATE_NAMES: Record<string, string> = { MN: "Minnesota", CA: "California", OR: "Oregon", WA: "Washington" };
+/** Oregon and Washington each have a rule that names plants barred from sale (a quarantine) and a longer weed list. Only the rule's plants are in the headline. */
+export const isWeedListOnly = (listKind: string) => /no sale rule found/.test(listKind);
 const EXACT = new Set(["exact name", "exact synonym"]);
 const CONFIRMED = new Set(["names_state", "all_lower_48", "excluded_states_listed"]);
 
@@ -123,35 +129,42 @@ const tally = (rows: Row[], key: string) =>
   Object.fromEntries(uniq(rows, key).map((k) => [k, rows.filter((r) => r[key] === k).length]));
 
 export function stateStats(rows: Row[], lists: Row[], state: string, sellersChecked: number) {
-  const mine = rows.filter((r) => r.state === state);
-  const entries = lists.filter((l) => l.state === state);
-  const listed = new Set(entries.map((l) => l.list_name));
-  for (const r of mine) if (!listed.has(r.list_name)) throw new Error(`${r.row_id}: "${r.list_name}" is not on the ${state} list file`);
-  const hit = mine.filter(counts);
-  const plants = uniq(hit, "list_name");
-  const sellers = uniq(hit, "seller");
+  const all = rows.filter((r) => r.state === state);
+  const everyEntry = lists.filter((l) => l.state === state);
+  const byName = new Map(everyEntry.map((l) => [l.list_name, l]));
+  if (byName.size !== everyEntry.length) throw new Error(`A plant is on the ${state} list file twice`);
+  for (const r of all) if (byName.get(r.list_name)?.list_kind !== r.list_kind) throw new Error(`${r.row_id}: "${r.list_name}" (${r.list_kind}) is not on the ${state} list file`);
   const name = STATE_NAMES[state] ?? state;
-  const kindOf = (p: string) => entries.find((l) => l.list_name === p)!.list_kind;
-  const plantRows = plants.map((p) => {
-    const of = hit.filter((r) => r.list_name === p);
-    return { list_name: p, list_common: entries.find((l) => l.list_name === p)!.list_common, list_kind: kindOf(p), listings: of.length, sellers: uniq(of, "seller").length, evidence: uniq(of, "evidence_type") };
-  });
+  const plantRows = (hit: Row[]) =>
+    uniq(hit, "list_name").map((p) => {
+      const of = hit.filter((r) => r.list_name === p), l = byName.get(p)!;
+      return { list_name: p, list_common: l.list_common, list_kind: l.list_kind, listings: of.length, sellers: uniq(of, "seller").length, evidence: uniq(of, "evidence_type") };
+    });
+
+  const entries = everyEntry.filter((l) => !isWeedListOnly(l.list_kind));
+  const weedEntries = everyEntry.filter((l) => isWeedListOnly(l.list_kind));
+  const mine = all.filter((r) => !isWeedListOnly(r.list_kind));
+  const weedRows = all.filter((r) => isWeedListOnly(r.list_kind));
+  const hit = mine.filter(counts), weedHit = weedRows.filter(counts);
+  const plants = plantRows(hit);
+  const sellers = uniq(hit, "seller");
   const exact = mine.filter(isExact);
+  const listed = weedEntries.length ? `plants on ${name}'s quarantine list` : `${name}-listed plants`;
   return {
     state,
     state_name: name,
     listed_plants: entries.length,
     listed_by_kind: tally(entries, "list_kind"),
-    listing_rows: mine.length,
+    listing_rows: all.length,
     rows_counted: hit.length,
     plants_counted: plants.length,
     sellers_counted: sellers.length,
-    sellers_with_any_row: uniq(mine, "seller").length,
-    plants_counted_by_kind: tally(plantRows as unknown as Row[], "list_kind"),
-    plants: plantRows,
+    sellers_with_any_row: uniq(all, "seller").length,
+    plants_counted_by_kind: tally(plants as unknown as Row[], "list_kind"),
+    plants,
     /** Every row lands in exactly one of these, first match wins. */
     rows_by_outcome: (() => {
-      const o = { counted: 0, not_an_exact_match: 0, does_not_ship_to_state: 0, shipping_cant_tell: 0, ships_but_not_in_stock: 0 };
+      const o = { counted: 0, not_an_exact_match: 0, does_not_ship_to_state: 0, shipping_cant_tell: 0, ships_but_not_in_stock: 0, ...(weedEntries.length && { on_weed_list_only: weedRows.length }) };
       for (const r of mine) {
         if (counts(r)) o.counted++;
         else if (!isExact(r)) o.not_an_exact_match++;
@@ -165,7 +178,9 @@ export function stateStats(rows: Row[], lists: Row[], state: string, sellersChec
     if_sold_out_counted: uniq(exact.filter(shipsConfirmed), "list_name").length,
     if_seasonal_not_counted: { plants: uniq(hit.filter((r) => !r.notes.includes(SEASONAL)), "list_name").length, sellers: uniq(hit.filter((r) => !r.notes.includes(SEASONAL)), "seller").length },
     if_exclusion_lists_not_counted: uniq(hit.filter((r) => r.evidence_type !== "excluded_states_listed"), "list_name").length,
-    headline: `${plants.length} of ${entries.length} ${name}-listed plants found for sale with shipping to ${name} from ${sellers.length} ${sellers.length === 1 ? "seller" : "sellers"}, out of ${sellersChecked} I checked.`,
+    /** Plants on the state's weed list but not in its sale rule. Same counting rule, never part of the headline. */
+    ...(weedEntries.length && { weed_list_only: { listed_plants: weedEntries.length, listing_rows: weedRows.length, rows_counted: weedHit.length, sellers_counted: uniq(weedHit, "seller").length, plants: plantRows(weedHit) } }),
+    headline: `${plants.length} of ${entries.length} ${listed} found for sale with shipping to ${name} from ${sellers.length} ${sellers.length === 1 ? "seller" : "sellers"}, out of ${sellersChecked} I checked.`,
   };
 }
 
@@ -173,17 +188,19 @@ export type Method = { read_date_pt: string; sellers_checked: number; sellers_sk
 
 export function computeStats(rows: Row[], lists: Row[], method: Method) {
   if (new Set(rows.map((r) => r.row_id)).size !== rows.length) throw new Error("Repeated row_id");
+  const states = Object.keys(STATE_NAMES).filter((s) => lists.some((l) => l.state === s));
+  for (const r of rows) if (!states.includes(r.state)) throw new Error(`${r.row_id}: no list for ${r.state}`);
   return {
     made_by: "scripts/research-stats.ts",
     ...method,
     seller_names: rows.every((r) => /^Seller \d{2}$/.test(r.seller)) ? "replaced with numbers" : "named",
-    states: ["MN", "CA"].map((s) => stateStats(rows, lists, s, method.sellers_checked)),
+    states: states.map((s) => stateStats(rows, lists, s, method.sellers_checked)),
   };
 }
 export type Stats = ReturnType<typeof computeStats>;
 
-/** data/research/recheck.json: a second reader compared a seeded random sample of rows with the saved pages. */
-export type Recheck = { seed: number; date_pt: string; rows_total: number; rows_checked: number; rows_with_an_error: number; counted_rows_checked: number; counted_rows_with_an_error: number; changed_after: string[] };
+/** data/research/recheck.json has one of these per round: a second reader compared a seeded random sample of rows with the saved pages. */
+export type Recheck = { states: string[]; seed: number; date_pt: string; rows_total: number; rows_checked: number; rows_with_an_error: number; counted_rows_checked: number; counted_rows_with_an_error: number; changed_after: string[] };
 export function recheckSentence(r: Recheck): string {
   const pct = Math.round((r.rows_with_an_error / r.rows_checked) * 100);
   const errors = r.rows_with_an_error === 0 ? "found no errors" : `found ${r.rows_with_an_error} with an error (${pct}%)`;
@@ -191,6 +208,15 @@ export function recheckSentence(r: Recheck): string {
   const fixed = r.changed_after.length ? " Its remarks led to a few small changes, listed in the codebook." : "";
   return `A second AI reader compared ${r.rows_checked} random rows of ${r.rows_total} with the saved pages and ${errors}. It also checked all ${r.counted_rows_checked} counted rows, ${counted}.${fixed}`;
 }
+/** All rounds together. Each round drew its own random sample from its own rows. */
+export function recheckTotal(rounds: Recheck[]): Recheck {
+  const sum = (k: "rows_total" | "rows_checked" | "rows_with_an_error" | "counted_rows_checked" | "counted_rows_with_an_error") => rounds.reduce((a, r) => a + r[k], 0);
+  return {
+    ...rounds[0], states: rounds.flatMap((r) => r.states), rows_total: sum("rows_total"), rows_checked: sum("rows_checked"), rows_with_an_error: sum("rows_with_an_error"),
+    counted_rows_checked: sum("counted_rows_checked"), counted_rows_with_an_error: sum("counted_rows_with_an_error"), changed_after: rounds.flatMap((r) => r.changed_after),
+  };
+}
+
 const SKIP_WORDS: Record<string, string> = {
   terms_forbid_automated_reading: "their Terms forbid automated reading",
   robots_bars_ai_robots: "their robots.txt bars AI robots",
@@ -200,7 +226,7 @@ const SKIP_WORDS: Record<string, string> = {
 };
 
 /** The numbers block of CODEBOOK.md, so the codebook can't disagree with the data. */
-export function codebookNumbers(stats: Stats, recheck: Recheck): string {
+export function codebookNumbers(stats: Stats, rounds: Recheck[]): string {
   const kinds = (o: Record<string, number>) => Object.entries(o).map(([k, v]) => `${v} ${k}`).join(", ");
   const skipped = Object.entries(stats.sellers_skipped);
   return [
@@ -214,13 +240,15 @@ export function codebookNumbers(stats: Stats, recheck: Recheck): string {
         ...(s.state === "MN" ? [`- By list section: ${kinds(s.plants_counted_by_kind)}.`] : []),
         `- Rows not counted: ${o.not_an_exact_match} not an exact name match, ${o.does_not_ship_to_state} from sellers that don't ship the plant to the state, ${o.shipping_cant_tell} where I can't tell about shipping, ${o.ships_but_not_in_stock} not open to order.`,
         `- Plants counted under a different rule: ${s.if_seasonal_not_counted.plants} without shops that sell by season, ${s.if_exclusion_lists_not_counted} without \`excluded_states_listed\` rows, ${s.if_sold_out_counted} with sold-out listings added, ${s.if_general_us_shipping_counted} with \`us_general\` rows added.`,
+        ...(s.weed_list_only ? [`- Kept apart: ${s.weed_list_only.listed_plants} plants are on ${s.state_name}'s weed list, but I found no sale rule for them. ${s.weed_list_only.plants.length ? `${s.weed_list_only.plants.length} of them passed the same counting rule: ${s.weed_list_only.plants.map((p) => `${p.list_common} (${p.list_name}), ${p.listings} ${p.listings === 1 ? "listing" : "listings"} from ${p.sellers} ${p.sellers === 1 ? "seller" : "sellers"}`).join("; ")}.` : "None of them passed the same counting rule."}${s.weed_list_only.listing_rows ? ` ${s.weed_list_only.listing_rows} rows are for these plants, and none is in the headline.` : " No row is for these plants."}`] : []),
       ];
     }),
     "",
     `Sellers: ${stats.sellers_checked} read (${stats.product_addresses_read.toLocaleString("en-US")} product addresses), ${skipped.reduce((a, [, v]) => a + v, 0)} skipped: ${skipped.map(([k, v]) => `${v} because ${SKIP_WORDS[k] ?? k}`).join(", ")}.`,
-    "", `Second check (${recheck.date_pt}, random seed ${recheck.seed}): ${recheckSentence(recheck)}`,
-    ...(recheck.changed_after.length ? ["", "Changed after the checks:", ""] : []),
-    ...recheck.changed_after.map((f) => `- ${f}`),
+    ...rounds.flatMap((r) => [
+      "", `Second check, ${r.states.map((c) => STATE_NAMES[c]).join(" and ")} (${r.date_pt}, random seed ${r.seed}): ${recheckSentence(r)}`,
+      ...(r.changed_after.length ? ["", "Changed after the checks:", "", ...r.changed_after.map((f) => `- ${f}`)] : []),
+    ]),
   ].join("\n");
 }
 

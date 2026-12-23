@@ -1,10 +1,10 @@
 import { formatAsOf } from "@/lib/copy";
 import raw from "@/data/research/stats.json";
 import recheck from "@/data/research/recheck.json";
-import { EVIDENCE_WORDS, recheckSentence, SPECIAL_RULES, type Stats } from "@/lib/research";
+import { EVIDENCE_WORDS, recheckSentence, recheckTotal, SPECIAL_RULES, type Stats } from "@/lib/research";
 import s from "./data.module.css";
 
-export const metadata = { title: "Plant listing data — Bad Seed", description: "Online listings for plants on Minnesota's and California's noxious weed lists, as a file you can download." };
+export const metadata = { title: "Plant listing data — Bad Seed", description: "Online listings for plants on official weed and quarantine lists in Minnesota, California, Oregon and Washington, as a file you can download." };
 
 const stats = raw as unknown as Stats;
 type State = Stats["states"][number];
@@ -43,7 +43,8 @@ function Plants({ st }: { st: State }) {
 }
 
 export default function Data() {
-  const [mn, ca] = stats.states;
+  const [mn, ca, or, wa] = stats.states;
+  const weeds = wa.weed_list_only!;
   const special = mn.plants_counted_by_kind["Specially regulated"] ?? 0;
   return (
     <>
@@ -69,10 +70,24 @@ export default function Data() {
       <p>California’s list names noxious weeds. Being on it is not by itself a ban on sales.</p>
       <Plants st={ca} />
 
+      <h2>Oregon</h2>
+      <p>{or.headline}</p>
+      <Tray st={or} />
+      <p>Oregon’s quarantine rule bars buying and selling these plants in the state. Some sterile butterfly bushes are allowed, so I left those out.</p>
+      <Plants st={or} />
+      <p>If I leave out listings where I worked out shipping from a list of other states, {or.if_exclusion_lists_not_counted} {or.if_exclusion_lists_not_counted === 1 ? "plant is" : "plants are"} left.</p>
+
+      <h2>Washington</h2>
+      <p>{wa.headline}</p>
+      <Tray st={wa} />
+      <p>Washington’s quarantine rule bars selling these plants and their seeds. Bulbing fennel is allowed. The fennel I counted is sold for its leaves or as microgreens.</p>
+      <Plants st={wa} />
+      <p>Another {weeds.listed_plants} plants are on Washington’s weed list, but I found no rule against selling them. {weeds.plants.length ? <>{weeds.plants.length} of those {weeds.plants.length === 1 ? "is" : "are"} for sale with shipping to Washington: {weeds.plants.map((p) => p.list_common).join(", ")}. It’s not in the number above.</> : "I found none of those for sale with shipping to Washington."}</p>
+
       <h2>How I did it</h2>
       <p>I read the public product lists of {stats.sellers_checked} online plant sellers, {n(stats.product_addresses_read)} product pages’ names and addresses in all, and opened the pages that could be a listed plant. I skipped {skipped} other sites because their rules don’t allow this kind of reading, their rules weren’t clear, or I couldn’t load or find them. That includes the big marketplaces.</p>
-      <p>To count, a page had to print the plant’s listed scientific name or a listed synonym, show shipping to the state, and let you order it that day. The file has {mn.listing_rows + ca.listing_rows} rows, and most don’t meet all three. They stay in, with the reason.</p>
-      <p>Claude, an AI assistant, read the saved pages and matched the plants, following the rules in the codebook. {recheckSentence(recheck)} No botanist has checked the rows.</p>
+      <p>To count, a page had to print the plant’s listed scientific name or a listed synonym, show shipping to the state, and let you order it that day. The file has {n(stats.states.reduce((a, st) => a + st.listing_rows, 0))} rows, and most don’t meet all three. They stay in, with the reason.</p>
+      <p>Claude, an AI assistant, read the saved pages and matched the plants, following the rules in the codebook. {recheckSentence(recheckTotal(recheck))} No botanist has checked the rows.</p>
 
       <h2>What this doesn’t show</h2>
       <ul>

@@ -7,7 +7,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { randomInt } from "node:crypto";
 import { join } from "node:path";
-import { NAMED_COLUMNS, PUBLIC_COLUMNS, parseCsv, publicRow, toCsv, type Method, type Row } from "../lib/research";
+import { NAMED_COLUMNS, PUBLIC_COLUMNS, parseCsv, publicRow, STATE_NAMES, toCsv, type Method, type Row } from "../lib/research";
 
 const args = process.argv.slice(2);
 const named = args.includes("--named");
@@ -31,9 +31,10 @@ while (fresh.length) {
 writeFileSync(keyFile, JSON.stringify(key, null, 1));
 
 
+const STATES = Object.keys(STATE_NAMES);
 const LIST_COLUMNS = ["state", "list_kind", "list_entry", "list_common", "list_name", "synonyms_on_state_list", "synonyms_from_usda", "list_source_url", "list_as_of", "date_read"];
-const lists: Row[] = ["mn", "ca"].flatMap((s) =>
-  (JSON.parse(read(`lists/${s}.json`)) as Record<string, string | string[]>[]).map((l) => ({
+const lists: Row[] = STATES.flatMap((s) =>
+  (JSON.parse(read(`lists/${s.toLowerCase()}.json`)) as Record<string, string | string[]>[]).map((l) => ({
     ...(l as Row), list_name: l.name as string,
     synonyms_on_state_list: (l.state_synonyms as string[]).join("; "), synonyms_from_usda: (l.usda_synonyms as string[]).join("; "),
   })),
@@ -42,7 +43,7 @@ writeFileSync(join(out, "state-lists.csv"), toCsv(lists, LIST_COLUMNS));
 
 // Order the rows by seller NUMBER and number them again: the private file is sorted by shop name, and that order would give names away.
 const known = new Map(lists.map((l) => [`${l.state} ${l.list_name}`, [l.list_name, ...l.synonyms_on_state_list.split("; "), ...l.synonyms_from_usda.split("; ")].filter(Boolean)]));
-const sortKey = (r: Row) => [r.state === "MN" ? 0 : 1, r.list_name, key[r.seller]].join("|");
+const sortKey = (r: Row) => [STATES.indexOf(r.state), r.list_name, key[r.seller]].join("|");
 const ordered = [...rows].sort((a, b) => (sortKey(a) < sortKey(b) ? -1 : sortKey(a) > sortKey(b) ? 1 : 0));
 const seen: Record<string, number> = {};
 const ids: Record<string, string> = {};

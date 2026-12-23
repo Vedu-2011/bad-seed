@@ -1,6 +1,6 @@
-# Codebook: state-listed plants found for sale online, Minnesota and California
+# Codebook: state-listed plants found for sale online in Minnesota, California, Oregon and Washington
 
-I read public plant listings and checked them against two official state lists: Minnesota's noxious weed list and California's noxious weed list. Each row is one online listing for a plant on one of those lists. I'm a student, and I built this for Bad Seed, a free plant checker.
+I read public plant listings and checked them against four states' official lists: the noxious weed lists of Minnesota and California, and the quarantine and weed lists of Oregon and Washington. Each row is one online listing for a plant on one of those lists. The lists don't all do the same thing, so read "The state lists" below before you compare states. I'm a student, and I built this for Bad Seed, a free plant checker.
 
 **An AI did most of the reading.** Claude, an AI assistant, wrote the code, read the saved pages and Terms, and decided row by row which plant each listing was, using the rules below. A second AI reader then checked a random part of the rows. No botanist has checked them. "I" in this file means me working with that assistant.
 
@@ -22,9 +22,25 @@ I read public plant listings and checked them against two official state lists: 
 - Rows not counted: 11 not an exact name match, 1 from sellers that don't ship the plant to the state, 11 where I can't tell about shipping, 4 not open to order.
 - Plants counted under a different rule: 3 without shops that sell by season, 1 without `excluded_states_listed` rows, 4 with sold-out listings added, 8 with `us_general` rows added.
 
+**3 of 133 plants on Oregon's quarantine list found for sale with shipping to Oregon from 2 sellers, out of 19 I checked.**
+
+- Read 2026-12-23. 146 rows, 5 counted.
+- The plants: Tree of heaven (Ailanthus altissima), Butterfly bush (Buddleja davidii), Broom: Scotch (Cytisus scoparius).
+- Rows not counted: 59 not an exact name match, 49 from sellers that don't ship the plant to the state, 32 where I can't tell about shipping, 1 not open to order.
+- Plants counted under a different rule: 3 without shops that sell by season, 1 without `excluded_states_listed` rows, 3 with sold-out listings added, 16 with `us_general` rows added.
+- Kept apart: 4 plants are on Oregon's weed list, but I found no sale rule for them. None of them passed the same counting rule. No row is for these plants.
+
+**4 of 132 plants on Washington's quarantine list found for sale with shipping to Washington from 4 sellers, out of 19 I checked.**
+
+- Read 2026-12-23. 218 rows, 14 counted.
+- The plants: Italian arum (Arum italicum), butterfly bush (Buddleia davidii), common fennel (Foeniculum vulgare), meadow clary (Salvia pratensis).
+- Rows not counted: 79 not an exact name match, 43 from sellers that don't ship the plant to the state, 27 where I can't tell about shipping, 2 not open to order.
+- Plants counted under a different rule: 4 without shops that sell by season, 3 without `excluded_states_listed` rows, 4 with sold-out listings added, 14 with `us_general` rows added.
+- Kept apart: 57 plants are on Washington's weed list, but I found no sale rule for them. 1 of them passed the same counting rule: black locust (Robinia pseudoacacia), 4 listings from 3 sellers. 53 rows are for these plants, and none is in the headline.
+
 Sellers: 19 read (33,842 product addresses), 87 skipped: 28 because their Terms forbid automated reading, 9 because their robots.txt bars AI robots, 9 because their Terms were unclear or limiting, 30 because I found no Terms page, or the site blocked it, 11 because the site did not load.
 
-Second check (2026-12-23, random seed 20261223): A second AI reader compared 14 random rows of 136 with the saved pages and found no errors. It also checked all 13 counted rows, with no errors. Its remarks led to a few small changes, listed in the codebook.
+Second check, Minnesota and California (2026-12-23, random seed 20261223): A second AI reader compared 14 random rows of 136 with the saved pages and found no errors. It also checked all 13 counted rows, with no errors. Its remarks led to a few small changes, listed in the codebook.
 
 Changed after the checks:
 
@@ -40,10 +56,10 @@ Changed after the checks:
 | File | What it is |
 |---|---|
 | `listings.csv` | One row per listing per state. Sellers are numbered (Seller 01, Seller 02…). No listing links. |
-| `state-lists.csv` | Every entry on the two state lists, with the exact list text and the other names I searched for. |
+| `state-lists.csv` | Every entry on the state lists, with the exact list text and the other names I searched for. |
 | `stats.json` | Every number above. `scripts/research-stats.ts` computes it from the two CSV files. |
 | `method.json` | How many sellers I read and skipped, and when. |
-| `recheck.json` | The result of the second check of the rows. |
+| `recheck.json` | The result of each second check of the rows: one for Minnesota and California, one for Oregon and Washington. |
 
 **Researchers can request the full version with seller names and listing URLs.**
 
@@ -54,9 +70,9 @@ Seller numbers were drawn at random and stay the same between versions. The copy
 | Column | Meaning |
 |---|---|
 | `row_id` | State code plus a number. |
-| `state` | `MN` or `CA`: the state whose list this row was checked against. A listing for a plant on both lists has two rows. |
+| `state` | `MN`, `CA`, `OR` or `WA`: the state whose list this row was checked against. A listing for a plant on more than one list has a row for each state. |
 | `list_entry` | The entry as the state list prints it: common name – scientific name, with any exemption the entry carries. |
-| `list_kind` | The list section. Minnesota: Prohibited (eradicate), Prohibited (control), Restricted, Specially regulated. California: Noxious weed (3 CCR 4500). |
+| `list_kind` | The list section. Minnesota: Prohibited (eradicate), Prohibited (control), Restricted, Specially regulated. California: Noxious weed (3 CCR 4500). Oregon: Quarantine, A list; Quarantine, B list; Weed policy list only (no sale rule found). Washington: Quarantine; Noxious weed list only, Class A, B or C (no sale rule found). |
 | `list_source_url` | The official document I read. |
 | `list_name` | The entry's scientific name, without authors. Matches `list_name` in `state-lists.csv`. |
 | `scientific_name_matched` | The listed name or synonym I found on the page. I give the standard spelling and leave out cultivars, because a shop's own spelling can lead to it. Blank if the page prints no scientific name. |
@@ -96,6 +112,8 @@ A row counts toward the headline only if all three are true:
 
 Every other row stays in the file so you can apply your own rule.
 
+For Oregon and Washington, the headline also covers only the plants in the state's quarantine rule, which is the rule about sales. Plants that are only on the state's weed list are counted apart, on their own line in the numbers. To leave them out of the file yourself, drop every row where `list_kind` says "no sale rule found".
+
 ## The state lists
 
 **Minnesota.** Minnesota Department of Agriculture, "Noxious Weed List," updated January 30, 2026, read December 23, 2026 from the copy at the [Minnesota Legislative Reference Library](https://www.lrl.mn.gov/docs/2026/mandated/260239.pdf). What the list says about each section:
@@ -108,19 +126,32 @@ Every other row stays in the file so you can apply your own rule.
 
 **California.** California Department of Food and Agriculture, ["California Noxious Weeds"](https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf) (as of June 22, 2021), with the [amendment that took effect July 1, 2024](https://www.cdfa.ca.gov/plant/docs/2024/4500_Final_Approval_202402.pdf). This list, Title 3, section 4500 of the California Code of Regulations, names plants that are noxious weeds. Being on it is not by itself a ban on sales. California's quarantine and seed rules are separate, and I did not check them here.
 
+**Oregon.** Oregon Department of Agriculture, [rule 603-052-1200, "Quarantine; Noxious Weeds"](https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=317876), in effect October 1, 2024, read December 23, 2026. The rule says: "All plants listed in section (3) of this rule are prohibited from transport, purchase, sale or offering for sale in the State of Oregon." Its A list and B list both fall under that sentence.
+
+- The rule also covers the federal noxious weed list by reference. I left those plants out unless Oregon names them too, so this is not every plant the rule covers.
+- A few plants are only on the department's [weed policy list](https://www.oregon.gov/oda/Documents/Publications/Weeds/NoxiousWeedPolicyClassification.pdf). I found no sale rule for them.
+
+**Washington.** Washington State Department of Agriculture, [WAC 16-752-610, as adopted in WSR 26-02-069](https://lawfilesext.leg.wa.gov/law/wsr/2026/02/26-02-069.htm), in effect February 7, 2026, read December 23, 2026. The rule's next section, WAC 16-752-620, bars selling the listed plants, their parts and their seeds, including in seed packets and flower seed blends.
+
+- Washington's [weed list for 2026](https://www.nwcb.wa.gov/pdfs/scientific-name-2026.pdf) is longer than its quarantine list. That list is about controlling weeds on land. I found no sale rule for the plants that are only there, and black locust is one of them.
+
 ## How I found the listings
 
 - **Sellers.** I looked at the Terms and the robots.txt file of each seller first, and re-read both on the day I read the shop. I kept a seller only if its robots.txt allows its product pages and I found nothing in its Terms against automated reading. The numbers above say how many I skipped and why. No seller was asked for permission.
 - **Search.** I did not use any shop's search box. I read each kept seller's public product list (its product feed or its sitemap) and searched it for every list entry: the listed scientific name, other names the state prints, and synonyms in the USDA PLANTS name list. I also searched titles for common names. Then I read the matching titles and opened the pages that could be the listed plant.
-- **Pace.** One request at a time per site, set to 6 seconds apart. The timer counted a site's `www` address separately, so a few requests to the same shop came less than a second apart. Public pages only. No logins, carts, orders or captchas.
+- **Pace.** One request at a time per site, set to 6 seconds apart. The timer counted a site's `www` address separately, so a few requests to the same shop came less than a second apart. For the Oregon and Washington pages I fixed that, and both addresses shared one timer. Public pages only. No logins, carts, orders or captchas.
 - **Decisions.** Code read the price, stock, plant name and shipping text from the saved pages. Claude decided one by one whether each page was the listed plant.
-- **Left out.** Seed mixes, pages that only mention a listed plant, different species with a similar name, ordinary vegetable carrots, and listings the seller shows for reference but says it will not sell.
+- **Same shops, same product lists.** For Oregon and Washington I searched the product lists I had already read, and reused a saved page when I had it.
+- **Left out.** Seed mixes (even though Washington's rule names flower seed blends), pages that only mention a listed plant, different species with a similar name, ordinary vegetable carrots, and listings the seller shows for reference but says it will not sell.
 
 ### Calls I made on plant names
 
 - **Japanese barberry (Minnesota).** The list restricts named cultivars and exempts others. Cultivars in the state's production phase-out (January 1, 2026 to December 31, 2028) and exempt cultivars are marked `other` and not counted, because the restricted entry does not cover them yet. Rowan mountain ash is in a phase-out too, but it is counted because it has its own entry on the list.
-- **Garden forms.** Flowering carrot, parsnip, artichoke, cardoon and chufa belong to listed species but are sold as crops or garden flowers. They are marked `other` and not counted.
+- **Garden forms.** Flowering carrot, parsnip, artichoke, cardoon, chufa, cereal rye and cutleaf blackberry belong to listed species but are sold as crops or garden flowers. They are marked `other` and not counted.
 - **Subspecies.** Amur maple is counted under Amur maple only, not also under Tatarian maple.
+- **Butterfly bush (Oregon and Washington).** Both states list *Buddleja davidii* (Washington spells it *Buddleia*). Both allow a set of sterile cultivars that [Oregon has approved](https://www.oregon.gov/oda/nursery-christmas-tree/Pages/butterfly-bush.aspx). Those are marked `other`, and so are pages that print a hybrid name or only a cultivar name. A listing counts only if its page prints the listed species for that plant. One counted cultivar is sold as a hybrid by another shop, and its note says so.
+- **Fennel (Washington).** The rule exempts only bulbing fennel. Fennel sold for its leaves, bronze fennel and fennel microgreen seed are counted, because their pages print *Foeniculum vulgare* and don't describe a bulb. These are ordinary kitchen herbs. If you read the exemption more widely, take fennel out and Washington has one plant fewer.
+- **Reed canary grass (Oregon).** Oregon's rule lists only the striped garden form, ribbongrass. Plain reed canary grass is not counted as that plant.
 - **Whole genus.** California lists all *Aeschynomene*. Any species in it matches that entry.
 
 ## Limits
@@ -131,6 +162,7 @@ Every other row stays in the file so you can apply your own rule.
 - **The page is not the checkout.** A shop may block an order at checkout, even when its page doesn't say so. I placed no orders.
 - **Prices may be for more than one plant.** Some shops list single plants and packs together, and one price is for 10 packets.
 - **California entries.** The second check compared California rows with my saved copy of the list entries, not with the state's own document.
+- **Oregon and Washington rows are for the same day and the same shops.** They add two lists, not new sellers. One listing can be counted in more than one state, so don't add the state numbers together.
 - **Names are the seller's.** I can't tell if the plant sent would be the plant named.
 - **Minnesota's web page.** The agriculture department's own web page asks visitors to prove they are human and does not allow automated readers past that step, so I did not go past it. I used the department's PDF at the Legislative Reference Library instead. A change made after January 30, 2026 could be missing. The PDF does not print the restricted barberry cultivars or their phase-out dates. Those come from the state booklet ["Minnesota Noxious Weeds"](https://files.dnr.state.mn.us/eco/invasives/noxious-weeds.pdf), 2026 edition.
 - **Land plants only for Minnesota.** The state's separate list of prohibited invasive water plants (Minnesota Rules, part 6216.0250) is not covered.
