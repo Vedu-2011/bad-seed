@@ -215,13 +215,13 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ## 14. Doesn't this already exist?
 
-**Say:** "Good lookups exist. RISCC has a viewer: you pick a plant, and it lists the states and Canadian provinces that regulate it. The Regulated Plants Database covers 13 countries and blocs. But you have to leave the shop page and look it up there. Mine works on the shop page, right where you're about to buy. For 13 states so far, it quotes the state's own words about sales. Then it helps you fix your cart or report the listing. RISCC's view is wider, though: it shows all the states at once, and mine checks one state at a time."
+**Say:** "Good lookups exist. RISCC has a viewer: you pick a plant, and it lists the states and Canadian provinces that regulate it. The Regulated Plants Database covers 13 countries and blocs. But you have to leave the shop page and look it up there. Mine works on the shop page, right where you're about to buy. For 13 states so far, the card shows the state's own words about sales right there. Then it helps you swap in a native plant, when I have one, or report the listing if the plant is on a law list. RISCC links a sheet with the states' wording too, and its view is wider: it shows all the states at once, and mine checks one state at a time."
 
 **Proof**
-- Both are named and linked in the write-up: `docs/story/DEVPOST.md:67`. Claude opened [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/) and the [Regulated Plants Database's method page](https://regulatedplants.unu.edu/method/) ("13 countries and blocs") on Dec 23, 2026. The 13 states with a quoted sale line are listed under question 1.
+- Both are named and linked in the write-up: `docs/story/DEVPOST.md:67`. Claude opened [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/) and the [Regulated Plants Database's method page](https://regulatedplants.unu.edu/method/) ("13 countries and blocs") on Dec 23, 2026. RISCC's page also links [a sheet](https://docs.google.com/spreadsheets/d/1XdmtsDxd4A3fURZixemEsAvCmYQ8_XM9d10WezWCWlg/edit) with the states' own wording, including the Pennsylvania line my card quotes. My 13 states are listed under question 1.
 - Works on the page: `extension/src/content.ts:59`. Swaps and reports: `lib/actions.ts:26`, `extension/src/content.ts:143`.
 
-**Don't say:** "first", "only" or "nobody else does this". I can't prove any of those. Dr. Bradley also told me about a state-by-state database (`docs/FEEDBACK.md`), so experts already use tools like these.
+**Don't say:** "first", "only" or "nobody else does this". I can't prove any of those. Don't say RISCC leaves out the states' wording, either: it has it. Dr. Bradley also told me about a state-by-state database (`docs/FEEDBACK.md`), so experts already use tools like these.
 
 ---
 

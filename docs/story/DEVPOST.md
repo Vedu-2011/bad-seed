@@ -36,8 +36,8 @@ No sign-in anywhere.
    each with its source and the day I read it.
 2. **In the card, change "Your state" to Pennsylvania.** The answer changes to "Banned from sale in Pennsylvania" and quotes the
    [state's agriculture department](https://www.pa.gov/agencies/pda/plants-land-water/plant-industry/noxious-weeds-and-controlled-plants/controlled-plant-noxious-weed-lists): "cannot be sold, transported, planted, or otherwise propagated in Pennsylvania."
-3. **Switch back to California and press "Fix my cart".** You'll see 5 trees [USDA lists](https://plants.usda.gov) as native to California (boxelder,
-   Pacific dogwood, ponderosa pine, quaking aspen, western redcedar) and a note from a USDA Forest Service botanist about the cut
+3. **Switch back to California and press "Fix my cart".** You'll see 5 trees USDA lists as native to California ([boxelder](https://plants.usda.gov/plant-profile/ACNE2),
+   [Pacific dogwood](https://plants.usda.gov/plant-profile/CONU4), [ponderosa pine](https://plants.usda.gov/plant-profile/PIPO), [quaking aspen](https://plants.usda.gov/plant-profile/POTR5), [western redcedar](https://plants.usda.gov/plant-profile/THPL)) and a note from a USDA Forest Service botanist about the cut
    wood. "Report this listing" opens a draft to California's agriculture office that you send yourself.
 4. **Paste a list on the home page** (https://bad-seed.vercel.app): up to 50 plant names, one per line, pick a state, press
    "Check my plants". Try "Butterfly Bush #2 container", "Tree of Heaven 5 Gal." and "Pacific Ninebark 1 Gal." for Oregon:
@@ -64,7 +64,7 @@ Researchers at UMass Amherst found 61% of 1,285 invasive plants in the U.S. stil
 The rules differ from state to state, and the lists are spread over dozens of state websites, PDFs and laws. As Michigan
 ecologist Jo Latimore told Bridge Magazine, asking people to look up their state's laws before they buy a plant is
 "a lot to ask of a consumer" ([Bridge Michigan, 2019](https://www.bridgemi.com/michigan-environment-watch/invasive-plants-choke-michigan-waters-so-why-can-anyone-order-them)).
-Good lookups exist: pick a plant in [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/) and it lists the states and Canadian provinces that regulate it, and the [Regulated Plants Database](https://regulatedplants.unu.edu/) covers 13 countries and blocs. But you have to leave the shop page and look it up there. So I built one that works on the page where you're about to buy. For 13 states so far, it also quotes the state's own words about sales. And it helps you fix your cart with native plants, when I have a swap. RISCC's view is wider: it shows all the states at once, and mine checks one state at a time.
+Good lookups exist: pick a plant in [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/) and it lists the states and Canadian provinces that regulate it, and the [Regulated Plants Database](https://regulatedplants.unu.edu/) covers [13 countries and blocs](https://regulatedplants.unu.edu/method/). But you have to leave the shop page and look it up there. So I built one that works on the page where you're about to buy. For 13 states so far, the card shows the state's own words about sales right there. And it helps you fix your cart with native plants, when I have a swap. RISCC links [a sheet with the states' wording](https://docs.google.com/spreadsheets/d/1XdmtsDxd4A3fURZixemEsAvCmYQ8_XM9d10WezWCWlg/edit) too, and its view is wider: it shows all the states at once, and mine checks one state at a time.
 
 ## What it does
 **Creativity & Innovation: you open a plant page at an online shop. Bad Seed reads the plant name on the page, matches it to one
