@@ -49,7 +49,7 @@ offices = re.findall(r"^\s+([A-Z]{2}): \{", open("lib/offices.ts").read(), re.M)
 paste = int(re.search(r"MAX_LINES = (\d+)", open("lib/check.ts").read())[1])
 cant_ship = sum(t["rows_by_outcome"]["shipping_cant_tell"] for t in S.values())
 tests = int(os.environ.get("TESTS", 0)); said = 550
-print("list rows", len(E), dict(eff)); print("plants", len(b["taxa"]), "| lists", len(lists), "| by day read", days)
+print("list rows", len(E), dict(eff)); print("plants on a list", len({e["usda_symbol"] for e in E}), "of", len(b["taxa"]), "in the file | lists", len(lists), "| by day read", days)
 print("states with a list", states, "+ DC", "DC" in places, "| sale ban with a quote", len(ban), " ".join(ban))
 print("sale-ban rows with no quote", sum(e["legal_effect"] == "sale_ban" and not e.get("sale_quote") for e in E), "| rows with no printed date", sum(e["as_of"] == "not printed" for e in E))
 print("California: plants", len({e["usda_symbol"] for e in ca}), "| on a law list", len(law), "| advice only", len(advice), "| lists", len({key(e) for e in ca}), "|| Minnesota", dict(mn))
@@ -87,7 +87,7 @@ CLAIMS = [
  ("biggest shop's share", rf"One shop gave {N} of the {N} listings and {N} of the {N} I found", trio((top["page_confirms_species"], c["page_confirms_species"], top["open_and_sale_ban_in_force"], c["open_and_sale_ban_in_force"]))),
  ("audit without the biggest shop", rf"Without (?:it|that shop),? it's {N} of {N} \((\d+\.\d)%\), at {N} of {N} shops", (str(r_hit), str(r_of), f"{100 * r_hit / r_of:.1f}", str(r_shops), str(len(rest)))), ("reader set 2, wrong out of answered", rf"set 2 the reader got {N} wrong out of {N}", (str(set2[1]), str(set2[0] + set2[1]))),
  ("audit shops, in the summary", rf"I checked {N} online plant shops", (str(c["sellers_read"]),)),
- ("list rows", rf"{N}\s+list rows", (n(len(E)),)), ("rows and plants", rf"That's {N} rows tied to {N} USDA plants", (n(len(E)), n(len(b["taxa"])))),
+ ("list rows", rf"{N}\s+list rows", (n(len(E)),)), ("rows and plants", rf"That's {N} rows covering {N} plants", (n(len(E)), n(len({e["usda_symbol"] for e in E})))),
  ("lists", rf"(?<!on )(?<!MN\.)\b(\d\d)\s+(?:state and federal |plant )?lists\b(?! \(|, checked|, 2026)(?!.{{0,3}}and 2026)", (n(len(lists)),)), ("states", rf"(?<!all )\b{N} states(?: and|,) (?:Washington, D\.C\.|D\.C\.|DC)", (str(states),)),
  ("sale-ban states", rf"\b{N} states(?: where I quote| with a quoted| so far\)| today|, each with the quoted)", None),
  ("sale-ban states, in a sentence", rf"(?:covers|that's|for only) {N} states(?! so far)", None),
@@ -133,7 +133,7 @@ print("\nmismatches:", bad); sys.exit(bad > 0)
 
 ```text
 list rows 6150 {'on_law_list': 2421, 'advisory': 3123, 'sale_ban': 591, 'regulated': 15}
-plants 1744 | lists 85 | by day read {'2026-12-20': 77, '2026-12-23': 8}
+plants on a list 1345 of 1744 in the file | lists 85 | by day read {'2026-12-20': 77, '2026-12-23': 8}
 states with a list 48 + DC True | sale ban with a quote 13 AR CT FL ME MN MS MT NH NY OH PA TX UT
 sale-ban rows with no quote 0 | rows with no printed date 2348
 California: plants 517 | on a law list 265 | advice only 252 | lists 4 || Minnesota {'advisory': 311, 'sale_ban': 56, 'regulated': 6}
@@ -170,7 +170,7 @@ ok        audit without the biggest shop: 3 / 38 / 7.9 / 2 / 5 in 2 places (DEVP
 ok        reader set 2, wrong out of answered: 0 / 88 in 1 places (DEVPOST.md)
 ok        audit shops, in the summary: 6 in 1 places (DEVPOST.md)
 ok        list rows: 6,150 in 4 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, page /method)
-ok        rows and plants: 6,150 / 1,744 in 1 places (DEVPOST.md)
+ok        rows and plants: 6,150 / 1,345 in 1 places (DEVPOST.md)
 ok        lists: 85 in 14 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, README.md, video/narration.json, page /method)
 ok        states: 48 in 14 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, VIDEO.md, README.md, video/narration.json, page /method, page /extension)
 ok        sale-ban states: 13 in 3 places (DEVPOST.md, RUBRIC.md)
@@ -206,7 +206,7 @@ mismatches: 0
 | # | Number as written | Where it is used | File (repo path unless marked) | How computed |
 |---|---|---|---|---|
 | N1 | **6 of 74** listings, 3 of 6 shops (ck3's exact sentence) | tagline area, Accomplishments, results table, video 1:40 | `public/data/audit-public.json` → `headline_sentences[0]`, `counts.open_and_sale_ban_in_force` = 6, `counts.page_confirms_species` = 74, `counts.sale_ban_listings_by_shop_count` = 3, `counts.sellers_read` = 6 | read directly. Same as FACTS F28, F24, F29, F20, F34. `/audit` renders it via `lib/audit.ts` |
-| N1b | Without the biggest shop: **3 of 38** (7.9%), at 2 of 5 shops. That shop gave **36** of the 74 listings and 3 of the 6 | under the results table, Accomplishments, `/audit` | `public/data/audit-by-shop.json`, made by `scripts/audit-by-shop.py` from the private audit files | recounted Dec 23 2026 (ck2 210). The 3 are all Scotch broom open to California, where 3 CCR 3060.3 says a noxious weed "may not be produced, held or offered for sale as nursery stock" |
+| N1b | Without the shop with the most matches (4th of the 6 by listings read): **3 of 38** (7.9%), at 2 of 5 shops. That shop gave **36** of the 74 listings and 3 of the 6 | under the results table, Accomplishments, `/audit` | `public/data/audit-by-shop.json`, made by `scripts/audit-by-shop.py` from the private audit files | recounted Dec 23 2026 (ck2 210). The 3 are all Scotch broom open to California, where 3 CCR 3060.3 says a noxious weed "may not be produced, held or offered for sale as nursery stock" |
 | N1c | **5 of the 6** were sold out when read (all but the Italian arum) | opener, under the results table, Accomplishments, `/audit`, JUDGE-QA 6 | `public/data/audit-by-shop.json` → `of_those_in_stock` adds up to 1 | counted Dec 23 2026 (ck2 210) by `scripts/audit-by-shop.py` from the pages saved Dec 20: the product's own stock label, or its "available" flags where the page has no label |
 | N2 | **15,465** listings read | How I built it | `public/data/audit-public.json` → `counts.listings_read` | read directly (FACTS F21) |
 | N3 | **2,181** listings tied to a USDA plant | How I built it | `public/data/audit-public.json` → `counts.matched_to_usda_plant` | read directly (FACTS F22). 112 of the 2,181 were on a state law list (`counts.on_a_state_law_list_by_resolver`); only those product pages were opened, and 74 name the same species |
@@ -219,7 +219,7 @@ mismatches: 0
 | N7 | **6,150** list rows (was 6,088, 5,823) | What it does, How I built it | `public-data/live/bundle.json` → `entries.length` | probe: `loadBundle().entries.length` = 5823 (Dec 23, after the genus fix; FACTS F05 says 5822, from before it). `/method` prints the same. ck1 080 (Dec 23) added 265 rows from 7 official lists: 6,088. ck1 130 added Minnesota's noxious weed list, 62 rows: 6,150 |
 | N8 | **85** lists (was 84, 77) | What it does, How I built it | `public-data/live/bundle.json` | probe: distinct `state|list_name` = 77 (the `/method` formula). FACTS F03 counts 77 list_ids in the raw file too. ck1 080 added two for AR and one each for CO, DC, KS, KY and LA: 84. ck1 130 added Minnesota's: 85. 27 are advice only, 58 are law or federal |
 | N9 | **48** states and Washington, D.C. + the federal list (was 43 states) | tagline area, What it does | `public-data/live/bundle.json` via `loadStates()` | Before ck1 080: `loadStates().length` was 43 (the number `/extension` prints and ext:build logs). `offeredStates()` was 45 because KY and LA have seed-law rows only; DEVPOST.md then said 45 states held the 77 lists and 43 could flag a plant (ck1 070). After ck1 080: `loadStates()` and `offeredStates()` are both 49 = 48 states + D.C. Never write "49 states" |
-| N10 | **1,744** plants (was 1,742, 1,714) | How I built it | `public-data/live/bundle.json` → `taxa.length` | probe = 1714 (Dec 23, after the genus fix; FACTS F04 says 1707). ck1 080 moved 28 plants in from the name-only file: 1,742. With Minnesota's list: 1,744 |
+| N10 | **1,345** plants on the lists (the write-up said 1,744 until Dec 23: that is every plant in the file, and 399 of them are on no list, such as native swaps) | How I built it | `public-data/live/bundle.json` → distinct `entries[].usda_symbol` | 1,345. History of the old count, `taxa.length`: probe = 1714 (Dec 23, after the genus fix; FACTS F04 says 1707). ck1 080 moved 28 plants in from the name-only file: 1,742. With Minnesota's list: 1,744 |
 | N11 | **13** states where I quote a "banned from sale" line (was 12, 11; MN is new) (AR, CT, FL, ME, MN, MS, MT, NH, NY, OH, PA, TX, UT) | What it does | `public-data/live/bundle.json` | probe: states with an entry where `legal_effect == "sale_ban"` and `sale_quote` set (the `/method` formula) |
 | N12 | **3** states with a verified report email (CA, OR, WA) | What it does, Challenges, What's next | `lib/offices.ts` → `OFFICES` keys | read directly. Every other state: blank "To", draft links the list's source |
 | N13 | **48** states and D.C. with native-swap lists (was 45), **1,928** (was 1,768) plant-and-state swap lists | How I built it | `public-data/live/swaps_by_state.json` | probe: key count 45, sum of per-state plant counts 1768 (FACTS F06, F07). Rechecked Dec 23 after ash and elm came out: same counts. ck1 080 added 40 each for AR, CO, DC and KS. Most flagged plants have no swap: in California 13 of the 517 do; over all places about 8% of plant-and-place pairs (rough count, ck1 140; don't publish the percent) |
