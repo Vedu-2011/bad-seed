@@ -88,7 +88,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
   - Now: **6 of 62** Minnesota-listed plants and **3 of 175** California-listed plants found for sale with shipping to that state, as data other people can download and recount.
 - Line 210 (rows 208 to 210)
   - Before: Add Minnesota's separate list of prohibited water plants (its noxious weed list is already in). Load Arizona's and Massachusetts's own lists (today they get the federal list only).
-  - Now: Add Minnesota's separate list of prohibited water plants (its noxious weed list is already in), and Arizona's and Massachusetts's own lists (today they get the federal list only). Add the list entries a Dec 23 check found missing: at least 135, from 43 of the 85 lists. Today the app can miss those plants.
+  - Now: Add Minnesota's separate list of prohibited water plants (its noxious weed list is already in), and Arizona's and Massachusetts's own lists (today they get the federal list only). Add the list entries a Dec 23 check found missing: at least 135, from 43 of the 85 lists. Today the app can miss those plants, or call one advice when a law list names it too.
 - Line 214 (row 213)
   - Before: Write up the shop audit with the scientists who helped, and share the anonymized data.
   - Now: Write up the shop audit, share the anonymized data, and send both to the scientists who gave me advice.
@@ -334,7 +334,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 207 | 209 | Read the report office for more states (right now 3 have an email filled in). | Plan; 3 now: `lib/offices.ts:8` | kept |
 | 208 | 210 | Add Minnesota's separate list of prohibited water plants (its noxious weed list is already in), and Arizona's and Massachusetts's own lists (today they get the federal list only). | Plan; `public-data/live/bundle.json` (`missing_lists`, Minnesota); `tests/federal-only.test.ts:20` | changed |
 | 209 | 211 | Add the list entries a Dec 23 check found missing: at least 135, from 43 of the 85 lists. | `source-audit:docs/source-audit/dropped.json` (branch `source-audit`, not merged): 135 entries with `covered` false, from 43 of the lists | changed |
-| 210 | 211 | Today the app can miss those plants. | `source-audit:docs/source-audit/dropped.json` (branch `source-audit`, not merged): 135 entries with `covered` false, from 43 of the lists. Saltcedar in North Dakota answers "Not on any list" | changed |
+| 210 | 211 | Today the app can miss those plants, or call one advice when a law list names it too. | `source-audit:docs/source-audit/dropped.json` (branch `source-audit`, not merged): 135 entries with `covered` false, from 43 of the lists. Saltcedar in North Dakota answers "Not on any list"; musk thistle in West Virginia answers advice only | changed |
 | 211 | 212 | Publish the extension on the Chrome Web Store so people don't need Developer mode. | Plan; `docs/EXTENSION-STORE.md` | kept |
 | 212 | 213 | Re-read the lists on a schedule; every flagged answer already shows the day I read its list. | Plan; `tests/counts-and-dates.test.ts:52` | kept |
 | 213 | 214 | Write up the shop audit, share the anonymized data, and send both to the scientists who gave me advice. | Plan, now worded as one | changed |
@@ -588,8 +588,8 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 156 | Every answer that a list flags shows its row with that link and those dates. | `tests/counts-and-dates.test.ts:52` | kept |
 | 157 | “Not on any list” and “Can't tell” answers have no row to show. | `tests/review-040.test.ts:134` | kept |
 | 158 | Lists checked Dec 20 to 23, 2026. | `public-data/live/bundle.json` (`read_on`) | kept |
-| 159 | On Dec 23, 2026 Claude compared the lists with my rows again and found at least 135 entries, from 43 of the lists, that never made it into the app. | `source-audit:docs/source-audit/dropped.json` (branch `source-audit`, not merged): 135 entries with `covered` false, from 43 of the lists | new |
-| 160 | Until I add them, the app can miss those plants. | `source-audit:docs/source-audit/dropped.json` (branch `source-audit`, not merged): 135 entries with `covered` false, from 43 of the lists | new |
+| 159 | On Dec 23, 2026 Claude compared what I first read from the lists with the app's rows and found at least 135 entries, from 43 of the lists, that never made it into the app. | `source-audit:docs/source-audit/dropped.json` (branch `source-audit`, not merged): 135 entries with `covered` false, from 43 of the lists | new |
+| 160 | Until I add them, the app can miss those plants, or say a plant is only on an advice list when a law list names it too. | `source-audit:docs/source-audit/dropped.json` (branch `source-audit`, not merged): 135 entries with `covered` false, from 43 of the lists | new |
 | 161 | See the plant listing data: listed plants I found for sale online in Minnesota, California, Oregon and Washington, with the files to download. | `app/data`; `data/research/stats.json` | kept |
 | 162 | What I check in each state | Heading or label, no claim | kept |
 | 163 | I check the federal list everywhere. | `lib/verdict.ts:30` | kept |

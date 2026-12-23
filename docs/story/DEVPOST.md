@@ -208,7 +208,7 @@ measured a real problem.**
 ## What's next
 - Read the report office for more states (right now 3 have an email filled in).
 - Add Minnesota's separate list of prohibited water plants (its noxious weed list is already in), and Arizona's and Massachusetts's own lists (today they get the federal list only).
-- Add the list entries a Dec 23 check found missing: at least 135, from 43 of the 85 lists. Today the app can miss those plants.
+- Add the list entries a Dec 23 check found missing: at least 135, from 43 of the 85 lists. Today the app can miss those plants, or call one advice when a law list names it too.
 - Publish the extension on the Chrome Web Store so people don't need Developer mode.
 - Re-read the lists on a schedule; every flagged answer already shows the day I read its list.
 - Write up the shop audit, share the anonymized data, and send both to the scientists who gave me advice.

@@ -9,7 +9,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ## 1. How do you know a plant is really banned?
 
-**Say:** "I only say 'Banned from sale' when I have a quoted line that bars or limits selling the plant, from the state's rule or an official page about it, and the card shows you that line. Right now that covers 13 states. If a law list I've loaded names the plant but I have no sale line, I just say it's on that list. If the only list I have is advice, I say 'advice, not a law'."
+**Say:** "I only say 'Banned from sale' when I have a quoted line that bars or limits selling the plant, from the state's rule or an official page about it, and the card shows you that line. Right now that covers 13 states. If a law-list row in the app names the plant but I have no sale line, I just say it's on that list. If the only list I have is advice, I say 'advice, not a law'."
 
 **Proof**
 - The words for each kind of answer: `lib/copy.ts:9` (banned), `lib/copy.ts:10` (law list), `lib/copy.ts:13` (advice).
@@ -20,7 +20,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 - The 13 states, counted from the bundle (rows with `legal_effect: sale_ban` and a `sale_quote`): AR, CT, FL, ME, MN, MS, MT, NH, NY, OH, PA, TX, UT.
 - All 6,150 list rows in the bundle by `legal_effect`: 591 sale ban, 2,421 on a law list, 15 allowed with rules, 3,123 advice.
 
-**If they push:** Not every quote is a flat ban. Florida's says the plant "shall only be sold out of state upon approval", and Mississippi's has "except under special permit". The answer can also be too weak: where I haven't loaded the weed-law list, a banned plant can read as advice (question 7). And Oregon's and Washington's quarantine rules do bar sales, but the checker only says "On Oregon's noxious weed list", because I haven't loaded a quoted sale line for those two. I'd rather be too weak than say "banned" without a line to show. Also, for seven of the 13 states the quote comes from an official page or list about the rule, not the rule itself, so the card says "The state says", not "The law says". Each row links its source, so open it and show them.
+**If they push:** Not every quote is a flat ban. Florida's says the plant "shall only be sold out of state upon approval", and Mississippi's has "except under special permit". The answer can also be too weak: where I haven't loaded the weed-law list, or an entry is missing from one I did load, a banned plant can read as advice (questions 7 and 18). And Oregon's and Washington's quarantine rules do bar sales, but the checker only says "On Oregon's noxious weed list", because I haven't loaded a quoted sale line for those two. I'd rather be too weak than say "banned" without a line to show. Also, for seven of the 13 states the quote comes from an official page or list about the rule, not the rule itself, so the card says "The state says", not "The law says". Each row links its source, so open it and show them.
 
 ---
 
@@ -174,7 +174,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ## 11. You say 517 plants are listed in California. Are 517 plants banned there?
 
-**Say:** "No. 517 is how many plants are on at least one of four lists: California's own weed law list, the federal one, and two kinds of advice. 265 are on a law list. The other 252 are only on advice lists, which aren't laws. That's why I say 'listed noxious or invasive' and not 'banned', and the card tells you which kind of list it is."
+**Say:** "No. 517 is how many plants I could match on at least one of four lists: California's own weed law list, the federal one, and two kinds of advice. 265 are on a law list. The other 252 are only on advice lists, which aren't laws. That's why I say 'listed noxious or invasive' and not 'banned', and the card tells you which kind of list it is."
 
 **Proof**
 - The split is in the write-up: `docs/story/DEVPOST.md:22`. The count comes from the bundle: distinct plants with a CA or US row (`docs/story/NUMBERS.md:139`).
@@ -231,7 +231,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 **Proof**
 - How sellers were picked, and "No seller was asked for permission": `data/research/CODEBOOK.md:162`. The 87 skipped, by reason: `data/research/CODEBOOK.md:43`.
-- The 6-shop audit: one request every 2 seconds, robots.txt obeyed, no logins, no orders (`public/data/audit-public.json:26`). The Terms check is in `docs/story/DEVPOST.md:185`; my notes on it name shops, so they aren't in the repo.
+- The 6-shop audit: one request every 2 seconds, robots.txt obeyed, no logins, no orders (`public/data/audit-public.json:26`). My notes on the 6 shops' Terms name the shops, so they aren't in the repo.
 
 **If they push:** One thing went wrong. The four-state reader was set to 6 seconds between requests, but it timed a site's `www` address separately, so a few requests to the same shop were less than a second apart. I fixed it before the Oregon and Washington pages, and it's written down in `data/research/CODEBOOK.md:164`.
 
@@ -266,10 +266,11 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ## 18. How do you know your lists are right and up to date?
 
-**Say:** "Each row links the official or council list it came from, with the day it was read, so you can check it yourself. I had Claude compare 420 sampled rows with the lists. 408 passed, 3 failed, and 9 couldn't be checked. The bigger problem was what wasn't there: at least 135 list entries never made it into the app, 48 of them from law lists. So the app can miss a listed plant until I add them. The lists were all read between December 20 and 23, and they don't update by themselves, so a rule that changes next month won't show up until I read that list again. That's why the date is on the card, and why I tell people to check with their state office before they buy."
+**Say:** "Each row links the official or council list it came from, with the day it was read, so you can check it yourself. I had Claude compare 420 sampled rows with the lists. 408 passed, 3 failed, and 9 couldn't be checked. The bigger problem was what wasn't there: at least 135 list entries never made it into the app, 48 of them from law lists. So until I add them the app can miss a listed plant, or call it advice when a law list names it too. The lists were all read between December 20 and 23, and they don't update by themselves, so a rule that changes next month won't show up until I read that list again. That's why the date is on the card, and why I tell people to check with their state office before they buy."
 
 **Proof**
 - The check is on the branch `source-audit` (Dec 23), not merged yet: `source-audit:docs/SOURCE-AUDIT.md`. The missing entries are in `source-audit:docs/source-audit/dropped.json`: 135 with `covered` false, from 43 of the lists, 48 not advisory. It took up to 5 rows per list, so it's a check, not an error rate for the whole file.
+- Wisconsin is missing 58 more plants on top of the 135 (same report).
 - One you can try: type saltcedar and pick North Dakota. The app says "Not on any list", but North Dakota's noxious weed list names it.
 - The bundle's rows carry `source_url`, `as_of` and `read_on`. 2,348 of the rows have no printed date, and the card says "no date printed" for those (`lib/copy.ts:100`).
 - The card prints each source with its date: `extension/src/content.ts:258`.
