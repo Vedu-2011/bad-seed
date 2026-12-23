@@ -1,0 +1,101 @@
+input,accepted_name,kind,provenance
+giant reed · #1 trade pot,Arundo donax,pot-and-size,Rule: add retail packaging to a name from TESTCASES.md #7
+Buddleja  DAVIDII — nursery tag,Buddleja davidii,spacing-and-case,"Rule: widen the space after the genus, uppercase the epithet and add a suffix to https://plants.usda.gov/DocumentLibrary/factsheet/pdf/fs_buda2.pdf"
+tree of heaven | Botanical: Ailanthus altissima | in stock,Ailanthus altissima,botanical-tag,Rule: embed the scientific name from TESTCASES.md #5 in a synthetic retail label
+  CYTISUS SCOPARIUS  ,Cytisus scoparius,case-and-trim,Rule: uppercase and pad a known name from TESTCASES.md #11
+Cercis caanadensis,Cercis canadensis,typo,Rule: duplicate the second letter of the epithet from TESTCASES.md #37
+mimosa tree (one rooted liner),Albizia julibrissin,pot-and-size,Rule: add retail packaging to a name from TESTCASES.md #30
+Echinacea  PURPUREA — nursery tag,Echinacea purpurea,spacing-and-case,"Rule: widen the space after the genus, uppercase the epithet and add a suffix to TESTCASES.md #36"
+  ELAEAGNUS UMBELLATA  ,Elaeagnus umbellata,case-and-trim,Rule: uppercase and pad a known name from TESTCASES.md #22
+  BUDDLEJA DAVIDII  ,Buddleja davidii,case-and-trim,Rule: uppercase and pad a known name from https://plants.usda.gov/DocumentLibrary/factsheet/pdf/fs_buda2.pdf
+Chinese privet / tag: Ligustrum sinense / local pickup,Ligustrum sinense,botanical-tag,Rule: embed the scientific name from TESTCASES.md #20 in a synthetic retail label
+  AILANTHUS ALTISSIMA  ,Ailanthus altissima,case-and-trim,Rule: uppercase and pad a known name from TESTCASES.md #5
+Potted Lythrum saalicaria,Lythrum salicaria,typo,Rule: duplicate the second letter of the epithet from TESTCASES.md #1
+purple coneflower | Botanical: Echinacea purpurea | in stock,Echinacea purpurea,botanical-tag,Rule: embed the scientific name from TESTCASES.md #36 in a synthetic retail label
+  EUONYMUS ALATUS  ,Euonymus alatus,case-and-trim,Rule: uppercase and pad a known name from TESTCASES.md #14
+  LONICERA JAPONICA  ,Lonicera japonica,case-and-trim,Rule: uppercase and pad a known name from TESTCASES.md #18
+Scotch broom — 2 gal container,Cytisus scoparius,pot-and-size,Rule: add retail packaging to a name from TESTCASES.md #11
+CHANTICLEER® Flowering Pear · #5 pot,Pyrus calleryana,trade-name,https://landscapeplants.oregonstate.edu/plants/pyrus-calleryana-chanticleer
+purple coneflower | starter plug (single),Echinacea purpurea,pot-and-size,Rule: add retail packaging to a name from TESTCASES.md #36
+  ALBIZIA JULIBRISSIN  ,Albizia julibrissin,case-and-trim,Rule: uppercase and pad a known name from TESTCASES.md #30
+‘Fire Power’ Heavenly Bamboo • 1 gal,Nandina domestica,cultivar,https://landscapeplants.oregonstate.edu/plants/nandina-domestica
+Callery pear · #1 trade pot,Pyrus calleryana,pot-and-size,Rule: add retail packaging to a name from https://landscapeplants.oregonstate.edu/plants/pyrus-calleryana-chanticleer + TESTCASES.md #16
+4 in. pot / Norway maple,Acer platanoides,pot-and-size,Rule: add retail packaging to a name from TESTCASES.md #15
+POTTED: eastern redbud · 12 cm,Cercis canadensis,pot-and-size,Rule: add retail packaging to a name from TESTCASES.md #37
+Peony mystery root | 2-3 eyes,,cant-tell,Rule: generic group; species unspecified
+Elaeagnus anngustifolia,Elaeagnus angustifolia,typo,Rule: duplicate the second letter of the epithet from TESTCASES.md #32
+Magnolia — species assorted / #5,,cant-tell,Rule: genus only; unnamed species
+Lythrum  SALICARIA — nursery tag,Lythrum salicaria,spacing-and-case,"Rule: widen the space after the genus, uppercase the epithet and add a suffix to TESTCASES.md #1"
+Norway Maple [Acer platanoides] 4-ft tree,Acer platanoides,look-alike,retain the Norway qualifier and binomial to distinguish from TESTCASES.md #34
+big periwinkle (one rooted liner),Vinca major,pot-and-size,Rule: add retail packaging to a name from TESTCASES.md #28
+Compactus Burning Bush — 3 gallon,Euonymus alatus,cultivar,https://landscapeplants.oregonstate.edu/plants/euonymus-alatus-compactus
+Russian olive | starter plug (single),Elaeagnus angustifolia,pot-and-size,Rule: add retail packaging to a name from TESTCASES.md #32
+Plant listing — mimosa tree (Albizia julibrissin) · single unit,Albizia julibrissin,botanical-tag,Rule: embed the scientific name from TESTCASES.md #30 in a synthetic retail label
+  ECHINACEA PURPUREA  ,Echinacea purpurea,case-and-trim,Rule: uppercase and pad a known name from TESTCASES.md #36
+4-inch unmarked rooted cutting,,cant-tell,Rule: retail size and quantity only
+Pueraria moontana var. lobata | starter,Pueraria montana var. lobata,typo,Rule: duplicate the second letter of the epithet from TESTCASES.md #2
+Plant listing — Russian olive (Elaeagnus angustifolia) · single unit,Elaeagnus angustifolia,botanical-tag,Rule: embed the scientific name from TESTCASES.md #32 in a synthetic retail label
+  PYRUS CALLERYANA  ,Pyrus calleryana,case-and-trim,Rule: uppercase and pad a known name from https://landscapeplants.oregonstate.edu/plants/pyrus-calleryana-chanticleer + TESTCASES.md #16
+Sunshine Chinese Privet / 2 Gal.,Ligustrum sinense,cultivar,"named cultivar in TESTCASES.md #20 and extra checks, add retail suffix"
+Russian Olive [E. angustifolia] #3,Elaeagnus angustifolia,look-alike,retain Russian qualifier to distinguish from TESTCASES.md #22
+eastern redbud; plant tag reads Cercis canadensis,Cercis canadensis,botanical-tag,Rule: embed the scientific name from TESTCASES.md #37 in a synthetic retail label
+Plant listing — heavenly bamboo (Nandina domestica) · single unit,Nandina domestica,botanical-tag,Rule: embed the scientific name from TESTCASES.md #23 in a synthetic retail label
+tree of heaven / 1-qt nursery pot,Ailanthus altissima,pot-and-size,Rule: add retail packaging to a name from TESTCASES.md #5
+purple loosestrife – bare-root starter,Lythrum salicaria,pot-and-size,Rule: add retail packaging to a name from TESTCASES.md #1
+Pyrus caalleryana | starter,Pyrus calleryana,typo,Rule: duplicate the second letter of the epithet from https://landscapeplants.oregonstate.edu/plants/pyrus-calleryana-chanticleer + TESTCASES.md #16
+Potted Euonymus allatus,Euonymus alatus,typo,Rule: duplicate the second letter of the epithet from TESTCASES.md #14
+Potted Vinca maajor,Vinca major,typo,Rule: duplicate the second letter of the epithet from TESTCASES.md #28
+autumn olive / tag: Elaeagnus umbellata / local pickup,Elaeagnus umbellata,botanical-tag,Rule: embed the scientific name from TESTCASES.md #22 in a synthetic retail label
+  NANDINA DOMESTICA  ,Nandina domestica,case-and-trim,Rule: uppercase and pad a known name from TESTCASES.md #23
+Burning Bush 'Compactus' / tag: Euonymus alatus / local pickup,Euonymus alatus,botanical-tag,Rule: embed the scientific name from TESTCASES.md #14 in a synthetic retail label
+Elaeagnus ummbellata,Elaeagnus umbellata,typo,Rule: duplicate the second letter of the epithet from TESTCASES.md #22
+Albizia  JULIBRISSIN — nursery tag,Albizia julibrissin,spacing-and-case,"Rule: widen the space after the genus, uppercase the epithet and add a suffix to TESTCASES.md #30"
+  ARUNDO DONAX  ,Arundo donax,case-and-trim,Rule: uppercase and pad a known name from TESTCASES.md #7
+kudzu | Botanical: Pueraria montana var. lobata | in stock,Pueraria montana var. lobata,botanical-tag,Rule: embed the scientific name from TESTCASES.md #2 in a synthetic retail label
+Greater Periwinkle – 6-pack,Vinca major,look-alike,https://www.cal-ipc.org/invasive_plant/vinca_major-invasive-plant/
+Black nursery pot with drain holes / #2,,cant-tell,Rule: nonplant merchandise
+Callery pear / tag: Pyrus calleryana / local pickup,Pyrus calleryana,botanical-tag,Rule: embed the scientific name from https://landscapeplants.oregonstate.edu/plants/pyrus-calleryana-chanticleer + TESTCASES.md #16 in a synthetic retail label
+Echinacea puurpurea,Echinacea purpurea,typo,Rule: duplicate the second letter of the epithet from TESTCASES.md #36
+giant reed; plant tag reads Arundo donax,Arundo donax,botanical-tag,Rule: embed the scientific name from TESTCASES.md #7 in a synthetic retail label
+Nandina doomestica | starter,Nandina domestica,typo,Rule: duplicate the second letter of the epithet from TESTCASES.md #23
+Pueraria lobata | 2 qt.,Pueraria montana var. lobata,synonym,"old name in TESTCASES.md extra checks for #2, add container"
+Burning Bush 'Compactus' – bare-root starter,Euonymus alatus,pot-and-size,Rule: add retail packaging to a name from TESTCASES.md #14
+4 in. pot / Japanese honeysuckle,Lonicera japonica,pot-and-size,Rule: add retail packaging to a name from TESTCASES.md #18
+Lavandula spp. 4-inch pots,,cant-tell,Rule: genus only; unnamed species
+Hibiscus sp. – 2 gal,,cant-tell,Rule: genus only; unnamed species
+purple loosestrife | Botanical: Lythrum salicaria | in stock,Lythrum salicaria,botanical-tag,Rule: embed the scientific name from TESTCASES.md #1 in a synthetic retail label
+  LYTHRUM SALICARIA  ,Lythrum salicaria,case-and-trim,Rule: uppercase and pad a known name from TESTCASES.md #1
+Buddleja daavidii | starter,Buddleja davidii,typo,Rule: duplicate the second letter of the epithet from https://plants.usda.gov/DocumentLibrary/factsheet/pdf/fs_buda2.pdf
+kudzu — 2 gal container,Pueraria montana var. lobata,pot-and-size,Rule: add retail packaging to a name from TESTCASES.md #2
+Cytisus sccoparius | starter,Cytisus scoparius,typo,Rule: duplicate the second letter of the epithet from TESTCASES.md #11
+  VINCA MAJOR  ,Vinca major,case-and-trim,Rule: uppercase and pad a known name from TESTCASES.md #28
+heavenly bamboo — retail cell pack,Nandina domestica,pot-and-size,Rule: add retail packaging to a name from TESTCASES.md #23
+orange eye butterflybush — retail cell pack,Buddleja davidii,pot-and-size,Rule: add retail packaging to a name from https://plants.usda.gov/DocumentLibrary/factsheet/pdf/fs_buda2.pdf
+Scotch broom / tag: Cytisus scoparius / local pickup,Cytisus scoparius,botanical-tag,Rule: embed the scientific name from TESTCASES.md #11 in a synthetic retail label
+Arundo  DONAX — nursery tag,Arundo donax,spacing-and-case,"Rule: widen the space after the genus, uppercase the epithet and add a suffix to TESTCASES.md #7"
+Potted Albizia juulibrissin,Albizia julibrissin,typo,Rule: duplicate the second letter of the epithet from TESTCASES.md #30
+orange eye butterflybush; plant tag reads Buddleja davidii,Buddleja davidii,botanical-tag,Rule: embed the scientific name from https://plants.usda.gov/DocumentLibrary/factsheet/pdf/fs_buda2.pdf in a synthetic retail label
+Chinese privet / 1-qt nursery pot,Ligustrum sinense,pot-and-size,Rule: add retail packaging to a name from TESTCASES.md #20
+POTTED: autumn olive · 12 cm,Elaeagnus umbellata,pot-and-size,Rule: add retail packaging to a name from TESTCASES.md #22
+Halliana Japanese Honeysuckle – 1 gal trellis pot,Lonicera japonica,cultivar,https://dnr.wisconsin.gov/topic/Invasives/fact/JapaneseHoneysuckle
+Autumn Olive seedling – Elaeagnus umbellata,Elaeagnus umbellata,look-alike,retain Autumn qualifier to distinguish from TESTCASES.md #32
+  LIGUSTRUM SINENSE  ,Ligustrum sinense,case-and-trim,Rule: uppercase and pad a known name from TESTCASES.md #20
+Ailanthus  ALTISSIMA — nursery tag,Ailanthus altissima,spacing-and-case,"Rule: widen the space after the genus, uppercase the epithet and add a suffix to TESTCASES.md #5"
+  ELAEAGNUS ANGUSTIFOLIA  ,Elaeagnus angustifolia,case-and-trim,Rule: uppercase and pad a known name from TESTCASES.md #32
+  PUERARIA MONTANA VAR. LOBATA  ,Pueraria montana var. lobata,case-and-trim,Rule: uppercase and pad a known name from TESTCASES.md #2
+Ailanthus alltissima,Ailanthus altissima,typo,Rule: duplicate the second letter of the epithet from TESTCASES.md #5
+Arundo doonax | starter,Arundo donax,typo,Rule: duplicate the second letter of the epithet from TESTCASES.md #7
+  ACER PLATANOIDES  ,Acer platanoides,case-and-trim,Rule: uppercase and pad a known name from TESTCASES.md #15
+big periwinkle | Botanical: Vinca major | in stock,Vinca major,botanical-tag,Rule: embed the scientific name from TESTCASES.md #28 in a synthetic retail label
+Cytisus  SCOPARIUS — nursery tag,Cytisus scoparius,spacing-and-case,"Rule: widen the space after the genus, uppercase the epithet and add a suffix to TESTCASES.md #11"
+Unlabeled aquatic stem bundle,,cant-tell,Rule: retail plant description without taxon
+Houseplant grab bag — foliage picks,,cant-tell,Rule: assortment without taxon
+  CERCIS CANADENSIS  ,Cercis canadensis,case-and-trim,Rule: uppercase and pad a known name from TESTCASES.md #37
+Norway maple; plant tag reads Acer platanoides,Acer platanoides,botanical-tag,Rule: embed the scientific name from TESTCASES.md #15 in a synthetic retail label
+Ligustrum siinense,Ligustrum sinense,typo,Rule: duplicate the second letter of the epithet from TESTCASES.md #20
+"Potting mix for indoor plants, 8 qt",,cant-tell,Rule: nonplant merchandise
+Cercis  CANADENSIS — nursery tag,Cercis canadensis,spacing-and-case,"Rule: widen the space after the genus, uppercase the epithet and add a suffix to TESTCASES.md #37"
+Plant listing — Japanese honeysuckle (Lonicera japonica) · single unit,Lonicera japonica,botanical-tag,Rule: embed the scientific name from TESTCASES.md #18 in a synthetic retail label
+Potted Lonicera jaaponica,Lonicera japonica,typo,Rule: duplicate the second letter of the epithet from TESTCASES.md #18
+Potted Acer pllatanoides,Acer platanoides,typo,Rule: duplicate the second letter of the epithet from TESTCASES.md #15
+"Tag missing: patio foliage plant, 1 gal",,cant-tell,Rule: retail plant description without taxon

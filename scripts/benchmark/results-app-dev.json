@@ -1,0 +1,13 @@
+{
+  "dataset": "dev.csv",
+  "dataset_sha256": "1b071e1ec04da8f9b66985663a20c1dd8a973f7183e53b30e124d88e9ffe4329",
+  "total": 100,
+  "right": 36,
+  "wrong": 1,
+  "cant_tell": 63,
+  "expected_resolvable": 90,
+  "correct_abstentions": 10,
+  "missed_resolvable": 53,
+  "precision": 0.972972972972973,
+  "recall": 0.4
+}
