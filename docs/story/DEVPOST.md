@@ -64,7 +64,7 @@ Researchers at UMass Amherst found 61% of 1,285 invasive plants in the U.S. stil
 The rules differ from state to state, and the lists are spread over dozens of state websites, PDFs and laws. As Michigan
 ecologist Jo Latimore told Bridge Magazine, asking people to look up their state's laws before they buy a plant is
 "a lot to ask of a consumer" ([Bridge Michigan, 2019](https://www.bridgemi.com/michigan-environment-watch/invasive-plants-choke-michigan-waters-so-why-can-anyone-order-them)).
-Good lookups exist: [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/) shows which states regulate a plant, and the [Regulated Plants Database](https://regulatedplants.unu.edu/) covers 13 countries and blocs. But you have to leave the shop page and look it up there. So I built one that works on the page where you're about to buy.
+Good lookups exist: pick a plant in [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/) and it lists the states and Canadian provinces that regulate it, and the [Regulated Plants Database](https://regulatedplants.unu.edu/) covers 13 countries and blocs. But you have to leave the shop page and look it up there. So I built one that works on the page where you're about to buy. For 13 states so far, it also quotes the state's own words about sales. And it helps you fix your cart with native plants, when I have a swap. RISCC's view is wider: it shows all the states at once, and mine checks one state at a time.
 
 ## What it does
 **Creativity & Innovation: you open a plant page at an online shop. Bad Seed reads the plant name on the page, matches it to one
