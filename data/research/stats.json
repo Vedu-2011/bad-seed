@@ -226,8 +226,8 @@
         "counted": 5,
         "not_an_exact_match": 59,
         "does_not_ship_to_state": 49,
-        "shipping_cant_tell": 32,
-        "ships_but_not_in_stock": 1,
+        "shipping_cant_tell": 28,
+        "ships_but_not_in_stock": 5,
         "on_weed_list_only": 0
       },
       "if_general_us_shipping_counted": 16,
@@ -307,8 +307,8 @@
         "counted": 14,
         "not_an_exact_match": 79,
         "does_not_ship_to_state": 43,
-        "shipping_cant_tell": 27,
-        "ships_but_not_in_stock": 2,
+        "shipping_cant_tell": 23,
+        "ships_but_not_in_stock": 6,
         "on_weed_list_only": 53
       },
       "if_general_us_shipping_counted": 14,

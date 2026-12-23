@@ -200,13 +200,14 @@ export function computeStats(rows: Row[], lists: Row[], method: Method) {
 export type Stats = ReturnType<typeof computeStats>;
 
 /** data/research/recheck.json has one of these per round: a second reader compared a seeded random sample of rows with the saved pages. */
-export type Recheck = { states: string[]; seed: number; date_pt: string; rows_total: number; rows_checked: number; rows_with_an_error: number; counted_rows_checked: number; counted_rows_with_an_error: number; changed_after: string[] };
+export type Recheck = { states: string[]; seed: number; date_pt: string; rows_total: number; rows_checked: number; rows_with_an_error: number; counted_rows_checked: number; counted_rows_with_an_error: number; changed_after: string[]; what_the_errors_were?: string };
 export function recheckSentence(r: Recheck): string {
   const pct = Math.round((r.rows_with_an_error / r.rows_checked) * 100);
   const errors = r.rows_with_an_error === 0 ? "found no errors" : `found ${r.rows_with_an_error} with an error (${pct}%)`;
   const counted = r.counted_rows_with_an_error === 0 ? "with no errors" : `with ${r.counted_rows_with_an_error} ${r.counted_rows_with_an_error === 1 ? "error" : "errors"}`;
-  const fixed = r.changed_after.length ? " Its remarks led to a few small changes, listed in the codebook." : "";
-  return `A second AI reader compared ${r.rows_checked} random rows of ${r.rows_total} with the saved pages and ${errors}. It also checked all ${r.counted_rows_checked} counted rows, ${counted}.${fixed}`;
+  const fixed = !r.changed_after.length ? "" : r.rows_with_an_error + r.counted_rows_with_an_error ? " I fixed them and list every change in the codebook." : " Its remarks led to a few small changes, listed in the codebook.";
+  const what = r.what_the_errors_were ? ` ${r.what_the_errors_were}` : "";
+  return `A second AI reader compared ${r.rows_checked} random rows of ${r.rows_total} with the saved pages and ${errors}. It also checked all ${r.counted_rows_checked} counted rows, ${counted}.${what}${fixed}`;
 }
 /** All rounds together. Each round drew its own random sample from its own rows. */
 export function recheckTotal(rounds: Recheck[]): Recheck {
@@ -214,6 +215,7 @@ export function recheckTotal(rounds: Recheck[]): Recheck {
   return {
     ...rounds[0], states: rounds.flatMap((r) => r.states), rows_total: sum("rows_total"), rows_checked: sum("rows_checked"), rows_with_an_error: sum("rows_with_an_error"),
     counted_rows_checked: sum("counted_rows_checked"), counted_rows_with_an_error: sum("counted_rows_with_an_error"), changed_after: rounds.flatMap((r) => r.changed_after),
+    ...(rounds.some((r) => r.what_the_errors_were) && { what_the_errors_were: rounds.flatMap((r) => r.what_the_errors_were ?? []).join(" ") }),
   };
 }
 
@@ -240,7 +242,7 @@ export function codebookNumbers(stats: Stats, rounds: Recheck[]): string {
         ...(s.state === "MN" ? [`- By list section: ${kinds(s.plants_counted_by_kind)}.`] : []),
         `- Rows not counted: ${o.not_an_exact_match} not an exact name match, ${o.does_not_ship_to_state} from sellers that don't ship the plant to the state, ${o.shipping_cant_tell} where I can't tell about shipping, ${o.ships_but_not_in_stock} not open to order.`,
         `- Plants counted under a different rule: ${s.if_seasonal_not_counted.plants} without shops that sell by season, ${s.if_exclusion_lists_not_counted} without \`excluded_states_listed\` rows, ${s.if_sold_out_counted} with sold-out listings added, ${s.if_general_us_shipping_counted} with \`us_general\` rows added.`,
-        ...(s.weed_list_only ? [`- Kept apart: ${s.weed_list_only.listed_plants} plants are on ${s.state_name}'s weed list, but I found no sale rule for them. ${s.weed_list_only.plants.length ? `${s.weed_list_only.plants.length} of them passed the same counting rule: ${s.weed_list_only.plants.map((p) => `${p.list_common} (${p.list_name}), ${p.listings} ${p.listings === 1 ? "listing" : "listings"} from ${p.sellers} ${p.sellers === 1 ? "seller" : "sellers"}`).join("; ")}.` : "None of them passed the same counting rule."}${s.weed_list_only.listing_rows ? ` ${s.weed_list_only.listing_rows} rows are for these plants, and none is in the headline.` : " No row is for these plants."}`] : []),
+        ...(s.weed_list_only ? [`- Kept apart: ${s.weed_list_only.listed_plants} plant names are on ${s.state_name}'s weed list, but I found no sale rule for them. ${s.weed_list_only.plants.length ? `${s.weed_list_only.plants.length} of them passed the same counting rule: ${s.weed_list_only.plants.map((p) => `${p.list_common} (${p.list_name}), ${p.listings} ${p.listings === 1 ? "listing" : "listings"} from ${p.sellers} ${p.sellers === 1 ? "seller" : "sellers"}`).join("; ")}.` : "None of them passed the same counting rule."}${s.weed_list_only.listing_rows ? ` ${s.weed_list_only.listing_rows} rows are for these plants, and none is in the headline.` : " No row is for these plants."}`] : []),
       ];
     }),
     "",

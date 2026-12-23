@@ -26,17 +26,17 @@ I read public plant listings and checked them against four states' official list
 
 - Read 2026-12-23. 146 rows, 5 counted.
 - The plants: Tree of heaven (Ailanthus altissima), Butterfly bush (Buddleja davidii), Broom: Scotch (Cytisus scoparius).
-- Rows not counted: 59 not an exact name match, 49 from sellers that don't ship the plant to the state, 32 where I can't tell about shipping, 1 not open to order.
+- Rows not counted: 59 not an exact name match, 49 from sellers that don't ship the plant to the state, 28 where I can't tell about shipping, 5 not open to order.
 - Plants counted under a different rule: 3 without shops that sell by season, 1 without `excluded_states_listed` rows, 3 with sold-out listings added, 16 with `us_general` rows added.
-- Kept apart: 4 plants are on Oregon's weed list, but I found no sale rule for them. None of them passed the same counting rule. No row is for these plants.
+- Kept apart: 4 plant names are on Oregon's weed list, but I found no sale rule for them. None of them passed the same counting rule. No row is for these plants.
 
 **4 of 132 plants on Washington's quarantine list found for sale with shipping to Washington from 4 sellers, out of 19 I checked.**
 
 - Read 2026-12-23. 218 rows, 14 counted.
 - The plants: Italian arum (Arum italicum), butterfly bush (Buddleia davidii), common fennel (Foeniculum vulgare), meadow clary (Salvia pratensis).
-- Rows not counted: 79 not an exact name match, 43 from sellers that don't ship the plant to the state, 27 where I can't tell about shipping, 2 not open to order.
+- Rows not counted: 79 not an exact name match, 43 from sellers that don't ship the plant to the state, 23 where I can't tell about shipping, 6 not open to order.
 - Plants counted under a different rule: 4 without shops that sell by season, 3 without `excluded_states_listed` rows, 4 with sold-out listings added, 14 with `us_general` rows added.
-- Kept apart: 57 plants are on Washington's weed list, but I found no sale rule for them. 1 of them passed the same counting rule: black locust (Robinia pseudoacacia), 4 listings from 3 sellers. 53 rows are for these plants, and none is in the headline.
+- Kept apart: 57 plant names are on Washington's weed list, but I found no sale rule for them. 1 of them passed the same counting rule: black locust (Robinia pseudoacacia), 4 listings from 3 sellers. 53 rows are for these plants, and none is in the headline.
 
 Sellers: 19 read (33,842 product addresses), 87 skipped: 28 because their Terms forbid automated reading, 9 because their robots.txt bars AI robots, 9 because their Terms were unclear or limiting, 30 because I found no Terms page, or the site blocked it, 11 because the site did not load.
 
@@ -49,6 +49,17 @@ Changed after the checks:
 - One uncounted St. John's wort listing went from `none` to `us_general`.
 - Notes now say when a price is for 10 packets, and what the list says about specially regulated plants.
 - A separate review of the files led to new seller numbers, rows ordered by those numbers, standard plant spellings, and one wrong saltcedar synonym removed. No counts changed.
+
+Second check, Oregon and Washington (2026-12-23, random seed 20261224): A second AI reader compared 37 random rows of 364 with the saved pages and found 4 with an error (11%). It also checked all 23 counted rows, with 5 errors. One row is in both groups. Six of those eight rows gave only the smallest size's price, and two missed a line about where the shop doesn't ship. None changed which rows count. I fixed them and list every change in the codebook.
+
+Changed after the checks:
+
+- One shop's prices covered only its smallest size. 14 Washington rows now show the full range of sizes in stock. The same mistake was in 5 Minnesota and California rows that were not in the first check's sample, and those are fixed too.
+- 10 uncounted butterfly bush rows from one shop went from `us_general` to `excluded_states_listed`, because the page lists places it does not ship to and the state is not one. All 10 were sold out.
+- Oregon's butterfly bush entry now includes the exemption the state prints with it.
+- One fennel row lost a note its page did not support, and five rows for one butterfly bush cultivar now say that another shop prints it as a hybrid.
+- One Washington row went from `exact synonym` to `exact name`, because *Buddleja* and *Buddleia* are two spellings of one name.
+- A separate review of the files led to clearer wording about Oregon's seed exemption, Washington's sale rule and butterfly bush hybrids. No counts changed.
 <!-- numbers:end -->
 
 ## Files
@@ -71,19 +82,19 @@ Seller numbers were drawn at random and stay the same between versions. The copy
 |---|---|
 | `row_id` | State code plus a number. |
 | `state` | `MN`, `CA`, `OR` or `WA`: the state whose list this row was checked against. A listing for a plant on more than one list has a row for each state. |
-| `list_entry` | The entry as the state list prints it: common name – scientific name, with any exemption the entry carries. |
+| `list_entry` | The entry as the state list prints it: common name – scientific name, with any exemption the entry carries. I cut a "more information" link from Oregon's butterfly bush entry. |
 | `list_kind` | The list section. Minnesota: Prohibited (eradicate), Prohibited (control), Restricted, Specially regulated. California: Noxious weed (3 CCR 4500). Oregon: Quarantine, A list; Quarantine, B list; Weed policy list only (no sale rule found). Washington: Quarantine; Noxious weed list only, Class A, B or C (no sale rule found). |
 | `list_source_url` | The official document I read. |
 | `list_name` | The entry's scientific name, without authors. Matches `list_name` in `state-lists.csv`. |
 | `scientific_name_matched` | The listed name or synonym I found on the page. I give the standard spelling and leave out cultivars, because a shop's own spelling can lead to it. Blank if the page prints no scientific name. |
-| `match_confidence` | `exact name`: the page prints the listed scientific name. `exact synonym`: it prints another name for the same plant that the state list or the USDA PLANTS name list gives. `other`: anything weaker, such as a common name only, a garden crop form, or a cultivar the list treats differently. |
+| `match_confidence` | `exact name`: the page prints the listed scientific name. *Buddleja* and *Buddleia* count as one spelling. `exact synonym`: it prints another name for the same plant that the state list or the USDA PLANTS name list gives. `other`: anything weaker, such as a common name only, a garden crop form, or a cultivar the list treats differently. |
 | `seller` | The seller's number. |
 | `date_checked_pt` | The day I read the listing, Pacific time. |
-| `price_shown` | The price on the page, lowest to highest if there were several sizes. Blank if none was shown. |
+| `price_shown` | The price on the page, lowest to highest if there were several sizes. If any size could be ordered, only the sizes in stock are included. Some prices come from the page's data, not its visible text. Blank if none was shown. |
 | `available_when_checked` | `yes` if the page let you order it, `no` if it was sold out or not orderable, or `unclear`. One shop takes orders all year and ships by season, and its pages show no stock count. Its rows say `yes`, with "Sold by season" in `notes`. |
 | `ships_to_state` | `yes`, `no` or `cant_tell`. |
 | `evidence_type` | What the seller's text was. See the next table. |
-| `ships_to_state_evidence` | The same thing in words. The full version has the seller's own words, sometimes from two pages joined with " / ", and links to those pages. |
+| `ships_to_state_evidence` | The same thing in words. The full version has the seller's own words, sometimes from two pages joined with " / ", and links to those pages. A few of those words are in the page's data, not its visible text. |
 | `cant_tell` | `true` when I could not confirm shipping to the state either way. |
 | `notes` | Anything that affects how to read the row. |
 
@@ -128,12 +139,15 @@ For Oregon and Washington, the headline also covers only the plants in the state
 
 **Oregon.** Oregon Department of Agriculture, [rule 603-052-1200, "Quarantine; Noxious Weeds"](https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=317876), in effect October 1, 2024, read December 23, 2026. The rule says: "All plants listed in section (3) of this rule are prohibited from transport, purchase, sale or offering for sale in the State of Oregon." Its A list and B list both fall under that sentence.
 
+- The rule exempts "agricultural seed." [Oregon's seed law](https://www.oregonlegislature.gov/bills_laws/ors/ors633.html) (ORS 633.511) says that means "fiber, forage and grass crop seed and any other kind of seed or bulblet commonly recognized in this state as agricultural seed or as lawn or turf seed," as the state's director of agriculture may decide. Seed listings are in this file. The tree of heaven and Scotch broom listings counted for Oregon are both seeds. I read the exemption as not covering tree and shrub seeds, but that is my reading, not the state's.
 - The rule also covers the federal noxious weed list by reference. I left those plants out unless Oregon names them too, so this is not every plant the rule covers.
 - A few plants are only on the department's [weed policy list](https://www.oregon.gov/oda/Documents/Publications/Weeds/NoxiousWeedPolicyClassification.pdf). I found no sale rule for them.
 
-**Washington.** Washington State Department of Agriculture, [WAC 16-752-610, as adopted in WSR 26-02-069](https://lawfilesext.leg.wa.gov/law/wsr/2026/02/26-02-069.htm), in effect February 7, 2026, read December 23, 2026. The rule's next section, WAC 16-752-620, bars selling the listed plants, their parts and their seeds, including in seed packets and flower seed blends.
+**Washington.** Washington State Department of Agriculture, [WAC 16-752-610, as adopted in WSR 26-02-069](https://lawfilesext.leg.wa.gov/law/wsr/2026/02/26-02-069.htm), in effect February 7, 2026, read December 23, 2026. The part that bars sales is the next section, WAC 16-752-620. I read it in the state's copy of the chapter certified August 12, 2025. That section says it is prohibited "to transport, buy, sell, offer for sale, or to distribute plants or plant parts of the regulated species," and "to sell, offer for sale, or distribute seed packets of the seed, flower seed blends, or wildflower mixes of these regulated species."
 
-- Washington's [weed list for 2026](https://www.nwcb.wa.gov/pdfs/scientific-name-2026.pdf) is longer than its quarantine list. That list is about controlling weeds on land. I found no sale rule for the plants that are only there, and black locust is one of them.
+- It names seed packets. I count seed listings of any size.
+
+- Washington's [weed list for 2026](https://www.nwcb.wa.gov/pdfs/scientific-name-2026.pdf) (read December 23, 2026) is longer than its quarantine list. I found no sale rule for the plants that are only there, and black locust is one of them. The numbers above count names: one entry for beach grasses is split into three.
 
 ## How I found the listings
 
@@ -149,7 +163,7 @@ For Oregon and Washington, the headline also covers only the plants in the state
 - **Japanese barberry (Minnesota).** The list restricts named cultivars and exempts others. Cultivars in the state's production phase-out (January 1, 2026 to December 31, 2028) and exempt cultivars are marked `other` and not counted, because the restricted entry does not cover them yet. Rowan mountain ash is in a phase-out too, but it is counted because it has its own entry on the list.
 - **Garden forms.** Flowering carrot, parsnip, artichoke, cardoon, chufa, cereal rye and cutleaf blackberry belong to listed species but are sold as crops or garden flowers. They are marked `other` and not counted.
 - **Subspecies.** Amur maple is counted under Amur maple only, not also under Tatarian maple.
-- **Butterfly bush (Oregon and Washington).** Both states list *Buddleja davidii* (Washington spells it *Buddleia*). Both allow a set of sterile cultivars that [Oregon has approved](https://www.oregon.gov/oda/nursery-christmas-tree/Pages/butterfly-bush.aspx). Those are marked `other`, and so are pages that print a hybrid name or only a cultivar name. A listing counts only if its page prints the listed species for that plant. One counted cultivar is sold as a hybrid by another shop, and its note says so.
+- **Butterfly bush (Oregon and Washington).** Both states list *Buddleja davidii* (Washington spells it *Buddleia*). Both allow the sterile cultivars on [Oregon's approved list](https://www.oregon.gov/oda/nursery-christmas-tree/Pages/butterfly-bush.aspx). That page also names hybrids Oregon does not regulate, and says their fertility has not been assessed. Washington's weed board says crosses with *Buddleja davidii* as one parent are not regulated. All of those are marked `other`, and so are pages that print a hybrid name or only a cultivar name. A listing counts only if its page prints the listed species for that plant. One counted cultivar is sold as a hybrid by another shop, and its note says so. Without that cultivar the plant still counts in both states. I am stricter than the states here: both assume a plant labeled "butterfly bush" is the listed species, and I don't count a page that prints only the common name.
 - **Fennel (Washington).** The rule exempts only bulbing fennel. Fennel sold for its leaves, bronze fennel and fennel microgreen seed are counted, because their pages print *Foeniculum vulgare* and don't describe a bulb. These are ordinary kitchen herbs. If you read the exemption more widely, take fennel out and Washington has one plant fewer.
 - **Reed canary grass (Oregon).** Oregon's rule lists only the striped garden form, ribbongrass. Plain reed canary grass is not counted as that plant.
 - **Whole genus.** California lists all *Aeschynomene*. Any species in it matches that entry.
