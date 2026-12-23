@@ -69,6 +69,7 @@ describe("the anonymous copy", () => {
     expect(publicName("Plantus testus var. Shopname", ["Plantus testus", "Alter nomen"])).toBe("Plantus testus");
     expect(publicName("Alter  Nomen", ["Plantus testus", "Alter nomen"])).toBe("Alter nomen");
     expect(publicName("Genus species 'X'", ["Genus spp."])).toBe("Genus species");
+    expect(publicName("Plantus testus subsp. alter", ["Plantus testus", "Plantus testus ssp. alter"])).toBe("Plantus testus ssp. alter");
     expect(publicName("", ["Plantus testus"])).toBe("");
   });
   it("orders rows by seller number inside each plant, so the order says nothing about names", () => {

@@ -9,7 +9,7 @@ export function disagreements(states: string[]): { names: number; bad: string[] 
   const bundle = loadBundle();
   const index = loadIndex();
   const other: NameOnly[] = JSON.parse(fs.readFileSync("public-data/live/names_other.json", "utf8"));
-  const ext = expandBundle(JSON.stringify(compactBundle({ ...bundle, name_only: nameOnlyFor(bundle.taxa, other) }, {}))).bundle;
+  const ext = expandBundle(JSON.stringify(compactBundle({ ...bundle, name_only: nameOnlyFor(bundle, other) }, {}))).bundle;
   const extIndex = indexFor(ext);
   const names = [...new Set(bundle.taxa.flatMap((t) => t.common_names))];
   const bad: string[] = [];

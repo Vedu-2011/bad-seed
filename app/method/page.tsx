@@ -27,6 +27,15 @@ function loadBenchmark(file: string = BENCHMARK_FILE) {
   return Benchmark.parse(JSON.parse(fs.readFileSync(path.join(process.cwd(), "public", file), "utf8")));
 }
 
+type Score = z.infer<typeof Benchmark>;
+const count = (n: number, one: string, many: string) => `${n === 0 ? "no" : n === 1 ? "one" : n} ${n === 1 ? one : many}`;
+/** What the AI step changed on a set, read from the two score files. */
+function aiEffect(rules: Score, ai: Score) {
+  const right = ai.right - rules.right;
+  const wrong = ai.wrong - rules.wrong;
+  return { right, wrong, words: right === 0 && wrong === 0 ? "No change." : `${right} more right, ${wrong} more wrong.` };
+}
+
 export const metadata = { title: "How Bad Seed decides" };
 
 export default function Method() {
@@ -38,6 +47,7 @@ export default function Method() {
   const v1Ai = loadBenchmark(BENCHMARK_FILES.v1Ai);
   const sealedRules = loadBenchmark(BENCHMARK_FILES.sealedRules);
   const sealedAi = loadBenchmark(BENCHMARK_FILES.sealedAi);
+  const [onSet1, onSet2] = [aiEffect(bench, v1Ai), aiEffect(sealedRules, sealedAi)];
   const missing = Object.entries(b.missing_lists ?? {}).sort(([a], [c]) => stateName(a).localeCompare(stateName(c)));
   const coverage = coverageFor(b, todayISO());
   const federalOnly = coverage.filter((c) => c.law + c.advice === 0);
@@ -65,10 +75,10 @@ export default function Method() {
       <h2 id="accuracy">How often I read the name right</h2>
       <p>I tested the name reader on made-up shop titles it had never seen. There are two sets of {bench.total}. I tuned it on a third set first, so I don't count that one: a score on names I tuned on looks better than it really is.</p>
       <ul>
-        <li><strong>Set 1 (partly disclosed):</strong> I looked at its mistakes after the first run, so don't trust it as a clean test. Rules only: <strong>{bench.right} right, {bench.wrong} wrong</strong>, “Can't tell” on {bench.cant_tell}. With the AI step: <strong>{v1Ai.right} right, {v1Ai.wrong} wrong</strong>, “Can't tell” on {v1Ai.cant_tell}. No change.</li>
+        <li><strong>Set 1 (partly disclosed):</strong> I looked at its mistakes after the first run, so don't trust it as a clean test. Rules only: <strong>{bench.right} right, {bench.wrong} wrong</strong>, “Can't tell” on {bench.cant_tell}. With the AI step: <strong>{v1Ai.right} right, {v1Ai.wrong} wrong</strong>, “Can't tell” on {v1Ai.cant_tell}. {onSet1.words}</li>
         <li><strong>Set 2 (sealed, the clean test):</strong> nobody looked at it while I built the reader. Rules only: <strong>{sealedRules.right} right, {sealedRules.wrong} wrong</strong>, “Can't tell” on {sealedRules.cant_tell}. With the AI step: <strong>{sealedAi.right} right, {sealedAi.wrong} wrong</strong>, “Can't tell” on {sealedAi.cant_tell}.</li>
       </ul>
-      <p>So the AI step helped by one name on the clean set and by none on the other, and it never made a wrong answer. Many of the {bench.wrong} wrong answers on set 1 are plants the USDA list files under a different name than the shop used (for example Japanese knotweed), and no AI step is allowed to fix that.</p>
+      <p>So the AI step got {count(onSet2.right, "more name", "more names")} right on the clean set and {count(onSet1.right, "more name", "more names")} right on the other, and it added {count(onSet1.wrong + onSet2.wrong, "wrong answer", "wrong answers")}. Many of the {bench.wrong} wrong answers on set 1 are plants the USDA list files under a different name than the shop used (for example Japanese knotweed), and no AI step is allowed to fix that.</p>
       <p>The AI step is small on purpose. It runs only when my rules say “Can't tell”, and it can only <em>suggest</em> a scientific name. My code accepts the suggestion only if it matches a name or synonym on the USDA list exactly, and a suggestion that names only a species, when the USDA list has named varieties of it, stays “Can't tell”. Anything else stays “Can't tell”. The AI only suggests which plant a title names. It never decides a verdict, a list or a law. With no key, an error or a timeout, the reader gives the rules-only answer, and the live site and the extension don't use it at all.</p>
       <p>Each score is one run. Set 1 rules-only ran on {formatAsOf(bench.completed_at_utc.slice(0, 10))} (commit {bench.resolver_commit.slice(0, 7)}); the other three ran with the final reader (commit {sealedAi.resolver_commit.slice(0, 7)}). Only the AI step changed between those two commits, so the rules-only and AI numbers compare like for like. These numbers come from the shop-audit name reader. The paste box and the extension use their own matcher on the same USDA name list, and this test didn't score it. It also doesn't measure real shop pages or whether each state's answer is right. The scores as JSON: <a href={BENCHMARK_FILES.v1Rules}>set 1, rules only</a>, <a href={BENCHMARK_FILES.v1Ai}>set 1, with AI</a>, <a href={BENCHMARK_FILES.sealedRules}>set 2, rules only</a>, <a href={BENCHMARK_FILES.sealedAi}>set 2, with AI</a>.</p>
 
@@ -84,7 +94,7 @@ export default function Method() {
       {EXPERTS.map((x) => <ExpertBlock key={x.id} x={x} />)}
 
       <h2 id="sources">Sources</h2>
-      <p>{b.entries.length.toLocaleString("en-US")} list rows from {lists} lists: the federal noxious weed list (7 CFR 360.200) and lists for {countStates(states)}. Each row was read from the state's own page or law and keeps its link and date. Every answer that a list flags shows its row with that link and date. “Not on any list” and “Can't tell” answers have no row to show. Data built {formatAsOf(b.as_of)}.</p>
+      <p>{b.entries.length.toLocaleString("en-US")} list rows from {lists} lists: the federal noxious weed list (7 CFR 360.200) and lists for {countStates(states)}. Each row was read from the state's own page or law and keeps its link and date. Every answer that a list flags shows its row with that link and date. “Not on any list” and “Can't tell” answers have no row to show. Data built {formatAsOf(b.as_of)}. My sale-listing check for Minnesota and California, with the files to download, is on <a href="/data">its own page</a>.</p>
 
       <h2 id="coverage">What I check in each state</h2>
       <p>I check the federal list everywhere. {federalOnly.length === 0 ? "Every state has a list of its own too." : `${federalOnly.map((c) => c.name).join(" and ")} ${federalOnly.length === 1 ? "gets" : "get"} the federal list only, because I haven't loaded ${federalOnly.length === 1 ? "its" : "their"} own lists yet.`} Seed laws aren't counted here.</p>

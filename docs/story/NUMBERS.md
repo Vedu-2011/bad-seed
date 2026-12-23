@@ -12,7 +12,7 @@ Rule: if a file changes, change the write-up, never the other way round.
 | N2 | **15,465** listings read | How I built it, results table | `public/data/audit-public.json` → `counts.listings_read` | read directly (FACTS F21) |
 | N3 | **2,181** listings tied to a USDA plant | How I built it | `public/data/audit-public.json` → `counts.matched_to_usda_plant` | read directly (FACTS F22) |
 | N4 | **32 of 74** blocked by the seller in every listed state | Accomplishments (the fair side) | `public/data/audit-public.json` → `counts.page_blocks_every_listed_state` | read directly (FACTS F25). Never written as a problem count |
-| N5 | **67 right, 15 wrong, 18 can't tell, of 100** (held-out) | tagline area, results table, video 1:35 | `public/benchmark/resolver-heldout.json` → `right`, `wrong`, `cant_tell`, `total` | read directly (FACTS F10–F13). `ai_enabled: false`, one run 2026-12-20. The ONLY accuracy claim allowed |
+| N5 | **67 right, 15 wrong, 18 can't tell, of 100** (held-out) | tagline area, results table, video 1:35 | `public/benchmark/resolver-heldout.json` → `right`, `wrong`, `cant_tell`, `total` | read directly (FACTS F10–F13). `ai_enabled: false`, one run 2026-12-20. This is set 1. `/method` and JUDGE-WALK.md also show set 2, the sealed one: **88 / 0 / 12** with rules only and **89 / 0 / 11** with the AI step (`resolver-frozen-sealed-v2.json`, `resolver-ai-sealed-v2.json`). Always say which set |
 | N6 | exact-name baseline **12 right, 0 wrong, 88 can't tell** | results table, video 1:35 | `~/Hackathons/_data/cracklehacks/tests/results/baseline-lists-heldout.json` (data repo, not the app repo) | FACTS F14–F16. Not shown on the live site yet; the write-up says where it comes from |
 | N7 | **6,088** list rows (was 5,823) | What it does, How I built it | `public-data/live/bundle.json` → `entries.length` | probe: `loadBundle().entries.length` = 5823 (Dec 23, after the genus fix; FACTS F05 says 5822, from before it). `/method` prints the same. ck1 080 (Dec 23) added 265 rows from 7 official lists: 6,088 |
 | N8 | **84** lists (was 77) | What it does, How I built it | `public-data/live/bundle.json` | probe: distinct `state|list_name` = 77 (the `/method` formula). FACTS F03 counts 77 list_ids in the raw file too. ck1 080 added two for AR and one each for CO, DC, KS, KY and LA: 84 |
@@ -31,7 +31,7 @@ Rule: if a file changes, change the write-up, never the other way round.
 | N20 | Demo-shop verdicts: PA tree of heaven = "Banned from sale in Pennsylvania"; CA Scotch broom = "On California's noxious weed list"; CA butterfly bush = "advice, not a law"; OR butterfly bush = "On Oregon's noxious weed list"; OR report To = info@oda.oregon.gov; Pacific ninebark = "Not on any list I check"; Mystery Vine = "Can't tell" | video shot list | `lib/demo-shop.ts` names, run through `verdictFor()` + `RUNG_LABEL` + `reportDraft()` on `bundle.json` | probe output, Dec 22 2026 |
 
 ## Numbers I chose NOT to use
-- 81.7% precision / 74.4% recall: in the held-out JSON, but the rules allow only 67 / 15 / 18.
+- 81.7% precision / 74.4% recall: in the held-out JSON, but I only use the right / wrong / can't tell counts (N5).
 - 90 / 0 / 10 dev-set score: tuned on, not an accuracy claim (FACTS F17).
 - 5,981 raw list rows: differs from the app's 6,088; never mix them.
 - 517 plants in California (was 519 until Dec 23: punagrass and Himalayan knotweed were each counted twice, once as a genus and once

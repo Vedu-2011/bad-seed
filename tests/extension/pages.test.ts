@@ -88,6 +88,22 @@ describe("readPage picks between the title and the botanical name", () => {
     expect(at("Ivy, English")).toEqual({ name: "English Ivy", from: "title" });
     expect(at("Milkweed, Butterfly", "Asclepias tuberosa")).toEqual({ name: "Butterfly Milkweed", from: "title" });
   });
+  it("doesn't take selling words in parentheses for a Latin name", () => {
+    expect(at("Barberry, Japanese (Bare Root)")!.name).toBe("Japanese Barberry");
+    expect(at("Olive, Autumn (Live Plant)")!.name).toBe("Autumn Olive");
+    cantTell("Reed, Common (Native Plant)"); // the native kind isn't the listed one
+    cantTell("Barberry, Japanese (Crimson Pygmy)"); // a variety
+  });
+  it("reads a genus in front of a common name as the genus, not a variety", () => {
+    const v = verdictFor(at("Iris, Yellow Flag")!.name, "NY", bundle, index, DAY);
+    expect([v.usda_symbol, v.rung]).toEqual(["IRPS", verdictFor("Iris pseudacorus", "NY", bundle, index, DAY).rung]);
+  });
+  it("lets a title end in Plant or Shrub when the label backs it up", () => {
+    expect(at("Purple Loosestrife Plant", "Lythrum salicaria")).toEqual({ name: "Lythrum salicaria", from: "label" });
+    expect(at("Chinese Sunshine Privet Shrub", "Ligustrum sinense")).toEqual({ name: "Ligustrum sinense 'Sunshine'", from: "both" });
+    cantTell("Golden Ticket Privet Shrub", "Ligustrum vulgare");
+    cantTell("Mystery Shrub Plant", "Berberis thunbergii");
+  });
   it("doesn't read a native look-alike or a product as a variety of a listed plant", () => {
     cantTell("Burning Bush, Eastern");
     cantTell("Burning Bush, Eastern (Euonymus atropurpureus)");

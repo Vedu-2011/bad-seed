@@ -1,5 +1,6 @@
 import type { DataBundle, NameMatch, Taxon } from "./schema";
 import { commaKey, normalizeKey, type NameCheck } from "./clean";
+import { isSeedOnly } from "./copy";
 import SHARED from "./shared-names.json";
 import { DEFAULT_CULTIVARS, findCultivar, type CultivarData } from "./cultivars";
 
@@ -216,6 +217,10 @@ function tailMatch(words: string[], typed: string[], index: NameIndex): Omit<Nam
       // Keep the shopper's own spelling when the words line up one to one.
       const shown = shownWords(typed, words);
       const variety = shown.slice(0, start).join(" ");
+      // "Iris, Yellow Flag": the plant's own genus in front is not a variety.
+      if (normalizeKey(variety) === normalizeKey(r.hit.taxon.accepted_name.split(" ")[0])) {
+        return { proposed_name: r.hit.taxon.accepted_name, usda_symbol: r.hit.taxon.usda_symbol, how: "exact", confidence_note: "Name matches exactly." };
+      }
       // A known cultivar of this plant ("Fireball Burning Bush") gets the plant's own answer, not "depends".
       if (findCultivar(index.cultivars, r.hit.taxon.usda_symbol, variety)) {
         return { proposed_name: r.hit.taxon.accepted_name, usda_symbol: r.hit.taxon.usda_symbol, how: "exact", cultivar_text: variety, confidence_note: `I read “${variety}” as a named variety of ${r.hit.taxon.accepted_name}.` };
@@ -232,15 +237,40 @@ function tailMatch(words: string[], typed: string[], index: NameIndex): Omit<Nam
 }
 
 /**
- * The unlisted plants the extension needs: those that share a common name with a listed plant, or are in shared-names.json.
- * Without them the extension would pick the listed plant for a name the site calls "Can't tell". Only the shared names are kept.
+ * The unlisted plants the extension needs, so it answers like the site:
+ * - plants a list reaches through a relative (Arkansas lists the genus Crotalaria, so sunn hemp counts), with every name they have;
+ * - plants that share a common name with one of those or with a listed plant, or are in shared-names.json, with only the shared names.
+ *   Without them the extension would pick one plant for a name the site calls "Can't tell";
+ * - any other name the extension would read as the wrong plant ("Utah bird's-foot trefoil", a native, as a variety of the listed trefoil).
  */
-export function nameOnlyFor(taxa: Taxon[], other: NameOnly[]): NameOnly[] {
-  const listed = new Set(taxa.flatMap((t) => t.common_names.map(normalizeKey)));
+export function nameOnlyFor({ taxa, entries }: Pick<DataBundle, "taxa" | "entries">, other: NameOnly[]): NameOnly[] {
+  const nameOf = new Map(taxa.map((t) => [t.usda_symbol, t.accepted_name.toLowerCase()]));
+  const listedNames = new Set(entries.filter((e) => !e.one_kind && !isSeedOnly(e)).flatMap((e) => nameOf.get(e.usda_symbol) ?? []));
+  // Every shorter form of a listed name ("pueraria montana" from "pueraria montana var. lobata"): a species with a listed variety.
+  const above = new Set([...listedNames].flatMap((n) => n.split(/\s+/).map((_, i, w) => w.slice(0, i).join(" "))).filter((n) => n.includes(" ")));
+  const reached = (name: string) => {
+    const words = name.toLowerCase().split(/\s+/);
+    return above.has(words.join(" ")) || words.slice(1).some((_, i) => i < 2 && listedNames.has(words.slice(0, i + 1).join(" ")));
+  };
+  const kept = new Set(other.filter(([, name]) => reached(name)).map(([sym]) => sym));
+  const inUse = new Set([...taxa.flatMap((t) => t.common_names), ...other.flatMap(([sym, , , commons]) => (kept.has(sym) ? commons : []))].map(normalizeKey));
   const wanted = new Set(SHARED.shared.flatMap((s) => s.symbols));
-  return other.flatMap(([sym, name, , commons]): NameOnly[] => {
-    const shared = commons.filter((c) => listed.has(normalizeKey(c)));
+  const isShared = (c: string) => inUse.has(normalizeKey(c));
+  const first = other.flatMap((plant): NameOnly[] => {
+    const [sym, name, , commons] = plant;
+    if (kept.has(sym)) return [plant];
+    const shared = commons.filter(isShared);
     return shared.length || wanted.has(sym) ? [[sym, name, [], shared]] : [];
+  });
+  const index = buildIndex(taxa, first);
+  const have = new Set(first.map(([sym]) => sym));
+  return other.flatMap((plant): NameOnly[] => {
+    const [sym, name, synonyms, commons] = plant;
+    if (kept.has(sym)) return [plant];
+    const misread = (n: string) => { const as = matchName(n, index, { suggest: false }).usda_symbol; return !!as && as !== sym; };
+    const old = synonyms.filter(misread);
+    const common = commons.filter((c) => isShared(c) || misread(c));
+    return have.has(sym) || old.length || common.length || misread(name) ? [[sym, name, old, common]] : [];
   });
 }
 

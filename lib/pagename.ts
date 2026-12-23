@@ -54,6 +54,11 @@ const SYNONYM = /\bsyn\.?\s+[A-Z][a-z-]+ [a-z-]+/g;
 const BELOW_SPECIES = /\s(?:subsp|ssp|var|f)\.?\s/i;
 const QUOTE = "['‘’\"“”]";
 const LATIN = /^[A-Z][a-z-]+ (?:[x×] ?)?[A-Za-z-]{3,}/;
+/** Selling words. "(Bare Root)" or "(Live Plant)" looks like a Latin name but isn't one. "Native" is left out: it can mean another kind of plant. */
+const SELLING = new Set("bare root roots rooted bareroot full part partial sun shade live plant plants tree trees shrub shrubs vine vines hedge seed seeds seedling seedlings bulb bulbs starter plug plugs potted small medium large size perennial annual evergreen deciduous hardy fast growing organic free shipping".split(" "));
+const isSelling = (text: string) => normalizeKey(text).split(" ").every((w) => SELLING.has(w));
+/** Words shops add after a plant's name: "Purple Loosestrife Plant". */
+const TYPE_WORD = /^(?:plants?|shrubs?|trees?|vines?|seeds?|seedlings?|bulbs?)$/;
 /** "davidii" from "Buddleia davidii 'Black Knight'". Shops often spell the genus their own way, so agreement is on this word. */
 const epithet = (latin: string) => latin.replace(/ [x×] ?/, " ").toLowerCase().split(/\s+/)[1];
 
@@ -76,7 +81,7 @@ export function readPage(s: PageSignals, index: NameIndex): PageRead | null {
   if (plant(asWritten.name).usda_symbol) return asWritten;
 
   const label = s.labelled ? tidyLabel(s.labelled) : null;
-  const latin = [label, ...(title.match(IN_PARENS) ?? []).map(cleanPlantName)].filter((t): t is string => !!t && LATIN.test(t));
+  const latin = [label, ...(title.match(IN_PARENS) ?? []).map(cleanPlantName).filter((t) => !isSelling(t))].filter((t): t is string => !!t && LATIN.test(t));
   const flipped = flippedTitle(title);
   const turned = flipped ? plant(flipped) : null;
   if (flipped && turned?.usda_symbol) {
@@ -94,18 +99,20 @@ export function readPage(s: PageSignals, index: NameIndex): PageRead | null {
  * Does the title fit the plant on the label? Null if not. It fits if it has the label's variety ("Rose Glow Barberry Hedge" and
  * 'Rose Glow'), or if it is nearly one of the plant's common names ("Red Cardinal Flower" and cardinalflower): same last word, and at
  * most one word not in the name. That word is returned, because it may be a variety some list exempts ("Japanese Aurea Barberry").
+ * If the title doesn't fit as written, it is tried once more without a "Plant" or "Shrub" at the end.
  */
 function backsUp(title: string, label: string, commonNames: string[]): string | null {
   const shown = cleanPlantName(title).split(" ").filter((w) => normalizeKey(w));
   const words = shown.map(normalizeKey);
+  const last = words[words.length - 1];
   const variety = normalizeKey(new RegExp(`${QUOTE}([^'‘’"“”]+)${QUOTE}`).exec(label)?.[1] ?? "");
   if (variety) return ` ${words.join(" ")} `.includes(` ${variety} `) ? "" : null;
   for (const c of commonNames) {
     const name = normalizeKey(c).replace(/ /g, "");
     const extra = shown.filter((_, i) => !name.includes(words[i]));
-    if (name.endsWith(words[words.length - 1]) && extra.length <= 1 && words.length - extra.length >= 2) return extra[0] ?? "";
+    if (name.endsWith(last) && extra.length <= 1 && words.length - extra.length >= 2) return extra[0] ?? "";
   }
-  return null;
+  return words.length > 2 && TYPE_WORD.test(last) ? backsUp(shown.slice(0, -1).join(" "), label, commonNames) : null;
 }
 
 /** The few DOM fields labelledName reads, so tests can run it on a parsed fixture without a browser. */

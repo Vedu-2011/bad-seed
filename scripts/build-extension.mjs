@@ -14,7 +14,7 @@ const bundle = DataBundle.parse(JSON.parse(fs.readFileSync(`${dir}/bundle.json`,
 const swapsFile = `${dir}/swaps_by_state.json`;
 const swaps = fs.existsSync(swapsFile) ? JSON.parse(fs.readFileSync(swapsFile, "utf8")) : {};
 const otherFile = `${dir}/names_other.json`;
-if (fs.existsSync(otherFile)) bundle.name_only = nameOnlyFor(bundle.taxa, JSON.parse(fs.readFileSync(otherFile, "utf8")));
+if (fs.existsSync(otherFile)) bundle.name_only = nameOnlyFor(bundle, JSON.parse(fs.readFileSync(otherFile, "utf8")));
 fs.writeFileSync("extension/bundle.json", JSON.stringify(compactBundle(bundle, swaps)));
 
 // Popup picker: states whose own rows can change a verdict; seed-law-only states show as federal-only (codex review 050 P2).

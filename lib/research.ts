@@ -72,7 +72,8 @@ export const PUBLIC_NOTES = [
   "The cultivar name differs from the one the list exempts, so it is kept out to be safe.",
 ];
 
-const letters = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
+/** Letters only, with "subsp." read as "ssp.": pages and the USDA list write it both ways. */
+const letters = (s: string) => s.toLowerCase().replace(/\bsubsp\b/g, "ssp").replace(/[^a-z]/g, "");
 /**
  * The plant name for the public file: the listed name or synonym found in what the page printed, else its first two words.
  * Never the printed text itself, because an odd cultivar or a spelling mistake can lead straight to the shop.
