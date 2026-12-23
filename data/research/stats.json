@@ -247,7 +247,16 @@
         "sellers_counted": 0,
         "plants": []
       },
-      "headline": "3 of 133 plants on Oregon's quarantine list found for sale with shipping to Oregon from 2 sellers, out of 19 I checked."
+      "open_question": {
+        "plants_low": 1,
+        "sellers_low": 1,
+        "plants": [
+          "Ailanthus altissima",
+          "Cytisus scoparius"
+        ],
+        "caveat": "2 of the 3 are sold as tree or shrub seed. Oregon's rule exempts \"agricultural seed\" (defined in ORS 633.511). If the state reads that to cover them, the count is 1."
+      },
+      "headline": "1 to 3 of 133 plants on Oregon's quarantine list found for sale with shipping to Oregon from 1 to 2 sellers, out of 19 I checked."
     },
     {
       "state": "WA",
@@ -341,7 +350,15 @@
           }
         ]
       },
-      "headline": "4 of 132 plants on Washington's quarantine list found for sale with shipping to Washington from 4 sellers, out of 19 I checked."
+      "open_question": {
+        "plants_low": 3,
+        "sellers_low": 3,
+        "plants": [
+          "Foeniculum vulgare"
+        ],
+        "caveat": "1 of the 4 is common fennel, sold as seed for its leaves or for microgreens. Washington's rule exempts only bulbing fennel. Without it, the count is 3."
+      },
+      "headline": "3 to 4 of 132 plants on Washington's quarantine list found for sale with shipping to Washington from 3 to 4 sellers, out of 19 I checked."
     }
   ]
 }

@@ -12,16 +12,16 @@ type State = Stats["states"][number];
 const n = (x: number) => x.toLocaleString("en-US");
 const skipped = Object.values(stats.sellers_skipped).reduce((a, b) => a + b, 0);
 
-/** One seed per plant on the state's list; the gold ones are the plants found for sale. */
+/** One seed per plant on the state's list; the gold ones are the plants found for sale, a gold ring is one that depends on how the rule is read. */
 function Tray({ st }: { st: State }) {
   return (
     <div className={s.tray} data-dense={st.listed_plants > 100 || undefined} aria-hidden="true">
-      {Array.from({ length: st.listed_plants }, (_, i) => <i key={i} className={i < st.plants_counted ? s.found : undefined} />)}
+      {Array.from({ length: st.listed_plants }, (_, i) => <i key={i} className={i < (st.open_question?.plants_low ?? st.plants_counted) ? s.found : i < st.plants_counted ? s.maybe : undefined} />)}
     </div>
   );
 }
 
-const curly = (t: string) => t.replace(/'/g, "’");
+const curly = (t: string) => t.replace(/'/g, "’").replace(/"([^"]+)"/g, "“$1”");
 /** Oregon prints "Broom: Scotch"; everyone else says Scotch broom. */
 const plain = (t: string) => t.split(": ").reverse().join(" ");
 const cap = (t: string) => plain(t)[0].toUpperCase() + plain(t).slice(1).toLowerCase();
@@ -39,10 +39,22 @@ function Plants({ st }: { st: State }) {
       {st.plants.map((p) => (
         <li key={p.list_name}>
           <p className={s.plant}>{cap(p.list_common)} <em>{p.list_name}</em></p>
-          <p className={s.how}>{st.state === "MN" && `${p.list_kind}. ${p.list_kind === "Specially regulated" ? `${SPECIAL_RULES[p.list_name] ?? ""} ` : ""}`}{p.listings} {p.listings === 1 ? "listing" : "listings"} from {p.sellers} {p.sellers === 1 ? "seller" : "sellers"}. {p.evidence.map((e) => shipping(e, st.state_name)).join(" Or: ")}</p>
+          <p className={s.how}>{st.state === "MN" && `${p.list_kind}. ${p.list_kind === "Specially regulated" ? `${SPECIAL_RULES[p.list_name] ?? ""} ` : ""}`}{p.listings} {p.listings === 1 ? "listing" : "listings"} from {p.sellers} {p.sellers === 1 ? "seller" : "sellers"}. {p.evidence.map((e) => shipping(e, st.state_name)).join(" Or: ")}{st.open_question?.plants.includes(p.list_name) && " Counts only on my reading of the rule."}</p>
         </li>
       ))}
     </ul>
+  );
+}
+
+/** A state whose count depends on how one exemption is read: the range, then why. */
+function Range({ st }: { st: State }) {
+  return (
+    <>
+      <p><strong>{curly(st.headline)}</strong></p>
+      {st.open_question && <p>{curly(st.open_question.caveat)}</p>}
+      <Tray st={st} />
+      {st.open_question && <p className="note">Solid gold counts either way. A gold ring counts only on my reading of the rule.</p>}
+    </>
   );
 }
 
@@ -55,7 +67,9 @@ export default function Data() {
       <h1>Listed plants, for sale online</h1>
       <p className={`lead ${s.lead}`}>{mn.headline}</p>
       <Tray st={mn} />
-      <p className="note">Each seed is one plant on Minnesota’s noxious weed list. Gold means I found it for sale. Read {formatAsOf(stats.read_date_pt)}.</p>
+      <p className={`lead ${s.lead}`}>{ca.headline}</p>
+      <Tray st={ca} />
+      <p className="note">Each seed is one plant on the state’s noxious weed list. Gold means I found it for sale. Read {formatAsOf(stats.read_date_pt)}.</p>
       <p className={s.get}>
         <a className="btn" href="/data/listings.csv" download>Download the listings (CSV)</a>
         <a href="/data/methods-note.pdf">Methods note (PDF, 2 pages)</a>
@@ -70,22 +84,18 @@ export default function Data() {
       <p>If I leave out listings where I worked out shipping from a list of other states, {mn.if_exclusion_lists_not_counted} plants are left. If I also counted shops that only say they ship in the U.S., it would be {mn.if_general_us_shipping_counted}.</p>
 
       <h2>California</h2>
-      <p>{ca.headline}</p>
-      <Tray st={ca} />
       <p>California’s list names noxious weeds. Being on it is not by itself a ban on sales.</p>
       <Plants st={ca} />
 
       <h2>Oregon</h2>
-      <p>{curly(or.headline)}</p>
-      <Tray st={or} />
-      <p>Oregon’s quarantine rule bars buying and selling these plants in the state. It allows some butterfly bushes, sterile kinds and certain hybrids, so I left those out. It also exempts agricultural seed, such as farm grass and lawn seed. I took that not to cover tree and shrub seeds, so I counted those.</p>
+      <Range st={or} />
+      <p>Oregon’s quarantine rule bars buying and selling these plants in the state. It allows some butterfly bushes, sterile kinds and certain hybrids, so I left those out. I read agricultural seed as farm grass, lawn seed and the like, not tree and shrub seed.</p>
       <Plants st={or} />
       <p>If I leave out listings where I worked out shipping from a list of other states, {or.if_exclusion_lists_not_counted} {or.if_exclusion_lists_not_counted === 1 ? "plant is" : "plants are"} left.</p>
 
       <h2>Washington</h2>
-      <p>{curly(wa.headline)}</p>
-      <Tray st={wa} />
-      <p>Washington’s quarantine rule bars buying and selling these plants, and selling their seed packets. Accepted sterile butterfly bushes are allowed.{wa.plants.some((p) => p.list_name === "Foeniculum vulgare") && " So is bulbing fennel. The fennel I counted is sold for its leaves or as microgreens."}</p>
+      <Range st={wa} />
+      <p>Washington’s quarantine rule bars buying and selling these plants, and selling their seed packets. Accepted sterile butterfly bushes are allowed.</p>
       <Plants st={wa} />
       <p>Another {weeds.listed_plants} plant names are on Washington’s weed list, but I found no rule against selling them. {weeds.plants.length ? <>{weeds.plants.length} of those {weeds.plants.length === 1 ? "is" : "are"} for sale with shipping to Washington: {weeds.plants.map((p) => p.list_common).join(", ")}. {weeds.plants.length === 1 ? "It’s" : "They’re"} not in the number above.</> : "I found none of those for sale with shipping to Washington."}</p>
 

@@ -1,5 +1,5 @@
 /** The methods note (data/research/methods-note.md). Every number comes from stats.json, recheck.json or recheck2.json. scripts/research-note.mjs writes it and prints the PDF. */
-import { liveSentence, recheckTotal, shippingTextSentence, STATE_NAMES, type LiveRecheck, type Recheck, type Stats } from "../lib/research";
+import { liveSentence, plantSpan, recheckTotal, sellerSpan, shippingTextSentence, STATE_NAMES, type LiveRecheck, type Recheck, type Stats } from "../lib/research";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 /** 95% Wilson interval for k errors in n random rows. */
@@ -33,7 +33,9 @@ ${table(["State", "Official list", "List date", "Listed plants", "Found for sale
     ["CA", "Food and Agriculture, noxious weeds, 3 CCR 4500", "Jun 22, 2021, plus the Jul 1, 2024 amendment"],
     ["OR", "Department of Agriculture, quarantine, OAR 603-052-1200", "Oct 1, 2024"],
     ["WA", "State Department of Agriculture, quarantine, WAC 16-752-610", "Feb 7, 2026"],
-  ].map(([st, list, date]) => [STATE_NAMES[st], list, date, by[st].listed_plants, `**${by[st].plants_counted}**`, by[st].sellers_counted, by[st].listing_rows, by[st].rows_counted]))}
+  ].map(([st, list, date]) => [STATE_NAMES[st], list, date, by[st].listed_plants, `**${plantSpan(by[st])}**`, sellerSpan(by[st]), by[st].listing_rows, by[st].rows_counted]))}
+
+**Why two of these are ranges.** ${S.flatMap((s) => (s.open_question ? [`${s.state_name}: ${s.open_question.caveat}`] : [])).join(" ")} The higher number is my reading, and the rest of this note uses it.
 
 Don't add the states together: it is the same ${stats.sellers_checked} sellers, and one listing can count in more than one state. The lists also do different things. Oregon's and Washington's rules bar sale. California's list is not by itself a ban on sales. ${by.MN.plants_counted_by_kind["Specially regulated"] ?? 0} of Minnesota's ${by.MN.plants_counted} are "specially regulated" and can still be sold under the list's rules.
 
@@ -56,15 +58,14 @@ Claude, an AI assistant, read the pages and wrote the code, following the writte
 ## How much the count moves under other rules
 
 ${table(["Plants counted", ...S.map((s) => s.state_name)], [
-    across("**As published**", (s) => `**${s.plants_counted}**`),
+    across("**My reading**", (s) => `**${s.plants_counted}**`),
+    across("Leave out the plants in question (Oregon tree and shrub seed, Washington fennel)", (s) => s.open_question?.plants_low ?? "–"),
     across("Drop listings where shipping comes from a list of excluded states", (s) => s.if_exclusion_lists_not_counted),
     across("Drop shops that sell by season", (s) => s.if_seasonal_not_counted.plants),
     across("Leave out one seller, the one that matters most in that state", (s) => s.fewest_without_one_seller),
     across("Add sold-out listings", (s) => s.if_sold_out_counted),
     across("Add shops that only say they ship in the U.S.", (s) => s.if_general_us_shipping_counted),
     across("Drop butterfly bush", only(["OR", "WA"], ["Buddleja davidii", "Buddleia davidii"])),
-    across("Drop fennel", only(["WA"], ["Foeniculum vulgare"])),
-    across("Read Oregon's seed exemption to cover tree and shrub seed", only(["OR"], ["Ailanthus altissima", "Cytisus scoparius"])),
   ])}
 
 The shipping rule moves the counts most. They are small, and they lean on a few sellers.
@@ -78,8 +79,8 @@ The shipping rule moves the counts most. They are small, and they lean on a few 
 ## Limits
 
 - **The reader and the checkers are Claude, an AI, not people.** Two readers of the same kind can share a blind spot. No botanist has checked the plant names.
-- **Oregon's seed exemption is my reading.** The rule exempts "agricultural seed." The tree of heaven and Scotch broom listings are seeds, and I read the exemption as not covering tree and shrub seed. The state may read it differently.
-- **Fennel is a kitchen herb.** Washington's rule exempts only bulbing fennel. I counted fennel sold for its leaves or as microgreens because the pages print *Foeniculum vulgare* and don't sell it as a bulbing kind. The microgreen pages don't say either way.
+- **Oregon's seed exemption is my reading.** I read "agricultural seed" as not covering tree and shrub seed. The state may read it differently.
+- **Fennel is a kitchen herb.** I counted it because the pages print *Foeniculum vulgare* and don't sell it as a bulbing kind. The microgreen pages don't say either way.
 - **A hand-picked group of sellers on one December day.** The counts are not market rates. A plant I did not find may still be sold under another name or on a site I could not read.
 - **Some shipping text is thin.** Some counted rows rest on a shop-wide line, such as free shipping to the lower 48 states or a table of shipping prices, not a promise about that plant.
 - **The page is not the checkout.** A shop may block an order later. Nothing here says a seller broke a law.

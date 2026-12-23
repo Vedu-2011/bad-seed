@@ -22,16 +22,18 @@ I read public plant listings and checked them against four states' official list
 - Rows not counted: 11 not an exact name match, 1 from sellers that don't ship the plant to the state, 11 where I can't tell about shipping, 4 not open to order.
 - Plants counted under a different rule: 3 without shops that sell by season, 1 without `excluded_states_listed` rows, 4 with sold-out listings added, 8 with `us_general` rows added.
 
-**3 of 133 plants on Oregon's quarantine list found for sale with shipping to Oregon from 2 sellers, out of 19 I checked.**
+**1 to 3 of 133 plants on Oregon's quarantine list found for sale with shipping to Oregon from 1 to 2 sellers, out of 19 I checked.**
 
+- Why a range: 2 of the 3 are sold as tree or shrub seed. Oregon's rule exempts "agricultural seed" (defined in ORS 633.511). If the state reads that to cover them, the count is 1. The lines below use my reading, 3.
 - Read 2026-12-23. 146 rows, 5 counted.
 - The plants: Tree of heaven (Ailanthus altissima), Butterfly bush (Buddleja davidii), Broom: Scotch (Cytisus scoparius).
 - Rows not counted: 59 not an exact name match, 49 from sellers that don't ship the plant to the state, 28 where I can't tell about shipping, 5 not open to order.
 - Plants counted under a different rule: 3 without shops that sell by season, 1 without `excluded_states_listed` rows, 3 with sold-out listings added, 16 with `us_general` rows added.
 - Kept apart: 4 plant names are on Oregon's weed list, but I found no sale rule for them. None of them passed the same counting rule. No row is for these plants.
 
-**4 of 132 plants on Washington's quarantine list found for sale with shipping to Washington from 4 sellers, out of 19 I checked.**
+**3 to 4 of 132 plants on Washington's quarantine list found for sale with shipping to Washington from 3 to 4 sellers, out of 19 I checked.**
 
+- Why a range: 1 of the 4 is common fennel, sold as seed for its leaves or for microgreens. Washington's rule exempts only bulbing fennel. Without it, the count is 3. The lines below use my reading, 4.
 - Read 2026-12-23. 218 rows, 14 counted.
 - The plants: Italian arum (Arum italicum), butterfly bush (Buddleia davidii), common fennel (Foeniculum vulgare), meadow clary (Salvia pratensis).
 - Rows not counted: 79 not an exact name match, 43 from sellers that don't ship the plant to the state, 23 where I can't tell about shipping, 6 not open to order.
@@ -127,6 +129,8 @@ A row counts toward the headline only if all three are true:
 
 Every other row stays in the file so you can apply your own rule.
 
+**Why Oregon and Washington are ranges.** Each state's rule has one exemption that could be read more widely than I read it. The higher number is my reading. The lower one leaves out the counted rows in question, which are marked in `notes` ("Tree or shrub seed" for Oregon, "Fennel sold for its leaves or as microgreens" for Washington). The range covers only that one question. The other rules listed under each state can move a count further.
+
 For Oregon and Washington, the headline also covers only the plants in the state's quarantine rule, which is the rule about sales. Plants that are only on the state's weed list are counted apart, on their own line in the numbers. To leave them out of the file yourself, drop every row where `list_kind` says "no sale rule found".
 
 ## The state lists
@@ -143,7 +147,7 @@ For Oregon and Washington, the headline also covers only the plants in the state
 
 **Oregon.** Oregon Department of Agriculture, [rule 603-052-1200, "Quarantine; Noxious Weeds"](https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=317876), in effect October 1, 2024, read December 23, 2026. The rule says: "All plants listed in section (3) of this rule are prohibited from transport, purchase, sale or offering for sale in the State of Oregon." Its A list and B list both fall under that sentence.
 
-- The rule exempts "agricultural seed." [Oregon's seed law](https://www.oregonlegislature.gov/bills_laws/ors/ors633.html) (ORS 633.511) says that means "fiber, forage and grass crop seed and any other kind of seed or bulblet commonly recognized in this state as agricultural seed or as lawn or turf seed," as the state's director of agriculture may decide. Seed listings are in this file. The tree of heaven and Scotch broom listings counted for Oregon are both seeds. I read the exemption as not covering tree and shrub seeds, but that is my reading, not the state's.
+- The rule exempts "agricultural seed." [Oregon's seed law](https://www.oregonlegislature.gov/bills_laws/ors/ors633.html) (ORS 633.511) says that means "fiber, forage and grass crop seed and any other kind of seed or bulblet commonly recognized in this state as agricultural seed or as lawn or turf seed," as the state's director of agriculture may decide. Seed listings are in this file. The tree of heaven and Scotch broom listings counted for Oregon are both seeds. I read the exemption as not covering tree and shrub seeds, but that is my reading, not the state's. That is why Oregon is a range: the lower number leaves both out.
 - The rule also covers the federal noxious weed list by reference. I left those plants out unless Oregon names them too, so this is not every plant the rule covers.
 - A few plants are only on the department's [weed policy list](https://www.oregon.gov/oda/Documents/Publications/Weeds/NoxiousWeedPolicyClassification.pdf). I found no sale rule for them.
 
@@ -168,7 +172,7 @@ For Oregon and Washington, the headline also covers only the plants in the state
 - **Garden forms.** Flowering carrot, parsnip, artichoke, cardoon, chufa, cereal rye and cutleaf blackberry belong to listed species but are sold as crops or garden flowers. They are marked `other` and not counted.
 - **Subspecies.** Amur maple is counted under Amur maple only, not also under Tatarian maple.
 - **Butterfly bush (Oregon and Washington).** Both states list *Buddleja davidii* (Washington spells it *Buddleia*). Both allow the sterile cultivars on [Oregon's approved list](https://www.oregon.gov/oda/nursery-christmas-tree/Pages/butterfly-bush.aspx). That page also names hybrids Oregon does not regulate, and says their fertility has not been assessed. Washington's weed board says crosses with *Buddleja davidii* as one parent are not regulated. All of those are marked `other`, and so are pages that print a hybrid name or only a cultivar name. A listing counts only if its page prints the listed species for that plant. One counted cultivar is sold as a hybrid by another shop, and its note says so. Without that cultivar the plant still counts in both states. I am stricter than the states here: both assume a plant labeled "butterfly bush" is the listed species, and I don't count a page that prints only the common name.
-- **Fennel (Washington).** The rule exempts only bulbing fennel. Fennel sold for its leaves, bronze fennel and fennel microgreen seed are counted, because their pages print *Foeniculum vulgare* and don't describe a bulb. These are ordinary kitchen herbs. If you read the exemption more widely, take fennel out and Washington has one plant fewer.
+- **Fennel (Washington).** The rule exempts only bulbing fennel. Fennel sold for its leaves, bronze fennel and fennel microgreen seed are counted, because their pages print *Foeniculum vulgare* and don't describe a bulb. These are ordinary kitchen herbs. That is why Washington is a range: the lower number leaves fennel out.
 - **Reed canary grass (Oregon).** Oregon's rule lists only the striped garden form, ribbongrass. Plain reed canary grass is not counted as that plant.
 - **Whole genus.** California lists all *Aeschynomene*. Any species in it matches that entry.
 

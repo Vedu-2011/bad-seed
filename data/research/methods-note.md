@@ -10,8 +10,10 @@ Vedhanth (GitHub: Vedu-2011), high-school student. December 23, 2026.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Minnesota | Department of Agriculture, Noxious Weed List | Jan 30, 2026 | 62 | **6** | 4 | 106 | 10 |
 | California | Food and Agriculture, noxious weeds, 3 CCR 4500 | Jun 22, 2021, plus the Jul 1, 2024 amendment | 175 | **3** | 2 | 30 | 3 |
-| Oregon | Department of Agriculture, quarantine, OAR 603-052-1200 | Oct 1, 2024 | 133 | **3** | 2 | 146 | 5 |
-| Washington | State Department of Agriculture, quarantine, WAC 16-752-610 | Feb 7, 2026 | 132 | **4** | 4 | 218 | 14 |
+| Oregon | Department of Agriculture, quarantine, OAR 603-052-1200 | Oct 1, 2024 | 133 | **1 to 3** | 1 to 2 | 146 | 5 |
+| Washington | State Department of Agriculture, quarantine, WAC 16-752-610 | Feb 7, 2026 | 132 | **3 to 4** | 3 to 4 | 218 | 14 |
+
+**Why two of these are ranges.** Oregon: 2 of the 3 are sold as tree or shrub seed. Oregon's rule exempts "agricultural seed" (defined in ORS 633.511). If the state reads that to cover them, the count is 1. Washington: 1 of the 4 is common fennel, sold as seed for its leaves or for microgreens. Washington's rule exempts only bulbing fennel. Without it, the count is 3. The higher number is my reading, and the rest of this note uses it.
 
 Don't add the states together: it is the same 19 sellers, and one listing can count in more than one state. The lists also do different things. Oregon's and Washington's rules bar sale. California's list is not by itself a ban on sales. 2 of Minnesota's 6 are "specially regulated" and can still be sold under the list's rules.
 
@@ -35,15 +37,14 @@ Claude, an AI assistant, read the pages and wrote the code, following the writte
 
 | Plants counted | Minnesota | California | Oregon | Washington |
 | --- | --- | --- | --- | --- |
-| **As published** | **6** | **3** | **3** | **4** |
+| **My reading** | **6** | **3** | **3** | **4** |
+| Leave out the plants in question (Oregon tree and shrub seed, Washington fennel) | – | – | 1 | 3 |
 | Drop listings where shipping comes from a list of excluded states | 2 | 1 | 1 | 3 |
 | Drop shops that sell by season | 5 | 3 | 3 | 4 |
 | Leave out one seller, the one that matters most in that state | 3 | 1 | 1 | 3 |
 | Add sold-out listings | 8 | 4 | 3 | 4 |
 | Add shops that only say they ship in the U.S. | 14 | 8 | 16 | 14 |
 | Drop butterfly bush | – | – | 2 | 3 |
-| Drop fennel | – | – | – | 3 |
-| Read Oregon's seed exemption to cover tree and shrub seed | – | – | 1 | – |
 
 The shipping rule moves the counts most. They are small, and they lean on a few sellers.
 
@@ -56,8 +57,8 @@ The shipping rule moves the counts most. They are small, and they lean on a few 
 ## Limits
 
 - **The reader and the checkers are Claude, an AI, not people.** Two readers of the same kind can share a blind spot. No botanist has checked the plant names.
-- **Oregon's seed exemption is my reading.** The rule exempts "agricultural seed." The tree of heaven and Scotch broom listings are seeds, and I read the exemption as not covering tree and shrub seed. The state may read it differently.
-- **Fennel is a kitchen herb.** Washington's rule exempts only bulbing fennel. I counted fennel sold for its leaves or as microgreens because the pages print *Foeniculum vulgare* and don't sell it as a bulbing kind. The microgreen pages don't say either way.
+- **Oregon's seed exemption is my reading.** I read "agricultural seed" as not covering tree and shrub seed. The state may read it differently.
+- **Fennel is a kitchen herb.** I counted it because the pages print *Foeniculum vulgare* and don't sell it as a bulbing kind. The microgreen pages don't say either way.
 - **A hand-picked group of sellers on one December day.** The counts are not market rates. A plant I did not find may still be sold under another name or on a site I could not read.
 - **Some shipping text is thin.** Some counted rows rest on a shop-wide line, such as free shipping to the lower 48 states or a table of shipping prices, not a promise about that plant.
 - **The page is not the checkout.** A shop may block an order later. Nothing here says a seller broke a law.

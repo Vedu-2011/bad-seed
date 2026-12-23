@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { computeStats, counts, parseCsv, publicRow, toCsv, publicName, PUBLIC_COLUMNS, type Method, type Row } from "../lib/research";
+import { computeStats, counts, FENNEL_NOTE, OREGON_SEED_NOTE, parseCsv, plantSpan, sellerSpan, publicRow, toCsv, publicName, PUBLIC_COLUMNS, type Method, type Row } from "../lib/research";
 
 const dir = join(__dirname, "../data/research");
 const file = (f: string) => readFileSync(join(dir, f), "utf8");
@@ -59,6 +59,28 @@ describe("computeStats", () => {
   });
 });
 
+describe("ranges for Oregon and Washington", () => {
+  const in_ = (state: string) => list.map((l) => ({ ...l, state }));
+  const stat = (state: string, rows: Row[]) => computeStats(rows.map((r, i) => ({ ...r, state, row_id: `${state}-${i}` })), in_(state), m).states[0];
+  it("Oregon: takes out plants sold only as tree or shrub seed, and says why", () => {
+    const s = stat("OR", [row({ notes: OREGON_SEED_NOTE }), row({ list_name: "Plantus alter", notes: OREGON_SEED_NOTE }), row({ list_name: "Plantus tertius", seller: "Other" })]);
+    expect(s.open_question).toMatchObject({ plants_low: 1, sellers_low: 1, plants: ["Plantus alter", "Plantus testus"] });
+    expect(s.headline).toBe("1 to 3 of 3 Oregon-listed plants found for sale with shipping to Oregon from 1 to 2 sellers, out of 5 I checked.");
+    expect(s.open_question!.caveat).toBe('2 of the 3 are sold as tree or shrub seed. Oregon\'s rule exempts "agricultural seed" (defined in ORS 633.511). If the state reads that to cover them, the count is 1.');
+  });
+  it("Washington: takes out the fennel", () => {
+    const s = stat("WA", [row({ notes: FENNEL_NOTE }), row({ list_name: "Plantus alter" })]);
+    expect([plantSpan(s), sellerSpan(s)]).toEqual(["1 to 2", "1"]);
+    expect(s.open_question!.caveat).toBe("1 of the 2 is Plantus testus, sold as seed for its leaves or for microgreens. Washington's rule exempts only bulbing fennel. Without it, the count is 1.");
+  });
+  it("keeps a plant that also has a listing outside the question, so there is no range", () => {
+    const s = stat("OR", [row({ notes: OREGON_SEED_NOTE }), row({ seller: "Other" })]);
+    expect(s.open_question).toBeUndefined();
+    expect(s.headline).toMatch(/^1 of 3 .* from 2 sellers/);
+  });
+  it("gives no range to a state without a question", () => expect(stat("MN", [row({ notes: OREGON_SEED_NOTE + FENNEL_NOTE })]).open_question).toBeUndefined());
+});
+
 describe("csv", () => {
   it("round-trips commas, quotes and line breaks", () => {
     const rows = [{ a: 'say "hi", ok', b: "two\nlines" }, { a: "", b: "x" }];
@@ -103,6 +125,14 @@ describe("the published files", () => {
       expect(s.listed_plants + (s.weed_list_only?.listed_plants ?? 0)).toBe(lists.filter((l) => l.state === s.state).length);
       for (const p of s.plants) expect(p.list_kind).not.toMatch(/no sale rule/);
     }
+  });
+  it("leads with firm counts for Minnesota and California, then ranges for Oregon and Washington", () => {
+    const [mn, ca, or, wa] = stats.states;
+    expect([mn, ca, or, wa].map(plantSpan)).toEqual(["6", "3", "1 to 3", "3 to 4"]);
+    expect([mn.open_question, ca.open_question]).toEqual([undefined, undefined]);
+    expect(or.open_question.plants).toEqual(["Ailanthus altissima", "Cytisus scoparius"]);
+    expect(wa.open_question.plants).toEqual(["Foeniculum vulgare"]);
+    for (const s of stats.states) expect(s.headline.startsWith(`${plantSpan(s)} of ${s.listed_plants} `), s.state).toBe(true);
   });
   it("each state's outcomes add up to its rows", () => {
     for (const s of stats.states) expect(Object.values(s.rows_by_outcome as Record<string, number>).reduce((a, b) => a + b, 0)).toBe(s.listing_rows);

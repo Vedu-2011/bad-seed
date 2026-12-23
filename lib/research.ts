@@ -51,6 +51,10 @@ export const NAMED_COLUMNS = ["row_id", "state", "list_entry", "list_kind", "lis
 /** Shops that take orders all year and ship in season; the page shows no stock count. */
 export const SEASONAL = "Sold by season; the price range can include multi-plant packs.";
 
+/** Notes that mark the rows behind a state's open question. The range in the headline is counted from them. */
+export const OREGON_SEED_NOTE = "Tree or shrub seed; Oregon exempts agricultural seed and I read that as not covering this. Noted on counted rows only.";
+export const FENNEL_NOTE = "Fennel sold for its leaves or as microgreens; the list exempts only bulbing fennel.";
+
 /** Only these note sentences may appear in the anonymous copy. Anything else is dropped, so a new note can't leak a shop. */
 export const PUBLIC_NOTES = [
   "Page prints Acer tataricum ssp. ginnala, a USDA synonym.",
@@ -73,7 +77,8 @@ export const PUBLIC_NOTES = [
   "The page prints a hybrid or cultivar name, not the listed species by itself.",
   "Another shop prints this cultivar as a hybrid.",
   "Bulbing fennel, which the list exempts.",
-  "Fennel sold for its leaves or as microgreens; the list exempts only bulbing fennel.",
+  FENNEL_NOTE,
+  OREGON_SEED_NOTE,
 ];
 
 /** Letters only, with "subsp." read as "ssp.": pages and the USDA list write it both ways. */
@@ -124,6 +129,18 @@ export const shipsConfirmed = (r: Row) => r.ships_to_state === "yes" && r.cant_t
 /** The headline rule: exact listed name or listed synonym, shipping to the state confirmed, and open to order when I read the page. */
 export const counts = (r: Row) => isExact(r) && shipsConfirmed(r) && r.available_when_checked === "yes";
 
+/** One exemption per state that could be read more widely than I read it. `why` explains the plants that would drop out. */
+type Question = { high: number; low: number; out: { list_common: string }[] };
+const isAre = (k: number) => (k === 1 ? "is" : "are");
+const OPEN_QUESTIONS: Record<string, { note: string; why: (q: Question) => string }> = {
+  OR: { note: OREGON_SEED_NOTE, why: (q) => `${q.out.length} of the ${q.high} ${isAre(q.out.length)} sold as tree or shrub seed. Oregon's rule exempts "agricultural seed" (defined in ORS 633.511). If the state reads that to cover them, the count is ${q.low}.` },
+  WA: { note: FENNEL_NOTE, why: (q) => `${q.out.length} of the ${q.high} ${isAre(q.out.length)} ${q.out.map((p) => p.list_common).join(", ")}, sold as seed for its leaves or for microgreens. Washington's rule exempts only bulbing fennel. Without it, the count is ${q.low}.` },
+};
+export const span = (low: number, high: number) => (low === high ? `${high}` : `${low} to ${high}`);
+/** "3" for a firm count, "1 to 3" where a state has an open question. */
+export const plantSpan = (s: { plants_counted: number; open_question?: { plants_low: number } }) => span(s.open_question?.plants_low ?? s.plants_counted, s.plants_counted);
+export const sellerSpan = (s: { sellers_counted: number; open_question?: { sellers_low: number } }) => span(s.open_question?.sellers_low ?? s.sellers_counted, s.sellers_counted);
+
 const uniq = (rows: Row[], key: string) => [...new Set(rows.map((r) => r[key]))].sort();
 const tally = (rows: Row[], key: string) =>
   Object.fromEntries(uniq(rows, key).map((k) => [k, rows.filter((r) => r[key] === k).length]));
@@ -149,6 +166,11 @@ export function stateStats(rows: Row[], lists: Row[], state: string, sellersChec
   const plants = plantRows(hit);
   const sellers = uniq(hit, "seller");
   const exact = mine.filter(isExact);
+  const question = OPEN_QUESTIONS[state];
+  const firm = question ? hit.filter((r) => !r.notes.includes(question.note)) : hit;
+  const low = uniq(firm, "list_name"), sellersLow = uniq(firm, "seller").length;
+  const out = plants.filter((p) => !low.includes(p.list_name));
+  const open = out.length ? { plants_low: low.length, sellers_low: sellersLow, plants: out.map((p) => p.list_name), caveat: question.why({ high: plants.length, low: low.length, out }) } : undefined;
   const listed = weedEntries.length ? `plants on ${name}'s quarantine list` : `${name}-listed plants`;
   return {
     state,
@@ -182,7 +204,9 @@ export function stateStats(rows: Row[], lists: Row[], state: string, sellersChec
     fewest_without_one_seller: sellers.length ? Math.min(...sellers.map((x) => uniq(hit.filter((r) => r.seller !== x), "list_name").length)) : 0,
     /** Plants on the state's weed list but not in its sale rule. Same counting rule, never part of the headline. */
     ...(weedEntries.length && { weed_list_only: { listed_plants: weedEntries.length, listing_rows: weedRows.length, rows_counted: weedHit.length, sellers_counted: uniq(weedHit, "seller").length, plants: plantRows(weedHit) } }),
-    headline: `${plants.length} of ${entries.length} ${listed} found for sale with shipping to ${name} from ${sellers.length} ${sellers.length === 1 ? "seller" : "sellers"}, out of ${sellersChecked} I checked.`,
+    /** Only for a state with an exemption that could be read more widely: the lower count, the plants that would drop out, and why. */
+    ...(open && { open_question: open }),
+    headline: `${span(low.length, plants.length)} of ${entries.length} ${listed} found for sale with shipping to ${name} from ${span(out.length ? sellersLow : sellers.length, sellers.length)} ${sellers.length === 1 ? "seller" : "sellers"}, out of ${sellersChecked} I checked.`,
   };
 }
 
@@ -263,6 +287,7 @@ export function codebookNumbers(stats: Stats, rounds: Recheck[], live: LiveReche
       const o = s.rows_by_outcome;
       return [
         "", `**${s.headline}**`, "",
+        ...(s.open_question ? [`- Why a range: ${s.open_question.caveat} The lines below use my reading, ${s.plants_counted}.`] : []),
         `- Read ${stats.read_date_pt}. ${s.listing_rows} rows, ${s.rows_counted} counted.`,
         `- The plants: ${s.plants.map((p) => `${p.list_common} (${p.list_name})`).join(", ")}.`,
         ...(s.state === "MN" ? [`- By list section: ${kinds(s.plants_counted_by_kind)}.`] : []),

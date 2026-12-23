@@ -5,6 +5,7 @@
 .tray i:nth-child(3n) { rotate:-16deg; }
 .tray i:nth-child(5n) { rotate:34deg; }
 .tray .found { background:var(--gold); scale:1.35; }
+.tray .maybe { background:none; box-shadow:inset 0 0 0 3px var(--gold); scale:1.35; }
 .tray[data-dense] { grid-template-columns:repeat(auto-fill,minmax(14px,1fr)); gap:9px 6px; }
 .tray[data-dense] i { width:10px; height:14px; }
 .get { display:flex; flex-wrap:wrap; gap:4px 24px; align-items:center; margin-top:26px !important; }
