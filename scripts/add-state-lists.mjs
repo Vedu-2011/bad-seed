@@ -37,6 +37,7 @@ function entryFor(list, row, usda_symbol) {
     source_url: row.source_url ?? list.source_url, as_of: row.as_of ?? list.as_of, legal_effect: list.legal_effect, listed_as: row.listed_as,
     ...(limits.length ? { limits } : {}),
     ...(row.one_kind ? { one_kind: row.one_kind, variety_only: true } : {}),
+    ...(row.genus_wide ? { genus_wide: true } : {}),
     ...(list.sale_quote ? { sale_quote: list.sale_quote, sale_quote_where: list.sale_quote_where } : {}),
   };
 }
@@ -59,8 +60,11 @@ export function addStateLists(taxa, entries, extra, data = STATE_LISTS) {
       core.set(sym, spareBy.get(sym));
     }
     const plant = core.get(sym);
-    const more = (row.also_called ?? []).filter((n) => !plant.common_names.some((c) => c.toLowerCase() === n.toLowerCase()));
-    if (more.length) core.set(sym, { ...plant, common_names: [...plant.common_names, ...more] });
+    // Names the list prints that USDA doesn't have: common names (also_called) and scientific names (also_named).
+    const fresh = (names, have) => (names ?? []).filter((n) => !have.some((c) => c.toLowerCase() === n.toLowerCase()));
+    const commons = fresh(row.also_called, plant.common_names);
+    const synonyms = fresh(row.also_named, plant.synonyms);
+    if (commons.length || synonyms.length) core.set(sym, { ...plant, common_names: [...plant.common_names, ...commons], synonyms: [...plant.synonyms, ...synonyms] });
     const e = entryFor(list, row, sym);
     const id = JSON.stringify(e);
     if (!seen.has(id)) { seen.add(id); added.push(e); }

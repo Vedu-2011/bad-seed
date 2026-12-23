@@ -13,7 +13,7 @@ Made by Vedhanth Mellamputi for CrackleHacks 2026.
 - **See how it decides:** [/method](https://bad-seed.vercel.app/method).
 
 ## What it does
-- Checks a plant name against 83 state and federal lists (48 states, Washington, D.C. and the federal noxious weed list).
+- Checks a plant name against 84 state and federal lists (48 states, Washington, D.C. and the federal noxious weed list).
 - Says what kind of list it is. "Banned from sale" appears only when I can quote the rule. A council list is called advice, not a law.
 - Shows the list, link and date on every flagged answer.
 - Says "Can't tell" when a name could mean more than one plant.
@@ -48,15 +48,16 @@ To load the extension from source, run `npm run ext:build`, open `chrome://exten
 ## Sources
 - Plant names, synonyms and native ranges: [USDA PLANTS Database](https://plants.usda.gov)
 - Advice from experts, and what I did with it: [docs/FEEDBACK.md](docs/FEEDBACK.md)
-- The 83 lists, one line each. The date I use for each list is in `public-data/live/bundle.json`.
+- The 84 lists, one line each. The date I use for each list is in `public-data/live/bundle.json`.
 
 <details>
-<summary>All 83 lists</summary>
+<summary>All 84 lists</summary>
 
 - Federal: [7 CFR § 360.200 — Designation of noxious weeds](https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol5/xhtml/CFR-2026-title7-vol5-part360.html)
 - Alabama: [Alabama Invasive Plant Council 2012 List](https://www.se-eppc.org/alabama/2012-updatedALIPCinvasiveplantlist.pdf)
 - Alaska: [Alaska 11 AAC 34.020 Prohibited & Restricted Noxious Weeds](https://plants.alaska.gov/invasives/pdf/noxious-weeds.pdf)
 - Alaska: [Alaska Center for Conservation Science Non-Native Plant Species List](https://accs.uaa.alaska.edu/invasive-species/non-native-plant-species-list/)
+- Arkansas: [Arkansas 2 CAR § 50-101(d) Noxious Weeds](https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F2CARpt50.pdf)
 - Arkansas: [Arkansas 2 CAR § 50-101(f) Prohibited Plants](https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F2CARpt50.pdf)
 - California: [CDFA CCR 4500 Noxious Weeds](https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf)
 - California: [CDFA Weed Pest Ratings](https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf)
@@ -66,7 +67,7 @@ To load the extension from source, run `npm run ext:build`, open `chrome://exten
 - Connecticut: [Connecticut Invasive Plants Council Invasive Plant List — Prohibited by Statute](https://cipwg.media.uconn.edu/wp-content/uploads/sites/244/2025/09/CT-Invasive-Plant-List-2025_Scientific-Name-3-pager.pdf)
 - Delaware: [Delaware Department of Agriculture Noxious Weeds](https://agriculture.delaware.gov/plant-industries/noxious-weeds/)
 - Delaware: [Delaware Invasive Species Council 2023 Assessment](https://delawareinvasives.net/blog1/wp-content/uploads/2024/02/2023-Invasive-Plant-Species-Assessement-Results.pdf)
-- District of Columbia: [DOEE Invasive Pollinator Plants](https://doee.dc.gov/service/native-and-invasive-pollinator-plants)
+- Washington, D.C.: [DOEE Invasive Pollinator Plants](https://doee.dc.gov/service/native-and-invasive-pollinator-plants)
 - Florida: [Florida Invasive Species Council Plant List](https://www.floridainvasives.org/wp-content/uploads/2026/07/FISC-2026-Plant-List-Cat-I-II_April2026.pdf)
 - Florida: [Florida Rule 5B-57.007(1) Noxious Weed List](https://flrules.org/gateway/readFile.asp?sid=0&tid=23639596&type=1&file=5B-57.007.doc)
 - Florida: [Florida Rule 5B-57.007(2) Prohibited Aquatic Plants](https://flrules.org/gateway/readFile.asp?sid=0&tid=23639596&type=1&file=5B-57.007.doc)

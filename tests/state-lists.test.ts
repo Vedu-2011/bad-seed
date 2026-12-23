@@ -2,10 +2,9 @@ import { describe, expect, it } from "vitest";
 import data from "../data/state-lists.json";
 import { checkList, federalOnlyNotice } from "../lib/check";
 import { loadBundle, loadIndex, loadStates, loadSwaps } from "../lib/data";
-import { swapsFor } from "../lib/actions";
 import { countStates, pickerStates } from "../lib/states";
 import { coverageFor } from "../lib/stats";
-import { rowsFor, verdictFor } from "../lib/verdict";
+import { verdictFor } from "../lib/verdict";
 import { ListEntry, type Rung } from "../lib/schema";
 
 // Job 080: official lists for states that only had the federal check (data/state-lists.json).
@@ -13,6 +12,8 @@ const bundle = loadBundle();
 const index = loadIndex();
 const v = (name: string, st: string) => verdictFor(name, st, bundle, index, "2026-12-23");
 const ownRow = (name: string, st: string) => v(name, st).entries.find((e) => e.state === st);
+
+const RUNG_OF: Record<string, Rung> = { sale_ban: "BAN", on_law_list: "LAW", advisory: "ADV" };
 
 /** state, listed plant, its answer, the printed line, the source's host, a plant that is on no list there */
 const CASES: [string, string, Rung, string, string, string][] = [
@@ -35,12 +36,17 @@ describe("each added state", () => {
     expect(no.entries).toHaveLength(0);
   });
 
-  it("every row in the data file flags its plant in its state, with the list's own effect", () => {
+  it("every row in the data file flags its own plant when I check it, with the list's own effect", () => {
     for (const list of data.lists) for (const row of list.rows) {
       if ("no_usda" in row && row.no_usda) continue;
-      const hit = bundle.entries.filter((e) => e.state === list.state && e.list_name === list.list_name && e.listed_as === row.listed_as);
-      expect(hit.length, `${list.state} ${row.listed_as}`).toBeGreaterThan(0);
-      for (const e of hit) expect(ListEntry.parse(e).legal_effect).toBe(list.legal_effect);
+      const at = `${list.state} ${row.name}`;
+      const x = v(row.name, list.state);
+      const own = x.entries.find((e) => e.list_name === list.list_name && e.listed_as === row.listed_as);
+      expect(own, at).toBeDefined();
+      expect(ListEntry.parse(own).legal_effect, at).toBe(list.legal_effect);
+      // The federal list or a sale ban may outrank this row; nothing may make the plant look clean.
+      expect(["BAN", "LAW", "VAR", "REG", "ADV"], `${at} ${x.rung}`).toContain(x.rung);
+      if (x.top?.list_name === list.list_name) expect(x.rung, at).toBe("one_kind" in row && row.one_kind && list.legal_effect !== "advisory" ? "VAR" : RUNG_OF[list.legal_effect]);
     }
   });
 });
@@ -67,8 +73,22 @@ describe("the words fit what each list says", () => {
     expect(v("Casuarina equisetifolia", "LA").rung).toBe("LAW");
     expect(v("Salvinia molesta", "LA").rung).toBe("LAW");
   });
-  it("AR's nursery inspection weeds are left out, so an onion or a morning glory is not flagged", () => {
-    for (const p of ["Allium cepa", "Ipomoea tricolor"]) expect(v(p, "AR").entries.filter((e) => e.state === "AR")).toHaveLength(0);
+  it("AR's nuisance weeds are flagged as law, with no sale ban claimed; garden onions are not", () => {
+    for (const p of ["Johnson grass", "Convolvulus arvensis", "Ipomoea tricolor", "Cirsium arvense", "Allium vineale"]) {
+      const x = v(p, "AR");
+      expect([p, x.rung]).toEqual([p, "LAW"]);
+      expect(x.top!.limits!.join(" ")).toMatch(/public nuisance weed.*no line that stops sales/);
+    }
+    expect(v("Allium cepa", "AR").rung).toBe("NL");
+    expect(v("Oryza sativa", "AR").rung).toBe("VAR"); // the rule names red rice only
+  });
+  it("a plant on both AR lists keeps the sale ban on top", () => {
+    const x = v("Lythrum salicaria", "AR");
+    expect(x.rung).toBe("BAN");
+    expect(x.entries.filter((e) => e.state === "AR")).toHaveLength(2);
+  });
+  it("CO names wild proso millet, not every proso millet", () => {
+    expect(v("Proso millet", "CO").rung).toBe("VAR");
   });
 });
 
@@ -89,13 +109,13 @@ describe("states that still get the federal list only", () => {
 });
 
 it("swaps in the added states never suggest a plant on that state's lists", () => {
-  for (const { state } of data.lists) {
-    const listed = new Set(rowsFor(bundle, state).map((e) => e.usda_symbol));
-    const withSwaps = Object.keys(loadSwaps()[state] ?? {}); // plants without a swap list have nothing to check
-    expect(withSwaps.length, state).toBeGreaterThan(0);
-    for (const sym of withSwaps) {
+  for (const state of new Set(data.lists.map((l) => l.state))) {
+    // The raw swap data, before the app filters it. The verdict also counts whole-group rows (Cirsium spp.).
+    const offered = new Set(Object.values(loadSwaps()[state] ?? {}).flat());
+    expect(offered.size, state).toBeGreaterThan(0);
+    for (const sym of offered) {
       const name = index.bySymbol.get(sym)!.accepted_name;
-      for (const s of swapsFor(v(name, state), loadSwaps()[state], index.bySymbol, listed)) expect(listed.has(s.symbol), `${state} ${name} → ${s.symbol}`).toBe(false);
+      expect([state, name, v(name, state).rung]).toEqual([state, name, "NL"]);
     }
   }
 });
@@ -104,7 +124,7 @@ it("a common name printed on the list finds that plant, not another one", () => 
   for (const [typed, state, name, rung] of [
     ["Rooting water hyacinth", "LA", "Eichhornia azurea", "LAW"], ["Giant sensitive fern", "LA", "Aeschynomene", "VAR"],
     ["Chinese clematis", "CO", "Clematis orientalis", "LAW"], ["Wild caraway", "CO", "Carum carvi", "LAW"],
-    ["bur ragweed", "KS", "Ambrosia grayi", "LAW"], ["Common daylily", "DC", "Hemerocallis fulva", "ADV"],
+    ["Rhaponticum repens", "KS", "Acroptilon repens", "LAW"], ["Fallopia x bohemicum", "CO", "Polygonum ×bohemicum", "LAW"], ["Common daylily", "DC", "Hemerocallis fulva", "ADV"],
     ["Spanish bluebells", "DC", "Hyacinthoides hispanica", "ADV"],
   ]) {
     const x = verdictFor(typed, state, bundle, index);
@@ -112,11 +132,18 @@ it("a common name printed on the list finds that plant, not another one", () => 
   }
 });
 
+it("bur ragweed names two plants, so I never guess; WY lists the other one", () => {
+  for (const st of ["KS", "WY"]) expect(v("bur ragweed", st).rung).toBe("CT");
+  expect(v("Ambrosia grayi", "KS").rung).toBe("LAW");
+  expect(v("Ambrosia tomentosa", "WY").rung).toBe("LAW");
+});
+
 it("the coverage table counts each state's own lists, and D.C. is never called a state", () => {
   const rows = Object.fromEntries(coverageFor(bundle, "2026-12-23").map((c) => [c.code, c]));
   expect(Object.keys(rows)).toHaveLength(51);
   expect(Object.values(rows).filter((c) => c.law + c.advice === 0).map((c) => c.code)).toEqual(data.not_loaded.map((n) => n.state));
-  expect(rows.DC).toMatchObject({ law: 0, advice: 1 });
+  expect(rows.DC).toMatchObject({ name: "Washington, D.C.", law: 0, advice: 1 });
+  expect(rows.AR).toMatchObject({ law: 2, advice: 0 });
   expect(rows.KY).toMatchObject({ law: 1, advice: 0 }); // its seed law isn't counted
   expect(rows.CA).toMatchObject({ advice: 2, plants: 517 });
   expect(countStates(loadStates())).toBe("48 states and Washington, D.C.");
