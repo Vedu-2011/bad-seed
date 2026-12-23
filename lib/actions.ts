@@ -3,7 +3,7 @@
  * Nothing here sends anything: the report is a draft the person edits and sends themselves.
  */
 import type { ListEntry, Rung, Taxon, Verdict } from "./schema";
-import { entryWords, formatAsOf, isSeedOnly, phaseInFor, quoteLead, shownLimits } from "./copy";
+import { dateWords, entryWords, isSeedOnly, phaseInFor, quoteLead, shownLimits } from "./copy";
 import { stateEnd } from "./states";
 import { officeFor } from "./offices";
 import swapExclude from "./swap-exclude.json";
@@ -66,7 +66,7 @@ export function fixCart(verdicts: Verdict[], swapsOf: (v: Verdict) => SwapPick[]
 export type ReportDraft = { to: string; subject: string; body: string; officeName: string; officePage: string };
 
 function rowLines(e: ListEntry): string[] {
-  const lines = [`“${e.listed_as ?? e.list_name}” on ${e.list_name} (${formatAsOf(e.as_of)})`, `Source: ${e.source_url}`];
+  const lines = [`“${e.listed_as ?? e.list_name}” on ${e.list_name}, ${dateWords(e)}`, `Source: ${e.source_url}`];
   if (e.sale_quote) lines.push(`${quoteLead(e)}: “${e.sale_quote}”`);
   for (const l of shownLimits(e)) lines.push(`Note: ${l}`);
   return lines;

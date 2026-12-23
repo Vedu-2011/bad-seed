@@ -142,7 +142,7 @@ export default function Home() {
       <section className="hm-close" id="check" aria-labelledby="close-h">
         <span className="hm-word" data-bgword aria-hidden="true">plant</span>
         <h2 id="close-h" data-close>Check before you plant.</h2>
-        <CheckForm stats={h.stats} defaultState={h.state} defaultList={SAMPLE_LIST} checkedOn={h.checkedOn} isSample={h.isSample} />
+        <CheckForm stats={h.stats} defaultState={h.state} defaultList={SAMPLE_LIST} isSample={h.isSample} />
       </section>
 
       <PodStage />

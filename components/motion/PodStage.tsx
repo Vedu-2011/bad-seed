@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { INTRO_DONE_EVENT, POD_LIVE_CLASS, WIDE_QUERY } from "@/lib/motion/podState";
+import { hasGraphicsChip } from "./graphicsChip";
 
-/** The canvas for the live 3D pod. Wide screens with motion on get it after the load timeline; everyone else keeps the still picture. */
+/** The canvas for the live 3D pod. Wide screens with motion on and a graphics chip get it after the load timeline; everyone else keeps the still picture. */
 export function PodStage() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -16,6 +17,7 @@ export function PodStage() {
     canvas.addEventListener("webglcontextlost", lost);
     const start = async () => {
       try {
+        if (gone || !hasGraphicsChip()) return; // asked after the opening animation, so it can't make it stutter
         const { startPod } = await import("../three/live-pod");
         if (gone) return;
         stop = startPod(canvas, () => root.classList.add(POD_LIVE_CLASS));

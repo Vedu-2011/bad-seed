@@ -110,8 +110,10 @@ describe("readPage picks between the title and the botanical name", () => {
     cantTell("Mystery Shrub Plant", "Berberis thunbergii");
   });
   it("doesn't read a native look-alike or a product as a variety of a listed plant", () => {
-    cantTell("Burning Bush, Eastern");
-    cantTell("Burning Bush, Eastern (Euonymus atropurpureus)");
+    // Eastern burning bush is the native wahoo, a plant of its own (job 130).
+    for (const title of ["Burning Bush, Eastern", "Burning Bush, Eastern (Euonymus atropurpureus)"]) {
+      expect(verdictFor(at(title)!.name, "NY", bundle, index, DAY), title).toMatchObject({ rung: "NL", usda_symbol: "EUAT5", entries: [] });
+    }
     cantTell("Butterfly Bush, Native California (Buddleja utahensis)");
     cantTell("Butterfly Bush, Fertilizer");
     cantTell("Butterfly Bush, Weeping", "Buddleja alternifolia");

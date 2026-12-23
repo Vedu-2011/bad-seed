@@ -27,7 +27,7 @@ export const RUNG_ICON: Record<Rung, string> = { BAN: "⬣", LAW: "▲", VAR: "�
 export const RUNG_TONE: Record<Rung, "bad" | "warn" | "info" | "ok" | "na"> = {
   BAN: "bad", LAW: "bad", VAR: "warn", REG: "warn", ADV: "info", NL: "ok", CT: "na",
 };
-/** The tone to paint: green only when the state's own lists were checked too. The site and the extension both use this. */
+/** The tone to paint: "ok" only when the state's own lists were checked too. The site and the extension both use this. */
 export const toneOf = (v: Pick<Verdict, "rung" | "federal_only">) => (v.rung === "NL" && v.federal_only ? "na" : RUNG_TONE[v.rung]);
 
 /**
@@ -96,6 +96,20 @@ export function formatAsOf(asOf: string): string {
   return y;
 }
 
+/** A list row's dates: the one the list prints (or that it prints none) and the day I read it. */
+export function dateWords(e: { as_of: string; read_on?: string }): string {
+  return formatAsOf(e.as_of) + (e.read_on ? ` (I read it ${formatAsOf(e.read_on)})` : "");
+}
+
+/** The days a set of lists was read: "Dec 20, 2026", or "Dec 20 to 23, 2026" when they weren't all read on one day. */
+export function readWords(rows: { read_on?: string }[], fallback: string): string {
+  const days = [...new Set(rows.map((e) => e.read_on ?? fallback))].sort();
+  const [first, last] = [days[0] ?? fallback, days.at(-1) ?? fallback];
+  if (first === last) return formatAsOf(first);
+  if (first.slice(0, 7) === last.slice(0, 7)) return `${formatAsOf(first).split(",")[0]} to ${Number(last.slice(8))}, ${last.slice(0, 4)}`;
+  return `${formatAsOf(first)} to ${formatAsOf(last)}`;
+}
+
 /** Back-compat for older imports: legal words per list kind (no "illegal" for plain law lists). */
 export const LIST_KIND_WORDS = {
   federal_noxious: () => "On the federal noxious weed list",
@@ -111,11 +125,11 @@ export const RESULT_LABEL = {
   "Can't tell": () => "Can't tell",
 } as const;
 
-export type MissingList = { kind: "noxious" | "invasive"; status: string; note: string };
+export type MissingList = { kind: "noxious" | "invasive" | "water"; status: string; note: string };
 /** Say plainly when a state's data is missing a list (e.g. Oregon's council list), so a "not listed" answer is read right. */
 export function missingWords(state: string, m: MissingList): string {
   const st = stateName(state);
-  const what = m.kind === "invasive" ? `${st}'s invasive plant council list` : `${st}'s noxious weed list`;
+  const what = m.kind === "water" ? `${st}'s separate list of prohibited water plants` : m.kind === "invasive" ? `${st}'s invasive plant council list` : `${st}'s noxious weed list`;
   return `I don't have ${what} yet (${m.status.toLowerCase()}), so answers for ${st} leave it out.`;
 }
 

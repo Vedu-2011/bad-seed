@@ -8,11 +8,15 @@ const NOISE: RegExp[] = [
   /\b\d+\s?[- ]?(pack|pk|count|ct|plants?)\b/gi,
   /\b(qty|quantity)\s*:?\s*\d+\b/gi,
   /^\s*\d+\s*[x×]\s+/i,
+  /\bU\.?S\.? plant patent (?:no\.? ?)?#?\d[\d,]*/gi,
+  /\b(?:US)?PP(?:\s?#?\d[\d,]*|AF)\b/gi, // plant patent numbers: PP28,641, PPAF
+  /\bCPBR(?:AF)?\b/g,
+  /\(TM\)|\bTM\b/g,
   /[()[\]]/g,
 ];
 
 export function cleanPlantName(raw: string): string {
-  let s = raw.normalize("NFKC");
+  let s = raw.replace(/[™℠]/g, " ").normalize("NFKC"); // NFKC would glue the letters TM to the name
   for (const re of NOISE) s = s.replace(re, " ");
   return s.replace(/[,;|]+/g, " ").replace(/\s+/g, " ").trim();
 }
@@ -299,6 +303,6 @@ export function replaceItem(text: string, at: number, replacement: string, check
 }
 
 export function normalizeKey(name: string): string {
-  return cleanPlantName(name).toLowerCase().replace(/[‘’']/g, "").replace(/[^a-z0-9× ]+/g, " ").replace(/\bssp\b/g, "subsp").replace(/\s+/g, " ")
+  return cleanPlantName(name).toLowerCase().replace(/\bu\. ?s\.(?: ?a\.)?/g, "us").replace(/[‘’']/g, "").replace(/[^a-z0-9× ]+/g, " ").replace(/\bssp\b/g, "subsp").replace(/\s+/g, " ")
     .replace(/([a-z]{3,}) (?:x|×) (?=[a-z]{3,})/g, "$1 ×").trim(); // "Typha x glauca" = "Typha ×glauca"
 }

@@ -68,12 +68,12 @@ Every number on screen and where it comes from:
 | On screen | Value now | Source |
 |---|---|---|
 | Home hero "N plants are on a noxious or invasive plant list in <state>" | 517 (CA) | distinct `usda_symbol` in `public-data/live/bundle.json` rows for the state + US (`statsFor`, app/page.tsx) |
-| Home "N official lists, checked <date>" | 4 (CA), Dec 20, 2026 | distinct `list_name` in the same rows; `bundle.as_of` |
-| /method "N list rows from N lists … lists for N states and Washington, D.C." | 6,088 rows, 84 lists, 48 states and D.C. | `bundle.entries.length`, distinct `list_name`, states in the bundle (`docs/story/NUMBERS.md` N7–N9) |
+| Home "N official lists, checked <date>" | 4 (CA), Dec 20, 2026 | distinct `list_name` in the same rows; the `read_on` days of those rows (`readWords`, lib/copy.ts) |
+| /method "N list rows from N lists … lists for N states and Washington, D.C." | 6,150 rows, 85 lists, 48 states and D.C. | `bundle.entries.length`, distinct `list_name`, states in the bundle (`docs/story/NUMBERS.md` N7–N9) |
 | /method accuracy, out of 100 (right / wrong / can't tell): set 1 67 / 15 / 18 → 67 / 15 / 18 (AI), sealed set 88 / 0 / 12 → 89 / 0 / 11 (AI), dates, commits | as shown | `public/benchmark/resolver-heldout.json` (ck5) and the other `resolver-*.json` files there (ck3 job 080, blind runs) |
 | Dates on cards (Jan 1, 2027 / Jan 1, 2030) | per row | the row's `limits` line in bundle.json |
-| "Source: … <date>" on cards | per row | the row's `as_of` / `list_name` in bundle.json |
-| Footer "Lists checked: <date>" | Dec 20, 2026 | `bundle.as_of` |
+| "Source: … <date> (I read it <date>)" on cards | per row | the row's `list_name`, `as_of` (or "no date printed") and `read_on` in bundle.json |
+| Footer "Lists checked: <dates>" | Dec 20 to 23, 2026 | first and last `read_on` in bundle.json (77 lists Dec 20, 8 lists Dec 23) |
 | "I checked the first 50" | 50 | `MAX_LINES`, lib/check.ts |
 | "N plants are on a list" (result page, Fix my cart) | per paste | count of flagged verdicts for the pasted lines |
 

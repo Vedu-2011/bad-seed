@@ -39,6 +39,15 @@ describe("the extension reads names like the site", () => {
     expect(onSite(same, state)).toBe("VAR");
   });
 
+  it.each(["southern sugar maple", "western red columbine", "southern shagbark hickory", "western water hemlock", "American lily-of-the-valley", "western hound's tongue", "American wild carrot", "western bird's-foot trefoil", "American bird's-foot trefoil", "northern pin oak", "American black nightshade"])("%s is its own plant, not a listed one with a word in front", (name) => {
+    const m = matchName(name, siteIndex, { suggest: false });
+    expect(m.usda_symbol).toBeTruthy();
+    expect(matchName(name, extIndex, { suggest: false }).usda_symbol).toBe(m.usda_symbol);
+  });
+  it("no USDA name with an origin word in front is \"Can't tell\" in the extension when the site knows it", () => {
+    expect(names.filter((n) => matchName(n, extIndex, { suggest: false }).near && matchName(n, siteIndex, { suggest: false }).usda_symbol)).toEqual([]);
+  }, 60_000);
+
   it("every USDA name gets the same answer in every state that lists the plant or a relative", () => {
     expect(names.length).toBeGreaterThan(80_000);
     const words = (s: string) => siteIndex.bySymbol.get(s)!.accepted_name.toLowerCase().split(/\s+/);

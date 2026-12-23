@@ -24,6 +24,7 @@ export const ListEntry = z.object({
   list_name: z.string().min(1),
   source_url: z.string().url(),
   as_of: z.union([z.string().regex(/^\d{4}(-\d{2}(-\d{2})?)?$/), z.literal("not printed")]), // some sources print no date
+  read_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), // the day I read the list (missing = sample data)
   legal_effect: LegalEffect.optional(), // missing (sample data) = from list_kind
   listed_as: z.string().optional(), // the line as printed on the list
   limits: z.array(z.string()).optional(), // region, variety, material, dates
@@ -43,6 +44,7 @@ export const NameMatch = z.object({
   how: z.enum(["exact", "synonym", "ai_proposed", "none"]),
   confidence_note: z.string(),
   candidates: z.array(z.string()).optional(), // USDA symbols when the name fits more than one plant
+  near: z.string().optional(), // the plant whose name follows an origin word ("Western spotted knapweed"): never the answer, only named in it
   suggestion: z.string().optional(), // a listed plant's name one or two letters away from a name I couldn't find
   cultivar_text: z.string().optional(), // a quoted cultivar ('Fine Line') or the words after a two-word scientific name
   variety_text: z.string().optional(), // words before the plant type that look like a variety/trade name ("Pink Cascade")
@@ -52,7 +54,7 @@ export const NameMatch = z.object({
 export type NameMatch = z.infer<typeof NameMatch>;
 
 /** A short labelled link shown under a verdict's reason, with the date its list prints. */
-export const NoteLink = z.object({ label: z.string().min(1), url: z.string().url(), as_of: z.string().optional() });
+export const NoteLink = z.object({ label: z.string().min(1), url: z.string().url(), as_of: z.string().optional(), read_on: z.string().optional() });
 export type NoteLink = z.infer<typeof NoteLink>;
 
 /** Old coarse code, kept so older callers keep working. New code reads `rung`. */
@@ -100,6 +102,6 @@ export const DataBundle = z.object({
   /** Unlisted plants whose common name a listed plant shares, so the extension says "Can't tell" where the site does. */
   name_only: z.array(z.tuple([z.string(), z.string(), z.array(z.string()), z.array(z.string())])).optional(),
   /** Lists a state has that I could not load, from the lists lane's coverage table. */
-  missing_lists: z.record(z.string(), z.array(z.object({ kind: z.enum(["noxious", "invasive"]), status: z.string(), note: z.string() }))).optional(),
+  missing_lists: z.record(z.string(), z.array(z.object({ kind: z.enum(["noxious", "invasive", "water"]), status: z.string(), note: z.string() }))).optional(),
 });
 export type DataBundle = z.infer<typeof DataBundle>;

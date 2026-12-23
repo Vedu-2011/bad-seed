@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ListEntry, Verdict } from "@/lib/schema";
-import { HACCP_URL, ISCC_URL, RUNG_ICON, entryWords, formatAsOf, quoteLead, shownLimits, toneOf } from "@/lib/copy";
+import { HACCP_URL, ISCC_URL, RUNG_ICON, dateWords, entryWords, quoteLead, shownLimits, toneOf } from "@/lib/copy";
 import { usdaUrl, type ReportDraft as Draft, type SwapPick } from "@/lib/actions";
 import { stateEnd } from "@/lib/states";
 import { swapNoteFor, type SwapNote } from "@/lib/swap-notes";
@@ -25,7 +25,7 @@ export function EntryRow({ e }: { e: ListEntry }) {
       <p><strong>{entryWords(e)}</strong>{e.listed_as ? <> as “{e.listed_as}”</> : null}</p>
       {limits.length > 0 && <ul>{limits.map((l, i) => <li key={i}>{l}</li>)}</ul>}
       {e.sale_quote && <p className={s.quote}>{quoteLead(e)}: “{e.sale_quote}”{e.sale_quote_where ? ` (${e.sale_quote_where})` : ""}</p>}
-      <p className={s.src}>Source: <a href={e.source_url} target="_blank" rel="noreferrer">{e.list_name}</a>, {formatAsOf(e.as_of)}</p>
+      <p className={s.src}>Source: <a href={e.source_url} target="_blank" rel="noreferrer">{e.list_name}</a>, {dateWords(e)}</p>
     </li>
   );
 }
@@ -89,7 +89,7 @@ function NoteLinks({ v }: { v: Verdict }) {
       {v.links.map((l, i) => (
         <span key={l.url + l.label}>
           {i > 0 && " · "}
-          <a href={l.url} target="_blank" rel="noreferrer">{l.label}</a>{l.as_of ? `, ${formatAsOf(l.as_of)}` : ""}
+          <a href={l.url} target="_blank" rel="noreferrer">{l.label}</a>{l.as_of ? `, ${dateWords({ as_of: l.as_of, read_on: l.read_on })}` : ""}
         </span>
       ))}
     </p>

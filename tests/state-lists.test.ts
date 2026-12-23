@@ -14,7 +14,7 @@ const index = loadIndex();
 const v = (name: string, st: string) => verdictFor(name, st, bundle, index, "2026-12-23");
 const ownRow = (name: string, st: string) => v(name, st).entries.find((e) => e.state === st);
 
-const RUNG_OF: Record<string, Rung> = { sale_ban: "BAN", on_law_list: "LAW", advisory: "ADV" };
+const RUNG_OF: Record<string, Rung> = { sale_ban: "BAN", on_law_list: "LAW", regulated: "REG", advisory: "ADV" };
 
 /** state, listed plant, its answer, the printed line, the source's host, a plant that is on no list there */
 const CASES: [string, string, Rung, string, string, string][] = [
@@ -53,7 +53,7 @@ describe("each added state", () => {
 });
 
 describe("the words fit what each list says", () => {
-  it("AR quotes its own sale line; no other added list claims a sale ban", () => {
+  it("AR quotes its own sale line; the lists with no sale line never claim a sale ban", () => {
     const ar = v("Water hyacinth", "AR");
     expect(ar.reason).toContain("No plant, seed, or any reproductive structure may be sold or utilized in plantings in Arkansas");
     for (const st of ["CO", "DC", "KS", "KY", "LA"]) expect(bundle.entries.some((e) => e.state === st && e.legal_effect === "sale_ban")).toBe(false);

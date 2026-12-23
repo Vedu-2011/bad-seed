@@ -53,6 +53,6 @@ Tap lock. Say "public" for the repo before submitting. Watch/approve the video. 
 Planner finds 5–8 experts from official pages (CrackleHacks: invasive-plant researchers e.g. the UMass study authors, state invasive councils; InnovArt: museum provenance researchers, restitution scholars) and drafts emails with parents CC. Nothing is sent without his "send".
 
 ## Research-grade goal (Vedhanth, Dec 17 8:20 PM PT)
-Build it so Dr. Beaury / Dr. Bradley would want to work with him: downloadable audit dataset + codebook + how to cite, /method as a
+Build it so the authors of the nursery studies would want to work with him: downloadable audit dataset + codebook + how to cite, /method as a
 short paper (resolver accuracy on held-out names, crawl coverage, hand-check rate), /questions page (e.g. which invasives ship into
 states that ban them; does e-commerce differ from garden centers), and every email offers the data. Round-2 jobs (after day 1) add this.

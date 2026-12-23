@@ -8,6 +8,9 @@ const FILES: Record<string, string> = {
   "stats.json": "application/json; charset=utf-8",
   "method.json": "application/json; charset=utf-8",
   "recheck.json": "application/json; charset=utf-8",
+  "recheck2.json": "application/json; charset=utf-8",
+  "methods-note.pdf": "application/pdf",
+  "methods-note.md": "text/markdown; charset=utf-8",
   "CODEBOOK.md": "text/markdown; charset=utf-8",
   "LICENSE-DATA.md": "text/markdown; charset=utf-8",
 };
@@ -20,6 +23,6 @@ export async function GET(_: Request, { params }: { params: Promise<{ file: stri
   const type = Object.hasOwn(FILES, file) ? FILES[file] : undefined;
   if (!type) return new Response("Not found", { status: 404 });
   return new Response(readFileSync(join(process.cwd(), "data/research", file)), {
-    headers: { "content-type": type, "content-disposition": `attachment; filename="bad-seed-${file}"` },
+    headers: { "content-type": type, "content-disposition": `${file.endsWith(".pdf") ? "inline" : "attachment"}; filename="bad-seed-${file}"` },
   });
 }

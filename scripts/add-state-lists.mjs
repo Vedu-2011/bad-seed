@@ -31,10 +31,10 @@ function resolver(taxa) {
 
 /** One list row in the app's shape (lib/schema.ts ListEntry). */
 function entryFor(list, row, usda_symbol) {
-  const limits = [list.limit, row.limit, row.one_kind && `This row names ${row.one_kind}, one kind of ${row.name}.`].filter(Boolean);
+  const limits = [list.limit, row.limit].flat().concat(row.one_kind && `This row names ${row.one_kind}, one kind of ${row.name}.`).filter(Boolean);
   return {
     usda_symbol, state: list.state, list_kind: list.list_kind, list_name: list.list_name,
-    source_url: row.source_url ?? list.source_url, as_of: row.as_of ?? list.as_of, legal_effect: list.legal_effect, listed_as: row.listed_as,
+    source_url: row.source_url ?? list.source_url, as_of: row.as_of ?? list.as_of, read_on: row.read_on ?? list.read_on, legal_effect: list.legal_effect, listed_as: row.listed_as,
     ...(limits.length ? { limits } : {}),
     ...(row.one_kind ? { one_kind: row.one_kind, variety_only: true } : {}),
     ...(row.some_kinds ? { variety_only: true } : {}),
@@ -94,7 +94,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const read = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
   const pick = (t) => ({ usda_symbol: t.usda_symbol, accepted_name: t.accepted_name, synonyms: t.synonyms, common_names: t.common_names, growth_habit: t.growth_habit, native_states: t.native_states });
   const bundle = read(live("bundle.json"));
-  const { taxa, entries, added, skipped } = addStateLists(bundle.taxa, bundle.entries, read(path.join(root, "data/out/taxa_other.json")).map(pick));
+  // Rows from the first data build were all read on the day the bundle was built.
+  const dated = bundle.entries.map((e) => (e.read_on ? e : { ...e, read_on: bundle.as_of }));
+  const { taxa, entries, added, skipped } = addStateLists(bundle.taxa, dated, read(path.join(root, "data/out/taxa_other.json")).map(pick));
   const swaps = read(live("swaps_by_state.json"));
   const rawSwaps = read(path.join(root, "data/out/swaps_by_state.json"));
   const listed = new Set(entries.map((e) => e.usda_symbol));

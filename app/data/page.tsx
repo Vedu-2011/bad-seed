@@ -1,10 +1,11 @@
 import { formatAsOf } from "@/lib/copy";
 import raw from "@/data/research/stats.json";
 import recheck from "@/data/research/recheck.json";
-import { EVIDENCE_WORDS, recheckSentence, SPECIAL_RULES, type Stats } from "@/lib/research";
+import live from "@/data/research/recheck2.json";
+import { EVIDENCE_WORDS, liveSentence, recheckSentence, recheckTotal, SPECIAL_RULES, type LiveRecheck, type Stats } from "@/lib/research";
 import s from "./data.module.css";
 
-export const metadata = { title: "Plant listing data — Bad Seed", description: "Online listings for plants on Minnesota's and California's noxious weed lists, as a file you can download." };
+export const metadata = { title: "Plant listing data — Bad Seed", description: "Online listings for plants on official weed and quarantine lists in Minnesota, California, Oregon and Washington, as a file you can download." };
 
 const ISSUES_URL = "https://github.com/Vedu-2011/bad-seed/issues";
 const stats = raw as unknown as Stats;
@@ -12,16 +13,19 @@ type State = Stats["states"][number];
 const n = (x: number) => x.toLocaleString("en-US");
 const skipped = Object.values(stats.sellers_skipped).reduce((a, b) => a + b, 0);
 
-/** One seed per plant on the state's list; the gold ones are the plants found for sale. */
+/** One seed per plant on the state's list; the gold ones are the plants found for sale, a gold ring is one that depends on how the rule is read. */
 function Tray({ st }: { st: State }) {
   return (
     <div className={s.tray} data-dense={st.listed_plants > 100 || undefined} aria-hidden="true">
-      {Array.from({ length: st.listed_plants }, (_, i) => <i key={i} className={i < st.plants_counted ? s.found : undefined} />)}
+      {Array.from({ length: st.listed_plants }, (_, i) => <i key={i} className={i < (st.open_question?.plants_low ?? st.plants_counted) ? s.found : i < st.plants_counted ? s.maybe : undefined} />)}
     </div>
   );
 }
 
-const cap = (t: string) => t[0].toUpperCase() + t.slice(1).toLowerCase();
+const curly = (t: string) => t.replace(/'/g, "’").replace(/"([^"]+)"/g, "“$1”");
+/** Oregon prints "Broom: Scotch"; everyone else says Scotch broom. */
+const plain = (t: string) => t.split(": ").reverse().join(" ");
+const cap = (t: string) => plain(t)[0].toUpperCase() + plain(t).slice(1).toLowerCase();
 /** The evidence behind a counted plant, with the state named. */
 const shipping = (e: string, state: string) =>
   ({
@@ -36,24 +40,40 @@ function Plants({ st }: { st: State }) {
       {st.plants.map((p) => (
         <li key={p.list_name}>
           <p className={s.plant}>{cap(p.list_common)} <em>{p.list_name}</em></p>
-          <p className={s.how}>{st.state === "MN" && `${p.list_kind}. ${p.list_kind === "Specially regulated" ? `${SPECIAL_RULES[p.list_name] ?? ""} ` : ""}`}{p.listings} {p.listings === 1 ? "listing" : "listings"} from {p.sellers} {p.sellers === 1 ? "seller" : "sellers"}. {p.evidence.map((e) => shipping(e, st.state_name)).join(" Or: ")}</p>
+          <p className={s.how}>{st.state === "MN" && `${p.list_kind}. ${p.list_kind === "Specially regulated" ? `${SPECIAL_RULES[p.list_name] ?? ""} ` : ""}`}{p.listings} {p.listings === 1 ? "listing" : "listings"} from {p.sellers} {p.sellers === 1 ? "seller" : "sellers"}. {p.evidence.map((e) => shipping(e, st.state_name)).join(" Or: ")}{st.open_question?.plants.includes(p.list_name) && " Counts only on my reading of the rule."}</p>
         </li>
       ))}
     </ul>
   );
 }
 
+/** A state whose count depends on how one exemption is read: the range, then why. */
+function Range({ st }: { st: State }) {
+  return (
+    <>
+      <p><strong>{curly(st.headline)}</strong></p>
+      {st.open_question && <p>{curly(st.open_question.caveat)}</p>}
+      <Tray st={st} />
+      {st.open_question && <p className="note">Solid gold counts either way. A gold ring counts only on my reading of the rule.</p>}
+    </>
+  );
+}
+
 export default function Data() {
-  const [mn, ca] = stats.states;
+  const [mn, ca, or, wa] = stats.states;
+  const weeds = wa.weed_list_only!;
   const special = mn.plants_counted_by_kind["Specially regulated"] ?? 0;
   return (
     <>
       <h1>Listed plants, for sale online</h1>
       <p className={`lead ${s.lead}`}>{mn.headline}</p>
       <Tray st={mn} />
-      <p className="note">Each seed is one plant on Minnesota’s noxious weed list. Gold means I found it for sale. Read {formatAsOf(stats.read_date_pt)}.</p>
+      <p className={`lead ${s.lead}`}>{ca.headline}</p>
+      <Tray st={ca} />
+      <p className="note">Each seed is one plant on the state’s noxious weed list. Gold means I found it for sale. Read {formatAsOf(stats.read_date_pt)}.</p>
       <p className={s.get}>
         <a className="btn" href="/data/listings.csv" download>Download the listings (CSV)</a>
+        <a href="/data/methods-note.pdf">Methods note (PDF, 2 pages)</a>
         <a href="/data/CODEBOOK.md" download>Codebook</a>
         <a href="/data/state-lists.csv" download>State lists (CSV)</a>
         <a href="/data/stats.json" download>Every number (JSON)</a>
@@ -66,15 +86,26 @@ export default function Data() {
       <p>If I leave out listings where I worked out shipping from a list of other states, {mn.if_exclusion_lists_not_counted} plants are left. If I also counted shops that only say they ship in the U.S., it would be {mn.if_general_us_shipping_counted}.</p>
 
       <h2>California</h2>
-      <p>{ca.headline}</p>
-      <Tray st={ca} />
       <p>California’s list names noxious weeds. Being on it is not by itself a ban on sales.</p>
       <Plants st={ca} />
 
+      <h2>Oregon</h2>
+      <Range st={or} />
+      <p>Oregon’s quarantine rule bars buying and selling these plants in the state. It allows some butterfly bushes, sterile kinds and certain hybrids, so I left those out. I read agricultural seed as farm grass, lawn seed and the like, not tree and shrub seed.</p>
+      <Plants st={or} />
+      <p>If I leave out listings where I worked out shipping from a list of other states, {or.if_exclusion_lists_not_counted} {or.if_exclusion_lists_not_counted === 1 ? "plant is" : "plants are"} left.</p>
+
+      <h2>Washington</h2>
+      <Range st={wa} />
+      <p>Washington’s quarantine rule bars buying and selling these plants, and selling their seed packets. Accepted sterile butterfly bushes are allowed.</p>
+      <Plants st={wa} />
+      <p>Another {weeds.listed_plants} plant names are on Washington’s weed list, but I found no rule against selling them. {weeds.plants.length ? <>{weeds.plants.length} of those {weeds.plants.length === 1 ? "is" : "are"} for sale with shipping to Washington: {weeds.plants.map((p) => p.list_common).join(", ")}. {weeds.plants.length === 1 ? "It’s" : "They’re"} not in the number above.</> : "I found none of those for sale with shipping to Washington."}</p>
+
       <h2>How I did it</h2>
       <p>I read the public product lists of {stats.sellers_checked} online plant sellers, {n(stats.product_addresses_read)} product pages’ names and addresses in all, and opened the pages that could be a listed plant. I skipped {skipped} other sites because their rules don’t allow this kind of reading, their rules weren’t clear, or I couldn’t load or find them. That includes the big marketplaces.</p>
-      <p>To count, a page had to print the plant’s listed scientific name or a listed synonym, show shipping to the state, and let you order it that day. The file has {mn.listing_rows + ca.listing_rows} rows, and most don’t meet all three. They stay in, with the reason.</p>
-      <p>Claude, an AI assistant, read the saved pages and matched the plants, following the rules in the codebook. {recheckSentence(recheck)} No botanist has checked the rows.</p>
+      <p>To count, a page had to print the plant’s listed scientific name or a listed synonym, show shipping to the state, and let you order it that day. The file has {n(stats.states.reduce((a, st) => a + st.listing_rows, 0))} rows, and most don’t meet all three. They stay in, with the reason.</p>
+      <p>Claude, an AI assistant, read the saved pages and matched the plants, following the rules in the codebook. {curly(recheckSentence(recheckTotal(recheck)))} No botanist has checked the rows.</p>
+      <p>{curly(liveSentence(live as LiveRecheck))}</p>
 
       <h2>What this doesn’t show</h2>
       <ul>

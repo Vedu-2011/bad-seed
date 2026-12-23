@@ -22,9 +22,7 @@
 Research shows the problem; nothing lets a normal buyer check THEIR cart against THEIR state's law + lists with sources and native
 swaps in one step. Devpost search "invasive plants nursery" (Dec 17): 0 matches.
 ## Experts (emails drafted only after day-1 numbers; nothing sent without his "send"; parents CC)
-- Dr. Evelyn Beaury — Assistant Curator, New York Botanical Garden (since 2024); lead author of the nursery studies.
-- Dr. Bethany Bradley — UMass Amherst, senior author (address to find on the UMass faculty page).
-- Tavarez et al. e-commerce study authors (find once published or via Beaury).
+- The lead and senior authors of the 2021 nursery studies cited above, and the authors of the e-commerce study once it is published.
 - One state invasive-plant council (e.g. Cal-IPC) for list accuracy.
 ## Design direction (for ck1)
 Warm paper background, deep green + one accent, big type, a plant-list box like a receipt; verdict chips in words ("Illegal in CA",

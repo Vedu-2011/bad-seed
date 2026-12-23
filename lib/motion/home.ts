@@ -1,4 +1,5 @@
 "use client";
+import { hashId } from "./hash";
 import { gsap } from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -206,7 +207,7 @@ function keepPlace(lenis: Lenis): () => void {
     const how = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
     let y = -1; // -1: nothing saved. 0 is a real place: the top
     if (how === "reload" || how === "back_forward") { try { const s = sessionStorage.getItem(PLACE_KEY); if (s !== null) y = Number(s); } catch { /* private mode */ } }
-    const target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    const target = location.hash.length > 1 ? document.getElementById(hashId(location.hash)) : null;
     if (y >= 0) lenis.scrollTo(y, { immediate: true, force: true });
     else if (target) lenis.scrollTo(target, { immediate: true, force: true });
   }
@@ -251,7 +252,7 @@ export function startHome(): () => void {
     if (word) gsap.fromTo(word, { xPercent: 12 }, { xPercent: -22, ease: "none", scrollTrigger: { trigger: word.parentElement, start: "top bottom", end: "bottom top", scrub: 0.6 } });
     const close = one("[data-close]");
     if (close) {
-      const s = SplitText.create(close, { type: "chars,words", aria: "none" });
+      const s = SplitText.create(close, { type: "chars,words", aria: "auto" });
       mine.push(s);
       gsap.from(s.chars, { yPercent: 90, rotate: 7, filter: "blur(10px)", duration: 0.8, ease: OUT, stagger: 0.018, clearProps: "transform,filter", scrollTrigger: { trigger: close, start: "top 84%", once: true } });
     }

@@ -5,7 +5,7 @@ import { normalizeKey, type TwoReadings } from "./clean";
 import { dateSentence, stillListed, todayISO } from "./dates";
 import { stateName } from "./states";
 import NATIVE_KINDS from "./native-kinds.json";
-import { CULTIVAR_LINE, DEFAULT_CULTIVARS, findCultivar, isException, lawCultivarRule, type CultivarData, type CultivarRow } from "./cultivars";
+import { CULTIVAR_LINE, DEFAULT_CULTIVARS, exemptNameIn, findCultivar, isException, lawCultivarRule, type CultivarData, type CultivarRow, type ExemptName } from "./cultivars";
 
 const LEGACY: Record<Rung, VerdictResult> = {
   BAN: "Illegal here", LAW: "Illegal here", VAR: "Illegal here", REG: "Illegal here",
@@ -258,12 +258,13 @@ function verdictParts(match: NameMatch, state: string, bundle: DataBundle, index
   if (match.kind_of) return unknownKind(match, match.kind_of, state, bundle, index, today);
   if (!match.usda_symbol) {
     const candidates = match.candidates?.length ? candidatesFor(match.candidates, state, bundle, index, today) : [];
-    const reason = candidates.length
+    const near = match.near ? candidatesFor([match.near], state, bundle, index, today)[0] : undefined;
+    const reason = near ? `${match.confidence_note} The shorter name means ${near.name}: ${near.words}.` : candidates.length
       ? `That name fits ${candidates.length === MAX_CANDIDATES && (match.candidates?.length ?? 0) > MAX_CANDIDATES ? "several" : candidates.length} plants, so I won't guess. ${candidates.map((c) => `${c.name}: ${c.words}.`).join(" ")} Type the scientific name to check one.`
       : match.confidence_note;
     return {
       ...base, rung: "CT", result: "Can't tell", usda_symbol: null, name: "", common_name: "", entries: [], top: null, reason,
-      ...(candidates.length ? { candidates } : {}), ...(match.suggestion ? { suggestion: match.suggestion } : {}),
+      ...(candidates.length ? { candidates } : near ? { candidates: [near] } : {}), ...(match.suggestion ? { suggestion: match.suggestion } : {}),
     };
   }
   const taxon: Taxon | undefined = index?.bySymbol.get(match.usda_symbol);
@@ -279,14 +280,15 @@ function verdictParts(match: NameMatch, state: string, bundle: DataBundle, index
     };
   }
   const cultivar = match.cultivar_text ?? match.variety_text ?? "";
+  const ownNames = [match.proposed_name, ...(taxon?.common_names ?? [])];
   const cv = cultivarRuleFor(match, state, index?.cultivars ?? DEFAULT_CULTIVARS);
   // A row that names this cultivar as exempt doesn't count for it (Pennsylvania: Rhamnus 'Fine Line'), nor does the invasive list of
   // the one state whose official assessment shows the cultivar is sterile and easy to tell apart.
-  const exempt = all.filter((e) => !isSeedOnly(e) && (exemptCultivar(e, cultivar) || cv.drops(e)));
-  const entries = all.filter((e) => !isSeedOnly(e) && !exempt.includes(e)).map((e) => lawDepends(e, match.cultivar_text ?? ""))
+  const exempt = all.filter((e) => !isSeedOnly(e) && (exemptCultivar(e, cultivar, ownNames) || cv.drops(e)));
+  const entries = all.filter((e) => !isSeedOnly(e) && !exempt.includes(e)).map((e) => lawDepends(e, match.cultivar_text ?? "", ownNames))
     .sort((a, b) => ORDER.indexOf(rungOfEntry(a)) - ORDER.indexOf(rungOfEntry(b)) || (a.state === "US" ? 1 : 0) - (b.state === "US" ? 1 : 0));
   const notes = [
-    ...exempt.filter((e) => exemptCultivar(e, cultivar)).map((e) => `${entryLabel(e)} names ‘${exemptCultivar(e, cultivar)}’ as an exempt variety, so that row doesn't count here.`),
+    ...exempt.filter((e) => exemptCultivar(e, cultivar, ownNames)).map((e) => `${entryLabel(e)} names ‘${exemptCultivar(e, cultivar, ownNames)}’ as an exempt variety, so that row doesn't count here.`),
     ...(entries.length || exempt.length ? cv.notes : []),
     ...seedNotes(all.filter(isSeedOnly)),
   ].join(" ");
@@ -328,7 +330,7 @@ function noteLinks(top: ListEntry | null, noteRows: ListEntry[], extra: NoteLink
   const phase = top ? phaseInFor(top) : null;
   const all: NoteLink[] = [
     ...(phase ? [{ label: phase.label, url: phase.url }] : []),
-    ...noteRows.map((e) => ({ label: e.list_name, url: e.source_url, as_of: e.as_of })),
+    ...noteRows.map((e) => ({ label: e.list_name, url: e.source_url, as_of: e.as_of, ...(e.read_on ? { read_on: e.read_on } : {}) })),
     ...extra,
   ];
   const seen = new Set<string>();
@@ -337,26 +339,34 @@ function noteLinks(top: ListEntry | null, noteRows: ListEntry[], extra: NoteLink
 }
 
 const NOT_LISTED = /^These varieties are not listed: (.+)$/;
+/** The names in a row's "These varieties are not listed" line that the typed text means. */
+function notListedIn(e: ListEntry, cultivar: string, plantNames: string[]): ExemptName | null {
+  for (const l of e.limits ?? []) {
+    const m = NOT_LISTED.exec(l);
+    const hit = m && exemptNameIn(m[1].split(/,\s*/), cultivar, plantNames);
+    if (hit) return hit;
+  }
+  return null;
+}
 /**
  * The exempt cultivar name that matches what the person typed, or "": from a row's "These varieties are not listed" line, or from
  * the list's own words "except the cultivars A, B, and C" (Wisconsin).
  */
-function exemptCultivar(e: ListEntry, cultivar: string): string {
+function exemptCultivar(e: ListEntry, cultivar: string, plantNames: string[]): string {
   if (!cultivar) return "";
-  const want = normalizeKey(cultivar);
-  for (const l of e.limits ?? []) {
-    const m = NOT_LISTED.exec(l);
-    const hit = m?.[1].split(/,\s*/).find((c) => normalizeKey(c) === want);
-    if (hit) return hit;
-  }
-  const rule = lawCultivarRule(e, cultivar);
+  const hit = notListedIn(e, cultivar, plantNames);
+  if (hit?.sure) return hit.name;
+  const rule = lawCultivarRule(e, cultivar, plantNames);
   return rule?.kind === "exempt" ? rule.name : "";
 }
 
-/** A law row whose own words leave some cultivars out ("except all cultivars") only says "depends" for a typed cultivar. */
-function lawDepends(e: ListEntry, cultivar: string): ListEntry {
-  const rule = effectOf(e) === "advisory" ? null : lawCultivarRule(e, cultivar);
-  if (rule?.kind !== "depends") return e;
+/**
+ * A law row whose own words leave some cultivars out ("except all cultivars") only says "depends" for a typed cultivar. So does a
+ * row that names an exempt variety the text mentions next to words I can't place.
+ */
+function lawDepends(e: ListEntry, cultivar: string, plantNames: string[]): ListEntry {
+  if (!cultivar || effectOf(e) === "advisory") return e;
+  if (!notListedIn(e, cultivar, plantNames) && lawCultivarRule(e, cultivar, plantNames)?.kind !== "depends") return e;
   return { ...e, variety_only: true, limits: [...(e.limits ?? []), `You typed the variety ‘${cultivar.replace(/['‘’"“”]/g, "").trim()}’, and this list leaves some varieties out, so check the source.`] };
 }
 
