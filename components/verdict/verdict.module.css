@@ -29,7 +29,7 @@
 .swapNote blockquote { margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; background: rgb(255 255 255 / .7); font-style: italic; }
 .swapNote footer { width: auto; margin: 4px 0 0; font-style: normal; font-size: 15px; color: var(--ink, #14180F); background: none; padding: 0; opacity: .85; }
 .links { display: flex; flex-wrap: wrap; gap: 12px 18px; margin: 14px 0 0; font-size: 16px; }
-.links a { min-height: 44px; display: inline-flex; align-items: center; }
+.links a { min-height: 44px; padding-block: 0; display: inline-flex; align-items: center; }
 .card a, .panel a { color: var(--field-2, #123A26); }
 /* The site's gold focus ring can't be seen on these light cards. */
 .card a:focus-visible, .panel a:focus-visible { outline-color: var(--accent, #b4501e); }

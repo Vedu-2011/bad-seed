@@ -20,7 +20,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 - The 13 states, counted from the bundle (rows with `legal_effect: sale_ban` and a `sale_quote`): AR, CT, FL, ME, MN, MS, MT, NH, NY, OH, PA, TX, UT.
 - All 6,150 list rows in the bundle by `legal_effect`: 591 sale ban, 2,421 on a law list, 15 allowed with rules, 3,123 advice.
 
-**If they push:** Not every quote is a flat ban. Florida's says the plant "shall only be sold out of state upon approval", and Mississippi's has "except under special permit". The answer can also be too weak: where I haven't loaded the weed-law list, a banned plant can read as advice (question 7). And Oregon's and Washington's quarantine rules do bar sales, but the checker only says "On Oregon's noxious weed list", because I haven't loaded a quoted sale line for those two. I'd rather be too weak than say "banned" without a line to show. Also, the card starts every quote with "The law says", even when I quoted an official page about the law. Each row links its source, so open it and show them.
+**If they push:** Not every quote is a flat ban. Florida's says the plant "shall only be sold out of state upon approval", and Mississippi's has "except under special permit". The answer can also be too weak: where I haven't loaded the weed-law list, a banned plant can read as advice (question 7). And Oregon's and Washington's quarantine rules do bar sales, but the checker only says "On Oregon's noxious weed list", because I haven't loaded a quoted sale line for those two. I'd rather be too weak than say "banned" without a line to show. Also, for seven of the 13 states the quote comes from an official page or list about the rule, not the rule itself, so the card says "The state says", not "The law says". Each row links its source, so open it and show them.
 
 ---
 
@@ -128,14 +128,14 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Proof**
 - It runs only on the button press: `extension/src/popup.ts:23`. Its permissions are `storage`, `activeTab` and `scripting`, with no standing access to any site: `extension/manifest.json:6`.
 - What it reads: the page's product data, its title, its heading and a labelled botanical name (`extension/src/content.ts:59`). It "never sends anything" (`extension/src/content.ts:3`), and the lists ship inside it (`extension/src/content.ts:15`).
-- It prints "I read this as: ..." so you can catch a misread (`extension/src/content.ts:236`), then each list row with a link and its date, or "no date printed" (`extension/src/content.ts:256`, `lib/copy.ts:90`).
+- It prints "I read this as: ..." so you can catch a misread (`extension/src/content.ts:237`), then each list row with a link and its date, or "no date printed" (`extension/src/content.ts:257`, `lib/copy.ts:90`).
 - Site and extension share one verdict function: `lib/verdict.ts:29`. Tests compare their answers on every common name of a listed plant in 6 states (CA, NY, CT, OH, FL, MN): `tests/site-ext-agree-1.test.ts` to `tests/site-ext-agree-6.test.ts`.
 - Report drafts say "I never send it": `extension/src/content.ts:143`. An office email is filled in for 3 states (`lib/offices.ts:7`).
 - Tested on 10 saved product pages from 2 shop layouts, cut down and made anonymous: `tests/extension/pages.test.ts:12`.
 
 **If they push:** If a title has both names, like "Tree of Heaven (Ailanthus altissima)", the extension says "Can't tell" too (question 2). The card has a button called "Fix my cart". It only suggests plants and copies a list for you (`extension/src/content.ts:132`). My made-up demo shop shows the card without a button press, because the page loads the same script itself (`extension/src/content.ts:2`).
 
-**Don't say:** "It works on every shop." Two layouts are tested. On a page with no readable plant name it says "Can't tell", or shows no card at all (`extension/src/content.ts:295`).
+**Don't say:** "It works on every shop." Two layouts are tested. On a page with no readable plant name it says "Can't tell", or shows no card at all (`extension/src/content.ts:296`).
 
 ---
 
@@ -160,7 +160,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Proof**
 - Not in the store: the write-up tells people to use Developer mode and "Load unpacked" (`docs/story/DEVPOST.md`, "The real extension"), and lists the store under "What's next" (same file).
 - Arizona and Massachusetts have no rows of their own in the bundle. What I tried is in `data/state-lists.json`, `not_loaded`. Test: `tests/state-lists.test.ts:148`.
-- Places missing one list: `missing_lists` in the bundle, 23 entries (AL, AR, CO, CT, DC, HI, ID, IN, KS, KY, LA, ME, MN, MS, NM, NV, OK, OR, RI, TN, UT, WI, WY). For 8 of them it's the weed-law list. When a result there is clean or only advice, the card says which list is missing (`extension/src/content.ts:261`).
+- Places missing one list: `missing_lists` in the bundle, 23 entries (AL, AR, CO, CT, DC, HI, ID, IN, KS, KY, LA, ME, MN, MS, NM, NV, OK, OR, RI, TN, UT, WI, WY). For 8 of them it's the weed-law list. When a result there is clean or only advice, the card says which list is missing (`extension/src/content.ts:262`).
 - 23 is what the app marks, not every gap: IL, MI, ND, NH, NJ, NY, SD, TX have no advice list loaded, and the app doesn't mark them.
 - Lists on a schedule: `docs/story/DEVPOST.md`, "What's next". No botanist: `data/research/methods-note.md:59`.
 - "Can't tell" on 64 of 100 test titles, and no error rate on real shop pages: question 2.

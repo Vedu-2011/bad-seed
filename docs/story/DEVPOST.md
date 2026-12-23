@@ -88,7 +88,7 @@ scientific name, and checks your state's lists. Then it tells you in plain words
 
 ## How I built it
 **Technical Implementation: the hard part is turning a messy shop title like "Butterfly Bush #2 container" into one plant, then
-saying exactly what one state's law says about it.**
+saying exactly what one state's lists say about it.**
 
 Research and planning (reading state rules, choosing the idea, writing test cases and the list index) happened before Dec 20.
 All code and all data processing were built during the event. First commit: Dec 20, 2026, 11:09 AM PT.

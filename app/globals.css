@@ -29,7 +29,7 @@ a { color:var(--paper); text-decoration-thickness:2px; text-underline-offset:3px
 /* on a touch screen it is 44px tall. The extra room is see-through, and position:relative keeps the next line of text from covering it */
 @media (pointer:coarse) {
   :where(main, footer) :where(p, li, dd, td, span, div) > a:not(:has(img)) { position:relative; padding-block:calc(22.3px - .65em); }
-  :where(main, footer) :where(p, li, dd, td, span, div) > a:not(:has(img)):focus-visible { padding-block:3px; } /* the keyboard ring hugs the link */
+  :where(main, footer) :where(p, li, dd, td, span, div) > a:not(:has(img)):where(:focus-visible) { padding-block:3px; } /* the keyboard ring hugs the link; :where keeps it weaker than any class, so a link with its own box does not change size */
 }
 em { font-style:italic; }
 :focus-visible { outline:3px solid var(--gold); outline-offset:3px; border-radius:4px; }

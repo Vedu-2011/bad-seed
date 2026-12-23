@@ -36,7 +36,7 @@ const FIELD = `display:block;width:100%;box-sizing:border-box;min-height:44px;ma
 // The padding makes a link tall enough to tap without moving the text: 24px for a mouse, 44px on a phone. (position:relative keeps the next line from covering it.)
 const LINK = "padding:3px 0;color:#123A26;text-decoration:underline;text-underline-offset:3px";
 const LINK_PHONE = "color:#123A26;text-decoration:underline;text-underline-offset:3px;padding:13px 0;position:relative";
-const lineRoom = () => (isPhone() ? ";padding:12px 0" : ""); // a line of its own for each link in a list
+const lineRoom = () => (thumbs() ? ";padding:12px 0" : ""); // a line of its own for each link in a list
 const SMALL = "font-size:14px;margin-top:6px";
 
 const chromeApi = () => (globalThis as any).chrome;
@@ -47,7 +47,7 @@ function el(tag: string, text = "", style = ""): HTMLElement {
   if (style) e.setAttribute("style", style);
   return e;
 }
-function link(text: string, href: string, style = isPhone() ? LINK_PHONE : LINK): HTMLElement {
+function link(text: string, href: string, style = thumbs() ? LINK_PHONE : LINK): HTMLElement {
   const a = el("a", text, style);
   a.setAttribute("href", href);
   a.setAttribute("target", "_blank");
@@ -153,7 +153,7 @@ function reportPanel(v: Verdict, listing: string, pageUrl: string | undefined): 
   };
   const to = field("To", d.to, "input");
   if (!d.to) to.setAttribute("placeholder", "Find the address on the office page");
-  const office = el("div", "Office: ", "font-size:14px;line-height:1.4" + (isPhone() ? ";padding:10px 0" : ""));
+  const office = el("div", "Office: ", "font-size:14px;line-height:1.4" + (thumbs() ? ";padding:10px 0" : ""));
   office.append(link(d.officeName, d.officePage));
   panel.append(office);
   const subject = field("Subject", d.subject, "input");
@@ -195,7 +195,8 @@ const PHONE = CARD_LOOK + "left:0;right:0;bottom:0;padding:0 16px 14px;border-ra
 const [SHORT, TALL] = ["42vh", "88vh"];
 const HEAD = "position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:4px 0;background:#F1EBD2";
 const SIZE_ID = "bad-seed-size";
-const isPhone = (): boolean => (globalThis as any).matchMedia?.("(max-width:600px)").matches ?? false;
+const media = (q: string): boolean => (globalThis as any).matchMedia?.(q).matches ?? false;
+const isPhone = () => media("(max-width:600px)"), thumbs = () => media("(max-width:600px),(pointer:coarse)"); // a tablet keeps the small card but gets the big links
 
 /** The page's own bottom padding while my sheet is up, so taking the sheet away puts it back as it was. */
 let pagePadding: string | null = null;

@@ -8,9 +8,10 @@ Rule: if a file changes, change the write-up, never the other way round.
 
 ## Recount of every number (Dec 23 2026, ck2 200, branch `ck2-judge-bundle`)
 This script counts each number again from the data, then finds it in `docs/story/`, `README.md`, `video/narration.json` and the pages
-the app serves, and compares. It exits 1 on a mismatch. I planted 11 wrong numbers to test it: it caught 10, I fixed the pattern that
-missed one, and then it caught that one too. It only checks sentences it has a pattern for, so a new sentence with a number needs a new line.
-It can't check N15 (private notes), N18 (a cited paper) or N28 (`scripts/benchmark/ranges.py` does those).
+the app serves, and compares. It exits 1 on a mismatch, or when a claim it knows is
+found nowhere. I planted 18 wrong numbers to test it and it caught all 18 (the first version missed two that a reviewer planted).
+Its limits: it only knows the sentences it has a pattern for, and for counts like "6 of 74" and "67 / 15 / 18" it checks that the
+group is one of the real ones, so it can't tell when two real ones are swapped. It can't check N15 (private notes), N18 (a cited paper) or N28 (`scripts/benchmark/ranges.py` does those).
 
 Run it from the repo root after any change to the data or the write-ups. `TESTS` is the total your own test run printed:
 
@@ -36,10 +37,11 @@ ca = [e for e in E if e["state"] in ("CA", "US")]; mn = C.Counter(e["legal_effec
 days = {d: len({key(e) for e in E if e["read_on"] == d}) for d in sorted({e["read_on"] for e in E})}
 score = lambda p: [J(p)[k] for k in ("right", "wrong", "cant_tell")]
 set1, set2, set2ai = (score(f"public/benchmark/resolver-{x}.json") for x in ("heldout", "frozen-sealed-v2", "ai-sealed-v2"))
-base, app = score("scripts/benchmark/baseline-set1.json"), score("scripts/benchmark/results-app-set1.json")
+base, app, dev = (score(f"scripts/benchmark/{x}.json") for x in ("baseline-set1", "results-app-set1", "results-app-dev"))
 skipped = sum(s["sellers_skipped"].values()); rows = sum(t["listing_rows"] for t in S.values())
 offices = re.findall(r"^\s+([A-Z]{2}): \{", open("lib/offices.ts").read(), re.M)
 paste = int(re.search(r"MAX_LINES = (\d+)", open("lib/check.ts").read())[1])
+cant_ship = sum(t["rows_by_outcome"]["shipping_cant_tell"] for t in S.values())
 tests = int(os.environ.get("TESTS", 0)); said = 550
 print("list rows", len(E), dict(eff)); print("plants", len(b["taxa"]), "| lists", len(lists), "| by day read", days)
 print("states with a list", states, "+ DC", "DC" in places, "| sale ban with a quote", len(ban), " ".join(ban))
@@ -53,25 +55,29 @@ print("research sellers", s["sellers_checked"], "skipped", skipped, "rows", rows
 # 2. Find each number in the write-ups, the README and the pages, and compare. (.) groups are the numbers.
 N = r"(\d[\d,]*)"; low = lambda k: S[k]["open_question"]
 trio = lambda x: tuple(map(str, x))
+SCORES = {trio(x) for x in (set1, set2, set2ai, base, app, dev, (25, 9, 66))} # the last one is the extension's own reading (N27), run by hand
+OF = {trio(x) for x in [(c["open_and_sale_ban_in_force"], c["page_confirms_species"]), (c["page_blocks_every_listed_state"], c["page_confirms_species"]), (c["sale_ban_listings_by_shop_count"], c["sellers_read"]),
+ *[(S[k]["plants_counted"], S[k]["listed_plants"]) for k in ("MN", "CA")], *[(low(k)["plants_low"], S[k]["plants_counted"], S[k]["listed_plants"]) for k in ("OR", "WA")], (S["CA"]["sellers_counted"], s["sellers_checked"]),
+ (app[2], sum(app)), (set1[2], sum(set1)), (cant_ship, rows), (sum(x["rows_checked"] for x in J("data/research/recheck.json")), rows), (52, 55)]} # 52 of 55 is what Minnesota was before its list was loaded: history, kept by hand
 CLAIMS = [
  ("list rows", rf"{N}\s+list rows", (n(len(E)),)), ("rows and plants", rf"That's {N} rows tied to {N} USDA plants", (n(len(E)), n(len(b["taxa"])))),
  ("lists", rf"(?<!on )(?<!MN\.)\b(\d\d)\s+(?:state and federal |plant )?lists\b(?! \(|, checked|, 2026)(?!.{{0,3}}and 2026)", (n(len(lists)),)), ("states", rf"(?<!all )\b{N} states(?: and|,) (?:Washington, D\.C\.|D\.C\.|DC)", (str(states),)),
  ("sale-ban states", rf"\b{N} states(?: where I quote| with a quoted| so far\)| today|, each with the quoted)", None),
  ("sale-ban states, in a sentence", rf"(?:covers|that's|for only) {N} states(?! so far)", None),
  ("California plants", rf"\b{N}\s+plants\s+(?:are\s+)?(?:listed\s+noxious|on a noxious)", (str(len({e["usda_symbol"] for e in ca})),)),
+ ("California plants, said short", rf"(?:gold|[Tt]he|with|next to the) \"?{N}\"?(?= on (?:it|the picture)| in my tagline| fades|: chip| must)", (str(len({e["usda_symbol"] for e in ca})),)),
  ("California lists", rf"\b{N} (?:plant|official) lists, checked", (str(len({key(e) for e in ca})),)),
  ("swap lists", rf"{N} plant-and-state", (n(sum(map(len, swaps.values()))),)),
  ("audit 6 of 74", rf"\b{N} of {N} listings (?:whose|leave|\(8|that name)", (str(c["open_and_sale_ban_in_force"]), str(c["page_confirms_species"]))),
- ("audit 32 of 74", rf"\b(3\d) of (7\d)\b", (str(c["page_blocks_every_listed_state"]), str(c["page_confirms_species"]))),
+ ("any count of a total", rf"\b{N}(?: to {N})? (?:of|out of) (?:[A-Z]\w+'s )?{N}\b", OF), ("right and wrong", rf"\b{N} right(?:,| and| ·) {N} wrong", {x[:2] for x in SCORES}),
+ ("right", rf"\b{N} right\b", {x[:1] for x in SCORES}), ("three scores with slashes", rf"\b{N} / {N} / {N}\b", SCORES),
  ("audit shops", rf"at {N} of {N} shops", (str(c["sale_ban_listings_by_shop_count"]), str(c["sellers_read"]))), ("audit listings read", rf"read {N} listings at", (n(c["listings_read"]),)),
  ("audit matched", rf"{N}\s+matched a USDA plant,? and {N} of those", (n(c["matched_to_usda_plant"]), str(c["on_a_state_law_list_by_resolver"]))),
- ("reader set 1", rf"\b(6\d) right(?:,| and| ·) {N} wrong\D{{1,30}}?{N}\b", trio(set1)), ("reader set 1, slashes", rf"\b(6\d) / {N} / {N}", trio(set1)),
- ("reader set 1 vs exact names", rf"\b(6\d)(?: right)? vs {N}", (str(set1[0]), str(base[0]))),
- ("exact names, slashes", rf"\b(1\d) / {N} / (\d\d)", trio(base)), ("exact names", rf"matching got (?:just )?{N}", (str(base[0]),)),
- ("reader set 2", rf"\b(88) right, {N} wrong(?:, “Can't tell” on {N})?", (str(set2[0]), str(set2[1]), None)), ("reader set 2, slashes", rf"\b(88) / {N} / {N}", trio(set2)), ("reader set 2 with AI", rf"\b(89) right, {N} wrong, “Can't tell” on {N}", trio(set2ai)),
- ("app matcher", rf"(?<!I got )\b(2\d) right, {N} wrong(?: and|,) {N} \"Can't tell", trio(app)), ("app matcher, slashes", rf"\b(2\d) / {N} / {N}", trio(app)),
- ("research MN", rf"\b{N} of (?:Minnesota's )?(6\d)\b", (str(S["MN"]["plants_counted"]), str(S["MN"]["listed_plants"]))), ("research CA", rf"\b{N} of (?:California's )?(17\d)\b", (str(S["CA"]["plants_counted"]), str(S["CA"]["listed_plants"]))),
- ("research OR", rf"\b{N} to {N} of (133)", (str(low("OR")["plants_low"]), str(S["OR"]["plants_counted"]), str(S["OR"]["listed_plants"]))), ("research WA", rf"\b{N} to {N} of (132)", (str(low("WA")["plants_low"]), str(S["WA"]["plants_counted"]), str(S["WA"]["listed_plants"]))),
+ ("right, wrong and can't tell", rf"\b{N} right(?:,| and| ·) {N} wrong\D{{1,30}}?{N}\b", SCORES), 
+ ("reader set 1 vs exact names", rf"\b{N}(?: right)? vs {N}", (str(set1[0]), str(base[0]))),
+ ("exact names", rf"matching got (?:just )?{N}", (str(base[0]),)),
+ 
+ 
  ("research sellers", rf"\b{N} (?:online plant )?sellers(?: against| in every)|out of {N} I checked", (str(s["sellers_checked"]),)), ("research skipped", rf"skipped {N} other", (str(skipped),)),
  ("research MN if stricter, looser", rf"6 would be {N} if .{{60,260}}?and {N} if", (str(S["MN"]["if_exclusion_lists_not_counted"]), str(S["MN"]["if_general_us_shipping_counted"]))),
  ("report emails", rf"That's {N} states so far", (str(len(offices)),)), ("report emails, next", rf"right now {N} have an email", (str(len(offices)),)),
@@ -84,13 +90,14 @@ for p in ("/", "/method", "/extension", "/data", "/audit") if os.environ.get("BA
     text["page " + p] = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"</?(?:strong|span|b|a|em)\b[^>]*>", "", t)))
 bad = 0; print()
 for name, rx, want in CLAIMS:
-    seen = C.Counter()
+    ok = want if isinstance(want, set) else {want or (str(len(ban)),)}; seen = C.Counter()
     for f, t in text.items():
         for m in re.finditer(rx, re.sub(r"\s+", " ", t.replace("*", "").replace("’", "'"))):
-            w = want or (str(len(ban)),)
-            if any(x is not None and g is not None and g.strip(",") != x for g, x in zip(m.groups(), w)): bad += 1; print("MISMATCH", name, f, "|", m[0], "| data:", w)
+            got = tuple(g.strip(",") for g in m.groups() if g)
+            if got not in ok: bad += 1; print("MISMATCH", name, f, "|", m[0], "| data:", *sorted(" / ".join(x) for x in ok))
             else: seen[f.replace("docs/story/", "")] += 1
-    print(f"{'ok' if seen else 'NOT FOUND':9} {name}: {' / '.join(str(x) for x in (want or (len(ban),)) if x)} in {sum(seen.values())} places" + (f" ({', '.join(seen)})" if seen else ""))
+    if not seen: bad += 1
+    print(f"{'ok' if seen else 'NOT FOUND':9} {name}: {' / '.join(next(iter(ok))) if len(ok) == 1 else f'{len(ok)} allowed'} in {sum(seen.values())} places" + (f" ({', '.join(seen)})" if seen else ""))
 if tests and tests <= said: bad += 1; print("MISMATCH tests: the write-ups say more than", said, "and this run has", tests)
 print("\nmismatches:", bad); sys.exit(bad > 0)
 ```
@@ -117,27 +124,20 @@ ok        states: 48 in 14 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, V
 ok        sale-ban states: 13 in 3 places (DEVPOST.md, RUBRIC.md)
 ok        sale-ban states, in a sentence: 13 in 3 places (DEVPOST.md, JUDGE-QA.md, page /method)
 ok        California plants: 517 in 7 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /)
+ok        California plants, said short: 517 in 8 places (DEVPOST.md, RECORDING-SCRIPT.md, VIDEO.md)
 ok        California lists: 4 in 3 places (RECORDING-SCRIPT.md, VIDEO.md, page /)
 ok        swap lists: 1,928 in 2 places (CLAIMS.md, DEVPOST.md)
 ok        audit 6 of 74: 6 / 74 in 10 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /audit)
-ok        audit 32 of 74: 32 / 74 in 5 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md)
+ok        any count of a total: 13 allowed in 49 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, video/narration.json, page /data, page /audit)
+ok        right and wrong: 7 allowed in 20 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
+ok        right: 7 allowed in 27 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
+ok        three scores with slashes: 7 allowed in 8 places (CLAIMS.md, DEVPOST.md, RUBRIC.md, VIDEO.md)
 ok        audit shops: 3 / 6 in 3 places (CLAIMS.md, DEVPOST.md, page /audit)
 ok        audit listings read: 15,465 in 1 places (DEVPOST.md)
 ok        audit matched: 2,181 / 112 in 1 places (DEVPOST.md)
-ok        reader set 1: 67 / 15 / 18 in 10 places (CLAIMS.md, JUDGE-QA.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
-ok        reader set 1, slashes: 67 / 15 / 18 in 2 places (RUBRIC.md, VIDEO.md)
+ok        right, wrong and can't tell: 7 allowed in 19 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
 ok        reader set 1 vs exact names: 67 / 12 in 2 places (DEVPOST.md)
-ok        exact names, slashes: 12 / 0 / 88 in 3 places (CLAIMS.md, RUBRIC.md, VIDEO.md)
 ok        exact names: 12 in 5 places (DEVPOST.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json)
-ok        reader set 2: 88 / 0 in 3 places (CLAIMS.md, DEVPOST.md, page /method)
-ok        reader set 2, slashes: 88 / 0 / 12 in 1 places (RUBRIC.md)
-ok        reader set 2 with AI: 89 / 0 / 11 in 1 places (page /method)
-ok        app matcher: 27 / 9 / 64 in 2 places (DEVPOST.md, JUDGE-QA.md)
-ok        app matcher, slashes: 27 / 9 / 64 in 2 places (DEVPOST.md, RUBRIC.md)
-ok        research MN: 6 / 62 in 6 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, page /data)
-ok        research CA: 3 / 175 in 6 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, page /data)
-ok        research OR: 1 / 3 / 133 in 3 places (CLAIMS.md, DEVPOST.md, page /data)
-ok        research WA: 3 / 4 / 132 in 3 places (CLAIMS.md, DEVPOST.md, page /data)
 ok        research sellers: 19 in 7 places (DEVPOST.md, JUDGE-QA.md, page /data)
 ok        research skipped: 87 in 2 places (DEVPOST.md, page /data)
 ok        research MN if stricter, looser: 2 / 14 in 1 places (DEVPOST.md)

@@ -10,7 +10,7 @@ fs.mkdirSync(out, { recursive: true });
 
 // What a stop looks like: sideways scroll, words cut or off the screen, small tap targets, targets that lie on top of each other.
 const measure = () => {
-  const W = innerWidth, o = { sideways: document.documentElement.scrollWidth - W, off: [], cut: [], small: [], overlap: [], finger: [], invisible: [] };
+  const W = document.documentElement.clientWidth /* not innerWidth: a phone browser widens that to fit content that is too wide */, o = { sideways: document.documentElement.scrollWidth - W, off: [], cut: [], small: [], overlap: [], finger: [], invisible: [] };
   const seen = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 1 && r.height > 1 && c.visibility !== "hidden" && c.clip === "auto" && e.checkVisibility({ opacityProperty: false }) && !e.closest('[aria-hidden="true"]'); };
   const name = (e) => `${e.tagName.toLowerCase()} "${(e.textContent.trim() || e.name || e.id || "").replace(/\s+/g, " ").slice(0, 42)}"`;
   const where = (e) => (e.closest("#bad-seed-card") ? "card" : e.closest("header.top") ? "menu" : e.closest("footer") ? "footer" : "page");
@@ -38,12 +38,12 @@ const fingers = () => { const y0 = scrollY, card = document.getElementById("bad-
     return worst < 43 ? [`${e.tagName.toLowerCase()} "${(e.textContent || "").trim().replace(/\s+/g, " ").slice(0, 42)}" ${worst}px`] : []; });
   scrollTo({ top: y0, behavior: "instant" }); if (card) card.scrollTop = c0; return bad; };
 
-const BREAKS = { wide: "main h1{width:140vw}", order: "body{display:flex;flex-direction:column}footer{order:-1}", gold: ".btn,button{color:var(--gold)!important;background:var(--gold)!important}", cover: "main::after{content:'';position:fixed;inset:40% 0 0;z-index:9}" };
+const BREAKS = { wide: "main h1{width:140vw!important;min-width:140vw!important;max-width:none!important}", order: "body{display:flex;flex-direction:column}footer{order:-1}", gold: ".btn,button{color:var(--gold)!important;background:var(--gold)!important}", cover: "main::after{content:'';position:fixed;inset:40% 0 0;z-index:9}" };
 const results = [];
 async function phone(b, w) {
   const ctx = await b.newContext({ viewport: { width: w, height: w <= 320 ? 568 : 812 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, acceptDownloads: true, reducedMotion: "reduce" });
-  const p = await ctx.newPage(); p.setDefaultTimeout(30000); const errs = [], sent = [];
-  p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => m.type() === "error" && !/404/.test(m.text()) && errs.push(m.text())); p.on("request", (r) => r.method() !== "GET" && sent.push(r.url()));
+  const p = await ctx.newPage(); p.setDefaultTimeout(30000); const errs = [], sent = []; let lost = false; // true only on the wrong-address stop, where the page itself is a 404
+  p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => m.type() === "error" && !(lost && /404/.test(m.text())) && errs.push(m.text())); p.on("request", (r) => r.method() !== "GET" && sent.push(r.url()));
   let n = 0;
   async function stop(name, act, ready) {
     const problems = []; try { await act(); await ready(); if (BREAKS[process.env.BREAK]) await p.addStyleTag({ content: BREAKS[process.env.BREAK] }); } catch (e) { problems.push(`DEAD ${String(e).split("\n")[0]}`); }
@@ -56,7 +56,7 @@ async function phone(b, w) {
   // Tab from the top must go down the page, and every stop must show a ring.
   async function tabs(name) {
     await p.evaluate(() => { scrollTo(0, 0); const s = document.createElement("i"); s.tabIndex = -1; document.body.prepend(s); s.focus({ preventScroll: true }); }); const stops = [];
-    for (let i = 0; i < 90; i++) { await p.keyboard.press("Tab"); const s = await p.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return null; const r = e.getBoundingClientRect(), c = getComputedStyle(e); const card = e.closest("#bad-seed-card"); return { id: (e.textContent || e.name || "").trim().slice(0, 30), y: Math.round(card ? r.top + card.scrollTop : r.top + scrollY), zone: card ? 2 : e.closest("header.top") ? 0 : 1, sticky: !!card && e.matches("#bad-seed-size, #bad-seed-size + button"), ring: (c.outlineStyle !== "none" && parseFloat(c.outlineWidth) >= 1) || c.boxShadow !== "none" }; }); if (!s) break; if (stops.length > 1 && s.id === stops[0].id && s.zone === stops[0].zone && s.y === stops[0].y) break; stops.push(s); }
+    for (let i = 0; i < 90; i++) { await p.keyboard.press("Tab"); const s = await p.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return null; const r = e.getBoundingClientRect(), c = getComputedStyle(e); const card = e.closest("#bad-seed-card"); return { id: (e.textContent || e.name || "").trim().slice(0, 30), y: Math.round(card ? r.top + card.scrollTop : r.top + scrollY), zone: card ? 2 : e.closest("header.top") ? 0 : 1, sticky: !!card && e.matches("#bad-seed-size, #bad-seed-size + button"), ring: c.outlineStyle !== "none" && parseFloat(c.outlineWidth) >= 1 }; }); if (!s) break; if (stops.length > 1 && s.id === stops[0].id && s.zone === stops[0].zone && s.y === stops[0].y) break; stops.push(s); }
     const problems = []; stops.forEach((s, i) => { const q = stops[i - 1]; if (q && (s.zone < q.zone || (s.zone === q.zone && s.zone && !s.sticky && !q.sticky && s.y < q.y - 14))) problems.push(`TAB jumps up: "${q.id}" then "${s.id}"`); if (!s.ring) problems.push(`NO RING "${s.id}"`); });
     if (stops.length < 5) problems.push(`TAB only reached ${stops.length} stops`); results.push({ w, name: `tab order: ${name}`, problems, stops: stops.length });
   }
@@ -84,7 +84,7 @@ async function phone(b, w) {
   await stop("extension", open("/extension"), () => see(p.getByRole("link", { name: /Download the extension/ })));
   await stop("download", async () => { const [d] = await Promise.all([p.waitForEvent("download"), tap(p.getByRole("link", { name: /Download the extension/ }))]); const size = fs.statSync(await d.path()).size; if (size < 1e5) throw new Error(`zip is only ${size} bytes`); }, async () => {});
   await tabs("extension page");
-  await stop("no-such-page", open("/no-such-page"), () => see(p.locator("main, h1").first()));
+  lost = true; await stop("no-such-page", async () => { const r = await p.goto(BASE + "/no-such-page", { waitUntil: "load" }); if (r.status() !== 404) throw new Error(`status ${r.status()}, not 404`); }, () => see(p.getByRole("heading", { level: 1, name: "Nothing is planted here" })));
   results.push({ w, name: "whole walk", problems: [...errs.map((e) => `ERROR ${e}`), ...sent.map((u) => `SENT ${u}`)] }); await ctx.close();
 }
 const b = await chromium.launch(); const list = [...WIDTHS]; await Promise.all([0, 1, 2].map(async () => { while (list.length) await phone(b, list.shift()); })); await b.close();
