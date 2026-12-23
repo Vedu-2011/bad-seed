@@ -16,7 +16,7 @@ Checked Wed Dec 23 2026 on `next` @ `833b502` (branch `ck6-claims-audit`). Claim
 | First commit | Dec 20 2026, 11:09:46 AM PT (`5092d85`), about 3 hours after the start | `git log --reverse` |
 | Commits inside the window | 158 of 158 on `next` (8 are merges): Dec 20 = 40, Dec 21 = 19, Dec 22 = 27, Dec 23 = 72 | `git log --format=%cd` |
 | One single huge commit? | No. But two early ones look huge, because they hold generated files (below) | `git show --stat` |
-| Pre-event date on screen in the video? | None in `docs/story/VIDEO.md` or `RECORDING-SCRIPT.md`. The only dates are Dec 20 to 23, 2026 | read both |
+| Pre-event date on screen in the video? | None in `docs/story/VIDEO.md` or `RECORDING-SCRIPT.md`. The project dates are all Dec 20 to 23, 2026. The cards also show the lists' own dates, like Jun 22, 2021 | read both |
 | Pre-event dates in `docs/`? | Yes, in planning docs (below) | listed below |
 | Is the idea reused? | No, it's new for this event. So a "New for this event" section isn't required, and there isn't one | `docs/PLAN.md`, `docs/AUTOPLAN.md` |
 
@@ -28,8 +28,8 @@ Checked Wed Dec 23 2026 on `next` @ `833b502` (branch `ck6-claims-audit`). Claim
 
 **Docs with dates before the event**
 - Dec 17: `docs/PREP.md:1`, `docs/RULES.md:1`
-- Dec 18: rows in `docs/prep/STATE-LISTS-VERIFIED.csv`
-- Dec 19: `docs/PLAN.md:1`, `docs/AUTOPLAN.md:1`, and `SPEC.md`, `COPY.md`, `NAMES.md`, `TESTCASES.md` in `docs/prep/`
+- Dec 18: `docs/prep/NAMES.md:3`, and rows in `docs/prep/STATE-LISTS-VERIFIED.csv`
+- Dec 19: `docs/PLAN.md:1`, `docs/AUTOPLAN.md:1`, and `SPEC.md`, `COPY.md`, `TESTCASES.md` in `docs/prep/`
 
 These are plans, not code. The write-up already says planning came first (DEVPOST.md lines 89-90), so this is honest.
 
@@ -39,7 +39,8 @@ These are plans, not code. The write-up already says planning came first (DEVPOS
 2. Add two lines to the README: "Before Dec 20: idea, state list index, test cases, spec (docs only). Dec 20 to 30: all code, data
    and tests." Say there that the first two big commits hold generated files.
 3. `main` has 31 commits and the live site is old (519, and `/data` is a 404). A judge who opens the repo sees `main`, not the 158
-   commits on `next`. Merge and deploy before submitting, with a normal merge. A squash would hide the small steps.
+   commits on `next`. Merge and deploy before submitting, with a normal merge. A squash would hide the small steps. The
+   write-up's pictures also need this merge (404 today). Before it, settle finding 2 in `docs/MERGE-CHECKLIST.md:68`.
 4. Small: `pixel-forge-settings.json`, `gitignore-extra` and `tsconfig.tsbuildinfo` are in the repo and have nothing to do with the
    app. Removing them looks tidier.
 
@@ -76,7 +77,7 @@ Result on Dec 23: 36 right, 1 wrong, 63 can't tell. That's the app's own matcher
 | **The app's own matcher** | **27** | **9** | **64** | **Paste box and extension** |
 
 So 67 and 12 are both right. The problem is what they describe: a judge who tries the app is using the third row. The write-up says this
-at lines 123-125, but lines 20 and 48 and the video come first.
+at lines 123-125, and the video says "from my shop audit", but lines 20 and 48 come first and don't.
 All 9 "wrong" answers are the right plant under an older USDA name, so they'd count as right if the scorer accepted USDA synonyms.
 
 **Smallest plan to fix it (about 1 to 2 hours, $0)**
@@ -90,11 +91,11 @@ All 9 "wrong" answers are the right plant under an older USDA name, so they'd co
    exit with an error if a row differs from the saved result
    ```
 4. Put the table in the README and on `/method`, with the app's own row in it.
-5. Then pick one. Best: move the better reader into the app and test it again. Quick: say "the shop audit's name reader" each time 67
-   appears, including the video.
+5. Then pick one. Best: move the better reader into the app and test it again. Quick: say "the shop audit's name reader" in the
+   write-up at lines 20, 48 and 165.
 
-**A second eval that's nearly ready:** `docs/prep/TESTCASES.md` has 40 inputs with the expected answer for each state, each traced to
-a list. A script could run them through `lib/verdict.ts` and print "N of 40". That tests what the app is for: the right words for the
+**A second eval that's nearly ready:** `docs/prep/TESTCASES.md` has 40 inputs with the expected answer for each state, traced to
+the lists. Skip the cells marked UNV (not verified). A script could run them through `lib/verdict.ts` and print "N of 40". That tests what the app is for: the right words for the
 right state. I didn't run it, so I don't know the score. Check any difference by hand first, because the table was written before the
 final data.
 
