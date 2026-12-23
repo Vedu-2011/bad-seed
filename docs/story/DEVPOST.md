@@ -90,8 +90,8 @@ Research and planning (reading state rules, choosing the idea, writing test case
 All code and all data processing were built during the event. First commit: Dec 20, 2026, 11:09 AM PT.
 
 1. **Lists.** I collected 84 lists from state and federal sources: state noxious weed laws, state invasive-plant councils, and the
-   federal noxious weed list. Each row keeps its source link, the date printed on it, and what it legally does (sale ban, on a
-   law list, advice only, seed law). That's 6,088 rows tied to 1,742 USDA plants.
+   federal noxious weed list. Each row keeps its source link, the date the list prints (if it prints one), the day I read it, and
+   what it legally does (sale ban, on a law list, advice only, seed law). That's 6,088 rows tied to 1,742 USDA plants.
 2. **Names.** Every plant is matched to the [USDA PLANTS database](https://plants.usda.gov) symbol, with its synonyms and common
    names. The name reader strips sizes, pot numbers and prices, handles "Barberry, Japanese" style names, and says "Can't tell"
    when a name fits more than one plant.
@@ -103,14 +103,14 @@ All code and all data processing were built during the event. First commit: Dec 
    6 shops on Dec 20, 2026. 2,181 matched a USDA plant. Then I opened each matching product page, kept it only if the page names
    the same species, and read each state's own rule about selling it. The app, the audit page and this write-up name no shop. The
    anonymized counts are in the repo (`public/data/audit-public.json`); the crawler and audit scripts live in my separate data folder.
-6. **Tests.** 445 automated tests (Vitest), including every review bug turned into a test.
+6. **Tests.** 445 automated tests (Vitest), including tests for bugs the reviews found.
 
 **No AI runs in the app or the extension.** Code makes every match and every verdict. (The shop audit's name reader has an
 optional Claude step; it was off for the 67-vs-12 test below.)
 
 **How AI helped me build it.** I designed the app, chose the rules (like "only say banned when the law says so") and checked the
-results. Claude Code wrote most of the code from my plans, in several parallel lanes. OpenAI Codex reviewed my changes;
-its review of the comma parser alone ran 9 rounds.
+results. Claude Code wrote most of the code from my plans, in several parallel lanes. OpenAI Codex wrote some data scripts and
+tests and reviewed my changes; its review of the comma parser alone ran 9 rounds.
 
 **Results**
 | Test | Right | Wrong | Can't tell |
@@ -179,8 +179,6 @@ measured a real problem.**
 
 ## What's next
 - Read the report office for more states (right now 3 have an email filled in).
-- Load Minnesota's official noxious weed list into the checker. My listing data uses it, but the checker has only the Minnesota
-  Invasive Species Advisory Council's list so far, so it says "advice, not a law" even for plants Minnesota restricts by law.
 - Load Arizona's and Massachusetts's own lists (today they get the federal list only).
 - Publish the extension on the Chrome Web Store so people don't need Developer mode.
 - Re-read the lists on a schedule; the date on every answer already shows when they were checked.
@@ -215,7 +213,7 @@ Massachusetts Amherst) told me to also check the states next door. `/method` say
 TypeScript · Next.js 16 · React 19 · Zod · Chrome Extension (Manifest V3) · esbuild · Vitest · three.js, GSAP and Lenis (home page
 motion) · Python (data and audit scripts) · Vercel · USDA PLANTS Database · 7 CFR 360.200 federal noxious weed list · state noxious
 weed laws and state invasive-plant council lists for 48 states and Washington, D.C. (each one linked in the README) · Claude Code
-(built most of the code from my plans) · OpenAI Codex (code reviews)
+(built most of the code from my plans) · OpenAI Codex (code reviews, some data scripts and tests)
 
 ## Links
 - Site: https://bad-seed.vercel.app
