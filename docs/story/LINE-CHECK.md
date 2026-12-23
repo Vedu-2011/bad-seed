@@ -1,7 +1,7 @@
 # Line check: every sentence in the write-up, the README and /method
 
 Job ck8 020, Dec 23 2026, branch `story-line-check`. I went through each sentence and wrote down what proves it. If I had no proof, I
-softened the sentence to what I can prove. No sentence was dropped whole; claims inside sentences were cut, and they're listed below.
+softened the sentence to what I can prove. No sentence was dropped whole; claims inside sentences were cut, and they're listed below. Later edits are in the last section.
 
 - **Write-up** (`docs/story/DEVPOST.md`): 242 lines or sentences, 30 changed.
 - **README** (`README.md`): 142, 4 changed. The 85 list lines share one row, because a test checks them.
@@ -627,3 +627,19 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 195 | Lists change, and I may be behind. | Advice, no claim | kept |
 | 196 | This is not legal advice. | Advice, no claim | kept |
 | 197 | Check the linked source before you act. | Advice, no claim | kept |
+
+## Changes after this check (job ck8 030, Dec 23 2026)
+
+The counts and rows above are job 020's. These lines of the write-up changed after it:
+
+| Line | What changed | What proves it |
+|---|---|---|
+| 38 | Link added to Pennsylvania's quote; words unchanged | The quote is on the [department's page](https://www.pa.gov/agencies/pda/plants-land-water/plant-industry/noxious-weeds-and-controlled-plants/controlled-plant-noxious-weed-lists), word for word |
+| 39 | Link added; "USDA lists as native to California" stays | USDA's [state-level map data](https://apps.geo.fpac.usda.gov/nrcs-geodata/rest/services/land_use_land_cover/plants/MapServer/4) labels all 5 trees "Native" in California |
+| 51 | Link added to the CrackleHacks page | `docs/RULES.md:11` (read signed in). The page blocks scripts, so it wasn't opened again in this job |
+| 67 | RISCC's viewer "lists the states and Canadian provinces that regulate it" | Its [own page](https://www.riscctools.org/regulatory-visualization/), opened Dec 23 |
+| 67 | "13 countries and blocs" now confirmed | The database's [method page](https://regulatedplants.unu.edu/method/), opened Dec 23 |
+| 67 | New: "For 13 states so far, it also quotes the state's own words about sales." | States with a `sale_quote` on a `sale_ban` row in `public-data/live/bundle.json`. For Texas the words come from [Cornell's copy of the rule](https://www.law.cornell.edu/regulations/texas/4-Tex-Admin-Code-SS-19-300) |
+| 67 | New: "And it helps you fix your cart with native plants, when I have a swap." | `lib/actions.ts:26` |
+| 67 | New: "RISCC's view is wider: it shows all the states at once, and mine checks one state at a time." | RISCC's page; `lib/verdict.ts:30` takes one state |
+| 170 | Link added to [Cornell's copy](https://www.law.cornell.edu/regulations/oregon/Or-Admin-Code-SS-603-052-1200) of Oregon's rule | The state's own page can ask visitors to prove they're human. The copy has the sale ban and the "agricultural seed" exemption |

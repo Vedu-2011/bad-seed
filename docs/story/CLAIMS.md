@@ -60,13 +60,13 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | DEVPOST line | Claim | Source |
 |---|---|---|
 | 35 | Tree of heaven in CA: "On California's noxious weed list" | `lib/copy.ts:10` (LAW label); walked on port 3056 Dec 23 (`docs/JUDGE-WALK.md`, Dec 23 entry) |
-| 37-38 | PA: "Banned from sale in Pennsylvania" + a quoted line from the state's agriculture department | `lib/copy.ts:9`; quoted line is the PA row's `sale_quote` (schema `lib/schema.ts:35`) in `public-data/live/bundle.json`; walked Dec 23 |
+| 37-38 | PA: "Banned from sale in Pennsylvania" + a quoted line from the state's agriculture department | `lib/copy.ts:9`; quoted line is the PA row's `sale_quote` (schema `lib/schema.ts:35`) in `public-data/live/bundle.json`, found word for word on the [department's page](https://www.pa.gov/agencies/pda/plants-land-water/plant-industry/noxious-weeds-and-controlled-plants/controlled-plant-noxious-weed-lists) Dec 23 2026; walked Dec 23 |
 | 74 | "On the invasive list (advice, not a law)" | `lib/copy.ts:13` |
 | 74, 75 | "Can't tell", with each possibility it finds | `lib/copy.ts:15`; Mystery Vine walked Dec 23 |
 | 230 | "Depends on the variety" | `lib/copy.ts:11` |
-| 39-41 | Fix my cart: 5 CA native trees + Dr. Huebner's note | `lib/swap-notes.ts:29` (AIAL note), quote `lib/swap-notes.ts:15`; walked Dec 23 |
+| 39-41 | Fix my cart: 5 CA native trees + Dr. Huebner's note | USDA's [state-level map data](https://apps.geo.fpac.usda.gov/nrcs-geodata/rest/services/land_use_land_cover/plants/MapServer/4) labels all 5 "Native" in California (asked again Dec 23 2026); `lib/swap-notes.ts:29` (AIAL note), quote `lib/swap-notes.ts:15`; walked Dec 23 |
 | 41, 81 | Report draft, never sent by the app | `lib/actions.ts` builds a `mailto:` draft; walked Dec 23 (To ipcinfo@cdfa.ca.gov = `lib/offices.ts:8`) |
-| 67 | RISCC's viewer shows which states regulate a plant; the Regulated Plants Database covers 13 countries and blocs | Both pages linked in line 67. RISCC's page opened Dec 23 2026; the 13 comes from the look-alike check of Dec 23 (its count loads by script, so I didn't recount it) |
+| 67 | RISCC's viewer lists the states and Canadian provinces that regulate a plant you pick, all at once; the Regulated Plants Database covers 13 countries and blocs; Bad Seed quotes a sale line for 13 states and checks one state at a time | Both pages linked in line 67 and opened Dec 23 2026; the 13 countries and blocs is on the database's [method page](https://regulatedplants.unu.edu/method/). 13 states: distinct states with a `sale_quote` on a `sale_ban` row in `public-data/live/bundle.json` |
 | 118 | No AI runs in the app or the extension | `lib/match.ts`, `lib/verdict.ts` are pure code; no model calls in `app/` or `extension/` |
 | 233-235 | Clean result says a list check is not a guarantee; /method links HACCP | `lib/verdict.ts:67` (`NOT_A_GUARANTEE`), `app/method/page.tsx:135`, `lib/copy.ts:137` (`HACCP_URL`) |
 

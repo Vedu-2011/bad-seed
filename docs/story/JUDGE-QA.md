@@ -16,7 +16,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 - A row marked as a sale ban with no quoted law line can't load (`lib/schema.ts:37`), and the wording code drops it to "law list" anyway (`lib/copy.ts:84`).
 - The quote is what the card prints: `lib/verdict.ts:77`.
 - Test: "never says banned from sale without a quoted line, even if the row claims it", `tests/verdict.test.ts:37`.
-- Where the quotes come from (`sale_quote_where` in the bundle): the rule's own text for AR, FL, MS, NH, OH, TX (Texas from Cornell's copy of the rule); an official page or list that explains the rule for CT, ME, MN, MT, NY, PA, UT.
+- Where the quotes come from (`sale_quote_where` in the bundle): the rule's own text for AR, FL, MS, NH, OH, TX (Texas from [Cornell's copy of the rule](https://www.law.cornell.edu/regulations/texas/4-Tex-Admin-Code-SS-19-300)); an official page or list that explains the rule for CT, ME, MN, MT, NY, PA, UT.
 - The 13 states, counted from the bundle (rows with `legal_effect: sale_ban` and a `sale_quote`): AR, CT, FL, ME, MN, MS, MT, NH, NY, OH, PA, TX, UT.
 - All 6,150 list rows in the bundle by `legal_effect`: 591 sale ban, 2,421 on a law list, 15 allowed with rules, 3,123 advice.
 

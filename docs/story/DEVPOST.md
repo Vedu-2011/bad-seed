@@ -35,8 +35,8 @@ No sign-in anywhere.
    store). You'll see the Bad Seed card in the bottom right: "On California's noxious weed list", with both California list rows,
    each with its source and the day I read it.
 2. **In the card, change "Your state" to Pennsylvania.** The answer changes to "Banned from sale in Pennsylvania" and quotes the
-   state's agriculture department: "cannot be sold, transported, planted, or otherwise propagated in Pennsylvania."
-3. **Switch back to California and press "Fix my cart".** You'll see 5 trees USDA lists as native to California (boxelder,
+   [state's agriculture department](https://www.pa.gov/agencies/pda/plants-land-water/plant-industry/noxious-weeds-and-controlled-plants/controlled-plant-noxious-weed-lists): "cannot be sold, transported, planted, or otherwise propagated in Pennsylvania."
+3. **Switch back to California and press "Fix my cart".** You'll see 5 trees [USDA lists](https://plants.usda.gov) as native to California (boxelder,
    Pacific dogwood, ponderosa pine, quaking aspen, western redcedar) and a note from a USDA Forest Service botanist about the cut
    wood. "Report this listing" opens a draft to California's agriculture office that you send yourself.
 4. **Paste a list on the home page** (https://bad-seed.vercel.app): up to 50 plant names, one per line, pick a state, press
@@ -48,7 +48,7 @@ Developer mode, click "Load unpacked" and pick the folder. On any plant page, cl
 "Check this page". If it can read a plant name there, the same card appears on the page.
 
 ## Judge's map
-The four judging criteria (25% each), as named on the CrackleHacks page.
+The four judging criteria (25% each), as named on the [CrackleHacks page](https://cracklehacks.devpost.com).
 | Criterion | Where to see it |
 |---|---|
 | **Creativity & Innovation** | Try it, steps 1–2: the check happens on the shop page itself, and the words change with the kind of list in your state. Video, about 0:00–0:43. |
@@ -167,7 +167,7 @@ scientific name (or a listed synonym), shows shipping to that state, and let me 
 |---|---|---|
 | **Minnesota** | **6 of 62**, from 4 sellers | [State list](https://www.lrl.mn.gov/docs/2026/mandated/260239.pdf). 4 are prohibited or restricted. The other 2 are "specially regulated": they can still be sold, with extra rules. |
 | **California** | **3 of 175**, from 2 sellers | A [noxious weed list](https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf). A separate state rule, 3 CCR 3060.3, bars selling plants on it as nursery stock. All 3 I found were sold as seed, and I couldn't settle whether that rule covers seed. |
-| Oregon | 1 to 3 of 133, from 1 to 2 sellers | [The quarantine rule](https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=317876) bars sales. 2 of the 3 are sold as tree or shrub seed. Oregon's rule exempts "agricultural seed" (defined in [ORS 633.511](https://www.oregonlegislature.gov/bills_laws/ors/ors633.html)). If the state reads that to cover them, the count is 1. |
+| Oregon | 1 to 3 of 133, from 1 to 2 sellers | [The quarantine rule](https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=317876) ([copy at Cornell](https://www.law.cornell.edu/regulations/oregon/Or-Admin-Code-SS-603-052-1200)) bars sales. 2 of the 3 are sold as tree or shrub seed. Oregon's rule exempts "agricultural seed" (defined in [ORS 633.511](https://www.oregonlegislature.gov/bills_laws/ors/ors633.html)). If the state reads that to cover them, the count is 1. |
 | Washington | 3 to 4 of 132, from 3 to 4 sellers | [The quarantine rule](https://app.leg.wa.gov/wac/default.aspx?cite=16-752-620) bars sales of [the plants it lists](https://lawfilesext.leg.wa.gov/law/wsr/2026/02/26-02-069.htm). 1 of the 4 is common fennel, sold as seed for its leaves or for microgreens. The only fennel Washington's rule exempts is the bulbing kind. The microgreen pages don't say which kind theirs is. If the state exempts all of it, the count is 3. |
 
 Please don't add the states together: it's the same 19 sellers, and one listing can count in more than one state. The counts are
