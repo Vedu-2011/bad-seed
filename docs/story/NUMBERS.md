@@ -6,50 +6,148 @@ vitest probe on this commit (probe deleted, not committed). Audit and accuracy n
 `~/Hackathons/_data/cracklehacks/audit/FACTS.md` (ck3's registry, rechecked by its `test_facts.py`).
 Rule: if a file changes, change the write-up, never the other way round.
 
-## Recount of the list data (Dec 23 2026, ck1 140, `next` @ af8dcb0)
-Every list number below comes from this script, run from the repo root. Run it again after any change to `public-data/live/`.
+## Recount of every number (Dec 23 2026, ck2 200, branch `ck2-judge-bundle`)
+This script counts each number again from the data, then finds it in `docs/story/`, `README.md`, `video/narration.json` and the pages
+the app serves, and compares. It exits 1 on a mismatch. I planted 11 wrong numbers to test it: it caught 10, I fixed the pattern that
+missed one, and then it caught that one too. It only checks sentences it has a pattern for, so a new sentence with a number needs a new line.
+It can't check N15 (private notes), N18 (a cited paper) or N28 (`scripts/benchmark/ranges.py` does those).
+
+Run it from the repo root after any change to the data or the write-ups. `TESTS` is the total your own test run printed:
+
+```sh
+sed -n '/^```python$/,/^```$/p' docs/story/NUMBERS.md | sed '1d;$d' > /tmp/recount.py
+npx next start -p 3061 &   # after npm run build
+BASE=http://localhost:3061 TESTS=558 python3 /tmp/recount.py
+```
 
 ```python
-import json, collections as C
-b = json.load(open('public-data/live/bundle.json')); E = b['entries']
-eff = C.Counter(e['legal_effect'] for e in E)
-ban = {e['state'] for e in E if e['legal_effect'] == 'sale_ban' and e.get('sale_quote')}
-lists = {(e['state'], e['list_name']) for e in E}
-advice = {(e['state'], e['list_name']) for e in E if e['legal_effect'] == 'advisory'}
-other = {(e['state'], e['list_name']) for e in E if e['legal_effect'] != 'advisory'}
-print('list rows', len(E)); print('plants', len(b['taxa'])); print('lists', len(lists))
-print('  advice only', len(advice - other), '| law or federal', len(other - advice), '| both', len(advice & other))
-print('by effect', dict(eff))
-print('kinds', dict(C.Counter(e['list_kind'] for e in E)))
-print('states with a quoted sale-ban line', len(ban), ' '.join(sorted(ban)))
-print('sale-ban rows without quote', sum(e['legal_effect']=='sale_ban' and not e.get('sale_quote') for e in E))
-st = {e['state'] for e in E} - {'US'}
-print('places with their own list', len(st), '| DC in it', 'DC' in st, '| missing', sorted({'AZ','MA'} - st))
-print('rows with no printed date', sum(e['as_of'] == 'not printed' for e in E))
-d = C.defaultdict(set)
-for e in E: d[e['read_on']].add((e['state'], e['list_name']))
-print('lists by day read', {k: len(v) for k, v in sorted(d.items())})
-print('California + federal: plants', len({e['usda_symbol'] for e in E if e['state'] in ('CA','US')}), '| lists', len({(e['state'],e['list_name']) for e in E if e['state'] in ('CA','US')}))
-print('MN', dict(C.Counter(e['legal_effect'] for e in E if e['state']=='MN')), len({e['usda_symbol'] for e in E if e['state']=='MN'}))
-s = json.load(open('public-data/live/swaps_by_state.json'))
-print('swap places', len(s), '| swap lists', sum(len(v) for v in s.values()))
+import collections as C, glob, html, json, os, re, sys, urllib.request
+J = lambda p: json.load(open(p))
+n = lambda x: f"{x:,}"
+# 1. Count everything again from the data.
+b = J("public-data/live/bundle.json"); E = b["entries"]; swaps = J("public-data/live/swaps_by_state.json")
+a = J("public/data/audit-public.json"); c = a["counts"]; s = J("data/research/stats.json"); S = {t["state"]: t for t in s["states"]}
+today = s["read_date_pt"]
+key = lambda e: (e["state"], e["list_name"])
+lists = {key(e) for e in E}; places = {e["state"] for e in E} - {"US"}; states = len(places - {"DC"})
+eff = C.Counter(e["legal_effect"] for e in E)
+ban = sorted({e["state"] for e in E if e["legal_effect"] == "sale_ban" and e.get("sale_quote")})
+ca = [e for e in E if e["state"] in ("CA", "US")]; mn = C.Counter(e["legal_effect"] for e in E if e["state"] == "MN")
+days = {d: len({key(e) for e in E if e["read_on"] == d}) for d in sorted({e["read_on"] for e in E})}
+score = lambda p: [J(p)[k] for k in ("right", "wrong", "cant_tell")]
+set1, set2, set2ai = (score(f"public/benchmark/resolver-{x}.json") for x in ("heldout", "frozen-sealed-v2", "ai-sealed-v2"))
+base, app = score("scripts/benchmark/baseline-set1.json"), score("scripts/benchmark/results-app-set1.json")
+skipped = sum(s["sellers_skipped"].values()); rows = sum(t["listing_rows"] for t in S.values())
+offices = re.findall(r"^\s+([A-Z]{2}): \{", open("lib/offices.ts").read(), re.M)
+paste = int(re.search(r"MAX_LINES = (\d+)", open("lib/check.ts").read())[1])
+tests = int(os.environ.get("TESTS", 0)); said = 550
+print("list rows", len(E), dict(eff)); print("plants", len(b["taxa"]), "| lists", len(lists), "| by day read", days)
+print("states with a list", states, "+ DC", "DC" in places, "| sale ban with a quote", len(ban), " ".join(ban))
+print("sale-ban rows with no quote", sum(e["legal_effect"] == "sale_ban" and not e.get("sale_quote") for e in E), "| rows with no printed date", sum(e["as_of"] == "not printed" for e in E))
+print("California: plants", len({e["usda_symbol"] for e in ca}), "| lists", len({key(e) for e in ca}), "|| Minnesota", dict(mn))
+print("swap places", len(swaps), "| swap lists", sum(map(len, swaps.values())), "| offices", offices, "| paste limit", paste)
+print("name reader set 1", set1, "set 2", set2, "set 2 with AI", set2ai, "| exact names", base, "| app matcher", app)
+print("audit", {k: c[k] for k in ("sellers_read", "listings_read", "matched_to_usda_plant", "on_a_state_law_list_by_resolver", "page_confirms_species", "page_blocks_every_listed_state", "open_and_sale_ban_in_force", "sale_ban_listings_by_shop_count")}, "| shops add up", sum(x["listings_read"] for x in a["shops"]) == c["listings_read"])
+for k, t in S.items(): print("research", k, t["plants_counted"], "of", t["listed_plants"], "sellers", t["sellers_counted"], "low", (t.get("open_question") or {}).get("plants_low"), "| strict", t["if_exclusion_lists_not_counted"], "loose", t["if_general_us_shipping_counted"])
+print("research sellers", s["sellers_checked"], "skipped", skipped, "rows", rows, "| tests in this run", tests or "not given")
+# 2. Find each number in the write-ups, the README and the pages, and compare. (.) groups are the numbers.
+N = r"(\d[\d,]*)"; low = lambda k: S[k]["open_question"]
+trio = lambda x: tuple(map(str, x))
+CLAIMS = [
+ ("list rows", rf"{N}\s+list rows", (n(len(E)),)), ("rows and plants", rf"That's {N} rows tied to {N} USDA plants", (n(len(E)), n(len(b["taxa"])))),
+ ("lists", rf"(?<!on )(?<!MN\.)\b(\d\d)\s+(?:state and federal |plant )?lists\b(?! \(|, checked|, 2026)(?!.{{0,3}}and 2026)", (n(len(lists)),)), ("states", rf"(?<!all )\b{N} states(?: and|,) (?:Washington, D\.C\.|D\.C\.|DC)", (str(states),)),
+ ("sale-ban states", rf"\b{N} states(?: where I quote| with a quoted| so far\)| today|, each with the quoted)", None),
+ ("sale-ban states, in a sentence", rf"(?:covers|that's|for only) {N} states(?! so far)", None),
+ ("California plants", rf"\b{N}\s+plants\s+(?:are\s+)?(?:listed\s+noxious|on a noxious)", (str(len({e["usda_symbol"] for e in ca})),)),
+ ("California lists", rf"\b{N} (?:plant|official) lists, checked", (str(len({key(e) for e in ca})),)),
+ ("swap lists", rf"{N} plant-and-state", (n(sum(map(len, swaps.values()))),)),
+ ("audit 6 of 74", rf"\b{N} of {N} listings (?:whose|leave|\(8|that name)", (str(c["open_and_sale_ban_in_force"]), str(c["page_confirms_species"]))),
+ ("audit 32 of 74", rf"\b(3\d) of (7\d)\b", (str(c["page_blocks_every_listed_state"]), str(c["page_confirms_species"]))),
+ ("audit shops", rf"at {N} of {N} shops", (str(c["sale_ban_listings_by_shop_count"]), str(c["sellers_read"]))), ("audit listings read", rf"read {N} listings at", (n(c["listings_read"]),)),
+ ("audit matched", rf"{N}\s+matched a USDA plant,? and {N} of those", (n(c["matched_to_usda_plant"]), str(c["on_a_state_law_list_by_resolver"]))),
+ ("reader set 1", rf"\b(6\d) right(?:,| and| ·) {N} wrong\D{{1,30}}?{N}\b", trio(set1)), ("reader set 1, slashes", rf"\b(6\d) / {N} / {N}", trio(set1)),
+ ("reader set 1 vs exact names", rf"\b(6\d)(?: right)? vs {N}", (str(set1[0]), str(base[0]))),
+ ("exact names, slashes", rf"\b(1\d) / {N} / (\d\d)", trio(base)), ("exact names", rf"matching got (?:just )?{N}", (str(base[0]),)),
+ ("reader set 2", rf"\b(88) right, {N} wrong(?:, “Can't tell” on {N})?", (str(set2[0]), str(set2[1]), None)), ("reader set 2, slashes", rf"\b(88) / {N} / {N}", trio(set2)), ("reader set 2 with AI", rf"\b(89) right, {N} wrong, “Can't tell” on {N}", trio(set2ai)),
+ ("app matcher", rf"(?<!I got )\b(2\d) right, {N} wrong(?: and|,) {N} \"Can't tell", trio(app)), ("app matcher, slashes", rf"\b(2\d) / {N} / {N}", trio(app)),
+ ("research MN", rf"\b{N} of (?:Minnesota's )?(6\d)\b", (str(S["MN"]["plants_counted"]), str(S["MN"]["listed_plants"]))), ("research CA", rf"\b{N} of (?:California's )?(17\d)\b", (str(S["CA"]["plants_counted"]), str(S["CA"]["listed_plants"]))),
+ ("research OR", rf"\b{N} to {N} of (133)", (str(low("OR")["plants_low"]), str(S["OR"]["plants_counted"]), str(S["OR"]["listed_plants"]))), ("research WA", rf"\b{N} to {N} of (132)", (str(low("WA")["plants_low"]), str(S["WA"]["plants_counted"]), str(S["WA"]["listed_plants"]))),
+ ("research sellers", rf"\b{N} (?:online plant )?sellers(?: against| in every)|out of {N} I checked", (str(s["sellers_checked"]),)), ("research skipped", rf"skipped {N} other", (str(skipped),)),
+ ("research MN if stricter, looser", rf"6 would be {N} if .{{60,260}}?and {N} if", (str(S["MN"]["if_exclusion_lists_not_counted"]), str(S["MN"]["if_general_us_shipping_counted"]))),
+ ("report emails", rf"That's {N} states so far", (str(len(offices)),)), ("report emails, next", rf"right now {N} have an email", (str(len(offices)),)),
+ ("paste limit", rf"up to {N} plant", (str(paste),)), ("tests", rf"[Mm]ore than {N}\s+(?:automated )?tests", (str(said),)), ("tests, exact", rf"{N} automated tests check", (str(said),)),
+]
+docs = [f for f in sorted(glob.glob("docs/story/*.md")) if not f.endswith("NUMBERS.md")] + ["README.md", "video/narration.json"]
+text = {f: open(f).read() for f in docs}
+for p in ("/", "/method", "/extension", "/data", "/audit") if os.environ.get("BASE") else ():
+    t = re.sub(r"<(script|style)[\s\S]*?</\1>|<!-- -->", "", urllib.request.urlopen(os.environ["BASE"] + p).read().decode())
+    text["page " + p] = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"</?(?:strong|span|b|a|em)\b[^>]*>", "", t)))
+bad = 0; print()
+for name, rx, want in CLAIMS:
+    seen = C.Counter()
+    for f, t in text.items():
+        for m in re.finditer(rx, re.sub(r"\s+", " ", t.replace("*", "").replace("’", "'"))):
+            w = want or (str(len(ban)),)
+            if any(x is not None and g is not None and g.strip(",") != x for g, x in zip(m.groups(), w)): bad += 1; print("MISMATCH", name, f, "|", m[0], "| data:", w)
+            else: seen[f.replace("docs/story/", "")] += 1
+    print(f"{'ok' if seen else 'NOT FOUND':9} {name}: {' / '.join(str(x) for x in (want or (len(ban),)) if x)} in {sum(seen.values())} places" + (f" ({', '.join(seen)})" if seen else ""))
+if tests and tests <= said: bad += 1; print("MISMATCH tests: the write-ups say more than", said, "and this run has", tests)
+print("\nmismatches:", bad); sys.exit(bad > 0)
 ```
 
 ```text
-list rows 6150
-plants 1744
-lists 85
-  advice only 27 | law or federal 58 | both 0
-by effect {'on_law_list': 2421, 'advisory': 3123, 'sale_ban': 591, 'regulated': 15}
-kinds {'federal_noxious': 111, 'state_invasive_advisory': 3123, 'state_noxious': 2916}
-states with a quoted sale-ban line 13 AR CT FL ME MN MS MT NH NY OH PA TX UT
-sale-ban rows without quote 0
-places with their own list 49 | DC in it True | missing ['AZ', 'MA']
-rows with no printed date 2348
-lists by day read {'2026-12-20': 77, '2026-12-23': 8}
-California + federal: plants 517 | lists 4
-MN {'advisory': 311, 'sale_ban': 56, 'regulated': 6} 318
-swap places 49 | swap lists 1928
+list rows 6150 {'on_law_list': 2421, 'advisory': 3123, 'sale_ban': 591, 'regulated': 15}
+plants 1744 | lists 85 | by day read {'2026-12-20': 77, '2026-12-23': 8}
+states with a list 48 + DC True | sale ban with a quote 13 AR CT FL ME MN MS MT NH NY OH PA TX UT
+sale-ban rows with no quote 0 | rows with no printed date 2348
+California: plants 517 | lists 4 || Minnesota {'advisory': 311, 'sale_ban': 56, 'regulated': 6}
+swap places 49 | swap lists 1928 | offices ['CA', 'OR', 'WA'] | paste limit 50
+name reader set 1 [67, 15, 18] set 2 [88, 0, 12] set 2 with AI [89, 0, 11] | exact names [12, 0, 88] | app matcher [27, 9, 64]
+audit {'sellers_read': 6, 'listings_read': 15465, 'matched_to_usda_plant': 2181, 'on_a_state_law_list_by_resolver': 112, 'page_confirms_species': 74, 'page_blocks_every_listed_state': 32, 'open_and_sale_ban_in_force': 6, 'sale_ban_listings_by_shop_count': 3} | shops add up True
+research MN 6 of 62 sellers 4 low None | strict 2 loose 14
+research CA 3 of 175 sellers 2 low None | strict 1 loose 8
+research OR 3 of 133 sellers 2 low 1 | strict 1 loose 16
+research WA 4 of 132 sellers 4 low 3 | strict 3 loose 14
+research sellers 19 skipped 87 rows 500 | tests in this run 558
+
+ok        list rows: 6,150 in 4 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, page /method)
+ok        rows and plants: 6,150 / 1,744 in 1 places (DEVPOST.md)
+ok        lists: 85 in 14 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, README.md, video/narration.json, page /method)
+ok        states: 48 in 14 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, VIDEO.md, README.md, video/narration.json, page /method, page /extension)
+ok        sale-ban states: 13 in 3 places (DEVPOST.md, RUBRIC.md)
+ok        sale-ban states, in a sentence: 13 in 3 places (DEVPOST.md, JUDGE-QA.md, page /method)
+ok        California plants: 517 in 7 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /)
+ok        California lists: 4 in 3 places (RECORDING-SCRIPT.md, VIDEO.md, page /)
+ok        swap lists: 1,928 in 2 places (CLAIMS.md, DEVPOST.md)
+ok        audit 6 of 74: 6 / 74 in 10 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /audit)
+ok        audit 32 of 74: 32 / 74 in 5 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md)
+ok        audit shops: 3 / 6 in 3 places (CLAIMS.md, DEVPOST.md, page /audit)
+ok        audit listings read: 15,465 in 1 places (DEVPOST.md)
+ok        audit matched: 2,181 / 112 in 1 places (DEVPOST.md)
+ok        reader set 1: 67 / 15 / 18 in 10 places (CLAIMS.md, JUDGE-QA.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
+ok        reader set 1, slashes: 67 / 15 / 18 in 2 places (RUBRIC.md, VIDEO.md)
+ok        reader set 1 vs exact names: 67 / 12 in 2 places (DEVPOST.md)
+ok        exact names, slashes: 12 / 0 / 88 in 3 places (CLAIMS.md, RUBRIC.md, VIDEO.md)
+ok        exact names: 12 in 5 places (DEVPOST.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json)
+ok        reader set 2: 88 / 0 in 3 places (CLAIMS.md, DEVPOST.md, page /method)
+ok        reader set 2, slashes: 88 / 0 / 12 in 1 places (RUBRIC.md)
+ok        reader set 2 with AI: 89 / 0 / 11 in 1 places (page /method)
+ok        app matcher: 27 / 9 / 64 in 2 places (DEVPOST.md, JUDGE-QA.md)
+ok        app matcher, slashes: 27 / 9 / 64 in 2 places (DEVPOST.md, RUBRIC.md)
+ok        research MN: 6 / 62 in 6 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, page /data)
+ok        research CA: 3 / 175 in 6 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, page /data)
+ok        research OR: 1 / 3 / 133 in 3 places (CLAIMS.md, DEVPOST.md, page /data)
+ok        research WA: 3 / 4 / 132 in 3 places (CLAIMS.md, DEVPOST.md, page /data)
+ok        research sellers: 19 in 7 places (DEVPOST.md, JUDGE-QA.md, page /data)
+ok        research skipped: 87 in 2 places (DEVPOST.md, page /data)
+ok        research MN if stricter, looser: 2 / 14 in 1 places (DEVPOST.md)
+ok        report emails: 3 in 1 places (DEVPOST.md)
+ok        report emails, next: 3 in 1 places (DEVPOST.md)
+ok        paste limit: 50 in 4 places (CLAIMS.md, DEVPOST.md, README.md)
+ok        tests: 550 in 9 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, video/narration.json)
+ok        tests, exact: 550 in 4 places (RECORDING-SCRIPT.md, VIDEO.md, video/narration.json)
+
+mismatches: 0
 ```
 
 | # | Number as written | Where it is used | File (repo path unless marked) | How computed |
@@ -71,7 +169,7 @@ swap places 49 | swap lists 1928
 | N13 | **48** states and D.C. with native-swap lists (was 45), **1,928** (was 1,768) plant-and-state swap lists | How I built it | `public-data/live/swaps_by_state.json` | probe: key count 45, sum of per-state plant counts 1768 (FACTS F06, F07). Rechecked Dec 23 after ash and elm came out: same counts. ck1 080 added 40 each for AR, CO, DC and KS. Most flagged plants have no swap: in California 13 of the 517 do; over all places about 8% of plant-and-place pairs (rough count, ck1 140; don't publish the percent) |
 | N14 | **50** plants pasted at once | What it does | `lib/check.ts` → `MAX_LINES` | FACTS F45 |
 | N15 | I checked the Terms of **10** shops: **4** forbid bots, **2** wouldn't load (so 8 were read) | Challenges | `~/Hackathons/_data/cracklehacks/private-prep/SELLER-TERMS.md` (moved out of the repo) | FACTS F40–F42 The notes name shops, so they can't be linked or put in this repo |
-| N16 | **More than 550** automated tests (553 counted; was 445, 305, 225) · 161 in the Dec 22 video script · 122 in older drafts | How I built it, judge's map, video S10 | `tests/*.test.ts` | `npx vitest run` on next, Dec 23 2026 (ck1 070): 20 files, 200 passed. After ck1 080: 21 files, 225 tests. After ck1 100 (all branches together, Dec 23): 25 files, 305 tests. On next @ b1bd488 (ck6 085, Dec 23): 29 files, 445 tests. On next @ af8dcb0 (ck1 140, Dec 23): 35 files, 553 tests. The words say "more than 550" so they stay true when more tests are added. `video/narration.json` still says 445 |
+| N16 | **More than 550** automated tests (558 counted; was 553, 445, 305, 225) · 161 in the Dec 22 video script · 122 in older drafts | How I built it, judge's map, video S10 | `tests/*.test.ts` | `npx vitest run` on next, Dec 23 2026 (ck1 070): 20 files, 200 passed. After ck1 080: 21 files, 225 tests. After ck1 100 (all branches together, Dec 23): 25 files, 305 tests. On next @ b1bd488 (ck6 085, Dec 23): 29 files, 445 tests. On next @ af8dcb0 (ck1 140, Dec 23): 35 files, 553 tests. On `ck2-judge-bundle` (ck2 200, Dec 23): 36 files, 558 tests. The words say "more than 550" so they stay true when more tests are added. `video/narration.json` says it too since ck2 200 |
 | N17 | **18 months** (Dr. Huebner's study) | The app's Fix my cart card (`lib/swap-notes.ts`); no longer in the write-up | `docs/experts/EXPERTS.md` | her exact words, quoted in context |
 | N18 | **61%** of **1,285** invasive plants still sold, **1,330** sellers (Beaury et al. 2021) | Inspiration | cited paper, link opened by ck6 research step (see RUBRIC.md "Citations") | from the paper's abstract; see the citation note for the exact sentence |
 | N19 | **Dec 20 to 23, 2026** lists checked (was Dec 20; 8 lists were added Dec 23). The site footer prints the newest day, Dec 23. California's 4 lists are all Dec 20, so the 517 at the start of the video keeps Dec 20 | What it does, video | `public-data/live/bundle.json` → `read_on` on each row: 2026-12-20 for 77 lists, 2026-12-23 for the other 8 | the recount script above |

@@ -61,7 +61,7 @@ describe("Report this listing", () => {
     const d = reportDraft(v)!;
     expect(d.to).toBe("");
     expect(d.officePage).toBe(v.top!.source_url);
-    expect(d.body).toContain("The law says:");
+    expect(d.body).toContain("The state says:");
   });
   it("offers no report for advice-only or unlisted plants", () => {
     expect(reportDraft(verdictFor("English ivy", "CA", bundle, index))).toBeNull();

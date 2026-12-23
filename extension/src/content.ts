@@ -34,7 +34,7 @@ const BTN = `min-height:44px;margin:8px 8px 0 0;padding:8px 12px;border:0;border
 const BTN_ALT = `min-height:44px;margin:8px 8px 0 0;padding:8px 12px;border:0;border-radius:8px;background:#E6DDBC;color:#14180F;font:700 14px/1.2 ${TEXT};cursor:pointer;display:inline-flex;align-items:center;text-decoration:none`;
 const FIELD = `display:block;width:100%;box-sizing:border-box;min-height:44px;margin:2px 0 6px;padding:6px 8px;border:0;border-radius:6px;background:#FBF6E3;color:#14180F;font:16px/1.4 ${TEXT}`; // under 16px an iPhone zooms the page when you tap the box
 // The padding makes a link tall enough to tap without moving the text: 24px for a mouse, 44px on a phone. (position:relative keeps the next line from covering it.)
-const LINK = "color:#123A26;text-decoration:underline;text-underline-offset:3px;padding:3px 0";
+const LINK = "padding:3px 0;color:#123A26;text-decoration:underline;text-underline-offset:3px";
 const LINK_PHONE = "color:#123A26;text-decoration:underline;text-underline-offset:3px;padding:13px 0;position:relative";
 const lineRoom = () => (isPhone() ? ";padding:12px 0" : ""); // a line of its own for each link in a list
 const SMALL = "font-size:14px;margin-top:6px";

@@ -73,8 +73,8 @@ export function shownLimits(e: ListEntry): string[] {
   return kept.map(prettyDates);
 }
 
-/** "The law says" lead-in: a row that names only some kinds says so, so the quote never reads as covering every kind. */
-export const quoteLead = (e: ListEntry): string => (e.variety_only ? "The law says, for the kinds it names" : "The law says");
+/** Lead-in for a quoted line. "The state says", not "the law says": some quotes are from the state's own page about the rule, not the rule. A row that names only some kinds says so. */
+export const quoteLead = (e: ListEntry): string => (e.variety_only ? "The state says, for the kinds it names" : "The state says");
 
 const ISO_DAY = /\b(\d{4}-\d{2}-\d{2})\b/g;
 const prettyDates = (line: string): string => line.replace(ISO_DAY, (d) => formatAsOf(d));

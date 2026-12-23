@@ -1,6 +1,6 @@
 # Judge Q&A: the 10 hardest questions about Bad Seed
 
-**Numbers checked at 6a2e862** (branch `story-qa`). Line numbers are for that commit. If the data changes, check them again before using this page.
+**Numbers checked at 6a2e862** (branch `story-qa`). Line numbers are for that commit, except `extension/src/content.ts`, found again on Dec 23 (ck2 200). If the data changes, check them again before using this page.
 
 Each answer is meant to be said out loud in well under a minute. The proof under it is for looking up, not for reading out.
 In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" means `public-data/live/bundle.json`, the data the site and the extension both use.
@@ -127,15 +127,15 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 **Proof**
 - It runs only on the button press: `extension/src/popup.ts:23`. Its permissions are `storage`, `activeTab` and `scripting`, with no standing access to any site: `extension/manifest.json:6`.
-- What it reads: the page's product data, its title, its heading and a labelled botanical name (`extension/src/content.ts:56`). It "never sends anything" (`extension/src/content.ts:3`), and the lists ship inside it (`extension/src/content.ts:15`).
-- It prints "I read this as: ..." so you can catch a misread (`extension/src/content.ts:233`), then each list row with a link and its date, or "no date printed" (`extension/src/content.ts:251`, `lib/copy.ts:90`).
+- What it reads: the page's product data, its title, its heading and a labelled botanical name (`extension/src/content.ts:59`). It "never sends anything" (`extension/src/content.ts:3`), and the lists ship inside it (`extension/src/content.ts:15`).
+- It prints "I read this as: ..." so you can catch a misread (`extension/src/content.ts:236`), then each list row with a link and its date, or "no date printed" (`extension/src/content.ts:256`, `lib/copy.ts:90`).
 - Site and extension share one verdict function: `lib/verdict.ts:29`. Tests compare their answers on every common name of a listed plant in 6 states (CA, NY, CT, OH, FL, MN): `tests/site-ext-agree-1.test.ts` to `tests/site-ext-agree-6.test.ts`.
-- Report drafts say "I never send it": `extension/src/content.ts:140`. An office email is filled in for 3 states (`lib/offices.ts:7`).
+- Report drafts say "I never send it": `extension/src/content.ts:143`. An office email is filled in for 3 states (`lib/offices.ts:7`).
 - Tested on 10 saved product pages from 2 shop layouts, cut down and made anonymous: `tests/extension/pages.test.ts:12`.
 
-**If they push:** If a title has both names, like "Tree of Heaven (Ailanthus altissima)", the extension says "Can't tell" too (question 2). The card has a button called "Fix my cart". It only suggests plants and copies a list for you (`extension/src/content.ts:129`). My made-up demo shop shows the card without a button press, because the page loads the same script itself (`extension/src/content.ts:2`).
+**If they push:** If a title has both names, like "Tree of Heaven (Ailanthus altissima)", the extension says "Can't tell" too (question 2). The card has a button called "Fix my cart". It only suggests plants and copies a list for you (`extension/src/content.ts:132`). My made-up demo shop shows the card without a button press, because the page loads the same script itself (`extension/src/content.ts:2`).
 
-**Don't say:** "It works on every shop." Two layouts are tested. On a page with no readable plant name it says "Can't tell", or shows no card at all (`extension/src/content.ts:290`).
+**Don't say:** "It works on every shop." Two layouts are tested. On a page with no readable plant name it says "Can't tell", or shows no card at all (`extension/src/content.ts:295`).
 
 ---
 
@@ -160,7 +160,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Proof**
 - Not in the store: the write-up tells people to use Developer mode and "Load unpacked" (`docs/story/DEVPOST.md`, "The real extension"), and lists the store under "What's next" (same file).
 - Arizona and Massachusetts have no rows of their own in the bundle. What I tried is in `data/state-lists.json`, `not_loaded`. Test: `tests/state-lists.test.ts:148`.
-- Places missing one list: `missing_lists` in the bundle, 23 entries (AL, AR, CO, CT, DC, HI, ID, IN, KS, KY, LA, ME, MN, MS, NM, NV, OK, OR, RI, TN, UT, WI, WY). For 8 of them it's the weed-law list. When a result there is clean or only advice, the card says which list is missing (`extension/src/content.ts:256`).
+- Places missing one list: `missing_lists` in the bundle, 23 entries (AL, AR, CO, CT, DC, HI, ID, IN, KS, KY, LA, ME, MN, MS, NM, NV, OK, OR, RI, TN, UT, WI, WY). For 8 of them it's the weed-law list. When a result there is clean or only advice, the card says which list is missing (`extension/src/content.ts:261`).
 - 23 is what the app marks, not every gap: IL, MI, ND, NH, NJ, NY, SD, TX have no advice list loaded, and the app doesn't mark them.
 - Lists on a schedule: `docs/story/DEVPOST.md`, "What's next". No botanist: `data/research/methods-note.md:59`.
 - "Can't tell" on 64 of 100 test titles, and no error rate on real shop pages: question 2.
