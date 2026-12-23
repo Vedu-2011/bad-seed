@@ -302,7 +302,18 @@ export function replaceItem(text: string, at: number, replacement: string, check
   }).join("\n");
 }
 
+/** Reading one title asks for the same stretches many times, so the last few thousand keys are kept. */
+const keys = new Map<string, string>();
 export function normalizeKey(name: string): string {
+  let key = keys.get(name);
+  if (key === undefined) {
+    if (keys.size >= 5000) keys.clear();
+    keys.set(name, (key = keyOf(name)));
+  }
+  return key;
+}
+
+function keyOf(name: string): string {
   return cleanPlantName(name).toLowerCase().replace(/\bu\. ?s\.(?: ?a\.)?/g, "us").replace(/[‘’']/g, "").replace(/[^a-z0-9× ]+/g, " ").replace(/\bssp\b/g, "subsp").replace(/\s+/g, " ")
     .replace(/([a-z]{3,}) (?:x|×) (?=[a-z]{3,})/g, "$1 ×").trim(); // "Typha x glauca" = "Typha ×glauca"
 }

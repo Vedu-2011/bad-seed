@@ -273,6 +273,12 @@ describe("words about one plant don't hide its answer", () => {
     ["OR", "English Ivy 4 inch pot", "LAW"],
     ["OR", "English Ivy, 4 inches", "LAW"],
     ["OR", "English Ivy 4 in. pot", "LAW"],
+    ["OR", "Buddleja davidii with purple blossoms", "LAW"],
+    ["OR", "Buddleja davidii with healthy plant", "LAW"],
+    ["OR", "Buddleja davidii with flowering plants", "LAW"],
+    // but a word in front of that common name is a second kind, so neither one's exemption counts
+    ["PA", "Rhamnus frangula 'Fine Line' Columnaris Glossy Buckthorn", "VAR"],
+    ["NJ", "Berberis thunbergii 'Aurea' Atropurpurea Japanese Barberry", "VAR"],
   ])("%s: %s → %s", (state, title, rung) => {
     for (const index of [site, extension]) expect(verdictFor(cleanPlantName(title), state, bundle, index).rung).toBe(rung);
   });

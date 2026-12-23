@@ -143,24 +143,35 @@ function rowsForPlant(symbol: string, name: string, state: string, bundle: DataB
   return allRowsForPlant(symbol, name, state, bundle, today).filter((e) => !isSeedOnly(e));
 }
 
+/** A state's rows plus the federal ones, picked out once per data file: a page asks about the same state for every title on it. */
+const stateRows = new WeakMap<ListEntry[], Map<string, ListEntry[]>>();
+function rowsInState(entries: ListEntry[], state: string): ListEntry[] {
+  const byState = stateRows.get(entries) ?? new Map<string, ListEntry[]>();
+  stateRows.set(entries, byState);
+  const rows = byState.get(state) ?? entries.filter((e) => e.state === state || e.state === "US");
+  byState.set(state, rows);
+  return rows;
+}
+
 function allRowsForPlant(symbol: string, name: string, state: string, bundle: DataBundle, today: string): ListEntry[] {
   const rel = relativesFor(bundle);
   const lower = name.toLowerCase();
   const parts = lower.split(/\s+/);
   // A row whose "comes off the list" day has passed no longer counts.
-  const inState = (e: ListEntry) => (e.state === state || e.state === "US") && stillListed(e, today);
+  const entries = rowsInState(bundle.entries, state);
+  const listed = (e: ListEntry) => stillListed(e, today);
   // For a variety, its species' rows count in full.
   const species = new Set(parts.length > 2 ? rel.byName.get(parts.slice(0, 2).join(" ")) ?? [] : []);
   const own = new Set([symbol, ...species]);
-  const rows = bundle.entries.filter((e) => own.has(e.usda_symbol) && inState(e));
+  const rows = entries.filter((e) => own.has(e.usda_symbol) && listed(e));
   // A list may name a whole genus (Tamarix spp.); only those rows carry down to a species.
   const genusName = name.split(/\s+/)[0];
   const genusSyms = new Set(parts.length > 1 ? (rel.byName.get(parts[0]) ?? []).filter((g) => !own.has(g)) : []);
-  const fromGenus = bundle.entries
-    .filter((e) => genusSyms.has(e.usda_symbol) && inState(e))
+  const fromGenus = entries
+    .filter((e) => genusSyms.has(e.usda_symbol) && listed(e))
     .flatMap((e) => genusRowFor(e, genusName, name) ?? []);
-  const kids = bundle.entries
-    .filter((e) => !own.has(e.usda_symbol) && !genusSyms.has(e.usda_symbol) && inState(e) && (rel.nameOf.get(e.usda_symbol) ?? "").toLowerCase().startsWith(`${lower} `))
+  const kids = entries
+    .filter((e) => !own.has(e.usda_symbol) && !genusSyms.has(e.usda_symbol) && listed(e) && (rel.nameOf.get(e.usda_symbol) ?? "").toLowerCase().startsWith(`${lower} `))
     .map((e): ListEntry => ({
       ...e, variety_only: true,
       limits: [...(e.limits ?? []), `This row names ${rel.nameOf.get(e.usda_symbol)}, one kind of ${name}.`],

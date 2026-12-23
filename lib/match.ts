@@ -34,7 +34,7 @@ interface Hit { taxon: Taxon; how: How; kind: Kind }
 export type NameOnly = [string, string, string[], string[]];
 
 /** Common names end in these too, but so does "with purple flowers": parts of a plant, colors and loose words. */
-const NOT_PLANT_WORD = /^(?:(?:flower|root|fruit|leaf|eye|edge|berry|star|thorn|heart|cone|bell|trumpet|button|ear|tail|foot|head|tongue|beard|seed|pod|spike|tree|bush|shrub|vine|weed|plant|cultivar)s?|leaves|berries|varieties|variety|red|gold|white|orange|pink|purple|blue|silver|yellow|green|black|beauty|glory|spring|breath|lace|clock|ladder|glass|pipe|not)$/;
+const NOT_PLANT_WORD = /^(?:(?:flower|blossom|bloom|plume|root|fruit|leaf|eye|edge|berry|star|thorn|heart|cone|bell|trumpet|button|ear|tail|foot|head|tongue|beard|seed|pod|spike|tree|bush|shrub|vine|weed|plant|cultivar)s?|leaves|berries|varieties|variety|red|gold|white|orange|pink|purple|blue|silver|yellow|green|black|beauty|glory|spring|breath|lace|clock|ladder|glass|pipe|moss|bark|cream|lime|not)$/;
 export function buildIndex(taxa: Taxon[], extra: NameOnly[] = [], cultivars: CultivarData = DEFAULT_CULTIVARS): NameIndex {
   const byKey: NameIndex["byKey"] = new Map();
   const sciKeys = new Set<string>();
@@ -383,7 +383,7 @@ function isOtherShortLatin(rest: string, genus: string, plant: Taxon, index: Nam
 }
 
 /** "with spider plant", but not "with live plant" or "with 2 plants". */
-const SOME_PLANT = /\b(?:with|plus)\s+(?:\S+\s+)*?(?!(?:live|potted|rooted|starter|one|each|\d+)\s)\p{L}+ plants?$/iu;
+const SOME_PLANT = /\b(?:with|plus)\s+(?:\S+\s+)*?(?!(?:live|potted|rooted|starter|healthy|mature|established|flowering|blooming|large|small|young|strong|free|one|each|\d+)\s)\p{L}+ plants?$/iu;
 /**
  * "Hedera helix with Boston fern", "Acer rubrum not Norway maple": another plant after the first one. "with pot", "with Purple Flowers" and
  * "not subsp. americanus" are the same plant. Quoted cultivars are already out, so "not 'Aurea'" is only "not" here, and that is no kind I know.
@@ -433,11 +433,13 @@ function agree(reads: Read[], index: NameIndex): NameMatch | "conflict" | null {
   const varieties = distinct(sure.slice(0, from).map((m) => m.variety_text));
   const late = sure.slice(from).map((m) => m.variety_text);
   // Some cultivars are old Latin names too ("Berberis thunbergii Atropurpurea"), so a third word counts as one here.
-  const ownWords = (m: NameMatch) => m.cultivar_text ?? (isLatin(m, index) ? m.input_text.split(/\s+/).slice(2).join(" ") : "");
+  // The plant's own name said again is no kind of it ("Caragana arborescens 'Pendula' (Siberian Peashrub)"), but a word before it can be
+  // ("Rhamnus frangula Columnaris Glossy Buckthorn").
+  const isOwnName = (words: string) => lookup(normalizeKey(words), index).hit?.taxon.usda_symbol === best.usda_symbol;
+  const ownWords = (m: NameMatch) =>
+    m.cultivar_text && !isOwnName(m.cultivar_text) ? m.cultivar_text : isLatin(m, index) ? m.input_text.split(/\s+/).slice(2).join(" ") : "";
   const named = varieties.length || late.some(Boolean) || sure.some((m) => m.cultivar_text);
   const { variety_text: _, cultivar_text: __, ...plant } = best;
-  // The plant's own name said again is no kind of it ("Caragana arborescens 'Pendula' (Siberian Peashrub)").
-  const isOwnName = (words: string) => lookup(normalizeKey(words), index).hit?.taxon.usda_symbol === best.usda_symbol;
   const kinds = named ? [...sure.map(ownWords), ...late].filter((c) => c && !isOwnName(c)) : [];
   return { ...plant, ...varietyWords(varieties, kinds) };
 }
