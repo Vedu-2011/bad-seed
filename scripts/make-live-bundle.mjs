@@ -9,6 +9,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { rekey } from "./rekey.mjs";
+import { addStateLists, keepSwaps, STATE_LISTS } from "./add-state-lists.mjs";
 
 const ROOT = process.env.DATA_ROOT ?? path.join(os.homedir(), "Hackathons/_data/cracklehacks");
 const OUT = "public-data/live";
@@ -107,20 +108,17 @@ for (const e of ck2Entries) {
 if (joinMiss.length) console.warn("rows not joined (dropped):", joinMiss.length, joinMiss.slice(0, 3));
 
 // Rows that name one species or hybrid but were filed under the genus go to that plant (scripts/rekey-rules.json).
-const { taxa: coreTaxa, entries } = rekey(ck2.taxa, joined, other);
+const rekeyed = rekey(ck2.taxa, joined, other);
+// Official state lists read after ck4's export (data/state-lists.json).
+const { taxa: coreTaxa, entries } = addStateLists(rekeyed.taxa, rekeyed.entries, other);
 
 const listed = new Set(entries.map((e) => e.usda_symbol));
 const states = [...new Set(entries.map((e) => e.state))].filter((s) => s !== "US").sort();
 
 // swaps: keep only listed plants, per state we offer, and never a genus in lib/swap-exclude.json (ash: emerald ash borer).
-const neverSwap = new Set(Object.keys(JSON.parse(fs.readFileSync("lib/swap-exclude.json", "utf8")).genera));
-const genusBySymbol = new Map(coreTaxa.map((t) => [t.usda_symbol, t.accepted_name.replace(/^[×x]\s*/, "").split(" ")[0]]));
 const swaps = {};
 for (const s of states) {
-  const m = swapsByState[s] ?? {};
-  const kept = Object.fromEntries(Object.entries(m)
-    .map(([k, v]) => [k, v.filter((sym) => !neverSwap.has(genusBySymbol.get(sym)))])
-    .filter(([k, v]) => listed.has(k) && v.length));
+  const kept = keepSwaps(swapsByState[s], listed, coreTaxa);
   if (Object.keys(kept).length) swaps[s] = kept;
 }
 
@@ -132,7 +130,7 @@ const bundle = {
   taxa: coreTaxa.map(pick),
   entries,
   swaps: [],
-  missing_lists: Object.fromEntries(states.filter((s) => missing[s]).map((s) => [s, missing[s]])),
+  missing_lists: { ...Object.fromEntries(states.filter((s) => missing[s]).map((s) => [s, missing[s]])), ...STATE_LISTS.still_missing },
 };
 const namesOther = other.filter((t) => !coreSyms.has(t.usda_symbol)).map((t) => [t.usda_symbol, t.accepted_name, t.synonyms, t.common_names]);
 
