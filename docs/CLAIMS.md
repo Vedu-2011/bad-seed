@@ -2,7 +2,7 @@
 
 Checked Wed Dec 23 2026 on `next` @ `833b502` (branch `ck6-claims-audit`). Nothing else in the repo was changed.
 
-**What I read:** `docs/story/DEVPOST.md` (the newest write-up), `docs/story/VIDEO.md` (script v3),
+**What I read:** `docs/story/DEVPOST.md` (the newest write-up), `docs/story/VIDEO.md` (script v4),
 `docs/story/RECORDING-SCRIPT.md` and `video/narration.json`. These replace nothing in `docs/story/CLAIMS.md`, which is the older
 map without a status.
 
@@ -60,9 +60,9 @@ The times in the judge's map moved.
 
 | Claim | Where it appears | Proof | Status |
 |---|---|---|---|
-| A Chrome extension that tells you on the shop page | D9, D63, R4 | `extension/src/content.ts`, `extension/manifest.json:6-8`; `tests/extension/pages.test.ts` (36 tests) | PROVEN |
-| The Bad Seed card flags a plant on screen by 0:03, with 517 in the same shot | R1, S2 | In the recorded clip (`s2-flag.mp4`, outside this repo) the card with the red chip is up at about 2.8 seconds. The 517 isn't on the picture yet: that's a change in `video/`, with steps in `docs/story/RECORDING-SCRIPT.md`, "For the planner" | STALE |
-| My Chrome extension flagged one on this demo shop | R3, S2 | The demo shop runs the extension's own file, `content.js`, on the page (`public/bad-seed-content.js`, copied by `npm run ext:build`), so the card shows without installing anything. If a judge asks, say that | PROVEN |
+| A Chrome extension that tells you on the shop page | D9, D63, R3 | `extension/src/content.ts`, `extension/manifest.json:6-8`; `tests/extension/pages.test.ts` (36 tests) | PROVEN |
+| The Bad Seed card flags a plant on screen by 0:03, with 517 in the same shot | R1, S2 | In the recorded clip (`s2-flag.mp4`, outside this repo) the card with the red chip is up at about 2.8 seconds. The 517 isn't on the picture yet: that's a change in `video/`, with steps in `docs/story/RECORDING-SCRIPT.md`, "For the planner". That clip has to be recorded again too, to fit the new lines | STALE |
+| Bad Seed, my Chrome extension, flagged one on this demo shop | R3, S2 | The demo shop runs the extension's own file, `content.js`, on the page (`public/bad-seed-content.js`, copied by `npm run ext:build`), so the card shows without installing anything. If a judge asks, say that | PROVEN |
 | No sign-in anywhere | D26 | No login page or account code in `app/`; live pages open with no login (checked Dec 23) | PROVEN |
 | Tree of heaven in California: "On California's noxious weed list", two list rows | D27-28, R4-6, S2 | Recount: AIAL in CA has the CDFA CCR 4500 row (law) and the Cal-IPC row (advice). `lib/copy.ts:10`; `docs/JUDGE-WALK.md:83` | PROVEN |
 | ...each with its source and **date** | D29 | Both rows now show the day I read them; the Cal-IPC row says "no date printed" first (`lib/copy.ts:92,99-102`) | PROVEN |
@@ -137,7 +137,7 @@ the app only says "banned" once the rule's exact line is in its data. `/audit` a
 | Minnesota: 6 of 62, from 4 sellers | D18, D136, D163 | `data/research/stats.json:19,28,29` | PROVEN |
 | ...4 prohibited or restricted, 2 specially regulated | D136 | `data/research/stats.json:31-35`; `app/data/page.tsx:64` | PROVEN |
 | Minnesota would be 2 or 14 under other shipping rules | D142-143 | `data/research/stats.json:105,111` | PROVEN |
-| California: 3 of 175, from 2 sellers | D18, D137, D163 | `data/research/stats.json:117,123,124` | PROVEN |
+| California: 3 of 175, from 2 sellers | D18, D137, D163 | `data/research/stats.json:118,124,125` | PROVEN |
 | California's list is not by itself a ban on sales | D137 | `app/data/page.tsx:71` | PROVEN |
 | Oregon: 1 to 3 of 133, from 1 to 2 sellers, with the seed caveat | D138 | `data/research/stats.json:181-259` (on `next` now) | PROVEN |
 | Washington: 3 to 4 of 132, from 3 to 4 sellers, with the fennel caveat | D139 | `data/research/stats.json:263-361` (on `next` now) | PROVEN |
