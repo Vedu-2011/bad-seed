@@ -55,7 +55,7 @@ export const EXPERTS: readonly ExpertNote[] = [
   {
     id: "tippery",
     who: "Prof. Nicholas Tippery",
-    role: "University of Wisconsin–Whitewater. I asked about telling knotweeds apart. Email, December 2026.",
+    role: "University of Wisconsin–Whitewater. Advice about knotweeds. Email, December 2026.",
     date: "2026-12-21",
     said: "Knotweed species and their hybrids are hard to tell apart without a DNA test, and all of them are invasive in North America. Prof. Tippery told me lumping all three together “would be a good solution.”",
     changed: "my data still has Japanese knotweed, giant knotweed and their hybrid as three separate plants. A state that lists only one can come back clean for the other two. If one of them is on your state's list, treat all three the same way.",
