@@ -58,7 +58,7 @@ TARGET_LUFS = -14.0
 TRUE_PEAK = -1.5
 
 # Where each card sits inside cards.mp4 (must match the data-start/data-duration in video/cards/index.html).
-CARD_WINDOWS = {"s8-proof": (0.0, 19.24), "s11-end": (19.24, 28.42)}
+CARD_WINDOWS = {"s8-proof": (0.0, 18.1), "s11-end": (18.1, 26.9)}
 REC_CLIPS = {
     "s2-flag": "s2-flag.mp4", "s3-state": "s3-state.mp4", "s4-advice": "s4-advice.mp4", "s5-fix": "s5-fix.mp4",
     "s6-report": "s6-report.mp4", "s7-canttell": "s7-canttell.mp4", "s9-audit": "s9-audit.mp4",
@@ -427,6 +427,7 @@ def compose(voice_arg: str | None, out: Path, keep: bool = False, cut: bool = Fa
     voice = None
     if voice_arg:
         vp = Path(voice_arg).expanduser()
+        cut = cut and vp.is_dir()  # one long file is always trimmed here, so it has no quiet lead
         voice = voice_from_folder(vp, want, cut) if vp.is_dir() else voice_from_long_file(vp, want)
     lead = VOICE_LEAD if voice and cut else 0.0
     durs = {n: len(read_mono(p)) / SR - 2 * lead for n, p in voice.items()} if voice else {}

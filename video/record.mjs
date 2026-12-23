@@ -168,10 +168,10 @@ async function shopScene(ctx, name, path, act, fromList = null) {
   await page.addInitScript(CURSOR_JS);
   await page.goto(BASE + path);                            // warm cache: fonts, bundle, plant data
   await page.waitForSelector(CARD, { timeout: 15000 });
-  await page.goto(BASE + "/demo-shop");
-  await page.waitForLoadState("networkidle");
   const r = new Recorder(page, name);
   if (fromList) {
+    await page.goto(BASE + "/demo-shop");
+    await page.waitForLoadState("networkidle");
     r.pos = { x: 960, y: 440 };   // on the Tree of Heaven picture: the 517 panel (compose.py) must not hide the cursor
     await page.mouse.move(r.pos.x, r.pos.y);
     await r.start();
@@ -179,8 +179,10 @@ async function shopScene(ctx, name, path, act, fromList = null) {
     await r.click(`a:has-text("${fromList}")`, 1000);
     await page.waitForURL("**" + path);
   } else {
+    // already on the plant page: starting on the list made it flash for a few frames at every cut
+    await page.waitForLoadState("networkidle");
+    await page.mouse.move(r.pos.x, r.pos.y);
     await r.start();
-    await page.goto(BASE + path);
   }
   await page.waitForSelector(CARD, { timeout: 15000 });
   await page.mouse.move(r.pos.x, r.pos.y);
@@ -240,7 +242,7 @@ const SCENES = {
     await r.moveToEl(`${CARD} :is(a,button):has-text("Open in my email app")`, 900);
   }),
   "s7-canttell": (ctx) => shopScene(ctx, "s7-canttell", "/demo-shop/mystery-vine", async (r) => {
-    await r.until(lineAt(17) + 2.9);   // "it says can't tell"
+    await r.until(lineAt(17) + 2.0);   // "it says can't tell"
     await r.toChip(1000);
   }),
   // 1:47 — the shop audit: the "6 of 74" headline, the full sentence, then the "does and doesn't show" fold.

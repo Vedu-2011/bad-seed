@@ -181,7 +181,7 @@
      "n": 17,
      "say": "When it can't match a name to exactly one plant, it says can't tell, instead of guessing.",
      "cap": "When it can't match a name to exactly one plant, it says “Can't tell” instead of guessing.",
-     "sec": 5.9
+     "sec": 5.04
     }
    ]
   },
@@ -199,7 +199,7 @@
      "n": 19,
      "say": "I tested the name reader from my shop audit on 100 made-up titles it had never seen.",
      "cap": "I tested the name reader from my shop audit on 100 made-up titles it had never seen.",
-     "sec": 7.88
+     "sec": 6.74
     },
     {
      "n": 20,
@@ -277,7 +277,7 @@
      "n": 29,
      "say": "Bad Seed. Know what you're planting before you buy it.",
      "cap": "Bad Seed. Know what you're planting before you buy it.",
-     "sec": 3.55
+     "sec": 3.17
     },
     {
      "n": 30,
