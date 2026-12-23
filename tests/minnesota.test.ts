@@ -49,6 +49,20 @@ describe("Minnesota's official noxious weed list", () => {
     }
     expect(v("Euonymus alatus 'Compactus'").rung).toBe("BAN");
   });
+  it.each(["Euonymus alatus 'NCEA1' FIRE BALL SEEDLESS®", "Euonymus alatus 'NCEA1' Fire Ball Seedless", "Euonymus alatus Fire Ball Seedless® 'NCEA1' PP28,641", "Fire Ball Seedless® Burning Bush", "Berberis thunbergii 'UCONNBTCP4N' Crimson Cutie", "Berberis thunbergii 'NCBT1' SUNJOY MINI MAROON", "Berberis thunbergii 'UCONNBTB039' Mr. Green Genes"])("%s: an exempt variety sold under both of its names is still exempt", (name) => {
+    const x = v(name);
+    expect(x.rung).toBe("ADV");
+    expect(x.reason).toMatch(/exempt variety/);
+  });
+  it("a name that only shares some words with an exempt variety is not exempt", () => {
+    for (const name of ["Euonymus alatus 'Fire Ball'", "Euonymus alatus 'Seedless'", "Burning bush Fire Ball", "Euonymus alatus 'Compactus' Fire Ball"]) expect([name, v(name).rung]).toEqual([name, "BAN"]);
+    expect(v("Berberis thunbergii 'Aurea'", "NJ").reason).toMatch(/exempt variety/);
+    expect(v("Berberis thunbergii 'Aurea Nana'", "NJ").reason).not.toMatch(/exempt variety/); // another plant than 'Aurea'
+    expect(v("Miscanthus sinensis 'NCMS1' My Fair Maiden", "NJ").reason).toMatch(/exempt variety/); // the code name is enough
+  });
+  it("wild carrot's row says garden carrot is the same species", () => {
+    expect(v("Wild carrot").top!.limits!.join(" ")).toMatch(/Garden carrot is the same species/);
+  });
   it("no longer says the noxious weed list is missing, and says the water-plant list is", () => {
     expect(bundle.missing_lists!.MN.map((m) => m.kind)).toEqual(["water"]);
   });
@@ -59,7 +73,7 @@ describe("eastern burning bush is the native wahoo", () => {
   const ext = expandBundle(JSON.stringify(compactBundle({ ...bundle, name_only: nameOnlyFor(bundle, other) }, {}))).bundle;
   const extIndex = indexFor(ext);
   it.each(["MN", "CA", "PA", "WI", "MA"])("%s: never reads as Euonymus alatus, on the site or in the extension", (st) => {
-    for (const name of ["Eastern burning bush", "eastern burningbush", "Eastern Burning Bush"]) {
+    for (const name of ["Eastern burning bush", "eastern burningbush", "Eastern Burning Bush", "Eastern Wahoo Burning Bush", "Wahoo Burning Bush", "Native Wahoo Burning Bush", "Native Eastern Burning Bush"]) {
       const x = v(name, st);
       expect([x.name, x.rung]).toEqual(["Euonymus atropurpureus", "NL"]);
       const y = verdictFor(name, st, ext, extIndex, "2026-12-23");
@@ -70,9 +84,9 @@ describe("eastern burning bush is the native wahoo", () => {
     for (const name of ["Burning bush", "Winged burning bush"]) expect(v(name).name).toBe("Euonymus alatus");
   });
   it("an origin word alone is never read as a variety of a listed plant", () => {
-    for (const name of ["Native burning bush", "American burning bush"]) {
+    for (const name of ["Native burning bush", "American burning bush", "North American Burning Bush", "US Native Burning Bush", "U.S. Native Burning Bush", "Indigenous burning bush"]) {
       expect(v(name).rung).toBe("CT");
-      expect(v(name).reason).toMatch(/different plant/);
+      expect(v(name).reason).toMatch(/different plant.*The plant without that word is Euonymus alatus: banned from sale in Minnesota\./);
     }
     expect(v("Pink Cascade Butterfly Bush", "OR").usda_symbol).toBe("BUDA2"); // a trade name still is
   });

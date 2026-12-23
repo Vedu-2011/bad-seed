@@ -42,7 +42,7 @@ To load the extension from source, run `npm run ext:build`, open `chrome://exten
 - `extension/`: the Chrome extension (Manifest V3)
 - `lib/`: the name matcher, the verdict rules and the wording, shared by the site and the extension
 - `public-data/live/`: the plant and list data the app uses
-- `data/state-lists.json`: lists for five states and Washington, D.C. that I read by hand, line by line (loaded by `scripts/add-state-lists.mjs`)
+- `data/state-lists.json`: lists for six states and Washington, D.C. that I read by hand, line by line (loaded by `scripts/add-state-lists.mjs`)
 - `scripts/benchmark/`: the name-reading test, with [how to rerun it](scripts/benchmark/README.md)
 - `tests/`: automated tests
 

@@ -5,7 +5,7 @@ import { normalizeKey, type TwoReadings } from "./clean";
 import { dateSentence, stillListed, todayISO } from "./dates";
 import { stateName } from "./states";
 import NATIVE_KINDS from "./native-kinds.json";
-import { CULTIVAR_LINE, cultivarKey, DEFAULT_CULTIVARS, findCultivar, isException, lawCultivarRule, type CultivarData, type CultivarRow } from "./cultivars";
+import { CULTIVAR_LINE, DEFAULT_CULTIVARS, exemptNameIn, findCultivar, isException, lawCultivarRule, type CultivarData, type CultivarRow } from "./cultivars";
 
 const LEGACY: Record<Rung, VerdictResult> = {
   BAN: "Illegal here", LAW: "Illegal here", VAR: "Illegal here", REG: "Illegal here",
@@ -258,12 +258,13 @@ function verdictParts(match: NameMatch, state: string, bundle: DataBundle, index
   if (match.kind_of) return unknownKind(match, match.kind_of, state, bundle, index, today);
   if (!match.usda_symbol) {
     const candidates = match.candidates?.length ? candidatesFor(match.candidates, state, bundle, index, today) : [];
-    const reason = candidates.length
+    const near = match.near ? candidatesFor([match.near], state, bundle, index, today)[0] : undefined;
+    const reason = near ? `${match.confidence_note} The plant without that word is ${near.name}: ${near.words}.` : candidates.length
       ? `That name fits ${candidates.length === MAX_CANDIDATES && (match.candidates?.length ?? 0) > MAX_CANDIDATES ? "several" : candidates.length} plants, so I won't guess. ${candidates.map((c) => `${c.name}: ${c.words}.`).join(" ")} Type the scientific name to check one.`
       : match.confidence_note;
     return {
       ...base, rung: "CT", result: "Can't tell", usda_symbol: null, name: "", common_name: "", entries: [], top: null, reason,
-      ...(candidates.length ? { candidates } : {}), ...(match.suggestion ? { suggestion: match.suggestion } : {}),
+      ...(candidates.length ? { candidates } : near ? { candidates: [near] } : {}), ...(match.suggestion ? { suggestion: match.suggestion } : {}),
     };
   }
   const taxon: Taxon | undefined = index?.bySymbol.get(match.usda_symbol);
@@ -343,10 +344,9 @@ const NOT_LISTED = /^These varieties are not listed: (.+)$/;
  */
 function exemptCultivar(e: ListEntry, cultivar: string): string {
   if (!cultivar) return "";
-  const want = cultivarKey(cultivar);
   for (const l of e.limits ?? []) {
     const m = NOT_LISTED.exec(l);
-    const hit = m?.[1].split(/,\s*/).find((c) => cultivarKey(c) === want);
+    const hit = m && exemptNameIn(m[1].split(/,\s*/), cultivar);
     if (hit) return hit;
   }
   const rule = lawCultivarRule(e, cultivar);

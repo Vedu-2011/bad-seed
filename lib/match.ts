@@ -307,7 +307,7 @@ function headMatch(words: string[], typed: string[], index: NameIndex): Omit<Nam
 
 const MAX_VARIETY_WORDS = 3;
 /** Words that often mark a different plant, not a variety: "native burning bush" is not a kind of the invasive one. */
-const ORIGIN = /^(?:native|american|eastern|western|northern|southern|canadian)$/i;
+const ORIGIN = /^(?:native|indigenous|american|north|eastern|western|northern|southern|canadian|us|u|s|usa)$/i;
 /**
  * Shop titles often put a trade name before the plant type: "Pink Cascade Butterfly Bush".
  * If the last 2+ words are a COMMON name for exactly one plant and at most 3 words come before it, check that plant
@@ -331,7 +331,7 @@ function tailMatch(words: string[], typed: string[], index: NameIndex, quoted: s
       }
       const plantType = shown.slice(start).join(" ").toLowerCase();
       if (words.slice(0, start).every((w) => ORIGIN.test(w))) {
-        return { proposed_name: "", usda_symbol: null, how: "none", confidence_note: `“${variety}” in front of “${plantType}” can mean a different plant, often a native one, so I won't guess. Type the scientific name to check it.` };
+        return { proposed_name: "", usda_symbol: null, how: "none", near: r.hit.taxon.usda_symbol, confidence_note: `“${variety}” in front of “${plantType}” can mean a different plant, often a native one, so I won't guess. Type the scientific name to check it.` };
       }
       return {
         proposed_name: r.hit.taxon.accepted_name, usda_symbol: r.hit.taxon.usda_symbol, how: "exact", variety_text: variety,
@@ -376,9 +376,10 @@ export function nameOnlyFor({ taxa, entries }: Pick<DataBundle, "taxa" | "entrie
     const [sym, name, synonyms, commons] = plant;
     if (kept.has(sym)) return [plant];
     const misread = (n: string) => {
-      const as = matchName(n, index, { suggest: false }).usda_symbol;
+      const { usda_symbol: as, near } = matchName(n, index, { suggest: false });
       // A kind of a listed plant the extension doesn't have reads "Can't tell" there and has an answer on the site, so it needs the name too.
-      return as ? as !== sym : belowSpecies(n, normalizeKey(n).split(" "), index)?.key === null;
+      // So does "western red columbine", a plant of its own, once "red columbine" is there.
+      return as ? as !== sym : !!near || belowSpecies(n, normalizeKey(n).split(" "), index)?.key === null;
     };
     const old = commons.some(isShared) ? synonyms : synonyms.filter(misread);
     const common = commons.filter((c) => isShared(c) || misread(c));

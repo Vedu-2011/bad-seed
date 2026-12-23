@@ -28,7 +28,7 @@ for (const [view, opt] of Object.entries(VIEWS)) { if (only && only !== view) co
         if (c.clip !== "auto") continue; if ((["hidden", "clip"].includes(c.overflowX) && e.scrollWidth > e.clientWidth + 1) || (["hidden", "clip"].includes(c.overflowY) && e.scrollHeight > e.clientHeight + 2)) o.cut.push(`${e.tagName} "${e.textContent.trim().slice(0, 40)}"`); else if ((b.right > innerWidth + 1 || b.left < -1) && !e.closest("[data-row-view],[data-bgword]")) o.cut.push(`off screen ${e.tagName} "${e.textContent.trim().slice(0, 40)}" ${Math.round(b.left)}-${Math.round(b.right)}`); }
       return o; });
     if (r.side > 0) bad.push(`${name}: SIDEWAYS ${r.side}px`); for (const s of new Set(r.small)) bad.push(`${name}: SMALL ${s}`); for (const s of new Set(r.cut)) bad.push(`${name}: CUT ${s}`); for (const s of r.anchors) bad.push(`${name}: ANCHOR ${s}`); for (const l of r.links) links.add(l); }
-  const links = new Set(); const has = async (name, txt) => { const body = (await p.locator("body").innerText()).replace(/\s+/g, " "); if (!body.toLowerCase().includes(txt.toLowerCase())) bad.push(`${name}: NUMBER missing "${txt}"`); };
+  const links = new Set(); const has = async (name, txt) => { const body = (await p.locator("body").innerText()).replace(/\s+/g, " ").replace(/[‘’]/g, "'"); if (!body.toLowerCase().includes(txt.replace(/[‘’]/g, "'").toLowerCase())) bad.push(`${name}: NUMBER missing "${txt}"`); };
   const see = (l) => l.waitFor({ state: "visible", timeout: 6000 }); const url = (r) => p.waitForURL(r, { timeout: 6000, waitUntil: "load" });
   const nav = async (path, text) => { await p.evaluate(() => scrollTo(0, 0)); await tap(p.locator(`header a[href="${path}"]`)); };
 

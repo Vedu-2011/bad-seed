@@ -441,7 +441,7 @@
     {"name": "Tamarix ramosissima", "common": "Saltcedar", "listed_as": "Saltcedar – Tamarix ramosissima Ledeb."},
     {"name": "Caragana arborescens", "common": "Siberian peashrub", "listed_as": "Siberian peashrub – Caragana arborescens Lam. (exemption for Green Spires® Caragana - Caragana 'Jefarb')", "limit": "These varieties are not listed: Green Spires, Jefarb"},
     {"name": "Lonicera tatarica", "common": "Tatarian honeysuckle", "listed_as": "Tatarian honeysuckle – Lonicera tatarica L."},
-    {"name": "Daucus carota", "common": "Wild carrot/Queen Anne’s lace", "listed_as": "Wild carrot/Queen Anne’s lace – Daucus carota L."},
+    {"name": "Daucus carota", "common": "Wild carrot/Queen Anne’s lace", "listed_as": "Wild carrot/Queen Anne’s lace – Daucus carota L.", "limit": "The list names the wild carrot. Garden carrot is the same species, so check which one you have."},
     {"name": "Euonymus alatus", "common": "Winged burning bush", "listed_as": "Winged burning bush – Euonymus alatus Thunb. (exemption for ‘ZeroSeed’ (ZeroSeed Blaze TM) and Proven Winners ® ‘NCEA1’: Fire Ball Seedless TM)", "limit": "These varieties are not listed: ZeroSeed, ZeroSeed Blaze, NCEA1, Fire Ball Seedless"}
    ]
   },

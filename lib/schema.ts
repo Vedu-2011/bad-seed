@@ -44,6 +44,7 @@ export const NameMatch = z.object({
   how: z.enum(["exact", "synonym", "ai_proposed", "none"]),
   confidence_note: z.string(),
   candidates: z.array(z.string()).optional(), // USDA symbols when the name fits more than one plant
+  near: z.string().optional(), // the plant whose name follows an origin word ("Western spotted knapweed"): never the answer, only named in it
   suggestion: z.string().optional(), // a listed plant's name one or two letters away from a name I couldn't find
   cultivar_text: z.string().optional(), // a quoted cultivar ('Fine Line') or the words after a two-word scientific name
   variety_text: z.string().optional(), // words before the plant type that look like a variety/trade name ("Pink Cascade")
