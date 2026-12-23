@@ -12,7 +12,7 @@ Checked Wed Dec 23 2026 on `next` @ `833b502` (branch `ck6-claims-audit`). Claim
 
 | Question | Answer | Proof |
 |---|---|---|
-| Event start | Sun Dec 20 2026, 8:15 AM PT | `docs/AUTOPLAN.md:20` |
+| Event start | Sun Dec 20 2026, 8:15 AM PT | `docs/AUTOPLAN.md:21` |
 | First commit | Dec 20 2026, 11:09:46 AM PT (`5092d85`), about 3 hours after the start | `git log --reverse` |
 | Commits inside the window | 158 of 158 on `next` (8 are merges): Dec 20 = 40, Dec 21 = 19, Dec 22 = 27, Dec 23 = 72 | `git log --format=%cd` |
 | One single huge commit? | No. But two early ones look huge, because they hold generated files (below) | `git show --stat` |
