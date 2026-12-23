@@ -19,6 +19,9 @@ seed takes its place.
 
 Plate sources (Otto Wilhelm Thomé, Flora von Deutschland, 1885, public domain; Wikimedia Commons `File:Illustration_<name>.jpg`):
 scotch-broom = `Cytisus_scoparius0`; foxglove = `Digitalis_purpurea0`; giant-reed = `Arundo_donax0`; yellow-flag-iris = `Iris_pseudacorus0`; english-ivy = `Hedera_helix0`; gorse = `Ulex_europaeus0`; english-holly = `Ilex_aquifolium0`; fennel = `Foeniculum_vulgare (0 or 1)`.
+Demo shop pictures (Wikimedia Commons, public domain): butterfly-bush = `File:Addisonia (PLATE 045) (8577484520).jpg` (New York Botanical Garden, 1917);
+tree-of-heaven = `File:35 Ailanthus altissima par Pierre-Joseph Redouté.jpeg`. Both are cropped to the plant. pacific-ninebark.svg and mystery-vine.svg were
+drawn in code for this site. No shop's pictures are used anywhere.
 
 Rules for the motion:
 - Reduced motion loads no GSAP, Lenis or three.js and shows the final state.

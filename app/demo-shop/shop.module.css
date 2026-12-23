@@ -1,0 +1,16 @@
+/* The made-up shop: plant pictures on a shelf, like a real product page would have. */
+.lead { max-width:860px !important; } /* lines up with the heading */
+.shelf { list-style:none; padding:0; margin:28px auto !important; display:grid; grid-template-columns:1fr 1fr; gap:26px 16px; }
+.shelf a { display:block; text-decoration:none; }
+.shelf img { display:block; width:100%; height:auto; aspect-ratio:3/4; object-fit:cover; border-radius:6px; background:var(--paper-2); }
+.name { display:block; margin-top:10px; font:700 1.25rem/1.15 var(--display); font-stretch:88%; }
+.shelf a:hover .name { text-decoration:underline; text-decoration-thickness:2px; }
+.price { display:block; margin-top:4px; font-size:16px; }
+.plant { display:grid; gap:18px; }
+.plant img { display:block; width:100%; height:auto; aspect-ratio:3/4; object-fit:cover; border-radius:6px; background:var(--paper-2); }
+.plant figure { margin:0; max-width:380px; }
+.plant figcaption { margin-top:8px; font-size:15px; }
+@media (min-width:700px) {
+  .shelf { grid-template-columns:repeat(3,1fr); gap:34px 24px; }
+  .plant { grid-template-columns:minmax(0,300px) 1fr; gap:36px; align-items:start; }
+}
