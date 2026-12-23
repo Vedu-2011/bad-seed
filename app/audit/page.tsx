@@ -26,7 +26,7 @@ export default function Audit() {
       </details>
       <details className={css.more}>
         <summary>What this does and doesn’t show</summary>
-        <ul className={css.list}>{AUDIT.limits.map((l) => <li key={l}>{wholeDates(l)}</li>)}</ul>
+        <ul className={css.list}><li>{AUDIT.biggestShop}</li>{AUDIT.limits.map((l) => <li key={l}>{wholeDates(l)}</li>)}</ul>
       </details>
       <details className={css.more}>
         <summary>Why the checker says less than this</summary>

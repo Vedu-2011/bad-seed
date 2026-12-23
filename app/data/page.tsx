@@ -86,7 +86,7 @@ export default function Data() {
       <p>If I leave out listings where I worked out shipping from a list of other states, {mn.if_exclusion_lists_not_counted} plants are left. If I also counted shops that only say they ship in the U.S., it would be {mn.if_general_us_shipping_counted}.</p>
 
       <h2>California</h2>
-      <p>California’s list names noxious weeds. Being on it is not by itself a ban on sales.</p>
+      <p>California’s list names noxious weeds. A separate state rule, <a className={s.tall} href="https://www.law.cornell.edu/regulations/california/3-CCR-3060.3">3 CCR 3060.3</a>, bars selling the plants on it as nursery stock. The listings I counted here were sold as seed, and I couldn’t settle whether that rule covers seed.</p>
       <Plants st={ca} />
 
       <h2>Oregon</h2>

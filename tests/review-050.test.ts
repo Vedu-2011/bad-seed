@@ -397,6 +397,15 @@ describe("P3 demo prices and the audit page", () => {
     expect(AUDIT.limits).toHaveLength(3);
     expect(JSON.stringify(data.shops.map((x: { shop: string }) => x.shop))).toMatch(/^\["Shop [A-F]"(,"Shop [A-F]")*\]$/);
   });
+  it("the counts per shop add up to the published ones, and the biggest shop's share is said out loud", async () => {
+    const { AUDIT } = await import("../lib/audit");
+    const data = JSON.parse(fs.readFileSync("public/data/audit-public.json", "utf8")), { shops } = JSON.parse(fs.readFileSync("public/data/audit-by-shop.json", "utf8"));
+    const sum = (k: string) => shops.reduce((n: number, s: Record<string, number>) => n + s[k], 0);
+    expect(sum("page_confirms_species")).toBe(data.counts.page_confirms_species);
+    expect(sum("open_and_sale_ban_in_force")).toBe(data.counts.open_and_sale_ban_in_force);
+    expect(shops.map((s: Record<string, unknown>) => [s.shop, s.open_and_sale_ban_in_force])).toEqual(data.shops.map((s: Record<string, unknown>) => [s.shop, s.open_and_sale_ban_in_force]));
+    expect(AUDIT.biggestShop).toBe("One shop gave 36 of the 74 listings and 3 of the 6 I found. Without it, it’s 3 of 38 (7.9%), at 2 of 5 shops.");
+  });
   const PUBLIC_AUDIT = `${process.env.HOME}/Hackathons/_data/cracklehacks/audit/out/audit-public.json`;
   it.skipIf(!fs.existsSync(PUBLIC_AUDIT))("the published audit data is ck3's current public export, byte for byte", () => {
     expect(fs.readFileSync("public/data/audit-public.json", "utf8")).toBe(fs.readFileSync(PUBLIC_AUDIT, "utf8"));

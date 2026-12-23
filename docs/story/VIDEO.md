@@ -46,7 +46,7 @@ No shop names on screen: only the app's made-up "Demo Garden Shop"; /audit names
 | Claim | Checked against | OK? |
 |---|---|---|
 | 517 plants, California, 4 lists, Dec 20, 2026 | `statsFor()` on bundle.json for CA, rerun Dec 23 (ck6 080); NUMBERS.md "517" note | OK |
-| Online shoppers can still buy some of them | `data/research/stats.json`, California: 3 listed plants (joint-vetch, tree of heaven, Scotch broom) for sale with shipping to California, from 2 of 19 sellers, read Dec 23, 2026. All 3 are in the 517 | OK, say "some" |
+| Online shoppers can still buy some of them | `data/research/stats.json`, California: 3 listed plants (joint-vetch, tree of heaven, Scotch broom) for sale with shipping to California, from 2 of 19 sellers, read Dec 23, 2026. All 3 are in the 517, all 3 are on California's noxious weed list, and all 3 were sold as seed | OK, say "some" |
 | CA tree of heaven = "On California's noxious weed list", CDFA CCR 4500 + Cal-IPC rows | card text read by Playwright | OK |
 | PA = "Banned from sale in Pennsylvania", quoted "cannot be sold, transported, planted, or otherwise propagated in Pennsylvania." | card text read by Playwright | OK |
 | CA butterfly bush = advice, not a law | card text (NUMBERS N20) | OK |
