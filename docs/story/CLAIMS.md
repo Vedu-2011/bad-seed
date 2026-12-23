@@ -11,10 +11,10 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 |---|---|---|---|
 | 5 | 517 plants listed noxious or invasive in California | `public-data/live/bundle.json` via `statsFor("CA")` (lib/stats.ts): 517 plants on 4 CA lists | 517 note |
 | 13 | About 80% of the invasive plants Morey and others looked at could be bought online | CBS Minnesota, Apr 23 2025 (link in line 15); wording checked in `docs/story/OPENER-OPTIONS.md:18` | — |
-| 16, 120, 141 | 6 of 74 listings leave open a state where the sale ban is in force | `public/data/audit-public.json:9` (`page_confirms_species` 74) and `:12` (`open_and_sale_ban_in_force` 6) | N1 |
-| 120 | at 3 of 6 shops | `public/data/audit-public.json:17` (`sale_ban_listings_by_shop_count` 3), `:4` (`sellers_read` 6) | N1 |
+| 16, 120, 141 | 6 of 74 listings leave open a state where the sale ban is in force | `public/data/audit-public.json:8` (`page_confirms_species` 74) and `:12` (`open_and_sale_ban_in_force` 6) | N1 |
+| 120 | at 3 of 6 shops | `public/data/audit-public.json:18` (`sale_ban_listings_by_shop_count` 3), `:4` (`sellers_read` 6) | N1 |
 | 120 | Italian arum, butterfly bush, Scotch broom; CA, OR, WA | `public/data/audit-public.json:21` (headline sentence) | N1 |
-| 142 | 32 of 74 blocked by the seller in every listed state | `public/data/audit-public.json:10` (`page_blocks_every_listed_state` 32) | N4 |
+| 142 | 32 of 74 blocked by the seller in every listed state | `public/data/audit-public.json:9` (`page_blocks_every_listed_state` 32) | N4 |
 | 101 | 15,465 listings read | `public/data/audit-public.json:5` | N2 |
 | 102 | 2,181 matched a USDA plant | `public/data/audit-public.json:6` | N3 |
 | 19, 117, 143 | 67 right, 15 wrong, 18 can't tell of 100 | `public/benchmark/resolver-heldout.json:4-7` | N5 |
