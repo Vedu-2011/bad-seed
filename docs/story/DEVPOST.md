@@ -13,10 +13,12 @@ Amy Morey, a research associate at the Minnesota Invasive Terrestrial Plants and
 invasive plants online and have them shipped to Minnesota. About 80% of the invasive plants she and other researchers looked at
 could be bought online, including many that are regulated in Minnesota
 ([CBS Minnesota, Apr 23 2025](https://www.cbsnews.com/minnesota/news/dangers-buying-invasive-plants-online)).
+
 **The result I'm proudest of comes from real shop pages.** I checked 6 online plant shops myself: **6 of 74 listings whose pages
-name a regulated plant leave open a state where that state's sale ban is in force today.** Then I checked 19 online plant sellers
-against state lists: **6 of Minnesota's 62 listed plants, and 3 of California's 175, were for sale with shipping to the state that
-lists them.**
+name a regulated plant leave open a state where that state's sale ban is in force today.** (5 of the 6 were sold out the day I read
+them. I counted which states a page leaves open, not what was in stock.) Then I checked 19 online plant sellers against state lists:
+**6 of Minnesota's 62 listed plants, and 3 of California's 175, were for sale with shipping to the state that lists them.**
+
 (175 is California's noxious weed list only. The 517 in my tagline counts every plant on four lists: 265 are on a law list,
 California's own or the federal one, and the other 252 are only on advice lists. The "some" in my tagline is those 3 plants: joint-vetch,
 tree of heaven and Scotch broom. All 3 are on California's noxious weed list, and all 3 were sold as seed.)
@@ -137,7 +139,8 @@ out of 88 answers, and that still allows about 4% wrong, or more. The titles are
 
 **The six shops are not a random sample.** Their range only covers the luck of 74 listings, so 8.1% isn't the rate for all online plant
 shops. One shop gave 36 of the 74 listings and 3 of the 6 I found, all Scotch broom open to California. Without that shop it's 3 of 38
-(7.9%), at 2 of 5 shops.
+(7.9%), at 2 of 5 shops. And 5 of the 6 were sold out the day I read them, all but the Italian arum. So the count says which states the
+pages leave open, not what a buyer could have ordered that day.
 
 The two name tests scored the shop audit's name reader, a separate program. The app has its own matcher. On the same set 1 titles, the
 paste box got **27 right, 9 wrong and 64 "Can't tell"**, so it says "Can't tell" far more often. I looked at set 1's
@@ -183,7 +186,7 @@ the limits are at [/data](https://bad-seed.vercel.app/data).
 **Impact & Sustainability: it helps a buyer do the right thing on the spot (swap the plant, report the listing), and it
 measured a real problem.**
 - A real number from real shop pages: **6 of 74** listings that name a regulated plant leave open a state where its sale ban is in
-  force today (3 of 38 without the biggest shop). And the fair side: **32 of 74** are blocked by the seller in every state where the plant is on a law list.
+  force today (3 of 38 without the biggest shop; 5 of the 6 were sold out that day). And the fair side: **32 of 74** are blocked by the seller in every state where the plant is on a law list.
 - **6 of 62** Minnesota-listed plants and **3 of 175** California-listed plants found for sale with shipping to that state, as data
   other people can download and check.
 - My shop audit's name reader: **67 right vs 12** for plain name matching, on titles it never saw, and **88 right, 0 wrong** on a

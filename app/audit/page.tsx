@@ -16,7 +16,7 @@ export default function Audit() {
         {Array.from({ length: AUDIT.of }, (_, i) => <i key={i} className={i < AUDIT.found ? css.found : undefined} />)}
       </div>
       <p className={`lead ${css.lead}`}>{AUDIT.sentence}</p>
-      <p className="note">Read {formatAsOf(AUDIT.readDate)}. The shops are not named.</p>
+      <p className="note">Read {formatAsOf(AUDIT.readDate)}. {AUDIT.stock} The shops are not named.</p>
       <details className={css.more}>
         <summary>How I checked</summary>
         <p>
