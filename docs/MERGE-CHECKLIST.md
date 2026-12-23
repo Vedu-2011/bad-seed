@@ -1,44 +1,45 @@
 # Merge checklist: next → main
 
-Updated Wed Dec 23 2026 (job 130, after the job 120 review). Nothing here has been merged or deployed.
+Updated Wed Dec 23 2026 (ck2 job 200, on top of jobs 120 and 130). Nothing here has been merged to main or deployed.
 
-- **Ready to merge: YES.** The five problems from the last review that could mislead a judge are fixed. The deploy still needs one
-  extra build step (step 4 below).
-- **Code reviewed:** `453ab4c11c7a1a45a1762ccfc4fab320d6db713e`. The commits on top of it change only files under docs/.
-- **main today:** `5ebe3448bb2ffe397f73a95f5e6db050e1682f96`. It is an ancestor of next, so this is a fast-forward.
+- **Ready to merge: YES.** Since the last list: phones got bigger tap targets and tidier pages, and the story numbers were counted
+  again from the data. The deploy still needs one extra build step (step 4 below).
+- **Code reviewed:** `16b1404370efeb459c312860e47fd7b533109255`. The commits on top of it change only files under docs/.
+- **main today:** `af8dcb0` (merged and live since the last list: the live home says 517 and `/data` opens). It is an ancestor of next, so this is
+  a fast-forward.
 - **Preview:** https://next--bad-seed-previews.netlify.app
 - **Merging still needs Vedhanth to say "merge".**
 
-`ck2-judge-walk` (5aa593e) and `ck3-research-2` (66b6eee) are now in next. If next gets any more code, run the gate again.
+`ck2-mobile` and `ck2-judge-bundle` are now in next. Not in next: `shipped-reader` (ck1 500), `ck8-store` (ck8), `ck3-research-3`
+and `ck3-titles-test` (ck3). If next gets any more code, run the gate again.
 
-## Gate, run for 453ab4c
+## Gate, run for 16b1404
 
 | Check | Result | Notes |
 | --- | --- | --- |
 | Extension build | PASS | 48 states and Washington, D.C. |
 | Typecheck | PASS | After the extension build |
-| Tests | PASS | 553 of 553 tests, 35 files, run in small groups because the test compiler kept stopping on a busy Mac; every file ran and passed |
+| Tests | PASS | 559 of 559 tests, 36 files, run in small groups because the test compiler kept stopping on a busy Mac; every file ran and passed. Some slow tests hit their time limits at first and passed when run again; no limit was changed |
 | `next build` | PASS | After the extension build. Without it the build fails (`extension/bundle.json` is missing), on main too. Step 4 handles it |
-| Smoke, 375 and 1440 | PASS | 17 routes: all 200, no console errors, no sideways scroll |
-| Axe, serious and critical | PASS | 50 scans, 0 problems |
-| Judge walk, phone and laptop | PASS, one slow step | Every tap worked and every number matched. On the laptop size the first load took 1.9 to 2.6 s (over the 2 s mark in most runs) on a busy Mac, with no graphics chip in the test browser |
-| Real extension, headed Playwright Chromium | PASS | 8 demo listings, with Minnesota added. A script can't press the real toolbar button, so that is not tested |
+| Smoke, 375 and 1440 | PASS | 18 routes: right status, no console errors, no broken images, no sideways scroll |
+| Axe, serious and critical | PASS | 52 scans, 0 problems |
+| Judge walk, phone and laptop | PASS, one slow step | Every tap worked and every number matched. On the laptop size the first load took 2.2 to 2.5 s (over the 2 s mark) on a busy Mac, with no graphics chip in the test browser |
+| Real extension, headed Playwright Chromium | PASS | 8 demo listings. A script can't press the real toolbar button, so that is not tested |
+| Phone check, 320 to 414 wide, and a tablet | PASS, one page left | `e2e/phone-flows.mjs`: 22 of 23 stops clean at every width. The tablet is clean. The one left is `/method`, where two small links sit too close (ck1's file) |
+| Lighthouse, middle of 3 runs | PASS | Every real page 97 to 100 on phone and laptop, and 100 for accessibility, best practices and SEO. The wrong-address page gets 96 and 50 on the last two because it is a real 404 that asks not to be listed |
 
-Not run this time: Lighthouse (all 100 in job 120, except home on desktop at 78 to 100), Codex review, a real phone, real Chrome.
+Not run this time: Codex review (saved for the final merge), a real phone, real Chrome.
 
 ## What changes on the live site
 
-| | Live now (main) | After the merge |
-| --- | --- | --- |
-| Home number for California | 519 | 517 |
-| Lists | 77 | 85 |
-| States with their own list | 45 | 48 and Washington, D.C. |
-| List rows / plants | 5,822 / 1,707 | 6,150 / 1,744 |
-| States where I quote a line that stops sales | not counted | 13 (Minnesota is new) |
-| `/data` page | 404 | works |
+The live site already has 517, 85 lists and `/data`. These are new since main:
 
-Also new: the first screen with the 3D seed pod, experts and the name-reading test on `/method`, the cultivar rule,
-better reading of pasted lists, new swap notes, the day I read each list on every flagged answer, and a new extension zip.
+- Phones and tablets: every link and button takes a tap over 44 px (all pages but `/method`), and the menu, card and lists fit at 320 px.
+- A wrong address gets a real page with a way back, instead of the plain error.
+- The card and the site say "The state says" before a quote, not "The law says", because some quotes come from the state's web page.
+- `/method` shows the paste box's own test score next to the shop audit reader's.
+- A new extension zip with the card changes. People who already loaded the old one must load it again.
+- The write-up, video script, claims and judge answers in `docs/story/`, with a script that recounts their numbers.
 
 ## Where the numbers come from
 
@@ -54,7 +55,7 @@ Counted again from the files on Dec 23, not copied from other docs.
 | Name test, set 1 (the shop audit's name reader, not the matcher in the app; see the ck6 140 handoff): 67 right, 15 wrong, 18 can't tell (rules, and with AI) | `public/benchmark/resolver-heldout.json`, `resolver-ai-heldout.json` (run earlier, not rerun after the job 130 name fixes) |
 | Name test, set 2: rules 88 / 0 / 12, with AI 89 / 0 / 11 | `resolver-frozen-sealed-v2.json`, `resolver-ai-sealed-v2.json` (same) |
 | /data: Minnesota 6 of 62 plants, 4 sellers; California 3 of 175, 2 sellers; Oregon 1 to 3 of 133; Washington 3 to 4 of 132 | `data/research/stats.json` |
-| 553 tests | this gate |
+| 559 tests | this gate |
 
 ## Findings from job 120
 
@@ -67,7 +68,7 @@ Counted again from the files on Dec 23, not copied from other docs.
 | 5 | "Every flag shows a date" wasn't true | **Fixed** on the site, extension and README. The write-up is fixed too (ck1 140) |
 | 6 | People notes in `docs/AUTOPLAN.md` | **Fixed** in the file. Older branches still hold them (list in the handoff) |
 | 7 | "Official lists" also covers lists from nonprofits and councils | Open, low |
-| 8 | Old docs: old test counts, links to removed files, old screenshots | Open, low. The numbers in `docs/story/*` were recounted and fixed (ck1 140: 85 lists, 6,150 rows, 1,744 plants, 13 sale-ban states). `video/narration.json` still has the old list and test counts, so fix it before the final render |
+| 8 | Old docs: old test counts, links to removed files, old screenshots | Open, low. The numbers in `docs/story/*` were recounted and fixed (ck1 140: 85 lists, 6,150 rows, 1,744 plants, 13 sale-ban states). `video/narration.json` was brought up to date in ck2 200; the video itself still needs a new render |
 | 9 | `/method` fixes today's date when it is built, and nine Wisconsin rows end Jan 1, 2027 | Open, low. Deploy again after that |
 | 10 | The repo is 54 MB, 44 MB of it screenshots | Open, low |
 
@@ -93,8 +94,8 @@ site needs step 5. The Mac mini is not logged in to Vercel.
 2. Check that nothing moved:
    ```bash
    cd ~/Hackathons/CrackleHacks && git fetch origin
-   git rev-parse origin/main                      # 5ebe344…
-   git diff --name-only 453ab4c origin/next       # only files under docs/
+   git rev-parse origin/main                      # af8dcb0…
+   git diff --name-only 16b1404 origin/next       # only files under docs/
    git merge-base --is-ancestor origin/main origin/next && echo "fast-forward OK"
    ```
 3. Make a clean folder at that exact commit:
@@ -114,9 +115,9 @@ site needs step 5. The Mac mini is not logged in to Vercel.
    git push git@github.com:Vedu-2011/bad-seed.git HEAD:main      # never --force
    vercel deploy --prod
    ```
-   I have not tested this deploy. `.vercelignore` does not skip `extension/bundle.json`, so it should upload. If the Vercel log
+   I did not run this deploy myself. `.vercelignore` does not skip `extension/bundle.json`, so it should upload. If the Vercel log
    says it can't find `bundle.json`, the build stops and the old site stays up.
-6. Check https://bad-seed.vercel.app: home says 517, `/data` opens (404 today), `/method`, `/audit`, `/extension` and `/demo-shop`
+6. Check https://bad-seed.vercel.app: home says 517, a wrong address shows "Nothing is planted here", and `/data`, `/method`, `/audit`, `/extension` and `/demo-shop`
    open, and the extension zip downloads.
 7. Release MAIN LOCK.
 
@@ -126,5 +127,4 @@ Three pictures in `docs/story/DEVPOST.md` load from main on GitHub: `docs/screen
 ## If something goes wrong
 
 - **Live site:** run `vercel rollback`, or in Vercel pick the production deployment from before step 5 and promote it.
-- **main:** the old commit is `5ebe3448bb2ffe397f73a95f5e6db050e1682f96`. Fix forward with a new commit. Going back to it would also
-  put the old research notes back in main's files.
+- **main:** the old commit is `af8dcb0`. Fix forward with a new commit.
