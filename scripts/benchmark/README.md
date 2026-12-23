@@ -28,5 +28,7 @@ Put any command after `--`. It gets one title per line and must print one JSON o
 ## What isn't here
 - The two test sets behind the scores on `/method` aren't in this repo, so nobody (me included) can tune on them. The score files are
   in `public/benchmark/`, and each one has the hash of the `score.py` it used.
+- `public/benchmark/baseline-heldout.json` is the exact-name reader (`baseline.py`) on test set 1: 12 right, 0 wrong, 88 “Can't tell”.
+  Its names file isn't in this repo, but its hash is in the result.
 - Those scores are for the name reader I built for the shop audit. It is a separate Python program and isn't in this repo. The paste box
   and the extension use the reader that `app-names.mjs` runs.
