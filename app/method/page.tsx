@@ -30,7 +30,7 @@ function loadBenchmark(file: string = BENCHMARK_FILE) {
 type Score = z.infer<typeof Benchmark>;
 
 /** The readers on this site and in the extension, scored by scripts/score-app-reader.mjs (totals only). tests/app-reader-score.test.ts fails if the reader changes and these files don't. */
-const Totals = z.object({ total: z.number(), right: z.number(), wrong: z.number(), cant_tell: z.number() });
+const Totals = z.object({ total: z.number(), expected_resolvable: z.number(), right: z.number(), wrong: z.number(), cant_tell: z.number() });
 const AppScore = z.object({ paste_box: Totals, extension: Totals, reader_commit: z.string(), completed_at_utc: z.string() });
 const APP_FILES = { dev: "/benchmark/app-dev.json", set1: "/benchmark/app-heldout.json" } as const;
 const loadAppScore = (file: string) => AppScore.parse(JSON.parse(fs.readFileSync(path.join(process.cwd(), "public", file), "utf8")));
@@ -96,7 +96,7 @@ export default function Method() {
           </tbody>
         ))}
       </table>
-      <p>In each set, 10 titles don't name one plant, so “Can't tell” is the right answer for those. On the rest it means I missed the plant. I would rather say “Can't tell” than give you the wrong plant. I ran this on {formatAsOf(appSet1.completed_at_utc.slice(0, 10))} (commit {appSet1.reader_commit.slice(0, 7)}). The scores as JSON: <a href={APP_FILES.dev}>practice titles</a>, <a href={APP_FILES.set1}>set 1</a>.</p>
+      <p>In each set, {appSet1.paste_box.total - appSet1.paste_box.expected_resolvable} titles don't name one plant, so “Can't tell” is the right answer for those. On the rest it means I missed the plant. I would rather say “Can't tell” than give you the wrong plant. I ran this on {formatAsOf(appSet1.completed_at_utc.slice(0, 10))} (commit {appSet1.reader_commit.slice(0, 7)}). I have not run the paste box or the extension on set 2, the sealed set below, so they have no clean score yet. The scores as JSON: <a href={APP_FILES.dev}>practice titles</a>, <a href={APP_FILES.set1}>set 1</a>.</p>
 
       <h3>The shop audit's reader</h3>
       <p>This is a separate program, so its scores don't tell you how the paste box does. I tuned it on the practice titles too, and I don't count that score.</p>

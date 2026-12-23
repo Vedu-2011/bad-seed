@@ -2,8 +2,8 @@
 import { normalizeKey } from "./clean";
 
 /** Selling phrases that end a name. They go before single words are looked at, because "stock" and "root" alone can be part of a name. */
-const PHRASE = /\b(?:in stock|local pickup|free shipping|bare[ -]?roots?|(?:botanical|scientific|latin|common|plant) name|(?:(?:usda|hardiness|growing) )*zones? ?\d+[ab]?(?: ?[-–] ?\d+[ab]?)?)\b/gi;
-const SEPARATOR = /[/•·—–|;:()[\]{}+*&]|(?:^|\s)-+(?=\s|$)/;
+const PHRASE = /\b(?:in stock|local pickup|free shipping|bare[ -]?roots?|(?:botanical|scientific|latin|common|plant) name|(?:(?:usda|hardiness|growing) )*zones? ?\d+[ab]?(?: f\b)?(?: ?(?:[-–]|to\b) ?\d+[ab]?(?: f\b)?)?)(?![a-z\d])/gi;
+export const SEPARATOR = /[/•·—–|;:()[\]{}+*&]|(?:^|\s)-+(?=\s|$)/;
 /** Words that say how a plant is sold, never which plant it is. Left out on purpose: "native", "hardy", "dwarf", "no", "or", "with". */
 const SELLING = new Set(("pot pots potted gal gallon gallons qt quart quarts pt in inch inches cm mm ft foot feet pack packs pk container containers trade size "
   + "starter starters plug plugs liner liners rooted cell cells tray trays trellis single unit units listing plant plants live tag tags reads label labeled botanical "
@@ -21,13 +21,36 @@ export function titlePieces(text: string): string[][] {
     .filter((words) => !words.every((w) => isShopWord(w) || isTypeWord(w)));
 }
 
+/** Author pairs the lists print in full. Any other "A & B" may be two plants. */
+const AUTHOR_PAIRS = /\b(Sommier|Kartesz|Hooker|King|Banks|Greuter|Chevalier|Cavara|Weihe|Roemer|Gu|Chrtek|Humboldt|Bonpland),? & (?=(?:Levier|Gandhi|Arnott|Robinson|Solander|Burdet|Roehrich|Grande|Nees|Schultes|Raven|Chrtkov[aá]|Bonpland|Kunth)(?!\p{L}))/gu;
+/**
+ * The text without the marks an author's name brings after a Latin name: brackets ("(L. f.) Royle"), and "&" between two authors, where at
+ * least one is shortened ("Siebold & Zucc.", "Torr. & A. Gray", "(Hartm.) Greuter & Burdet"). "& L. alatum" and "& St. John's wort" are plants.
+ */
+export const withoutAuthorMarks = (text: string): string => text.replace(/[()[\]{}]/g, " ").replace(/\s+/g, " ").replace(AUTHOR_PAIRS, "$1 ")
+  .replace(/(\p{Lu}\p{L}+\.\s+(?:\p{Lu}\p{L}+\s+)?)&/gu, "$1 ")
+  .replace(/&(?=\s*(?:(?!St\.|Mt\.|Dr\.|Mrs?\.)\p{Lu}\p{L}+\.|\p{Lu}\.\s*\p{Lu}))/gu, " ");
+
+/** Only the last words are searched for a name, so a very long line stays quick. */
+const MAX_NAME_WORDS = 12;
 /** The words without the shop words at either end. Stops as soon as the rest is a known name, so "mimosa tree" keeps its "tree". */
 export function trimShopWords(words: string[], isName: (text: string) => boolean = () => false): string[] {
   let [from, to] = [0, words.length];
-  const known = () => isName(words.slice(from, to).join(" "));
+  const known = (at = from) => isName(words.slice(at, to).join(" "));
+  // In "orange black-eyed Susan vine" the vine is part of the name, so the last words are looked at without the ones in front.
+  const knownEnd = () => known() || words.slice(-MAX_NAME_WORDS).some((_, i, end) => { const at = words.length - end.length + i; return at > from && at < to - 1 && known(at); });
   while (from < to && !known() && isShopWord(words[from])) from++;
-  while (to > from && !known() && (isShopWord(words[to - 1]) || isTypeWord(words[to - 1]))) to--;
+  while (to > from && (isShopWord(words[to - 1]) || isTypeWord(words[to - 1])) && !knownEnd()) to--;
   return words.slice(from, to);
+}
+
+/**
+ * The text without the old names given after a Latin name: "(syn. Fallopia japonica)", "syn. Fallopia japonica", "(Brassica arvensis)".
+ * Quoted cultivars stay. Null when there are none, or when a separator after them may start another plant.
+ */
+export function withoutOldNames(text: string): string | null {
+  const m = /^([A-Z][a-z-]+ (?:[x×] ?)?[a-z-]+)\s*,?\s*(?:\((?:(?:syn(?:onyms?)?\b[.:]?|formerly)\s|[A-Z][a-z]+ [a-z]{3,})[^()]*\)|(?:syn(?:onyms?)?\b[.:]?|formerly)\s([^/|;()+*&•·—–]*?))(\s*['‘"“][^'‘’"“”]+['’"”])?\s*$/.exec(text.replace(/\s+/g, " "));
+  return m && (!m[2] || !/\s-+\s/.test(m[2])) ? `${m[1]}${m[3] ?? ""}` : null;
 }
 
 const MIN_TYPO_LETTERS = 5;
@@ -45,9 +68,7 @@ export function isSlip(typed: string, right: string): boolean {
   return typed.length === right.length && i + 1 < typed.length && typed[i] === right[i + 1] && typed[i + 1] === right[i] && typed.slice(i + 2) === right.slice(i + 2);
 }
 
-/** Marks that part two plants in a title. A dash doesn't always: "Crimson Pygmy - Japanese Barberry" is one. */
-export const SPLITS_PLANTS = /[/|;+&•·]/;
-const OTHER_THING = /\b(?:alternatives?|replacements?|substitutes?|instead|look[ -]?a?likes?|fake|faux|artificial)\b/i;
+const OTHER_THING = /\b(?:alternatives?|replacements?|substitutes?|instead|look[ -]?a?likes?|fake|faux|artificial|killers?|herbicides?)\b/i;
 /** Words in front of a common name that say the title is about something else ("alternative to …", "Norway maple or …", "stand for …"). */
 export const meansOtherBefore = (words: string): boolean =>
   OTHER_THING.test(words) || /\b(?:not|non|spp?)\b/i.test(words) || /\b(?:and|or|no|to|than|for|with|from|like|vs|versus)\.?$/i.test(words.trim());
@@ -57,7 +78,7 @@ export const meansOtherBefore = (words: string): boolean =>
  */
 export function meansOtherAfter(words: string): boolean {
   const joined = /^(?:and|or|vs|versus)\b\.?(.*)$/i.exec(words.trim());
-  return OTHER_THING.test(words) || /^[x×]\s+[a-z]/.test(words.trim())
+  return OTHER_THING.test(words) || /^[x×]\s+[a-z]/i.test(words.trim())
     || (!!joined && trimShopWords(joined[1].split(/\s+/).filter(Boolean)).some((w) => /^[a-z]{3,}$/i.test(w)));
 }
 

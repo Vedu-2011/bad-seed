@@ -124,13 +124,15 @@
    "names": [
     "mimosa tree"
    ],
-   "symbol": "ALJU"
+   "symbol": "ALJU",
+   "whole": true
   },
   {
    "names": [
     "purple coneflower"
    ],
-   "symbol": "ECPU"
+   "symbol": "ECPU",
+   "whole": true
   },
   {
    "names": [

@@ -69,8 +69,51 @@ describe("a title that may mean another plant stays Can't tell, on the site and 
     for (const [where, index] of [["site", site], ["extension", extension]] as const) expect([where, read(title, index).usda_symbol]).toEqual([where, null]);
   });
 
+  // From the code review: the extension knows fewer names, so it has to stay quiet where the site does.
+  it.each([
+    "Boston Ivy - English Ivy",
+    "Boston Ivy English Ivy",
+    "Berberis thunbergii / Buxus sempervirens",
+    "Berberis thunbergii Buxus sempervirens",
+    "Hedera helix + Hosta plantaginea",
+    "Rock Elm - American Elm",
+    "Echinochloa crus-galli rough barnyardgrass starter",
+    "Acer rubrum Norway maple 1 gal",
+    "Lythrum salicaria - Lythrum alatum",
+    "Texas Mimosa Tree", // not the mimosa tree
+    "Prairie Mimosa Tree",
+    "Narrow Leaf Purple Coneflower", // not the purple coneflower
+    "Celastrus orbiculatus x Celastrus scandens", // crosses
+    "Berberis thunbergii x B. koreana",
+    "Lythrum saalicaria Lythrum alatum",
+    "Lythrum saalicaria killer",
+  ])("review: %s", (title) => {
+    for (const [where, index] of [["site", site], ["extension", extension]] as const) expect([where, read(title, index).usda_symbol]).toEqual([where, null]);
+  });
+
   it("two listed plants in one title are both offered", () => {
     expect(read("Vinca minor / vinca major").candidates).toHaveLength(2);
+  });
+});
+
+describe("an author after a Latin name isn't a second plant", () => {
+  it.each([
+    ["Hydrilla verticillata (L. f.) Royle", "Hydrilla verticillata"],
+    ["Reynoutria japonica Siebold & Zucc.", "Polygonum cuspidatum"],
+    ["Heracleum mantegazzianum Sommier & Levier (giant hogweed)", "Heracleum mantegazzianum"],
+    ["Reynoutria japonica (syn. Fallopia japonica)", "Polygonum cuspidatum"],
+    ["Buddleja davidii zone 5 f to 9 f shrub", "Buddleja davidii"],
+  ])("%s → %s", (title, name) => {
+    for (const index of [site, extension]) for (const text of [title, cleanPlantName(title)]) expect(matchName(text, index).proposed_name).toBe(name);
+  });
+  it("an author in front of the common name isn't a variety", () => {
+    for (const [title, name] of [["Solanum viarum Dunal tropical soda apple", "Solanum viarum"], ["Heracleum mantegazzianum Sommier & Levier giant hogweed", "Heracleum mantegazzianum"], ["Lythrum salicaria L. seeds", "Lythrum salicaria"]]) {
+      expect(read(title).proposed_name).toBe(name);
+      expect(read(title).variety_text).toBeUndefined();
+    }
+  });
+  it.each(["Lythrum salicaria syn. nothing / Hosta", "Lythrum salicaria & L. alatum", "Hedera helix & Hosta", "Hedera helix L. & Hosta", "Hedera helix & St. John's wort", "Acer platanoides L. & Quercus alba L."])("two plants: %s", (title) => {
+    for (const index of [site, extension]) for (const text of [title, cleanPlantName(title)]) expect(matchName(text, index).usda_symbol).toBeNull();
   });
 });
 
@@ -104,4 +147,38 @@ describe("a typo in a Latin name", () => {
     }
     expect(different).toEqual([]);
   }, 60_000);
+});
+
+describe("shop words in front of a name", () => {
+  it("come off without turning into a variety, also when the Latin name has a typo", () => {
+    for (const index of [site, extension]) {
+      expect(read("Potted Lythrum saalicaria", index)).toMatchObject({ proposed_name: "Lythrum salicaria" });
+      expect(read("Potted Lythrum saalicaria", index).variety_text).toBeUndefined();
+    }
+  });
+  it("a plant word that is part of the name stays on", () => {
+    expect(read("Orange Blackeyed Susan Vine").proposed_name).toBe("Thunbergia alata");
+    expect(read("Pink christmas berry tree").proposed_name).toBe("Schinus terebinthifolius");
+  });
+});
+
+describe("a title never earns an exemption for a plant that isn't the exempt kind", () => {
+  it("the exempt kind on its own does clear that row", () => {
+    expect(verdictFor("Berberis thunbergii Aurea", "NJ", bundle, site).rung).toBe("NL");
+    expect(verdictFor("Rhamnus frangula Fine Line", "PA", bundle, site).rung).toBe("ADV"); // only the advice list is left
+    expect(verdictFor("Euonymus alatus 'Fire Ball Seedless'", "MN", bundle, site).rung).toBe("ADV");
+  });
+  // Each state here exempts some kinds by name. A second kind, or a kind the title says it isn't, must not clear the plant.
+  it.each([
+    ["NJ", "Berberis thunbergii Aurea / Atropurpurea"],
+    ["NJ", "Berberis thunbergii Aurea / Berberis thunbergii Atropurpurea"],
+    ["NJ", "Berberis thunbergii / not 'Aurea'"],
+    ["PA", "Rhamnus frangula Columnaris / Rhamnus frangula Fine Line"],
+    ["PA", "Rhamnus frangula + spiraea 'Fine Line'"],
+    ["MN", "Euonymus alatus / not 'Fire Ball Seedless'"],
+  ])("%s: %s", (state, title) => {
+    for (const index of [site, extension]) {
+      expect(verdictFor(title, state, bundle, index).rung).toMatch(/^(VAR|CT)$/);
+    }
+  });
 });
