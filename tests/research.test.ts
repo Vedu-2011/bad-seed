@@ -71,7 +71,7 @@ describe("ranges for Oregon and Washington", () => {
   it("Washington: takes out the fennel", () => {
     const s = stat("WA", [row({ notes: FENNEL_NOTE }), row({ list_name: "Plantus alter" })]);
     expect([plantSpan(s), sellerSpan(s)]).toEqual(["1 to 2", "1"]);
-    expect(s.open_question!.caveat).toBe("1 of the 2 is Plantus testus, sold as seed for its leaves or for microgreens. Washington's rule exempts only bulbing fennel. Without it, the count is 1.");
+    expect(s.open_question!.caveat).toBe("1 of the 2 is Plantus testus, sold as seed for its leaves or for microgreens. The only fennel Washington's rule exempts is the bulbing kind. The microgreen pages don't say which kind theirs is. If the state exempts all of it, the count is 1.");
   });
   it("keeps a plant that also has a listing outside the question, so there is no range", () => {
     const s = stat("OR", [row({ notes: OREGON_SEED_NOTE }), row({ seller: "Other" })]);
@@ -129,6 +129,7 @@ describe("the published files", () => {
   it("leads with firm counts for Minnesota and California, then ranges for Oregon and Washington", () => {
     const [mn, ca, or, wa] = stats.states;
     expect([mn, ca, or, wa].map(plantSpan)).toEqual(["6", "3", "1 to 3", "3 to 4"]);
+    expect([mn, ca, or, wa].map(sellerSpan)).toEqual(["4", "2", "1 to 2", "3 to 4"]);
     expect([mn.open_question, ca.open_question]).toEqual([undefined, undefined]);
     expect(or.open_question.plants).toEqual(["Ailanthus altissima", "Cytisus scoparius"]);
     expect(wa.open_question.plants).toEqual(["Foeniculum vulgare"]);

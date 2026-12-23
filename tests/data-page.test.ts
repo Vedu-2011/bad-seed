@@ -119,6 +119,13 @@ describe("methods note", () => {
 });
 
 describe("sentences typed by hand on the data page and in the codebook", () => {
+  it("the page leads with Minnesota and California, then gives Oregon and Washington as ranges", () => {
+    const page = readFileSync(join(process.cwd(), "app/data/page.tsx"), "utf8");
+    const at = ["{mn.headline}", "{ca.headline}", "<h2>Minnesota</h2>", "<h2>California</h2>", "<h2>Oregon</h2>", "<Range st={or} />", "<h2>Washington</h2>", "<Range st={wa} />"].map((x) => page.indexOf(x));
+    expect(at).not.toContain(-1);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(page).not.toMatch(/\{(or|wa)\.(headline|plants_counted)\}/);
+  });
   const rows = parseCsv(read("listings.csv"));
   const counted = (st: string) => rows.filter((r) => r.state === st && r.match_confidence !== "other" && r.ships_to_state === "yes" && r.available_when_checked === "yes" && !r.list_kind.includes("no sale rule"));
   it("Oregon's counted plants are the ones the seed and butterfly bush notes talk about", () => {

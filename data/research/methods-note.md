@@ -13,7 +13,7 @@ Vedhanth (GitHub: Vedu-2011), high-school student. December 23, 2026.
 | Oregon | Department of Agriculture, quarantine, OAR 603-052-1200 | Oct 1, 2024 | 133 | **1 to 3** | 1 to 2 | 146 | 5 |
 | Washington | State Department of Agriculture, quarantine, WAC 16-752-610 | Feb 7, 2026 | 132 | **3 to 4** | 3 to 4 | 218 | 14 |
 
-**Why two of these are ranges.** Oregon: 2 of the 3 are sold as tree or shrub seed. Oregon's rule exempts "agricultural seed" (defined in ORS 633.511). If the state reads that to cover them, the count is 1. Washington: 1 of the 4 is common fennel, sold as seed for its leaves or for microgreens. Washington's rule exempts only bulbing fennel. Without it, the count is 3. The higher number is my reading, and the rest of this note uses it.
+**Why two of these are ranges.** Oregon: 2 of the 3 are sold as tree or shrub seed. Oregon's rule exempts "agricultural seed" (defined in ORS 633.511). If the state reads that to cover them, the count is 1. Washington: 1 of the 4 is common fennel, sold as seed for its leaves or for microgreens. The only fennel Washington's rule exempts is the bulbing kind. The microgreen pages don't say which kind theirs is. If the state exempts all of it, the count is 3. The higher number is my reading, and the rest of this note uses it.
 
 Don't add the states together: it is the same 19 sellers, and one listing can count in more than one state. The lists also do different things. Oregon's and Washington's rules bar sale. California's list is not by itself a ban on sales. 2 of Minnesota's 6 are "specially regulated" and can still be sold under the list's rules.
 

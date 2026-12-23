@@ -129,12 +129,12 @@ export const shipsConfirmed = (r: Row) => r.ships_to_state === "yes" && r.cant_t
 /** The headline rule: exact listed name or listed synonym, shipping to the state confirmed, and open to order when I read the page. */
 export const counts = (r: Row) => isExact(r) && shipsConfirmed(r) && r.available_when_checked === "yes";
 
-/** One exemption per state that could be read more widely than I read it. `why` explains the plants that would drop out. */
+/** One exemption per state that might cover plants I counted. `why` explains the plants that would drop out. */
 type Question = { high: number; low: number; out: { list_common: string }[] };
 const isAre = (k: number) => (k === 1 ? "is" : "are");
 const OPEN_QUESTIONS: Record<string, { note: string; why: (q: Question) => string }> = {
   OR: { note: OREGON_SEED_NOTE, why: (q) => `${q.out.length} of the ${q.high} ${isAre(q.out.length)} sold as tree or shrub seed. Oregon's rule exempts "agricultural seed" (defined in ORS 633.511). If the state reads that to cover them, the count is ${q.low}.` },
-  WA: { note: FENNEL_NOTE, why: (q) => `${q.out.length} of the ${q.high} ${isAre(q.out.length)} ${q.out.map((p) => p.list_common).join(", ")}, sold as seed for its leaves or for microgreens. Washington's rule exempts only bulbing fennel. Without it, the count is ${q.low}.` },
+  WA: { note: FENNEL_NOTE, why: (q) => `${q.out.length} of the ${q.high} ${isAre(q.out.length)} ${q.out.map((p) => p.list_common).join(", ")}, sold as seed for its leaves or for microgreens. The only fennel Washington's rule exempts is the bulbing kind. The microgreen pages don't say which kind theirs is. If the state exempts all of it, the count is ${q.low}.` },
 };
 export const span = (low: number, high: number) => (low === high ? `${high}` : `${low} to ${high}`);
 /** "3" for a firm count, "1 to 3" where a state has an open question. */
