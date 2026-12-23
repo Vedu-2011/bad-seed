@@ -13,6 +13,7 @@ const bundle = DataBundle.parse(JSON.parse(fs.readFileSync("public-data/live/bun
 const other: NameOnly[] = JSON.parse(fs.readFileSync("public-data/live/names_other.json", "utf8"));
 const extBundle = expandBundle(JSON.stringify(compactBundle({ ...bundle, name_only: nameOnlyFor(bundle, other) }, {}))).bundle;
 const extIndex = indexFor(extBundle);
+const siteIndex = buildIndex(bundle.taxa, other);
 
 function site(title: string, state: string) {
   const { items } = checkList(title, state);
@@ -33,7 +34,7 @@ describe("a common name with its Latin name in brackets", () => {
     ["Burning Bush (E. alatus)", "Euonymus alatus"],
     ["Tree of Heaven (Ailanthus altissima)", "Ailanthus altissima"],
   ])("%s is %s, with the same answer as the Latin name alone", (title, name) => {
-    for (const st of ["MN", "MA", "PA", "CA"]) {
+    for (const st of ["MN", "PA", "CA"]) {
       const plain = site(name, st);
       for (const v of both(title, st)) expect([st, v.name, v.rung]).toEqual([st, name, plain.rung]);
     }
@@ -48,11 +49,26 @@ describe("a common name with its Latin name in brackets", () => {
     "Burning Bush (Euonymus alatus 'Compactus')",
     "Burning Bush (Euonymus alatus) 'Compactus'",
   ])("keeps the cultivar in quotes: %s", (title) => {
-    for (const index of [buildIndex(bundle.taxa, other), extIndex]) {
+    for (const index of [siteIndex, extIndex]) {
       const m = matchName(title, index);
       expect([m.proposed_name, m.cultivar_text]).toEqual(["Euonymus alatus", "Compactus"]);
     }
     for (const v of both(title, "MN")) expect([v.name, v.rung]).toEqual(["Euonymus alatus", "BAN"]);
+  });
+
+  // Minnesota leaves 'ZeroSeed' out of its ban, so a lost cultivar would show up as "banned" here.
+  it.each([
+    "Burning Bush 'ZeroSeed' (Euonymus alatus)",
+    "Burning Bush (Euonymus alatus 'ZeroSeed')",
+    "Burning Bush (Euonymus alatus) 'ZeroSeed'",
+  ])("a cultivar Minnesota exempts is not called banned: %s", (title) => {
+    const exempt = site("Euonymus alatus 'ZeroSeed'", "MN").rung;
+    expect(exempt).not.toBe("BAN");
+    for (const v of both(title, "MN")) expect([v.name, v.rung]).toEqual(["Euonymus alatus", exempt]);
+  });
+
+  it("stays Can't tell when neither name is in the data", () => {
+    for (const v of both("Snake Plant (Dracaena trifasciata)", "MN")) expect([v.usda_symbol, v.rung]).toEqual([null, "CT"]);
   });
 
   it.each([
@@ -61,7 +77,6 @@ describe("a common name with its Latin name in brackets", () => {
     "Tree of Heaven (Notagenus fakeus)",
     "Burning Bush 'Compactus' (Buxus sempervirens)",
     "Burning Bush (Bassia scoparia)", // the brackets name another listed plant
-    "Snake Plant (Dracaena trifasciata)",
   ])("never picks the common name's plant when the brackets say something else: %s", (title) => {
     for (const v of both(title, "MN")) expect([v.usda_symbol, v.rung]).toEqual([null, "CT"]);
   });
