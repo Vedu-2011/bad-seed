@@ -1,9 +1,24 @@
 # 100 real shop titles
 
 A test of the paste box's name reader on titles copied from real plant and seed shops. I wrote this page, the scoring script and every
-hash in `manifest.json` before any reader was run on the titles. The result will be in `public/benchmark/shop-titles.json`.
+hash in `manifest.json` before any reader was run on the titles. The result is in `public/benchmark/shop-titles.json`.
 
 **The answers are AI labels.** No botanist checked them.
+
+## The result
+One run on December 23, 2026, on reader commit `eac9168`. Ranges are 95%.
+
+| Reader | Right | Wrong | Can't tell |
+|---|---|---|---|
+| Paste box | 15 (9–23) | 1 (0–5) | 84 (76–90) |
+| Extension, title only | 14 (9–22) | 1 (0–5) | 85 (77–91) |
+| Exact names, state lists (`baseline.py`) | 1 (0–5) | 0 (0–4) | 99 (95–100) |
+| Exact names, the app's names (`exact_same_names.py`) | 2 (1–7) | 0 (0–4) | 98 (93–99) |
+
+- When the paste box named a plant, it was right 15 of 16 times (72–99%).
+- It gave up on 73 of the 89 titles that do name a plant. "Can't tell" was the right answer for the other 11 titles.
+- It did better on the `listed-search` titles (13 right, 1 wrong, 36 "Can't tell") than on `any` (2, 0, 48).
+- On my made-up practice titles the same reader got 89 of 100. Real shop titles are much harder for it, so 89 is not what to expect from a shop.
 
 ## The titles
 - They come from product lists that 8 U.S. shops publish. I saved those lists on December 23, 2026, for the shop research, after reading each
