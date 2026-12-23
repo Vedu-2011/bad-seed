@@ -59,6 +59,8 @@ const SELLING = new Set("bare root roots rooted bareroot full part partial sun s
 const isSelling = (text: string) => normalizeKey(text).split(" ").every((w) => SELLING.has(w));
 /** Words shops add after a plant's name: "Purple Loosestrife Plant". */
 const TYPE_WORD = /^(?:plants?|shrubs?|trees?|vines?|seeds?|seedlings?|bulbs?)$/;
+/** Words that mean another kind of the plant, one a list may leave out. Never read as just a variety name. */
+const OTHER_KIND = /^(?:native|american|sterile|seedless|noninvasive)$/;
 /** "davidii" from "Buddleia davidii 'Black Knight'". Shops often spell the genus their own way, so agreement is on this word. */
 const epithet = (latin: string) => latin.replace(/ [x×] ?/, " ").toLowerCase().split(/\s+/)[1];
 
@@ -99,7 +101,7 @@ export function readPage(s: PageSignals, index: NameIndex): PageRead | null {
  * Does the title fit the plant on the label? Null if not. It fits if it has the label's variety ("Rose Glow Barberry Hedge" and
  * 'Rose Glow'), or if it is nearly one of the plant's common names ("Red Cardinal Flower" and cardinalflower): same last word, and at
  * most one word not in the name. That word is returned, because it may be a variety some list exempts ("Japanese Aurea Barberry").
- * If the title doesn't fit as written, it is tried once more without a "Plant" or "Shrub" at the end.
+ * If the title doesn't fit as written, it is tried once more without a "Plant" or "Shrub" at the end; then every word has to fit.
  */
 function backsUp(title: string, label: string, commonNames: string[]): string | null {
   const shown = cleanPlantName(title).split(" ").filter((w) => normalizeKey(w));
@@ -110,9 +112,12 @@ function backsUp(title: string, label: string, commonNames: string[]): string | 
   for (const c of commonNames) {
     const name = normalizeKey(c).replace(/ /g, "");
     const extra = shown.filter((_, i) => !name.includes(words[i]));
+    // As whole words, so "Native Common Reed" isn't taken for "non-native common reed".
+    const own = normalizeKey(c).replace(/\bnon (?=native)/, "non").split(" ");
+    if (words.some((w) => OTHER_KIND.test(w) && !own.includes(w))) continue;
     if (name.endsWith(last) && extra.length <= 1 && words.length - extra.length >= 2) return extra[0] ?? "";
   }
-  return words.length > 2 && TYPE_WORD.test(last) ? backsUp(shown.slice(0, -1).join(" "), label, commonNames) : null;
+  return words.length > 2 && TYPE_WORD.test(last) && backsUp(shown.slice(0, -1).join(" "), label, commonNames) === "" ? "" : null;
 }
 
 /** The few DOM fields labelledName reads, so tests can run it on a parsed fixture without a browser. */

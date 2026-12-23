@@ -31,6 +31,14 @@ describe("the extension reads names like the site", () => {
     expect([onSite(name, state), inExt(name, state)]).toEqual(["NL", "NL"]);
   });
 
+  it.each([["Agrostis indica smut grass", "FL"], ["Scaevola frutescens beach naupaka", "FL"]])("%s: an old Latin name still counts in %s", (name, state) => {
+    expect(inExt(name, state)).toBe(onSite(name, state));
+  });
+  it.each([["Euonymus 'Fire Ball' Burning Bush", "Burning Bush 'Fire Ball'", "WI"], ["Berberis 'Aurea' Japanese Barberry", "Japanese Barberry 'Aurea'", "PA"], ["Berberis 'Aurea' Japanese Barberry", "Japanese Barberry 'Aurea'", "WV"]])("%s keeps its variety, like %s in %s", (name, same, state) => {
+    expect([onSite(name, state), inExt(name, state)]).toEqual(["VAR", "VAR"]);
+    expect(onSite(same, state)).toBe("VAR");
+  });
+
   it("every USDA name gets the same answer in every state that lists the plant or a relative", () => {
     expect(names.length).toBeGreaterThan(80_000);
     const words = (s: string) => siteIndex.bySymbol.get(s)!.accepted_name.toLowerCase().split(/\s+/);
@@ -39,9 +47,9 @@ describe("the extension reads names like the site", () => {
     for (const e of site.entries) for (const k of [words(e.usda_symbol).join(" "), words(e.usda_symbol).slice(0, 2).join(" ")]) states.set(k, (states.get(k) ?? new Set()).add(e.state === "US" ? "CA" : e.state));
     const bad: string[] = [];
     for (const name of names) {
-      const a = matchName(name, siteIndex, { suggest: false }).usda_symbol;
-      const b = matchName(name, extIndex, { suggest: false }).usda_symbol;
-      if (a === b) continue;
+      const [m, n] = [matchName(name, siteIndex, { suggest: false }), matchName(name, extIndex, { suggest: false })];
+      const [a, b] = [m.usda_symbol, n.usda_symbol];
+      if (a === b && m.variety_text === n.variety_text && m.cultivar_text === n.cultivar_text) continue;
       const near = new Set([a, b].flatMap((s) => (s ? [words(s)[0], words(s).slice(0, 2).join(" ")] : [])).flatMap((k) => [...(states.get(k) ?? [])]));
       for (const state of near) {
         const [x, y] = [onSite(name, state), inExt(name, state)];

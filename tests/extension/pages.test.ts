@@ -4,15 +4,16 @@ import path from "node:path";
 // @ts-expect-error The HTML parser ships inside next without types; using it here avoids a new dependency.
 import { parse } from "next/dist/compiled/node-html-parser";
 import { compactBundle, expandBundle } from "../../lib/ext-bundle";
-import { indexFor } from "../../lib/match";
+import { indexFor, nameOnlyFor } from "../../lib/match";
 import { labelledName, readPage, type PageNode, type PageSignals } from "../../lib/pagename";
 import { DataBundle } from "../../lib/schema";
 import { verdictFor } from "../../lib/verdict";
 
 // Real product pages from two shop layouts, cut down and made anonymous (fixtures/README.md).
-// The data is what the extension ships: the live bundle after compacting, with no name-only plants.
-const live = JSON.parse(fs.readFileSync("public-data/live/bundle.json", "utf8"));
-const compact = compactBundle(DataBundle.parse(live), {});
+// The data is what the extension ships: the live bundle after compacting, with the same name-only plants as scripts/build-extension.mjs.
+const live = DataBundle.parse(JSON.parse(fs.readFileSync("public-data/live/bundle.json", "utf8")));
+const others = JSON.parse(fs.readFileSync("public-data/live/names_other.json", "utf8"));
+const compact = compactBundle({ ...live, name_only: nameOnlyFor(live, others) }, {});
 const { bundle } = expandBundle(compact);
 const index = indexFor(bundle);
 const DAY = "2026-12-23";
@@ -100,7 +101,11 @@ describe("readPage picks between the title and the botanical name", () => {
   });
   it("lets a title end in Plant or Shrub when the label backs it up", () => {
     expect(at("Purple Loosestrife Plant", "Lythrum salicaria")).toEqual({ name: "Lythrum salicaria", from: "label" });
-    expect(at("Chinese Sunshine Privet Shrub", "Ligustrum sinense")).toEqual({ name: "Ligustrum sinense 'Sunshine'", from: "both" });
+    for (const kind of ["Native", "American"]) cantTell(`${kind} Common Reed Plant`, "Phragmites australis");
+    cantTell("Native Common Reed Plant", "Phragmites australis subsp. americanus");
+    cantTell("Common Native Reed", "Phragmites australis");
+    cantTell("Sterile Butterfly Bush Shrub", "Buddleja davidii");
+    cantTell("Chinese Sunshine Privet Shrub", "Ligustrum sinense");
     cantTell("Golden Ticket Privet Shrub", "Ligustrum vulgare");
     cantTell("Mystery Shrub Plant", "Berberis thunbergii");
   });
