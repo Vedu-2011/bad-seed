@@ -4,57 +4,184 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1920, height=1080" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!--
+      Bad Seed video cards. One render, three cards back to back:
+        number 0.00–10.50 · proof 10.50–27.37 · end 27.37–36.55
+      video/compose.py cuts them apart by these times (CARD_WINDOWS there) and holds the last
+      frame when his voice makes a scene longer. Card times follow plan.json (s1, s8, s11).
+      The bottom 220 px stay empty: compose.py burns the captions there.
+      Every number here is from docs/story/NUMBERS.md (519, 67/15/18, 12/0/88, Dec 20 2026).
+    -->
     <style>
-      /* Placeholders: replace all three with the film's own palette and display face. */
+      @font-face { font-family: "Bricolage Grotesque"; src: url("assets/fonts/bricolage-latin.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; }
+      @font-face { font-family: "Hanken Grotesk"; src: url("assets/fonts/hanken-latin.woff2") format("woff2"); font-weight: 100 900; }
       :root {
-        --ground: #000;
-        --ink: #ffffff;
-        --font-display: sans-serif;
+        --field: #0C2A1B;
+        --field-2: #123A26;
+        --field-3: #1A4C33;
+        --paper: #F1EBD2;
+        --gold: #F2C230;
+        --flag: #FF5A36;
+        --display: "Bricolage Grotesque", sans-serif;
+        --text: "Hanken Grotesk", sans-serif;
       }
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-      html,
-      body {
-        margin: 0;
-        width: 1920px;
-        height: 1080px;
-        overflow: hidden;
-        background: var(--ground);
-      }
-      #root {
-        width: 100%;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-family: var(--font-display);
-      }
-      #title {
-        color: var(--ink);
-        font-size: 72px;
-        font-weight: 600;
-        letter-spacing: -0.03em;
-      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--field); }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; color: var(--paper); font-family: var(--text); }
+      .card { position: absolute; inset: 0; background: radial-gradient(1200px 800px at 18% 20%, var(--field-2), var(--field) 70%); }
+      .card > .in { position: absolute; left: 150px; top: 110px; width: 1620px; }
+
+      /* number */
+      #big { font-family: var(--display); font-weight: 800; font-size: 400px; line-height: 0.86; letter-spacing: -0.045em; color: var(--gold); font-variant-numeric: tabular-nums; }
+      #bigline { margin-top: 34px; font-family: var(--display); font-weight: 600; font-size: 68px; line-height: 1.08; letter-spacing: -0.02em; max-width: 980px; }
+      #bigsrc { margin-top: 26px; font-size: 28px; color: rgba(241,235,210,0.72); }
+      #listing { position: absolute; right: 150px; top: 150px; width: 520px; padding: 34px 36px 30px; border-radius: 22px; background: var(--paper); color: var(--field); box-shadow: 0 30px 80px rgba(0,0,0,0.35); }
+      #listing .kicker { font-size: 28px; font-weight: 600; color: #4a5a4c; }
+      #listing .name { margin-top: 10px; font-family: var(--display); font-weight: 700; font-size: 46px; line-height: 1.02; letter-spacing: -0.02em; }
+      #listing .btn { margin-top: 26px; display: inline-block; padding: 14px 26px; border-radius: 999px; background: var(--field-3); color: var(--paper); font-weight: 700; font-size: 28px; }
+      #listing .nowarn { margin-top: 18px; font-size: 28px; color: #4a5a4c; }
+      #stamp { position: absolute; right: 120px; top: 470px; width: 580px; padding: 24px 30px; border-radius: 18px; background: var(--flag); color: #1b0b06; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+      #stamp .t { font-family: var(--display); font-weight: 800; font-size: 40px; letter-spacing: -0.02em; }
+      #stamp .s { margin-top: 6px; font-size: 28px; font-weight: 600; }
+
+      /* proof */
+      #ph { font-family: var(--display); font-weight: 700; font-size: 84px; letter-spacing: -0.03em; line-height: 1; }
+      #ph2 { position: absolute; left: 0; top: 0; font-family: var(--display); font-weight: 700; font-size: 84px; letter-spacing: -0.03em; line-height: 1; }
+      .heads { position: relative; height: 90px; }
+      #titles { margin-top: 56px; }
+      .title { margin-top: 18px; display: inline-block; padding: 16px 24px; border-radius: 14px; background: var(--field-3); font-size: 34px; font-weight: 500; }
+      .titles-note { margin-top: 22px; font-size: 28px; color: rgba(241,235,210,0.7); }
+      #bars { position: absolute; left: 0; top: 140px; width: 1620px; }
+      .row { margin-top: 30px; }
+      .row .label { font-family: var(--display); font-weight: 700; font-size: 44px; letter-spacing: -0.02em; }
+      .bar { margin-top: 16px; display: flex; width: 1500px; height: 92px; border-radius: 16px; overflow: hidden; background: rgba(241,235,210,0.08); }
+      .seg { height: 100%; transform-origin: 0 50%; display: flex; align-items: center; padding-left: 18px; font-weight: 800; font-size: 36px; white-space: nowrap; }
+      .right { background: var(--paper); color: var(--field); }
+      .wrong { background: var(--flag); color: #1b0b06; }
+      .cant { background: var(--gold); color: var(--field); }
+      .key { margin-top: 12px; font-size: 28px; color: rgba(241,235,210,0.85); }
+      .key b { font-weight: 800; }
+      #psrc { margin-top: 30px; font-size: 28px; color: rgba(241,235,210,0.72); }
+
+      /* end */
+      #endname { font-family: var(--display); font-weight: 800; font-size: 220px; letter-spacing: -0.05em; line-height: 0.9; color: var(--paper); }
+      #endname span { color: var(--gold); }
+      #endtag { margin-top: 30px; font-family: var(--display); font-weight: 600; font-size: 72px; letter-spacing: -0.02em; }
+      #endurl { margin-top: 70px; font-size: 56px; font-weight: 800; color: var(--gold); }
+      #endgh { margin-top: 16px; font-size: 34px; color: rgba(241,235,210,0.75); }
     </style>
   </head>
   <body>
-    <div
-      id="root"
-      data-composition-id="main"
-      data-start="0"
-      data-duration="10"
-      data-width="1920"
-      data-height="1080"
-    >
-      <h1 id="title" class="clip" data-start="0" data-duration="10" data-track-index="0">Title</h1>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="36.55" data-width="1920" data-height="1080">
+
+      <section id="number" class="card clip" data-start="0" data-duration="10.5" data-track-index="0">
+        <div class="in">
+          <div id="big">519</div>
+          <div id="bigline">plants are on California's noxious or invasive lists.</div>
+          <div id="bigsrc">Source: 4 official lists (California's and the federal list), checked Dec 20, 2026.</div>
+        </div>
+        <div id="listing">
+          <div class="kicker">A made-up shop listing</div>
+          <div class="name">Tree of Heaven, 5 Gal.</div>
+          <div class="btn">Add to cart</div>
+          <div class="nowarn">No warning on the page.</div>
+        </div>
+        <div id="stamp">
+          <div class="t">Bad Seed: noxious weed</div>
+          <div class="s">California noxious weed list (law)</div>
+        </div>
+      </section>
+
+      <section id="proof" class="card clip" data-start="10.5" data-duration="16.87" data-track-index="0">
+        <div class="in">
+          <div class="heads">
+            <div id="ph">Shop titles are messy.</div>
+            <div id="ph2">100 made-up titles it had never seen</div>
+          </div>
+          <div id="titles">
+            <div class="title" id="t1">AILANTHUS altissima 5gal FAST shade!! ships today</div><br />
+            <div class="title" id="t2">Japanese Barberry 'Crimson Pygmy' (qty 3) - deer resistant</div><br />
+            <div class="title" id="t3">mystery vine, great for fences, very hardy</div>
+            <div class="titles-note">Made-up examples.</div>
+          </div>
+          <div id="bars">
+            <div class="row" id="r1">
+              <div class="label">My name reader</div>
+              <div class="bar">
+                <div class="seg right" id="a1" style="width:67%">67</div>
+                <div class="seg wrong" id="a2" style="width:15%">15</div>
+                <div class="seg cant" id="a3" style="width:18%">18</div>
+              </div>
+              <div class="key"><b>67 right</b> · <b>15 wrong</b> · <b>18 "can't tell"</b></div>
+            </div>
+            <div class="row" id="r2">
+              <div class="label">Plain exact-name matching</div>
+              <div class="bar">
+                <div class="seg right" id="b1" style="width:12%">12</div>
+                <div class="seg cant" id="b3" style="width:88%">88</div>
+              </div>
+              <div class="key"><b>12 right</b> · <b>0 wrong</b> · <b>88 "can't tell"</b></div>
+            </div>
+            <div id="psrc">Held-out test, 100 titles, one run on Dec 20, 2026. How it works: bad-seed.vercel.app/method</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="end" class="card clip" data-start="27.37" data-duration="9.18" data-track-index="0">
+        <div class="in" style="top: 170px">
+          <div id="endname">Bad <span>Seed</span></div>
+          <div id="endtag">Know what you're planting before you buy it.</div>
+          <div id="endurl">bad-seed.vercel.app</div>
+          <div id="endgh">github.com/Vedu-2011/bad-seed</div>
+        </div>
+      </section>
     </div>
     <script>
       const tl = gsap.timeline({ paused: true });
-      // Example: tl.fromTo("#title", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, 0);
-      window.__timelines = window.__timelines || {};
+      const ease = "power3.out";
+
+      // slow push on every card so no stretch sits still
+      tl.fromTo("#number .in", { scale: 1 }, { scale: 1.035, duration: 10.5, ease: "none", transformOrigin: "0% 0%" }, 0);
+      tl.fromTo("#proof .in", { scale: 1 }, { scale: 1.03, duration: 16.87, ease: "none", transformOrigin: "0% 0%" }, 10.5);
+      tl.fromTo("#end .in", { scale: 1 }, { scale: 1.03, duration: 9.18, ease: "none", transformOrigin: "0% 0%" }, 27.37);
+
+      // number card (starts 0)
+      const count = { v: 0 };
+      const big = document.getElementById("big");
+      tl.set(big, { opacity: 1 }, 0);
+      tl.to(count, { v: 519, duration: 1.2, ease: "power2.out", onUpdate: () => { big.textContent = Math.round(count.v); } }, 0.15);
+      tl.fromTo("#bigline", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease }, 0.8);
+      tl.fromTo("#bigsrc", { opacity: 0 }, { opacity: 1, duration: 0.5, ease }, 1.4);
+      tl.fromTo("#listing", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.55, ease }, 5.5);
+      tl.fromTo("#stamp", { opacity: 0, scale: 1.25, rotation: -4 }, { opacity: 1, scale: 1, rotation: -2, duration: 0.35, ease: "back.out(1.6)" }, 8.1);
+      tl.to("#listing .nowarn", { opacity: 0.35, duration: 0.3 }, 8.1);
+
+      // proof card (starts 10.5); lines 18–21 at +0.5, +2.4, +8.6, +12.8
+      const P = 10.5;
+      tl.fromTo("#ph", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease }, P + 0.3);
+      tl.fromTo("#t1", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease }, P + 0.7);
+      tl.fromTo("#t2", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease }, P + 1.0);
+      tl.fromTo("#t3", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease }, P + 1.3);
+      tl.fromTo(".titles-note", { opacity: 0 }, { opacity: 1, duration: 0.4 }, P + 1.6);
+      tl.to("#ph", { opacity: 0, y: -20, duration: 0.35 }, P + 2.4);
+      tl.fromTo("#ph2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease }, P + 2.6);
+      tl.to("#titles", { opacity: 0, duration: 0.4 }, P + 8.0);
+      tl.fromTo("#r1", { opacity: 0 }, { opacity: 1, duration: 0.3 }, P + 8.4);
+      tl.fromTo("#a1", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease }, P + 8.6);
+      tl.fromTo("#a2", { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease }, P + 9.7);
+      tl.fromTo("#a3", { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease }, P + 10.9);
+      tl.fromTo("#psrc", { opacity: 0 }, { opacity: 1, duration: 0.4 }, P + 9.2);
+      tl.fromTo("#r2", { opacity: 0 }, { opacity: 1, duration: 0.3 }, P + 12.6);
+      tl.fromTo("#b1", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease }, P + 12.8);
+      tl.fromTo("#b3", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease }, P + 13.8);
+
+      // end card (starts 27.37)
+      const E = 27.37;
+      tl.fromTo("#endname", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease }, E + 0.2);
+      tl.fromTo("#endtag", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease }, E + 0.7);
+      tl.fromTo("#endurl", { opacity: 0 }, { opacity: 1, duration: 0.5 }, E + 3.9);
+      tl.fromTo("#endgh", { opacity: 0 }, { opacity: 1, duration: 0.5 }, E + 4.4);
+
       window.__timelines["main"] = tl;
       tl.seek(0);
     </script>

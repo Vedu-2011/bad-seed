@@ -16,3 +16,8 @@ test-results/
 !public/*.zip
 extension/bundle.json
 .playwright-mcp/
+
+# HyperFrames scratch (video/cards)
+video/cards/.hyperframes/
+video/cards/renders/
+video/__pycache__/

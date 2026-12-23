@@ -45,7 +45,7 @@ Line 30: say "bad seed dot vercel dot app".
 - Your phone's voice memo app is fine.
 - Find a quiet room. A closet full of clothes, or a parked car, is great.
 - Hold the phone 15–20 cm (about a hand's length) from your mouth.
-- One take per line is fine. If you trip, just say the line again.
+- One take per line is fine. If you trip, record that line again as a new file with the same number (the newest file wins). In one long file, a retake confuses the line count, so redo it as its own file.
 - Say the line number first ("seven"), wait a second, then say the line. Leave 1 second of quiet after it.
 - Send the files to the planner: one file per line, or one long file with all 30 lines.
 
