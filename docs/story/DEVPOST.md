@@ -124,7 +124,7 @@ tests and reviewed my changes; its review of the comma parser alone ran 9 rounds
 
 The numbers in brackets are 95% ranges (Wilson method): how far a score could move just from which titles I happened to use. They're
 the narrow version, because each set has only 18 plants with 5 titles each (plus 10 titles that name no plant), and one plant's titles
-tend to pass or fail together. Counted plant by plant, set 1's 67 could be anywhere from 49 to 83. On set 2 the reader got 0 wrong
+tend to pass or fail together. Counted plant by plant, the 95% range for set 1's 67 is about 49 to 83. On set 2 the reader got 0 wrong
 out of 88 answers, and that still allows about 4% wrong, or more. The titles are made up, so none of this is a score on real shop pages.
 
 **The six shops are not a random sample.** Their range only covers the luck of 74 listings, so 8.1% isn't the rate for all online plant
@@ -183,7 +183,7 @@ measured a real problem.**
 
 ## What's next
 - Read the report office for more states (right now 3 have an email filled in).
-- Add Minnesota's separate list of banned water plants (its noxious weed list is already in).
+- Add Minnesota's separate list of prohibited water plants (its noxious weed list is already in).
 - Load Arizona's and Massachusetts's own lists (today they get the federal list only).
 - Publish the extension on the Chrome Web Store so people don't need Developer mode.
 - Re-read the lists on a schedule; every flagged answer already shows the day I read its list.

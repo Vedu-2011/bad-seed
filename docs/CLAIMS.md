@@ -43,7 +43,7 @@ rewritten. Line numbers (D...) are from the first check. The counts in the rows 
 | Lists checked Dec 20 to 23, 2026 | D79, R25 | `as_of` 2026-12-20 in the bundle; `read_on` 2026-12-23 in `data/state-lists.json` for the 7 added later | PROVEN |
 | 1,928 plant-and-state swap lists, 48 states and D.C. | D100 | Recount of `public-data/live/swaps_by_state.json`: 49 places, 1,928 lists | PROVEN |
 | "Banned from sale" for 12 states, and only with a quoted line of law | D65-66, D150, R9, S4 | Recount: AR, CT, FL, ME, MS, MT, NH, NY, OH, PA, TX, UT. `lib/copy.ts:83-87`; `tests/live.test.ts:63` | PROVEN |
-| Minnesota's noxious weed list is in the checker; its separate list of banned water plants isn't yet | D176-177 | `bundle.json` → `missing_lists.MN` (Minnesota Rules, part 6216.0250, not loaded); the noxious weed list is loaded: `tests/minnesota.test.ts` | PROVEN |
+| Minnesota's noxious weed list is in the checker; its separate list of prohibited water plants isn't yet | D176-177 | `bundle.json` → `missing_lists.MN` (Minnesota Rules, part 6216.0250, not loaded); the noxious weed list is loaded: `tests/minnesota.test.ts` | PROVEN |
 | "Most lists are advice, not law" | D149 | Recount: 27 of the 84 lists are advice only. The other 57 are law or federal lists | STALE |
 | Each row says what it legally does: sale ban, law list, advice, seed law | D93-94 | Recount: every row has `legal_effect` and `list_kind`; `lib/copy.ts:9-15` | PROVEN |
 | Every plant has a USDA symbol, with synonyms and common names | D95-96 | Recount: `taxa` in the bundle, each keyed by its USDA symbol | PROVEN |
@@ -93,7 +93,7 @@ rewritten. Line numbers (D...) are from the first check. The counts in the rows 
 | Plain exact-name matching: 12 right, 0 wrong, 88 can't tell | D21, D119, D165, R21, S8 | Not in this repo: no result file, not on `/method`. I ran `scripts/benchmark/baseline.py` with the names file and set 1 from my data folder and got 12 / 0 / 88, so it's right. Publish the result file | NO PROOF |
 | Set 2 (sealed): 88 right, 0 wrong, 12 can't tell | D120, D165 | `public/benchmark/resolver-frozen-sealed-v2.json:4-7`. Not run again, to keep the set sealed | PROVEN |
 | 95% ranges: set 1, 67 (57 to 75) right and 15 (9 to 23) wrong; plain matching, 12 (7 to 20); set 2, 88 (80 to 93) right and 0 (0 to 4) wrong | Results table | Wilson ranges from the counts in the rows above; `scripts/benchmark/ranges.py` | PROVEN |
-| Plant by plant, set 1's 67 could be 49 to 83 | Under the results table | `scripts/benchmark/ranges-audit-set1.json` (18 plants, 5 titles each, plus 10 titles with no plant) | PROVEN |
+| Plant by plant, the range for set 1's 67 is about 49 to 83 | Under the results table | `scripts/benchmark/ranges-audit-set1.json` (18 plants, 5 titles each, plus 10 titles with no plant) | PROVEN |
 | The 100 titles are made up, and it was the first run | D20, D118, R19 | `scripts/benchmark/README.md`; `app/method/page.tsx:79`. Note: `/method` calls set 1 "partly disclosed" | PROVEN |
 | Tuned on a third set, not counted | D124-125 | `scripts/benchmark/README.md` (`dev.csv`); `app/method/page.tsx:77` | PROVEN |
 | These tests scored the audit's reader, not the paste box or extension | D123-124, R19 | `app/method/page.tsx:84`; `scripts/benchmark/README.md`. The app's own matcher gets 36 / 1 / 63 on the tuning set (`scripts/benchmark/results-app-dev.json`) and 27 / 9 / 64 on set 1 (my run, Dec 23) | PROVEN |
