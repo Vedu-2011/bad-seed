@@ -32,7 +32,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 - The checker's own score: 27 right, 9 wrong, 64 "Can't tell" on my first test set (`heldout.csv`). I ran it on this commit with `scripts/benchmark/score.py:95` and `scripts/benchmark/app-names.mjs`, the website paste box's name reader. 10 of the 64 are titles that name no single species, so "Can't tell" was the right answer there. On the other 54 it missed a plant it should have named. The extension reads a page title its own way: with the same titles I got 25 right, 9 wrong, 66 "Can't tell". The test titles aren't in the repo (`scripts/benchmark/README.md:29`).
 - A judge can repeat this one: the 100 tuning titles in `scripts/benchmark/dev.csv` give 36 right, 1 wrong, 63 "Can't tell" (`scripts/benchmark/results-app-dev.json`, same result today). I tuned on that set, so it isn't a fair test.
 - The 9 marked wrong: water hyacinth twice, fountain grass once, Japanese knotweed three times, Brazilian pepper three times. The answer key uses a newer name, and my data uses USDA's.
-- Don't mix these up with the higher scores on /method. Those are for the shop audit's name reader, a separate program: 67 right, 15 wrong, 18 "Can't tell" on the same titles, and 88, 0 and 12 on a second, sealed set (`public/benchmark/resolver-heldout.json`, `public/benchmark/resolver-frozen-sealed-v2.json`; `docs/story/DEVPOST.md:123`).
+- Don't mix these up with the higher scores on /method. Those are for the shop audit's name reader, a separate program: 67 right, 15 wrong, 18 "Can't tell" on the same titles, and 88, 0 and 12 on a second, sealed set (`public/benchmark/resolver-heldout.json`, `public/benchmark/resolver-frozen-sealed-v2.json`; `docs/story/DEVPOST.md`, the lines under the results table).
 - On real shop pages I have no error rate, only a fixed test on 10 cut-down real product pages: 8 are read as the right plant, and 2 say "Can't tell" (`tests/extension/pages.test.ts:38`, `tests/extension/pages.test.ts:56`). Ten pages I built against is a safety check, not an error rate.
 - Rows checked against saved pages: `data/research/recheck.json`, keys `rows_checked` (14 + 37), `rows_total` (136 + 364), `rows_with_an_error` (0 + 4). That is 8%, with a 95% interval of 3% to 19% (`data/research/methods-note.md:53`). The rate is from before I fixed them.
 - All 36 rows that met the three counting tests were read again too: 5 had a mistake, and none changed which rows count (same file, `counted_rows_checked`, `counted_rows_with_an_error`).
@@ -144,8 +144,8 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Say:** "It's for someone buying a plant online who doesn't know their state's rules, and it's free for them. Nobody pays for it today, and I haven't tested a price. My best guess at a payer is a plant seller, who has to know which states to block: in my audit, 32 of 74 listings were blocked everywhere my law lists had the plant, and 32 left at least one state open. That's a guess, and asking a few sellers is how I'd check it."
 
 **Proof**
-- The need: researchers found 61% of 1,285 invasive plants still for sale in the U.S., at 1,330 sellers (`docs/story/DEVPOST.md:54`, `docs/story/DEVPOST.md:55`, with links to the study and the press release).
-- Why buyers need help: an ecologist told Bridge Michigan that looking up state law before buying is "a lot to ask of a consumer" (`docs/story/DEVPOST.md:59`).
+- The need: researchers found 61% of 1,285 invasive plants still for sale in the U.S., at 1,330 sellers (`docs/story/DEVPOST.md`, "Inspiration", with links to the study and the press release).
+- Why buyers need help: an ecologist told Bridge Michigan that looking up state law before buying is "a lot to ask of a consumer" (same section).
 - Sellers already do some of this: `public/data/audit-public.json`, `counts`, from 6 shops: 32 of 74 listings blocked everywhere (`page_blocks_every_listed_state`), 32 with a listed state open (`page_leaves_a_listed_state_open`), 10 with no state list on the page. "Open" does not mean the sale is banned: a sale ban was in force for 6 of them. It used the lists I had that day, so a missing list can hide an open state.
 - There is no evidence of paying users, a price or a pilot anywhere in this repo. Don't suggest there is.
 
@@ -158,12 +158,12 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Say:** "It isn't on the Chrome Web Store yet, so you have to load it by hand. Arizona and Massachusetts only get the federal list, and 23 other places are marked as missing a list; for 8 of them it's the weed-law list, so some answers there can be too weak. The lists don't update by themselves, and no botanist has checked my plant matches. Next I'd fill in those lists, cut down the 'Can't tell' answers, and test it on lots of real shop pages."
 
 **Proof**
-- Not in the store: the write-up tells people to use Developer mode and "Load unpacked" (`docs/story/DEVPOST.md:40`), and lists the store under "What's next" (`docs/story/DEVPOST.md:179`).
+- Not in the store: the write-up tells people to use Developer mode and "Load unpacked" (`docs/story/DEVPOST.md`, "The real extension"), and lists the store under "What's next" (same file).
 - Arizona and Massachusetts have no rows of their own in the bundle. What I tried is in `data/state-lists.json`, `not_loaded`. Test: `tests/state-lists.test.ts:148`.
 - Places missing one list: `missing_lists` in the bundle, 23 entries (AL, AR, CO, CT, DC, HI, ID, IN, KS, KY, LA, ME, MN, MS, NM, NV, OK, OR, RI, TN, UT, WI, WY). For 8 of them it's the weed-law list. When a result there is clean or only advice, the card says which list is missing (`extension/src/content.ts:256`).
 - 23 is what the app marks, not every gap: IL, MI, ND, NH, NJ, NY, SD, TX have no advice list loaded, and the app doesn't mark them.
-- Lists on a schedule: `docs/story/DEVPOST.md:180`. No botanist: `data/research/methods-note.md:59`.
+- Lists on a schedule: `docs/story/DEVPOST.md`, "What's next". No botanist: `data/research/methods-note.md:59`.
 - "Can't tell" on 64 of 100 test titles, and no error rate on real shop pages: question 2.
 - Report emails: 3 states so far (`lib/offices.ts:7`). Everywhere else you add the address.
-- Two ideas from experts aren't built: treating knotweeds as one group, and checking the states next door (`docs/story/DEVPOST.md:204`).
+- Two ideas from experts aren't built: treating knotweeds as one group, and checking the states next door (`docs/story/DEVPOST.md`, "Not in the app yet").
 - The four-state listing data is one day, 19 sellers, and no big marketplace (`data/research/CODEBOOK.md:181`, `data/research/CODEBOOK.md:183`).

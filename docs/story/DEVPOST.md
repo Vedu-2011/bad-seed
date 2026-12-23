@@ -17,8 +17,9 @@ I checked 6 online plant shops myself: **6 of 74 listings whose pages name a reg
 state's sale ban is in force today.** Then I checked 19 online plant sellers against state lists:
 **6 of Minnesota's 62 listed plants, and 3 of California's 175, were for sale with shipping to the state that lists them.**
 
-**The result I'm proudest of: on 100 made-up shop titles it had never seen, my name reader got 67 right. Plain exact-name
-matching got 12.** (Details and a second, sealed test are under Results.)
+**The result I'm proudest of: on 100 made-up shop titles it had never seen, my shop audit's name reader got 67 right. Plain
+exact-name matching got 12.** (The app's own matcher is a different program, and it got 27. Details and a second, sealed test are
+under Results.)
 
 ![The Bad Seed card on the made-up demo shop: tree of heaven is "Banned from sale in Pennsylvania", with the law's own words](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/080/2-card-pennsylvania.jpg)
 
@@ -26,7 +27,7 @@ matching got 12.** (Details and a second, sealed test are under Results.)
 No sign-in anywhere.
 1. **Open the demo shop and click "Tree of Heaven 5 Gal."** (https://bad-seed.vercel.app/demo-shop, a made-up shop, not a real
    store). You'll see the Bad Seed card in the bottom right: "On California's noxious weed list", with both California list rows,
-   each with its source and date.
+   each with its source and the day I read it.
 2. **In the card, change "Your state" to Pennsylvania.** The answer changes to "Banned from sale in Pennsylvania" and quotes the
    law: "cannot be sold, transported, planted, or otherwise propagated in Pennsylvania."
 3. **Switch back to California and press "Fix my cart".** You'll see 5 trees USDA lists as native to California (boxelder,
@@ -45,15 +46,15 @@ The four judging criteria (25% each), as named on the CrackleHacks page.
 | Criterion | Where to see it |
 |---|---|
 | **Creativity & Innovation** | Try it, steps 1–2: the check happens on the shop page itself, and the words change with the kind of list in your state. Video, about 0:10–0:50. |
-| **Technical Implementation** | "How I built it" below: 84 lists in one data model, one verdict function shared by the site and the extension, a name reader tested on titles it never saw (67 vs 12), 445 automated tests. [/method](https://bad-seed.vercel.app/method) shows every rule and score. Video, about 1:30. |
+| **Technical Implementation** | "How I built it" below: 85 lists in one data model, one verdict function shared by the site and the extension, a shop-audit name reader tested on titles it never saw (67 vs 12), more than 550 automated tests. [/method](https://bad-seed.vercel.app/method) shows every rule and score. Video, about 1:30. |
 | **Impact & Sustainability** | Fix my cart (native swaps) and Report this listing (Try it, step 3), the 6-shop audit ([/audit](https://bad-seed.vercel.app/audit)), the four-state listing data ([/data](https://bad-seed.vercel.app/data)), and expert advice that changed the app (bottom). Video, about 0:50–2:07. |
 | **Design & Presentation** | One calm card with plain words, this Try-it list, and [/method](https://bad-seed.vercel.app/method), which explains every word the app uses. The video. |
 
 ## Inspiration
-**Shops still sell plants that the buyer's own state bans, and nobody at the checkout tells you.**
+**Shops still sell plants that the buyer's own state bans, and the shop page often doesn't tell you.**
 Researchers at UMass Amherst found 61% of 1,285 invasive plants in the U.S. still for sale
 ([Beaury, Patrick & Bradley 2021](https://doi.org/10.1002/fee.2392)), at 1,330 nurseries, garden centers and online retailers
-([ESA press release](https://esa.org/?p=43430)). Online, a plant can ship to a state that bans its sale.
+([ESA press release](https://esa.org/?p=43430)). Online, a plant can be offered to buyers in a state that bans its sale.
 The rule is different in every state, and the lists are spread over dozens of state websites, PDFs and laws. As Michigan
 ecologist Jo Latimore told Bridge Magazine, asking people to look up their state's laws before they buy a plant is
 "a lot to ask of a consumer" ([Bridge Michigan, 2019](https://www.bridgemi.com/michigan-environment-watch/invasive-plants-choke-michigan-waters-so-why-can-anyone-order-them)).
@@ -63,9 +64,9 @@ So I built the thing that looks it up for you, on the page where you're about to
 **Creativity & Innovation: you open a plant at any online shop. Bad Seed reads the plant name on the page, matches it to one
 scientific name, and checks your state's lists. Then it tells you in plain words, with the source.**
 - **The words follow the law.** It says "Banned from sale" only when the state's own law has a line that stops sales, and it
-  quotes that line (12 states so far). A state noxious weed list that's law gets "On the noxious weed list". A council or
+  quotes that line (13 states so far). A state noxious weed list that's law gets "On the noxious weed list". A council or
   advisory list gets "On the invasive list (advice, not a law)". If a name could be more than one plant, it says "Can't tell"
-  and shows each possibility. It never guesses.
+  and shows each possibility it finds.
 - **Same plant, different state, different answer.** Butterfly bush on the demo shop: in California it's "On California's
   invasive list (advice, not a law)". Switch to Oregon: "On Oregon's noxious weed list".
 - **Fix my cart.** One click swaps each flagged plant for plants USDA lists as native to your state, and never one that's on
@@ -74,9 +75,10 @@ scientific name, and checks your state's lists. Then it tells you in plain words
   exact list row and the page link. You send it from your own email; the app never sends anything. The office address is filled
   in for California, Oregon and Washington, where I read it on the state's own page.
 - **Paste a list.** The web app checks up to 50 plants at once, with the same code.
-- **Every flagged answer shows its list, link and date.** 6,088 list rows from 84 lists: the federal noxious weed list
-  (7 CFR 360.200) and lists for 48 states and Washington, D.C. Arizona and Massachusetts get the federal list only, and the app
-  says so, because I couldn't read their current official lists. Lists checked Dec 20 to 23, 2026.
+- **Every flagged answer shows its list, its link and the day I read it**, plus the list's own date when it prints one. 6,150
+  list rows from 85 lists: the federal noxious weed list (7 CFR 360.200) and lists for 48 states and Washington, D.C. Arizona and
+  Massachusetts get the federal list only, and the app says so, because I couldn't read their current official lists. Lists checked
+  Dec 20 to 23, 2026.
 - **Private.** The extension reads only the page you have open, on your computer. It doesn't open other pages, click, or send
   anything anywhere.
 
@@ -89,9 +91,9 @@ saying exactly what one state's law says about it.**
 Research and planning (reading state rules, choosing the idea, writing test cases and the list index) happened before Dec 20.
 All code and all data processing were built during the event. First commit: Dec 20, 2026, 11:09 AM PT.
 
-1. **Lists.** I collected 84 lists from state and federal sources: state noxious weed laws, state invasive-plant councils, and the
-   federal noxious weed list. Each row keeps its source link, the date printed on it, and what it legally does (sale ban, on a
-   law list, advice only, seed law). That's 6,088 rows tied to 1,742 USDA plants.
+1. **Lists.** I collected 85 lists from state and federal sources: state noxious weed laws, state invasive-plant councils, and the
+   federal noxious weed list. Each row keeps its source link, the date the list prints (if it prints one), the day I read it, and
+   what it legally does (sale ban, on a law list, advice only, seed law). That's 6,150 rows tied to 1,744 USDA plants.
 2. **Names.** Every plant is matched to the [USDA PLANTS database](https://plants.usda.gov) symbol, with its synonyms and common
    names. The name reader strips sizes, pot numbers and prices, handles "Barberry, Japanese" style names, and says "Can't tell"
    when a name fits more than one plant.
@@ -103,26 +105,27 @@ All code and all data processing were built during the event. First commit: Dec 
    6 shops on Dec 20, 2026. 2,181 matched a USDA plant. Then I opened each matching product page, kept it only if the page names
    the same species, and read each state's own rule about selling it. The app, the audit page and this write-up name no shop. The
    anonymized counts are in the repo (`public/data/audit-public.json`); the crawler and audit scripts live in my separate data folder.
-6. **Tests.** 445 automated tests (Vitest), including every review bug turned into a test.
+6. **Tests.** More than 550 automated tests (Vitest), including tests for bugs the reviews found.
 
 **No AI runs in the app or the extension.** Code makes every match and every verdict. (The shop audit's name reader has an
 optional Claude step; it was off for the 67-vs-12 test below.)
 
 **How AI helped me build it.** I designed the app, chose the rules (like "only say banned when the law says so") and checked the
-results. Claude Code wrote most of the code from my plans, in several parallel lanes. OpenAI Codex reviewed my changes;
-its review of the comma parser alone ran 9 rounds.
+results. Claude Code wrote most of the code from my plans, in several parallel lanes. OpenAI Codex wrote some data scripts and
+tests and reviewed my changes; its review of the comma parser alone ran 9 rounds.
 
 **Results**
 | Test | Right | Wrong | Can't tell |
 |---|---|---|---|
-| Name reader, set 1: 100 made-up shop titles it never saw (first run, AI off) | **67** | 15 | 18 |
+| Shop audit's name reader, set 1: 100 made-up shop titles it never saw (first run, AI off) | **67** | 15 | 18 |
 | Plain exact-name matching, same 100 titles | 12 | 0 | 88 |
-| Name reader, set 2: 100 sealed titles nobody looked at while I built it (rules only) | **88** | 0 | 12 |
+| Shop audit's name reader, set 2: 100 sealed titles nobody looked at while I built it (rules only) | **88** | 0 | 12 |
 | Shop audit (6 shops, read Dec 20 2026) | 6 of 74 listings that name a regulated plant leave open a state where its sale ban is in force today (Italian arum, butterfly bush, Scotch broom; CA, OR, WA), at 3 of 6 shops | | |
 
-These tests scored the shop audit's name reader. The paste box and the extension use their own matcher on the same USDA name
-list, and these tests didn't score it. I looked at set 1's mistakes after that first run, so set 2 is the clean one. I tuned on a
-third set of made-up titles, so I don't count that score.
+These tests scored the shop audit's name reader, a separate program. The app has its own matcher. On the same set 1 titles, the
+paste box got **27 right, 9 wrong and 64 "Can't tell"**, so it says "Can't tell" far more often. I looked at set 1's
+mistakes after the audit reader's first run, so set 2 is the clean one. I tuned on a third set of made-up titles, so I don't count
+that score.
 
 ![How often I read the name right: the two test sets on /method](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/080/4-accuracy-test.jpg)
 
@@ -146,11 +149,11 @@ kind of reading, or because I couldn't find or read those rules. This doesn't sa
 the limits are at [/data](https://bad-seed.vercel.app/data).
 
 ## Challenges I ran into
-- **"Banned" is a legal word.** Most lists are advice, not law, and even a noxious weed list doesn't always stop sales. I had to
-  read each state's rule and keep the words honest: "Banned from sale" appears for only 12 states, each with the quoted line.
+- **"Banned" is a legal word.** Many list entries are advice, not law, and even a noxious weed list doesn't always stop sales. I had to
+  read each state's rule and keep the words honest: "Banned from sale" appears for only 13 states, each with the quoted line.
 - **Comma names.** "Barberry, Japanese" is one plant; "Burning bush, Scotch broom" is two. Codex kept finding new edge cases for 9
   review rounds. When a line could go either way, the app now asks instead of guessing.
-- **Shop rules.** 4 of the 10 shops whose Terms I read forbid bots, and I couldn't read 2 more. So the extension only reads the
+- **Shop rules.** I checked the Terms of 10 shops: 4 forbid bots, and 2 wouldn't load. So the extension only reads the
   one page you opened, the demo uses a made-up shop, and the audit names no shop.
 - **Report addresses.** I only fill in an office email when I read it on the state's own page. That's 3 states so far
   (California, Oregon, Washington). For the rest, the draft links the list's source and you add the address.
@@ -162,7 +165,8 @@ measured a real problem.**
   force today. And the fair side: **32 of 74** are blocked by the seller in every state where the plant is on a law list.
 - **6 of 62** Minnesota-listed plants and **3 of 175** California-listed plants found for sale with shipping to that state, as data
   other people can download and check.
-- **67 right vs 12** for plain name matching, on names the reader never saw, and **88 right, 0 wrong** on a sealed set.
+- My shop audit's name reader: **67 right vs 12** for plain name matching, on titles it never saw, and **88 right, 0 wrong** on a
+  sealed set.
 - Advice from five experts is below; three of them changed the app within days.
 
 ## What I learned
@@ -173,11 +177,10 @@ measured a real problem.**
 
 ## What's next
 - Read the report office for more states (right now 3 have an email filled in).
-- Load Minnesota's official noxious weed list into the checker. My listing data uses it, but the checker has only the Minnesota
-  Invasive Species Advisory Council's list so far, so it says "advice, not a law" even for plants Minnesota restricts by law.
+- Add Minnesota's separate list of prohibited water plants (its noxious weed list is already in).
 - Load Arizona's and Massachusetts's own lists (today they get the federal list only).
 - Publish the extension on the Chrome Web Store so people don't need Developer mode.
-- Re-read the lists on a schedule; the date on every answer already shows when they were checked.
+- Re-read the lists on a schedule; every flagged answer already shows the day I read its list.
 - Write up the shop audit with the scientists who helped, and share the anonymized data.
 
 ## What experts told me, and what I changed
@@ -209,7 +212,7 @@ Massachusetts Amherst) told me to also check the states next door. `/method` say
 TypeScript · Next.js 16 · React 19 · Zod · Chrome Extension (Manifest V3) · esbuild · Vitest · three.js, GSAP and Lenis (home page
 motion) · Python (data and audit scripts) · Vercel · USDA PLANTS Database · 7 CFR 360.200 federal noxious weed list · state noxious
 weed laws and state invasive-plant council lists for 48 states and Washington, D.C. (each one linked in the README) · Claude Code
-(built most of the code from my plans) · OpenAI Codex (code reviews)
+(built most of the code from my plans) · OpenAI Codex (code reviews, some data scripts and tests)
 
 ## Links
 - Site: https://bad-seed.vercel.app
