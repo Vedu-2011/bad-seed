@@ -1,0 +1,33 @@
+{
+  "note": "Bad Seed demo video v1 (ck6 070). 'say' = what the voice reads; 'cap' = the burned-in caption (same words, written form). Every number is traced in docs/story/NUMBERS.md.",
+  "scenes": [
+    { "id": "s1-number", "shot": "card:number", "lines": [
+      { "say": "519 plants are on California's noxious or invasive lists.", "cap": "519 plants are on California's noxious or invasive lists." },
+      { "say": "The shop page selling one won't tell you. Bad Seed does.", "cap": "The shop page selling one won't tell you. Bad Seed does." } ] },
+    { "id": "s2-flag", "shot": "rec:tree-of-heaven CA", "lines": [
+      { "say": "This is a demo shop page for tree of heaven. My Chrome extension reads the plant name on the page, and matches it to one scientific name.", "cap": "A demo shop page for tree of heaven. My Chrome extension reads the plant name and matches it to one scientific name." },
+      { "say": "In California, tree of heaven is on the noxious weed list, which is law. The card shows every list it's on, with the source and the date.", "cap": "In California, tree of heaven is on the noxious weed list, which is law. Every list it's on, with source and date." } ] },
+    { "id": "s3-state", "shot": "rec:tree-of-heaven PA", "lines": [
+      { "say": "Every state has its own rules. I switch to Pennsylvania, and the answer changes: banned from sale, with the exact line of the law.", "cap": "Every state has its own rules. In Pennsylvania: banned from sale, with the exact line of the law." } ] },
+    { "id": "s4-advice", "shot": "rec:butterfly-bush CA", "lines": [
+      { "say": "It only says banned when the law says so. In California, butterfly bush is on an advice list, not a law, so that's what it says.", "cap": "It only says \"banned\" when the law says so. Butterfly bush in California: an advice list, not a law." } ] },
+    { "id": "s5-fix", "shot": "rec:tree-of-heaven CA, Fix my cart", "lines": [
+      { "say": "One click fixes my cart. It suggests plants that USDA lists as native to my state, and never one that's on my state's lists.", "cap": "Fix my cart: plants USDA lists as native to my state, never one on my state's lists." },
+      { "say": "For tree of heaven, Doctor Cynthia Huebner, a USDA Forest Service botanist, told me what to do with the cut wood before planting. Her advice is right in the card.", "cap": "Dr. Cynthia Huebner, USDA Forest Service botanist, told me what to do with the cut wood. Her advice is in the card." } ] },
+    { "id": "s6-report", "shot": "rec:tree-of-heaven CA, Report", "lines": [
+      { "say": "It also drafts a report to the state's plant office, with the list row and the page link. I check it and send it myself. The app never sends anything.", "cap": "It drafts a report to the state's plant office. I check it and send it myself. The app never sends anything." } ] },
+    { "id": "s7-canttell", "shot": "rec:mystery-vine CA", "lines": [
+      { "say": "And when it can't match a name to exactly one plant, it says can't tell, instead of guessing.", "cap": "No sure match? It says \"Can't tell\" instead of guessing." } ] },
+    { "id": "s8-proof", "shot": "card:proof", "lines": [
+      { "say": "Shop titles are messy. I tested the name reader from my shop audit on 100 made-up titles it had never seen.", "cap": "I tested my shop-audit name reader on 100 made-up titles it had never seen." },
+      { "say": "It got 67 right and 15 wrong, and said can't tell on 18. Plain exact-name matching got just 12 right.", "cap": "67 right, 15 wrong, 18 \"can't tell\". Plain exact-name matching: 12 right." } ] },
+    { "id": "s9-audit", "shot": "rec:/audit", "lines": [
+      { "say": "Then I read the public pages of 6 real online plant shops. 6 of 74 listings whose pages name a regulated plant leave open a state where that state's sale ban is in force today.", "cap": "6 of 74 listings that name a regulated plant leave open a state where its sale ban is in force today." },
+      { "say": "I placed no orders, so this shows what the pages allow, not what was delivered.", "cap": "I placed no orders: this shows what the pages allow, not what was delivered." } ] },
+    { "id": "s10-proof2", "shot": "rec:/method sources + extension popup", "lines": [
+      { "say": "Every answer comes from 77 official lists, from 43 states and the federal government, checked December 20th. 161 automated tests check the app.", "cap": "77 official lists · 43 states + federal · checked Dec 20, 2026 · 161 automated tests" },
+      { "say": "Pick your state once, and it runs on your computer. It only reads the page you have open, and nothing is sent anywhere.", "cap": "It runs on your computer. It only reads the page you have open. Nothing is sent anywhere." } ] },
+    { "id": "s11-end", "shot": "card:end", "lines": [
+      { "say": "Bad Seed. Know what you're planting before you buy it. Try the demo shop at bad seed dot vercel dot app.", "cap": "Bad Seed. Know what you're planting before you buy it. bad-seed.vercel.app" } ] }
+  ]
+}

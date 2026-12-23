@@ -23,7 +23,7 @@ Rule: if a file changes, change the write-up, never the other way round.
 | N13 | **45** states with native-swap lists, **1,768** plant-and-state swap lists | How I built it | `public-data/live/swaps_by_state.json` | probe: key count 45, sum of per-state plant counts 1768 (FACTS F06, F07) |
 | N14 | **50** plants pasted at once | What it does | `lib/check.ts` → `MAX_LINES` | FACTS F45 |
 | N15 | **4 of 10** shops' Terms forbid bots, **2** more I couldn't read | Challenges | `docs/prep/SELLER-TERMS.md` | FACTS F40–F42 (and the "say 4 of 10, and 2 more" rule) |
-| N16 | **122** automated tests | How I built it | `tests/*.test.ts` | ck1 050 handoff: `vitest 122/122 PASS` at next 9aa3f5e. Recount before submit: `npx vitest run` (ck1 060 adds tests) |
+| N16 | **161** automated tests (video, Dec 22) · 122 in older drafts | How I built it, video S10 | `tests/*.test.ts` | `npx vitest run` on story @ 0fb3d26 (= next 6e3fd8f): 14 files, 161 passed, Dec 22 2026 (ck6 070). Was 122 at next 9aa3f5e. Recount before submit; DEVPOST.md still says 122 → planner/next job updates it |
 | N17 | **18 months** (Dr. Huebner's study) | Experts section | `docs/experts/EXPERTS.md` | her exact words, quoted in context |
 | N18 | **61%** of **1,285** invasive plants still sold, **1,330** sellers (Beaury et al. 2021) | Inspiration | cited paper, link opened by ck6 research step (see RUBRIC.md "Citations") | from the paper's abstract; see the citation note for the exact sentence |
 | N19 | **Dec 20, 2026** lists checked | What it does, video | `public-data/live/bundle.json` → `as_of` = 2026-12-20 | probe |

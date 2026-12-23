@@ -1,56 +1,51 @@
-# Bad Seed — demo video script + shot list (draft, ck6 060, Tue Dec 22 2026)
+# Bad Seed — demo video script + shot list (v2, ck6 070, Tue Dec 22 2026)
 
-- Length: **2:30** (event asks ~2–3 min). Result on screen by 0:05; one-line identity by 0:15.
-- Voice: AI voiceover is allowed by the event (no AI rule seen; AUTOPLAN section 1). CLAUDE.md says to ask Vedhanth before using
-  an AI voice, so this is in NEEDS-VEDHANTH.md. If he says yes: Kokoro-82M `af_heart` or macOS `say` (never ElevenLabs free tier).
-  If he records his own, the same script works. "I", never "we".
-- Record at 1920x1080 with Playwright (demo-video skill), captions burned in, -14 LUFS, music ducked low.
-- Record AFTER the planner merges `next` (and ck1 060) to main, on https://bad-seed.vercel.app. The live site on Dec 22 is older:
-  its /audit page still says "not ready yet" and the demo prices have no "sample price" tag.
-- Every on-screen verdict below was checked by running the app's own `verdictFor()` on the shipped data (NUMBERS.md N20).
-  Re-check each shot on the live site before recording; if a word differs, the screen wins and the script changes.
-- Palette and fonts: the site's own (paper #F1EBD2, ink #14180F, field #0C2A1B, flag #FF5A36; Bricolage Grotesque +
-  Hanken Grotesk, from the `.bs-root` CSS on the live home page). Title cards use the same.
-
-## Before recording (setup)
-1. Chrome profile with the unpacked extension from `public/bad-seed-extension.zip` (rebuilt by ck1's last ext:build).
-2. Extension state saved as **Pennsylvania** (pick it once in the card; it is remembered).
-3. Tab 1: `/demo-shop/tree-of-heaven`. Tab 2: `/demo-shop/butterfly-bush`. Tab 3: `/method#accuracy`. Tab 4: `/audit`.
-4. Zoom the browser to 125% so the card reads on a phone.
+- Length: **2:37** (planned by `video/plan.mjs` from the real voice lengths). Event asks about 2–3 min; job asks 2:00–2:45.
+- 0:00 the 519 number card (same number and words as the tagline). About 0:13: the Bad Seed card flags tree of heaven on the
+  demo shop page, recorded live. Retell test: by 0:30 a stranger can say "a Chrome extension that tells you if a plant on a
+  shop page is banned or invasive in your state."
+- Voice: Kokoro-82M `af_heart` (Apache-2.0), allowed by the event and by job 070. Vedhanth can re-record the same lines
+  (`video/narration.json`, field `say`); every timing then comes from `video/plan.mjs` again. "I", never "we".
+- Source of truth for the words: `video/narration.json` (`say` = voice, `cap` = burned-in caption). This table copies it.
+- Recorded from branch `story` (= `next` @ 6e3fd8f + docs) on a local production build, port 3056, at 1920x1080.
+- Palette and fonts: the site's own (field #0C2A1B, paper #F1EBD2, gold #F2C230, flag #FF5A36; Bricolage Grotesque +
+  Hanken Grotesk from public/design/fonts). Cards are HyperFrames compositions in `video/cards/`.
+- How the extension shows up: the demo shop pages load the same `content.js` the extension injects (`public/bad-seed-content.js`
+  is copied from `extension/dist/content.js` by `npm run ext:build`). Playwright can't click Chrome's toolbar button, so the
+  card on the shop page is that file running on the page; the popup in S10 is the real popup page from the built,
+  loaded extension (`extension/dist`).
 
 ## Script
-| Time | Picture (shot) | Voice (say exactly) | On-screen caption | Criterion |
-|---|---|---|---|---|
-| 0:00–0:05 | **S1.** Demo shop page "Tree of Heaven 5 Gal." The Bad Seed card slides in, bottom right: chip **"Banned from sale in Pennsylvania"**. Zoom 1.5x on the chip. | "This shop page is selling tree of heaven. In Pennsylvania, it's banned from sale. The page doesn't tell you. Bad Seed does." | Banned from sale in Pennsylvania | Impact (hook) |
-| 0:05–0:15 | **S2.** Hold on the card. Zoom on the quoted line: "cannot be sold, transported, planted, or otherwise propagated in Pennsylvania." then on the Source link + list name. | "Bad Seed is a Chrome extension. It reads the plant on the page, matches it to one scientific name, and checks your state's lists. It quotes the law and links the source." | Bad Seed: is this plant banned where you live? | Technical |
-| 0:15–0:30 | **S3.** Title card, big type: "Amy Morey, Minnesota researcher: about 80% of the invasive plants her team looked at could be bought online." Small source line: CBS Minnesota, Apr 23 2025. Then: "61% of 1,285 invasive plants still for sale — Beaury et al. 2021". | "A Minnesota researcher, Amy Morey, tried buying invasive plants online. About 80% of the ones her team looked at could be bought and shipped. Every state has its own rules, spread over dozens of websites and laws. Nobody checks them at checkout." | sources on screen | Impact |
-| 0:30–0:45 | **S4.** Tab 2, "Butterfly Bush #2 container". In the card's "Your state" picker choose **California** → chip "On California's invasive list (advice, not a law)". Then choose **Oregon** → "On Oregon's noxious weed list". | "Same plant, different state, different answer. In California, butterfly bush is on an advice list, not a law, so I say exactly that. In Oregon, it's on the state's noxious weed list. Bad Seed only says 'banned' when the law says so." | The law depends on your state | Creativity |
-| 0:45–1:05 | **S5.** Still Oregon. Click **Fix my cart** → swap panel: butterfly bush crossed out → native swaps (from the data: Ceanothus integerrimus, Physocarpus capitatus, Rhododendron occidentale). Click Copy. | "One click fixes my cart. Bad Seed swaps the plant for ones USDA lists as native to my state, and never one that's on my state's lists. It doesn't touch the shop's real cart. I just copy the new list." | Fix my cart: native swaps | Impact & Sustainability |
-| 1:05–1:20 | **S6.** Click **Report this listing** → draft: To info@oda.oregon.gov, the list row quoted, the page link. Hover "Open in my email app". | "And if a shop lists a plant that's on a law list, it drafts a note to the state's plant office, with the exact list row and the page link. I send it myself. The app never sends anything." | It drafts the report. You send it. | Impact (action) |
-| 1:20–1:30 | **S7.** Back to Tab 1 tree of heaven (PA). Open the swap list; show the tree-of-heaven note (after ck1 060). | "Even the swap advice comes from a scientist. A USDA Forest Service botanist told me what to do with the cut wood before planting the native swap, and I added it." | Advice from Dr. Cynthia Huebner, USDA Forest Service | Impact |
-| 1:30–1:50 | **S8.** `/method#accuracy`. Animated bar card: "Names it never saw: 67 right · 15 wrong · 18 can't tell" vs "Plain name matching: 12 right · 0 wrong · 88 can't tell". | "Shop titles are messy: sizes, pot numbers, 'Barberry, Japanese'. On 100 made-up shop titles it had never seen, my name reader got 67 right. Plain name matching got 12. When it isn't sure, it says 'Can't tell' instead of guessing." | 67 vs 12 on names it never saw | Technical (proof) |
-| 1:50–2:10 | **S9.** `/audit` (after merge). Zoom on ck3's sentence; the number "6 of 74" counts up once. | "I also checked 6 real online plant shops, politely. 6 of 74 listings whose pages name a regulated plant leave open a state where that state's sale ban is in force today. I placed no orders, so this shows what the pages allow, not what was delivered." | 6 of 74 listings · 3 of 6 shops | Impact |
-| 2:10–2:20 | **S10.** Quick cuts: paste-a-list on `/` (results cards), `/method` sources list with dates, the extension privacy line. | "You can paste a whole list too. Every flagged answer links its list and date: 77 lists from 43 states and the federal government. And it all runs on your computer. Nothing you browse leaves it." | 77 lists · 43 states · runs on your computer | Design |
-| 2:20–2:30 | **S11.** End card: "Bad Seed" + the tree-of-heaven card + URL bad-seed.vercel.app + "Try the demo shop, no install". | "Bad Seed. Know what you're planting before you buy it. Try the demo shop at bad-seed dot vercel dot app." | bad-seed.vercel.app | CTA |
+| Time | Picture (shot) | Voice (say exactly) | Rubric |
+|---|---|---|---|
+| 0:00–0:10 | **S1 card.** "519" counts up in gold; "plants are on California's noxious or invasive lists." Source line: 4 official lists, checked Dec 20, 2026. | "519 plants are on California's noxious or invasive lists. The shop page selling one won't tell you. Bad Seed does." | Impact (hook) |
+| 0:10–0:30 | **S2 live.** Demo shop "Tree of Heaven 5 Gal." (made-up shop). The Bad Seed card appears: chip "On California's noxious weed list", both list rows with source + date. | "This is a demo shop page for tree of heaven. My Chrome extension reads the plant name on the page, and matches it to one scientific name. In California, tree of heaven is on the noxious weed list, which is law. The card shows every list it's on, with the source and the date." | Technical |
+| 0:30–0:40 | **S3 live.** "Your state" → Pennsylvania. Chip "Banned from sale in Pennsylvania" + the quoted law line. | "Every state has its own rules. I switch to Pennsylvania, and the answer changes: banned from sale, with the exact line of the law." | Creativity |
+| 0:40–0:50 | **S4 live.** "Butterfly Bush #2 container", California: "On California's invasive list (advice, not a law)". | "It only says banned when the law says so. In California, butterfly bush is on an advice list, not a law, so that's what it says." | Honesty |
+| 0:50–1:12 | **S5 live.** Tree of heaven, California → Fix my cart: 5 USDA-native swaps, then Dr. Huebner's note and quote in the card. | "One click fixes my cart. It suggests plants that USDA lists as native to my state, and never one that's on my state's lists. For tree of heaven, Doctor Cynthia Huebner, a USDA Forest Service botanist, told me what to do with the cut wood before planting. Her advice is right in the card." | Impact + experts |
+| 1:12–1:23 | **S6 live.** Report this listing → draft to the California Department of Food and Agriculture office; hover "Open in my email app" (not clicked). | "It also drafts a report to the state's plant office, with the list row and the page link. I check it and send it myself. The app never sends anything." | Impact (action) |
+| 1:23–1:30 | **S7 live.** "Mystery Vine 2 Gal." → "Can't tell". | "And when it can't match a name to exactly one plant, it says can't tell, instead of guessing." | Honesty |
+| 1:30–1:47 | **S8 card.** Two bars of 100: name reader 67 right · 15 wrong · 18 can't tell vs exact-name matching 12 · 0 · 88. Source line under it. | "Shop titles are messy. I tested the name reader from my shop audit on 100 made-up titles it had never seen. It got 67 right and 15 wrong, and said can't tell on 18. Plain exact-name matching got just 12 right." | Technical (proof) |
+| 1:47–2:07 | **S9 live.** `/audit`: the sentence and its source line. | "Then I read the public pages of 6 real online plant shops. 6 of 74 listings whose pages name a regulated plant leave open a state where that state's sale ban is in force today. I placed no orders, so this shows what the pages allow, not what was delivered." | Impact |
+| 2:07–2:28 | **S10 live.** `/method` sources (list names + dates), then the extension popup from the built extension: state picker + privacy line. | "Every answer comes from 77 official lists, from 43 states and the federal government, checked December 20th. 161 automated tests check the app. Pick your state once, and it runs on your computer. It only reads the page you have open, and nothing is sent anywhere." | Design + trust |
+| 2:28–2:37 | **S11 card.** "Bad Seed" + "Know what you're planting before you buy it." + bad-seed.vercel.app + github.com/Vedu-2011/bad-seed. | "Bad Seed. Know what you're planting before you buy it. Try the demo shop at bad seed dot vercel dot app." | CTA |
 
-Word count of the voice: about 390 words → about 2:25 at a calm 160 words a minute. Trim S10 first if it runs long.
+No shop names on screen: only the app's made-up "Demo Garden Shop"; /audit names no shops. Experts: only Dr. Huebner
+(EXPERTS.md + LEDGER: QUOTE YES, name + title, Forest Service approved Dec 22). The UF/IFAS researcher is not named or quoted.
 
-## Retell test (playbook P8)
-After 30 s a stranger should be able to say: "It's a Chrome extension that tells you if a plant on a shop page is banned or
-invasive in your state." S1 + S2 say exactly that.
-
-## Claims check (each line against `next` @ 98f671e)
-| Claim in the script | Checked against | OK? |
+## Claims check (each against the running app on port 3056, branch story @ next 6e3fd8f)
+| Claim | Checked against | OK? |
 |---|---|---|
-| PA tree of heaven = "Banned from sale in Pennsylvania", quoted line | `verdictFor` probe + bundle row AIAL/PA `sale_quote` | OK |
-| CA butterfly bush = advice; OR = noxious weed list | `verdictFor` probe | OK |
-| OR swaps Ceanothus integerrimus, Physocarpus capitatus, Rhododendron occidentale | `swapsFor` probe (top 3) | OK |
-| OR report To = info@oda.oregon.gov | `lib/offices.ts` + `reportDraft` probe | OK |
-| State picker in the card | `extension/src/content.ts` `statePicker()` | OK |
-| "Fix my cart" never touches the shop's cart; app never sends the report | `app/extension/page.tsx` privacy text, `components/actions/*` | OK |
-| Tree-of-heaven expert note on the swap card | ck1 060 step 3 | (after ck1 060) |
-| 67/15/18 vs 12/0/88 | NUMBERS.md N5, N6. The 12/0/88 baseline is not on /method today; S8 shows it on a designed card, sourced in the caption | OK (card) |
-| /audit sentence | `lib/audit.ts` + `public/data/audit-public.json` on next | (after merge) |
-| 77 lists, 43 states | NUMBERS.md N8, N9 | OK |
-| Huebner named on screen | EXPERTS.md: quote permission YES, name + title | OK |
-| Amy Morey, 80% | CBS Minnesota Apr 23 2025, OPENER-OPTIONS.md #1. Her number, not the app's | OK |
+| 519 plants, California, 4 lists, Dec 20, 2026 | home page hero (statsFor on bundle.json), NUMBERS.md "519" note | OK |
+| CA tree of heaven = "On California's noxious weed list", CDFA CCR 4500 + Cal-IPC rows | card text read by Playwright | OK |
+| PA = "Banned from sale in Pennsylvania", quoted "cannot be sold, transported, planted, or otherwise propagated in Pennsylvania." | card text read by Playwright | OK |
+| CA butterfly bush = advice, not a law | card text (NUMBERS N20) | OK |
+| Swaps are USDA-native to the state and never on the state's lists | `lib/actions.ts` `swapsFor` (native_states + listed filter) | OK |
+| Huebner note + quote in the card | card text, `lib/swap-notes.ts` | OK |
+| Report goes to the CA office; app never sends | card text ("A draft for you to change and send yourself. I never send it.") | OK |
+| Mystery Vine = "Can't tell" | card text | OK |
+| 67 / 15 / 18 of 100; baseline 12 / 0 / 88 | `public/benchmark/resolver-heldout.json`; `_data/cracklehacks/tests/results/baseline-lists-heldout.json` (N5, N6). Said as the shop-audit name reader, as /method says | OK |
+| 6 of 74, 3 of 6 shops | `/audit` page (N1) | OK |
+| 77 lists, 43 states + federal, Dec 20 2026 | bundle.json: 77 distinct state+list, `as_of` 2026-12-20; /extension prints 43 | OK |
+| 161 automated tests | `npx vitest run` on story @ 0fb3d26: 14 files, 161 passed (Dec 22 2026, 6:3x PM PT). NUMBERS N16 updated | OK |
+| Runs on your computer; nothing sent | extension popup privacy line; manifest has no host permissions, no background script | OK |
