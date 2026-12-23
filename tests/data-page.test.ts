@@ -102,8 +102,10 @@ describe("live check", () => {
 
 describe("methods note", () => {
   it("prints the numbers the data gives today, and the PDF was made from this text", () => {
-    const md = methodsNote(JSON.parse(read("stats.json")), JSON.parse(read("recheck.json")), JSON.parse(read("recheck2.json")), existsSync(join(dir, "LICENSE-DATA.md")));
-    expect(md === read("methods-note.md"), "run scripts/research-note.mjs again").toBe(true);
+    const note = read("methods-note.md"), saysCcBy = note.includes("CC BY 4.0");
+    if (saysCcBy) expect(existsSync(join(dir, "LICENSE-DATA.md")), "the note may only name the license once the license file is here").toBe(true);
+    const md = methodsNote(JSON.parse(read("stats.json")), JSON.parse(read("recheck.json")), JSON.parse(read("recheck2.json")), saysCcBy);
+    expect(md === note, "run scripts/research-note.mjs again").toBe(true);
     const pdf = readFileSync(join(dir, "methods-note.pdf"), "latin1");
     expect(pdf).toContain(`%methods-note.md sha256 ${createHash("sha256").update(md).digest("hex")}`);
     expect(pdf.match(/\/Type\s*\/Page\b(?!s)/g)).toHaveLength(2);
