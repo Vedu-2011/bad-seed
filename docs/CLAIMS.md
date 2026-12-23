@@ -15,11 +15,10 @@ map without a status.
 "Recount" means I counted `public-data/live/bundle.json` again with a small script. That file is one long line, so rows are
 named by their fields instead of a line number.
 
-**Totals: 114 claims. 106 PROVEN, 3 STALE, 5 NO PROOF.**
+**Totals: 114 claims. 109 PROVEN, 2 STALE, 3 NO PROOF.**
 
-**Update, Dec 23 (job 500), against `next` @ `af8dcb0`:** 10 rows moved to PROVEN, 3 range rows are new, and the Minnesota row is
-rewritten. Line numbers (D...) are from the first check. The counts in the rows below (84 lists, 6,088 rows, 1,742 plants, 445 tests,
-12 states) are also from the first check. `next` now has 85, 6,150, 1,744 and 13 states.
+**Update, Dec 23 (job 500), against `next` plus ck1's number sync:** the counts are recounted (85 lists, 6,150 rows, 1,744 plants, 553 tests,
+13 states), the finished word swaps are gone, and the range rows are new. Line numbers (D...) are from the first check, so search for the words.
 
 ## Fix these first
 1. **The live site is older than the write-up.** It shows 519, not 517, and `/data` is a 404 (checked again Dec 23). The write-up's three
@@ -33,21 +32,21 @@ rewritten. Line numbers (D...) are from the first check. The counts in the rows 
 |---|---|---|---|
 | 517 plants are listed noxious or invasive in California | D5, R1, S1 | Recount: 517 different plants on rows with state CA or US. `lib/stats.ts`. The live site still says 519 until the next deploy | PROVEN |
 | 4 plant lists behind the 517, checked Dec 20, 2026 | S1 | Recount: 4 lists for CA + US; `as_of` 2026-12-20 in the bundle. 82 of the 517 are only on the federal list | PROVEN |
-| 84 lists | D48, D77, D92, R25 | Recount: 84 different state + list names. README.md:16. `app/method/page.tsx:98` prints the same count | PROVEN |
-| 6,088 list rows | D77, D94 | Recount: `entries` = 6,088 | PROVEN |
-| 1,742 USDA plants | D94 | Recount: `taxa` = 1,742 | PROVEN |
+| 85 lists | D48, D77, D92, R25 | Recount: 85 different state + list names. README.md:16. `app/method/page.tsx` prints the same count | PROVEN |
+| 6,150 list rows | D77, D94 | Recount: `entries` = 6,150 | PROVEN |
+| 1,744 USDA plants | D94 | Recount: `taxa` = 1,744 | PROVEN |
 | 48 states and Washington, D.C. | D78, D100, D211, R25 | Recount: 49 places, no AZ or MA. `tests/counts-and-dates.test.ts:15` | PROVEN |
 | Arizona and Massachusetts get the federal list only, and the app says so | D78, D178 | `tests/federal-only.test.ts:20-22`; `app/method/page.tsx:102` | PROVEN |
 | ...because I couldn't read their current official lists | D79 | `data/state-lists.json:395-407` (`not_loaded`, with the sites tried) | PROVEN |
 | Federal list is 7 CFR 360.200 | D77-78 | Recount: US rows; `app/method/page.tsx:98` | PROVEN |
-| Lists checked Dec 20 to 23, 2026 | D79, R25 | `as_of` 2026-12-20 in the bundle; `read_on` 2026-12-23 in `data/state-lists.json` for the 7 added later | PROVEN |
+| Lists checked Dec 20 to 23, 2026 | D79, R25 | `as_of` 2026-12-20 in the bundle; `read_on` there is 2026-12-20 for 77 lists and 2026-12-23 for the other 8 | PROVEN |
 | 1,928 plant-and-state swap lists, 48 states and D.C. | D100 | Recount of `public-data/live/swaps_by_state.json`: 49 places, 1,928 lists | PROVEN |
-| "Banned from sale" for 12 states, and only with a quoted line of law | D65-66, D150, R9, S4 | Recount: AR, CT, FL, ME, MS, MT, NH, NY, OH, PA, TX, UT. `lib/copy.ts:83-87`; `tests/live.test.ts:63` | PROVEN |
+| "Banned from sale" for 13 states, and only with a quoted line | D65-66, D150, R9, S4 | Recount: AR, CT, FL, ME, MN, MS, MT, NH, NY, OH, PA, TX, UT; no sale-ban row is missing its quote. The line can come from the rule or from an official page about it, and the write-up says so | PROVEN |
 | Minnesota's noxious weed list is in the checker; its separate list of prohibited water plants isn't yet | D176-177 | `bundle.json` → `missing_lists.MN` (Minnesota Rules, part 6216.0250, not loaded); the noxious weed list is loaded: `tests/minnesota.test.ts` | PROVEN |
-| "Most lists are advice, not law" | D149 | Recount: 27 of the 84 lists are advice only. The other 57 are law or federal lists | STALE |
+| "Many list entries are advice, not law" | D149 | Recount: 3,123 of the 6,150 rows are advice only. The old wording, "most lists", was wrong: it is 27 of 85 lists | PROVEN |
 | Each row says what it legally does: sale ban, law list, advice, seed law | D93-94 | Recount: every row has `legal_effect` and `list_kind`; `lib/copy.ts:9-15` | PROVEN |
 | Every plant has a USDA symbol, with synonyms and common names | D95-96 | Recount: `taxa` in the bundle, each keyed by its USDA symbol | PROVEN |
-| Each list is linked in the README | D211 | README.md:49-142 "Sources": 84 list lines | PROVEN |
+| Each list is linked in the README | D211 | README.md "Sources": 85 list lines | PROVEN |
 | Every flagged answer shows its list, link and **date** | D77, R6, S2 | All 6,150 rows have the day I read them (`read_on`), and the card prints it, plus the list's own date when there is one (`lib/copy.ts:99-102`, `tests/counts-and-dates.test.ts`). 2,348 rows have no printed date | PROVEN |
 | Each row keeps the date the list prints (if it prints one) and the day I read it | D93 | Same proof as the row above | PROVEN |
 | "Every flagged answer already shows the day I read its list" | D180 | It does (`lib/copy.ts:99-102`) | PROVEN |
@@ -75,7 +74,7 @@ rewritten. Line numbers (D...) are from the first check. The counts in the rows 
 | Four kinds of answer words, set by the kind of list | D65-68 | `lib/copy.ts:9-15`; `tests/verdict.test.ts:47` | PROVEN |
 | Butterfly bush: advice in California, noxious weed list in Oregon | D69-70, R10 | `tests/live.test.ts:32` | PROVEN |
 | Names that fit several plants get "Can't tell" and show each one | D67-68, D96-97, R17 | `tests/judge-walk.test.ts:46-47`; Mystery Vine: `tests/demo-shop.test.ts:18` | PROVEN |
-| "It never guesses" | D68 | "Never" can't be shown. It does ask when it sees a name is unclear (row above). On set 1 the app's matcher gave 9 answers the scorer marked wrong; all 9 are the right plant under an older USDA name. Say "It asks instead of guessing" | NO PROOF |
+| When a name could be more than one plant, it says "Can't tell" | D68 | Row above. The old wording, "It never guesses", is gone from the write-up | PROVEN |
 | Strips sizes, pots and prices; handles "Barberry, Japanese" | D96 | `tests/verdict.test.ts:34,56`; `tests/review-050.test.ts:18` | PROVEN |
 | "Barberry, Japanese" is one plant; "Burning bush, Scotch broom" is two | D151 | `tests/review-050.test.ts:18`; `tests/cultivars-comma.test.ts:25` | PROVEN |
 | One verdict function, same code on the site and in the extension | D48, D76, D98 | `lib/verdict.ts:30`; `extension/src/content.ts:6`; `tests/site-ext-agree-1.test.ts` (and 2, 3) | PROVEN |
@@ -96,8 +95,8 @@ rewritten. Line numbers (D...) are from the first check. The counts in the rows 
 | Plant by plant, the range for set 1's 67 is about 49 to 83 | Under the results table | `scripts/benchmark/ranges-audit-set1.json` (18 plants, 5 titles each, plus 10 titles with no plant) | PROVEN |
 | The 100 titles are made up, and it was the first run | D20, D118, R19 | `scripts/benchmark/README.md`; `app/method/page.tsx:79`. Note: `/method` calls set 1 "partly disclosed" | PROVEN |
 | Tuned on a third set, not counted | D124-125 | `scripts/benchmark/README.md` (`dev.csv`); `app/method/page.tsx:77` | PROVEN |
-| These tests scored the audit's reader, not the paste box or extension | D123-124, R19 | `app/method/page.tsx:84`; `scripts/benchmark/README.md`. The app's own matcher gets 36 / 1 / 63 on the tuning set (`scripts/benchmark/results-app-dev.json`) and 27 / 9 / 64 on set 1 (my run, Dec 23) | PROVEN |
-| "A name reader tested on titles it never saw (67 vs 12)", listed as part of the app | D48 | The number is right, but the judge's map lists it next to the site and the extension, which use a different matcher. Add "the shop audit's" | PROVEN |
+| These tests scored the audit's reader, not the paste box or extension | D123-124, R19 | `app/method/page.tsx:84`; `scripts/benchmark/README.md`. The app's own matcher gets 36 / 1 / 63 on the tuning set (`scripts/benchmark/results-app-dev.json`) and 27 / 9 / 64 on set 1 (`scripts/benchmark/results-app-set1.json`, Dec 23), and the write-up says so under the table | PROVEN |
+| "A shop-audit name reader tested on titles it never saw (67 vs 12)" | D48 | `public/benchmark/resolver-heldout.json:4-7` and `scripts/benchmark/baseline-set1.json`. The write-up now says whose reader it is | PROVEN |
 | The audit's reader has an optional Claude step, off for this test | D108-109 | `public/benchmark/resolver-heldout.json` (`ai_enabled` false, `mode` code_only) | PROVEN |
 
 ## Shop audit (6 shops)
@@ -116,7 +115,7 @@ rewritten. Line numbers (D...) are from the first check. The counts in the rows 
 | I checked the Terms of 10 shops: 4 forbid bots | D153 | True, but the proof isn't in this repo. My terms notes, kept outside it because they name shops: 4 of 10 have a quoted clause against bots or scraping (reread Dec 23). The audit read 6 shops, so have an answer ready | NO PROOF |
 | ...and 2 wouldn't load | D153 | True, but the proof isn't in this repo. Same notes: 2 of the same 10 terms pages blocked me. The old wording, "2 more", sounded like 12 shops | NO PROOF |
 
-**The question to be ready for:** the audit says sale bans are in force in California, Oregon and Washington. The app's 12 "Banned
+**The question to be ready for:** the audit says sale bans are in force in California, Oregon and Washington. The app's 13 "Banned
 from sale" states don't include any of those three. All three plants show as "On the noxious weed list" there. `/data` also says
 California's list "is not by itself a ban on sales". Honest answer: the audit read each state's separate sale rule by hand, and
 the app only says "banned" once the rule's exact line is in its data. `/audit` already explains this
@@ -145,8 +144,8 @@ the app only says "banned" once the rule's exact line is in its data. `/audit` a
 
 | Claim | Where it appears | Proof | Status |
 |---|---|---|---|
-| 445 automated tests | D48, D106, R26 | I ran all 29 test files on this commit, one file at a time: 445 passed, 0 failed. Count again after the next merge | PROVEN |
-| "including tests for bugs the reviews found" | D106 | The old wording said every review bug. Tests from the reviews: (`tests/review-040.test.ts`, `review-050`, `review-060`, `review-070`) | PROVEN |
+| More than 550 automated tests | D48, D106, R26 | I ran all 35 test files on Dec 23, one file at a time: 553 passed. One file timed out on the busy Mac and passed when run again alone | PROVEN |
+| "including tests for bugs the reviews found" | D106 | The old wording said every review bug. Tests from the reviews: `tests/review-040.test.ts`, `review-050`, `review-060`, `review-070` | PROVEN |
 | Codex's review of the comma parser ran 9 rounds | D113, D151-152 | Git history: "codex review 050" round 2 to round 9 fixes (`4b41e9c`, `489dff1`, `fc44367`, `c296fc2`, `0996a3e`, `572b714`, `be2bfe6`, `679aa11`); `tests/cultivars-comma.test.ts:17` | PROVEN |
 | First commit Dec 20, 2026, 11:09 AM PT | D90 | `git log --reverse`: `5092d85`, 2026-12-20 11:09:46 -0800 | PROVEN |
 | Planning happened before Dec 20; all code and data work during the event | D89-90 | Planning docs are dated Dec 17 to 19 (`docs/PREP.md:1`, `docs/PLAN.md:1`); all 158 commits are Dec 20 to 23. But a state list index was also ready before (`docs/prep/STATE-LISTS-VERIFIED.csv`), and D89 says so | PROVEN |
@@ -167,9 +166,9 @@ the app only says "banned" once the rule's exact line is in its data. `/audit` a
 | About 80% of the invasive plants Amy Morey's group looked at could be bought online | D12-15 | CBS Minnesota link at D15; exact words in `docs/story/OPENER-OPTIONS.md:18` | PROVEN |
 | 61% of 1,285 invasive plants still for sale | D54-55 | DOI link at D55; abstract words in `docs/story/RUBRIC.md:54` | PROVEN |
 | 1,330 nurseries, garden centers and online retailers | D55-56 | ESA link at D56; `docs/story/RUBRIC.md:57` | PROVEN |
-| Shops still sell plants that the buyer's own state bans; a plant can ship to a state that bans its sale | D53, D56 | `public/data/audit-public.json:12,21`: 6 listings leave such a state open. Nobody placed an order, so say "can be offered to" | PROVEN |
-| "Nobody at the checkout tells you" / "The shop page selling one won't tell you" | D53, R2, S1 | No checkout was tested. The audit found the seller blocks every listed state on 32 of 74 listings, so some shops do act on it | NO PROOF |
-| Rules differ by state, and lists are spread over dozens of websites, PDFs and laws | D57, R7, S3 | README.md:49-142: 84 lists from 48 states, D.C. and the federal government | PROVEN |
+| Shops still sell plants that the buyer's own state bans; a plant can be offered to buyers in a state that bans its sale | D53, D56 | `public/data/audit-public.json:12,21`: 6 listings leave such a state open. Nobody placed an order | PROVEN |
+| "The shop page may not tell you" | D53, R2, S1 | The old wording said nobody tells you. The audit found the seller blocks every listed state on 32 of 74 listings, and 6 of 74 leave a sale-ban state open. No checkout was tested | PROVEN |
+| Rules differ by state, and lists are spread over dozens of websites, PDFs and laws | D57, R7, S3 | README.md "Sources": 85 lists from 48 states, D.C. and the federal government | PROVEN |
 | Jo Latimore: "a lot to ask of a consumer" | D57-59 | Bridge Michigan link at D59; `docs/story/OPENER-OPTIONS.md:22-31` ("Exact lines") | PROVEN |
 | Dr. Cynthia Huebner's three quotes | D184-188, R13 | `docs/experts/EXPERTS.md:9` (exact words), `:4` (permission) | PROVEN |
 | Her study is from 2025 | D188 | `lib/swap-notes.ts:17`; the DOI has 2025 in it | PROVEN |
@@ -191,10 +190,4 @@ the app only says "banned" once the rule's exact line is in its data. `/audit` a
 
 ## Words to swap in
 
-| Where | Now | Say instead |
-|---|---|---|
-| D48 | a name reader tested on titles it never saw (67 vs 12) | a shop-audit name reader tested on titles it never saw (67 vs 12) |
-| D68 | It never guesses. | It asks instead of guessing. |
-| D149 | Most lists are advice, not law | Many lists are advice, not law (27 of my 84) |
-| D53 | nobody at the checkout tells you | the shop page often doesn't tell you |
-| R2 | The shop page selling one won't tell you. | The shop page selling one may not tell you. |
+None left in the write-up. The Dec 23 number sync and this job put them in.

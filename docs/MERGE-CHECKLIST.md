@@ -4,7 +4,7 @@ Updated Wed Dec 23 2026 (job 130, after the job 120 review). Nothing here has be
 
 - **Ready to merge: YES.** The five problems from the last review that could mislead a judge are fixed. The deploy still needs one
   extra build step (step 4 below).
-- **Code reviewed:** `453ab4c11c7a1a45a1762ccfc4fab320d6db713e`. The commit on top of it adds only this file.
+- **Code reviewed:** `453ab4c11c7a1a45a1762ccfc4fab320d6db713e`. The commits on top of it change only files under docs/.
 - **main today:** `5ebe3448bb2ffe397f73a95f5e6db050e1682f96`. It is an ancestor of next, so this is a fast-forward.
 - **Preview:** https://next--bad-seed-previews.netlify.app
 - **Merging still needs Vedhanth to say "merge".**
@@ -64,10 +64,10 @@ Counted again from the files on Dec 23, not copied from other docs.
 | 2 | Old research notes in main's files and in the public history | **Open.** The merge takes them out of main's files. It can't clean the history. Vedhanth decides |
 | 3 | "Eastern burning bush" was read as the invasive one | **Fixed** on the site and in the extension, with "wahoo burning bush" too. "Native" or "American burning bush" says "Can't tell" |
 | 4 | "Checked Dec 23" on lists read Dec 20 | **Fixed.** Each state shows its own days; the footer says "Dec 20 to 23, 2026" |
-| 5 | "Every flag shows a date" wasn't true | **Fixed** on the site, extension and README. `docs/story/DEVPOST.md` still has the old words |
+| 5 | "Every flag shows a date" wasn't true | **Fixed** on the site, extension and README. The write-up is fixed too (ck1 140) |
 | 6 | People notes in `docs/AUTOPLAN.md` | **Fixed** in the file. Older branches still hold them (list in the handoff) |
 | 7 | "Official lists" also covers lists from nonprofits and councils | Open, low |
-| 8 | Old docs: old test counts, links to removed files, old screenshots | Open, low. `docs/story/*` and the video still use 84 lists, 6,088 rows, 1,742 plants and 12 sale-ban states |
+| 8 | Old docs: old test counts, links to removed files, old screenshots | Open, low. The numbers in `docs/story/*` were recounted and fixed (ck1 140: 85 lists, 6,150 rows, 1,744 plants, 13 sale-ban states). `video/narration.json` still has the old list and test counts, so fix it before the final render |
 | 9 | `/method` fixes today's date when it is built, and nine Wisconsin rows end Jan 1, 2027 | Open, low. Deploy again after that |
 | 10 | The repo is 54 MB, 44 MB of it screenshots | Open, low |
 
@@ -94,7 +94,7 @@ site needs step 5. The Mac mini is not logged in to Vercel.
    ```bash
    cd ~/Hackathons/CrackleHacks && git fetch origin
    git rev-parse origin/main                      # 5ebe344…
-   git diff --name-only 453ab4c origin/next       # only docs/MERGE-CHECKLIST.md
+   git diff --name-only 453ab4c origin/next       # only files under docs/
    git merge-base --is-ancestor origin/main origin/next && echo "fast-forward OK"
    ```
 3. Make a clean folder at that exact commit:
@@ -120,7 +120,8 @@ site needs step 5. The Mac mini is not logged in to Vercel.
    open, and the extension zip downloads.
 7. Release MAIN LOCK.
 
-The pictures in `docs/story/DEVPOST.md` load from main on GitHub. They work only after step 5, and only while the repo is public.
+Three pictures in `docs/story/DEVPOST.md` load from main on GitHub: `docs/screenshots/080/2-card-pennsylvania.jpg`,
+`3-fix-my-cart.jpg` and `4-accuracy-test.jpg`. They work only after step 5, and only while the repo is public.
 
 ## If something goes wrong
 
