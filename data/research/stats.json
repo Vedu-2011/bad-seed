@@ -1,0 +1,171 @@
+{
+  "made_by": "scripts/research-stats.ts",
+  "read_date_pt": "2026-12-23",
+  "sellers_checked": 19,
+  "sellers_skipped": {
+    "terms_forbid_automated_reading": 28,
+    "robots_bars_ai_robots": 9,
+    "terms_unclear_or_limiting": 9,
+    "no_terms_found_or_blocked": 30,
+    "no_connection": 11
+  },
+  "product_addresses_read": 33842,
+  "seconds_between_requests": 6,
+  "seller_names": "replaced with numbers",
+  "states": [
+    {
+      "state": "MN",
+      "state_name": "Minnesota",
+      "listed_plants": 62,
+      "listed_by_kind": {
+        "Prohibited (control)": 16,
+        "Prohibited (eradicate)": 17,
+        "Restricted": 22,
+        "Specially regulated": 7
+      },
+      "listing_rows": 106,
+      "rows_counted": 10,
+      "plants_counted": 6,
+      "sellers_counted": 4,
+      "sellers_with_any_row": 17,
+      "plants_counted_by_kind": {
+        "Prohibited (eradicate)": 1,
+        "Restricted": 3,
+        "Specially regulated": 2
+      },
+      "plants": [
+        {
+          "list_name": "Acer ginnala",
+          "list_common": "Amur maple",
+          "list_kind": "Specially regulated",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "excluded_states_listed"
+          ]
+        },
+        {
+          "list_name": "Ailanthus altissima",
+          "list_common": "Tree of heaven",
+          "list_kind": "Prohibited (eradicate)",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "excluded_states_listed"
+          ]
+        },
+        {
+          "list_name": "Elaeagnus umbellata",
+          "list_common": "Autumn Olive",
+          "list_kind": "Restricted",
+          "listings": 3,
+          "sellers": 1,
+          "evidence": [
+            "names_state"
+          ]
+        },
+        {
+          "list_name": "Pyrus calleryana",
+          "list_common": "Callery pear",
+          "list_kind": "Restricted",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "all_lower_48"
+          ]
+        },
+        {
+          "list_name": "Robinia pseudoacacia",
+          "list_common": "Black locust",
+          "list_kind": "Restricted",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "excluded_states_listed"
+          ]
+        },
+        {
+          "list_name": "Sorbus aucuparia",
+          "list_common": "Rowan mountain ash",
+          "list_kind": "Specially regulated",
+          "listings": 3,
+          "sellers": 3,
+          "evidence": [
+            "excluded_states_listed",
+            "names_state"
+          ]
+        }
+      ],
+      "rows_by_outcome": {
+        "counted": 10,
+        "not_an_exact_match": 52,
+        "does_not_ship_to_state": 14,
+        "shipping_cant_tell": 25,
+        "ships_but_not_in_stock": 5
+      },
+      "if_general_us_shipping_counted": 14,
+      "if_sold_out_counted": 8,
+      "if_exclusion_lists_not_counted": 3,
+      "headline": "6 of 62 Minnesota-listed plants found for sale with shipping to Minnesota from 4 sellers, out of 19 I checked."
+    },
+    {
+      "state": "CA",
+      "state_name": "California",
+      "listed_plants": 175,
+      "listed_by_kind": {
+        "Noxious weed (3 CCR 4500)": 175
+      },
+      "listing_rows": 30,
+      "rows_counted": 3,
+      "plants_counted": 3,
+      "sellers_counted": 2,
+      "sellers_with_any_row": 9,
+      "plants_counted_by_kind": {
+        "Noxious weed (3 CCR 4500)": 3
+      },
+      "plants": [
+        {
+          "list_name": "Aeschynomene spp.",
+          "list_common": "joint-vetch",
+          "list_kind": "Noxious weed (3 CCR 4500)",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "all_lower_48"
+          ]
+        },
+        {
+          "list_name": "Ailanthus altissima",
+          "list_common": "tree of heaven",
+          "list_kind": "Noxious weed (3 CCR 4500)",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "excluded_states_listed"
+          ]
+        },
+        {
+          "list_name": "Cytisus scoparius",
+          "list_common": "Scotch broom",
+          "list_kind": "Noxious weed (3 CCR 4500)",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "excluded_states_listed"
+          ]
+        }
+      ],
+      "rows_by_outcome": {
+        "counted": 3,
+        "not_an_exact_match": 11,
+        "does_not_ship_to_state": 1,
+        "shipping_cant_tell": 11,
+        "ships_but_not_in_stock": 4
+      },
+      "if_general_us_shipping_counted": 8,
+      "if_sold_out_counted": 4,
+      "if_exclusion_lists_not_counted": 1,
+      "headline": "3 of 175 California-listed plants found for sale with shipping to California from 2 sellers, out of 19 I checked."
+    }
+  ]
+}

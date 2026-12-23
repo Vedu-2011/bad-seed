@@ -1,0 +1,13 @@
+{
+  "read_date_pt": "2026-12-23",
+  "sellers_checked": 19,
+  "sellers_skipped": {
+    "terms_forbid_automated_reading": 28,
+    "robots_bars_ai_robots": 9,
+    "terms_unclear_or_limiting": 9,
+    "no_terms_found_or_blocked": 30,
+    "no_connection": 11
+  },
+  "product_addresses_read": 33842,
+  "seconds_between_requests": 6
+}
