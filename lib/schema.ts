@@ -48,6 +48,7 @@ export const NameMatch = z.object({
   suggestion: z.string().optional(), // a listed plant's name one or two letters away from a name I couldn't find
   cultivar_text: z.string().optional(), // a quoted cultivar ('Fine Line') or the words after a two-word scientific name
   variety_text: z.string().optional(), // words before the plant type that look like a variety/trade name ("Pink Cascade")
+  spelling_note: z.string().optional(), // the typo fixed in a Latin name, shown with the answer ("I read “saalicaria” as “salicaria”.")
   /** A kind of a known species that the data doesn't have ("Lonicera japonica var. halliana"). The verdict shows the species' rows, never as its own. */
   kind_of: z.object({ species: z.string(), own: z.string(), typed: z.string(), name: z.string(), symbol: z.string().nullable() }).optional(),
 });

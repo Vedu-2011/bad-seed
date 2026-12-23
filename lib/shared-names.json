@@ -113,6 +113,41 @@
     "nonnative phragmites"
    ],
    "symbol": "PHAUA7"
+  },
+  {
+   "names": [
+    "kudzu"
+   ],
+   "symbol": "PUMOL"
+  },
+  {
+   "names": [
+    "mimosa tree"
+   ],
+   "symbol": "ALJU",
+   "whole": true
+  },
+  {
+   "names": [
+    "purple coneflower"
+   ],
+   "symbol": "ECPU",
+   "whole": true
+  },
+  {
+   "names": [
+    "Bradford pear",
+    "Bradford flowering pear",
+    "Chanticleer pear",
+    "Chanticleer flowering pear",
+    "Cleveland Select pear",
+    "Cleveland Select flowering pear",
+    "Aristocrat pear",
+    "Aristocrat flowering pear",
+    "Redspire pear",
+    "Redspire flowering pear"
+   ],
+   "symbol": "PYCA80"
   }
  ]
 }

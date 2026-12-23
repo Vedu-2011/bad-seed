@@ -28,6 +28,12 @@ function loadBenchmark(file: string = BENCHMARK_FILE) {
 }
 
 type Score = z.infer<typeof Benchmark>;
+
+/** The readers on this site and in the extension, scored by scripts/score-app-reader.mjs (totals only). tests/app-reader-score.test.ts fails if the reader changes and these files don't. */
+const Totals = z.object({ total: z.number(), expected_resolvable: z.number(), right: z.number(), wrong: z.number(), cant_tell: z.number() });
+const AppScore = z.object({ paste_box: Totals, extension: Totals, reader_commit: z.string(), completed_at_utc: z.string() });
+const APP_FILES = { dev: "/benchmark/app-dev.json", set1: "/benchmark/app-heldout.json" } as const;
+const loadAppScore = (file: string) => AppScore.parse(JSON.parse(fs.readFileSync(path.join(process.cwd(), "public", file), "utf8")));
 const count = (n: number, one: string, many: string) => `${n === 0 ? "no" : n === 1 ? "one" : n} ${n === 1 ? one : many}`;
 /** What the AI step changed on a set, read from the two score files. */
 function aiEffect(rules: Score, ai: Score) {
@@ -48,6 +54,7 @@ export default function Method() {
   const v1Ai = loadBenchmark(BENCHMARK_FILES.v1Ai);
   const sealedRules = loadBenchmark(BENCHMARK_FILES.sealedRules);
   const sealedAi = loadBenchmark(BENCHMARK_FILES.sealedAi);
+  const [appDev, appSet1] = [loadAppScore(APP_FILES.dev), loadAppScore(APP_FILES.set1)];
   const [onSet1, onSet2] = [aiEffect(bench, v1Ai), aiEffect(sealedRules, sealedAi)];
   const missing = Object.entries(b.missing_lists ?? {}).sort(([a], [c]) => stateName(a).localeCompare(stateName(c)));
   const coverage = coverageFor(b, todayISO());
@@ -60,7 +67,7 @@ export default function Method() {
 
       <h2>The words I use</h2>
       <ul>
-        <li><strong>Banned from sale</strong>: only when the state's own law has a line that stops sales, and I quote that line. Right now that's {saleBan.size} {saleBan.size === 1 ? "state" : "states"}: {[...saleBan].map(stateName).sort().join(", ") || "none"}.</li>
+        <li><strong>Banned from sale</strong>: only when I have a quoted line that bars or limits sales, from the state's rule or an official page about it, and I show that line. Right now that's {saleBan.size} {saleBan.size === 1 ? "state" : "states"}: {[...saleBan].map(stateName).sort().join(", ") || "none"}.</li>
         <li><strong>On the noxious weed list</strong>: a state or federal list that is law. Being on one doesn't always mean a shop can't sell it, so I don't say “banned” unless the law says so.</li>
         <li><strong>Depends on the variety</strong>: the list names only some kinds, like certain cultivars. I show which ones.</li>
         <li><strong>On the invasive list (advice, not a law)</strong>: a council or advisory list. It's good advice, but it is not a law.</li>
@@ -75,14 +82,31 @@ export default function Method() {
       </ul>
 
       <h2 id="accuracy">How often I read the name right</h2>
-      <p>I tested the name reader on made-up shop titles it had never seen. There are two sets of {bench.total}. I tuned it on a third set first, so I don't count that one: a score on names I tuned on looks better than it really is.</p>
+      <p>Two programs read plant names here. One is in the paste box and the extension, the parts you use. The other did my shop audit. I tested both on made-up shop titles, {appSet1.paste_box.total} in each set.</p>
+
+      <h3>The paste box and the extension</h3>
+      <table className={s.scores}>
+        <thead><tr><th scope="col">Titles</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">Can't tell</th></tr></thead>
+        {([["Practice titles", "I tuned on these, so this is not a fair test", appDev], ["Set 1", "I had already seen the audit reader's mistakes on it, so this is not a clean test", appSet1]] as const).map(([name, note, score]) => (
+          <tbody key={name}>
+            <tr><th scope="rowgroup" colSpan={4}>{name}<small>{note}</small></th></tr>
+            {([["Paste box", score.paste_box], ["Extension", score.extension]] as const).map(([who, t]) => (
+              <tr key={who}><th scope="row">{who}</th><td>{t.right}</td><td>{t.wrong}</td><td>{t.cant_tell}</td></tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+      <p>In each set, {appSet1.paste_box.total - appSet1.paste_box.expected_resolvable} titles don't name one plant, so “Can't tell” is the right answer for those. On the rest it means I missed the plant. I would rather say “Can't tell” than give you the wrong plant. I ran this on {formatAsOf(appSet1.completed_at_utc.slice(0, 10))} (commit {appSet1.reader_commit.slice(0, 7)}). I have not run the paste box or the extension on set 2, the sealed set below, so they have no clean score yet. The scores as JSON: <a href={APP_FILES.dev}>practice titles</a>, <a href={APP_FILES.set1}>set 1</a>.</p>
+
+      <h3>The shop audit's reader</h3>
+      <p>This is a separate program, so its scores don't tell you how the paste box does. I tuned it on the practice titles too, and I don't count that score.</p>
       <ul>
         <li><strong>Set 1 (partly disclosed):</strong> I looked at its mistakes after the first run, so don't trust it as a clean test. Rules only: <strong>{bench.right} right, {bench.wrong} wrong</strong>, “Can't tell” on {bench.cant_tell}. With the AI step: <strong>{v1Ai.right} right, {v1Ai.wrong} wrong</strong>, “Can't tell” on {v1Ai.cant_tell}. {onSet1.words}</li>
         <li><strong>Set 2 (sealed, the clean test):</strong> nobody looked at it while I built the reader. Rules only: <strong>{sealedRules.right} right, {sealedRules.wrong} wrong</strong>, “Can't tell” on {sealedRules.cant_tell}. With the AI step: <strong>{sealedAi.right} right, {sealedAi.wrong} wrong</strong>, “Can't tell” on {sealedAi.cant_tell}.</li>
       </ul>
       <p>So the AI step got {count(onSet2.right, "more name", "more names")} right on the clean set and {count(onSet1.right, "more name", "more names")} right on the other, and it added {count(onSet1.wrong + onSet2.wrong, "wrong answer", "wrong answers")}. Many of the {bench.wrong} wrong answers on set 1 are plants the USDA list files under a different name than the shop used (for example Japanese knotweed), and no AI step is allowed to fix that.</p>
-      <p>The AI step is small on purpose. It runs only when my rules say “Can't tell”, and it can only <em>suggest</em> a scientific name. My code accepts the suggestion only if it matches a name or synonym on the USDA list exactly, and a suggestion that names only a species, when the USDA list has named varieties of it, stays “Can't tell”. Anything else stays “Can't tell”. The AI only suggests which plant a title names. It never decides a verdict, a list or a law. With no key, an error or a timeout, the reader gives the rules-only answer, and the live site and the extension don't use it at all.</p>
-      <p>Each score is one run. Set 1 rules-only ran on {formatAsOf(bench.completed_at_utc.slice(0, 10))} (commit {bench.resolver_commit.slice(0, 7)}); the other three ran with the final reader (commit {sealedAi.resolver_commit.slice(0, 7)}). Only the AI step changed between those two commits, so the rules-only and AI numbers compare like for like. These numbers come from the shop-audit name reader. The paste box and the extension use their own matcher on the same USDA name list, and this test didn't score it. It also doesn't measure real shop pages or whether each state's answer is right. The scores as JSON: <a href={BENCHMARK_FILES.v1Rules}>set 1, rules only</a>, <a href={BENCHMARK_FILES.v1Ai}>set 1, with AI</a>, <a href={BENCHMARK_FILES.sealedRules}>set 2, rules only</a>, <a href={BENCHMARK_FILES.sealedAi}>set 2, with AI</a>.</p>
+      <p>The AI step is small on purpose. It runs only when my rules say “Can't tell”, and it can only <em>suggest</em> a scientific name. My code accepts the suggestion only if it matches a name or synonym on the USDA list exactly, and a suggestion that names only a species, when the USDA list has named varieties of it, stays “Can't tell”. Anything else stays “Can't tell”. The AI only suggests which plant a title names. It never decides a verdict, a list or a law. With no key, an error or a timeout, the reader gives the rules-only answer, and the paste box and the extension don't use it at all.</p>
+      <p>Each score is one run. Set 1 rules-only ran on {formatAsOf(bench.completed_at_utc.slice(0, 10))} (commit {bench.resolver_commit.slice(0, 7)}); the other three ran with the final reader (commit {sealedAi.resolver_commit.slice(0, 7)}). Only the AI step changed between those two commits, so the rules-only and AI numbers compare like for like. None of these tests, for either program, measures real shop pages or whether each state's answer is right. The scores as JSON: <a href={BENCHMARK_FILES.v1Rules}>set 1, rules only</a>, <a href={BENCHMARK_FILES.v1Ai}>set 1, with AI</a>, <a href={BENCHMARK_FILES.sealedRules}>set 2, rules only</a>, <a href={BENCHMARK_FILES.sealedAi}>set 2, with AI</a>.</p>
 
       <h2 id="not-a-guarantee">A clean result is not a guarantee</h2>
       <p>A list check only knows the plant's name. It can't see bugs, snails or weed seeds riding along in the pot or the soil. Dr. Samuel Chan, an invasive species specialist at Oregon State University Sea Grant, told me lists “are only fully effective as part of a layered biosecurity defense.” So every clean result says this too.</p>
@@ -97,7 +121,7 @@ export default function Method() {
 
       <h2 id="sources">Sources</h2>
       <p>{b.entries.length.toLocaleString("en-US")} list rows from {lists} lists: the federal noxious weed list (7 CFR 360.200) and lists for {countStates(states).replace(/\.$/, "")}. Each row was read from the state's own page or law and keeps its link, the date the list prints, and the day I read it. {undated.toLocaleString("en-US")} rows come from lists that print no date, so those say “no date printed” and the day I read them. Every answer that a list flags shows its row with that link and those dates. “Not on any list” and “Can't tell” answers have no row to show. Lists checked {readWords(b.entries, b.as_of)}.</p>
-      <p><a href="/data">See the plant listing data</a>: listed plants I found for sale online in Minnesota and California, with the files to download.</p>
+      <p><a href="/data">See the plant listing data</a>: listed plants I found for sale online in Minnesota, California, Oregon and Washington, with the files to download.</p>
 
       <h2 id="coverage">What I check in each state</h2>
       <p>I check the federal list everywhere. {federalOnly.length === 0 ? "Every state has a list of its own too." : `${federalOnly.map((c) => c.name).join(" and ")} ${federalOnly.length === 1 ? "gets" : "get"} the federal list only, because I haven't loaded ${federalOnly.length === 1 ? "its" : "their"} own lists yet.`} Seed laws aren't counted here.</p>

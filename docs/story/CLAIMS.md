@@ -1,61 +1,63 @@
 # CLAIMS.md: every claim in the write-up and video, with where it comes from
 
 G3 gap #21 (ck6 080, Dec 23 2026). Each row: the claim as it appears in `docs/story/DEVPOST.md` (line) → the file and line that
-proves it. Numbers also have a row in `NUMBERS.md` (N#). Line numbers are for branch `story` on Dec 23 2026; if a file moves,
-search for the quoted key. Values in `public-data/live/bundle.json` were re-counted on Dec 23 by a throwaway Vitest probe that
+proves it. Numbers also have a row in `NUMBERS.md` (N#). Line numbers are for branch `number-sync` on Dec 23 2026 (ck1 140); if a file moves,
+search for the quoted words. Values in `public-data/live/bundle.json` were re-counted on Dec 23 by a throwaway Vitest probe that
 called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 
 ## Numbers
 
 | DEVPOST line | Claim | Source (file:line or key) | NUMBERS |
 |---|---|---|---|
-| 5 | 517 plants listed noxious or invasive in California | `public-data/live/bundle.json` via `statsFor("CA")` (lib/stats.ts): 517 plants on 4 CA lists | 517 note |
+| 5 | 517 plants listed noxious or invasive in California | `public-data/live/bundle.json` via `statsFor("CA")` (lib/stats.ts): 517 plants on 4 lists (3 for California and the federal list) | 517 note |
+| 5 | Online shoppers can still buy some of them | `data/research/stats.json`, California: `plants_counted` 3 of `listed_plants` 175, `sellers_counted` 2 of 19, read Dec 23, 2026 | — |
 | 13 | About 80% of the invasive plants Morey and others looked at could be bought online | CBS Minnesota, Apr 23 2025 (link in line 15); wording checked in `docs/story/OPENER-OPTIONS.md:18` | — |
-| 16, 121, 161 | 6 of 74 listings leave open a state where the sale ban is in force | `public/data/audit-public.json:8` (`page_confirms_species` 74) and `:12` (`open_and_sale_ban_in_force` 6) | N1 |
-| 121 | at 3 of 6 shops | `public/data/audit-public.json:18` (`sale_ban_listings_by_shop_count` 3), `:4` (`sellers_read` 6) | N1 |
-| 121 | Italian arum, butterfly bush, Scotch broom; CA, OR, WA | `public/data/audit-public.json:21` (headline sentence) | N1 |
-| 162 | 32 of 74 blocked by the seller in every listed state | `public/data/audit-public.json:9` (`page_blocks_every_listed_state` 32) | N4 |
-| 102 | 15,465 listings read | `public/data/audit-public.json:5` | N2 |
-| 103 | 2,181 matched a USDA plant | `public/data/audit-public.json:6` | N3 |
-| 20, 118, 165 | 67 right, 15 wrong, 18 can't tell of 100 | `public/benchmark/resolver-heldout.json:4-7` | N5 |
-| 21, 119, 165 | exact-name matching 12 / 0 / 88 | `~/Hackathons/_data/cracklehacks/tests/` (score.py, NOTES.md; outside the repo); not shown on the site | N6 |
-| 120, 165 | sealed set 2: 88 right, 0 wrong, 12 can't tell | `public/benchmark/resolver-frozen-sealed-v2.json:4-7` | — |
-| 77, 94 | 6,088 list rows | `public-data/live/bundle.json` → `entries.length` (probe: 6088) | N7 |
-| 48, 77, 92 | 84 lists | `public-data/live/bundle.json` → distinct lists (probe: 84) | N8 |
-| 78, 100, 211 | 48 states and Washington, D.C. | `public-data/live/bundle.json` (probe: `loadStates()` = 49 places, no AZ or MA); /extension prints the same words | N9 |
-| 78, 178 | Arizona and Massachusetts get the federal list only | `/method` coverage table; probe: AZ and MA not in `loadStates()` | N21 |
-| 79 | Lists checked Dec 20 to 23, 2026 | `public-data/live/bundle.json` → `as_of` = 2026-12-20 (77 of the 84 lists); `data/state-lists.json` → `read_on` = 2026-12-23 (the other 7) | N19 |
-| 94 | 1,742 USDA plants | `public-data/live/bundle.json` → `taxa.length` (probe: 1742) | N10 |
-| 66, 150 | "Banned from sale" for 12 states | probe: states with a sale_ban row that carries a quoted line = AR, CT, FL, ME, MS, MT, NH, NY, OH, PA, TX, UT; label rule `lib/copy.ts:9` | N11 |
-| 75, 155, 175 | Office email filled in for 3 states (CA, OR, WA) | `lib/offices.ts:8-10` | N12 |
-| 100 | 1,928 plant-and-state swap lists | native-swap data in `public-data/live/` (probe: 49 keys, sum 1928) | N13 |
-| 76 | up to 50 plants at once | `lib/check.ts:11` (`MAX_LINES = 50`) | N14 |
-| 153 | 4 of 10 shops' Terms forbid bots, 2 more unreadable | `~/Hackathons/_data/cracklehacks/private-prep/SELLER-TERMS.md` (moved out of the repo) | N15 |
-| 48, 106 | 445 automated tests | `npx vitest run` on next @ b1bd488, Dec 23 2026: 29 files, 445 tests. Recount after the planner merges more branches | N16 |
-| 54-56 | 61% of 1,285 invasive plants still sold, at 1,330 sellers | Beaury, Patrick & Bradley 2021 (doi link, line 55) + ESA press release (line 56) | N18 |
-| 90 | First commit Dec 20, 2026, 11:09 AM PT | `git log --reverse` first commit on the repo | — |
-| 113, 152 | Codex review of the comma parser ran 9 rounds | `~/Hackathons/_coord/handoffs/2026-12-21-0046--cracklehacks--codex--050-round-9-review.md` (round 9 of the job-050 review) | — |
-| 18, 136, 163 | MN: 6 of 62 listed plants for sale with shipping to MN, 4 sellers; 4 prohibited or restricted, 2 specially regulated | `origin/ck3-research-2:data/research/stats.json` → `states[MN]` (`plants_counted`, `listed_plants`, `sellers_counted`, `plants_counted_by_kind`). **Not on next yet** | N22 |
-| 18, 137, 163 | CA: 3 of 175, 2 sellers; the list is not by itself a sale ban | same file → `states[CA]`; the list wording is from `data/research/methods-note.md` | N23 |
-| 138 | OR: 1 to 3 of 133, 1 to 2 sellers, tree and shrub seed caveat | same file → `states[OR].open_question` (`plants_low`, `sellers_low`, `caveat`) and `plants_counted` | N24 |
-| 139 | WA: 3 to 4 of 132, 3 to 4 sellers, fennel caveat | same file → `states[WA].open_question` and `plants_counted` | N25 |
-| 142-143 | MN would be 2 or 14 under other shipping rules | same file → `states[MN].if_exclusion_lists_not_counted`, `if_general_us_shipping_counted` | N22 |
-| 17, 131, 144 | 19 sellers read, 87 skipped | same file → `sellers_checked`, sum of `sellers_skipped` | N26 |
-| 176-177 | The checker has only Minnesota's advisory council list | `public-data/live/bundle.json`: all 311 MN rows are "Minnesota Invasive Species Advisory Council Ratings", `legal_effect` advisory | — |
+| 16, 125, 169 | 6 of 74 listings leave open a state where the sale ban is in force | `public/data/audit-public.json:8` (`page_confirms_species` 74) and `:12` (`open_and_sale_ban_in_force` 6) | N1 |
+| 125 | at 3 of 6 shops | `public/data/audit-public.json:18` (`sale_ban_listings_by_shop_count` 3), `:4` (`sellers_read` 6) | N1 |
+| 125 | Italian arum, butterfly bush, Scotch broom; CA, OR, WA | `public/data/audit-public.json:21` (headline sentence) | N1 |
+| 170 | 32 of 74 blocked by the seller in every listed state | `public/data/audit-public.json:9` (`page_blocks_every_listed_state` 32) | N4 |
+| 106 | 15,465 listings read | `public/data/audit-public.json:5` | N2 |
+| 107 | 2,181 matched a USDA plant; 112 of those on a state's law list, and only those pages were opened | `public/data/audit-public.json` → `matched_to_usda_plant`, `on_a_state_law_list_by_resolver` | N3 |
+| 21, 122, 173 | 67 right, 15 wrong, 18 can't tell of 100 | `public/benchmark/resolver-heldout.json:4-7` | N5 |
+| 22, 123, 173 | exact-name matching 12 / 0 / 88 | `scripts/benchmark/baseline-set1.json`; not shown on the site | N6 |
+| 124, 173 | sealed set 2: 88 right, 0 wrong, 12 can't tell | `public/benchmark/resolver-frozen-sealed-v2.json:4-7` | — |
+| 22, 128 | the app's own matcher (paste box) on the same 100 set 1 titles: 27 right, 9 wrong, 64 can't tell | `scripts/benchmark/app-names.mjs` run through `scripts/benchmark/score.py`, saved in `scripts/benchmark/results-app-set1.json`, Dec 23 2026; the set 1 titles aren't in the repo | N27 |
+| 80, 98 | 6,150 list rows | `public-data/live/bundle.json` → `entries.length` (recount: 6150) | N7 |
+| 50, 81, 96 | 85 lists | `public-data/live/bundle.json` → distinct lists (recount: 85) | N8 |
+| 81, 104, 219 | 48 states and Washington, D.C. | `public-data/live/bundle.json` (probe: `loadStates()` = 49 places, no AZ or MA); /extension prints the same words | N9 |
+| 81, 186 | Arizona and Massachusetts get the federal list only | `/method` coverage table; probe: AZ and MA not in `loadStates()` | N21 |
+| 82 | Lists checked Dec 20 to 23, 2026 | `public-data/live/bundle.json` → `read_on` = 2026-12-20 for 77 lists, 2026-12-23 for the other 8 | N19 |
+| 98 | 1,744 USDA plants | `public-data/live/bundle.json` → `taxa.length` (recount: 1744) | N10 |
+| 68, 158 | "Banned from sale" for 13 states | recount: states with a sale_ban row that carries a quoted line = AR, CT, FL, ME, MN, MS, MT, NH, NY, OH, PA, TX, UT; label rule `lib/copy.ts:9` | N11 |
+| 78, 163, 184 | Office email filled in for 3 states (CA, OR, WA) | `lib/offices.ts:8-10` | N12 |
+| 104 | 1,928 plant-and-state swap lists | native-swap data in `public-data/live/` (probe: 49 keys, sum 1928) | N13 |
+| 79 | up to 50 plants at once | `lib/check.ts:11` (`MAX_LINES = 50`) | N14 |
+| 161 | Terms of 10 shops checked: 4 forbid bots, 2 wouldn't load | `~/Hackathons/_data/cracklehacks/private-prep/SELLER-TERMS.md` (moved out of the repo) | N15 |
+| 50, 110 | More than 550 automated tests | `npx vitest run` on next @ af8dcb0, Dec 23 2026: 35 files, 553 tests | N16 |
+| 56-58 | 61% of 1,285 invasive plants still sold, at 1,330 sellers | Beaury, Patrick & Bradley 2021 (doi link, line 57) + ESA press release (line 58) | N18 |
+| 94 | First commit Dec 20, 2026, 11:09 AM PT | `git log --reverse` first commit on the repo | — |
+| 117, 160 | Codex review of the comma parser ran 9 rounds | `~/Hackathons/_coord/handoffs/2026-12-21-0046--cracklehacks--codex--050-round-9-review.md` (round 9 of the job-050 review) | — |
+| 18, 144, 171 | MN: 6 of 62 listed plants for sale with shipping to MN, 4 sellers; 4 prohibited or restricted, 2 specially regulated | `data/research/stats.json` → `states[MN]` (`plants_counted`, `listed_plants`, `sellers_counted`, `plants_counted_by_kind`). | N22 |
+| 18, 145, 171 | CA: 3 of 175, 2 sellers; the list is not by itself a sale ban | same file → `states[CA]`; the list wording is from `data/research/methods-note.md` | N23 |
+| 146 | OR: 1 to 3 of 133, 1 to 2 sellers, tree and shrub seed caveat | same file → `states[OR].open_question` (`plants_low`, `sellers_low`, `caveat`) and `plants_counted` | N24 |
+| 147 | WA: 3 to 4 of 132, 3 to 4 sellers, fennel caveat | same file → `states[WA].open_question` and `plants_counted` | N25 |
+| 150-151 | MN would be 2 or 14 under other shipping rules | same file → `states[MN].if_exclusion_lists_not_counted`, `if_general_us_shipping_counted` | N22 |
+| 17, 139, 152 | 19 sellers read, 87 skipped | same file → `sellers_checked`, sum of `sellers_skipped` | N26 |
+| 185 | Minnesota's noxious weed list is in the checker; its separate water-plant list isn't | `public-data/live/bundle.json`: MN has 311 advisory rows plus 62 rows from the noxious weed list (56 sale ban, 6 regulated); `missing_lists.MN` names the water-plant rule | — |
 
 ## Word claims
 
 | DEVPOST line | Claim | Source |
 |---|---|---|
-| 28 | Tree of heaven in CA: "On California's noxious weed list" | `lib/copy.ts:10` (LAW label); walked on port 3056 Dec 23 (`docs/JUDGE-WALK.md`, Dec 23 entry) |
-| 30-31 | PA: "Banned from sale in Pennsylvania" + quoted law line | `lib/copy.ts:9`; quoted line is the PA row's `sale_quote` (schema `lib/schema.ts:34`) in `public-data/live/bundle.json`; walked Dec 23 |
-| 67 | "On the invasive list (advice, not a law)" | `lib/copy.ts:13` |
-| 67, 68 | "Can't tell", never guesses | `lib/copy.ts:15`; Mystery Vine walked Dec 23 |
-| 197 | "Depends on the variety" | `lib/copy.ts:11` |
-| 32-34 | Fix my cart: 5 CA native trees + Dr. Huebner's note | `lib/swap-notes.ts:29` (AIAL note), quote `lib/swap-notes.ts:15`; walked Dec 23 |
-| 34, 73 | Report draft, never sent by the app | `lib/actions.ts` builds a `mailto:` draft; walked Dec 23 (To ipcinfo@cdfa.ca.gov = `lib/offices.ts:8`) |
-| 108 | No AI runs in the app or the extension | `lib/match.ts`, `lib/verdict.ts` are pure code; no model calls in `app/` or `extension/` |
-| 200-202 | Clean result says a list check is not a guarantee; /method links HACCP | `lib/verdict.ts:67` (`NOT_A_GUARANTEE`), `app/method/page.tsx:86-89`, `lib/copy.ts:123` (`HACCP_URL`) |
+| 30 | Tree of heaven in CA: "On California's noxious weed list" | `lib/copy.ts:10` (LAW label); walked on port 3056 Dec 23 (`docs/JUDGE-WALK.md`, Dec 23 entry) |
+| 32-33 | PA: "Banned from sale in Pennsylvania" + a quoted line from the state's agriculture department | `lib/copy.ts:9`; quoted line is the PA row's `sale_quote` (schema `lib/schema.ts:35`) in `public-data/live/bundle.json`; walked Dec 23 |
+| 69 | "On the invasive list (advice, not a law)" | `lib/copy.ts:13` |
+| 69, 70 | "Can't tell", with each possibility it finds | `lib/copy.ts:15`; Mystery Vine walked Dec 23 |
+| 205 | "Depends on the variety" | `lib/copy.ts:11` |
+| 34-36 | Fix my cart: 5 CA native trees + Dr. Huebner's note | `lib/swap-notes.ts:29` (AIAL note), quote `lib/swap-notes.ts:15`; walked Dec 23 |
+| 36, 76 | Report draft, never sent by the app | `lib/actions.ts` builds a `mailto:` draft; walked Dec 23 (To ipcinfo@cdfa.ca.gov = `lib/offices.ts:8`) |
+| 112 | No AI runs in the app or the extension | `lib/match.ts`, `lib/verdict.ts` are pure code; no model calls in `app/` or `extension/` |
+| 208-210 | Clean result says a list check is not a guarantee; /method links HACCP | `lib/verdict.ts:67` (`NOT_A_GUARANTEE`), `app/method/page.tsx:86-90`, `lib/copy.ts:137` (`HACCP_URL`) |
 
 ## People and quotes
 
@@ -64,8 +66,8 @@ Every named expert has QUOTE YES in `~/Hackathons/_coord/experts/LEDGER.md` (che
 | DEVPOST line | Who | Source |
 |---|---|---|
 | 12-15 | Amy Morey (public, named in the news) | CBS Minnesota article, line 15 |
-| 57-59 | Jo Latimore (public, named in the news) | Bridge Michigan article, line 59; `docs/story/OPENER-OPTIONS.md:23` |
-| 184-191 | Dr. Cynthia Huebner | `lib/experts.ts:30`, `docs/experts/EXPERTS.md`, LEDGER line 40 |
-| 193-197 | UF/IFAS researcher (by role, no name) | `lib/experts.ts:40-44` |
-| 199-202 | Dr. Samuel Chan | `lib/experts.ts:52-53`, LEDGER line 46 |
-| 204-206 | Prof. Nicholas Tippery, Dr. Bethany Bradley (not in the app yet) | `lib/experts.ts:60-72` (`notYet: true`), LEDGER lines 34 and 60 |
+| 59-61 | Jo Latimore (public, named in the news) | Bridge Michigan article, line 61; `docs/story/OPENER-OPTIONS.md:23` |
+| 192-199 | Dr. Cynthia Huebner | `lib/experts.ts:30`, `docs/experts/EXPERTS.md`, the Huebner row in LEDGER |
+| 201-205 | UF/IFAS researcher (by role, no name) | `lib/experts.ts:40-44` |
+| 207-210 | Dr. Samuel Chan | `lib/experts.ts:52-53`, the Chan row in LEDGER |
+| 212-214 | Prof. Nicholas Tippery, Dr. Bethany Bradley (not in the app yet) | `lib/experts.ts:60-72` (`notYet: true`), the Tippery and Bradley rows in LEDGER |

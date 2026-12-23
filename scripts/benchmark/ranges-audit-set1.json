@@ -1,0 +1,38 @@
+{
+  "dataset": "heldout.csv",
+  "titles": 100,
+  "plants": 18,
+  "right": {
+    "count": 67,
+    "by_title": [
+      57.3,
+      75.4
+    ],
+    "by_plant": [
+      49.0,
+      83.0
+    ]
+  },
+  "wrong": {
+    "count": 15,
+    "by_title": [
+      9.3,
+      23.3
+    ],
+    "by_plant": [
+      3.0,
+      30.0
+    ]
+  },
+  "cant_tell": {
+    "count": 18,
+    "by_title": [
+      11.7,
+      26.7
+    ],
+    "by_plant": [
+      12.0,
+      27.0
+    ]
+  }
+}
