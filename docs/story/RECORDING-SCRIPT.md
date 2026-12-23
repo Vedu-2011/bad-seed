@@ -50,5 +50,7 @@ Line 30: say "bad seed dot vercel dot app".
 - Send the files to the planner: one file per line, or one long file with all 30 lines.
 
 ## For the planner (how the voice goes in)
-`python3 video/compose.py --voice <folder of files, or one long file>` puts each line at its slot, cuts off the spoken
-line numbers, stretches the picture where a line runs long, ducks the music under the voice and sets the mix to -14 LUFS.
+`~/Hackathons/_data/cracklehacks/video/.venv/bin/python video/compose.py --voice <folder of files, or one long file>`
+(that venv has numpy) puts each line at its slot, cuts off the spoken line numbers, holds the picture where a line runs
+long, ducks the music under the voice and sets the mix to -14 LUFS. The cards (519, proof bars, end card) keep their
+fixed timing; if his lines run very different from the targets, re-time video/cards/index.html and re-render cards.mp4.
