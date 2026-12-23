@@ -37,8 +37,8 @@ function demoPlant(b: DataBundle, index: NameIndex): { plant: string; v: Verdict
 
 export const resultHref = (list: string) => `/result?${new URLSearchParams({ state: HOME_STATE, list })}`;
 
-/** The list behind "Try a sample garden", also filled in on the full form. Real plants; the check itself is a normal one. */
-export const SAMPLE_GARDEN = "Burning bush\nButterfly bush 3 Gal.\nCalifornia poppy\nScotch broom";
+/** The list behind "Try a sample garden", also filled in on the full form. Real plants, the flagged one first; the check itself is a normal one. */
+export const SAMPLE_GARDEN = "Scotch broom\nButterfly bush 3 Gal.\nCalifornia poppy\nBurning bush";
 export const sampleGardenHref = resultHref(SAMPLE_GARDEN);
 
 /** Every number, verdict and link on the home page, worked out from the data the checker uses. */

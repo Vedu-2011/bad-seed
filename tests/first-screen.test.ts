@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import Home from "@/app/page";
 import { SAMPLE_GARDEN, homeData, sampleGardenHref } from "@/app/home-data";
 import { checkList } from "@/lib/check";
+import { dateWords } from "@/lib/copy";
 import shot from "@/public/clips/card-shot.json";
 
 
@@ -13,6 +14,10 @@ const h = homeData();
 const page = renderToStaticMarkup(createElement(Home));
 const hero = page.slice(page.indexOf('<section class="hm-hero"'), page.indexOf('<section class="hm-own"'));
 const words = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
+
+const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** The size written inside a lossy webp file. */
+const webpSize = (b: Buffer) => { expect(b.toString("latin1", 8, 16)).toBe("WEBPVP8 "); return { width: b.readUInt16LE(26) & 0x3fff, height: b.readUInt16LE(28) & 0x3fff }; };
 
 describe("first screen", () => {
   it("keeps the headline number and claim from the data", () => {
@@ -26,7 +31,7 @@ describe("first screen", () => {
 
   it("has one button, the sample garden, and it opens the normal check with the sample filled in", () => {
     expect(hero.match(/class="btn"/g)).toHaveLength(1);
-    expect(hero).toMatch(new RegExp(`<a class="btn" href="${sampleGardenHref.replace(/&/g, "&amp;").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"[^>]*>Try a sample garden</a>`));
+    expect(hero).toMatch(new RegExp(`<a class="btn" href="${esc(sampleGardenHref.replace(/&/g, "&amp;"))}"[^>]*>Try a sample garden</a>`));
     const url = new URL(sampleGardenHref, "http://x");
     expect(url.pathname).toBe("/result");
     expect(url.searchParams.get("state")).toBe("CA");
@@ -50,7 +55,8 @@ describe("sample garden", () => {
     for (const i of items) expect(i.v.usda_symbol, i.v.input_text).toBeTruthy();
   });
 
-  it("has plants on a list and plants on no list", () => {
+  it("opens on a plant that is on a law list, and has plants on no list too", () => {
+    expect(items[0].v.rung).toBe("LAW");
     expect(rungs).toMatchInlineSnapshot(`
       {
         "Burning bush": "NL",
@@ -68,12 +74,16 @@ describe("the card picture", () => {
     expect(shot.plant).toBe(h.demo.plant.toLowerCase().replace(/ /g, "-"));
     expect(shot.words).toContain(`▲ ${h.demo.headline}`);
     expect(shot.words).toContain(h.demo.reason);
+    const { entries } = checkList(h.demo.plant, h.state).items[0].v;
+    const sources = shot.words.filter((w) => w.includes("Source: "));
+    expect(sources).toHaveLength(entries.length);
+    entries.forEach((e, i) => expect(sources[i]).toMatch(new RegExp(`Source: ${esc(e.list_name)}, ${esc(dateWords(e))}$`)));
   });
 
   it("has the size the page says, wide and phone", () => {
     for (const k of ["wide", "phone"] as const) {
       const b = readFileSync(`public/clips/card-${k}.webp`);
-      expect(b.toString("latin1", 8, 12)).toBe("WEBP");
+expect(webpSize(b)).toEqual({ width: shot[k].width, height: shot[k].height });
       expect(hero).toContain(`width="${shot[k].width}" height="${shot[k].height}"`);
     }
   });

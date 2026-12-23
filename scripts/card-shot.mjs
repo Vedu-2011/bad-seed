@@ -32,11 +32,14 @@ try {
   const id = await list.evaluate(() => new Promise((r) => chrome.developerPrivate.getExtensionsInfo({}, (x) => r(x[0].id))));
   const page = await ctx.newPage();
   await page.route("**/bad-seed-content.js", (r) => r.abort()); // the shop's own copy is off, so the card can only be the extension's
+  const failed = [];
+  page.on("response", (r) => r.status() >= 400 && failed.push(`${r.status()} ${r.url()}`));
   const popup = await ctx.newPage();
   await popup.goto(`chrome-extension://${id}/popup.html`);
   await popup.locator("#state").selectOption(STATE);
   await page.goto(`${BASE}/demo-shop/${PLANT}`, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
+  if (failed.length) throw new Error(`The shop page did not load fully, so no picture: ${failed.join(", ")}`);
   await page.bringToFront();
   await popup.evaluate(() => document.getElementById("check").click());
   const card = page.locator("#bad-seed-card");
