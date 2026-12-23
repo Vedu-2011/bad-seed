@@ -6,6 +6,8 @@ Updated Wed Dec 23 2026 (ck1 job 500, on top of ck2 job 200). Nothing here has b
   score. Before that: bigger tap targets on phones, and story numbers counted again from the data. The deploy still needs one extra build step (step 4 below).
 - **Code reviewed:** `8b44cdb`. The commits on top of it change only files under docs/. The name reader is frozen at `eac9168`: don't
   change it before ck3's sealed test.
+- **Added since (ck1 job 600):** tests only, for titles like "Burning Bush (Euonymus alatus)". Now 737 of 737 tests in 39 files; typecheck,
+  extension build and `next build` pass again. No app code changed.
 - **Fix first in the write-up:** `docs/story/*` still gives the old reader's scores (27 / 9 / 64 and 36 / 1 / 63). The site shows the new ones.
 - **main today:** `af8dcb0` (merged and live since the last list: the live home says 517 and `/data` opens). It is an ancestor of next, so this is
   a fast-forward.
