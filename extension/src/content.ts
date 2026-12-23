@@ -24,6 +24,7 @@ const TONE: Record<string, string> = {
   bad: "background:#9b2226;color:#fff", warn: "background:#f3d98a;color:#3a2800", info: "background:#e9dcae;color:#2f2600",
   ok: "background:#cfe6d6;color:#12391f", na: "background:#e6e0cf;color:#1d2a1f",
 };
+const STATE_ID = "bad-seed-state";
 const BTN = "min-height:40px;margin:8px 8px 0 0;padding:8px 12px;border:0;border-radius:8px;background:#1f5a36;color:#fff;font:700 14px/1.2 system-ui,sans-serif;cursor:pointer";
 const BTN_ALT = "min-height:40px;margin:8px 8px 0 0;padding:8px 12px;border:0;border-radius:8px;background:#e6e0cf;color:#1d2a1f;font:700 14px/1.2 system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none";
 const FIELD = "display:block;width:100%;box-sizing:border-box;margin:2px 0 6px;padding:6px 8px;border:0;border-radius:6px;background:#efe9d8;color:#1d2a1f;font:14px/1.4 system-ui,sans-serif";
@@ -78,7 +79,7 @@ async function copyText(text: string, status: HTMLElement) {
 
 function statePicker(state: string, onChange: (s: string) => void): HTMLElement {
   const wrap = el("div", "", "margin-top:10px");
-  const id = "bad-seed-state";
+  const id = STATE_ID;
   const label = el("label", "Your state", "display:block;font-weight:700;font-size:14px");
   label.setAttribute("for", id);
   const select = el("select", "", FIELD) as HTMLSelectElement;
@@ -184,7 +185,16 @@ const WIDE = CARD_LOOK + "right:16px;bottom:16px;width:min(360px,calc(100vw - 32
 const PHONE = CARD_LOOK + "left:0;right:0;bottom:0;padding:0 16px 14px;border-radius:14px 14px 0 0;max-height:";
 const [SHORT, TALL] = ["42vh", "88vh"];
 const HEAD = "position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:4px 0;background:#fffdf6";
+const SIZE_ID = "bad-seed-size";
 const isPhone = (): boolean => (globalThis as any).matchMedia?.("(max-width:600px)").matches ?? false;
+
+/** The page's own bottom padding while my sheet is up, so taking the sheet away puts it back as it was. */
+let pagePadding: string | null = null;
+function makeRoom(phone: boolean) {
+  const style = document.body.style;
+  if (phone && pagePadding === null) { pagePadding = style.paddingBottom; style.paddingBottom = SHORT; } // the end of the page can still scroll clear of the sheet
+  else if (!phone && pagePadding !== null) { style.paddingBottom = pagePadding; pagePadding = null; }
+}
 
 function buildCard({ name, from }: PageRead, state: string, listing: string): HTMLElement {
   const v = verdictFor(name, state, bundle, index);
@@ -195,11 +205,12 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
   card.setAttribute("aria-label", "Bad Seed check");
   const close = el("button", "Close", BTN_ALT);
   close.setAttribute("type", "button");
-  close.addEventListener("click", () => { card.remove(); if (phone) document.body.style.paddingBottom = ""; });
+  close.addEventListener("click", () => { card.remove(); makeRoom(false); });
   const brand = el("div", "Bad Seed" + (bundle.is_sample ? " (SAMPLE data)" : ""), "font-weight:800;color:#1f5a36");
   if (phone) {
     const head = el("div", "", HEAD);
     const size = el("button", "Show more", BTN_ALT);
+    size.id = SIZE_ID;
     size.setAttribute("type", "button");
     size.setAttribute("aria-expanded", "false");
     size.addEventListener("click", () => {
@@ -242,7 +253,14 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
   if (swaps.length) toggle(card, "Fix my cart", () => fixPanel(v, swaps));
   const pageUrl = (globalThis as any).location?.href as string | undefined;
   if (reportDraft(v)) toggle(card, "Report this listing", () => reportPanel(v, listing, pageUrl));
-  card.append(statePicker(state, async (s) => { await saveState(s); card.remove(); show({ name, from }, s, listing); }));
+  card.append(statePicker(state, async (s) => {
+    await saveState(s);
+    const wasOpen = card.querySelector(`#${SIZE_ID}`)?.getAttribute("aria-expanded") === "true";
+    card.remove();
+    const next = show({ name, from }, s, listing);
+    if (wasOpen) (next.querySelector(`#${SIZE_ID}`) as HTMLElement | null)?.click(); // an open sheet stays open
+    (next.querySelector(`#${STATE_ID}`) as HTMLElement | null)?.focus(); // the new card has the same picker, so a keyboard keeps its place
+  }));
   if (v.usda_symbol) {
     const more = el("div", "", SMALL);
     more.append(link("USDA plant page", usdaUrl(v.usda_symbol)));
@@ -252,9 +270,11 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
   return card;
 }
 
-function show(read: PageRead, state: string, listing: string) {
-  document.body.append(buildCard(read, state, listing));
-  if (isPhone()) document.body.style.paddingBottom = SHORT; // the end of the page can still scroll clear of the sheet
+function show(read: PageRead, state: string, listing: string): HTMLElement {
+  const card = buildCard(read, state, listing);
+  document.body.append(card);
+  makeRoom(isPhone());
+  return card;
 }
 
 async function run() {
