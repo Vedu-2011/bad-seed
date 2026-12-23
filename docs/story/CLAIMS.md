@@ -65,8 +65,9 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | 230 | "Depends on the variety" | `lib/copy.ts:11` |
 | 39-41 | Fix my cart: 5 CA native trees + Dr. Huebner's note | `lib/swap-notes.ts:29` (AIAL note), quote `lib/swap-notes.ts:15`; walked Dec 23 |
 | 41, 81 | Report draft, never sent by the app | `lib/actions.ts` builds a `mailto:` draft; walked Dec 23 (To ipcinfo@cdfa.ca.gov = `lib/offices.ts:8`) |
+| 67 | RISCC's viewer shows which states regulate a plant; the Regulated Plants Database covers 13 countries and blocs | Both pages linked in line 67. RISCC's page opened Dec 23 2026; the 13 comes from the look-alike check of Dec 23 (its count loads by script, so I didn't recount it) |
 | 118 | No AI runs in the app or the extension | `lib/match.ts`, `lib/verdict.ts` are pure code; no model calls in `app/` or `extension/` |
-| 233-235 | Clean result says a list check is not a guarantee; /method links HACCP | `lib/verdict.ts:67` (`NOT_A_GUARANTEE`), `app/method/page.tsx:124`, `lib/copy.ts:137` (`HACCP_URL`) |
+| 233-235 | Clean result says a list check is not a guarantee; /method links HACCP | `lib/verdict.ts:67` (`NOT_A_GUARANTEE`), `app/method/page.tsx:135`, `lib/copy.ts:137` (`HACCP_URL`) |
 
 ## People and quotes
 
