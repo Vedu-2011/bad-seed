@@ -115,10 +115,16 @@ its review of the comma parser alone ran 9 rounds.
 **Results**
 | Test | Right | Wrong | Can't tell |
 |---|---|---|---|
-| Name reader, set 1: 100 made-up shop titles it never saw (first run, AI off) | **67** | 15 | 18 |
-| Plain exact-name matching, same 100 titles | 12 | 0 | 88 |
-| Name reader, set 2: 100 sealed titles nobody looked at while I built it (rules only) | **88** | 0 | 12 |
-| Shop audit (6 shops, read Dec 20 2026) | 6 of 74 listings that name a regulated plant leave open a state where its sale ban is in force today (Italian arum, butterfly bush, Scotch broom; CA, OR, WA), at 3 of 6 shops | | |
+| Shop audit's name reader, set 1: 100 made-up shop titles it never saw (first run, AI off) | **67** (57 to 75) | 15 (9 to 23) | 18 |
+| Plain exact-name matching, same 100 titles | 12 (7 to 20) | 0 (0 to 4) | 88 |
+| Shop audit's name reader, set 2: 100 sealed titles nobody looked at while I built it (rules only) | **88** (80 to 93) | 0 (0 to 4) | 12 |
+| Shop audit (6 shops, read Dec 20 2026) | 6 of 74 listings (8.1%, range 3.8% to 16.6%) that name a regulated plant leave open a state where its sale ban is in force today (Italian arum, butterfly bush, Scotch broom; CA, OR, WA), at 3 of 6 shops | | |
+
+<!-- TODO (planner): the shipped reader's row goes right under the set 1 row above. Waiting for ck1 job 500's score. Don't paste this comment into Devpost. -->
+
+The numbers in brackets are 95% ranges (Wilson method): how far the score could move just from which 100 titles I happened to use.
+On set 2 the reader answered 88 titles and got none wrong, which still allows up to about 4% wrong answers. The range for the shops only
+covers the luck of 74 listings. **The six shops are not a random sample**, so 8.1% is not a rate for all online plant shops.
 
 These tests scored the shop audit's name reader. The paste box and the extension use their own matcher on the same USDA name
 list, and these tests didn't score it. I looked at set 1's mistakes after that first run, so set 2 is the clean one. I tuned on a
