@@ -4,8 +4,9 @@ Updated Wed Dec 23 2026 (ck1 job 500, on top of ck2 job 200). Nothing here has b
 
 - **Ready to merge: YES.** Since the last list: the paste box and the extension read whole shop titles, and `/method` shows their own
   score. Before that: bigger tap targets on phones, and story numbers counted again from the data. The deploy still needs one extra build step (step 4 below).
-- **Code reviewed:** `8b44cdb`. The commits on top of it change only files under docs/. The name reader is frozen at `eac9168`: don't
-  change it before ck3's sealed test.
+- **Code reviewed:** `8b44cdb`, and ck2 210's changes on top of it (`/audit`, `/data`, `lib/audit.ts`, one script, tests, docs), each by a fresh
+  Claude reviewer. No Codex review yet. The name reader is still the one frozen at `eac9168`, the one ck3's real-title test scored. If it
+  changes, that score no longer describes it.
 - **Added since (ck1 job 600):** tests only, for titles like "Burning Bush (Euonymus alatus)". Now 737 of 737 tests in 39 files; typecheck,
   extension build and `next build` pass again. No app code changed.
 - **Added since (ck2 job 210):** the write-up has the new reader's scores, and leads with the one on 100 real shop titles (15 right, 1 wrong,
@@ -25,7 +26,7 @@ and `ck3-titles-test` (ck3). If next gets any more code, run the gate again.
 | Check | Result | Notes |
 | --- | --- | --- |
 | Extension build, typecheck, `next build` | PASS | |
-| Tests | @TESTS@ | 39 files, two groups with one worker each. Files whose test compiler was stopped from outside ran again until each had a result. No test or limit was changed |
+| Tests | PASS | 738 of 738 tests, 39 files, two groups with one worker each. Files whose test compiler was stopped from outside ran again until each had a result. No test or limit was changed |
 | Smoke, 375 and 1440 | PASS | `/`, `/audit`, `/data` |
 | Axe, serious and critical | PASS | 52 scans, 0 problems |
 | Number recount, docs and served pages | PASS | 0 mismatches (`docs/story/NUMBERS.md`) |

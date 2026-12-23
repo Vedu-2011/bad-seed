@@ -66,7 +66,7 @@ trio = lambda x: tuple(map(str, x))
 SCORES = {trio(x) for x in (set1, set2, set2ai, base, app, ext, dev, real, realext)}
 OF = {trio(x) for x in [(r_hit, r_of), (r_shops, len(rest)), (c["open_and_sale_ban_in_force"], c["page_confirms_species"]), (c["page_blocks_every_listed_state"], c["page_confirms_species"]), (c["sale_ban_listings_by_shop_count"], c["sellers_read"]),
  *[(S[k]["plants_counted"], S[k]["listed_plants"]) for k in ("MN", "CA")], *[(low(k)["plants_low"], S[k]["plants_counted"], S[k]["listed_plants"]) for k in ("OR", "WA")], (S["CA"]["sellers_counted"], s["sellers_checked"]),
- (app[2], sum(app)), (app[0], app[0] + app[1]), (real[0], real[0] + real[1]), (real[2], sum(real)), (set1[2], sum(set1)), (cant_ship, rows), (sum(x["rows_checked"] for x in J("data/research/recheck.json")), rows), (52, 55)]} # 52 of 55 is what Minnesota was before its list was loaded: history, kept by hand
+ (app[2], sum(app)), (app[0], app[0] + app[1]), (real[0], real[0] + real[1]), *[(g["right"], 50) for g in shop["app_reader"]["by_group"].values()], (real[2], sum(real)), (set1[2], sum(set1)), (cant_ship, rows), (sum(x["rows_checked"] for x in J("data/research/recheck.json")), rows), (52, 55)]} # 52 of 55 is what Minnesota was before its list was loaded: history, kept by hand
 def wilson(k, m, z=1.96): # the 95% ranges in the results table
     p, d = k / m, 1 + z * z / m; mid, half = p + z * z / (2 * m), z * (p * (1 - p) / m + z * z / (4 * m * m)) ** .5
     return max(0, (mid - half) / d * 100), (mid + half) / d * 100
@@ -180,7 +180,7 @@ ok        California plants, said short: 517 in 8 places (DEVPOST.md, RECORDING-
 ok        California lists: 4 in 3 places (RECORDING-SCRIPT.md, VIDEO.md, page /)
 ok        swap lists: 1,928 in 2 places (CLAIMS.md, DEVPOST.md)
 ok        audit 6 of 74: 6 / 74 in 10 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /audit)
-ok        any count of a total: 18 allowed in 57 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, video/narration.json, page /data, page /audit)
+ok        any count of a total: 20 allowed in 57 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, video/narration.json, page /data, page /audit)
 ok        right and wrong: 9 allowed in 32 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
 ok        right: 9 allowed in 40 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
 ok        three scores with slashes: 8 allowed in 8 places (CLAIMS.md, RUBRIC.md, VIDEO.md)

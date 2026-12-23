@@ -137,6 +137,7 @@ The numbers in brackets are 95% ranges (Wilson method): how far a score could mo
 the narrow version, because each made-up set has only 18 plants with 5 titles each (plus 10 titles that name no plant), and one plant's titles
 tend to pass or fail together. Counted plant by plant, the 95% range for set 1's 67 is about 49 to 83. On set 2 the reader got 0 wrong
 out of 88 answers, and that still allows about 4% wrong, or more. Sets 1 and 2 are made up, so they aren't a score on real shop pages.
+The real titles come from only 8 shops, and one shop's titles are alike, so that range is too narrow as well.
 
 **The six shops are not a random sample.** Their range only covers the luck of 74 listings, so 8.1% isn't the rate for all online plant
 shops. One shop gave 36 of the 74 listings and 3 of the 6 I found, all Scotch broom open to California. Without that shop it's 3 of 38
@@ -147,8 +148,8 @@ The app's reader is a separate program from the shop audit's. On Dec 23 I taught
 real titles from 8 shops. The paste box got **15 right, 1 wrong and 84 "Can't tell"**, and the extension got 14, 1 and 85 from the title alone.
 "Can't tell" was the right answer for 11 of them. The paste box gave up on the other 73, and that's its biggest weakness. When it did name a
 plant, it was right 15 times out of 16. AI wrote the answers and no botanist checked them. Half the titles were picked because the shop's text
-names a listed plant, so they aren't a normal mix. The 64 on set 1 isn't a clean score, because I had already seen the audit reader's mistakes
-on those titles. Before Dec 23 the paste box got 27 right and 9 wrong on them, so it names many more plants now, and 3 more of its answers are
+names a listed plant. It read 13 of those 50, but only 2 of the other 50, which were ordinary listings. The 64 on set 1 isn't a clean score,
+because I had already seen the audit reader's mistakes on those titles. Before Dec 23 the paste box got 27 right and 9 wrong on them, so it names many more plants now, and 3 more of its answers are
 wrong. I tuned on a third set of made-up titles, so I don't count that score.
 
 For the audit, Claude read the selling rule of each state a listing left open, from official pages. California's is

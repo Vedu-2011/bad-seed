@@ -4,7 +4,7 @@ Checked Wed Dec 23 2026 on `next` @ `833b502` (branch `ck6-claims-audit`). Nothi
 
 **What I read:** `docs/story/DEVPOST.md` (the newest write-up), `docs/story/VIDEO.md` (script v4),
 `docs/story/RECORDING-SCRIPT.md` and `video/narration.json`. These replace nothing in `docs/story/CLAIMS.md`, which is the older
-map without a status.
+map without a status. The D line numbers below are for the write-up at `833b502`; `docs/story/CLAIMS.md` has the current ones.
 
 **Status words**
 - **PROVEN**: a file, test or cited link in this repo backs it, and I looked.
