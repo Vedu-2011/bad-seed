@@ -9,7 +9,7 @@ for (const [view, opt] of Object.entries(VIEWS)) { if (only && only !== view) co
   const ctx = await b.newContext({ ...opt, acceptDownloads: true, permissions: ["clipboard-read", "clipboard-write"], recordVideo: { dir: vid, size: opt.viewport } });
   const p = await ctx.newPage(); p.setDefaultTimeout(6000); const errs = [], sent = []; let step = "home";
   p.on("console", (m) => { if (["error", "warning"].includes(m.type())) errs.push(`${step}: ${m.type()} ${m.text()}`); }); p.on("pageerror", (e) => errs.push(`${step}: PAGE ${e}`));
-  p.on("response", (r) => r.status() >= 400 && errs.push(`${step}: ${r.status()} ${r.url()}`)); p.on("requestfailed", (r) => errs.push(`${step}: failed ${r.url()} ${r.failure()?.errorText}`)); p.on("request", (r) => r.method() !== "GET" && sent.push(`${step}: ${r.method()} ${r.url()}`));
+  p.on("response", (r) => r.status() >= 400 && errs.push(`${step}: ${r.status()} ${r.url()}`)); p.on("requestfailed", (r) => r.url() !== BASE + "/result" /* the wake-up call, dropped when the page moves on */ && errs.push(`${step}: failed ${r.url()} ${r.failure()?.errorText}`)); p.on("request", (r) => r.method() !== "GET" && sent.push(`${step}: ${r.method()} ${r.url()}`));
   const phone = view === "phone"; const tap = (l) => (phone ? l.tap() : l.click());
   const steps = [], bad = []; const t00 = Date.now(); let i = 0;
   // One step: do it, wait for the thing the judge is waiting for, time it, then look the page over.
