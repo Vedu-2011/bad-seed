@@ -271,16 +271,17 @@ export function recheckTotal(rounds: Recheck[]): Recheck {
  * Only row ids and outcomes. "changed" and "gone" say what the shop did after the first read. "first_read_wrong" says the first read was a mistake.
  */
 export type LiveOutcome = "same" | "changed" | "gone" | "first_read_wrong";
-export type LiveRecheck = { /** The states this round drew from. */ states: string[]; seed: number; date_pt: string; hours_after_first_read: { from: number; to: number }; counted_rows: number; rows_checked: number; pages_loaded: number; /** Rows where the second reader rested "ships to the state" on another kind of shipping text than the first, and the ones among them where either reader used a list of excluded states. */ other_shipping_text: { row_ids: string[]; excluded_states_row_ids: string[] }; /** How many rows the two reads did not settle by themselves, and how I settled them. */ settled?: { rows: number; how: string }; rows: { row_id: string; outcome: LiveOutcome; what_changed?: string }[] };
+export type LiveRecheck = { /** The states this round drew from. */ states: string[]; seed: number; date_pt: string; hours_after_first_read: { from: number; to: number }; counted_rows: number; rows_checked: number; pages_loaded: number; /** Rows where the second reader rested "ships to the state" on another kind of shipping text than the first, and the ones among them where either reader used a list of excluded states. */ other_shipping_text: { row_ids: string[]; excluded_states_row_ids: string[] }; /** Rows where the blind reader and the first read did not agree by themselves, out of how many in that round, and how Claude settled them. */ settled?: { row_ids: string[]; of: number; how: string }; rows: { row_id: string; outcome: LiveOutcome; what_changed?: string }[] };
 /** Both live rounds together. Each drew its own random sample from its own states' counted rows. */
 export function liveTotal(rounds: LiveRecheck[]): LiveRecheck {
   const sum = (k: "counted_rows" | "rows_checked" | "pages_loaded") => rounds.reduce((a, r) => a + r[k], 0);
+  const settled = rounds.flatMap((r) => r.settled ?? []);
   return {
     ...rounds[0], states: rounds.flatMap((r) => r.states), counted_rows: sum("counted_rows"), rows_checked: sum("rows_checked"), pages_loaded: sum("pages_loaded"),
     hours_after_first_read: { from: Math.min(...rounds.map((r) => r.hours_after_first_read.from)), to: Math.max(...rounds.map((r) => r.hours_after_first_read.to)) },
     other_shipping_text: { row_ids: rounds.flatMap((r) => r.other_shipping_text.row_ids), excluded_states_row_ids: rounds.flatMap((r) => r.other_shipping_text.excluded_states_row_ids) },
     rows: rounds.flatMap((r) => r.rows),
-    settled: rounds.find((r) => r.settled)?.settled,
+    ...(settled.length && { settled: { row_ids: settled.flatMap((s) => s.row_ids), of: settled.reduce((a, s) => a + s.of, 0), how: settled.map((s) => s.how).join(" ") } }),
   };
 }
 export const liveCount = (l: LiveRecheck, o: LiveOutcome) => l.rows.filter((r) => r.outcome === o).length;
@@ -290,8 +291,9 @@ export function liveSentence(l: LiveRecheck, named = false): string {
   const [same, changed, gone, wrong] = (["same", "changed", "gone", "first_read_wrong"] as const).map((o) => liveCount(l, o));
   const what = [...new Set(l.rows.filter((r) => r.outcome === "changed").map((r) => r.what_changed ?? "see the file"))].join(", ");
   const rest = [changed && `${changed} had changed (${what})`, gone && `${gone} ${gone === 1 ? "was" : "were"} gone`, wrong && `${wrong} ${wrong === 1 ? "was" : "were"} wrong the first time and ${wrong === 1 ? "is" : "are"} fixed`].filter(Boolean);
-  const result = same === l.rows_checked ? `All ${same} matched: same plant, same price, still open to order, still shipping to the state.` : `${same} matched on plant, price, stock and shipping; ${rest.join("; ")}.`;
-  return `I also loaded ${l.rows_checked} of the ${l.counted_rows} rows behind the headline numbers${where} again from the live shops, picked at random with at least two per state that has any (${l.pages_loaded} listing pages, since one page can count in several states), ${from === to ? `about ${from}` : `${from} to ${to}`} hours after the first read. An AI reader that hadn't seen the first answers read them. ${result}${l.settled ? ` For ${l.settled.rows} of them, ${l.settled.how}` : ""} This can't find plants I missed.`;
+  const open = l.settled?.row_ids.length ?? 0, round = l.settled && l.settled.of < l.rows_checked ? `, all in the newest round of ${l.settled.of},` : "";
+  const result = open ? `${same - open} of the ${l.rows_checked} matched outright: same plant, same price, still open to order, still shipping to the state. The other ${l.rows_checked - same + open}${round} did not. ${rest.length ? `${rest.join("; ")}. ` : ""}${l.settled!.how}` : same === l.rows_checked ? `All ${same} matched: same plant, same price, still open to order, still shipping to the state.` : `${same} matched on plant, price, stock and shipping; ${rest.join("; ")}.`;
+  return `I also loaded ${l.rows_checked} of the ${l.counted_rows} rows behind the headline numbers${where} again from the live shops, picked at random with at least two per state that has any (${l.pages_loaded} listing pages, since one page can count in several states), ${from === to ? `about ${from}` : `${from} to ${to}`} hours after the first read. An AI reader that hadn't seen the first answers read them. ${result} This can't find plants I missed.`;
 }
 /** How far the two readers differed on which shipping text settles it. Only lists of excluded states have their own row in the sensitivity numbers. */
 export function shippingTextSentence(l: LiveRecheck): string {

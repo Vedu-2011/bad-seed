@@ -61,7 +61,7 @@ I read public plant listings and checked them against the official lists of eigh
 - The plants: Japanese Barberry (Berberis thunbergii), Japanese Virgin's Bower (Clematis terniflora), Winter Creeper (Euonymus fortunei), Chinese Silver Grass (Miscanthus sinensis), Golden Bamboo (Phyllostachys aurea), Black Locust (Robinia pseudoacacia).
 - By list section: 2 Prohibited, 4 Regulated (may be sold with a warning label).
 - Rows not counted: 26 not an exact name match, 29 from sellers that don't ship the plant to the state, 18 where I can't tell about shipping, 17 not open to order.
-- Plants counted under a different rule: 6 without shops that sell by season, 3 without `excluded_states_listed` rows, 8 with sold-out listings added, 8 with `us_general` rows added.
+- Plants counted under a different rule: 6 without shops that sell by season, 4 without `excluded_states_listed` rows, 8 with sold-out listings added, 8 with `us_general` rows added.
 
 **4 to 5 of 164 Pennsylvania-listed plants found for sale with shipping to Pennsylvania from 2 to 3 sellers, out of 19 I checked.**
 
@@ -101,14 +101,15 @@ Changed after the checks:
 
 - One counted New York listing for sweet autumn clematis describes a New Zealand clematis that shares an old name with it. It is now `other` and no longer counts. An uncounted listing with the same mix-up is `other` too. The plant still counts in New York through another shop.
 - One Wisconsin crown vetch listing went from `cant_tell` to `excluded_states_listed`. Its page names three states the shop does not ship to, and Wisconsin is not one. It now counts.
-- One shop's prices were missing or covered a three-pack. I read all of that shop's pages again, in every state's rows. 29 rows have a new price, and five rows that said `yes` for stock are really sold out. One of the five is an Oregon row. None of the five counted before.
-- Two more rows that had no price now have one.
+- One shop's prices were missing or incomplete. I read all of that shop's pages again, in every state's rows. 29 rows have a new price, and five rows that said `yes` for stock are really sold out. One of the five is an Oregon row. None of the five counted before.
+- Two rows from another shop had a price that covered a three-pack. They now show single plants only.
 - Seven uncounted bush clover and reed canary grass rows from one shop went from `us_general` to `all_lower_48`, because their small bags are covered by the shop's free shipping line.
 - Three rows for pages that never loaded now say that the plant is known only from the web address.
+- A separate review of the finished files found one more. A counted New York black locust listing went from `excluded_states_listed` to `names_state`, because the shop's bare-root shipping chart names New York. The count did not change.
 
 Live check, Minnesota, California, Oregon and Washington (2026-12-23, random seed 20261225): I also loaded 20 of the 32 rows behind the headline numbers for Minnesota, California, Oregon and Washington again from the live shops, picked at random with at least two per state that has any (15 listing pages, since one page can count in several states), 1 to 3 hours after the first read. An AI reader that hadn't seen the first answers read them. All 20 matched: same plant, same price, still open to order, still shipping to the state. This can't find plants I missed. For 8 of the rows, the second reader relied on a different kind of shipping text than the first. In 3 of them (Minnesota) one reader used a list of excluded states and the other didn't, so Minnesota's count without those lists depends partly on the reader.
 
-Live check, Wisconsin, New York and Pennsylvania (2026-12-23, random seed 20261227): I also loaded 20 of the 59 rows behind the headline numbers for Wisconsin, New York and Pennsylvania again from the live shops, picked at random with at least two per state that has any (20 listing pages, since one page can count in several states), 0 to 9 hours after the first read. An AI reader that hadn't seen the first answers read them. All 20 matched: same plant, same price, still open to order, still shipping to the state. For 7 of them, the text I gave the reader had left out part of the page, or it read the shipping line more strictly. I went back to the live pages, and they still showed what I first recorded. This can't find plants I missed. For 1 of the rows, the second reader relied on a different kind of shipping text than the first. None of them involve a list of excluded states.
+Live check, Wisconsin, New York and Pennsylvania (2026-12-23, random seed 20261227): I also loaded 20 of the 59 rows behind the headline numbers for Wisconsin, New York and Pennsylvania again from the live shops, picked at random with at least two per state that has any (20 listing pages, since one page can count in several states), 0 to 9 hours after the first read. An AI reader that hadn't seen the first answers read them. 13 of the 20 matched outright: same plant, same price, still open to order, still shipping to the state. The other 7 did not. In four, the text I gave the reader had left out the shop's list of states. In two, it had left out a larger size's price. In one, the reader took the shipping line more strictly. Claude, who knew the first answers, read those newly loaded pages again and kept the first reading each time. This can't find plants I missed. For 1 of the rows, the second reader relied on a different kind of shipping text than the first. None of them involve a list of excluded states.
 <!-- numbers:end -->
 
 ## Files
@@ -120,7 +121,7 @@ Live check, Wisconsin, New York and Pennsylvania (2026-12-23, random seed 202612
 | `stats.json` | Every number above. `scripts/research-stats.ts` computes it from the two CSV files. |
 | `method.json` | How many sellers I read and skipped, and when. |
 | `recheck.json` | The result of each second check of the rows: one for Minnesota and California, one for Oregon and Washington, and one for the four states I added last. |
-| `recheck2.json`, `recheck3.json` | The live checks. `states` says which states' rows each one drew from. They show which counted rows I loaded again from the shops, and whether each was the same, changed, gone, or wrong the first time. `other_shipping_text` lists the rows where the two readers relied on different kinds of shipping text. `settled` says how many rows the two reads did not settle by themselves, and how I settled them. |
+| `recheck2.json`, `recheck3.json` | The live checks. `states` says which states' rows each one drew from. They show which counted rows I loaded again from the shops, and whether each was the same, changed, gone, or wrong the first time. `other_shipping_text` lists the rows where the two readers relied on different kinds of shipping text. `settled` lists the rows where the blind reader and the first read did not agree by themselves, and how Claude settled them. One counted Wisconsin row, `WI-053`, joined the count after the live check was drawn, so it could not be picked. |
 | `methods-note.pdf`, `methods-note.md` | A two-page summary of the question, method, checks and limits, for researchers. |
 
 **Researchers can request the full version with seller names and listing URLs.**

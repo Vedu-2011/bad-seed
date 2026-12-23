@@ -20,8 +20,17 @@
     "excluded_states_row_ids": []
   },
   "settled": {
-    "rows": 7,
-    "how": "the text I gave the reader had left out part of the page, or it read the shipping line more strictly. I went back to the live pages, and they still showed what I first recorded."
+    "row_ids": [
+      "NY-088",
+      "NY-097",
+      "NY-100",
+      "PA-013",
+      "PA-016",
+      "PA-054",
+      "WI-138"
+    ],
+    "of": 20,
+    "how": "In four, the text I gave the reader had left out the shop's list of states. In two, it had left out a larger size's price. In one, the reader took the shipping line more strictly. Claude, who knew the first answers, read those newly loaded pages again and kept the first reading each time."
   },
   "rows": [
     {

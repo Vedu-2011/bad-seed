@@ -648,7 +648,8 @@
           "listings": 4,
           "sellers": 3,
           "evidence": [
-            "excluded_states_listed"
+            "excluded_states_listed",
+            "names_state"
           ]
         }
       ],
@@ -665,7 +666,7 @@
         "plants": 6,
         "sellers": 4
       },
-      "if_exclusion_lists_not_counted": 3,
+      "if_exclusion_lists_not_counted": 4,
       "fewest_without_one_seller": 4,
       "headline": "6 of 75 New York-listed plants found for sale with shipping to New York from 5 sellers, out of 19 I checked."
     },

@@ -94,6 +94,13 @@ describe("live check", () => {
     }
     for (const st of live.states) expect(live.rows.filter((r) => r.row_id.startsWith(st)).length, st).toBeGreaterThanOrEqual(2);
   });
+  it("never folds the rows that had to be settled into the ones that matched by themselves", () => {
+    const t = liveTotal(live), open = live.flatMap((l) => l.settled?.row_ids ?? []);
+    expect(open.length).toBeGreaterThan(0);
+    for (const l of live) for (const id of l.settled?.row_ids ?? []) expect(l.rows.some((r) => r.row_id === id), id).toBe(true);
+    expect(t.settled?.row_ids).toEqual(open);
+    expect(liveSentence(t)).toContain(`${t.rows.filter((r) => r.outcome === "same" && !open.includes(r.row_id)).length} of the ${t.rows_checked} matched outright`);
+  });
   it("holds row ids and outcomes, nothing that points at a shop", () => {
     for (const r of live.flatMap((l) => l.rows)) expect(Object.keys(r).filter((k) => !["row_id", "outcome", "what_changed"].includes(k))).toEqual([]);
     expect(read("recheck2.json") + read("recheck3.json")).not.toMatch(/https?:|www\.|\.com\b/);
@@ -105,6 +112,10 @@ describe("live check", () => {
     expect(liveSentence(l, true)).toContain("behind the headline numbers for Minnesota and Oregon again");
     expect(liveSentence({ ...l, rows: [{ row_id: "a", outcome: "changed", what_changed: "price" }, { row_id: "b", outcome: "gone" }] })).toMatch(/0 matched on plant, price, stock and shipping; 1 had changed \(price\); 1 was gone\. This/);
     expect(liveSentence({ ...l, rows: [{ row_id: "a", outcome: "same" }, { row_id: "b", outcome: "first_read_wrong" }] })).toMatch(/1 was wrong the first time and is fixed\. This/);
+    const settled = { ...l, settled: { row_ids: ["b"], of: 2, how: "The packet was short." } };
+    expect(liveSentence(settled)).toMatch(/1 of the 2 matched outright: .* The other 1 did not\. The packet was short\. This/);
+    expect(liveSentence(settled)).not.toContain("All 2 matched");
+    expect(liveTotal([l, settled, settled]).settled).toEqual({ row_ids: ["b", "b"], of: 4, how: "The packet was short. The packet was short." });
     expect(shippingTextSentence(l)).toBe("");
     expect(shippingTextSentence({ ...l, other_shipping_text: { row_ids: ["MN-1", "OR-1"], excluded_states_row_ids: ["MN-1"] } })).toMatch(/^For 2 of the rows, .* In 1 of them \(Minnesota\)/);
   });
