@@ -1,0 +1,14 @@
+/* /audit: one seed per listing read, gold for the ones found (same tray as /data). */
+.lead { max-width:860px !important; } /* lines up with the heading */
+.count { display:block; font-size:clamp(5rem,20vw,11rem); line-height:.88; color:var(--gold); }
+.tray { display:grid; grid-template-columns:repeat(auto-fill,minmax(20px,1fr)); gap:12px 8px; margin:28px auto 18px !important; }
+.tray i { display:block; width:14px; height:20px; border-radius:50% 50% 50% 50% / 62% 62% 38% 38%; background:var(--field-4); rotate:12deg; }
+.tray i:nth-child(3n) { rotate:-16deg; }
+.tray i:nth-child(5n) { rotate:34deg; }
+.tray .found { background:var(--gold); scale:1.35; }
+.more { margin-top:6px !important; }
+.more summary { min-height:44px; display:flex; align-items:center; gap:10px; cursor:pointer; font:700 1.25rem/1.2 var(--display); font-stretch:88%; }
+.more summary::-webkit-details-marker { display:none; }
+.more summary::before { content:"+"; width:1em; color:var(--gold); }
+.more[open] summary::before { content:"–"; }
+.more summary:hover { text-decoration:underline; text-decoration-thickness:2px; }

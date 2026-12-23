@@ -33,6 +33,9 @@ const SALE_BAN_STATES = "CA, OR, WA";
 export const saleBanSpecies = data.species.filter((s) => (s.state_rows_by_outcome.sale_banned ?? 0) > 0).map((s) => s.species).sort();
 
 export const AUDIT = {
+  /** The big number on /audit, and the short line it opens. The exact sentence always follows it. */
+  found: c.open_and_sale_ban_in_force,
+  of: c.page_confirms_species,
   sentence:
     `${c.open_and_sale_ban_in_force} of ${c.page_confirms_species} listings whose pages name a regulated plant leave open a state where the state's sale ban is in force today (${Object.values(SALE_BAN_PLANTS).join(", ")}; ${SALE_BAN_STATES}), at ${c.sale_ban_listings_by_shop_count} of ${c.sellers_read} shops. I placed no order, so this shows what the pages allow, not what was delivered.`,
   source: `my read of the public product pages of ${c.sellers_read} online plant sellers, each checked against that state's own rule about selling the plant`,
