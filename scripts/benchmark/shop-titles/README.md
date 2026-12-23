@@ -10,7 +10,7 @@ hash in `manifest.json` before any reader was run on the titles. The result will
   shop's robots.txt and Terms. I didn't load any page again for this test.
 - I took out every title and page I had used before: the shop audit, the research rows and the tuning set. That left 9,013 titles.
 - A fixed random seed (20261228) put them in order, taking turns between shops. I went down the order and skipped things that aren't
-  plants, seeds or bulbs, such as tools, soil and gift cards. I did that by hand, before any answer existed.
+  plants, seeds or bulbs, such as tools, soil and gift cards. An AI (Claude) made those choices by reading the titles, before any answer existed.
 - 50 titles are `listed-search`: the shop's own text prints the scientific name of a plant on a list the app uses, with at most two
   titles per plant. The other 50 are `any`: any plant listing. I report the two groups apart, because the first is not a normal mix of plants.
 
@@ -18,12 +18,19 @@ hash in `manifest.json` before any reader was run on the titles. The result will
 - Two AI labelers (Claude) each got only the titles, in a different order, with no web, no shop text and no reader output. They wrote
   the species, or left it blank when the title doesn't name one species. They gave the same answer on 97 of 100.
 - A third AI (Claude) saw both answers and the shop's description, and could look plants up. It got 49 titles: the 3 where the
-  labelers differed, the ones a labeler was unsure of, the ones left blank, and the ones where the shop's text didn't print the name. It changed 2.
+  labelers differed, the ones a labeler was unsure of, the ones left blank, and the ones where the shop's text didn't print the name.
+  It changed 2 answers that both labelers had given.
 - Code then turned each answer into the accepted name in the USDA list the app uses. If that list doesn't have the plant, the answer
-  stays as written, so the reader can't get that title right. It should say "Can't tell".
+  stays as written, so the reader can't get that title right. It should say "Can't tell". The result says how many there are.
 
 ## The score
-- One run, on the reader's frozen commit, next to exact-name matching (`baseline.py`).
+- One run, on the reader's frozen commit. `manifest.json` names that commit, and `score_once.py` stops if anything pinned there has changed.
+- The reader runs next to two exact-name matchers. Both need the whole title to equal a name:
+  - `baseline.py` uses the names printed on the state lists. It knows fewer plants than the app and more old spellings, so part of any
+    gap comes from the names, not the reading.
+  - `exact_same_names.py` uses every name the app knows, so that gap comes from the reading alone.
+- Some titles with a comma could be one plant or two. The page asks which one you mean, so those count as "Can't tell" (`page-asks.mjs`).
+  The result also says how many there were, and the score without that step.
 - Right: the reader's accepted name is the same as the answer. Wrong: any other name, including a name for a title that should be blank. The rest is "Can't tell".
 - I also count answers with the right species but a different subspecies or variety, and report that as a second number, not the main one.
 - Ranges are 95% Wilson ranges.
@@ -31,4 +38,5 @@ hash in `manifest.json` before any reader was run on the titles. The result will
 ## Limits
 - 100 titles from 8 shops, all saved on one night. Other shops write titles differently, and titles from one shop are alike, so the true range is wider than the one shown.
 - The labelers and the settler are the same AI model, so they can share a mistake.
-- The titles and shop names stay outside this repo. `manifest.json` has a hash of each title with its answer.
+- The titles and shop names stay outside this repo. `manifest.json` has a hash of each title with its answer, made with a
+  private key. Nobody outside can check those hashes until I share the key.

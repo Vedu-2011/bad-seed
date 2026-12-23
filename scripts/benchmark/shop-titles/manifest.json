@@ -1,430 +1,434 @@
 {
- "what": "Hashes of 100 real shop titles and their answers, saved before any reader was run on them. The titles stay outside this repo.",
- "sealed_date_pt": "2026-12-23",
- "titles": 100,
- "shops": 8,
- "pool_titles": 9013,
- "seed": 20261228,
- "groups": {
-  "listed-search": 50,
-  "any": 50
- },
- "private_files_sha256": {
-  "set.csv": "fc106d0ad611e8a115aedb54fd04aa92f3d0bd739c28b297e54b2260484a1891",
-  "groups.csv": "c053b9a6122fdeab0d1956535efbf4e85dec95234719c98c00eaca5667be4913",
-  "titles.json": "827ee55436ed2f24a7d69281c14ca27d4ce3ae7a275ebdc9599d018e376cc2ca",
-  "gold.json": "e392baf5cf8b00a46c76251918a7eb6f0a3f6c1b6919baaed8065d947e39faad",
-  "labels/one/answers.json": "e648f2a061e592cd1c4369e921cc8bce0dc9f92820727b008bc9ec624ce556a2",
-  "labels/two/answers.json": "facb37aae0860f6d9a99121282deea918c256a50686272ff324f88a0a6dff89f",
-  "labels/settler/answers.json": "7a0168b655aa307bdf032a9dd0959be646d6cc337dae88f2c8b5c4331c760813",
-  "pool.json": "6c0f3dc8371cc1c899937c648a8c6ee8944372e8fe256d8c60c599f4b5cbbda7",
-  "draw.json": "9a686c47bc40b34d1cf404b8d5068cc62dbeb5430377809c099948995f5ffeb2"
- },
- "code_sha256": {
-  "shop-titles/score_once.py": "04a1037b854e8a6bba957d5fb5a5d70932e71c49b5570b865e137df7fc873968",
-  "score.py": "4561f47ad352775198b56deca777e8b9836c8386fab10592c235a0970ce7cd3d",
-  "baseline.py": "4be7a0c59e1f76b034ed226dc08510abe53a7f10ac28b908eed6b12be7aa5d7c"
- },
- "rows": [
-  {
-   "id": "T001",
-   "title_and_answer_hmac_sha256": "f6634ca2330dd0f570f6c15d49d69c3264ba3c2fd4e24fedc41e089ea0e5ffe5"
-  },
-  {
-   "id": "T002",
-   "title_and_answer_hmac_sha256": "15ff7a2527f58e77d7e4d1b7bed1120052eff10d88fde80cf2503cad27f5882f"
-  },
-  {
-   "id": "T003",
-   "title_and_answer_hmac_sha256": "f5cdfa9d49f68bdcb8c30cd6ce3e98dc932c8b837606e2403fe9065aabae5dfa"
-  },
-  {
-   "id": "T004",
-   "title_and_answer_hmac_sha256": "c0be21214bbae26324ad293a085a27b36c8b6cb9c5a492662e2c4d389d0cf9f0"
-  },
-  {
-   "id": "T005",
-   "title_and_answer_hmac_sha256": "db9adc2e3b20001ef9d0c22e3a9ec14d49bd429d8b8344b7fede54d1d569662e"
-  },
-  {
-   "id": "T006",
-   "title_and_answer_hmac_sha256": "40ad9e0f4918e65da06e6ef060cb936d391dac5b3a66a0308871a0fbcfcb74ff"
-  },
-  {
-   "id": "T007",
-   "title_and_answer_hmac_sha256": "9c9b5a9b8280a92efba35482b4b3491bd8ead1e5ef34c8965ef13ca61ab26548"
-  },
-  {
-   "id": "T008",
-   "title_and_answer_hmac_sha256": "31f63a509806a6e86163aadd00016902a461d0df620146614974e7b8baf03e8e"
-  },
-  {
-   "id": "T009",
-   "title_and_answer_hmac_sha256": "3df5d374f6488da74431321a8bfc50c86f010a40305bc727fd8d3d4eea768795"
-  },
-  {
-   "id": "T010",
-   "title_and_answer_hmac_sha256": "4dfe0d0d29e44c149899dc7b570c22205dd3e8b62fd9e68a88f89b7be7f11ff4"
-  },
-  {
-   "id": "T011",
-   "title_and_answer_hmac_sha256": "b0a464269c69d22d0040307bfc2f5b373588693be0c0cfa2d0aa6cb59faeab8d"
-  },
-  {
-   "id": "T012",
-   "title_and_answer_hmac_sha256": "b8c793bbc616e42870a1af22dab400e2db2c6bb8295f72248ab48f4a770cf8f8"
-  },
-  {
-   "id": "T013",
-   "title_and_answer_hmac_sha256": "56a957fa5861c57ba0e09effb93a3895b84353ad07a86176aac37ce6b53bae40"
-  },
-  {
-   "id": "T014",
-   "title_and_answer_hmac_sha256": "de05c017e44b0122a03732573e5a3135ac94be522b3a007fee2691d0899df6cf"
-  },
-  {
-   "id": "T015",
-   "title_and_answer_hmac_sha256": "ae30f7a8121553a5a26e0cec1b1e671b5f0dacbef1eea9b65289860dc972f0d3"
-  },
-  {
-   "id": "T016",
-   "title_and_answer_hmac_sha256": "ea4e2b5f5bd9de78d79cc3e7c536efcd946efff4f56e32c7d8c5963a52653f86"
-  },
-  {
-   "id": "T017",
-   "title_and_answer_hmac_sha256": "30cb7880a18269e9bfa0f195bd30d41539917d019bc89059ca348639a6ac2e98"
-  },
-  {
-   "id": "T018",
-   "title_and_answer_hmac_sha256": "964d0a491ca0682b439e1f5984b3110721b0df61526196c2c935a56cbeedbc59"
-  },
-  {
-   "id": "T019",
-   "title_and_answer_hmac_sha256": "da7221d9553fcbee1e94f09c8e0c1823b6316f4c5ff7d7fdeeb63882b8a67e33"
-  },
-  {
-   "id": "T020",
-   "title_and_answer_hmac_sha256": "9e2f4ed48ee94695cfc34cdd43524828c3b56c4629eed74f3e7c429329e6a706"
-  },
-  {
-   "id": "T021",
-   "title_and_answer_hmac_sha256": "314cc52e27a85885d64a8153f913e94ee88b1cfb9d0392b646aa32d01541f5c9"
-  },
-  {
-   "id": "T022",
-   "title_and_answer_hmac_sha256": "e86c252af28bd4cffa25601b96a5a0d353c8a2fce43d66a4472109008e22f3b6"
-  },
-  {
-   "id": "T023",
-   "title_and_answer_hmac_sha256": "3946ea64f746c5ecd20df877a8d258293fd0158e6be24975310b077bf002f898"
-  },
-  {
-   "id": "T024",
-   "title_and_answer_hmac_sha256": "58aec15f5b2701063a440543908f9c2cfda128996e6ae08e7c454b50d718a2ea"
-  },
-  {
-   "id": "T025",
-   "title_and_answer_hmac_sha256": "ebe21ab2aa3849f813b56f930d8b6d719919e2328f0fad597aba7d9d32598c58"
-  },
-  {
-   "id": "T026",
-   "title_and_answer_hmac_sha256": "fec3f8214bf3d5ffbc700248ad8a4d8084a24b9e015770473fff212fc1d5e266"
-  },
-  {
-   "id": "T027",
-   "title_and_answer_hmac_sha256": "c36aa7bea61dd4f80d98e8e7ca05366a727ee114f49cc8aa961de2a7bb53d3db"
-  },
-  {
-   "id": "T028",
-   "title_and_answer_hmac_sha256": "623d1ee5ff83178ed101899ab1e718119ef60cd1f3fcc2e150f0de005795306c"
-  },
-  {
-   "id": "T029",
-   "title_and_answer_hmac_sha256": "7da0322a7fcccd91ccbd4bc19ed534316be6fde4013114a4da75196f29329142"
-  },
-  {
-   "id": "T030",
-   "title_and_answer_hmac_sha256": "0e5031147aed3efb7cafa9975f74e4b42d787a00e5bb309411a5e4b7e31a0048"
-  },
-  {
-   "id": "T031",
-   "title_and_answer_hmac_sha256": "a8ebfb610204a4e7784ad0d61f6df0b131af44ea2fde967293e5ce956087a64a"
-  },
-  {
-   "id": "T032",
-   "title_and_answer_hmac_sha256": "50ab151276d357f7ed8f31387cfa4f5dc4de16596c8f9fd7032216162aad6f57"
-  },
-  {
-   "id": "T033",
-   "title_and_answer_hmac_sha256": "f326bc67960487b610c41841d8d68942fa3c8f784b882e4dd65656ec7ced2847"
-  },
-  {
-   "id": "T034",
-   "title_and_answer_hmac_sha256": "f08fb7715393794285655d958c176e3f50df5705e28954f8f4cc1f7925b156cd"
-  },
-  {
-   "id": "T035",
-   "title_and_answer_hmac_sha256": "114cf5b643ab4205c781df32ec168e81ad43be8f9977d2a1fc3556bb726996cc"
-  },
-  {
-   "id": "T036",
-   "title_and_answer_hmac_sha256": "9e19df18b54b0e1f942991e137c878a63811272a43f76540787ffaf94f25eff7"
-  },
-  {
-   "id": "T037",
-   "title_and_answer_hmac_sha256": "c7298ec3ba7ad8434e748d7c8669c29cb2df30ef237248c316bc9efd628084da"
-  },
-  {
-   "id": "T038",
-   "title_and_answer_hmac_sha256": "56a9d8d3a791438b0eb96aef63ed179322876c1915d34557c214fcf6f9fe558c"
-  },
-  {
-   "id": "T039",
-   "title_and_answer_hmac_sha256": "ce3f0cc8641119d348d9dc9158ef09badbc6ffd93821f84bced8fce1e9da4fb5"
-  },
-  {
-   "id": "T040",
-   "title_and_answer_hmac_sha256": "e07c3ea3168e31782a2207b6370cae3eb38ce51017b035aeebd7af886f88008c"
-  },
-  {
-   "id": "T041",
-   "title_and_answer_hmac_sha256": "dd5c9efa0395076de3a19fc65ea2b235b93076a1cb08a3f3c2e9d796fcaf6dd0"
-  },
-  {
-   "id": "T042",
-   "title_and_answer_hmac_sha256": "45edc8999bee96ab5f4e4d6a0de169c026d06d03183848e7724bb4f505bff94a"
-  },
-  {
-   "id": "T043",
-   "title_and_answer_hmac_sha256": "d647548fdc6214f61f7c3d6babd4841bf293557a4c559927771fcfaa98c0cf7d"
-  },
-  {
-   "id": "T044",
-   "title_and_answer_hmac_sha256": "9404e90a9133a82b601202fe19e84e0b317f1ae5fa4d58692860870b207cbfbe"
-  },
-  {
-   "id": "T045",
-   "title_and_answer_hmac_sha256": "efe654f4b6c5e937108ab39942f627d5a25424e143b5f56d6ff83e219b4673c3"
-  },
-  {
-   "id": "T046",
-   "title_and_answer_hmac_sha256": "7b30a8e728987133d137c799c94eee067c7895989b221da6095d34d15aa760bf"
-  },
-  {
-   "id": "T047",
-   "title_and_answer_hmac_sha256": "de032c510978839247a72057ff81ec831839ef66113a9dc15f1e223e4e4c238d"
-  },
-  {
-   "id": "T048",
-   "title_and_answer_hmac_sha256": "87d47253286966da8e8d110ea69a86ba4accfb81132d4c5a868493ef83b34e9b"
-  },
-  {
-   "id": "T049",
-   "title_and_answer_hmac_sha256": "43d788abdb30c6ba0d5dc894779b4e63c425dc90894e52b4feb59f060dd831d3"
-  },
-  {
-   "id": "T050",
-   "title_and_answer_hmac_sha256": "e734f40746d68d11edcda49575a061f2651de2f9b9d21b296c7f5c2ccb44bc58"
-  },
-  {
-   "id": "T051",
-   "title_and_answer_hmac_sha256": "0aa78d6ec3b1387f19d658e4c23c2f25b3a0316567c563343d43e8bbef55bd35"
-  },
-  {
-   "id": "T052",
-   "title_and_answer_hmac_sha256": "41773c341230ce4a8b306872771a7ede3e27037b72b7fca12bb901ab0ba5aab7"
-  },
-  {
-   "id": "T053",
-   "title_and_answer_hmac_sha256": "278581dc3412d82c36f96b6f610e279cf956ba757275f8ff202e900af678af31"
-  },
-  {
-   "id": "T054",
-   "title_and_answer_hmac_sha256": "72931fa9af9043ee8800b0a7e72b4d7ad9903c1c06005c7b9e472727718ed33b"
-  },
-  {
-   "id": "T055",
-   "title_and_answer_hmac_sha256": "5b5caa8d8ce8ae04f47ff7df797af22137820ca275a23d170364db488e661ed9"
-  },
-  {
-   "id": "T056",
-   "title_and_answer_hmac_sha256": "271294f6abf1aaff374c4cf7f28238dc76165017fb4ad707439e68153d4bf9e7"
-  },
-  {
-   "id": "T057",
-   "title_and_answer_hmac_sha256": "65c096dfcf362bc2ee1b1c37b77f92cbcf6e84b66a7b91c8280165d573016245"
-  },
-  {
-   "id": "T058",
-   "title_and_answer_hmac_sha256": "c25bfb8ed9c191b277b90c4301ca34a7df68efa862a16dd1b4d668cbe4f85b7d"
-  },
-  {
-   "id": "T059",
-   "title_and_answer_hmac_sha256": "c7bd8cc14422e3d206e3280beab03aed1a8054859cec7ccc1bfa23485d4ee9de"
-  },
-  {
-   "id": "T060",
-   "title_and_answer_hmac_sha256": "159932f3ac3a8578b4f5d6c512257116e82f8ad4377c6a7a18e38c6f7d8f7edc"
-  },
-  {
-   "id": "T061",
-   "title_and_answer_hmac_sha256": "fdb68ed85bc94350d3b9f67a49655530c3c5108a8a2f489d4781fc8da5d5f210"
-  },
-  {
-   "id": "T062",
-   "title_and_answer_hmac_sha256": "eb0924122a891daad8d5b85c27175d01816cd0353780df560daa9b61cb76279f"
-  },
-  {
-   "id": "T063",
-   "title_and_answer_hmac_sha256": "2f2b82e0b83bedea20afa3dab900641be9910680c8f472832c2b76855b263599"
-  },
-  {
-   "id": "T064",
-   "title_and_answer_hmac_sha256": "e6894c6f5eb95cb5246437705c226dc926f8ffbea946e27c23d1255e7baad5fe"
-  },
-  {
-   "id": "T065",
-   "title_and_answer_hmac_sha256": "a274153c0e3536930e9d9ed1359ac810bbb2275ddcada07a2e47d19473b8505b"
-  },
-  {
-   "id": "T066",
-   "title_and_answer_hmac_sha256": "4780de896b273c8aa42ce2254b1a61e75d7c3d682c611d1d9957a5528102877f"
-  },
-  {
-   "id": "T067",
-   "title_and_answer_hmac_sha256": "cb200036217285940792414a83f367b3eebb9b2f33c8bf8a79e8051305be91a0"
-  },
-  {
-   "id": "T068",
-   "title_and_answer_hmac_sha256": "6c73c40d77a5607b14547070651474ce80fcbd5121505d437a9114da191b1d0e"
-  },
-  {
-   "id": "T069",
-   "title_and_answer_hmac_sha256": "0b33d33acd4a95cc913136b3cd40936999f56843d6413931cd595b73a6127c59"
-  },
-  {
-   "id": "T070",
-   "title_and_answer_hmac_sha256": "bed5aee92e72e45d6dad4ab2225f59e4e3eac3b694de98546e72b5c13b4411c6"
-  },
-  {
-   "id": "T071",
-   "title_and_answer_hmac_sha256": "f131b980ab74d8cd3a195cd4b20dd170f4d1e5c7d64a0862f2d9d4bf84fa94ca"
-  },
-  {
-   "id": "T072",
-   "title_and_answer_hmac_sha256": "22f208a517addeac96d8647094369a98b15e1796f29eececfafbc37a86a8f13b"
-  },
-  {
-   "id": "T073",
-   "title_and_answer_hmac_sha256": "039386f103499953bfb078002445eaa8bd90cef0c7b5b530a99cf14203ad9e99"
-  },
-  {
-   "id": "T074",
-   "title_and_answer_hmac_sha256": "839ab90be4eda5fe65e3972a5a6ab869021d9abd281665c076a0b3ba41370f06"
-  },
-  {
-   "id": "T075",
-   "title_and_answer_hmac_sha256": "ed5c2c56d9562c80a30c8828d10cd77bf9c3ebca534311fc91e7b15c8794f76e"
-  },
-  {
-   "id": "T076",
-   "title_and_answer_hmac_sha256": "654937a39a057f6429ce1fb60867755b9eabf7c580bb5710113f33599cafbe21"
-  },
-  {
-   "id": "T077",
-   "title_and_answer_hmac_sha256": "da88bc4453c027509a72703a19cb87cbcffb028c6bd14e6be02217a61111f2c5"
-  },
-  {
-   "id": "T078",
-   "title_and_answer_hmac_sha256": "ddbb77b2991cc0ce25893d0a686ef881997c92dd59a394b73f1b84de2614fdaa"
-  },
-  {
-   "id": "T079",
-   "title_and_answer_hmac_sha256": "8a94ab583c0cc1a536b67e4ebfdb859e0677b31a4a4992b2d2b9f34ac744d844"
-  },
-  {
-   "id": "T080",
-   "title_and_answer_hmac_sha256": "e46387dd95bac967ca5636feaf9e5716ee63950bcaa7dd6a7a2142710e108484"
-  },
-  {
-   "id": "T081",
-   "title_and_answer_hmac_sha256": "c53f6d619828a435235f277b51c74475850ce81a77598310f2008537cfd69094"
-  },
-  {
-   "id": "T082",
-   "title_and_answer_hmac_sha256": "eb8e639594b61215793539eb372188bd860a1e59dec540a4dc0cd6b047f07bb4"
-  },
-  {
-   "id": "T083",
-   "title_and_answer_hmac_sha256": "e39dd36560a9b58c041f91a86ef5f674e3b70988ae1a0c012d8a43c779aec3a4"
-  },
-  {
-   "id": "T084",
-   "title_and_answer_hmac_sha256": "2a6f769de70032fa2fc21046f69e0ed07c46d55bd7df82dca92ece7ead0dcd7b"
-  },
-  {
-   "id": "T085",
-   "title_and_answer_hmac_sha256": "8334ac8a1d07a23ccc82d32f0fc828277460842e1a0590cfa37f86e023b30376"
-  },
-  {
-   "id": "T086",
-   "title_and_answer_hmac_sha256": "d31460b5a960b497ead3d0465ca192d13dc0dab72020cffa5130cd9407808773"
-  },
-  {
-   "id": "T087",
-   "title_and_answer_hmac_sha256": "2f828dc68b8a3b616062bfe909fb75252bffd1ccddfe13c2b30de9f1ac91e0d2"
-  },
-  {
-   "id": "T088",
-   "title_and_answer_hmac_sha256": "b9692939e01909ef09aaf22e56da7dab73a15e537a1351b9ea4216caf3bfa52f"
-  },
-  {
-   "id": "T089",
-   "title_and_answer_hmac_sha256": "baba5d98d5cefb3ad0c329dbadf717d15d271b1a991a27d089a97b12bee3b513"
-  },
-  {
-   "id": "T090",
-   "title_and_answer_hmac_sha256": "da63af0df915215d097159576a9b7ae7ce40f6f341ab2b17e003af35cab98f04"
-  },
-  {
-   "id": "T091",
-   "title_and_answer_hmac_sha256": "67f1df7929780f1cfde3ed34049d9d961830efb94e5e5f7c95cc099aaca8d638"
-  },
-  {
-   "id": "T092",
-   "title_and_answer_hmac_sha256": "ade34490fbf972ccda4c62e630af112cb0b45fb785bac67150fa7f6cd4487664"
-  },
-  {
-   "id": "T093",
-   "title_and_answer_hmac_sha256": "269798ff742b0b67adff238a8e5533bf5fc9224b4f11c25f84b76b58884c77d9"
-  },
-  {
-   "id": "T094",
-   "title_and_answer_hmac_sha256": "48c316376559c716e73cb97fc13cd9bd816e82addc1290723d49d62697d4d72e"
-  },
-  {
-   "id": "T095",
-   "title_and_answer_hmac_sha256": "13f11ee4b07cfa10c3d1f2fcbda4f5499e82182496ae0f8e367ab26fe2e29a9b"
-  },
-  {
-   "id": "T096",
-   "title_and_answer_hmac_sha256": "9e8df972622122059ae53b4ba0fe587f98a4082e58a9d28f3456f226442de688"
-  },
-  {
-   "id": "T097",
-   "title_and_answer_hmac_sha256": "dc984d1fe75438c02a45a1381303d0cd17f775fc82fd83bc4df533a06cd4b35d"
-  },
-  {
-   "id": "T098",
-   "title_and_answer_hmac_sha256": "4d8a5ca439b01e442e312030cac395a52c8632526764030f97546b93fd1e2d2d"
-  },
-  {
-   "id": "T099",
-   "title_and_answer_hmac_sha256": "df718c33202088d9bc62c2e0f8f8a9c8fcbc92355bfb14a4063a793afb10aab5"
-  },
-  {
-   "id": "T100",
-   "title_and_answer_hmac_sha256": "92bc2b61003ff82450840dfcf9936651cded7e4d8bc285f9426ac7fd33af08b2"
-  }
- ]
+                        "what": "Hashes of 100 real shop titles and their answers, saved before any reader was run on them. The titles stay outside this repo.",
+                        "sealed_date_pt": "2026-12-23",
+                        "titles": 100,
+                        "shops": 8,
+                        "pool_titles": 9013,
+                        "seed": 20261228,
+                        "groups": {
+                                                "listed-search": 50,
+                                                "any": 50
+                        },
+                        "private_files_sha256": {
+                                                "set.csv": "fc106d0ad611e8a115aedb54fd04aa92f3d0bd739c28b297e54b2260484a1891",
+                                                "groups.csv": "c053b9a6122fdeab0d1956535efbf4e85dec95234719c98c00eaca5667be4913",
+                                                "titles.json": "827ee55436ed2f24a7d69281c14ca27d4ce3ae7a275ebdc9599d018e376cc2ca",
+                                                "gold.json": "e392baf5cf8b00a46c76251918a7eb6f0a3f6c1b6919baaed8065d947e39faad",
+                                                "labels/one/answers.json": "e648f2a061e592cd1c4369e921cc8bce0dc9f92820727b008bc9ec624ce556a2",
+                                                "labels/two/answers.json": "facb37aae0860f6d9a99121282deea918c256a50686272ff324f88a0a6dff89f",
+                                                "labels/settler/answers.json": "7a0168b655aa307bdf032a9dd0959be646d6cc337dae88f2c8b5c4331c760813",
+                                                "pool.json": "6c0f3dc8371cc1c899937c648a8c6ee8944372e8fe256d8c60c599f4b5cbbda7",
+                                                "draw.json": "9a686c47bc40b34d1cf404b8d5068cc62dbeb5430377809c099948995f5ffeb2"
+                        },
+                        "code_sha256": {
+                                                "shop-titles/score_once.py": "36f73f181bc4f19ee73289ab3f74193170c7670f82da80ea71c906fbac154947",
+                                                "shop-titles/exact_same_names.py": "089da1a7eea2e3465ea6b333064ae69c233494c26890521e6e8b9451752332e5",
+                                                "shop-titles/page-asks.mjs": "78277ce4408b2a97fd9a36a73e38dbb0b30034c295eff1864a4ff9fe26d8b1ab",
+                                                "score.py": "4561f47ad352775198b56deca777e8b9836c8386fab10592c235a0970ce7cd3d",
+                                                "baseline.py": "4be7a0c59e1f76b034ed226dc08510abe53a7f10ac28b908eed6b12be7aa5d7c"
+                        },
+                        "names_file_sha256": "20dbc7bed95085390c3f6f72fa0a6c841ec0f130749400b18e3adcad9fe27e0d",
+                        "reader_commit": null,
+                        "rows": [
+                                                {
+                                                                        "id": "T001",
+                                                                        "title_and_answer_hmac_sha256": "f6634ca2330dd0f570f6c15d49d69c3264ba3c2fd4e24fedc41e089ea0e5ffe5"
+                                                },
+                                                {
+                                                                        "id": "T002",
+                                                                        "title_and_answer_hmac_sha256": "15ff7a2527f58e77d7e4d1b7bed1120052eff10d88fde80cf2503cad27f5882f"
+                                                },
+                                                {
+                                                                        "id": "T003",
+                                                                        "title_and_answer_hmac_sha256": "f5cdfa9d49f68bdcb8c30cd6ce3e98dc932c8b837606e2403fe9065aabae5dfa"
+                                                },
+                                                {
+                                                                        "id": "T004",
+                                                                        "title_and_answer_hmac_sha256": "c0be21214bbae26324ad293a085a27b36c8b6cb9c5a492662e2c4d389d0cf9f0"
+                                                },
+                                                {
+                                                                        "id": "T005",
+                                                                        "title_and_answer_hmac_sha256": "db9adc2e3b20001ef9d0c22e3a9ec14d49bd429d8b8344b7fede54d1d569662e"
+                                                },
+                                                {
+                                                                        "id": "T006",
+                                                                        "title_and_answer_hmac_sha256": "40ad9e0f4918e65da06e6ef060cb936d391dac5b3a66a0308871a0fbcfcb74ff"
+                                                },
+                                                {
+                                                                        "id": "T007",
+                                                                        "title_and_answer_hmac_sha256": "9c9b5a9b8280a92efba35482b4b3491bd8ead1e5ef34c8965ef13ca61ab26548"
+                                                },
+                                                {
+                                                                        "id": "T008",
+                                                                        "title_and_answer_hmac_sha256": "31f63a509806a6e86163aadd00016902a461d0df620146614974e7b8baf03e8e"
+                                                },
+                                                {
+                                                                        "id": "T009",
+                                                                        "title_and_answer_hmac_sha256": "3df5d374f6488da74431321a8bfc50c86f010a40305bc727fd8d3d4eea768795"
+                                                },
+                                                {
+                                                                        "id": "T010",
+                                                                        "title_and_answer_hmac_sha256": "4dfe0d0d29e44c149899dc7b570c22205dd3e8b62fd9e68a88f89b7be7f11ff4"
+                                                },
+                                                {
+                                                                        "id": "T011",
+                                                                        "title_and_answer_hmac_sha256": "b0a464269c69d22d0040307bfc2f5b373588693be0c0cfa2d0aa6cb59faeab8d"
+                                                },
+                                                {
+                                                                        "id": "T012",
+                                                                        "title_and_answer_hmac_sha256": "b8c793bbc616e42870a1af22dab400e2db2c6bb8295f72248ab48f4a770cf8f8"
+                                                },
+                                                {
+                                                                        "id": "T013",
+                                                                        "title_and_answer_hmac_sha256": "56a957fa5861c57ba0e09effb93a3895b84353ad07a86176aac37ce6b53bae40"
+                                                },
+                                                {
+                                                                        "id": "T014",
+                                                                        "title_and_answer_hmac_sha256": "de05c017e44b0122a03732573e5a3135ac94be522b3a007fee2691d0899df6cf"
+                                                },
+                                                {
+                                                                        "id": "T015",
+                                                                        "title_and_answer_hmac_sha256": "ae30f7a8121553a5a26e0cec1b1e671b5f0dacbef1eea9b65289860dc972f0d3"
+                                                },
+                                                {
+                                                                        "id": "T016",
+                                                                        "title_and_answer_hmac_sha256": "ea4e2b5f5bd9de78d79cc3e7c536efcd946efff4f56e32c7d8c5963a52653f86"
+                                                },
+                                                {
+                                                                        "id": "T017",
+                                                                        "title_and_answer_hmac_sha256": "30cb7880a18269e9bfa0f195bd30d41539917d019bc89059ca348639a6ac2e98"
+                                                },
+                                                {
+                                                                        "id": "T018",
+                                                                        "title_and_answer_hmac_sha256": "964d0a491ca0682b439e1f5984b3110721b0df61526196c2c935a56cbeedbc59"
+                                                },
+                                                {
+                                                                        "id": "T019",
+                                                                        "title_and_answer_hmac_sha256": "da7221d9553fcbee1e94f09c8e0c1823b6316f4c5ff7d7fdeeb63882b8a67e33"
+                                                },
+                                                {
+                                                                        "id": "T020",
+                                                                        "title_and_answer_hmac_sha256": "9e2f4ed48ee94695cfc34cdd43524828c3b56c4629eed74f3e7c429329e6a706"
+                                                },
+                                                {
+                                                                        "id": "T021",
+                                                                        "title_and_answer_hmac_sha256": "314cc52e27a85885d64a8153f913e94ee88b1cfb9d0392b646aa32d01541f5c9"
+                                                },
+                                                {
+                                                                        "id": "T022",
+                                                                        "title_and_answer_hmac_sha256": "e86c252af28bd4cffa25601b96a5a0d353c8a2fce43d66a4472109008e22f3b6"
+                                                },
+                                                {
+                                                                        "id": "T023",
+                                                                        "title_and_answer_hmac_sha256": "3946ea64f746c5ecd20df877a8d258293fd0158e6be24975310b077bf002f898"
+                                                },
+                                                {
+                                                                        "id": "T024",
+                                                                        "title_and_answer_hmac_sha256": "58aec15f5b2701063a440543908f9c2cfda128996e6ae08e7c454b50d718a2ea"
+                                                },
+                                                {
+                                                                        "id": "T025",
+                                                                        "title_and_answer_hmac_sha256": "ebe21ab2aa3849f813b56f930d8b6d719919e2328f0fad597aba7d9d32598c58"
+                                                },
+                                                {
+                                                                        "id": "T026",
+                                                                        "title_and_answer_hmac_sha256": "fec3f8214bf3d5ffbc700248ad8a4d8084a24b9e015770473fff212fc1d5e266"
+                                                },
+                                                {
+                                                                        "id": "T027",
+                                                                        "title_and_answer_hmac_sha256": "c36aa7bea61dd4f80d98e8e7ca05366a727ee114f49cc8aa961de2a7bb53d3db"
+                                                },
+                                                {
+                                                                        "id": "T028",
+                                                                        "title_and_answer_hmac_sha256": "623d1ee5ff83178ed101899ab1e718119ef60cd1f3fcc2e150f0de005795306c"
+                                                },
+                                                {
+                                                                        "id": "T029",
+                                                                        "title_and_answer_hmac_sha256": "7da0322a7fcccd91ccbd4bc19ed534316be6fde4013114a4da75196f29329142"
+                                                },
+                                                {
+                                                                        "id": "T030",
+                                                                        "title_and_answer_hmac_sha256": "0e5031147aed3efb7cafa9975f74e4b42d787a00e5bb309411a5e4b7e31a0048"
+                                                },
+                                                {
+                                                                        "id": "T031",
+                                                                        "title_and_answer_hmac_sha256": "a8ebfb610204a4e7784ad0d61f6df0b131af44ea2fde967293e5ce956087a64a"
+                                                },
+                                                {
+                                                                        "id": "T032",
+                                                                        "title_and_answer_hmac_sha256": "50ab151276d357f7ed8f31387cfa4f5dc4de16596c8f9fd7032216162aad6f57"
+                                                },
+                                                {
+                                                                        "id": "T033",
+                                                                        "title_and_answer_hmac_sha256": "f326bc67960487b610c41841d8d68942fa3c8f784b882e4dd65656ec7ced2847"
+                                                },
+                                                {
+                                                                        "id": "T034",
+                                                                        "title_and_answer_hmac_sha256": "f08fb7715393794285655d958c176e3f50df5705e28954f8f4cc1f7925b156cd"
+                                                },
+                                                {
+                                                                        "id": "T035",
+                                                                        "title_and_answer_hmac_sha256": "114cf5b643ab4205c781df32ec168e81ad43be8f9977d2a1fc3556bb726996cc"
+                                                },
+                                                {
+                                                                        "id": "T036",
+                                                                        "title_and_answer_hmac_sha256": "9e19df18b54b0e1f942991e137c878a63811272a43f76540787ffaf94f25eff7"
+                                                },
+                                                {
+                                                                        "id": "T037",
+                                                                        "title_and_answer_hmac_sha256": "c7298ec3ba7ad8434e748d7c8669c29cb2df30ef237248c316bc9efd628084da"
+                                                },
+                                                {
+                                                                        "id": "T038",
+                                                                        "title_and_answer_hmac_sha256": "56a9d8d3a791438b0eb96aef63ed179322876c1915d34557c214fcf6f9fe558c"
+                                                },
+                                                {
+                                                                        "id": "T039",
+                                                                        "title_and_answer_hmac_sha256": "ce3f0cc8641119d348d9dc9158ef09badbc6ffd93821f84bced8fce1e9da4fb5"
+                                                },
+                                                {
+                                                                        "id": "T040",
+                                                                        "title_and_answer_hmac_sha256": "e07c3ea3168e31782a2207b6370cae3eb38ce51017b035aeebd7af886f88008c"
+                                                },
+                                                {
+                                                                        "id": "T041",
+                                                                        "title_and_answer_hmac_sha256": "dd5c9efa0395076de3a19fc65ea2b235b93076a1cb08a3f3c2e9d796fcaf6dd0"
+                                                },
+                                                {
+                                                                        "id": "T042",
+                                                                        "title_and_answer_hmac_sha256": "45edc8999bee96ab5f4e4d6a0de169c026d06d03183848e7724bb4f505bff94a"
+                                                },
+                                                {
+                                                                        "id": "T043",
+                                                                        "title_and_answer_hmac_sha256": "d647548fdc6214f61f7c3d6babd4841bf293557a4c559927771fcfaa98c0cf7d"
+                                                },
+                                                {
+                                                                        "id": "T044",
+                                                                        "title_and_answer_hmac_sha256": "9404e90a9133a82b601202fe19e84e0b317f1ae5fa4d58692860870b207cbfbe"
+                                                },
+                                                {
+                                                                        "id": "T045",
+                                                                        "title_and_answer_hmac_sha256": "efe654f4b6c5e937108ab39942f627d5a25424e143b5f56d6ff83e219b4673c3"
+                                                },
+                                                {
+                                                                        "id": "T046",
+                                                                        "title_and_answer_hmac_sha256": "7b30a8e728987133d137c799c94eee067c7895989b221da6095d34d15aa760bf"
+                                                },
+                                                {
+                                                                        "id": "T047",
+                                                                        "title_and_answer_hmac_sha256": "de032c510978839247a72057ff81ec831839ef66113a9dc15f1e223e4e4c238d"
+                                                },
+                                                {
+                                                                        "id": "T048",
+                                                                        "title_and_answer_hmac_sha256": "87d47253286966da8e8d110ea69a86ba4accfb81132d4c5a868493ef83b34e9b"
+                                                },
+                                                {
+                                                                        "id": "T049",
+                                                                        "title_and_answer_hmac_sha256": "43d788abdb30c6ba0d5dc894779b4e63c425dc90894e52b4feb59f060dd831d3"
+                                                },
+                                                {
+                                                                        "id": "T050",
+                                                                        "title_and_answer_hmac_sha256": "e734f40746d68d11edcda49575a061f2651de2f9b9d21b296c7f5c2ccb44bc58"
+                                                },
+                                                {
+                                                                        "id": "T051",
+                                                                        "title_and_answer_hmac_sha256": "0aa78d6ec3b1387f19d658e4c23c2f25b3a0316567c563343d43e8bbef55bd35"
+                                                },
+                                                {
+                                                                        "id": "T052",
+                                                                        "title_and_answer_hmac_sha256": "41773c341230ce4a8b306872771a7ede3e27037b72b7fca12bb901ab0ba5aab7"
+                                                },
+                                                {
+                                                                        "id": "T053",
+                                                                        "title_and_answer_hmac_sha256": "278581dc3412d82c36f96b6f610e279cf956ba757275f8ff202e900af678af31"
+                                                },
+                                                {
+                                                                        "id": "T054",
+                                                                        "title_and_answer_hmac_sha256": "72931fa9af9043ee8800b0a7e72b4d7ad9903c1c06005c7b9e472727718ed33b"
+                                                },
+                                                {
+                                                                        "id": "T055",
+                                                                        "title_and_answer_hmac_sha256": "5b5caa8d8ce8ae04f47ff7df797af22137820ca275a23d170364db488e661ed9"
+                                                },
+                                                {
+                                                                        "id": "T056",
+                                                                        "title_and_answer_hmac_sha256": "271294f6abf1aaff374c4cf7f28238dc76165017fb4ad707439e68153d4bf9e7"
+                                                },
+                                                {
+                                                                        "id": "T057",
+                                                                        "title_and_answer_hmac_sha256": "65c096dfcf362bc2ee1b1c37b77f92cbcf6e84b66a7b91c8280165d573016245"
+                                                },
+                                                {
+                                                                        "id": "T058",
+                                                                        "title_and_answer_hmac_sha256": "c25bfb8ed9c191b277b90c4301ca34a7df68efa862a16dd1b4d668cbe4f85b7d"
+                                                },
+                                                {
+                                                                        "id": "T059",
+                                                                        "title_and_answer_hmac_sha256": "c7bd8cc14422e3d206e3280beab03aed1a8054859cec7ccc1bfa23485d4ee9de"
+                                                },
+                                                {
+                                                                        "id": "T060",
+                                                                        "title_and_answer_hmac_sha256": "159932f3ac3a8578b4f5d6c512257116e82f8ad4377c6a7a18e38c6f7d8f7edc"
+                                                },
+                                                {
+                                                                        "id": "T061",
+                                                                        "title_and_answer_hmac_sha256": "fdb68ed85bc94350d3b9f67a49655530c3c5108a8a2f489d4781fc8da5d5f210"
+                                                },
+                                                {
+                                                                        "id": "T062",
+                                                                        "title_and_answer_hmac_sha256": "eb0924122a891daad8d5b85c27175d01816cd0353780df560daa9b61cb76279f"
+                                                },
+                                                {
+                                                                        "id": "T063",
+                                                                        "title_and_answer_hmac_sha256": "2f2b82e0b83bedea20afa3dab900641be9910680c8f472832c2b76855b263599"
+                                                },
+                                                {
+                                                                        "id": "T064",
+                                                                        "title_and_answer_hmac_sha256": "e6894c6f5eb95cb5246437705c226dc926f8ffbea946e27c23d1255e7baad5fe"
+                                                },
+                                                {
+                                                                        "id": "T065",
+                                                                        "title_and_answer_hmac_sha256": "a274153c0e3536930e9d9ed1359ac810bbb2275ddcada07a2e47d19473b8505b"
+                                                },
+                                                {
+                                                                        "id": "T066",
+                                                                        "title_and_answer_hmac_sha256": "4780de896b273c8aa42ce2254b1a61e75d7c3d682c611d1d9957a5528102877f"
+                                                },
+                                                {
+                                                                        "id": "T067",
+                                                                        "title_and_answer_hmac_sha256": "cb200036217285940792414a83f367b3eebb9b2f33c8bf8a79e8051305be91a0"
+                                                },
+                                                {
+                                                                        "id": "T068",
+                                                                        "title_and_answer_hmac_sha256": "6c73c40d77a5607b14547070651474ce80fcbd5121505d437a9114da191b1d0e"
+                                                },
+                                                {
+                                                                        "id": "T069",
+                                                                        "title_and_answer_hmac_sha256": "0b33d33acd4a95cc913136b3cd40936999f56843d6413931cd595b73a6127c59"
+                                                },
+                                                {
+                                                                        "id": "T070",
+                                                                        "title_and_answer_hmac_sha256": "bed5aee92e72e45d6dad4ab2225f59e4e3eac3b694de98546e72b5c13b4411c6"
+                                                },
+                                                {
+                                                                        "id": "T071",
+                                                                        "title_and_answer_hmac_sha256": "f131b980ab74d8cd3a195cd4b20dd170f4d1e5c7d64a0862f2d9d4bf84fa94ca"
+                                                },
+                                                {
+                                                                        "id": "T072",
+                                                                        "title_and_answer_hmac_sha256": "22f208a517addeac96d8647094369a98b15e1796f29eececfafbc37a86a8f13b"
+                                                },
+                                                {
+                                                                        "id": "T073",
+                                                                        "title_and_answer_hmac_sha256": "039386f103499953bfb078002445eaa8bd90cef0c7b5b530a99cf14203ad9e99"
+                                                },
+                                                {
+                                                                        "id": "T074",
+                                                                        "title_and_answer_hmac_sha256": "839ab90be4eda5fe65e3972a5a6ab869021d9abd281665c076a0b3ba41370f06"
+                                                },
+                                                {
+                                                                        "id": "T075",
+                                                                        "title_and_answer_hmac_sha256": "ed5c2c56d9562c80a30c8828d10cd77bf9c3ebca534311fc91e7b15c8794f76e"
+                                                },
+                                                {
+                                                                        "id": "T076",
+                                                                        "title_and_answer_hmac_sha256": "654937a39a057f6429ce1fb60867755b9eabf7c580bb5710113f33599cafbe21"
+                                                },
+                                                {
+                                                                        "id": "T077",
+                                                                        "title_and_answer_hmac_sha256": "da88bc4453c027509a72703a19cb87cbcffb028c6bd14e6be02217a61111f2c5"
+                                                },
+                                                {
+                                                                        "id": "T078",
+                                                                        "title_and_answer_hmac_sha256": "ddbb77b2991cc0ce25893d0a686ef881997c92dd59a394b73f1b84de2614fdaa"
+                                                },
+                                                {
+                                                                        "id": "T079",
+                                                                        "title_and_answer_hmac_sha256": "8a94ab583c0cc1a536b67e4ebfdb859e0677b31a4a4992b2d2b9f34ac744d844"
+                                                },
+                                                {
+                                                                        "id": "T080",
+                                                                        "title_and_answer_hmac_sha256": "e46387dd95bac967ca5636feaf9e5716ee63950bcaa7dd6a7a2142710e108484"
+                                                },
+                                                {
+                                                                        "id": "T081",
+                                                                        "title_and_answer_hmac_sha256": "c53f6d619828a435235f277b51c74475850ce81a77598310f2008537cfd69094"
+                                                },
+                                                {
+                                                                        "id": "T082",
+                                                                        "title_and_answer_hmac_sha256": "eb8e639594b61215793539eb372188bd860a1e59dec540a4dc0cd6b047f07bb4"
+                                                },
+                                                {
+                                                                        "id": "T083",
+                                                                        "title_and_answer_hmac_sha256": "e39dd36560a9b58c041f91a86ef5f674e3b70988ae1a0c012d8a43c779aec3a4"
+                                                },
+                                                {
+                                                                        "id": "T084",
+                                                                        "title_and_answer_hmac_sha256": "2a6f769de70032fa2fc21046f69e0ed07c46d55bd7df82dca92ece7ead0dcd7b"
+                                                },
+                                                {
+                                                                        "id": "T085",
+                                                                        "title_and_answer_hmac_sha256": "8334ac8a1d07a23ccc82d32f0fc828277460842e1a0590cfa37f86e023b30376"
+                                                },
+                                                {
+                                                                        "id": "T086",
+                                                                        "title_and_answer_hmac_sha256": "d31460b5a960b497ead3d0465ca192d13dc0dab72020cffa5130cd9407808773"
+                                                },
+                                                {
+                                                                        "id": "T087",
+                                                                        "title_and_answer_hmac_sha256": "2f828dc68b8a3b616062bfe909fb75252bffd1ccddfe13c2b30de9f1ac91e0d2"
+                                                },
+                                                {
+                                                                        "id": "T088",
+                                                                        "title_and_answer_hmac_sha256": "b9692939e01909ef09aaf22e56da7dab73a15e537a1351b9ea4216caf3bfa52f"
+                                                },
+                                                {
+                                                                        "id": "T089",
+                                                                        "title_and_answer_hmac_sha256": "baba5d98d5cefb3ad0c329dbadf717d15d271b1a991a27d089a97b12bee3b513"
+                                                },
+                                                {
+                                                                        "id": "T090",
+                                                                        "title_and_answer_hmac_sha256": "da63af0df915215d097159576a9b7ae7ce40f6f341ab2b17e003af35cab98f04"
+                                                },
+                                                {
+                                                                        "id": "T091",
+                                                                        "title_and_answer_hmac_sha256": "67f1df7929780f1cfde3ed34049d9d961830efb94e5e5f7c95cc099aaca8d638"
+                                                },
+                                                {
+                                                                        "id": "T092",
+                                                                        "title_and_answer_hmac_sha256": "ade34490fbf972ccda4c62e630af112cb0b45fb785bac67150fa7f6cd4487664"
+                                                },
+                                                {
+                                                                        "id": "T093",
+                                                                        "title_and_answer_hmac_sha256": "269798ff742b0b67adff238a8e5533bf5fc9224b4f11c25f84b76b58884c77d9"
+                                                },
+                                                {
+                                                                        "id": "T094",
+                                                                        "title_and_answer_hmac_sha256": "48c316376559c716e73cb97fc13cd9bd816e82addc1290723d49d62697d4d72e"
+                                                },
+                                                {
+                                                                        "id": "T095",
+                                                                        "title_and_answer_hmac_sha256": "13f11ee4b07cfa10c3d1f2fcbda4f5499e82182496ae0f8e367ab26fe2e29a9b"
+                                                },
+                                                {
+                                                                        "id": "T096",
+                                                                        "title_and_answer_hmac_sha256": "9e8df972622122059ae53b4ba0fe587f98a4082e58a9d28f3456f226442de688"
+                                                },
+                                                {
+                                                                        "id": "T097",
+                                                                        "title_and_answer_hmac_sha256": "dc984d1fe75438c02a45a1381303d0cd17f775fc82fd83bc4df533a06cd4b35d"
+                                                },
+                                                {
+                                                                        "id": "T098",
+                                                                        "title_and_answer_hmac_sha256": "4d8a5ca439b01e442e312030cac395a52c8632526764030f97546b93fd1e2d2d"
+                                                },
+                                                {
+                                                                        "id": "T099",
+                                                                        "title_and_answer_hmac_sha256": "df718c33202088d9bc62c2e0f8f8a9c8fcbc92355bfb14a4063a793afb10aab5"
+                                                },
+                                                {
+                                                                        "id": "T100",
+                                                                        "title_and_answer_hmac_sha256": "92bc2b61003ff82450840dfcf9936651cded7e4d8bc285f9426ac7fd33af08b2"
+                                                }
+                        ]
 }
