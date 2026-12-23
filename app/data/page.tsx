@@ -1,7 +1,8 @@
 import { formatAsOf } from "@/lib/copy";
 import raw from "@/data/research/stats.json";
 import recheck from "@/data/research/recheck.json";
-import { EVIDENCE_WORDS, recheckSentence, recheckTotal, SPECIAL_RULES, type Stats } from "@/lib/research";
+import live from "@/data/research/recheck2.json";
+import { EVIDENCE_WORDS, liveSentence, recheckSentence, recheckTotal, SPECIAL_RULES, type LiveRecheck, type Stats } from "@/lib/research";
 import s from "./data.module.css";
 
 export const metadata = { title: "Plant listing data — Bad Seed", description: "Online listings for plants on official weed and quarantine lists in Minnesota, California, Oregon and Washington, as a file you can download." };
@@ -57,6 +58,7 @@ export default function Data() {
       <p className="note">Each seed is one plant on Minnesota’s noxious weed list. Gold means I found it for sale. Read {formatAsOf(stats.read_date_pt)}.</p>
       <p className={s.get}>
         <a className="btn" href="/data/listings.csv" download>Download the listings (CSV)</a>
+        <a href="/data/methods-note.pdf">Methods note (PDF, 2 pages)</a>
         <a href="/data/CODEBOOK.md" download>Codebook</a>
         <a href="/data/state-lists.csv" download>State lists (CSV)</a>
         <a href="/data/stats.json" download>Every number (JSON)</a>
@@ -91,6 +93,7 @@ export default function Data() {
       <p>I read the public product lists of {stats.sellers_checked} online plant sellers, {n(stats.product_addresses_read)} product pages’ names and addresses in all, and opened the pages that could be a listed plant. I skipped {skipped} other sites because their rules don’t allow this kind of reading, their rules weren’t clear, or I couldn’t load or find them. That includes the big marketplaces.</p>
       <p>To count, a page had to print the plant’s listed scientific name or a listed synonym, show shipping to the state, and let you order it that day. The file has {n(stats.states.reduce((a, st) => a + st.listing_rows, 0))} rows, and most don’t meet all three. They stay in, with the reason.</p>
       <p>Claude, an AI assistant, read the saved pages and matched the plants, following the rules in the codebook. {curly(recheckSentence(recheckTotal(recheck)))} No botanist has checked the rows.</p>
+      <p>{curly(liveSentence(live as LiveRecheck))}</p>
 
       <h2>What this doesn’t show</h2>
       <ul>

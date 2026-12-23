@@ -60,6 +60,8 @@ Changed after the checks:
 - One fennel row lost a note its page did not support, and eight rows for two butterfly bush cultivars now say that another shop prints them as hybrids.
 - One Washington row went from `exact synonym` to `exact name`, because *Buddleja* and *Buddleia* are two spellings of one name.
 - A separate review of the files led to clearer wording about Oregon's seed exemption, Washington's sale rule and butterfly bush hybrids. No counts changed.
+
+Live check (2026-12-23, random seed 20261225): I also loaded 20 of the 32 rows behind the headline numbers again from the live shops (15 listing pages, since one page can count in several states), 1 to 3 hours after the first read. An AI reader that hadn't seen the first answers read them. All 20 matched: same plant, same price, still open to order, still shipping to the state.
 <!-- numbers:end -->
 
 ## Files
@@ -71,6 +73,8 @@ Changed after the checks:
 | `stats.json` | Every number above. `scripts/research-stats.ts` computes it from the two CSV files. |
 | `method.json` | How many sellers I read and skipped, and when. |
 | `recheck.json` | The result of each second check of the rows: one for Minnesota and California, one for Oregon and Washington. |
+| `recheck2.json` | The live check: which counted rows I loaded again from the shops, and whether each was the same, changed, gone, or wrong the first time. |
+| `methods-note.pdf`, `methods-note.md` | A two-page summary of the question, method, checks and limits, for researchers. |
 
 **Researchers can request the full version with seller names and listing URLs.**
 

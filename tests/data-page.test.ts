@@ -2,7 +2,9 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { GET, generateStaticParams } from "../app/data/[file]/route";
-import { codebookNumbers, computeStats, parseCsv, putNumbers, recheckSentence, recheckTotal, SPECIAL_RULES, type Recheck } from "../lib/research";
+import { createHash } from "node:crypto";
+import { codebookNumbers, computeStats, counts, isWeedListOnly, liveSentence, parseCsv, putNumbers, recheckSentence, recheckTotal, SPECIAL_RULES, type LiveRecheck, type Recheck } from "../lib/research";
+import { methodsNote, wilson } from "../scripts/research-note-text";
 
 const dir = join(process.cwd(), "data/research");
 const read = (f: string) => readFileSync(join(dir, f), "utf8");
@@ -29,7 +31,7 @@ describe("dataset downloads", () => {
 describe("codebook", () => {
   it("prints the numbers the data gives today", () => {
     const text = read("CODEBOOK.md");
-    expect(putNumbers(text, codebookNumbers(stats(), JSON.parse(read("recheck.json"))))).toBe(text);
+    expect(putNumbers(text, codebookNumbers(stats(), JSON.parse(read("recheck.json")), JSON.parse(read("recheck2.json"))))).toBe(text);
     expect(JSON.parse(read("stats.json"))).toEqual(JSON.parse(JSON.stringify(stats())));
   });
   it("explains every column and every evidence type in the file", () => {
@@ -68,6 +70,47 @@ describe("second check", () => {
     expect(recheckSentence({ ...r, rows_with_an_error: 1, changed_after: ["x"] })).toContain("found 1 with an error (10%)");
     expect(recheckSentence({ ...r, counted_rows_with_an_error: 1 })).toContain("with 1 error.");
     expect(recheckSentence({ ...r, rows_with_an_error: 1, changed_after: ["x"], what_the_errors_were: "A price." })).toMatch(/A price\. Everything it found is fixed, and the changes are listed in the codebook\.$/);
+  });
+});
+
+describe("live check", () => {
+  const live: LiveRecheck = JSON.parse(read("recheck2.json"));
+  it("covers counted rows only, at least two per state, and every row has an outcome", () => {
+    const pool = parseCsv(read("listings.csv")).filter((r) => counts(r) && !isWeedListOnly(r.list_kind));
+    expect(live.counted_rows).toBe(pool.length);
+    expect(live.rows_checked).toBe(live.rows.length);
+    expect(new Set(live.rows.map((r) => r.row_id)).size).toBe(live.rows.length);
+    for (const r of live.rows) {
+      expect(pool.some((p) => p.row_id === r.row_id), r.row_id).toBe(true);
+      expect(["same", "changed", "gone", "first_read_wrong"]).toContain(r.outcome);
+      if (r.outcome === "changed") expect(r.what_changed, r.row_id).toBeTruthy();
+    }
+    for (const st of ["MN", "CA", "OR", "WA"]) expect(live.rows.filter((r) => r.row_id.startsWith(st)).length, st).toBeGreaterThanOrEqual(2);
+  });
+  it("holds row ids and outcomes, nothing that points at a shop", () => {
+    for (const r of live.rows) expect(Object.keys(r).filter((k) => !["row_id", "outcome", "what_changed"].includes(k))).toEqual([]);
+    expect(read("recheck2.json")).not.toMatch(/https?:|www\.|\.com\b/);
+  });
+  it("says it plainly when rows changed, went away or were wrong", () => {
+    const l: LiveRecheck = { seed: 1, date_pt: "2026-12-23", hours_after_first_read: { from: 1, to: 3 }, counted_rows: 9, rows_checked: 2, pages_loaded: 2, rows: [{ row_id: "a", outcome: "same" }, { row_id: "b", outcome: "same" }] };
+    expect(liveSentence(l)).toContain("1 to 3 hours after the first read");
+    expect(liveSentence(l)).toContain("All 2 matched");
+    expect(liveSentence({ ...l, rows: [{ row_id: "a", outcome: "changed", what_changed: "price" }, { row_id: "b", outcome: "gone" }] })).toMatch(/0 matched on plant, price, stock and shipping; 1 had changed \(price\); 1 was gone\.$/);
+    expect(liveSentence({ ...l, rows: [{ row_id: "a", outcome: "same" }, { row_id: "b", outcome: "first_read_wrong" }] })).toMatch(/1 was wrong the first time and is fixed\.$/);
+  });
+});
+
+describe("methods note", () => {
+  it("prints the numbers the data gives today, and the PDF was made from this text", () => {
+    const md = methodsNote(JSON.parse(read("stats.json")), JSON.parse(read("recheck.json")), JSON.parse(read("recheck2.json")), existsSync(join(dir, "LICENSE-DATA.md")));
+    expect(md === read("methods-note.md"), "run scripts/research-note.mjs again").toBe(true);
+    const pdf = readFileSync(join(dir, "methods-note.pdf"), "latin1");
+    expect(pdf).toContain(`%methods-note.md sha256 ${createHash("sha256").update(md).digest("hex")}`);
+    expect(pdf.match(/\/Type\s*\/Page\b(?!s)/g)).toHaveLength(2);
+  });
+  it("gives the usual interval for a small sample", () => {
+    const [lo, hi] = wilson(4, 51);
+    expect([lo, hi].map((x) => Math.round(x * 1000))).toEqual([31, 185]);
   });
 });
 

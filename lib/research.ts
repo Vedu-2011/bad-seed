@@ -219,6 +219,22 @@ export function recheckTotal(rounds: Recheck[]): Recheck {
   };
 }
 
+/**
+ * data/research/recheck2.json: some counted listings loaded again from the live shop pages and read by an AI reader that never saw the first answers.
+ * Only row ids and outcomes. "changed" and "gone" say what the shop did after the first read. "first_read_wrong" says the first read was a mistake.
+ */
+export type LiveOutcome = "same" | "changed" | "gone" | "first_read_wrong";
+export type LiveRecheck = { seed: number; date_pt: string; hours_after_first_read: { from: number; to: number }; counted_rows: number; rows_checked: number; pages_loaded: number; /** Rows where the second reader rested "ships to the state" on another kind of shipping text than the first. */ other_shipping_line: number; rows: { row_id: string; outcome: LiveOutcome; what_changed?: string }[] };
+export const liveCount = (l: LiveRecheck, o: LiveOutcome) => l.rows.filter((r) => r.outcome === o).length;
+export function liveSentence(l: LiveRecheck): string {
+  const { from, to } = l.hours_after_first_read;
+  const [same, changed, gone, wrong] = (["same", "changed", "gone", "first_read_wrong"] as const).map((o) => liveCount(l, o));
+  const what = [...new Set(l.rows.filter((r) => r.outcome === "changed").map((r) => r.what_changed))].join(", ");
+  const rest = [changed && `${changed} had changed (${what})`, gone && `${gone} ${gone === 1 ? "was" : "were"} gone`, wrong && `${wrong} ${wrong === 1 ? "was" : "were"} wrong the first time and ${wrong === 1 ? "is" : "are"} fixed`].filter(Boolean);
+  const result = same === l.rows_checked ? `All ${same} matched: same plant, same price, still open to order, still shipping to the state.` : `${same} matched on plant, price, stock and shipping; ${rest.join("; ")}.`;
+  return `I also loaded ${l.rows_checked} of the ${l.counted_rows} rows behind the headline numbers again from the live shops (${l.pages_loaded} listing pages, since one page can count in several states), ${from === to ? `about ${from}` : `${from} to ${to}`} hours after the first read. An AI reader that hadn't seen the first answers read them. ${result}`;
+}
+
 const SKIP_WORDS: Record<string, string> = {
   terms_forbid_automated_reading: "their Terms forbid automated reading",
   robots_bars_ai_robots: "their robots.txt bars AI robots",
@@ -228,7 +244,7 @@ const SKIP_WORDS: Record<string, string> = {
 };
 
 /** The numbers block of CODEBOOK.md, so the codebook can't disagree with the data. */
-export function codebookNumbers(stats: Stats, rounds: Recheck[]): string {
+export function codebookNumbers(stats: Stats, rounds: Recheck[], live: LiveRecheck): string {
   const kinds = (o: Record<string, number>) => Object.entries(o).map(([k, v]) => `${v} ${k}`).join(", ");
   const skipped = Object.entries(stats.sellers_skipped);
   return [
@@ -251,6 +267,7 @@ export function codebookNumbers(stats: Stats, rounds: Recheck[]): string {
       "", `Second check, ${r.states.map((c) => STATE_NAMES[c]).join(" and ")} (${r.date_pt}, random seed ${r.seed}): ${recheckSentence(r)}`,
       ...(r.changed_after.length ? ["", "Changed after the checks:", "", ...r.changed_after.map((f) => `- ${f}`)] : []),
     ]),
+    "", `Live check (${live.date_pt}, random seed ${live.seed}): ${liveSentence(live)}`,
   ].join("\n");
 }
 

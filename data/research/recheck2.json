@@ -1,0 +1,94 @@
+{
+  "seed": 20261225,
+  "date_pt": "2026-12-23",
+  "hours_after_first_read": {
+    "from": 1,
+    "to": 3
+  },
+  "counted_rows": 32,
+  "rows_checked": 20,
+  "pages_loaded": 15,
+  "other_shipping_line": 8,
+  "rows": [
+    {
+      "row_id": "CA-001",
+      "outcome": "same"
+    },
+    {
+      "row_id": "CA-004",
+      "outcome": "same"
+    },
+    {
+      "row_id": "CA-018",
+      "outcome": "same"
+    },
+    {
+      "row_id": "MN-011",
+      "outcome": "same"
+    },
+    {
+      "row_id": "MN-062",
+      "outcome": "same"
+    },
+    {
+      "row_id": "MN-063",
+      "outcome": "same"
+    },
+    {
+      "row_id": "MN-088",
+      "outcome": "same"
+    },
+    {
+      "row_id": "MN-106",
+      "outcome": "same"
+    },
+    {
+      "row_id": "OR-003",
+      "outcome": "same"
+    },
+    {
+      "row_id": "OR-065",
+      "outcome": "same"
+    },
+    {
+      "row_id": "OR-067",
+      "outcome": "same"
+    },
+    {
+      "row_id": "OR-116",
+      "outcome": "same"
+    },
+    {
+      "row_id": "WA-010",
+      "outcome": "same"
+    },
+    {
+      "row_id": "WA-070",
+      "outcome": "same"
+    },
+    {
+      "row_id": "WA-072",
+      "outcome": "same"
+    },
+    {
+      "row_id": "WA-074",
+      "outcome": "same"
+    },
+    {
+      "row_id": "WA-153",
+      "outcome": "same"
+    },
+    {
+      "row_id": "WA-159",
+      "outcome": "same"
+    },
+    {
+      "row_id": "WA-204",
+      "outcome": "same"
+    },
+    {
+      "row_id": "WA-206",
+      "outcome": "same"
+    }
+  ]
+}
