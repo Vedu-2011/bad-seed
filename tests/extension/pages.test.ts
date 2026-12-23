@@ -21,7 +21,7 @@ const FLAGS = ["BAN", "LAW", "VAR", "REG", "ADV"];
 const DIR = path.join(__dirname, "fixtures");
 const files = fs.readdirSync(DIR).filter((f) => f.endsWith(".html"));
 const page = (html: string) => parse(html, { comment: false, blockTextElements: { script: true, style: true } });
-const node = (html: string) => page(html) as unknown as PageNode;
+const product = (html: string) => page(`<main><div><h1>English Ivy</h1></div><div>${html}</div></main>`) as unknown as PageNode;
 function signals(file: string): PageSignals {
   const doc = page(fs.readFileSync(path.join(DIR, file), "utf8"));
   return {
@@ -36,11 +36,11 @@ const rungs = (name: string, states: string[]) => states.map((s) => verdictFor(n
 
 describe("listed plants on two real shop layouts", () => {
   const cases: [string, string, string, string, Record<string, string>][] = [
-    ["shop-a--burning-bush-hedge", "Dwarf Burning Bush", "title", "EUAL13", { CA: "NL", NH: "VAR", NY: "REG", WI: "VAR" }],
-    ["shop-a--black-knight-butterfly-bush", "Black Knight Butterfly Bush", "title", "BUDA2", { CA: "ADV", OR: "VAR", WA: "VAR", NY: "NL" }],
-    ["shop-a--rose-glow-barberry", "Berberis thunbergii f. atropurpurea 'Rose Glow'", "label", "BETH", { CA: "NL", NH: "BAN", NY: "BAN" }],
-    ["shop-b--butterfly-bush-black-knight", "Black Knight Butterfly Bush", "title", "BUDA2", { CA: "ADV", OR: "VAR", WA: "VAR", NY: "NL" }],
-    ["shop-b--burning-bush-fire-ball-seedless", "Fire Ball Seedless® Burning Bush", "title", "EUAL13", { CA: "NL", NH: "VAR", NY: "REG", WI: "VAR" }],
+    ["shop-a-1", "Dwarf Burning Bush", "title", "EUAL13", { CA: "NL", NH: "VAR", NY: "REG", WI: "VAR" }],
+    ["shop-a-2", "Black Knight Butterfly Bush", "title", "BUDA2", { CA: "ADV", OR: "VAR", WA: "VAR", NY: "NL" }],
+    ["shop-a-3", "Berberis thunbergii f. atropurpurea 'Rose Glow'", "label", "BETH", { CA: "NL", NH: "BAN", NY: "BAN" }],
+    ["shop-b-1", "Black Knight Butterfly Bush", "title", "BUDA2", { CA: "ADV", OR: "VAR", WA: "VAR", NY: "NL" }],
+    ["shop-b-2", "Fire Ball Seedless® Burning Bush", "title", "EUAL13", { CA: "NL", NH: "VAR", NY: "REG", WI: "VAR" }],
   ];
   it.each(cases)("%s", (file, name, from, symbol, want) => {
     const r = read(`${file}.html`);
@@ -55,12 +55,12 @@ describe("listed plants on two real shop layouts", () => {
 describe("native plants on the same layouts are never flagged", () => {
   const states = [...new Set(bundle.entries.map((e) => e.state))].filter((s) => s !== "US");
   const cases: [string, string, string | null][] = [
-    ["shop-a--butterfly-weed", "Asclepias tuberosa", "ASTU"],
-    ["shop-a--cardinal-flower", "Lobelia cardinalis", "LOCA2"],
-    ["shop-b--redbud-flame-thrower", "Cercis canadensis 'Flame Thrower'", "CECA4"],
+    ["shop-a-4", "Asclepias tuberosa", "ASTU"],
+    ["shop-a-5", "Lobelia cardinalis", "LOCA2"],
+    ["shop-b-3", "Cercis canadensis 'Flame Thrower'", "CECA4"],
     // No label on the page, or a label with a typo in it: the plant isn't found, so "Can't tell", never a guess.
-    ["shop-b--butterfly-weed-hello-yellow-asclepias-1", "Butterfly Weed Hello Yellow Asclepias", null],
-    ["shop-b--milkweed-common-asclepias", "Milkweed Common Asclepias", null],
+    ["shop-b-4", "Butterfly Weed Hello Yellow Asclepias", null],
+    ["shop-b-5", "Milkweed Common Asclepias", null],
   ];
   it.each(cases)("%s", (file, name, symbol) => {
     const r = read(`${file}.html`);
@@ -74,18 +74,48 @@ describe("native plants on the same layouts are never flagged", () => {
 
 describe("readPage picks between the title and the botanical name", () => {
   const at = (title: string, labelled: string | null = null) => readPage({ jsonLd: [], ogTitle: title, h1: null, labelled }, index);
-  it("keeps a title that already matches, so its variety is not lost", () => {
+  const cantTell = (title: string, labelled: string | null = null) => {
+    const r = at(title, labelled)!;
+    expect(r.from).toBe("title");
+    expect(verdictFor(r.name, "NY", bundle, index, DAY).rung).toBe("CT");
+  };
+  it("a title that matches always wins over the label", () => {
     expect(at("Dwarf Burning Bush", "Euonymus alatus")).toEqual({ name: "Dwarf Burning Bush", from: "title" });
+    expect(at("Burning Bush", "Lobelia cardinalis")).toEqual({ name: "Burning Bush", from: "title" });
     expect(at("Euonymus alatus, Burning Bush")!.name).toBe("Euonymus alatus Burning Bush");
   });
-  it("trusts the label when it names another species than the title", () => {
-    expect(at("Burning Bush", "Asclepias tuberosa")).toEqual({ name: "Asclepias tuberosa", from: "label" });
+  it("turns a comma title around when that is a recorded name", () => {
+    expect(at("Ivy, English")).toEqual({ name: "English Ivy", from: "title" });
+    expect(at("Burning Bush, Compacta")!.name).toMatch(/Burning Bush/);
   });
-  it("uses the label when the title fits several plants or none", () => {
-    expect(at("Mystery Vine", "Hedera helix")).toEqual({ name: "Hedera helix", from: "label" });
+  it("doesn't read a native look-alike or a product as a variety of a listed plant", () => {
+    cantTell("Burning Bush, Eastern");
+    cantTell("Burning Bush, Eastern (Euonymus atropurpureus)");
+    cantTell("Butterfly Bush, Native California (Buddleja utahensis)");
+    cantTell("Butterfly Bush, Fertilizer");
+    cantTell("Butterfly Bush, Weeping", "Buddleja alternifolia");
+    cantTell("Ivy, English (Hedera hibernica)");
   });
-  it("ignores a label it can't match, and leaves unknown titles alone", () => {
-    expect(at("Mystery Vine", "Fakeus plantus")).toEqual({ name: "Mystery Vine", from: "title" });
+  it("doesn't use a label the title doesn't back up", () => {
+    cantTell("Hosta Blue Angel", "Hedera helix");
+    cantTell("Butterfly Weed", "Buddleja davidii");
+    cantTell("Mystery Vine", "Fakeus plantus");
+  });
+  it("never lets a label hide a variety that only the title gives", () => {
+    cantTell("Crimson Cutie Barberry", "Berberis thunbergii");
+    cantTell("Golden Ticket Privet", "Ligustrum vulgare");
+    cantTell("Fine Line Buckthorn", "Rhamnus frangula");
+  });
+  it("keeps an exempt variety read from the label (Pennsylvania names 'Fine Line')", () => {
+    const plain = verdictFor("Rhamnus frangula 'Fine Line'", "PA", bundle, index, DAY).rung;
+    expect(plain).toBe("ADV");
+    for (const label of ["Rhamnus frangula 'Fine Line' PPAF", "Rhamnus frangula 'Fine Line' (syn. Frangula alnus)", "Rhamnus frangula (syn. Frangula alnus) ‘Fine Line’"]) {
+      const r = at("Fine Line Fernleaf Buckthorn", label)!;
+      expect(r.from).toBe("label");
+      expect(verdictFor(r.name, "PA", bundle, index, DAY).rung).toBe(plain);
+    }
+  });
+  it("leaves unknown titles alone", () => {
     expect(at("Vine, Mystery")!.name).toBe("Vine Mystery");
     expect(at("Hosta, Burning Bush, Fern")!.name).toBe("Hosta Burning Bush Fern");
     expect(readPage({ jsonLd: [], ogTitle: " ", h1: null, labelled: "Hedera helix" }, index)).toBeNull();
@@ -99,14 +129,26 @@ describe("labelledName reads the label in common markup", () => {
     ["<p>Latin name: <em>Hedera helix</em><br>Zone: 5</p>"],
     ["<p>Botanical Name: Hedera helix Common Name: English ivy</p>"],
     ["<ul><li><b>Botanical name</b>: <i>Hedera</i> <i>helix</i></li><li>Zone 5</li></ul>"],
-  ])("%s", (html) => expect(labelledName(node(html))).toBe("Hedera helix"));
+  ])("%s", (html) => expect(labelledName(product(html))).toBe("Hedera helix"));
   it("keeps the variety after an italic name", () => {
-    expect(labelledName(node("<p><b>Botanical Name:</b> <i>Hedera helix</i> 'Baltica'</p>"))).toBe("Hedera helix 'Baltica'");
+    expect(labelledName(product("<p><b>Botanical Name:</b> <i>Hedera helix</i> 'Baltica'</p>"))).toBe("Hedera helix 'Baltica'");
+    expect(labelledName(product("<p>Botanical Name: Hedera helix <b>'Baltica'</b> <b>Zone:</b> 5</p>"))).toBe("Hedera helix 'Baltica'");
+  });
+  it("ignores a label that belongs to a related product", () => {
+    const card = "<li><a href='/products/ivy'>Ivy</a><p>Botanical Name: Hedera helix</p></li>";
+    expect(labelledName(product(`<ul>${card}</ul>`))).toBeNull();
+    expect(labelledName(product("<h2>You may also like</h2><p>Ivy</p><p>Botanical Name: Hedera helix</p>"))).toBeNull();
+  });
+  it("stays quick on a page with thousands of labels", () => {
+    const doc = product("<a>Botanical Name:</a> <span>Hedera helix</span>".repeat(3000));
+    const t0 = performance.now();
+    labelledName(doc);
+    expect(performance.now() - t0).toBeLessThan(1000);
   });
   it("returns nothing for sentences, scripts and pages with two different labelled plants", () => {
-    expect(labelledName(node("<p>Botanical name is on the tag</p>"))).toBeNull();
-    expect(labelledName(node("<script>Botanical Name: Hedera helix</script>"))).toBeNull();
-    expect(labelledName(node("<p>Botanical Name: Hedera helix</p><p>Botanical Name: Lobelia cardinalis</p>"))).toBeNull();
+    expect(labelledName(product("<p>Botanical name is on the tag</p>"))).toBeNull();
+    expect(labelledName(product("<script>Botanical Name: Hedera helix</script>"))).toBeNull();
+    expect(labelledName(product("<p>Botanical Name: Hedera helix</p><p>Botanical Name: Lobelia cardinalis</p>"))).toBeNull();
   });
 });
 
@@ -125,9 +167,9 @@ class CardNode {
 describe("the content script on the fixtures", () => {
   afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
   it.each([
-    ["shop-a--rose-glow-barberry", "NY", "I read this as: Berberis thunbergii f. atropurpurea 'Rose Glow' (from the botanical name on this page)", "6 NYCRR"],
-    ["shop-b--butterfly-bush-black-knight", "OR", "I read this as: Black Knight Butterfly Bush", "Buddleja davidii"],
-    ["shop-a--cardinal-flower", "OR", "I read this as: Lobelia cardinalis (from the botanical name on this page)", "is not on any list I have for Oregon"],
+    ["shop-a-3", "NY", "I read this as: Berberis thunbergii f. atropurpurea 'Rose Glow' (from the botanical name on this page)", "6 NYCRR"],
+    ["shop-b-1", "OR", "I read this as: Black Knight Butterfly Bush", "Buddleja davidii"],
+    ["shop-a-5", "OR", "I read this as: Lobelia cardinalis (from the botanical name on this page)", "is not on any list I have for Oregon"],
   ])("%s in %s", async (file, state, line, also) => {
     const doc = page(fs.readFileSync(path.join(DIR, `${file}.html`), "utf8"));
     const cards: CardNode[] = [];
