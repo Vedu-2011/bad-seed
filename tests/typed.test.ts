@@ -272,3 +272,42 @@ describe("a count in front of a name is not a size", () => {
     expect(check(line, "OR")[0].name).toBe(name);
   });
 });
+
+describe("the second review of the release candidate", () => {
+  it.each(["English ivy 4inPot", "4inPot English ivy", "English ivy 1galPot", "English ivy 3galContainers"])("reads a size stuck to its pot: %s", (line) => {
+    const [v] = check(line, "OR");
+    expect([v.name, v.rung]).toEqual(["Hedera helix", "LAW"]);
+  });
+  it.each([
+    ["live oak kudzu Virginia buttonweed", ["live oak", "kudzu", "Virginia buttonweed"]],
+    ["live oak English ivy red maple", ["live oak", "English ivy", "red maple"]],
+    ["red maple kudzu live oak", ["red maple", "kudzu", "live oak"]],
+    ["whitetop Mapulehu Valley cyanea", ["whitetop", "Mapulehu Valley cyanea"]],
+    ["nutgrass Sprenger's asparagus fern", ["nutgrass", "Sprenger's asparagus fern"]],
+  ])("never answers for one plant when the line holds others: %s", (line, split) => {
+    const [v] = check(line, "OR");
+    expect([v.rung, v.usda_symbol]).toEqual(["CT", null]);
+    expect(v.split).toEqual(split);
+  });
+  it("a listed plant with any other plant around it is never answered as not listed", () => {
+    const index = loadIndex();
+    const common = (symbol: string) => index.bySymbol.get(symbol)?.common_names[0];
+    const listed = [...new Set(loadBundle().entries.filter((e) => e.state === "OR").flatMap((e) => common(e.usda_symbol) ?? []))]
+      .filter((n) => !n.includes(",") && ["BAN", "LAW"].includes(verdictFor(n, "OR", loadBundle(), index).rung));
+    const hidden = listed.flatMap((n) => [`red maple ${n} live oak`, `${n} live oak`, `live oak ${n}`]).filter((line) => check(line, "OR").some((v) => v.rung === "NL"));
+    expect(listed.length).toBeGreaterThan(50);
+    expect(hidden).toEqual([]);
+  });
+  it.each([["Scotch broom 'Lena'?", "Cytisus scoparius"], ["Buddleja davidii 'Miss Molly'?", "Buddleja davidii"], ["2 English ivy?", "Hedera helix"], ["Hedera helix (2)?", "Hedera helix"]])("a variety or a count with a question mark keeps its answer: %s", (line, name) => {
+    const [asked] = check(line, "OR");
+    const [plain] = check(line.replace("?", ""), "OR");
+    expect(asked.name).toBe(name);
+    expect(asked.rung).toBe(plain.rung);
+  });
+  it.each(["English ivy 'Scotch broom'?", "English ivy good for bees?", "English ivy scotch broom?"])("%s is still not one plant's name", (line) => {
+    expect(check(line, "OR")[0].rung).toBe("CT");
+  });
+  it("a real variety name in front of a plant keeps its answer", () => {
+    expect(check("Pink Cascade Butterfly Bush", "OR")[0].name).toBe("Buddleja davidii");
+  });
+});

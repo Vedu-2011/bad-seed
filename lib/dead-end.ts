@@ -4,7 +4,7 @@ import { normalizeKey, quotedOf, type NameCheck } from "./clean";
 import { rungWords } from "./copy";
 import { NOT_FOUND, type NameIndex } from "./match";
 import { stateName } from "./states";
-import { asksAbout, isLink, namesInSentence, runTogether, singulars } from "./typed";
+import { allPlants, asksAbout, isLink, namesInSentence, runTogether, singulars } from "./typed";
 import { verdictFor } from "./verdict";
 
 const TRY_FULL_NAME = "Try its full English or Latin name.";
@@ -70,10 +70,32 @@ function askAboutSentence(v: Verdict, check: NameCheck): Verdict {
 
 const LAST_WORD_TYPE = / (?:trees?|shrubs?|plants?|bush(?:es)?|vines?|seeds?|bulbs?)$/;
 
-/** The verdict with a next step when the line gave no plant. Any other verdict comes back as it is. */
+function askAboutSeveral(v: Verdict, plants: string[]): Verdict {
+  const shown = plants.length > SHOWN ? `${plants.slice(0, SHOWN).map((n) => `“${n}”`).join(", ")} and ${plants.length - SHOWN} more` : listed(plants);
+  return { ...v, split: plants, reason: `That looks like ${plants.length} plants on one line: ${shown}. I read one plant name per line.` };
+}
+
+/** How firm an answer is, strongest first; "not on any list" comes after every list. */
+const strength = (v: Verdict): number => { const at = STRENGTH.indexOf(v.rung); return at < 0 ? STRENGTH.length : at; };
+/**
+ * "red maple kudzu live oak": the matcher answers for the live oak and takes the rest for a variety name, so the kudzu is never named.
+ * The plants on such a line, when it is sure to be a list or when one of them has a stronger or an unsure answer here.
+ */
+function plantsHidden(v: Verdict, bundle: DataBundle, index: NameIndex, check: NameCheck): string[] {
+  if (v.rung === "CT" || !check.part(v.input_text).variety) return [];
+  const sure = runTogether(v.input_text, check);
+  if (sure.length > 1) return sure;
+  const plants = allPlants(v.input_text, check);
+  const stronger = (own: Verdict): boolean => (own.rung === "CT" ? v.rung === "NL" : strength(own) < strength(v)); // "whitetop" alone is a question, so it is one here too
+  return plants.length > 1 && plants.some((p) => stronger(verdictFor(p, v.state, bundle, index))) ? plants : [];
+}
+
+/** The verdict with a next step when the line gave no plant or holds several. Any other verdict comes back as it is. */
 export function withNextStep(v: Verdict, bundle: DataBundle, index: NameIndex, check: NameCheck): Verdict {
   if (isLink(v.input_text)) return { ...v, reason: "That is a web link, and I can't open links here. Type the plant's name instead." };
   if (asksAbout(v.input_text, check)) return askAboutSentence(cleared(v), check);
+  const hidden = plantsHidden(v, bundle, index, check);
+  if (hidden.length) return askAboutSeveral(cleared(v), hidden);
   if (v.rung !== "CT" || !v.reason.startsWith(NOT_FOUND)) return v;
   const quoted = quotedOf(v.input_text);
   const typed = (quoted ? v.input_text.replace(quoted, " ") : v.input_text).trim();
@@ -87,10 +109,7 @@ export function withNextStep(v: Verdict, bundle: DataBundle, index: NameIndex, c
   }
   const several = runTogether(typed, check);
   if (several.length === 1) return didYouMean(several[0]);
-  if (several.length) {
-    const shown = several.length > SHOWN ? `${several.slice(0, SHOWN).map((n) => `“${n}”`).join(", ")} and ${several.length - SHOWN} more` : listed(several);
-    return { ...v, split: several, reason: `That looks like ${several.length} plants on one line: ${shown}. I read one plant name per line.` };
-  }
+  if (several.length) return askAboutSeveral(v, several);
   if (v.suggestion) return v;
   return { ...v, reason: `${v.reason} ${TRY_FULL_NAME}` };
 }

@@ -97,18 +97,26 @@ function onePerPlant(names: string[], check: NameCheck): string[] {
 /** The plants named inside a sentence. Only offered to check, never answered: "yellow foxtail lily" holds another plant's name. */
 export const namesInSentence = (line: string, check: NameCheck): string[] => onePerPlant(namesIn(wordsOf(line).slice(0, MAX_SENTENCE_WORDS), check), check).slice(0, MAX_FOUND);
 
-/** The plants in a line that is nothing but plant names one after another, or [] when a word is left over. Two one-word names ("olive lily") may be one plant I don't know, so at least two have to be longer. */
-export function runTogether(line: string, check: NameCheck): string[] {
+/** The plants in a line that is nothing but plant names one after another, or [] when a word is left over. */
+export function allPlants(line: string, check: NameCheck): string[] {
   const all = wordsOf(line).slice(0, MAX_LIST_WORDS);
   const names = namesIn(all, check);
-  return names.filter((n) => n.includes(" ")).length > 1 && names.join(" ") === all.join(" ") ? onePerPlant(names, check) : [];
+  return names.length > 0 && names.join(" ") === all.join(" ") ? onePerPlant(names, check) : [];
+}
+/** The same, when the line is sure to be a list. Two one-word names ("olive lily") may be one plant I don't know, so at least two have to be longer. */
+export function runTogether(line: string, check: NameCheck): string[] {
+  const long = namesIn(wordsOf(line).slice(0, MAX_LIST_WORDS), check).filter((n) => n.includes(" "));
+  return long.length > 1 ? allPlants(line, check) : [];
 }
 
-/** A sentence, unless it is one plant's name with a question mark: "Tree of heaven?" */
+const QUOTED_VARIETY = /(?<=\s)['‘"“]([^'‘’"“”]{1,40})['’"”]/g;
+/** A sentence, unless it is one plant's name with a question mark: "Tree of heaven?", "2 English ivy?", "Scotch broom 'Lena'?" */
 export function asksAbout(line: string, check?: NameCheck): boolean {
   if (!isSentence(line)) return false;
   if (!check || QUESTION_START.test(line)) return true;
-  const all = wordsOf(line).slice(0, MAX_SENTENCE_WORDS);
+  // Quoted words are a variety, unless they are a plant's name themselves.
+  const plain = line.replace(QUOTED_VARIETY, (quoted, inside: string) => (check.exact?.(inside) ? quoted : " "));
+  const all = wordsOf(plain).filter((w) => /[^\d]/.test(w)).slice(0, MAX_SENTENCE_WORDS);
   const names = namesIn(all, check);
   return names.join(" ") !== all.join(" ") || onePerPlant(names, check).length !== 1;
 }

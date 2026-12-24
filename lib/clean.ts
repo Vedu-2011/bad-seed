@@ -3,7 +3,7 @@ import { asksAbout, isLink, joinedItems, nameIn } from "./typed";
 /** Strip sizes, pot sizes, prices and pack counts from a shop line. Pure, shared by the site and the extension. */
 const NOISE: RegExp[] = [
   /\$\s?\d[\d,]*(\.\d+)?/g,
-  /\b\d+(\.\d+)?\s?(?:(?:gal(?:lon)?s?|qt|quarts?|oz|ft|feet|foot|inch(?:es)?|in|cm)(?![a-z])\.?|"|')/gi, // "3 in", not the start of "3 Indigo bush"
+  /\b\d+(\.\d+)?\s?(?:(?:gal(?:lon)?s?|qt|quarts?|oz|ft|feet|foot|inch(?:es)?|in|cm)(?:(?![a-z])\.?|(?=(?:pot|container)s?\b))|"|')/gi, // "3 in" and "3inPot", not the start of "3 Indigo bush"
   /#\s?\d+\s*(container|pot)?/gi,
   /\bpack of \d+\b/gi,
   /\b(in an? )?(pots?|containers?)\b/gi,
