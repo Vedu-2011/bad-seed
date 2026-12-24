@@ -77,6 +77,25 @@ describe("a title that could be another plant, or no plant, stays Can't tell", (
     expect(onPage(title)?.usda_symbol ?? null).toBeNull();
   });
 
+  // Found by the review of Dec 23: names that several plants share, other goods, and short Latin names.
+  it.each([
+    "Bluebonnet Seeds", "Banana Plant", "Snake Plant", "Elephant Ear Bulbs", "Fan Palm Tree", "Flag Iris",
+    "Artificial Tomato Plant", "Tomato Plant Support", "Bittersweet Vine (C. scandens)", "Moonlight Parade Tomato Seeds (P. philadelphica)",
+  ])("%s, in the paste box and on a shop page", (title) => {
+    expect(onSite(title).usda_symbol).toBeNull();
+    expect(onPage(title)?.usda_symbol ?? null).toBeNull();
+  });
+  // The paste box knows these plants. The extension doesn't, and must not find another plant inside the name.
+  it.each([["Shadow Beni Seeds", "Sesamum orientale"], ["Cotton's Milkvetch Seeds", "Gossypium hirsutum"], ["Mountain Sweet Cicely Seeds", "Ceanothus americanus"]])("%s is not %s", (title, not) => {
+    expect(onSite(title).proposed_name).not.toBe(not);
+    expect(onPage(title)?.proposed_name ?? "").not.toBe(not);
+  });
+  it("reads a whole everyday name before a variety of a shorter one", () => {
+    expect(onSite("Pygmy Date Palm").proposed_name).toBe("Phoenix roebelenii");
+    expect(onSite("Coral Honeysuckle Vine").proposed_name).toBe("Lonicera sempervirens"); // was Lonicera japonica, which is on lists
+    expect(onPage("Coral Honeysuckle Vine")?.proposed_name).toBe("Lonicera sempervirens");
+  });
+
   it("never reads New Zealand spinach as spinach", () => {
     expect(onSite("Spinach Seeds, New Zealand").proposed_name).not.toBe("Spinacia oleracea");
     expect(onPage("Spinach Seeds, New Zealand")?.proposed_name).not.toBe("Spinacia oleracea");
@@ -84,12 +103,15 @@ describe("a title that could be another plant, or no plant, stays Can't tell", (
 });
 
 describe("the step only fills gaps", () => {
-  it("gives every name a listed plant has the same answer as before, or an answer where there was none", () => {
+  it("gives every name of a listed plant the same answer as before, unless two plants share the name", () => {
     const listed = new Set(bundle.entries.map((e) => e.usda_symbol));
     const names = [...new Set(bundle.taxa.filter((t) => listed.has(t.usda_symbol)).flatMap((t) => [t.accepted_name, ...t.common_names]))];
     expect(names.length).toBeGreaterThan(1000);
     const changed = names.filter((n) => { const was = matchName(n, before).usda_symbol; return was && was !== onSite(n).usda_symbol; });
-    expect(changed).toEqual([]);
+    // The old reader took "giant" for a variety in "giant plumeless thistle", which USDA PLANTS calls two species. Only a name shared like that may change, and only to Can't tell.
+    const owners = (n: string) => new Set([...bundle.taxa.map((t) => [t.usda_symbol, t.common_names] as const), ...other.map((o) => [o[0], o[3]] as const)].filter(([, cs]) => cs.some((c) => c.toLowerCase().replace(/[ -]/g, "") === n.toLowerCase().replace(/[ -]/g, ""))).map(([sym]) => sym));
+    expect(changed.filter((n) => owners(n).size < 2 || onSite(n).usda_symbol)).toEqual([]);
+    expect(changed.length).toBeLessThan(5);
   });
 
   it("keeps a name that fits more than one plant open", () => {
@@ -107,6 +129,8 @@ describe("“plant seeds, variety” is one item in the paste box", () => {
   it("still splits two plants", () => {
     expect(items("Tomato Seeds, Okra Seeds")).toHaveLength(2);
     expect(items("Tomato Seeds, English Ivy")).toHaveLength(2);
+    expect(items("Lettuce Seeds, Porcelain Vine")).toHaveLength(2);
+    expect(items("Tomato Seeds, Purple Loostrife")).toHaveLength(2); // a misspelled plant is still a plant
     expect(items("Tomato seeds, kudzu, English ivy")).toHaveLength(3);
   });
 });

@@ -716,7 +716,8 @@ export function extensionNames(bundle: Pick<DataBundle, "taxa" | "entries">, oth
   const small = buildIndex(bundle.taxa, name_only, undefined, shop_names);
   const owners = new Map<string, Set<string>>();
   for (const [sym, name, synonyms, commons] of [...other, ...shop.plants]) for (const n of [name, ...synonyms, ...commons]) owners.set(n, (owners.get(n) ?? new Set()).add(sym));
-  const misread = [...owners].filter(([n, own]) => { const as = matchName(n, small, { suggest: false }).usda_symbol; return as && !own.has(as); }).map(([n]) => normalizeKey(n).replace(/ /g, ""));
+  // "Seeds" too: "Shadow beni" alone is no plant to it, but "Shadow Beni Seeds" would be sesame ("beni").
+  const misread = [...owners].filter(([n, own]) => [n, `${n} Seeds`].some((title) => { const as = matchName(title, small, { suggest: false }).usda_symbol; return as && !own.has(as); })).map(([n]) => normalizeKey(n).replace(/ /g, ""));
   return { name_only, shop_names: { ...shop_names, stop: [...new Set([shop_names.stop, ...misread])].join("|") } };
 }
 
