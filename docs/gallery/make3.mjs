@@ -54,11 +54,11 @@ const cards={
   +T('sm',188,785,1124,'California also bars selling it as nursery stock (3 CCR 3060.3). My card doesn’t quote that rule yet. The demo shop is made up.')),
  'card-04':page(T('h',188,125,1124,'Click Fix my cart and a listed plant is swapped <b>for a native one, when I have one.</b>','font-size:64px')
   +crop('fixcart',whole('fixcart'),188,285,940)+T('sm',188,762,1124,'In California, butterfly bush is only on a watch list (advice). “Native” means USDA lists the plant as native to your state. If I have no swap, I take it out.')),
- 'card-05':page(T('h',188,125,1124,`Some of ${N.stateName}’s ${N.plants} are on a law list. <b>Some aren’t.</b> I keep them apart.`,'font-size:64px')
-  +T('num',188,290,400,N.caLaw,`font-size:190px;color:${LAW}`)+`<div class="tag t" style="left:188px;top:455px;background:${LAW}">On a noxious weed list, which is law</div>`
-  +T('num',778,290,400,N.caAdvice,`font-size:190px;color:${ADVICE}`)+`<div class="tag t" style="left:778px;top:455px;background:${ADVICE}">On other lists, not a noxious weed law</div>`
+ 'card-05':page(T('h',188,125,1124,`Some of ${N.stateName}’s ${N.plants} are named on a law list. <b>Some aren’t.</b> I keep them apart.`,'font-size:64px')
+  +T('num',188,290,400,N.caLaw,`font-size:190px;color:${LAW}`)+`<div class="tag t" style="left:188px;top:455px;background:${LAW}">Named on a noxious weed list, which is law</div>`
+  +T('num',778,290,400,N.caAdvice,`font-size:190px;color:${ADVICE}`)+`<div class="tag t" style="left:778px;top:455px;background:${ADVICE}">Named only on other lists</div>`
   +seeds(188,526,26,13,17,7.5,[[N.caLaw,LAW]])+seeds(778,526,26,13,17,7.5,[[N.caAdvice,ADVICE]])
-  +T('sm',778,746,534,`<b>I left out ${N.watchOnly} plants</b> that are only on a watch list: high risk, but not invasive in ${N.stateName} now, says Cal-IPC, the group that keeps it.`,'font-size:27px')),
+  +T('sm',778,746,534,`<b>I left out ${N.watchOnly} plants</b> only named on a watch list: high risk, but not invasive in ${N.stateName} now, says Cal-IPC, which keeps it.`,'font-size:27px')),
  'card-06':page(T('h',188,150,560,'Report a listing <b>in your own email.</b>','font-size:76px')
   +T('sm',188,350,560,'For a plant on a law list already in force, Bad Seed writes a draft with the plant, the list and the page. In California, Oregon and Washington it also fills in the state office’s email.<br><br>You change it and send it. Bad Seed never sends anything.')
   +crop('report',[0,CUT.report-6,328,size('report')[1]/3-CUT.report+6],868,132,444)),

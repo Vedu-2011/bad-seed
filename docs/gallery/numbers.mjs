@@ -35,6 +35,9 @@ export async function numbers(){
   const rating=new Map(plantsCsv.filter((r)=>r.length>5).map((r)=>[tidy(r[head.indexOf('Latin binomial')]),r[head.indexOf('Rating')].trim()]));
   const notWatch=new Set(caRows.filter((e)=>{if(!e.list_name.startsWith('Cal-IPC')) return true; const k=rating.get(tidy(e.listed_as)); if(!k) throw new Error('no Cal-IPC rating for '+e.listed_as); return k!=='Watch';}).map((e)=>e.usda_symbol));
   const watchOnly=[...all].filter((x)=>!notWatch.has(x)).length, advice=new Set([...notWatch].filter((x)=>!law.has(x)));
+  // of the advice plants, the ones that count only because of the state's Weed Pest Ratings: on nothing else, or also on the watch list
+  const ipc=new Set(caRows.filter((e)=>e.list_name.startsWith('Cal-IPC')).map((e)=>e.usda_symbol)), ipcNotWatch=new Set(caRows.filter((e)=>e.list_name.startsWith('Cal-IPC')&&rating.get(tidy(e.listed_as))!=='Watch').map((e)=>e.usda_symbol));
+  const byRating=[...advice].filter((x)=>!ipcNotWatch.has(x)), ratings={all:byRating.length,alone:byRating.filter((x)=>!ipc.has(x)).length,withWatch:byRating.filter((x)=>ipc.has(x)).length};
   const split=app.splitFor(b,'CA',app.todayISO());
   if(law.size+advice.size!==ca.plants||all.size-watchOnly!==ca.plants||split.watchOnly!==watchOnly||split.own+split.federalOnly!==ca.plants) throw new Error(`California does not add up: law ${law.size}, advice ${advice.size}, watch ${watchOnly}, all ${all.size}, app ${ca.plants} ${JSON.stringify(split)}`);
   // states where the card quotes a line about sales (same rule as /method)
@@ -58,7 +61,7 @@ export async function numbers(){
     top:{found:top.open_and_sale_ban_in_force,of:top.page_confirms_species},rest:{found:sum(rest,'open_and_sale_ban_in_force'),of:sum(rest,'page_confirms_species'),shops:rest.length,atShops:hit(rest)}};
   if(sum(shops,'page_confirms_species')!==audit.of||sum(shops,'open_and_sale_ban_in_force')!==audit.found||hit(shops)!==audit.atShops||shops.length!==audit.shops) throw new Error('the two audit files disagree');
   return {
-    caLaw:law.size, caAdvice:advice.size, watchOnly, withWatch:all.size, split, saleBanStates, audit,
+    caLaw:law.size, caAdvice:advice.size, watchOnly, withWatch:all.size, split, ratings, saleBanStates, audit,
     realTitles:tally(json('public/benchmark/shop-titles.json').app_reader), madeUpTitles:tally(json('public/benchmark/app-heldout.json').paste_box),
     headline:{n:fmt(ca.plants),short:`plants on a noxious or invasive list for ${ca.name}.`,long:`plants are on a noxious or invasive list for ${ca.name}.`},
     // the last commit that changed the app itself (docs don't count), so a docs commit doesn't make the pictures old
