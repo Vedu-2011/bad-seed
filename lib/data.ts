@@ -11,7 +11,7 @@ const isSample = () => process.env.CK_DATA === "sample";
 const dir = (want: "live" | "sample") => path.join(process.cwd(), "public-data", want);
 const readJson = (file: string) => JSON.parse(fs.readFileSync(file, "utf8"));
 
-let cached: { bundle: DataBundle; index: NameIndex; swaps: SwapsByState } | null = null;
+let cached: { bundle: DataBundle; index: NameIndex; swaps: SwapsByState; states: string[] } | null = null;
 
 /** Live (real lists) by default; CK_DATA=sample forces the SAMPLE bundle. Server only. */
 function load() {
@@ -23,7 +23,7 @@ function load() {
   const extra: NameOnly[] = useLive && fs.existsSync(otherFile) ? readJson(otherFile) : [];
   const swapsFile = path.join(dir("live"), "swaps_by_state.json");
   const swaps: SwapsByState = useLive && fs.existsSync(swapsFile) ? readJson(swapsFile) : {};
-  cached = { bundle, index: buildIndex(bundle.taxa, extra), swaps };
+  cached = { bundle, index: buildIndex(bundle.taxa, extra), swaps, states: offeredStates(bundle.entries, (e) => !isSeedOnly(e)) };
   return cached;
 }
 
@@ -31,7 +31,7 @@ export const loadBundle = (): DataBundle => load().bundle;
 export const loadIndex = (): NameIndex => load().index;
 export const loadSwaps = (): SwapsByState => load().swaps;
 /** States whose own rows can change a verdict (seed-law-only states are federal-only). */
-export const loadStates = (): string[] => offeredStates(load().bundle.entries, (e) => !isSeedOnly(e));
+export const loadStates = (): string[] => load().states;
 
 /** Code → name for the states the picker offers (states with loaded rows). */
 export const STATES: Record<string, string> = Object.fromEntries(loadStates().map((s) => [s, STATE_NAMES[s]]));

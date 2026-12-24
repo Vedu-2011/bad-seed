@@ -171,6 +171,20 @@ export function spacedTwins(taxon: Taxon, input: string, index: NameIndex): stri
 const kinCache = new WeakMap<NameIndex, Map<string, string[]>>();
 const genusOf = (taxon: Taxon): string => taxon.accepted_name.split(" ")[0];
 
+const generaCache = new WeakMap<NameIndex, Map<string, { taxon: Taxon; at: number }[]>>();
+/** Every plant of these genera, in the index's own order. */
+function plantsInGenera(genera: Set<string>, index: NameIndex): Taxon[] {
+  const byGenus = generaCache.get(index) ?? new Map<string, { taxon: Taxon; at: number }[]>();
+  if (!generaCache.has(index)) {
+    for (const [at, taxon] of [...index.bySymbol.values()].entries()) {
+      const list = byGenus.get(genusOf(taxon));
+      if (list) list.push({ taxon, at }); else byGenus.set(genusOf(taxon), [{ taxon, at }]);
+    }
+    generaCache.set(index, byGenus);
+  }
+  return [...genera].flatMap((g) => byGenus.get(g) ?? []).sort((a, b) => a.at - b.at).map((x) => x.taxon);
+}
+
 /** Plants in the same genera as the ones a shared name fits, whose own common name ends with that name ("yellow flag iris" for "iris"). */
 function kinOfKey(key: string, candidates: string[], index: NameIndex): string[] {
   const cache = kinCache.get(index) ?? new Map<string, string[]>();
@@ -178,9 +192,9 @@ function kinOfKey(key: string, candidates: string[], index: NameIndex): string[]
   const cached = cache.get(key);
   if (cached) return cached;
   const genera = new Set(candidates.flatMap((s) => { const t = index.bySymbol.get(s); return t ? [genusOf(t)] : []; }));
-  const kin = [...index.bySymbol.values()]
+  const kin = plantsInGenera(genera, index)
     // A whole genus stays out: lists describe one in a sentence ("Salt cedar (tamarisk)"), and its line would speak for species this state doesn't list.
-    .filter((t) => t.accepted_name.includes(" ") && genera.has(genusOf(t)) && !candidates.includes(t.usda_symbol) && t.common_names.some((c) => normalizeKey(c).endsWith(` ${key}`)))
+    .filter((t) => t.accepted_name.includes(" ") && !candidates.includes(t.usda_symbol) && t.common_names.some((c) => normalizeKey(c).endsWith(` ${key}`)))
     .map((t) => t.usda_symbol);
   cache.set(key, kin);
   return kin;
