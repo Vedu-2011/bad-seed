@@ -55,7 +55,7 @@
 @media (min-width:768px) {
   .hm-hero { min-height:100svh; display:grid; align-items:center; padding-bottom:var(--s6); }
   .hm-hero-text { grid-column:1 / span 6; }
-  .hm-shot { grid-column:7 / -1; justify-self:end; width:min(100%,(100svh - 250px) * .9); }
+  .hm-shot { grid-column:7 / -1; justify-self:end; width:min(100%,max(320px,(100svh - 250px) * .9)); }
   .hm-hero .hm-lead { max-width:30em; }
 }
 /* a short laptop screen: the picture gets smaller, so the whole first screen fits */
