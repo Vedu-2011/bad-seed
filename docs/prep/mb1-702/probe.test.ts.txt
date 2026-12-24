@@ -1,0 +1,36 @@
+import fs from "node:fs";
+import { it } from "vitest";
+import { checkList } from "../lib/check";
+import { loadBundle, loadIndex } from "../lib/data";
+import { matchName } from "../lib/match";
+import { verdictFor } from "../lib/verdict";
+it("probe", () => {
+  const bundle = loadBundle(); const index = loadIndex();
+  const states = [...new Set(bundle.entries.map((e: any) => e.state))].filter((s) => s !== "US") as string[];
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  const rc = new Map<string, string>();
+  const rung = (sym: string, st: string) => { const k = sym + "|" + st; if (!rc.has(k)) rc.set(k, verdictFor(index.bySymbol.get(sym)!.accepted_name, st, bundle, index).rung); return rc.get(k)!; };
+  const taxa = [...index.bySymbol.values()] as any[];
+  const genus = (n: string) => n.split(" ")[0];
+  const out: any = { names: 0, pairsWithListed: 0, noListedShown: 0, someHiddenUnsaid: 0, namesNone: {} as any, twins: 0 };
+  const shared = new Map<string, string[]>();
+  for (const [key, hits] of index.byKey) { if (hits.length < 2) continue; const m = matchName(key, index); if (!m.usda_symbol && m.candidates?.length) shared.set(key, m.candidates); }
+  out.names = shared.size;
+  for (const [key, cands] of shared) {
+    const gen = new Set(cands.map((s) => genus(index.bySymbol.get(s)!.accepted_name)));
+    const all = [...new Set([...cands, ...taxa.filter((t) => t.accepted_name.includes(" ") && gen.has(genus(t.accepted_name)) && t.common_names.some((c: string) => norm(c).endsWith(" " + key))).map((t) => t.usda_symbol)])];
+    for (const st of states) {
+      const listed = all.filter((s) => rung(s, st) !== "NL"); if (!listed.length) continue;
+      out.pairsWithListed++;
+      const v: any = checkList(key, st).items[0].v;
+      const shown = (v.candidates ?? []) as any[];
+      const covered = (s: string) => shown.some((c) => c.symbol === s || index.bySymbol.get(s)!.accepted_name.startsWith(c.name + " "));
+      const said = /more plants? with that name (is|are) on a list/.test(v.reason ?? "");
+      if (!listed.some(covered)) { out.noListedShown++; out.namesNone[key] = (out.namesNone[key] ?? 0) + 1; }
+      if (listed.some((s) => !covered(s)) && !said) out.someHiddenUnsaid++;
+    }
+  }
+  for (const [key] of index.byKey) { const sp = [...shared.keys()].find((k) => k.includes(" ") && k.replace(/ /g, "") === key); if (!sp || key.includes(" ")) continue;
+    for (const st of states) { const v: any = checkList(key, st).items[0].v; if (v.rung === "NL" && shared.get(sp)!.some((s) => rung(s, st) !== "NL")) out.twins++; } }
+  fs.writeFileSync(process.env.PROBE_OUT!, JSON.stringify(out, null, 1));
+}, 900000);

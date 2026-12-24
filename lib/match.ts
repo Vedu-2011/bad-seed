@@ -137,6 +137,75 @@ function lookup(key: string, index: NameIndex): { hit: Hit | null; many: boolean
   return { hit: sp, many: !sp, candidates: sp ? [] : hits.map((h) => h.taxon.usda_symbol) };
 }
 
+const twinCache = new WeakMap<NameIndex, Map<string, string[]>>();
+const squeeze = (key: string): string => key.replace(/ /g, "");
+/** Every spaced name that fits several plants, with its spaces taken out ("salt cedar" → "saltcedar"), and the plants it fits. */
+function sharedSqueezed(index: NameIndex): Map<string, string[]> {
+  const hit = twinCache.get(index);
+  if (hit) return hit;
+  const out = new Map<string, string[]>();
+  for (const [key, hits] of index.byKey) {
+    if (hits.length < 2 || !key.includes(" ")) continue;
+    const { many, candidates } = lookup(key, index);
+    if (many) out.set(squeeze(key), [...new Set([...(out.get(squeeze(key)) ?? []), ...candidates])]);
+  }
+  twinCache.set(index, out);
+  return out;
+}
+
+/**
+ * The other plants that go by the one-word common name the person typed, once it is written as two words: USDA gives "saltcedar" to
+ * one plant, but lists print "salt cedar" for three more. Empty when the text has no such name, or when it also gives the plant's
+ * scientific name ("Saltcedar (Tamarix ramosissima)"), because then the person has said which plant they mean.
+ * It only goes one way on purpose: a two-word name that reads as one plant ("burning bush") keeps its answer.
+ */
+export function spacedTwins(taxon: Taxon, input: string, index: NameIndex): string[] {
+  const typed = ` ${normalizeKey(input)} `;
+  const has = (name: string): boolean => { const key = normalizeKey(name); return !!key && typed.includes(` ${key} `); };
+  if ([taxon.accepted_name, ...taxon.synonyms].some(has)) return [];
+  const shared = sharedSqueezed(index);
+  const names = taxon.common_names.filter(has).map(normalizeKey).filter((key) => !key.includes(" ") && !index.sciKeys.has(key));
+  return [...new Set(names.flatMap((key) => shared.get(key) ?? []))].filter((s) => s !== taxon.usda_symbol);
+}
+
+const kinCache = new WeakMap<NameIndex, Map<string, string[]>>();
+const genusOf = (taxon: Taxon): string => taxon.accepted_name.split(" ")[0];
+
+/** Plants in the same genera as the ones a shared name fits, whose own common name ends with that name ("yellow flag iris" for "iris"). */
+function kinOfKey(key: string, candidates: string[], index: NameIndex): string[] {
+  const cache = kinCache.get(index) ?? new Map<string, string[]>();
+  kinCache.set(index, cache);
+  const cached = cache.get(key);
+  if (cached) return cached;
+  const genera = new Set(candidates.flatMap((s) => { const t = index.bySymbol.get(s); return t ? [genusOf(t)] : []; }));
+  const kin = [...index.bySymbol.values()]
+    // A whole genus stays out: lists describe one in a sentence ("Salt cedar (tamarisk)"), and its line would speak for species this state doesn't list.
+    .filter((t) => t.accepted_name.includes(" ") && genera.has(genusOf(t)) && !candidates.includes(t.usda_symbol) && t.common_names.some((c) => normalizeKey(c).endsWith(` ${key}`)))
+    .map((t) => t.usda_symbol);
+  cache.set(key, kin);
+  return kin;
+}
+
+/**
+ * More plants the person may mean by a shared name: USDA gives the bare name "iris" to two rare hybrids only, but a person who types
+ * "iris" may have yellow flag iris, which states list. Same genus only, so "lettuce" never brings in water lettuce.
+ * This is for showing choices; it never picks a plant.
+ */
+export function sharedNameKin(candidates: string[], input: string, index: NameIndex): string[] {
+  const words = normalizeKey(input).split(" ").filter(Boolean);
+  const kin = new Set<string>();
+  for (let start = 0; start < words.length; start++) {
+    for (let end = start + 1; end <= Math.min(words.length, start + MAX_SHARED_NAME_WORDS); end++) {
+      const key = words.slice(start, end).join(" ");
+      const found = lookup(key, index);
+      if (!found.many || !found.candidates.every((s) => candidates.includes(s))) continue;
+      for (const symbol of kinOfKey(key, found.candidates, index)) if (!candidates.includes(symbol)) kin.add(symbol);
+    }
+  }
+  return [...kin];
+}
+const MAX_SHARED_NAME_WORDS = 4;
+
 const MAX_SUGGEST_DISTANCE = 2;
 /** Edit distance, stopping early once it passes `max`. */
 function distance(a: string, b: string, max: number): number {

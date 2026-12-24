@@ -1,5 +1,5 @@
 {
- "about": "Common names shops use for several plants, though USDA gives them to only one. A name here always answers \"Can't tell\" and offers each plant. Symbols are USDA's. 'groups' are names of a whole genus that USDA also gives to one little-known species (\"oat\"): they mean the genus. 'means' are names that belong to one plant only, though USDA's names don't settle it: 'eastern burning bush' is the native wahoo, never a variety of the invasive burning bush.",
+ "about": "Common names shops use for several plants, though USDA gives them to only one. A name here always answers \"Can't tell\". The card shows up to 4 of its plants, the ones the person's state lists first, and the code adds listed plants of the same genus whose common name ends with it (sharedNameKin in match.ts). The Mahonia plants whose common name ends in 'barberry' and the Chamaesyce plants whose common name ends in 'spurge' are added here by hand, because they sit in another genus in USDA's names. Symbols are USDA's. 'groups' are names of a whole genus that USDA also gives to one little-known species (\"oat\"): they mean the genus. 'means' are names that belong to one plant only, though USDA's names don't settle it: 'eastern burning bush' is the native wahoo, never a variety of the invasive burning bush.",
  "shared": [
   {
    "names": [
@@ -74,7 +74,10 @@
     "BEOT",
     "BETH",
     "BEVU",
-    "BEDA"
+    "BEDA",
+    "BEJU4",
+    "MABE2",
+    "MARE11"
    ]
   },
   {
@@ -84,7 +87,8 @@
    "symbols": [
     "GAPO3",
     "GAMO",
-    "GAVE"
+    "GAVE",
+    "GAOD3"
    ]
   },
   {
@@ -104,7 +108,10 @@
     "RUPA8",
     "RUFR80",
     "RUAR9",
-    "RUBI"
+    "RUBI",
+    "RUAR2",
+    "RULA",
+    "RUPA2"
    ]
   },
   {
@@ -115,7 +122,11 @@
     "PONE18",
     "POCO",
     "POBU",
-    "POPR"
+    "POPR",
+    "POAN",
+    "POPRI2",
+    "POPRP2",
+    "POTR2"
    ]
   },
   {
@@ -133,7 +144,8 @@
    ],
    "symbols": [
     "LESU49",
-    "LEVU"
+    "LEVU",
+    "LELA10"
    ]
   },
   {
@@ -162,7 +174,9 @@
    ],
    "symbols": [
     "EUMO5",
-    "EUCA2"
+    "EUCA2",
+    "EUGL",
+    "x-eucalyptus-cladocalyx"
    ]
   },
   {
@@ -189,7 +203,8 @@
    ],
    "symbols": [
     "LAMO4",
-    "LASA"
+    "LASA",
+    "LATAP"
    ]
   },
   {
@@ -209,7 +224,8 @@
     "LUCY2",
     "LUPO2",
     "LUAR",
-    "LUPE3"
+    "LUPE3",
+    "LUPOP2"
    ]
   },
   {
@@ -218,7 +234,8 @@
    ],
    "symbols": [
     "LILU3",
-    "LISE3"
+    "LISE3",
+    "LIIN5"
    ]
   },
   {
@@ -246,7 +263,8 @@
    "symbols": [
     "PABE10",
     "PATA6",
-    "PABI6"
+    "PABI6",
+    "PABI5"
    ]
   },
   {
@@ -268,7 +286,8 @@
     "LULA5",
     "LUGRH",
     "LUGR9",
-    "LUPE6"
+    "LUPE6",
+    "LUPE5"
    ]
   },
   {
@@ -277,7 +296,8 @@
    ],
    "symbols": [
     "ATOD",
-    "ATAM3"
+    "ATAM3",
+    "ATSE"
    ]
   },
   {
@@ -308,7 +328,19 @@
     "EUGA7",
     "EUES",
     "EUCY2",
-    "EUTE10"
+    "EUTE10",
+    "EUMY2",
+    "EUESU",
+    "EUHE4",
+    "EUOB4",
+    "EULA4",
+    "EUDA5",
+    "EUDE10",
+    "EUGR6",
+    "EUHE2",
+    "EUSE12",
+    "CHHI3",
+    "CHHY2"
    ]
   },
   {
