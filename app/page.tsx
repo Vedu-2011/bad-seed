@@ -71,23 +71,27 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. How it decides: law or advice, and one real record */}
-      <section className="hm-say" aria-label="What the number means">
+      {/* 3. How it decides: where the number comes from, law or advice, and one real record */}
+      <section className="hm-say" aria-labelledby="say-h">
         <div className="g">
+          <h2 id="say-h" className="sr-only">Where the {n} comes from</h2>
+          {/* the same words as before, split so the sum reads at a glance: own lists + federal list = the headline number */}
+          <p className="hm-math">
+            <span className="hm-term"><strong>{h.own}</strong> are on {h.stateName}&apos;s own lists.</span>
+            <span className="hm-op" aria-hidden="true">+</span>
+            <span className="hm-term"><strong>{h.federalOnly}</strong> more count because of the federal list.</span>
+            <span className="hm-op" aria-hidden="true">=</span>
+            <span className="hm-term is-total"><strong>{n}</strong> in all.</span>
+          </p>
           <p className="hm-big">
-            {/* one string on purpose: split text nodes let a phone break the line inside "California's" */}
-            {`${h.own} are on ${h.stateName}'s own lists. ${h.federalOnly} more count because of the federal list. Some of those lists are `}
-            <span className="hm-mark is-law">law.</span> Some are <span className="hm-mark is-advice">advice.</span>{` I tell you which. I left out ${h.watchOnly} plants that are only named on a watch list.`}
+            Some of those lists are <span className="hm-mark is-law">law.</span> Some are <span className="hm-mark is-advice">advice.</span>{` I tell you which. I left out ${h.watchOnly} plants that are only named on a watch list.`}
           </p>
           <article className="hm-record">
-            {h.demo.plate && <img src={`/clips/plates/${h.demo.plate}.webp`} alt={`Drawing of ${h.demo.plant} with its flowers and seed pods`} width={600} height={800} loading="lazy" />}
-            <div>
-              <h2>{h.demo.plant} is one of the {n}.</h2>
-              <p>{h.demo.reason}</p>
-              {h.demo.source && <p><a href={h.demo.source.source_url} target="_blank" rel="noreferrer">{h.demo.source.list_name}</a></p>}
-              <p>I checked it {h.checkedOn}{h.isSample ? " (SAMPLE data)" : ""}. <a href="/method#sources">How I got this</a></p>
-              <p><a href="#check">Not in {h.stateName}? Pick your state</a></p>
-            </div>
+            <h3>{h.demo.plant} is one of the {n}.</h3>
+            <p>{h.demo.reason}</p>
+            {h.demo.source && <p><a href={h.demo.source.source_url} target="_blank" rel="noreferrer">{h.demo.source.list_name}</a></p>}
+            <p>I checked it {h.checkedOn}{h.isSample ? " (SAMPLE data)" : ""}. <a href="/method#sources">How I got this</a></p>
+            <p><a href="#check">Not in {h.stateName}? Pick your state</a></p>
           </article>
         </div>
       </section>
@@ -117,23 +121,23 @@ export default function Home() {
         <div className="g">
           <div className="hm-act-text">
             <h2 id="act-h">Shopping instead of pasting?</h2>
-            <p className="hm-lead">Open a plant page at a shop and click the icon. A card like this names the list and says if it is law or advice.</p>
+            <p className="hm-lead">Open a plant page at a shop and click the icon. You get the same answer on the page you are looking at.</p>
             <p className="hm-act-go">
               <a className="btn" href="/extension">Get the extension</a>
               <a className="btn alt" href="/demo-shop">Try the demo shop</a>
             </p>
+          </div>
+          <div className="hm-card">
+            <SeedCard kind={h.demo.kind} plant={h.demo.plant} headline={h.demo.headline} reason={h.demo.reason} notes={h.demo.notes} sample={h.isSample} />
+          </div>
+          <div className="hm-native-text">
             <h3>Then plant a native one.</h3>
             <p className="hm-lead">Paste your list and I swap each plant I flag for one USDA lists as native to your state, when I have one.</p>
           </div>
-          <div className="hm-pair">
-            <div className="hm-card">
-              <SeedCard kind={h.demo.kind} plant={h.demo.plant} headline={h.demo.headline} reason={h.demo.reason} notes={h.demo.notes} sample={h.isSample} />
-            </div>
-            <div className="hm-swap">
-              <p><s>{h.demo.plant}</s></p>
-              <ul>{h.demo.swaps.map((s) => <li key={s.symbol}><a href={s.url} target="_blank" rel="noreferrer">{cap(s.common)}</a></li>)}</ul>
-              <p className="hm-swap-note">Native to {h.stateName}, from USDA PLANTS</p>
-            </div>
+          <div className="hm-swap">
+            <p><s>{h.demo.plant}</s></p>
+            <ul>{h.demo.swaps.map((s) => <li key={s.symbol}><a href={s.url} target="_blank" rel="noreferrer">{cap(s.common)}</a></li>)}</ul>
+            <p className="hm-swap-note">Native to {h.stateName}, from USDA PLANTS</p>
           </div>
         </div>
       </section>

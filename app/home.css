@@ -29,7 +29,7 @@
 .home .btn:active { transform:scale(.97); box-shadow:var(--lift-1); }
 
 /* ---------- 1. first screen ---------- */
-.hm-hero { background:var(--deep); padding-top:calc(70px + var(--s6) + var(--s4)); }
+.home > .hm-hero { background:var(--deep); padding-top:calc(70px + var(--s6) + var(--s4)); }
 .hm-hero-g { row-gap:var(--s5); align-items:center; }
 .hm-hero h1 { font-size:inherit; line-height:1; font-stretch:75%; letter-spacing:-.015em; }
 .hm-num { display:block; font-size:var(--t-xl); line-height:.8; color:var(--gold); letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
@@ -40,15 +40,22 @@
 .hm-shot { margin:0; }
 .hm-shot figcaption { margin-top:var(--s2); font:500 var(--t-xs)/1.4 var(--text); color:rgb(241 235 210 / .86); }
 /* the shop page with the whole plant drawing, and the extension's whole card lying over its right edge */
-.hm-stage { position:relative; container-type:inline-size; }
-.hm-shop { position:relative; width:64%; margin:7cqw 0 0; background:var(--cream); color:var(--ink); border-radius:12px; overflow:hidden; box-shadow:var(--lift-1); }
+.hm-stage { display:grid; container-type:inline-size; }
+.hm-shop, .hm-card-shot { grid-area:1 / 1; align-self:start; }
+.hm-shop { position:relative; display:flex; flex-direction:column; justify-self:start; width:56%; margin-top:7cqw; background:var(--cream); color:var(--ink); border-radius:12px; overflow:hidden; box-shadow:var(--lift-1); }
 .hm-shop p { margin:0; }
-.hm-shop-bar { padding:2.4cqw 3.2cqw; padding-right:16cqw; background:#E9E0BD; font:800 max(12px,3.1cqw)/1.2 var(--display); font-stretch:85%; }
+.hm-shop-bar { padding:2.4cqw 3.2cqw; background:#E9E0BD; font:800 max(12px,3.1cqw)/1.2 var(--display); font-stretch:85%; }
 .hm-shop-bar span { display:block; font:500 max(11px,2.3cqw)/1.3 var(--text); }
 .hm-shop img { display:block; width:100%; height:auto; aspect-ratio:3/4; mix-blend-mode:multiply; }
 .hm-shop-item { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 1em; padding:2.4cqw 3.2cqw 3cqw; font:700 max(12px,3cqw)/1.25 var(--display); font-stretch:88%; }
 .hm-shop-item span + span { font:500 max(11px,2.6cqw)/1.25 var(--text); }
-.hm-card-shot { position:absolute; right:0; top:0; width:50%; height:auto; border-radius:calc(var(--card-r) / var(--card-w) * 50cqw); box-shadow:var(--lift-2); }
+/* the whole card, at close to its real size; its corners are cut to the card's own radius at this width */
+.hm-card-shot { --cw:56; position:relative; z-index:1; justify-self:end; width:calc(var(--cw) * 1cqw); height:auto; border-radius:calc(var(--card-r) / var(--card-w) * var(--cw) * 1cqw); box-shadow:var(--lift-2); }
+@media (max-width:767px) {
+  .hm-shop { width:58%; margin-top:0; }
+  .hm-shop-item { order:-1; padding-bottom:2.4cqw; } /* name and price above the drawing, so the card can cover the drawing's lower half */
+  .hm-card-shot { --cw:84; margin-top:44cqw; }
+}
 /* the entrance: the number, the lines, the sentence, the button and the picture, one after another, all done by 560 ms */
 .hm-hero [data-in] { animation:hm-rise .36s var(--ease) both; animation-delay:calc(var(--in) * 50ms); }
 @keyframes hm-rise { from { opacity:0; transform:translateY(16px); } }
@@ -103,34 +110,48 @@
 }
 
 /* ---------- 3. how it decides ---------- */
-.hm-say { --edge:var(--paper); background:var(--paper); color:var(--ink); padding-bottom:0; }
+.hm-say { --edge:var(--paper); background:var(--paper); color:var(--ink); }
+.hm-say .g { row-gap:var(--s5); }
 .hm-say a { color:var(--ink); }
 .hm-say a:hover { color:var(--field-3); }
 .hm-say :focus-visible { outline-color:var(--field-3); }
-.hm-big { margin:0; font:800 var(--t-m)/1.12 var(--display); font-stretch:80%; letter-spacing:-.005em; text-wrap:pretty; }
-.hm-mark { display:inline-block; padding:0 .12em; border-radius:.1em; }
+/* the sum: own lists + federal list = the headline number */
+.hm-math { margin:0; display:grid; gap:var(--s1); font:500 var(--t-s)/1.35 var(--text); }
+.hm-term strong { display:block; font:800 var(--t-l)/.9 var(--display); font-stretch:76%; letter-spacing:-.01em; margin-bottom:var(--s1); }
+.hm-term.is-total strong { color:var(--field-4); }
+.hm-op { font:800 var(--t-m)/1 var(--display); color:var(--field-4); }
+@media (max-width:767px) {
+  /* one line per term: number on the left, words on the right, the + and = under the numbers */
+  .hm-math { row-gap:var(--s1); }
+  .hm-term { display:grid; grid-template-columns:2.4em 1fr; column-gap:var(--s2); align-items:baseline; }
+  .hm-term strong { margin:0; font-size:var(--t-m); }
+  .hm-op { width:1.6em; text-align:center; line-height:.8; }
+}
+.hm-big { margin:0; font:500 clamp(19px,1.5vw,23px)/1.5 var(--text); max-width:30em; text-wrap:pretty; }
+.hm-mark { display:inline-block; padding:0 .2em; border-radius:4px; font-weight:700; }
 .hm-mark.is-law { background:var(--flag); }
 .hm-mark.is-advice { background:var(--advice); }
-/* the record card hangs over the seam into the next section */
-.hm-record { position:relative; z-index:1; display:grid; margin:var(--s6) 0 calc(var(--s7) * -1); background:var(--cream); border-radius:16px; overflow:hidden; box-shadow:var(--lift-2); }
-.hm-record img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 30%; mix-blend-mode:multiply; }
-.hm-record > div { padding:var(--s4) var(--s3); align-self:center; }
-.hm-record h2 { font-size:var(--t-m); line-height:1; margin-bottom:var(--s2); }
-.hm-record p { margin:var(--s1) 0; font-size:var(--t-s); }
+.hm-record { position:relative; z-index:1; background:var(--cream); border-radius:16px; padding:var(--s4) var(--s3); box-shadow:var(--lift-2); }
+.hm-record h3 { font:800 var(--t-m)/1 var(--display); font-stretch:78%; margin-bottom:var(--s2); }
+.hm-record p { margin:var(--s1) 0 0; font-size:var(--t-s); line-height:1.45; }
 .hm-record a { display:inline-block; padding:2px 0; }
-@media (pointer:coarse) { .hm-record p { margin:var(--s2) 0; } .hm-record a { padding:calc(23px - .8em) 0; margin:calc(.8em - 23px) 0; } }
-@media (max-width:767px) { .hm-record img { aspect-ratio:4/3; object-fit:cover; object-position:50% 35%; } }
+@media (pointer:coarse) { .hm-record p { margin:var(--s2) 0 0; } .hm-record a { padding:calc(23px - .8em) 0; margin:calc(.8em - 23px) 0; } }
 @media (min-width:768px) {
-  .hm-big { grid-column:1 / span 10; }
-  .hm-record { grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:var(--gut); }
-  .hm-record img { grid-column:1 / span 4; height:auto; aspect-ratio:1; }
-  .hm-record > div { grid-column:6 / span 6; padding:var(--s5) 0; }
+  .hm-math { grid-column:1 / -1; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr); column-gap:var(--s4); align-items:start; }
+  .hm-op { font-size:var(--t-l); line-height:.9; }
+  .hm-term { max-width:15em; }
+  .hm-big { grid-column:1 / span 5; align-self:start; padding-top:var(--s3); }
+  /* the record card hangs over the seam into the packets */
+  .home > .hm-say { padding-bottom:0; }
+  .hm-record { grid-column:7 / -1; grid-row:2 / span 2; margin-bottom:calc(var(--s7) * -1); padding:var(--s5); }
 }
 
 /* ---------- 4. seed packets ---------- */
-.hm-row { --edge:var(--deep); background:var(--deep); padding-top:calc(var(--s7) + var(--pad)); }
+.hm-row { --edge:var(--deep); background:var(--deep); }
+@media (min-width:768px) { .home > .hm-row { padding-top:calc(var(--s7) + var(--pad)); } }
 .hm-packets { list-style:none; margin:var(--s5) 0 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s4) var(--gut); }
 @media (min-width:900px) { .hm-packets { grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--s5) var(--gut); } }
+
 .hm-packet { position:relative; display:flex; flex-direction:column; height:100%; background:#FBF3D4; color:var(--ink); text-decoration:none; border-radius:0 0 14px 14px; box-shadow:var(--lift-1); transition:transform .2s var(--ease), box-shadow .2s var(--ease); }
 .hm-packet::before { content:""; position:absolute; left:0; right:0; top:-9px; height:10px; background:conic-gradient(from 135deg at 50% 0,#FBF3D4 90deg,transparent 0) 50% 0/20px 10px repeat-x; }
 @media (hover:hover) and (pointer:fine) { .hm-packet:hover { color:var(--ink); transform:translateY(-4px); box-shadow:var(--lift-2); } }
@@ -143,24 +164,31 @@
 .hm-packet-says.is-advice { background:var(--advice); }
 .hm-packet-says::before { display:inline-block; margin-right:.45em; content:"▲"; font-size:.8em; }
 .hm-packet-says.is-advice::before { content:"◆"; }
+@media (max-width:599px) {
+  .hm-packets { grid-template-columns:1fr; gap:var(--s3); }
+  .hm-packet { display:grid; grid-template-columns:36% 1fr; grid-template-rows:1fr auto; }
+  .hm-packet img { grid-row:1 / 3; height:100%; min-height:132px; aspect-ratio:auto; border-radius:0 0 0 14px; }
+  .hm-packet-name { align-self:end; text-align:left; padding:var(--s3) var(--s2) var(--s2); }
+  .hm-packet-says { border-radius:0 0 14px 0; font-size:15px; }
+}
 .hm-credit { margin:var(--s4) 0 0; font-size:var(--t-xs); color:rgb(241 235 210 / .86); }
 
 /* ---------- 5. where you shop, and what to plant instead ---------- */
 .hm-act { --edge:var(--leaf); background:var(--leaf); }
-.hm-act .g { row-gap:var(--s6); align-items:center; }
-.hm-act h3 { margin-top:var(--s6); font-size:var(--t-m); line-height:1; font-stretch:78%; }
+.hm-act .g { row-gap:var(--s5); align-items:center; }
+.hm-act h3 { font-size:var(--t-l); line-height:.94; font-stretch:76%; letter-spacing:-.01em; }
+.hm-native-text { margin-top:var(--s5); }
 .hm-act-go { display:flex; flex-wrap:wrap; gap:var(--s2); margin:var(--s4) 0 0; }
 .hm-act .btn.alt { background:var(--deep); }
 @media (hover:hover) and (pointer:fine) { .hm-act .btn.alt:hover { background:var(--paper); color:var(--ink); } }
-.hm-pair { display:grid; }
-.hm-card .bs-root { box-shadow:var(--lift-2); font-size:17px; padding:var(--s4) var(--s3) var(--s6); }
+.hm-card .bs-root { box-shadow:var(--lift-2); font-size:17px; padding:var(--s4) var(--s3) var(--s3); }
 .hm-card .bs-brand { font-size:22px; }
 .hm-card .bs-plant { font-size:16px; }
 .hm-card .bs-plant em { font-size:26px; line-height:1.15; }
 .hm-card .bs-verdict { padding:var(--s2); }
 .hm-card .bs-head { font-size:24px; line-height:1.05; }
 .hm-card .bs-reason, .hm-card .bs-note { font-size:16px; opacity:1; }
-.hm-swap { position:relative; z-index:1; margin:calc(var(--s4) * -1) 0 0 var(--s5); background:var(--gold); color:var(--ink); border-radius:16px; padding:var(--s4); box-shadow:var(--lift-2); }
+.hm-swap { position:relative; background:var(--gold); color:var(--ink); border-radius:16px; padding:var(--s4); box-shadow:var(--lift-2); }
 .hm-swap p { margin:0; font:700 var(--t-s)/1.2 var(--display); }
 .hm-swap ul { list-style:none; padding:0; margin:var(--s2) 0; }
 .hm-swap li a { display:block; padding:2px 0; color:var(--ink); text-decoration:none; font:800 clamp(24px,2vw,30px)/1.1 var(--display); font-stretch:78%; letter-spacing:-.005em; }
@@ -169,10 +197,10 @@
 .hm-swap :focus-visible { outline-color:var(--ink); }
 .hm-swap .hm-swap-note { font:500 var(--t-xs)/1.4 var(--text); }
 @media (min-width:768px) {
-  .hm-act-text { grid-column:1 / span 5; }
-  .hm-pair { grid-column:7 / -1; grid-template-columns:repeat(6,minmax(0,1fr)); column-gap:var(--gut); }
-  .hm-card { grid-column:1 / -1; grid-row:1; }
-  .hm-swap { grid-column:3 / -1; grid-row:2; margin:calc(var(--s5) * -1) 0 0; }
+  .hm-act .g { row-gap:var(--s7); }
+  .hm-act-text, .hm-native-text { grid-column:1 / span 5; margin:0; }
+  .hm-card, .hm-swap { grid-column:7 / -1; }
+  .hm-swap { padding:var(--s5); }
 }
 
 /* ---------- 6. closing ---------- */
