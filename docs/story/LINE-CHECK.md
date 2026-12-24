@@ -727,4 +727,6 @@ No headline number and no video line changed.
 | Write-up line 23, /method, Q&A 22 (new) | Nothing about whose advice it is | 35 of the 189 are there only because of the state agriculture department's own weed ratings, which it says "are not laws, but are policy guidelines" |
 | Home page, under the state picker | "457 plants on 4 official lists" | "457 plants on 4 lists (3 from government, 1 from the California Invasive Plant Council)". Other states just say how many lists |
 | Tree of heaven's swap note (site and extension) and /method, the link to Dr. Huebner's study | "soil under decomposing tree of heaven wood held back seedlings for at least 18 months" | "in greenhouse pots, soil from under tree of heaven wood that had rotted for 18 months lowered sprouting and growth for 2 of 3 native plants" |
+| Sugargum's card in California | "Syzygium nervosum", a different tree that USDA files the name under | "Eucalyptus cladocalyx", the plant Cal-IPC lists. The California counts didn't change |
+| Write-up line 105 | 36 have no USDA page of their own | 37, with sugargum |
 

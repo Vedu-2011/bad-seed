@@ -117,7 +117,7 @@ Counted again from the files on Dec 23, not copied from other docs.
 | Number | Source |
 | --- | --- |
 | 457 California plants on 4 lists | `scripts/california-count.mjs`: different plants on rows for CA plus the federal list, without the 76 that are only on a watch list. Home shows the same |
-| 85 lists, 48 states and D.C., 6,317 rows, 1,392 plants on a list (1,794 in the file) | same file |
+| 85 lists, 48 states and D.C., 6,317 rows, 1,392 plants on a list (1,795 in the file) | same file |
 | 77 lists read Dec 20, 8 read Dec 23 (and 20 Wisconsin rows) | same file, `read_on` on every row. 2,320 rows come from lists that print no date |
 | 13 states with a quoted line that stops sales | same file; `/method` prints the same |
 | 6 of 74 listings, 3 of 6 shops | `public/data/audit-public.json` |

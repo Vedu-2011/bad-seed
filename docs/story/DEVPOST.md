@@ -102,7 +102,7 @@ All code and all data processing were built during the event. First commit: Dec 
    federal noxious weed list. Each row keeps its source link, the date the list prints (if it prints one), the day I read it, and
    what it legally does (sale ban, allowed with rules, on a law list, or advice only). That's 6,317 rows covering 1,392 plants.
 2. **Names.** Almost every plant in the app is matched to its [USDA PLANTS database](https://plants.usda.gov) symbol, with synonyms and common
-   names. (36 have no USDA page of their own, so I use the list's name.) The name reader strips sizes, pot numbers and prices, handles
+   names. (37 have no USDA page of their own, so I use the list's name.) The name reader strips sizes, pot numbers and prices, handles
    "Barberry, Japanese" style names, and says "Can't tell" when it sees that a name fits more than one plant.
 3. **Verdicts.** One pure function decides the verdict for (plant, state). The website and the extension run the same code: the
    extension bundles the data at build time, so checks happen on your computer.

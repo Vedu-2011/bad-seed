@@ -49,6 +49,22 @@ describe("wrong matches", () => {
     expect(v("Viburnum plicatum", "MD").reason).toContain("only some kinds");
   });
 
+  // USDA files Eucalyptus cladocalyx under Syzygium nervosum, a different tree. Cal-IPC lists the eucalyptus.
+  it("sugargum is Eucalyptus cladocalyx, on California's watch list, and never Syzygium nervosum", () => {
+    for (const name of ["sugargum", "Sugar gum", "Eucalyptus cladocalyx", "Sugargum 5 Gal."]) {
+      const x = v(name, "CA");
+      expect(x.name, name).toBe("Eucalyptus cladocalyx");
+      expect(x.rung, name).toBe("ADV");
+      expect(chipWords(x), name).toBe("On California's invasive plant watch list (advice, not a law)");
+    }
+    expect(hasUsdaPage(v("sugargum", "CA").usda_symbol!)).toBe(false);
+    for (const name of ["Syzygium nervosum", "Cleistocalyx nitidus", "Daly River satinash"]) {
+      expect(v(name, "CA").name, name).toBe("Syzygium nervosum");
+      expect(v(name, "CA").rung, name).toBe("NL");
+    }
+    expect(rowOf("CA", "Eucalyptus cladocalyx")).toHaveLength(1);
+  });
+
   it("Iowa's guide prints two names that don't belong together, so the native plants aren't flagged", () => {
     for (const n of ["Diervilla lonicera", "Euonymus occidentalis", "Senna lindheimeriana"]) expect(v(n, "IA").entries, n).toHaveLength(0);
   });

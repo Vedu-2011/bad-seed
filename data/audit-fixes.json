@@ -41,9 +41,11 @@
     {"id": "x-campanula-cervicaria", "accepted_name": "Campanula cervicaria", "synonyms": [], "common_names": ["bristly bellflower"]},
     {"id": "x-celastrus-loeseneri", "accepted_name": "Celastrus loeseneri", "synonyms": ["Celastrus rosthornianus"], "common_names": ["Asian loeseneri bittersweet"]},
     {"id": "x-ternstroemia-gymnanthera", "accepted_name": "Ternstroemia gymnanthera", "synonyms": [], "common_names": []},
-    {"id": "x-orobanche-cumana", "accepted_name": "Orobanche cumana", "synonyms": [], "common_names": ["sunflower broomrape"]}
+    {"id": "x-orobanche-cumana", "accepted_name": "Orobanche cumana", "synonyms": [], "common_names": ["sunflower broomrape"]},
+    {"id": "x-eucalyptus-cladocalyx", "accepted_name": "Eucalyptus cladocalyx", "synonyms": [], "common_names": ["sugargum", "sugar gum"]}
   ],
   "names": {
+    "SYNE2": {"drop": ["Eucalyptus cladocalyx", "sugargum"]},
     "HIPI2": {"commons": ["kingdevil"]},
     "SOLAN": {"drop": ["nightshade"]},
     "x-undaria-pinnatifida": {"drop": ["wakame"]},
@@ -115,7 +117,8 @@
     {"state": "WA", "list_name": "Washington Invasive Species Council Priority Species", "symbol": "SPDE2", "set": {"limits": ["The page says “There are four species present in Washington; all are listed as Class A noxious weeds.” It doesn’t name this one. The state’s noxious weed list does."]}},
     {"state": "WA", "list_name": "Washington Invasive Species Council Priority Species", "symbol": "SPPA", "set": {"limits": ["The page says “There are four species present in Washington; all are listed as Class A noxious weeds.” It doesn’t name this one. The state’s noxious weed list does."]}},
     {"state": "WI", "list_name": "Wisconsin NR 40 Invasive Plant List", "symbol": "MYSP2", "set": {"limits": []}},
-    {"state": "IN", "list_name": "Indiana Invasive Species Council Official Invasive Plant List", "symbol": "MISCA", "set": {"usda_symbol": "MIGI2", "limits": [], "one_kind": null, "variety_only": null}}
+    {"state": "IN", "list_name": "Indiana Invasive Species Council Official Invasive Plant List", "symbol": "MISCA", "set": {"usda_symbol": "MIGI2", "limits": [], "one_kind": null, "variety_only": null}},
+    {"state": "CA", "list_name": "Cal-IPC Inventory and Watch List", "symbol": "SYNE2", "set": {"usda_symbol": "x-eucalyptus-cladocalyx"}}
   ],
   "drop": [
     {"state": "IA", "list_name": "Iowa DNR Forest Invasive Species Guide", "symbol": "DIERV", "why": "The page prints Bush Honeysuckle next to Diervilla, a native plant. Iowa's Lonicera row covers bush honeysuckle."},

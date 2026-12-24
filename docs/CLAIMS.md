@@ -49,7 +49,7 @@ sentence by sentence; every line is in `docs/story/LINE-CHECK.md`.
 | 4 plant lists behind the 457, checked Dec 20, 2026 | S2 | Recount: 4 lists for CA + US; `as_of` 2026-12-20 in the bundle. 84 of the 457 are only on the federal list, or on it and the watch list | PROVEN |
 | 85 lists | D48, D77, D92, R25 | Recount: 85 different state + list names. README.md:16. `app/method/page.tsx` prints the same count | PROVEN |
 | 6,317 list rows | D77, D94 | Recount: `entries` = 6,317 | PROVEN |
-| 1,392 plants on the lists | D103 | Recount: distinct `usda_symbol` in `entries` = 1,392. The other 402 of the 1,794 in `taxa` are on no list, such as native swaps | PROVEN |
+| 1,392 plants on the lists | D103 | Recount: distinct `usda_symbol` in `entries` = 1,392. The other 403 of the 1,795 in `taxa` are on no list, such as native swaps | PROVEN |
 | 48 states and Washington, D.C. | D78, D100, D211, R25 | Recount: 49 places, no AZ or MA. `tests/counts-and-dates.test.ts:18` | PROVEN |
 | Arizona and Massachusetts get the federal list only, and the app says so | D78, D178 | `tests/federal-only.test.ts:20-22`; `app/method/page.tsx:150` | PROVEN |
 | ...because I couldn't read their current official lists | D79 | `data/state-lists.json:519-541` (`not_loaded`, with the sites tried) | PROVEN |
@@ -60,7 +60,7 @@ sentence by sentence; every line is in `docs/story/LINE-CHECK.md`.
 | Minnesota's noxious weed list is in the checker; its separate list of prohibited water plants isn't yet | D176-177 | `bundle.json` → `missing_lists.MN` (Minnesota Rules, part 6216.0250, not loaded); the noxious weed list is loaded: `tests/minnesota.test.ts` | PROVEN |
 | "Many list entries are advice, not law" | D149 | Recount: 3,210 of the 6,317 rows are on advice lists (77 of them, all Indiana's, also cite a state rule I haven't read, so that list's line says "a state rule may apply"). The old wording, "most lists", was wrong: it is 27 of 85 lists | PROVEN |
 | Each row says what it legally does: sale ban, law list, advice, seed law | D93-94 | Recount: every row has `legal_effect` and `list_kind`; `lib/copy.ts:9-15` | PROVEN |
-| Almost every plant has a USDA symbol, with synonyms and common names; 36 have no USDA page | D95-96 | Recount: `taxa` in the bundle, each keyed by its USDA symbol, or by `x-` and the list's name for 36 | PROVEN |
+| Almost every plant has a USDA symbol, with synonyms and common names; 37 have no USDA page | D95-96 | Recount: `taxa` in the bundle, each keyed by its USDA symbol, or by `x-` and the list's name for 37 | PROVEN |
 | Each list is linked in the README | D211 | README.md "Sources": 85 list lines | PROVEN |
 | Every flagged answer shows its list, link and **date** | D77, R6, S2 | All 6,317 rows have the day I read them (`read_on`), and the card prints it, plus the list's own date when there is one (`lib/copy.ts:107-110`, `tests/counts-and-dates.test.ts`). 2,320 rows have no printed date | PROVEN |
 | Each row keeps the date the list prints (if it prints one) and the day I read it | D93 | Same proof as the row above | PROVEN |
