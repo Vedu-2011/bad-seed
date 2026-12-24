@@ -44,7 +44,7 @@ So the listing is where the buyer picks the plant, often from a seller in anothe
 - **Four of the ten (1, 2, 3 and 5) come from one research group** (Bethany Bradley's lab at UMass Amherst). They are not four independent
   checks. Sources 4, 6, 7 and 8 are from four other groups.
 - **I read only the abstracts of 3, 5 and 6.** I use only what the abstracts say.
-- **Source 1 also cuts the other way.** Its authors say state rules "effectively reduce within-state invasive plant sales", because a smaller share of regulated plants is for sale and most offers come from outside the states that regulate them. So sellers inside a state mostly follow its list. The gap is across state lines.
+- **Source 1 also cuts the other way.** Its authors say state rules "effectively reduce within-state invasive plant sales", because a smaller share of regulated plants is for sale and most offers come from outside the states that regulate them. So inside a state, its rules seem to work. The gap is across state lines.
 
 ## The ten sources
 

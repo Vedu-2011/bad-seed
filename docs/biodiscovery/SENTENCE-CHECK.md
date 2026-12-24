@@ -50,6 +50,8 @@ doesn't show, and the two closing paragraphs. Checked words: `ECOLOGY-EVIDENCE.m
 
 ## What stays weak
 
+(As of job 700. Job fx4 800 below replaces the first and third lines.)
+
 - Five of the six papers were read as abstracts only.
 - Two sources (BioScience full text, USDA APHIS) were read through an AI page-reading tool because the sites refused a plain download.
 - Four of the eight sources come from one research group.
@@ -79,3 +81,35 @@ A fresh reviewer (Opus) opened the eight sources and attacked the new section. W
 Not changed, and why:
 - The reviewer said the heading "Plant one of these instead" on the result card is firmer than /method's caveat. That is the result page, which this job does not restyle or reword.
 - Gallery card `10-biology.png` still says "Sales help a plant take hold." (see above).
+
+## Job fx4 800 (Dec 24 2026): the full papers
+
+I read the free full copies (table in `ECOLOGY-EVIDENCE.md`), then rechecked every sentence that leans on a paper. Backups of the
+write-up files: `*.before-fx4-800` in `~/Hackathons/_data/biodiscovery/`.
+
+| # | Where | Old | New | Why |
+|---|---|---|---|---|
+| F1 | /method and devpost §1, source 1 "does not show" | "whether a plant was sold in a state that bans it" | removed; now "146 regulated species were on offer in a state that regulates them" | Wrong. The full paper reports this (p. 6). Row R7 above added the mistake, because only the abstract had been read |
+| F2 | /method and devpost §1 | "I did not find a study that checked this" (shops naming states they won't ship to) | "only 16% of the nursery offers it found on Google named states the shop won't ship to, and 4% labeled the plant as a problem" | Wrong. The same paper checked it (p. 5) |
+| F3 | same | "were still for sale, including 50% of state-regulated species" | "on offer from at least one seller between 2017 and 2019, including about half of the species a state or the federal government regulates" | The paper's 688 regulated species include federally regulated ones (p. 6). The abstract says "state-regulated" |
+| F4 | same | (missing) | "93% of the offers of regulated plants came from sellers outside the states that regulate them", and state rules "effectively reduce within-state invasive plant sales" | It cuts against the app's story, so it has to be said |
+| F5 | /method and devpost §1 | sales history predicted which plants established | kept, with the Québec study beside it: the link did not hold once related plants were accounted for | A test by another group (Lavoie et al. 2016, Table 3) |
+| F6 | /method and devpost §1 | (missing) | Dong et al. 2024, online sales in China | Another group; it also shows invasive plants were on offer less often |
+| F7 | same, source 8 | "Real purchases online, or a warning in a browser" | adds: 76 plant buyers near Minneapolis and St. Paul, about 4 in 10 did not bid less | From the authors' 2009 draft, not the journal version |
+| F8 | devpost opener | "About 80% … could be bought online" (news story) | "looked for 77 kinds … bought plant material for 82% of them", from the project's own page, "early results", "no published paper" | The original source behind the news story |
+| F9 | devpost, first count; §3; limit 2; rubric table | 23 of 36 (64%), one-shop test further down | one shop has 22 of the 36, 4 of 14 without it, and a 95% range of 8% to 83% that treats each shop as one group, beside the number | `scripts/shop_range.py`, `results/shop-range.json` |
+| F10 | devpost §1, §6, §8; science file | abstracts only for S1, S5, S16, S24, S25 | S1 and S29 in full; S30's main text; S25's 2009 draft; abstracts for S5, S16, S24 | True account of what was read |
+
+**The range by shop.** Without butterfly bush only 5 shops have a listing: 19 of 22, 1 of 7, 0 of 2, 3 of 4, 0 of 1. Whole shops redrawn: 7.7% to 83.3%.
+Survey-style, 4 degrees of freedom: 10% to 100%. Each listing alone: 48% to 78%. The 19.3% baseline is inside the shop range, so the listing share is
+not shown to beat the baseline at other shops. With butterfly bush: 61% to 92%.
+
+**What is weak now**
+
+- Three papers (sources 3, 5 and 6) are still abstracts only. Source 5 is free at the publisher, but the page asks for a human check, so a person has to open it.
+- Two sources were read through an AI page-reading tool.
+- Four of the ten sources come from one research group.
+- No source tests a warning on a shop listing.
+- 23 of 36 comes from 5 shops that I picked. Only more shops can narrow the range.
+- Gallery card `10-biology.png` still says "Sales help a plant take hold." After the Québec study that is firmer than the evidence. Truer: "Plants sold in more places were more likely to take hold." Images were outside this job.
+- The demo video says "The more often a plant is brought in and sold, the better its chance to take hold." That is the 2024 study's finding, stated without the Québec result.
