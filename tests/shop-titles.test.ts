@@ -246,6 +246,22 @@ describe("a name that only looks like a plant that is on no list", () => {
     expect(onPage(title)?.proposed_name).toBe(plant);
   });
 
+  // A common name that is one plant and a Latin name that is another: the Latin name must not hide the first, which may be on a list.
+  it.each([
+    "Canary Date Palm (Phoenix dactylifera)", "Phoenix dactylifera - Canary Date Palm", "Hill's Weeping Fig (Ficus benjamina)", "European Swamp Thistle (Cirsium muticum)", "Swamp Chinese Lantern (Quincula lobata)",
+    "Rough Milk Thistle (Silybum marianum)", "Small Hop Clover (Trifolium campestre) Seeds",
+  ])("%s gives two different plants, so it stays Can't tell", (title) => {
+    for (const m of [onSite(title), onPage(title)]) expect(m?.usda_symbol ?? null).toBeNull();
+  });
+
+  // A variety in quotes after such a name doesn't turn it into the plant whose name it holds.
+  it.each([
+    ["Cypressvine Morning-Glory 'Alba'", /^Ipomoea quamoclit/], ["\"Fresh\" Cypressvine Morning-Glory", /^Ipomoea quamoclit/], ["Arrowleaf Wild Buckwheat 'Alba'", /^Eriogonum compositum/], ["Feathertop Rhodes Grass 'Alba'", /^Chloris virgata/],
+    ["Sugarcane Plume Grass 'Alba'", /^Saccharum giganteum/], ["Canary Date Palm 'Compacta'", /^Phoenix canariensis/], ["Common Milk Thistle 'Alba'", null], ["Annual White Clover 'Snowball'", null],
+  ])("%s never names the shorter plant", (title, plant) => {
+    for (const m of [onSite(title), onPage(title)]) if (m?.usda_symbol) expect(m.proposed_name).toMatch(plant ?? /^no plant$/);
+  });
+
   it("the extension knows a listed plant's own name as well as the site does", () => {
     for (const read of [onSite, onPage]) expect(read("Creeping Water-Primrose Live Plant")?.proposed_name).toMatch(/^Ludwigia grandiflora/);
   });

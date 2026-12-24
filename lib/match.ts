@@ -379,7 +379,7 @@ function plainMatch(input: string, index: NameIndex): PlainMatch {
 }
 
 /** What one stretch of a title names. `sure` is false for a one-word name ("olive", "lily"), which can back up another name but never decide. */
-/** `not`: the words are another plant's whole name, one I don't answer with, though they hold the name of this plant ("Common Milk Thistle"). */
+/** `not`: the words are another plant's whole name, one I don't answer with, though they hold the name of this plant ("Common Milk Thistle"). `read` is this plant, or "" when the name is known to be another one. */
 interface Read { match: NameMatch; sure: boolean; not?: { read: string; meant: string[] } }
 
 /** Reads a stretch of a title that has to be a name from end to end, apart from the shop words around it. */
@@ -393,7 +393,7 @@ function readStretch(words: string[], index: NameIndex): Read | null {
   // "Annual White Clover Seed" is no "Annual" variety of white clover.
   if (match?.variety_text && anotherPlant([words, text.split(/\s+/)], match, index)) {
     const whole = index.shop && (wholeName(words, index.shop) ?? wholeName(text.split(/\s+/), index.shop));
-    return { match: notFound(text), sure: false, not: { read: match.proposed_name, meant: [whole?.symbol ?? [], whole?.kin ?? []].flat() } };
+    return { match: notFound(text), sure: false, not: { read: whole?.symbol ? "" : match.proposed_name, meant: [whole?.symbol ?? [], whole?.kin ?? []].flat() } };
   }
   if (match) return { match, sure: key.includes(" ") || index.sureNames.has(key) };
   return candidates.length ? { match: severalPlants(text, candidates), sure: false } : null;
@@ -548,6 +548,8 @@ function titleMatch(input: string, index: NameIndex): NameMatch | null {
     if (!found || !row) return null;
     found = { ...found, cultivar_text: [found.cultivar_text, words.join(" ")].filter(Boolean).join(" / ") };
   }
+  // Another plant's whole name and a variety in quotes ("Cypressvine Morning-Glory 'Alba'"): never the plant whose name it holds.
+  if (!found && known.length === 1 && known[0].not) return shopTitle(input, index) ?? notFound(input);
   // One name and nothing but shop words: whatever that name says, even "Can't tell" ("Burning bush starter", "Native burning bush, potted").
   const answer = found ?? (known.length === 1 && (known[0].match.candidates || known[0].match.near || known[0].match.kind_of) ? known[0].match : null);
   if (!answer || !answer.usda_symbol || !quoted) return answer;
