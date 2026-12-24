@@ -9,12 +9,13 @@ import { chipWords, todayISO } from "../lib/dates";
 import { entryWords } from "../lib/copy";
 import { compactBundle, expandBundle } from "../lib/ext-bundle";
 import { caLawSplit, coverageFor, splitFor, statsFor } from "../lib/stats";
+import { shop } from "./shop-names";
 
 // Job ck7 040: Cal-IPC says its Watch plants “are not currently invasive in California”, so the headline leaves out plants that are only there.
 const read = (f: string) => JSON.parse(fs.readFileSync(`public-data/live/${f}`, "utf8"));
 const bundle = DataBundle.parse(read("bundle.json"));
 const lists = read("lists.json");
-const index = buildIndex(bundle.taxa, read("names_other.json") as NameOnly[]);
+const index = buildIndex(bundle.taxa, read("names_other.json") as NameOnly[], undefined, shop);
 const today = todayISO();
 const ca = (name: string) => verdictFor(name, "CA", bundle, index);
 const WATCH = "On California's invasive plant watch list (advice, not a law)";

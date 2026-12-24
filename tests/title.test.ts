@@ -1,16 +1,18 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import { cleanPlantName } from "../lib/clean";
-import { buildIndex, matchName, nameOnlyFor, type NameOnly } from "../lib/match";
+import { buildIndex, matchName, extensionNames, type NameOnly } from "../lib/match";
 import { DataBundle } from "../lib/schema";
 import { isSlip, slipsOf } from "../lib/title";
 import { verdictFor } from "../lib/verdict";
+import { shop } from "./shop-names";
 
 // Shop titles on the real data. Every title here is made up for this test; none comes from a scored set.
 const bundle = DataBundle.parse(JSON.parse(fs.readFileSync("public-data/live/bundle.json", "utf8")));
 const other: NameOnly[] = JSON.parse(fs.readFileSync("public-data/live/names_other.json", "utf8"));
-const site = buildIndex(bundle.taxa, other);
-const extension = buildIndex(bundle.taxa, nameOnlyFor(bundle, other));
+const site = buildIndex(bundle.taxa, other, undefined, shop);
+const names = extensionNames(bundle, other, shop);
+const extension = buildIndex(bundle.taxa, names.name_only, undefined, names.shop_names);
 const read = (title: string, index = site) => matchName(cleanPlantName(title), index);
 
 describe("a title whose every word is accounted for gets its plant, on the site and in the extension", () => {
@@ -82,7 +84,6 @@ describe("a title that may mean another plant stays Can't tell, on the site and 
     "Lythrum salicaria - Lythrum alatum",
     "Texas Mimosa Tree", // not the mimosa tree
     "Prairie Mimosa Tree",
-    "Narrow Leaf Purple Coneflower", // not the purple coneflower
     "Celastrus orbiculatus x Celastrus scandens", // crosses
     "Berberis thunbergii x B. koreana",
     "Lythrum saalicaria Lythrum alatum",

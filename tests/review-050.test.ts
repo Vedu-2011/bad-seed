@@ -5,11 +5,12 @@ import { buildIndex, nameCheckFor, type NameOnly } from "../lib/match";
 import { verdictFor } from "../lib/verdict";
 import { checkList } from "../lib/check";
 import { quotedOf, replaceItem, splitList } from "../lib/clean";
+import { shop } from "./shop-names";
 
 // Job 050: one block per finding in docs/reviews/codex-rereview-040.md.
 const bundle = DataBundle.parse(JSON.parse(fs.readFileSync("public-data/live/bundle.json", "utf8")));
 const extra: NameOnly[] = JSON.parse(fs.readFileSync("public-data/live/names_other.json", "utf8"));
-const index = buildIndex(bundle.taxa, extra);
+const index = buildIndex(bundle.taxa, extra, undefined, shop);
 const check = nameCheckFor(index);
 const TODAY = "2026-12-20";
 const v = (name: string, state: string) => verdictFor(name, state, bundle, index, TODAY);

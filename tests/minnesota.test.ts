@@ -4,10 +4,11 @@ import data from "../data/state-lists.json";
 import { checkList } from "../lib/check";
 import { loadBundle, loadIndex } from "../lib/data";
 import { compactBundle, expandBundle } from "../lib/ext-bundle";
-import { indexFor, nameOnlyFor, type NameOnly } from "../lib/match";
+import { indexFor, extensionNames, type NameOnly } from "../lib/match";
 import { readPage } from "../lib/pagename";
 import { parseCsv } from "../lib/research";
 import { verdictFor } from "../lib/verdict";
+import { shop } from "./shop-names";
 
 // Job 130: the checker uses the same official Minnesota list as the /data page (data/research/state-lists.csv).
 const bundle = loadBundle();
@@ -86,7 +87,7 @@ describe("Minnesota's official noxious weed list", () => {
 
 describe("eastern burning bush is the native wahoo", () => {
   const other = JSON.parse(fs.readFileSync("public-data/live/names_other.json", "utf8")) as NameOnly[];
-  const ext = expandBundle(JSON.stringify(compactBundle({ ...bundle, name_only: nameOnlyFor(bundle, other) }, {}))).bundle;
+  const ext = expandBundle(JSON.stringify(compactBundle({ ...bundle, ...extensionNames(bundle, other, shop) }, {}))).bundle;
   const extIndex = indexFor(ext);
   it.each(["MN", "CA", "PA", "WI", "MA"])("%s: never reads as Euonymus alatus, on the site or in the extension", (st) => {
     for (const name of ["Eastern burning bush", "eastern burningbush", "Eastern Burning Bush", "Eastern Wahoo Burning Bush", "Wahoo Burning Bush", "Native Wahoo Burning Bush", "Native Eastern Burning Bush"]) {

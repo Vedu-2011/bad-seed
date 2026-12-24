@@ -5,12 +5,13 @@ import { buildIndex, type NameOnly } from "../lib/match";
 import { verdictFor, rungOfEntry } from "../lib/verdict";
 import { RUNG_LABEL, entryWords, isSeedOnly } from "../lib/copy";
 import { offeredStates } from "../lib/states";
+import { shop } from "./shop-names";
 
 // The real data (public-data/live). Each expectation below was read off the list row in lists.json.
 const bundle = DataBundle.parse(JSON.parse(fs.readFileSync("public-data/live/bundle.json", "utf8")));
 const extra: NameOnly[] = JSON.parse(fs.readFileSync("public-data/live/names_other.json", "utf8"));
 const swaps: Record<string, Record<string, string[]>> = JSON.parse(fs.readFileSync("public-data/live/swaps_by_state.json", "utf8"));
-const index = buildIndex(bundle.taxa, extra);
+const index = buildIndex(bundle.taxa, extra, undefined, shop);
 const v = (name: string, state: string) => verdictFor(name, state, bundle, index);
 const label = (name: string, state: string) => { const x = v(name, state); return RUNG_LABEL[x.rung](state, x.top); };
 

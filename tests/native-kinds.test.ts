@@ -3,18 +3,19 @@ import { describe, expect, it } from "vitest";
 import { fixCart } from "../lib/actions";
 import { loadBundle, loadIndex } from "../lib/data";
 import { compactBundle, expandBundle } from "../lib/ext-bundle";
-import { indexFor, matchName, nameOnlyFor, type NameOnly } from "../lib/match";
+import { indexFor, matchName, extensionNames, type NameOnly } from "../lib/match";
 import NATIVE_KINDS from "../lib/native-kinds.json";
 import { readPage } from "../lib/pagename";
 import { isSeedOnly } from "../lib/copy";
 import { stillListed } from "../lib/dates";
 import { STATE_NAMES } from "../lib/states";
 import { verdictFor } from "../lib/verdict";
+import { shop } from "./shop-names";
 
 // ck2 085: a page titled "Common Native Reed", botanical name "Phragmites australis subsp. americanus", read as the banned species.
 const bundle = loadBundle();
 const other: NameOnly[] = JSON.parse(fs.readFileSync("public-data/live/names_other.json", "utf8"));
-const ext = expandBundle(JSON.stringify(compactBundle({ ...bundle, name_only: nameOnlyFor(bundle, other) }, {}))).bundle;
+const ext = expandBundle(JSON.stringify(compactBundle({ ...bundle, ...extensionNames(bundle, other, shop) }, {}))).bundle;
 const both = [["site", bundle, loadIndex()], ["extension", ext, indexFor(ext)]] as const;
 const STATES = Object.keys(STATE_NAMES);
 const FLAGGED = ["BAN", "LAW", "VAR", "REG", "ADV"];

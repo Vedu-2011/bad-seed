@@ -270,13 +270,15 @@ function withSeeds(m: NameMatch): NameMatch {
   return { ...m, [m.cultivar_text ? "cultivar_text" : "variety_text"]: `${variety} seeds` };
 }
 
+/** `shop: false` leaves out the last step for shop titles (shopnames.ts). */
+interface ReadOptions { suggest?: boolean; shop?: boolean }
 /** Code decides the match. More than one candidate, or none → no match (never a guess). */
-export function matchName(input: string, index: NameIndex, opts: { suggest?: boolean } = {}): NameMatch {
+export function matchName(input: string, index: NameIndex, opts: ReadOptions = {}): NameMatch {
   if (NO_WORD.test(input)) return { input_text: input, proposed_name: "", usda_symbol: null, how: "none", confidence_note: "I couldn't find a plant with that name in my data." };
   return withSeeds(readName(input, index, opts));
 }
 
-function readName(input: string, index: NameIndex, opts: { suggest?: boolean }): NameMatch {
+function readName(input: string, index: NameIndex, opts: ReadOptions): NameMatch {
   const plain = plainMatch(input, index);
   // A name with nothing around it, and a kind of a plant my data doesn't have, are settled.
   if (plain.match && (plain.exact || plain.match.kind_of)) return plain.match;
@@ -289,7 +291,7 @@ function readName(input: string, index: NameIndex, opts: { suggest?: boolean }):
   // Part of the title is something I can't read ("Snake plant - English ivy"): it may be a second plant, so the other part doesn't decide.
   if (plain.match && titlePieces(withoutAuthorMarks(input.replace(QUOTED, " "))).length < 2) return plain.match;
   if (plain.candidates.length) return severalPlants(input, plain.candidates);
-  const shop = shopTitle(input, index);
+  const shop = opts.shop === false ? null : shopTitle(input, index);
   if (shop) return shop;
   const suggestion = opts.suggest === false ? undefined : suggestName(normalizeKey(input.replace(QUOTED, " ")), index);
   return {
@@ -699,11 +701,18 @@ function withTies(taxa: Taxon[], named: NameOnly[], other: NameOnly[]): NameOnly
   return [...out.values()];
 }
 
-/** The shop-title names the extension carries (shopnames.ts): for the plants it already knows, and food crops. */
-export function shopTableFor(bundle: Pick<DataBundle, "taxa">, nameOnly: NameOnly[], other: NameOnly[], shop: ShopNames): ShopTable {
+/** All the name data the extension carries on top of the lists: nameOnlyFor's plants, and shop-title names (shopnames.ts) for the plants it knows and food crops. */
+export function extensionNames(bundle: Pick<DataBundle, "taxa" | "entries">, other: NameOnly[], shop: ShopNames): { name_only: NameOnly[]; shop_names: ShopTable } {
+  const name_only = nameOnlyFor(bundle, other);
   const plants = [...bundle.taxa, ...other.map(([usda_symbol, accepted_name, , common_names]) => ({ usda_symbol, accepted_name, common_names }))];
   const nameOf = new Map([...shop.plants.map(([sym, name]): [string, string] => [sym, name]), ...plants.map((p): [string, string] => [p.usda_symbol, p.accepted_name])]);
-  return shopTable(plants, shop, (sym) => nameOf.get(sym) ?? "", new Set([...bundle.taxa.map((t) => t.usda_symbol), ...nameOnly.map(([sym]) => sym)]));
+  const shop_names = shopTable(plants, shop, (sym) => nameOf.get(sym) ?? "", new Set([...bundle.taxa.map((t) => t.usda_symbol), ...name_only.map(([sym]) => sym)]));
+  // A name of a plant the extension doesn't know ("narrow corncockle", "Orophaca sericea") must never be read as a variety of one it does.
+  const small = buildIndex(bundle.taxa, name_only, undefined, shop_names);
+  const owners = new Map<string, Set<string>>();
+  for (const [sym, name, synonyms, commons] of [...other, ...shop.plants]) for (const n of [name, ...synonyms, ...commons]) owners.set(n, (owners.get(n) ?? new Set()).add(sym));
+  const misread = [...owners].filter(([n, own]) => { const as = matchName(n, small, { suggest: false }).usda_symbol; return as && !own.has(as); }).map(([n]) => normalizeKey(n).replace(/ /g, ""));
+  return { name_only, shop_names: { ...shop_names, stop: [...new Set([shop_names.stop, ...misread])].join("|") } };
 }
 
 const cache = new WeakMap<DataBundle, NameIndex>();

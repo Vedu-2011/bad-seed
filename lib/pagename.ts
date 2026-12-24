@@ -46,7 +46,7 @@ function flippedTitle(title: string): string | null {
   return parts.length === 2 ? `${parts[1]} ${parts[0]}` : null;
 }
 
-export interface PageRead { name: string; from: "title" | "label" | "both" }
+export interface PageRead { name: string; from: "title" | "label" | "both"; /** The page's Latin name is another plant than the title seems to say: don't read the title with the shop step. */ disagree?: true }
 
 const IN_PARENS = /\([^)]*\)/g;
 const SYNONYM = /\bsyn\.?\s+[A-Z][a-z-]+ [a-z-]+/g;
@@ -71,13 +71,14 @@ const tidyLabel = (label: string) => cleanPlantName(label.replace(IN_PARENS, (m)
  *    ("Eastern Burning Bush" is really another species), a Latin name on the page has to agree. Not when the Latin name gives a
  *    subspecies or a variety that the turned title leaves out ("Privet, Chinese" and Ligustrum sinense 'Sunshine', which Florida exempts);
  * 2. the page's "Botanical Name" line, if the title backs it up (backsUp), with the title's one extra word kept as the variety;
- * 3. the title as written, so the card says "Can't tell".
+ * 3. the title as written. The last step for shop titles (shopnames.ts) may still read it, unless a Latin name on the page is another plant;
+ *    otherwise the card says "Can't tell".
  */
 export function readPage(s: PageSignals, index: NameIndex): PageRead | null {
   const title = productTitle(s);
   if (title === null) return null;
   const asWritten: PageRead = { name: cleanPlantName(title), from: "title" };
-  const plant = (name: string) => matchName(name, index, { suggest: false });
+  const plant = (name: string) => matchName(name, index, { suggest: false, shop: false });
   if (plant(asWritten.name).usda_symbol) return asWritten;
 
   const label = s.labelled ? tidyLabel(s.labelled) : null;
@@ -91,7 +92,10 @@ export function readPage(s: PageSignals, index: NameIndex): PageRead | null {
   }
   const symbol = label ? plant(label).usda_symbol : null;
   const extra = label && symbol ? backsUp(title, label, index.bySymbol.get(symbol)?.common_names ?? []) : null;
-  if (!label || extra === null) return asWritten;
+  if (!label || extra === null) {
+    const last = matchName(asWritten.name, index, { suggest: false });
+    return last.usda_symbol && latin.some((t) => epithet(t) !== epithet(last.proposed_name)) ? { ...asWritten, disagree: true } : asWritten;
+  }
   return extra ? { name: `${label} '${extra}'`, from: "both" } : { name: label, from: "label" };
 }
 

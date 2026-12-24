@@ -1,15 +1,16 @@
 import fs from "node:fs";
 import { loadBundle, loadIndex, loadStates } from "../lib/data";
 import { compactBundle, expandBundle } from "../lib/ext-bundle";
-import { indexFor, nameOnlyFor, type NameOnly } from "../lib/match";
+import { indexFor, extensionNames, type NameOnly } from "../lib/match";
 import { verdictFor } from "../lib/verdict";
+import { shop } from "./shop-names";
 
 /** Every common name of a listed plant where the site and the extension answer differently in these states. Split over files so they run at the same time. */
 export function disagreements(states: string[]): { names: number; bad: string[] } {
   const bundle = loadBundle();
   const index = loadIndex();
   const other: NameOnly[] = JSON.parse(fs.readFileSync("public-data/live/names_other.json", "utf8"));
-  const ext = expandBundle(JSON.stringify(compactBundle({ ...bundle, name_only: nameOnlyFor(bundle, other) }, {}))).bundle;
+  const ext = expandBundle(JSON.stringify(compactBundle({ ...bundle, ...extensionNames(bundle, other, shop) }, {}))).bundle;
   const extIndex = indexFor(ext);
   const names = [...new Set(bundle.taxa.flatMap((t) => t.common_names))];
   const bad: string[] = [];

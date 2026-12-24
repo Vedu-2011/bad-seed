@@ -58,7 +58,7 @@ export function shopTable(plants: Plant[], shop: ShopNames, nameOf: (sym: string
     if (!m) continue;
     const words = data.spelled.get(key) ?? [key];
     if (m.symbol && key === squash(nameOf(m.symbol))) continue; // a Latin name, which the other readers know
-    if (!m.symbol || !(keep.has(m.symbol) || crops.has(m.symbol))) { rest.push([key, words]); continue; }
+    if (!m.symbol || !(m.crop || keep.has(m.symbol) || crops.has(m.symbol))) { rest.push([key, words]); continue; }
     const lists = yes.get(m.symbol) ?? [[], []];
     lists[m.crop ? 1 : 0].push(key);
     yes.set(m.symbol, lists);
@@ -87,7 +87,7 @@ const MORE_SELLING = new Set(("raw coated uncoated treated untreated organic hei
   + "corm corms tuber tubers rhizome rhizomes root roots bare bareroot potted grafted dwarf semi semidwarf annual evergreen fresh variety cultivar lb lbs pound pounds oz ounce ounces acre bag packet packets "
   + "seed seeds bulb bulbs tree trees shrub shrubs vine vines plant plants plugs form multi stem live large small medium for of the a an and by").split(" "));
 /** The title sells something that isn't the plant, or more than one kind of plant. */
-const OTHER_GOODS = /\b(?:fertilizers?|feeders?|feed|food|kits?|treatments?|care|sprays?|soils?|mulch|bark|books?|signs?|hats?|traps?|repellents?|mycorrhizal|cages?|stakes?|trellis(?:es)?|gloves?|shirts?|labels|markers?|oils?|extract|soap|candles?|tea bags?|powder|dried|wreaths?|bouquets?|prints?|posters?|stickers?|ornaments?|pruners?|tools?|protection|control|insurance|gift|guide|mix|mixes|mixed|mixture|blends?|collections?|assortments?|assorted|combo|sampler|bundle|duo|trio|varieties|companion|inoculant|killer|resistant to|flavou?red|scented|colou?red|shaped|print|wood|lumber|chips|firewood|weathervane|statue|nectar|protectors?|plates?|planters?|seeders?|rollers?|ramps?)\b/i;
+const OTHER_GOODS = /\b(?:fertilizers?|feeders?|feed|food|kits?|treatments?|care|sprays?|soils?|mulch|bark|books?|signs?|hats?|traps?|repellents?|mycorrhizal|cages?|stakes?|trellis(?:es)?|gloves?|shirts?|labels|markers?|oils?|extract|soap|candles?|tea bags?|powder|dried|wreaths?|bouquets?|prints?|posters?|stickers?|ornaments?|pruners?|tools?|protection|control|insurance|gift|guide|mix|mixes|mixed|mixture|blends?|collections?|assortments?|assorted|combo|sampler|bundle|duo|trio|varieties|companion|inoculant|killer|resistant to|flavou?red|scented|colou?red|shaped|print|wood|lumber|chips|firewood|weathervane|statue|nectar|protectors?|plates?|planters?|seeders?|rollers?|ramps?|birdhouses?|(?:butterfly|bee|bird|bat|green) ?houses?)\b/i;
 /** Marks a title as the plant itself: after one of these the rest is a variety. */
 const SOLD_AS = /^(?:seeds?|bulbs?|corms?|tubers?|plants?|trees?|shrubs?|vines?|plugs?)$/i;
 /** Words that mark another kind of plant in front of a name, never just a variety. */
@@ -162,7 +162,7 @@ function meaningOf(key: string, index: ShopData): Meaning | undefined {
 const filler = (w: string) => isShopWord(w) || normalizeKey(w).split(" ").every((p) => MORE_SELLING.has(p));
 
 export function readShopTitle(input: string, quoted: string, index: ShopIndex, isLatinWord: (word: string) => boolean): ShopRead | null {
-  if (OTHER_GOODS.test(input) || meansOtherBefore(input) || SEPARATOR.test(input) && /[&+]|\band\b/i.test(input)) return null;
+  if (OTHER_GOODS.test(input) || /\bor\b/i.test(input) || meansOtherBefore(input) || SEPARATOR.test(input) && /[&+]|\band\b/i.test(input)) return null;
   const found = new Set<string>();
   const variety: string[] = quoted ? [quoted] : [];
   let soldAs = false;
