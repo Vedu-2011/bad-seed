@@ -168,6 +168,43 @@ export function spacedTwins(taxon: Taxon, input: string, index: NameIndex): stri
   return [...new Set(names.flatMap((key) => shared.get(key) ?? []))].filter((s) => s !== taxon.usda_symbol);
 }
 
+const kinCache = new WeakMap<NameIndex, Map<string, string[]>>();
+const genusOf = (taxon: Taxon): string => taxon.accepted_name.split(" ")[0];
+
+/** Plants in the same genera as the ones a shared name fits, whose own common name ends with that name ("yellow flag iris" for "iris"). */
+function kinOfKey(key: string, candidates: string[], index: NameIndex): string[] {
+  const cache = kinCache.get(index) ?? new Map<string, string[]>();
+  kinCache.set(index, cache);
+  const cached = cache.get(key);
+  if (cached) return cached;
+  const genera = new Set(candidates.flatMap((s) => { const t = index.bySymbol.get(s); return t ? [genusOf(t)] : []; }));
+  const kin = [...index.bySymbol.values()]
+    .filter((t) => genera.has(genusOf(t)) && !candidates.includes(t.usda_symbol) && t.common_names.some((c) => normalizeKey(c).endsWith(` ${key}`)))
+    .map((t) => t.usda_symbol);
+  cache.set(key, kin);
+  return kin;
+}
+
+/**
+ * More plants the person may mean by a shared name: USDA gives the bare name "iris" to two rare hybrids only, but a person who types
+ * "iris" may have yellow flag iris, which states list. Same genus only, so "lettuce" never brings in water lettuce.
+ * This is for showing choices; it never picks a plant.
+ */
+export function sharedNameKin(candidates: string[], input: string, index: NameIndex): string[] {
+  const words = normalizeKey(input).split(" ").filter(Boolean);
+  const kin = new Set<string>();
+  for (let start = 0; start < words.length; start++) {
+    for (let end = start + 1; end <= Math.min(words.length, start + MAX_SHARED_NAME_WORDS); end++) {
+      const key = words.slice(start, end).join(" ");
+      const found = lookup(key, index);
+      if (!found.many || !found.candidates.every((s) => candidates.includes(s))) continue;
+      for (const symbol of kinOfKey(key, found.candidates, index)) if (!candidates.includes(symbol)) kin.add(symbol);
+    }
+  }
+  return [...kin];
+}
+const MAX_SHARED_NAME_WORDS = 4;
+
 const MAX_SUGGEST_DISTANCE = 2;
 /** Edit distance, stopping early once it passes `max`. */
 function distance(a: string, b: string, max: number): number {

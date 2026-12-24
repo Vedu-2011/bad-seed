@@ -1,5 +1,5 @@
 import type { DataBundle, ListEntry, NameMatch, NoteLink, Rung, Taxon, Verdict, VerdictResult } from "./schema";
-import { matchName, indexFor, printsKind, spacedTwins, type NameIndex } from "./match";
+import { matchName, indexFor, printsKind, sharedNameKin, spacedTwins, type NameIndex } from "./match";
 import { adviceList, citesRule, effectOf, formatAsOf, isSeedOnly, phaseInFor, rungWords, EXEMPTIONS_MAY_APPLY } from "./copy";
 import { normalizeKey, type TwoReadings } from "./clean";
 import { dateSentence, stillListed, todayISO } from "./dates";
@@ -228,8 +228,8 @@ type Candidate = NonNullable<Verdict["candidates"]>[number];
  * so the ones this state lists go first: "Spurge" in Utah shows myrtle spurge, which Utah lists, before a spurge it doesn't.
  * `more` counts the listed plants that didn't fit, so the card can say so. `listed` counts every one this state lists.
  */
-interface Candidates { shown: Candidate[]; more: number; listed: number }
-const NO_CANDIDATES: Candidates = { shown: [], more: 0, listed: 0 };
+interface Candidates { shown: Candidate[]; more: number; listed: number; total: number }
+const NO_CANDIDATES: Candidates = { shown: [], more: 0, listed: 0, total: 0 };
 function candidatesByState(symbols: string[], state: string, bundle: DataBundle, index: NameIndex | undefined, today: string): Candidates {
   const all = symbols.flatMap((symbol) => {
     const name = index?.bySymbol.get(symbol)?.accepted_name ?? relativesFor(bundle).nameOf.get(symbol);
@@ -241,12 +241,16 @@ function candidatesByState(symbols: string[], state: string, bundle: DataBundle,
     const words = rungWords(rung, state, top, !hasStateRows(bundle, state));
     return [{ rung, candidate: { symbol, name, words: words.charAt(0).toLowerCase() + words.slice(1) } }];
   });
+  const strength = (rung: Rung): number => CANDIDATE_ORDER.indexOf(rung);
+  // A variety adds nothing when its own species is offered with an answer at least as strong ("Lupinus polyphyllus" and five of its varieties).
+  const kept = all.filter((r) => r.candidate.name.includes("×") || !all.some((o) => o !== r && r.candidate.name.startsWith(`${o.candidate.name} `) && o.candidate.name.includes(" ") && strength(o.rung) <= strength(r.rung)));
   // Array.sort is stable, so plants with the same answer keep the order the names file gives them.
-  const ranked = [...all].sort((a, b) => CANDIDATE_ORDER.indexOf(a.rung) - CANDIDATE_ORDER.indexOf(b.rung));
+  const ranked = [...kept].sort((a, b) => strength(a.rung) - strength(b.rung));
   return {
     shown: ranked.slice(0, MAX_CANDIDATES).map((r) => r.candidate),
     more: ranked.slice(MAX_CANDIDATES).filter((r) => r.rung !== "NL").length,
     listed: ranked.filter((r) => r.rung !== "NL").length,
+    total: ranked.length,
   };
 }
 
@@ -313,10 +317,11 @@ function verdictParts(match: NameMatch, state: string, bundle: DataBundle, index
   const base = { input_text: match.input_text, state };
   if (match.kind_of) return unknownKind(match, match.kind_of, state, bundle, index, today);
   if (!match.usda_symbol) {
-    const { shown: candidates, more } = match.candidates?.length ? candidatesByState(match.candidates, state, bundle, index, today) : NO_CANDIDATES;
+    const symbols = match.candidates?.length ? [...match.candidates, ...(index ? sharedNameKin(match.candidates, match.input_text, index) : [])] : [];
+    const { shown: candidates, more, total } = symbols.length ? candidatesByState(symbols, state, bundle, index, today) : NO_CANDIDATES;
     const near = match.near ? candidatesFor([match.near], state, bundle, index, today)[0] : undefined;
     const reason = near ? `${match.confidence_note} The shorter name means ${near.name}: ${near.words}.` : candidates.length
-      ? sharedNameReason(candidates, more, match.candidates?.length ?? 0, state)
+      ? sharedNameReason(candidates, more, total, state)
       : match.confidence_note;
     return {
       ...base, rung: "CT", result: "Can't tell", usda_symbol: null, name: "", common_name: "", entries: [], top: null, reason,
@@ -355,11 +360,11 @@ function verdictParts(match: NameMatch, state: string, bundle: DataBundle, index
   // "Saltcedar" is one plant to USDA, but lists print "salt cedar" for others. Where one of those is listed, "not on any list" would be wrong.
   if (listed === "NL" && !exempt.length && taxon && index) {
     const twins = spacedTwins(taxon, match.input_text, index);
-    const { shown, more, listed: twinsListed } = twins.length ? candidatesByState([match.usda_symbol, ...twins], state, bundle, index, today) : NO_CANDIDATES;
+    const { shown, more, total, listed: twinsListed } = twins.length ? candidatesByState([match.usda_symbol, ...twins], state, bundle, index, today) : NO_CANDIDATES;
     if (twinsListed) {
       return {
         ...base, rung: "CT", result: "Can't tell", usda_symbol: null, name: "", common_name: "", entries: [], top: null,
-        reason: sharedNameReason(shown, more, twins.length + 1, state), candidates: shown,
+        reason: sharedNameReason(shown, more, total, state), candidates: shown,
       };
     }
   }

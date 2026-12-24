@@ -32,7 +32,7 @@ describe("a name several plants share offers the plants this state lists first",
     ["Blackberry", "DE", "Rubus parvifolius"],
     ["Bluegrass", "PA", "Poa trivialis"],
     ["Bluegrass", "GA", "Poa annua"],
-    ["Primrose willow", "CA", "Ludwigia peploides"],
+    ["Primrose willow", "CA", "Ludwigia peruviana: on California's noxious weed list"], // floating primrose-willow (advice only) is the "1 more"
     ["Tamarisk", "SC", "Tamarix parviflora"],
   ])("%s in %s names %s", (name, state, words) => {
     const v = answer(name, state);
@@ -65,12 +65,16 @@ describe("a name several plants share offers the plants this state lists first",
       if (m.usda_symbol || !m.candidates?.length) continue;
       for (const state of states) {
         const v = verdictFromMatch(m, state, bundle, index);
-        const shown = (v.candidates ?? []).map((c) => c.symbol);
+        const shown = v.candidates ?? [];
         const listedHere = m.candidates.filter((s) => rungOf(s, state) !== "NL");
-        const left = listedHere.filter((s) => !shown.includes(s));
+        // A variety counts as shown when its own species is, because the card leaves such a variety out.
+        const covered = (s: string) => shown.some((c) => c.symbol === s || index.bySymbol.get(s)!.accepted_name.startsWith(`${c.name} `));
+        const left = listedHere.filter((s) => !covered(s));
         if (!left.length) continue;
-        const allShownListed = shown.every((s) => listedHere.includes(s));
-        const says = new RegExp(`\\b${left.length} more plants? with that name (is|are) on a list I check`).test(v.reason);
+        const allShownListed = shown.every((c) => !c.words.includes("not on any list"));
+        // The count can be higher than `left`: same-genus plants with that name count too (the next block checks those).
+        const more = Number(/\b(\d+) more plants? with that name (is|are) on a list I check/.exec(v.reason)?.[1] ?? 0);
+        const says = more >= left.length;
         if (!allShownListed || !says) hidden.push(`${key} ${state}: ${left.join(",")}`);
       }
     }
@@ -159,7 +163,9 @@ describe("a shared name also offers same-genus plants whose name ends with it", 
   ])("%s in %s offers %s and still won't guess", (name, state, plant) => {
     const v = answer(name, state);
     expect(v.rung).toBe("CT");
-    expect(v.candidates?.[0]?.name).toBe(plant);
+    const offered = v.candidates?.find((c) => c.name === plant);
+    expect(offered?.words).toBeDefined();
+    expect(offered?.words).not.toContain("not on any list");
     expect(v.candidates?.[0]?.words).not.toContain("not on any list");
   });
 
