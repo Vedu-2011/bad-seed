@@ -1,49 +1,27 @@
 "use client";
-import { useState, type MouseEvent } from "react";
-import s from "../verdict/verdict.module.css";
+import type { MouseEvent } from "react";
+import { RUN_CHECK_EVENT } from "./ListCheck";
 
-export interface SampleAnswer { name: string; words: string; icon: string; tone: "bad" | "warn" | "info" | "ok" | "na" }
 interface Props {
-  answers: SampleAnswer[];
-  stateName: string;
   /** The same garden on the full check page. The button is a plain link to it until this script runs. */
   href: string;
-  children: React.ReactNode;
+  /** id of the section that checks the sample garden on this page */
+  target: string;
 }
 
 /**
- * The sentence, the one button and the product picture. The button swaps the picture for the sample garden's real answers, worked out
- * when the site was built by the same checker the full page uses. The answers arriving one by one are the only thing that moves here.
+ * The first screen's one button. Without scripts it opens the full check with the sample garden filled in.
+ * With scripts it scrolls down to the sample garden and runs the check there, so the answer shows up right away.
  */
-export function HeroTry({ answers, stateName, href, children }: Props) {
-  const [open, setOpen] = useState(false);
+export function HeroTry({ href, target }: Props) {
   const tap = (e: MouseEvent<HTMLAnchorElement>) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return; // opening it in a new tab still works
-    if (!open) { e.preventDefault(); setOpen(true); }
-    else if (e.detail > 1) e.preventDefault(); // the second half of a double click must not jump down the page
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // opening it in a new tab still works
+    const el = document.getElementById(target);
+    if (!el) return;
+    e.preventDefault();
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+    window.dispatchEvent(new Event(RUN_CHECK_EVENT));
   };
-  return (
-    <>
-      <div className="hm-ask">
-        <p>Buying plants? Paste your list, or check a shop&apos;s plant page, and see which ones are on your state&apos;s noxious or invasive lists.</p>
-        <a className="btn" href={open ? "#check" : href} onClick={tap}>{open ? "Check my own list" : "Try a sample garden"}</a>
-      </div>
-      <div className="hm-shot" aria-live="polite">
-        {open ? (
-          <div className="hm-answers">
-            <h2>Sample garden in {stateName}</h2>
-            <ul>
-              {answers.map((a) => (
-                <li key={a.name}>
-                  <strong>{a.name}</strong>
-                  <span className={`${s.chip} ${s[a.tone]}`}><span aria-hidden="true">{a.icon}</span>{a.words}</span>
-                </li>
-              ))}
-            </ul>
-            <p>Not on a list doesn&apos;t mean harmless. <a href={href}>See the sources and what to plant instead</a></p>
-          </div>
-        ) : children}
-      </div>
-    </>
-  );
+  return <a className="btn" href={href} onClick={tap}>Try a sample garden</a>;
 }

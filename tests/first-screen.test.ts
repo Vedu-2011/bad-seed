@@ -13,7 +13,7 @@ import shot from "@/public/clips/card-shot.json";
 
 const h = homeData();
 const page = renderToStaticMarkup(createElement(Home));
-const hero = page.slice(page.indexOf('<section class="hm-hero"'), page.indexOf('<section class="hm-own"'));
+const hero = page.slice(page.indexOf('<section class="hm-hero"'), page.indexOf('<section class="hm-try"'));
 const words = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
 
 const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -41,7 +41,7 @@ describe("first screen", () => {
 
   it("leaves the forms for one scroll down", () => {
     expect(hero).not.toContain("<form");
-    expect(page.slice(page.indexOf('<section class="hm-own"'))).toContain("Check this plant");
+    expect(page.slice(page.indexOf('<section class="hm-try"'))).toContain("Check this plant");
   });
 });
 
@@ -102,9 +102,12 @@ describe("the answers the sample button shows on the page", () => {
       ]
     `);
   });
-  it("swap in for the picture: the picture is there first, and the link works with no script", () => {
-    expect(hero).toContain("card-wide.webp");
-    expect(hero).not.toContain("hm-answers");
+  it("are on the page with no script, right under the first screen, every row with its answer", () => {
+    expect(hero).toContain("card-full.webp");
+    const tryIt = page.slice(page.indexOf('<section class="hm-try"'), page.indexOf('<section class="hm-say"'));
+    expect(tryIt).toContain('data-run="done"');
+    for (const a of h.sample) { expect(words(tryIt)).toContain(a.name); expect(words(tryIt)).toContain(a.words); }
+    expect(tryIt.match(/data-tone="bad"/g)).toHaveLength(h.sample.filter((a) => a.tone === "bad").length);
   });
 });
 
@@ -112,13 +115,24 @@ describe("the packets", () => {
   it("each have a small drawing for phones", () => { for (const k of h.packets) expect(readFileSync(`public/clips/plates-small/${k.file}.webp`).length).toBeGreaterThan(5000); });
 });
 
-describe("nothing moves on scroll (Vedhanth, Dec 24: too many effects)", () => {
+describe("nothing moves on scroll (Vedhanth, Dec 24: too many effects, then: keep some effects)", () => {
   const css = readFileSync("app/home.css", "utf8"), pkg = JSON.parse(readFileSync("package.json", "utf8"));
   it("has no animation or 3D library", () => { for (const lib of ["gsap", "lenis", "three"]) expect({ ...pkg.dependencies, ...pkg.devDependencies }).not.toHaveProperty(lib); });
-  it("has no glow, blur, pinned scene or sideways gallery, and one short fade", () => {
-    expect(css).not.toMatch(/radial-gradient|blur\(|text-shadow|backdrop-filter|position:(fixed|sticky)|overflow-x:(auto|scroll)|scroll-snap/);
-    expect(css.match(/@keyframes/g)).toHaveLength(1);
-    expect(css).toMatch(/animation:hm-in \.18s/);
+  it("has no glow, blur, pinned scene, scroll-linked motion or sideways gallery", () => {
+    expect(css).not.toMatch(/radial-gradient|blur\(|text-shadow|backdrop-filter|position:(fixed|sticky)|overflow-x:(auto|scroll)|scroll-snap|animation-timeline|view-timeline/);
+  });
+  it("has only the entrance and the list check, and the entrance is over before 600 ms", () => {
+    expect([...css.matchAll(/@keyframes ([\w-]+)/g)].map((m) => m[1]).sort()).toEqual(["hm-land", "hm-rise", "hm-scan", "hm-stamp"]);
+    const ins = [...page.matchAll(/data-in="[^"]*" style="--in:(\d+)"/g)].map((m) => Number(m[1]));
+    const rise = css.match(/animation:hm-rise \.(\d+)s[^;]*;\s*animation-delay:calc\(var\(--in\) \* (\d+)ms\)/);
+    expect(ins.length).toBeGreaterThan(0);
+    expect(rise).not.toBeNull();
+    expect(Number(`0.${rise![1]}`) * 1000 + Math.max(...ins) * Number(rise![2])).toBeLessThan(600);
+  });
+  it("only animates transform and opacity", () => {
+    for (const [, body] of css.matchAll(/@keyframes [\w-]+ \{([^@]*?)\}\s*\n/g)) {
+      for (const [, prop] of body.matchAll(/([a-z-]+):/g)) expect(["opacity", "transform"]).toContain(prop);
+    }
   });
 });
 
@@ -134,11 +148,9 @@ describe("the card picture", () => {
     entries.forEach((e, i) => expect(sources[i]).toMatch(new RegExp(`Source: ${esc(e.list_name)}, ${esc(dateWords(e))}$`)));
   });
 
-  it("has the size the page says, wide and phone", () => {
-    for (const k of ["wide", "phone"] as const) {
-      const b = readFileSync(`public/clips/card-${k}.webp`);
-expect(webpSize(b)).toEqual({ width: shot[k].width, height: shot[k].height });
-      expect(hero).toContain(`width="${shot[k].width}" height="${shot[k].height}"`);
-    }
+  it("has the size the page says, and the whole card is in it", () => {
+    const b = readFileSync("public/clips/card-full.webp");
+    expect(webpSize(b)).toEqual({ width: shot.full.width, height: shot.full.height });
+    expect(hero).toContain(`width="${shot.full.width}" height="${shot.full.height}"`);
   });
 });

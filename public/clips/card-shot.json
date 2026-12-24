@@ -9,6 +9,11 @@
     "width": 720,
     "height": 543
   },
+  "full": {
+    "width": 720,
+    "height": 1185,
+    "radius": 14
+  },
   "words": [
     "Bad Seed",
     "I read this as: Scotch Broom",

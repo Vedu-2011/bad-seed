@@ -1,6 +1,6 @@
 // The home page's hero picture: a real screenshot of the extension's card on the made-up demo shop.
 // Loads the extension from public/bad-seed-extension.zip in Playwright's own Chromium, presses "Check this page", and crops the picture.
-// Writes public/clips/card-wide.webp, public/clips/card-phone.webp and public/clips/card-shot.json (the words that were on the card).
+// Writes public/clips/card-full.webp (the whole card, used on the home page), card-wide.webp, card-phone.webp and public/clips/card-shot.json (the words that were on the card).
 // Rerun it after the card, the lists or the demo shop change; tests/first-screen.test.ts fails when the picture is out of date.
 // usage: PW=<folder with playwright in node_modules> node scripts/card-shot.mjs http://localhost:3063
 import { createRequire } from "node:module";
@@ -56,9 +56,12 @@ try {
   // wide: the plant's picture and the card, down to the second list. phone: the card alone, down to the first list.
   const wide = await crop(plate.x - PAD, box.y - PAD, 1440, sources[1] + GAP, "card-wide.webp");
   const phone = await crop(box.x, box.y, box.x + box.width, sources[0] + GAP, "card-phone.webp");
+  // full: the whole card, top to bottom, nothing cut (the pilot home page lays it over the plate; its corners are rounded there in CSS).
+  const full = await crop(box.x, box.y, box.x + box.width, box.y + box.height, "card-full.webp");
+  const radius = await card.evaluate((c) => getComputedStyle(c.shadowRoot?.querySelector(".bs-root") ?? c).borderTopLeftRadius);
   const words = await card.evaluate((c) => { const k = c.cloneNode(true); k.querySelectorAll("select, button").forEach((e) => e.remove()); return Array.from(k.children, (e) => e.textContent.replace(/\s+/g, " ").trim()).filter(Boolean); });
   const size = ({ width, height }) => ({ width, height });
-  fs.writeFileSync("public/clips/card-shot.json", JSON.stringify({ plant: PLANT, state: STATE, wide: size(wide), phone: size(phone), words }, null, 2) + "\n");
+  fs.writeFileSync("public/clips/card-shot.json", JSON.stringify({ plant: PLANT, state: STATE, wide: size(wide), phone: size(phone), full: { ...size(full), radius: parseFloat(radius) || 0 }, words }, null, 2) + "\n");
   console.log(fs.readFileSync("public/clips/card-shot.json", "utf8"), wide.size, phone.size, "bytes");
 } finally {
   await ctx.close();
