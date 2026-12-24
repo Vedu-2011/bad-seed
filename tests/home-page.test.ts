@@ -45,7 +45,7 @@ describe("home page answers come from the checker", () => {
   it("says so when a list only has the plant on its watch part", () => {
     const i = items.findIndex(({ v }) => v.top?.watch);
     expect(i, "the sample has a watch-list plant").toBeGreaterThan(-1);
-    items.forEach(({ v }, n) => expect(words(rows[n]).includes("(on watch)")).toBe(v.entries.length > 0 && v.entries.some((e) => v.entries.filter((x) => x.list_name === e.list_name).every((x) => x.watch))));
+    items.forEach(({ v }, n) => expect(words(rows[n]).includes("(watch only)")).toBe(v.entries.length > 0 && v.entries.some((e) => v.entries.filter((x) => x.list_name === e.list_name).every((x) => x.watch))));
   });
   it("says 'not on any list' only for a plant that is on none of the lists I read", () => {
     items.forEach(({ v }, i) => {

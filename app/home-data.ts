@@ -24,7 +24,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 function listedOn(v: Verdict): string {
   const law = new Set(v.entries.filter((e) => effectOf(e) !== "advisory").map((e) => e.list_name));
   const watchOnly = (name: string) => v.entries.filter((e) => e.list_name === name).every((e) => e.watch);
-  return [...new Set(v.entries.map((e) => e.list_name))].map((name) => (law.has(name) ? `${name} (law)` : watchOnly(name) ? `${name} (on watch)` : name)).join(" and ");
+  return [...new Set(v.entries.map((e) => e.list_name))].map((name) => (law.has(name) ? `${name} (law)` : watchOnly(name) ? `${name} (watch only)` : name)).join(" and ");
 }
 
 /** An unlisted plant: is it on another state's list, or on none of the lists I read? */
