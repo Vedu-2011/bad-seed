@@ -1,0 +1,140 @@
+import { describe, expect, it } from "vitest";
+import { checkList } from "../lib/check";
+import { loadBundle, loadIndex } from "../lib/data";
+import { matchName } from "../lib/match";
+import { verdictFor, verdictFromMatch } from "../lib/verdict";
+import sharedNames from "../lib/shared-names.json";
+
+const answer = (name: string, state: string) => checkList(name, state).items[0].v;
+const bundle = loadBundle();
+const index = loadIndex();
+const states = [...new Set(bundle.entries.map((e) => e.state))].filter((s) => s !== "US");
+const SHOWN = 4;
+const rungCache = new Map<string, string>();
+/** What the plant's own scientific name answers in a state. */
+const rungOf = (symbol: string, state: string): string => {
+  const key = `${symbol}|${state}`;
+  if (!rungCache.has(key)) rungCache.set(key, verdictFor(index.bySymbol.get(symbol)!.accepted_name, state, bundle, index).rung);
+  return rungCache.get(key)!;
+};
+
+// A shared name used to offer the same 4 plants in every state, so the one a state lists could be left out (release check, Dec 23).
+describe("a name several plants share offers the plants this state lists first", () => {
+  it.each([
+    ["Spurge", "UT", "Euphorbia myrsinites: on Utah's noxious weed list"],
+    ["Spurge", "FL", "Euphorbia heterophylla"],
+    ["Spurge", "SC", "Euphorbia heterophylla"],
+    ["Spurge", "KS", "Euphorbia esula var. uralensis"],
+    ["Spurge", "IL", "Euphorbia esula var. uralensis"],
+    ["Barberry", "SC", "Berberis julianae: on South Carolina's invasive list"],
+    ["Barberry", "TN", "Mahonia bealei: on Tennessee's invasive list"],
+    ["Blackberry", "HI", "Rubus argutus"],
+    ["Blackberry", "DE", "Rubus parvifolius"],
+    ["Bluegrass", "PA", "Poa trivialis"],
+    ["Bluegrass", "GA", "Poa annua"],
+    ["Primrose willow", "CA", "Ludwigia peploides"],
+    ["Tamarisk", "SC", "Tamarix parviflora"],
+  ])("%s in %s names %s", (name, state, words) => {
+    const v = answer(name, state);
+    expect(v.rung).toBe("CT");
+    expect(v.reason).toContain(words);
+  });
+
+  it("puts a sale ban before a law, a law before advice, and listed plants before unlisted ones", () => {
+    const order = ["BAN", "LAW", "VAR", "REG", "ADV", "CT", "NL"];
+    for (const [name, state] of [["Spurge", "PA"], ["Spurge", "CA"], ["Barberry", "NY"], ["Barberry", "MD"], ["Tamarisk", "CO"]]) {
+      const ranks = answer(name, state).candidates!.map((c) => order.indexOf(rungOf(c.symbol, state)));
+      expect(ranks, `${name} ${state}`).toEqual([...ranks].sort((a, b) => a - b));
+    }
+  });
+
+  it("says how many more are listed here when the card can't fit them all", () => {
+    const v = answer("Spurge", "CA");
+    const listedHere = matchName("spurge", index).candidates!.filter((s) => rungOf(s, "CA") !== "NL").length;
+    expect(listedHere).toBeGreaterThan(SHOWN);
+    expect(v.candidates).toHaveLength(SHOWN);
+    expect(v.reason).toContain(`${listedHere - SHOWN} more plants with that name are on a list I check for California.`);
+    expect(answer("Spurge", "UT").reason).not.toMatch(/more plants? with that name/);
+  });
+
+  it("in every state, no name hides a plant that state lists while it shows one it doesn't", () => {
+    const hidden: string[] = [];
+    for (const [key, hits] of index.byKey) {
+      if (hits.length < 2) continue;
+      const m = matchName(key, index);
+      if (m.usda_symbol || !m.candidates?.length) continue;
+      for (const state of states) {
+        const v = verdictFromMatch(m, state, bundle, index);
+        const shown = (v.candidates ?? []).map((c) => c.symbol);
+        const listedHere = m.candidates.filter((s) => rungOf(s, state) !== "NL");
+        const left = listedHere.filter((s) => !shown.includes(s));
+        if (!left.length) continue;
+        const allShownListed = shown.every((s) => listedHere.includes(s));
+        const says = new RegExp(`\\b${left.length} more plants? with that name (is|are) on a list I check`).test(v.reason);
+        if (!allShownListed || !says) hidden.push(`${key} ${state}: ${left.join(",")}`);
+      }
+    }
+    expect(hidden).toEqual([]);
+  }, 120_000);
+
+  it("a bare name offers every listed plant of its own genus that goes by that name", () => {
+    const listed = new Set(bundle.entries.map((e) => e.usda_symbol));
+    const missing: string[] = [];
+    for (const entry of sharedNames.shared) {
+      const genera = new Set(entry.symbols.map((s) => index.bySymbol.get(s)?.accepted_name.split(" ")[0]));
+      for (const bare of entry.names) {
+        const tail = ` ${bare.toLowerCase()}`;
+        for (const t of bundle.taxa) {
+          if (!listed.has(t.usda_symbol) || entry.symbols.includes(t.usda_symbol) || !genera.has(t.accepted_name.split(" ")[0])) continue;
+          if (t.common_names.some((c) => c.toLowerCase().endsWith(tail))) missing.push(`${bare}: ${t.usda_symbol} ${t.accepted_name}`);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("every symbol in the shared names file is a plant I know", () => {
+    const unknown = sharedNames.shared.flatMap((e) => e.symbols.filter((s) => !index.bySymbol.has(s)));
+    expect(unknown).toEqual([]);
+  });
+});
+
+// "saltcedar" is USDA's name for one plant, but lists print "salt cedar" for others. A clean answer there was wrong (release check, Dec 23).
+describe("one spelling of a shared name never gives a clean answer where the other spelling is listed", () => {
+  it.each([
+    ["saltcedar", "SC", "Tamarix chinensis: on South Carolina's invasive list"],
+    ["Saltcedar", "GA", "Tamarix gallica: on Georgia's invasive list"],
+    ["Saltcedar 1 gal", "SC", "Tamarix ramosissima: not on any list I check for South Carolina"],
+  ])("%s in %s", (name, state, words) => {
+    const v = answer(name, state);
+    expect(v.rung).toBe("CT");
+    expect(v.reason).toContain(words);
+    expect(v.reason).toContain("so I won't guess");
+  });
+
+  it.each([["saltcedar", "CA", "LAW"], ["saltcedar", "CO", "LAW"], ["Tamarix ramosissima", "SC", "NL"], ["Tamarix ramosissima", "GA", "NL"], ["saltcedar", "NY", "NL"]])("%s in %s keeps its answer", (name, state, rung) => {
+    expect(answer(name, state).rung).toBe(rung);
+    if (rung !== "CT") expect(answer(name, state).name).toBe("Tamarix ramosissima");
+  });
+
+  it("no common name says not on any list where the same name spelled with a space is listed", () => {
+    const squeeze = (k: string) => k.replace(/ /g, "");
+    const shared = new Map<string, string[]>();
+    for (const [key, hits] of index.byKey) {
+      if (hits.length < 2) continue;
+      const m = matchName(key, index);
+      if (!m.usda_symbol && m.candidates?.length) shared.set(squeeze(key), m.candidates);
+    }
+    const wrong: string[] = [];
+    for (const [key] of index.byKey) {
+      const twins = shared.get(squeeze(key));
+      if (!twins) continue;
+      const m = matchName(key, index);
+      if (!m.usda_symbol || index.sciKeys.has(key)) continue;
+      for (const state of states) {
+        if (verdictFromMatch(m, state, bundle, index).rung === "NL" && twins.some((s) => rungOf(s, state) !== "NL")) wrong.push(`${key} ${state}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  }, 120_000);
+});
