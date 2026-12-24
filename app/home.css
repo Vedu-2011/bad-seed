@@ -48,7 +48,7 @@
 .hm-shot figcaption { margin-top:var(--s2); font:500 var(--t-xs)/1.4 var(--text); color:rgb(241 235 210 / .86); }
 /* the plant stands in a soft panel and fades out at the bottom; the answer lies on a sheet in front of it */
 .hm-stage { container-type:inline-size; position:relative; }
-.hm-panel { height:112cqw; border-radius:32px; overflow:hidden; background:linear-gradient(165deg,#EDF3D3,#A9CB86); }
+.hm-panel { isolation:isolate; height:112cqw; border-radius:32px; overflow:hidden; background:linear-gradient(165deg,#EDF3D3,#A9CB86); }
 /* the top of the made-up shop page the answer sits on */
 .hm-shopbar { position:relative; z-index:1; display:flex; justify-content:space-between; align-items:baseline; gap:var(--s2); margin:0; padding:14px 24px; background:var(--cream); color:var(--ink); font:700 18px/1.3 var(--display); font-stretch:88%; }
 .hm-shopbar small { font:500 var(--t-xs)/1.3 var(--text); }
@@ -91,7 +91,7 @@ html:has(.hm-dialog[open]) { overflow:hidden; }
   .hm-sheet { position:relative; left:auto; right:auto; bottom:auto; margin:-100px 12px 0; padding:16px; gap:10px; }
   .hm-sheet::after { width:44px; height:44px; right:14px; top:14px; }
 }
-@media (min-width:768px) and (max-width:1099px) { .hm-sheet { left:-8px; right:16px; bottom:16px; padding:var(--s3); } }
+@media (min-width:768px) and (max-width:1099px) { .hm-panel { height:150cqw; } .hm-shopbar { padding:10px 16px; font-size:15px; } .hm-sheet { left:-8px; right:16px; bottom:16px; padding:var(--s3); } }
 /* the entrance: the promise, the number, the sentence, the button and the picture, one after another, all done by 560 ms */
 .hm-hero [data-in] { animation:hm-rise .36s var(--ease) both; animation-delay:calc(var(--in) * 50ms); }
 @keyframes hm-rise { from { opacity:0; transform:translateY(16px); } }
@@ -231,12 +231,12 @@ html:has(.hm-dialog[open]) { overflow:hidden; }
   .hm-native { display:contents; }
   .hm-native > * { grid-column:1 / -1; }
   /* right under its own name */
-  .hm-azalea { order:1; justify-self:end; width:min(78%,440px); margin:var(--s2) calc(-1 * var(--side)) 0 0; }
+  .hm-azalea { order:1; justify-self:end; width:min(78%,440px); margin:var(--s2) calc(-1 * var(--side) - 24px) 0 0; }
   .hm-swap ~ * { order:2; }
 }
 @media (min-width:900px) {
   /* the azalea grows from the bottom edge and up into the green above */
-  .hm-azalea { grid-area:1 / 8 / 2 / -1; align-self:end; margin-top:calc(-1 * (var(--pad) + var(--s6))); width:calc(100% + (100vw - min(1320px,100vw - 2 * var(--side))) / 2); max-width:none; }
+  .hm-azalea { grid-area:1 / 8 / 2 / -1; align-self:end; margin-top:calc(-1 * (var(--pad) + var(--s6))); --edge:calc((100vw - min(1320px,100vw - 2 * var(--side))) / 2); justify-self:end; margin-right:calc(-1 * var(--edge)); width:min(100% + var(--edge),680px); max-width:none; }
   .hm-native { grid-area:1 / 1 / 2 / span 7; padding-bottom:var(--pad); }
 }
 
