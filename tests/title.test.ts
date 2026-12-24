@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { cleanPlantName } from "../lib/clean";
 import { buildIndex, matchName, nameOnlyFor, type NameOnly } from "../lib/match";
 import { DataBundle } from "../lib/schema";
-import { isSlip, slipsOf } from "../lib/title";
+import { isSlip, shareASlip, slipsOf } from "../lib/title";
 import { verdictFor } from "../lib/verdict";
 
 // Shop titles on the real data. Every title here is made up for this test; none comes from a scored set.
@@ -288,5 +288,24 @@ describe("words about one plant don't hide its answer", () => {
     const start = performance.now();
     expect(read("a".repeat(8000)).usda_symbol).toBeNull();
     expect(performance.now() - start).toBeLessThan(1000);
+  });
+});
+
+describe("two words that could share one typo", () => {
+  const share = (a: string, b: string) => { const slips = slipsOf(a); return [...slipsOf(b)].some((t) => slips.has(t)); };
+  it("the quick look says the same as writing out every slip, for every pair of species words in a genus", () => {
+    const different: string[] = [];
+    for (const [genus, set] of extension.species) {
+      const words = [...set];
+      // Only pairs with the same first letter and close lengths can share a typo; the rest are checked in the next test.
+      for (const [i, a] of words.entries()) for (const b of words.slice(i + 1)) if (a[0] === b[0] && Math.abs(a.length - b.length) <= 2 && shareASlip(a, b) !== share(a, b)) different.push(`${genus} ${a} ${b}`);
+    }
+    expect(different).toEqual([]);
+  }, 60_000);
+  it("words with another first letter, other lengths or other letters never share one", () => {
+    for (const [a, b, same] of [["salicaria", "salicria", true], ["hallii", "hillii", true], ["salicaria", "talicaria", false], ["minor", "minorem", true], ["minor", "minoribus", false], ["repens", "rubens", false]] as const) {
+      expect([a, b, share(a, b)]).toEqual([a, b, same]);
+      expect([a, b, shareASlip(a, b)]).toEqual([a, b, same]);
+    }
   });
 });

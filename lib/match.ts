@@ -3,7 +3,7 @@ import { cleanPlantName, commaKey, normalizeKey, type NameCheck } from "./clean"
 import { isSeedOnly } from "./copy";
 import SHARED from "./shared-names.json";
 import { DEFAULT_CULTIVARS, findCultivar, type CultivarData } from "./cultivars";
-import { isShopWord, isSlip, meansOtherAfter, meansOtherBefore, slipsOf, SEPARATOR, titlePieces, trimShopWords, withoutAuthorMarks, withoutOldNames } from "./title";
+import { isShopWord, isSlip, meansOtherAfter, meansOtherBefore, SEPARATOR, shareASlip, titlePieces, trimShopWords, withoutAuthorMarks, withoutOldNames } from "./title";
 
 type How = "exact" | "synonym";
 type Kind = "accepted" | "common" | "synonym";
@@ -742,14 +742,14 @@ function withTies(taxa: Taxon[], named: NameOnly[], other: NameOnly[]): NameOnly
   }
   const out = new Map(named.map((p) => [p[0], p]));
   for (const [genus, words] of missing) {
-    const fixed = new Set([...known.get(genus)!].flatMap((w) => [...slipsOf(w)]));
-    const slips = new Map([...words.keys()].map((w) => [w, slipsOf(w)]));
+    const fixable = [...known.get(genus)!];
+    const left = new Set(words.keys());
     for (let grew = true; grew; ) {
       grew = false;
-      for (const [word, typos] of slips) {
-        if (![...typos].some((typed) => fixed.has(typed))) continue;
-        slips.delete(word);
-        typos.forEach((typed) => fixed.add(typed));
+      for (const word of left) {
+        if (!fixable.some((other) => shareASlip(word, other))) continue;
+        left.delete(word);
+        fixable.push(word);
         grew = true;
         for (const { plant: [sym, accepted], name } of words.get(word)!) {
           const [, , synonyms, commons] = out.get(sym) ?? [sym, accepted, [], []];
