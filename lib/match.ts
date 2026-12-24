@@ -379,7 +379,8 @@ function plainMatch(input: string, index: NameIndex): PlainMatch {
 }
 
 /** What one stretch of a title names. `sure` is false for a one-word name ("olive", "lily"), which can back up another name but never decide. */
-interface Read { match: NameMatch; sure: boolean }
+/** `not`: the words are another plant's whole name, one I don't answer with, though they hold the name of this plant ("Common Milk Thistle"). */
+interface Read { match: NameMatch; sure: boolean; not?: { read: string; meant: string[] } }
 
 /** Reads a stretch of a title that has to be a name from end to end, apart from the shop words around it. */
 function readStretch(words: string[], index: NameIndex): Read | null {
@@ -390,7 +391,10 @@ function readStretch(words: string[], index: NameIndex): Read | null {
   if (SOME_PLANT.test(words.join(" "))) return null;
   const { match, candidates } = plainMatch(text, index);
   // "Annual White Clover Seed" is no "Annual" variety of white clover.
-  if (match?.variety_text && anotherPlant([words, text.split(/\s+/)], match, index)) return null;
+  if (match?.variety_text && anotherPlant([words, text.split(/\s+/)], match, index)) {
+    const whole = index.shop && (wholeName(words, index.shop) ?? wholeName(text.split(/\s+/), index.shop));
+    return { match: notFound(text), sure: false, not: { read: match.proposed_name, meant: [whole?.symbol ?? [], whole?.kin ?? []].flat() } };
+  }
   if (match) return { match, sure: key.includes(" ") || index.sureNames.has(key) };
   return candidates.length ? { match: severalPlants(text, candidates), sure: false } : null;
 }
@@ -459,7 +463,9 @@ function agree(reads: Read[], index: NameIndex): NameMatch | "conflict" | null {
   const best = sure.find((m) => isLatin(m, index)) ?? sure[0];
   if (!best) return null;
   const within = (a: string, b: string) => a === b || a.startsWith(`${b} `);
-  const fits = ({ match: m, sure: s }: Read) => {
+  const fits = ({ match: m, sure: s, not }: Read) => {
+    // The title's own Latin name settles what such a name means here: "Common Milk Thistle (Silybum marianum)", but not "Quercus alba Common Milk Thistle".
+    if (not) return isLatin(best, index) && [not.read, ...not.meant.map((sym) => index.bySymbol.get(sym)?.accepted_name ?? "")].some((name) => twoWords(name) === twoWords(best.proposed_name));
     if (!m.usda_symbol) return !!m.candidates?.includes(best.usda_symbol!);
     if (m.usda_symbol === best.usda_symbol) return true;
     // A species and its own variety, or a one-word genus name ("Euonymus"), when the Latin name settles which.
@@ -501,7 +507,7 @@ function readOne(words: string[], index: NameIndex): Read[] | null {
   if (!one) return null;
   const after = isLatin(one.match, index) && words.length > 3 ? readStretch(words.slice(2), index) : null;
   // The words between the two names are an author, not a variety ("Solanum viarum Dunal tropical soda apple").
-  return after?.sure || after?.match.candidates ? [one, { ...after, match: { ...after.match, variety_text: undefined } }] : [one];
+  return after && (after.sure || after.match.candidates || after.not) ? [one, { ...after, match: { ...after.match, variety_text: undefined } }] : [one];
 }
 
 /** A stretch with no separators read as one name, or as two names side by side ("Norway Maple Acer platanoides"; brackets are already gone). */
@@ -532,8 +538,8 @@ function titleMatch(input: string, index: NameIndex): NameMatch | null {
   const known = reads.flatMap((r) => r ?? []);
   let found = agree(known, index);
   if (found === "conflict") {
-    const symbols = [...new Set(known.flatMap((r) => r.match.usda_symbol ?? r.match.candidates ?? []))];
-    return severalPlants(input, symbols);
+    const symbols = [...new Set(known.flatMap((r) => r.match.usda_symbol ?? r.match.candidates ?? r.not?.meant.filter((sym) => index.bySymbol.has(sym)) ?? []))];
+    return symbols.length > 1 ? severalPlants(input, symbols) : notFound(input);
   }
   for (const [i, words] of pieces.entries()) {
     if (reads[i]) continue;
@@ -728,7 +734,9 @@ export function extensionNames(bundle: Pick<DataBundle, "taxa" | "entries">, oth
   const full = buildShopIndex(plants, shop, (sym) => nameOf.get(sym) ?? "");
   const owners = new Map<string, Set<string>>();
   for (const [sym, name, synonyms, commons] of [...other, ...shop.plants]) for (const n of [name, ...synonyms, ...commons]) owners.set(n, (owners.get(n) ?? new Set()).add(sym));
-  for (const n of shop.ask) owners.set(n, new Set([...(owners.get(n) ?? []), ...(shop.same?.[n] ?? [])]));
+  const listed = new Map<string, string[]>(); // the lists' own names count too: "Creeping Water-Primrose" is a listed plant's
+  for (const t of bundle.taxa) for (const n of t.common_names) { const key = normalizeKey(n).replace(/ /g, ""); listed.set(key, [...(listed.get(key) ?? []), t.usda_symbol]); }
+  for (const n of shop.ask) owners.set(n, new Set([...(owners.get(n) ?? []), ...(shop.same?.[n] ?? []), ...(listed.get(normalizeKey(n).replace(/ /g, "")) ?? [])]));
   // "Seeds" too: "Shadow beni" alone is no plant to it, but "Shadow Beni Seeds" would be sesame ("beni").
   const misread = [...owners].filter(([n, own]) => [n, `${n} Seeds`].some((title) => { const as = matchName(title, small, { suggest: false }).usda_symbol; return as && !own.has(as) && ![...own].some((sym) => species(sym) === species(as)); })).map(([n]) => {
     const key = normalizeKey(n).replace(/ /g, "");

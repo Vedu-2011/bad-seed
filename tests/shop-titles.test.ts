@@ -226,6 +226,35 @@ describe("a name that only looks like a plant that is on no list", () => {
     }
   });
 
+  // With another plant's Latin name in front it is a second plant, not a variety of the first.
+  it.each([
+    "Acer rubrum Giant Thatching Grass Seeds", "Quercus alba Common Yellow Daylily", "Quercus alba Western Australian Golden Wattle Tree", "Lavandula angustifolia Wild Foxtail Millet Seeds",
+    "Rosa canina Japanese Morning Glory Seeds", "Echinacea purpurea Common Milk Thistle Seeds", "Thymus vulgaris Annual White Clover Seeds", "Acer rubrum - Giant Thatching Grass", "Quercus alba (Common Milk Thistle)",
+  ])("%s names two plants, so it stays Can't tell", (title) => {
+    for (const m of [onSite(title), onPage(title)]) {
+      expect(m?.usda_symbol ?? null).toBeNull();
+      expect(m?.candidates?.length ?? 2).toBeGreaterThan(1); // never "that name fits 1 plants"
+    }
+  });
+
+  // The shop's own Latin name says which plant it is.
+  it.each([
+    ["Common Milk Thistle (Silybum marianum) Seeds", "Silybum marianum"], ["Silybum marianum - Common Milk Thistle", "Silybum marianum"], ["Silybum marianum Common Milk Thistle Seeds", "Silybum marianum"],
+    ["Wild White Clover (Trifolium repens) Seeds", "Trifolium repens"], ["Hybrid Rugosa Rose - Rosa rugosa", "Rosa rugosa"], ["Wild Calla Lily (Zantedeschia aethiopica)", "Zantedeschia aethiopica"],
+  ])("%s is %s", (title, plant) => {
+    expect(onSite(title).proposed_name).toBe(plant);
+    expect(onPage(title)?.proposed_name).toBe(plant);
+  });
+
+  it("the extension knows a listed plant's own name as well as the site does", () => {
+    for (const read of [onSite, onPage]) expect(read("Creeping Water-Primrose Live Plant")?.proposed_name).toMatch(/^Ludwigia grandiflora/);
+  });
+
+  // USDA's yellow daylily is H. lilioasphodelus and GRIN's "common yellow day-lily" is H. fulva. Different states list them.
+  it("doesn't pick between two daylilies", () => {
+    for (const t of ["Common Yellow Daylily", "Common Yellow Daylily Seeds"]) for (const read of [onSite, onPage]) expect(read(t)?.usda_symbol ?? null, t).toBeNull();
+  });
+
   it("holds for every name that never answers, with shop words around it", () => {
     const squash = (n: string) => n.toLowerCase().replace(/[^a-z]/g, "");
     const two = (n: string) => n.replace("×", "").split(" ").slice(0, 2).join(" ");
