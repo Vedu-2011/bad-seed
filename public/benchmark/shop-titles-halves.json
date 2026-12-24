@@ -5,9 +5,9 @@
   "answers_written_by": "AI labels: two AI labelers who worked apart and a third AI that settled the rest. No botanist checked them.",
   "note": "The reader was tuned on the tune half, so only the held_out half is a fair test.",
   "tune": {
-    "scored_at_utc": "2026-12-24T02:41:15+00:00",
+    "scored_at_utc": "2026-12-24T06:23:11+00:00",
     "before_commit": "470ea6be78be616e5b1535f5babf2ccde4b43b5b",
-    "after_commit": "ef2726fdcf91c48cf2c4aaa74f3d31d2d9c53975",
+    "after_commit": "a0cfbbe558723873055ead1d3ff2faf342993838",
     "titles": 50,
     "titles_that_name_no_single_plant": 7,
     "paste_box": {
