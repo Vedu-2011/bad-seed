@@ -60,8 +60,8 @@ TRUE_PEAK = -1.5
 # Where each card sits inside cards.mp4 (must match the data-start/data-duration in video/cards/index.html).
 CARD_WINDOWS = {"s8-proof": (0.0, 18.1), "s11-end": (18.1, 26.9)}
 REC_CLIPS = {
-    "s2-flag": "s2-flag-v2.mp4", "s3-state": "s3-state.mp4", "s4-advice": "s4-advice-v2.mp4", "s5-fix": "s5-fix.mp4",
-    "s6-report": "s6-report.mp4", "s7-canttell": "s7-canttell.mp4", "s9-audit": "s9-audit.mp4",
+    "s2-flag": "s2-flag-v3.mp4", "s3-state": "s3-state-v3.mp4", "s4-advice": "s4-advice-v2.mp4", "s5-fix": "s5-fix-v3.mp4",
+    "s6-report": "s6-report.mp4", "s7-canttell": "s7-canttell-v3.mp4", "s9-audit": "s9-audit-v3.mp4",
 }
 POPUP_SCENE, POPUP_ROW = "s10-proof2", 27  # the popup replaces the /extension page from row 27 on
 POPUP_XY, POPUP_PAD = (990, 60), 10
