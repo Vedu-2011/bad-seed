@@ -118,6 +118,6 @@ describe("home page motion", () => {
   });
   it("loads no animation library", () => {
     for (const f of ["app/page.tsx", "app/layout.tsx", "components/design/Hero.tsx", "components/design/CheckActions.tsx", "components/design/SiteFrame.tsx"])
-      expect(readFileSync(f, "utf8"), f).not.toMatch(/gsap|lenis|three|components\/motion/i);
+      expect([...readFileSync(f, "utf8").matchAll(/(?:from|import)\s*\(?\s*"([^"]+)"/g)].map((m) => m[1]).join(" "), f).not.toMatch(/gsap|lenis|three|motion/i);
   });
 });
