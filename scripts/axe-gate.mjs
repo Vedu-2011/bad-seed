@@ -25,9 +25,13 @@ const visit = async (w, h, url, reduced) => {
   page.on("console", (m) => { if (m.type() === "error") { bad++; console.log("FAIL", tag, "console", m.text().slice(0, 200)); } });
   const res = await page.goto(base + url, { waitUntil: "load" });
   if (res.status() !== 200) { bad++; console.log("FAIL", tag, "status", res.status()); }
-  await page.waitForTimeout(url === "/" ? 3200 : 400);
-  if (url === "/") for (const d of DEPTHS) { await page.evaluate((y) => window.scrollTo(0, y), d * h); await page.waitForTimeout(1300); await scan(page, `${tag} at ${d}`); }
+  await page.waitForTimeout(400);
+  if (url === "/") for (const d of DEPTHS) { await page.evaluate((y) => window.scrollTo(0, y), d * h); await page.waitForTimeout(150); await scan(page, `${tag} at ${d}`); }
   else await scan(page, tag);
+  if (url === "/") { // the sample garden's answers, after one tap on the button
+    await page.evaluate(() => scrollTo(0, 0)); const b = page.locator(".hm-ask .btn"); await (w < 700 ? b.tap() : b.click());
+    await page.locator(".hm-answers li").last().waitFor(); await page.waitForTimeout(700); await scan(page, `${tag} answers`);
+  }
   await ctx.close();
 };
 await Promise.all([[375, 812], [1440, 900]].flatMap(([w, h]) => [visit(w, h, "/", true), ...PAGES.map((p) => visit(w, h, p, false))]));

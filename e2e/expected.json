@@ -1,0 +1,69 @@
+{
+ "ca": {
+  "name": "California",
+  "label": "California",
+  "plants": 457,
+  "lists": 4,
+  "listsFrom": "3 from government, 1 from the California Invasive Plant Council",
+  "checked": "Dec 20, 2026"
+ },
+ "own": 373,
+ "federalOnly": 84,
+ "rows": 6317,
+ "lists": 85,
+ "methodStates": "48 states and Washington, D.C.",
+ "extStates": "48 states and Washington, D.C.",
+ "checked": "Dec 20 to 23, 2026",
+ "audit": [
+  6,
+  74
+ ],
+ "or": {
+  "name": "Oregon",
+  "label": "Oregon",
+  "plants": 245,
+  "lists": 2,
+  "checked": "Dec 20, 2026"
+ },
+ "wa": {
+  "name": "Washington",
+  "label": "Washington",
+  "plants": 288,
+  "lists": 3,
+  "checked": "Dec 20, 2026"
+ },
+ "research": {
+  "sellers": 19,
+  "read": 33842,
+  "states": [
+   {
+    "state": "MN",
+    "headline": "6 of 62 Minnesota-listed plants found for sale with shipping to Minnesota from 4 sellers, out of 19 I checked.",
+    "counted": 6,
+    "listed": 62,
+    "rows": 106
+   },
+   {
+    "state": "CA",
+    "headline": "3 of 175 California-listed plants found for sale with shipping to California from 2 sellers, out of 19 I checked.",
+    "counted": 3,
+    "listed": 175,
+    "rows": 30
+   },
+   {
+    "state": "OR",
+    "headline": "1 to 3 of 133 plants on Oregon's quarantine list found for sale with shipping to Oregon from 1 to 2 sellers, out of 19 I checked.",
+    "counted": 3,
+    "listed": 133,
+    "rows": 146
+   },
+   {
+    "state": "WA",
+    "headline": "3 to 4 of 132 plants on Washington's quarantine list found for sale with shipping to Washington from 3 to 4 sellers, out of 19 I checked.",
+    "counted": 4,
+    "listed": 132,
+    "rows": 218
+   }
+  ]
+ }
+}
