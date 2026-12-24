@@ -6,7 +6,7 @@ The numbers are read from the data; run live3, make3 and captions3 again after t
 ## thumbnail.png
 457 plants are on a noxious or invasive list for California. The card is Bad Seed on a made-up demo shop.
 
-- **457**: `public-data/live/bundle.json`: different USDA plants on California's own lists plus the federal one (4 lists). The home page prints 457 once this version is live. Left out: 76 plants that are only on Cal-IPC's watch list ("Rating" column of https://www.cal-ipc.org/paf-csv/); 533 with them.
+- **457**: `public-data/live/bundle.json`: different plants on California's own lists plus the federal one (4 lists). The home page prints 457 once this version is live. Left out: 76 plants that are only on Cal-IPC's watch list ("Rating" column of https://www.cal-ipc.org/paf-csv/); 533 with them.
 
 ## card-01.png
 457 plants are on a noxious or invasive list for California. Is one in your cart?
@@ -30,9 +30,9 @@ Fix my cart: two plants on a law or watch list out, two California natives in. T
 - **2 plants**: the app’s own answer for Butterfly bush, Scotch broom and California poppy in California; swaps from `public-data/live/swaps_by_state.json` (USDA PLANTS). Scotch broom is on California’s noxious weed list. Butterfly bush is only on Cal-IPC’s watch list, so it isn’t one of the 457
 
 ## card-05.png
-268 of the 457 are on a law list (California’s or the federal one). The other 189 are only on advice lists.
+268 of California’s 457 are on a law list, state or federal. The other 189 are on Cal-IPC’s list or the state’s pest ratings.
 
-- **268 and 189**: `public-data/live/bundle.json`: a plant counts as law if any current California or federal row for it is not `advisory`; the rest are advice only, without the watch-only plants. They add up to 457. One seed is one plant.
+- **268 and 189**: `public-data/live/bundle.json`: a plant counts as law if any current California or federal row for it is not `advisory`; the rest are only on Cal-IPC’s inventory or CDFA’s Weed Pest Ratings (35 only on the ratings, a state agency’s, so I don’t call them all advice). Watch-only plants are left out. They add up to 457. One seed is one plant.
 - **76**: plants whose only California listing is rated "Watch" in Cal-IPC’s file, https://www.cal-ipc.org/paf-csv/ (saved copy: `_data/cracklehacks/lists/raw/L004.source`; the live file gave the same count Dec 23, 2026)
 
 ## card-06.png

@@ -43,10 +43,10 @@ const LAW='#FF5A36', ADVICE='#F0D27A', GOLD='#F2C230', DIM='#2C7A52', PAPER='#F1
 const name=(l,t)=>`<div class="chip t" style="left:${l}px;top:${t}px"><div class=dot></div>Bad Seed</div>`;
 const cards={
  thumbnail:page(crop('thumbshop',[372,0,448,620],756,136,524,'border-radius:26px;transform:rotate(-3deg)')
-  +T('num',184,150,560,HEAD.n,'font-size:380px')
+  +T('num',188,150,560,HEAD.n,'font-size:380px')
   +T('h',190,478,540,`${HEAD.short}<br><b>Is one in your cart?</b>`,'font-size:60px')+name(190,790)),
  'card-01':page(`<img src="file://${REPO}/public/clips/pod.webp" style="position:absolute;left:700px;top:130px;width:880px">`
-  +T('num',182,140,700,HEAD.n)
+  +T('num',188,140,700,HEAD.n)
   +T('h',192,492,1110,`${HEAD.long}<br><b>Is one in your cart?</b>`,'font-size:88px;line-height:1')+name(192,800),'gold'),
  'card-02':page(T('h',188,125,1124,'The answer shows up on the shop page, <b>next to the plant.</b>','font-size:64px')+crop('shop',whole('shop'),188,275,1124)),
  'card-03':page(T('h',188,125,1124,'Same tree for sale. Pick Pennsylvania <b>and it quotes the sale ban.</b>','font-size:64px')
@@ -54,15 +54,15 @@ const cards={
   +T('sm',188,785,1124,'California also bars selling it as nursery stock (3 CCR 3060.3). My card doesn’t quote that rule yet. The demo shop is made up.')),
  'card-04':page(T('h',188,125,1124,'Click Fix my cart and a listed plant is swapped <b>for a native one, when I have one.</b>','font-size:64px')
   +crop('fixcart',whole('fixcart'),188,285,940)+T('sm',188,762,1124,'In California, butterfly bush is only on a watch list (advice). “Native” means USDA lists the plant as native to your state. If I have no swap, I take it out.')),
- 'card-05':page(T('h',188,125,1124,`Some of the ${N.plants} are on a law list. <b>Some are only advice.</b> I keep them apart.`,'font-size:64px')
-  +T('num',184,290,400,N.caLaw,`font-size:190px;color:${LAW}`)+`<div class="tag t" style="left:188px;top:455px;background:${LAW}">On a noxious weed list, which is law</div>`
-  +T('num',774,290,400,N.caAdvice,`font-size:190px;color:${ADVICE}`)+`<div class="tag t" style="left:778px;top:455px;background:${ADVICE}">On advice lists, not a noxious weed law</div>`
+ 'card-05':page(T('h',188,125,1124,`Some of ${N.stateName}’s ${N.plants} are on a law list. <b>Some aren’t.</b> I keep them apart.`,'font-size:64px')
+  +T('num',188,290,400,N.caLaw,`font-size:190px;color:${LAW}`)+`<div class="tag t" style="left:188px;top:455px;background:${LAW}">On a noxious weed list, which is law</div>`
+  +T('num',778,290,400,N.caAdvice,`font-size:190px;color:${ADVICE}`)+`<div class="tag t" style="left:778px;top:455px;background:${ADVICE}">On other lists, not a noxious weed law</div>`
   +seeds(188,526,26,13,17,7.5,[[N.caLaw,LAW]])+seeds(778,526,26,13,17,7.5,[[N.caAdvice,ADVICE]])
   +T('sm',778,746,534,`<b>I left out ${N.watchOnly} plants</b> that are only on a watch list: high risk, but not invasive in ${N.stateName} now, says Cal-IPC, the group that keeps it.`,'font-size:27px')),
  'card-06':page(T('h',188,150,560,'Report a listing <b>in your own email.</b>','font-size:76px')
   +T('sm',188,350,560,'For a plant on a law list already in force, Bad Seed writes a draft with the plant, the list and the page. In California, Oregon and Washington it also fills in the state office’s email.<br><br>You change it and send it. Bad Seed never sends anything.')
   +crop('report',[0,CUT.report-6,328,size('report')[1]/3-CUT.report+6],868,132,444)),
- 'card-07':page(T('num',182,140,900,`${A.found} of ${A.of}`,'font-size:250px')
+ 'card-07':page(T('num',188,140,900,`${A.found} of ${A.of}`,'font-size:250px')
   +T('h',188,352,1124,'listings leave open a state that bans selling the plant','font-size:60px')
   +T('sm',188,462,520,`<b>One shop: ${A.top.found} of ${A.top.of}</b>`)+seeds(188,520,13,24,32,14,[[A.top.found,GOLD],[A.top.of-A.top.found,DIM]])
   +T('sm',778,462,534,`<b>The other ${A.rest.shops} shops: ${A.rest.found} of ${A.rest.of}</b>`)+seeds(778,520,13,24,32,14,[[A.rest.found,GOLD],[A.rest.of-A.rest.found,DIM]])
@@ -85,14 +85,14 @@ const cards={
   +[['','RISCC’s viewer','Bad Seed'],['Where it works','On its own site. You pick a plant or a state.','On the shop page you have open.'],
     ['What you see','All the places for one plant, or all the plants for one place.','One state at a time: yours.'],
     ['Which lists','Regulated plant lists.','Law lists, plus advice lists, kept apart.'],
-    ['The state’s own words','In a sheet the viewer links.',`In the card, when I have a sales line (${N.saleBanStates} states).`],
+    ['The state’s own words','In a sheet the viewer links.',`In the card, when I can quote its sale rule (${N.saleBanStates} states).`],
     ['After you look','Download the list as a CSV or TXT file.','A native swap, when I have one, and a report draft.']]
    .map(([a,r,m],i)=>{const y=i?282+(i-1)*118:222;return (i?`<div style="position:absolute;left:164px;top:${y-14}px;width:1172px;height:106px;border-radius:14px;background:${i%2?'#E6DDBC':'transparent'}"></div>`:'')
     +(a?T('sm',188,y,250,a,'color:#14180F;font-weight:700;font-size:27px'):'')+T('sm',455,y,390,r,`color:#14180F;font-size:27px;${i?'':'font-weight:700'}`)+T('sm',880,y,432,m,`color:#14180F;font-size:27px;font-weight:${i?600:700}`);}).join(''),'paper'),
  'card-12':page(T('h',188,125,560,'Every flag shows its list <b>and links the source.</b>','font-size:64px')
-  +T('num',184,360,560,N.rows,'font-size:215px')
+  +T('num',188,360,560,N.rows,'font-size:215px')
   +T('sm',188,560,520,`<b>list rows from ${N.lists} lists:</b> the federal noxious weed list, plus lists for ${N.places}`,'font-size:31px')
-  +T('sm',188,730,520,`${N.plantLists} lists cover whole plants. ${N.seedLists} cover only weed seed in seed sold for planting. Plant names come from USDA PLANTS.`,'font-size:27px')
+  +T('sm',188,730,520,`${N.plantLists} lists cover whole plants. ${N.seedLists} cover only weed seed in seed sold for planting. Most plant names come from USDA PLANTS.`,'font-size:27px')
   +crop('coverage',whole('coverage'),770,130,542)),
 };
 const only=process.env.ONLY?.split(',')??Object.keys(cards); for(const n of only) if(!cards[n]) throw new Error('no card called '+n);
