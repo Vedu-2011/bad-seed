@@ -60,6 +60,8 @@ before a render.**
    list row at about 0:15 and the second at about 0:19. Start the cursor on the Tree of Heaven picture, so the 457 panel doesn't hide it.
    Then, with the app running (`npx next start -p 3056`): `node video/record.mjs s2-flag`. Record the butterfly bush clip again too, because its
    card now says "On California's invasive plant watch list (advice, not a law)": `node video/record.mjs s4-advice`.
+   **Both were recorded again on Dec 23 (ck3 610):** `s2-flag-v2.mp4` and `s4-advice-v2.mp4`, beside the old ones. Point `REC_CLIPS` in
+   `video/compose.py` at them. Only if line 1 changes length, run `plan.mjs` and record `s2-flag` once more.
 3. `video/compose.py`: drop `s1-number` from `CARD_WINDOWS` (the other two windows stay). Putting a picture on top of a recorded clip is
    new code there, and `video/captions.mjs` needs a new kind of image for it. The picture: gold "457", under it "plants are listed noxious
    or invasive in California", and a small source line, "4 plant lists, checked Dec 20, 2026". It shows from 0:00.3 until line 3

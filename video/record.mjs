@@ -321,7 +321,7 @@ const SCENES = {
     const size = await page.evaluate((z) => { document.documentElement.style.zoom = String(z);
       const d = document.documentElement; return { w: d.scrollWidth, h: d.scrollHeight, z }; }, POPUP_ZOOM);
     await page.setViewportSize({ width: Math.min(1200, size.w), height: Math.min(1000, size.h) });
-    writeFileSync(join(CLIPS, "s10-popup.json"), JSON.stringify(size));
+    writeFileSync(join(CLIPS, `s10-popup${TAG}.json`), JSON.stringify(size));
     await sleep(600);                          // let the resize settle before the first frame
     const r = new Recorder(page, "s10-popup");
     r.pos = { x: 290 * POPUP_ZOOM / 1.35, y: 60 * POPUP_ZOOM / 1.35 };  // inside the frame, so the cursor is never cut off
