@@ -31,6 +31,8 @@ export interface NameCheck {
  * exactly a plant's scientific name in any letter case ("Euonymus Alatus"), or just its genus ("Hydrilla").
    */
   part(text: string): { symbol: string | null; named: boolean; cultivar?: string | null; variety?: string | null; scientific?: boolean; genus?: boolean };
+  /** True when the text is close to a plant name I know ("Purple Loostrife"), so it may be a misspelled plant. */
+  near?(text: string): boolean;
   /** True when the text is a known cultivar of this plant (lib/cultivars.json), in any letter case, quoted or not. */
   knownCultivar?(symbol: string, text: string): boolean;
 }
@@ -191,12 +193,14 @@ function groupParts(parts: string[], shopTitle: boolean, check: NameCheck): Part
 
 /** "Radish Seeds", "Dahlia Tubers": a part that ends in what is sold, so the next one may be the variety. */
 const SOLD_AS_END = /\S\s+(?:seeds|bulbs|corms|tubers|plugs)\s*$/i;
+/** "Porcelain Vine": words that end like a plant's own name, so not a variety. */
+const PLANT_END = /\b(?:vines?|trees?|shrubs?|bush(?:es)?|grass(?:es)?|ferns?|lil(?:y|ies)|iv(?:y|ies)|weeds?|worts?|plants?|palms?|bamboos?|daisy|daisies|reeds?|clovers?|thistles?)\s*$/i;
 /**
  * One product written "plant seeds, variety" ("Okra Seeds, Red Burgundy"). Only when the later parts are in cultivar style, name no plant
  * themselves, and the whole title is read as the same one plant the first part names. Anything else keeps the rules below.
  */
 function isSeedAndVariety(parts: string[], check: NameCheck): boolean {
-  if (!SOLD_AS_END.test(cleanPlantName(parts[0])) || !parts.slice(1).every((p) => CULTIVAR_STYLE.test(cleanPlantName(p)) && !check.part(cleanPlantName(p)).named)) return false;
+  if (!SOLD_AS_END.test(cleanPlantName(parts[0])) || !parts.slice(1).every((p) => CULTIVAR_STYLE.test(cleanPlantName(p)) && !check.part(cleanPlantName(p)).named && !PLANT_END.test(cleanPlantName(p)) && !check.near?.(cleanPlantName(p)))) return false;
   const first = check.part(cleanPlantName(parts[0])).symbol;
   return !!first && check.part(cleanPlantName(parts.join(","))).symbol === first;
 }

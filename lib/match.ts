@@ -4,7 +4,7 @@ import { isSeedOnly } from "./copy";
 import SHARED from "./shared-names.json";
 import { DEFAULT_CULTIVARS, findCultivar, type CultivarData } from "./cultivars";
 import { isShopWord, isSlip, meansOtherAfter, meansOtherBefore, NOT_PLANT_WORD, slipsOf, SEPARATOR, titlePieces, trimShopWords, withoutAuthorMarks, withoutOldNames } from "./title";
-import { buildShopIndex, readShopTitle, shopIndexFromTable, shopTable, type ShopIndex, type ShopNames, type ShopTable } from "./shopnames";
+import { buildShopIndex, fitsShortLatin, readShopTitle, shopIndexFromTable, shopTable, wholeName, type ShopIndex, type ShopNames, type ShopTable } from "./shopnames";
 
 type How = "exact" | "synonym";
 type Kind = "accepted" | "common" | "synonym";
@@ -274,9 +274,11 @@ function withSeeds(m: NameMatch): NameMatch {
 interface ReadOptions { suggest?: boolean; shop?: boolean }
 /** Code decides the match. More than one candidate, or none → no match (never a guess). */
 export function matchName(input: string, index: NameIndex, opts: ReadOptions = {}): NameMatch {
-  if (NO_WORD.test(input)) return { input_text: input, proposed_name: "", usda_symbol: null, how: "none", confidence_note: "I couldn't find a plant with that name in my data." };
+  if (NO_WORD.test(input)) return notFound(input);
   return withSeeds(readName(input, index, opts));
 }
+
+const notFound = (input: string): NameMatch => ({ input_text: input, proposed_name: "", usda_symbol: null, how: "none", confidence_note: "I couldn't find a plant with that name in my data." });
 
 function readName(input: string, index: NameIndex, opts: ReadOptions): NameMatch {
   const plain = plainMatch(input, index);
@@ -286,6 +288,9 @@ function readName(input: string, index: NameIndex, opts: ReadOptions): NameMatch
   const newer = withoutOldNames(input);
   const named = newer ? plainMatch(newer, index).match : null;
   if (named?.usda_symbol) return { ...named, input_text: input };
+  // "Canary date palm" is a plant of its own, not a "Canary" variety of the date palm.
+  const whole = index.shop && opts.shop !== false && plain.match?.variety_text ? wholeName(trimShopWords(input.trim().split(/\s+/)), index.shop) : undefined;
+  if (whole && whole.symbol !== plain.match?.usda_symbol) return shopTitle(input, index) ?? notFound(input);
   const title = titleMatch(input, index) ?? typoMatch(input, index);
   if (title) return { ...title, input_text: input };
   // Part of the title is something I can't read ("Snake plant - English ivy"): it may be a second plant, so the other part doesn't decide.
@@ -307,7 +312,7 @@ function shopTitle(input: string, index: NameIndex): NameMatch | null {
   const quoted = (input.match(QUOTED) ?? []).map((q) => q.slice(1, -1).trim()).filter(Boolean).join(" ");
   const read = readShopTitle(input.replace(QUOTED, " "), quoted, index.shop, (w) => index.species.has(normalizeKey(w)));
   const taxon = read && index.bySymbol.get(read.symbol);
-  if (!read || !taxon) return null;
+  if (!read || !taxon || !fitsShortLatin(input, taxon.accepted_name)) return null;
   return {
     input_text: input, proposed_name: taxon.accepted_name, usda_symbol: taxon.usda_symbol, how: "exact",
     confidence_note: read.variety ? `I read “${read.variety}” as a variety name and checked the plant, ${taxon.accepted_name}.` : "Matches a common name of this plant.",
@@ -732,6 +737,7 @@ export function indexFor(bundle: DataBundle, extra?: NameOnly[]): NameIndex {
 export function nameCheckFor(index: NameIndex): NameCheck {
   const seen = new Map<string, { symbol: string | null; named: boolean; cultivar: string | null; variety: string | null; scientific: boolean; genus: boolean }>();
   return {
+    near: (text) => !!suggestName(normalizeKey(text), index),
     knownCultivar: (symbol, text) => !!findCultivar(index.cultivars, symbol, text),
     commaName: (parts) => index.commaNames.get(commaKey(parts)) ?? [],
     part: (text) => {

@@ -53,7 +53,7 @@ const SYNONYM = /\bsyn\.?\s+[A-Z][a-z-]+ [a-z-]+/g;
 const QUOTE = "['‘’\"“”]";
 const LATIN = /^[A-Z][a-z-]+ (?:[x×] ?)?[A-Za-z-]{3,}/;
 /** Selling words. "(Bare Root)" or "(Live Plant)" looks like a Latin name but isn't one. "Native" is left out: it can mean another kind of plant. */
-const SELLING = new Set("bare root roots rooted bareroot full part partial sun shade live plant plants tree trees shrub shrubs vine vines hedge seed seeds seedling seedlings bulb bulbs starter plug plugs potted small medium large size perennial annual evergreen deciduous hardy fast growing organic free shipping".split(" "));
+const SELLING = new Set("bare root roots rooted bareroot full part partial sun shade live plant plants tree trees shrub shrubs vine vines hedge seed seeds seedling seedlings bulb bulbs starter plug plugs potted small medium large size perennial annual evergreen deciduous hardy fast growing organic certified open pollinated heirloom free shipping".split(" "));
 const isSelling = (text: string) => normalizeKey(text).split(" ").every((w) => SELLING.has(w));
 /** Words shops add after a plant's name: "Purple Loosestrife Plant". */
 const TYPE_WORD = /^(?:plants?|shrubs?|trees?|vines?|seeds?|seedlings?|bulbs?)$/;
