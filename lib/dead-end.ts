@@ -4,7 +4,7 @@ import { normalizeKey, quotedOf, type NameCheck } from "./clean";
 import { rungWords } from "./copy";
 import { NOT_FOUND, type NameIndex } from "./match";
 import { stateName } from "./states";
-import { isLink, isSentence, namesInSentence, runTogether, singulars } from "./typed";
+import { asksAbout, isLink, namesInSentence, runTogether, singulars } from "./typed";
 import { verdictFor } from "./verdict";
 
 const TRY_FULL_NAME = "Try its full English or Latin name.";
@@ -73,23 +73,26 @@ const LAST_WORD_TYPE = / (?:trees?|shrubs?|plants?|bush(?:es)?|vines?|seeds?|bul
 /** The verdict with a next step when the line gave no plant. Any other verdict comes back as it is. */
 export function withNextStep(v: Verdict, bundle: DataBundle, index: NameIndex, check: NameCheck): Verdict {
   if (isLink(v.input_text)) return { ...v, reason: "That is a web link, and I can't open links here. Type the plant's name instead." };
-  if (isSentence(v.input_text)) return askAboutSentence(cleared(v), check);
+  if (asksAbout(v.input_text, check)) return askAboutSentence(cleared(v), check);
   if (v.rung !== "CT" || !v.reason.startsWith(NOT_FOUND)) return v;
   const quoted = quotedOf(v.input_text);
   const typed = (quoted ? v.input_text.replace(quoted, " ") : v.input_text).trim();
   const key = normalizeKey(typed);
+  const didYouMean = (name: string): Verdict => ({ ...v, suggestion: name, reason: `${NOT_FOUND} Did you mean “${name}”?` });
+  const one = groupFor(key, bundle, index) ? undefined : singulars(typed).find((name) => check.exact?.(name));
+  if (one) return didYouMean(one);
   for (const name of [key, key.replace(LAST_WORD_TYPE, "")].flatMap((k) => [k, ...singulars(k)])) {
     const group = name.includes(" ") ? null : groupFor(name, bundle, index);
     if (group) return askForFullName(v, typed, group, bundle, index);
   }
-  if (v.suggestion) return v;
   const several = runTogether(typed, check);
+  if (several.length === 1) return didYouMean(several[0]);
   if (several.length) {
     const shown = several.length > SHOWN ? `${several.slice(0, SHOWN).map((n) => `“${n}”`).join(", ")} and ${several.length - SHOWN} more` : listed(several);
     return { ...v, split: several, reason: `That looks like ${several.length} plants on one line: ${shown}. I read one plant name per line.` };
   }
-  const one = singulars(typed).find((name) => check.exact?.(name));
-  return one ? { ...v, suggestion: one, reason: `${NOT_FOUND} Did you mean “${one}”?` } : { ...v, reason: `${v.reason} ${TRY_FULL_NAME}` };
+  if (v.suggestion) return v;
+  return { ...v, reason: `${v.reason} ${TRY_FULL_NAME}` };
 }
 
 /** A sentence never gets an answer of its own, even when the matcher read a plant off its end ("is this scotch broom"). */

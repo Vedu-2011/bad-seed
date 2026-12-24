@@ -1,9 +1,9 @@
-import { isLink, isSentence, joinedItems, nameIn } from "./typed";
+import { asksAbout, isLink, joinedItems, nameIn } from "./typed";
 
 /** Strip sizes, pot sizes, prices and pack counts from a shop line. Pure, shared by the site and the extension. */
 const NOISE: RegExp[] = [
   /\$\s?\d[\d,]*(\.\d+)?/g,
-  /\b\d+(\.\d+)?\s?(gal(lon)?s?\.?|qt(?!y)\.?|quarts?|oz\.?|ft\.?|feet|foot|inch(es)?|in\.?|cm|"|')/gi,
+  /\b\d+(\.\d+)?\s?(?:(?:gal(?:lon)?s?|qt|quarts?|oz|ft|feet|foot|inch(?:es)?|in|cm)(?![a-z])\.?|"|')/gi, // "3 in", not the start of "3 Indigo bush"
   /#\s?\d+\s*(container|pot)?/gi,
   /\bpack of \d+\b/gi,
   /\b(in an? )?(pots?|containers?)\b/gi,
@@ -258,8 +258,8 @@ function readCommas(raw: string, check?: NameCheck): { items: LineItem[] } {
 const TAG = /<\/?[a-z][^<>]*>/gi;
 /** A line's items: commas first, then "and", "&", ";" and "/" between plants. A question or a web link stays whole. */
 function readLine(line: string, check?: NameCheck): { items: LineItem[] } {
-  const raw = line.replace(TAG, " ");
-  if (isSentence(raw) || isLink(raw)) return { items: [{ text: raw }] };
+  const raw = line.replace(TAG, " ").replace(/&(?:amp;)+/gi, "&").replace(/&nbsp;/gi, " ");
+  if (asksAbout(raw, check) || isLink(raw)) return { items: [{ text: raw }] };
   const shopTitle = SHOP_TITLE.test(raw);
   return { items: readCommas(raw, check).items.flatMap((i) => (i.readings ? [i] : joinedItems(i.text, cleanPlantName, shopTitle, check).map((text) => ({ text })))) };
 }

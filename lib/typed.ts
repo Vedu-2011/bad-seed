@@ -21,16 +21,22 @@ export const isLink = (line: string): boolean => /^\s*(?:https?:\/\/|www\.)\S+\s
 
 /** Bullets, emoji and "1." or "3" in front. Quotes stay (a cultivar), and so do × and + (a hybrid). */
 const FRONT = /^(?:[^\p{L}\p{N}'‘"“×+]+|\d{1,3}(?:[.)]\s*|\s+))+(?=\S)/u;
-/** What is left of a price or a table row at the end: "-", "@ each", "!!!", "2 4.00". */
-const BACK = /(?:\s+@?\s*(?:each|ea\.?)|\s+\d[\d.,]*|[^\p{L}\p{N}'’"”.×]+)+$/iu;
+/**
+ * What is left of a price or a table row at the end: "-", "@ each", "x 2", "!!!", "2 4.00". No two parts can match the same letters, so a
+ * long run of symbols is read once and never tried in every combination.
+ */
+const BACK = /(?:\s(?:each|ea)(?![\p{L}\p{N}])|\s[x×]\s?\d+(?:[.,]\d+)*|\s\d+(?:[.,]\d+)*|[^\p{L}\p{N}'’"”×])+$/iu;
 const SMALL_WORDS = /^(?:(?:and|plus|also|some|my|our|the|an?)\s+)+/i;
 
 /** The name in a cleaned item, or "" when the item is a cart row or has no letters. */
 export function nameIn(text: string, check?: NameCheck): string {
   if (!/\p{L}/u.test(text) || isCartRow(text)) return "";
-  if (isLink(text) || isSentence(text)) return text;
+  if (isLink(text) || asksAbout(text, check)) return text;
   const name = text.replace(FRONT, "").replace(BACK, "");
-  if (!check || !SMALL_WORDS.test(name)) return name;
+  if (!check) return name;
+  const plant = check.part(text).symbol; // "English ivy - Zone 5" reads as English ivy; without the 5 it doesn't
+  if (plant && check.part(name).symbol !== plant) return text;
+  if (!SMALL_WORDS.test(name)) return name;
   const whole = check.part(name); // "The Cedars manzanita" is a name; "a scotch broom" reads "a" as a variety
   return whole.named && !whole.variety ? name : name.replace(SMALL_WORDS, "");
 }
@@ -51,6 +57,7 @@ export function joinedItems(text: string, clean: (t: string) => string, shopTitl
     const parts = item.split(mark).filter((p) => clean(p));
     if (parts.length < 2) return [item];
     if (list && !shopTitle) return parts;
+    if (!list && item.includes(";")) return [item];
     const read = parts.map((p) => check.part(nameIn(clean(p), check)));
     const symbols = read.flatMap((r) => r.symbol ?? []);
     const latin = read.filter((r) => r.scientific || r.genus).length;
@@ -61,17 +68,19 @@ export function joinedItems(text: string, clean: (t: string) => string, shopTitl
 
 const MAX_NAME_WORDS = 5;
 const MAX_SENTENCE_WORDS = 40;
+const MAX_LIST_WORDS = 400;
 const MAX_FOUND = 4;
-/** The plant names inside a sentence, longest first at each word. Only offered to check, never answered: "yellow foxtail lily" holds another plant's name. */
-export function namesInSentence(line: string, check: NameCheck, most = MAX_FOUND): string[] {
-  const all = line.replace(/[?!.,;:]+/g, " ").split(/\s+/).filter(Boolean).slice(0, MAX_SENTENCE_WORDS);
+/** The words of a line without the marks between them. "&" stays: a few names have one. */
+const wordsOf = (line: string): string[] => line.replace(/[?!.,;:()[\]]+/g, " ").split(/\s+/).filter((w) => /[\p{L}\p{N}&×]/u.test(w));
+/** Every plant name in these words, in order, longest first at each word. */
+function namesIn(all: string[], check: NameCheck): string[] {
   const found: string[] = [];
-  for (let at = 0; at < all.length && found.length < most; at++) {
+  for (let at = 0; at < all.length; at++) {
     for (let size = Math.min(MAX_NAME_WORDS, all.length - at); size > 0; size--) {
       const stretch = all.slice(at, at + size).join(" ");
       const read = check.exact?.(stretch);
       if (!read) continue;
-      if (!found.some((f) => f.toLowerCase() === stretch.toLowerCase())) found.push(stretch);
+      found.push(stretch);
       at += size - 1;
       break;
     }
@@ -79,10 +88,29 @@ export function namesInSentence(line: string, check: NameCheck, most = MAX_FOUND
   return found;
 }
 
-/** The names in a line that is nothing but plant names one after another, or [] when a word is left over. Two one-word names ("olive lily") may be one plant I don't know, so at least two have to be longer. */
+/** The first name of each plant: "English ivy (Hedera helix)" is one plant, not two. */
+function onePerPlant(names: string[], check: NameCheck): string[] {
+  const plants = names.map((n) => check.part(n).symbol ?? n.toLowerCase());
+  return names.filter((_, i) => plants.indexOf(plants[i]) === i);
+}
+
+/** The plants named inside a sentence. Only offered to check, never answered: "yellow foxtail lily" holds another plant's name. */
+export const namesInSentence = (line: string, check: NameCheck): string[] => onePerPlant(namesIn(wordsOf(line).slice(0, MAX_SENTENCE_WORDS), check), check).slice(0, MAX_FOUND);
+
+/** The plants in a line that is nothing but plant names one after another, or [] when a word is left over. Two one-word names ("olive lily") may be one plant I don't know, so at least two have to be longer. */
 export function runTogether(line: string, check: NameCheck): string[] {
-  const names = namesInSentence(line, check, MAX_SENTENCE_WORDS);
-  return names.filter((n) => n.includes(" ")).length > 1 && names.join(" ") === line.trim().replace(/\s+/g, " ") ? names : [];
+  const all = wordsOf(line).slice(0, MAX_LIST_WORDS);
+  const names = namesIn(all, check);
+  return names.filter((n) => n.includes(" ")).length > 1 && names.join(" ") === all.join(" ") ? onePerPlant(names, check) : [];
+}
+
+/** A sentence, unless it is one plant's name with a question mark: "Tree of heaven?" */
+export function asksAbout(line: string, check?: NameCheck): boolean {
+  if (!isSentence(line)) return false;
+  if (!check || QUESTION_START.test(line)) return true;
+  const all = wordsOf(line).slice(0, MAX_SENTENCE_WORDS);
+  const names = namesIn(all, check);
+  return names.join(" ") !== all.join(" ") || onePerPlant(names, check).length !== 1;
 }
 
 /** The last word as one plant: "English ivies" → "English ivy", "roses" → "rose". The likeliest spelling first. */

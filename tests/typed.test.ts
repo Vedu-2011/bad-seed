@@ -208,4 +208,67 @@ describe("a list that lost its line breaks", () => {
     const names = ["Scotch broom", "English ivy", "Pampas grass", "Tree of heaven", "Japanese knotweed", "Kudzu"];
     expect(check(names.join(" "))[0].split).toEqual(names);
   });
+  it("two names for one plant count as one plant", () => {
+    const [v] = check("Japanese wisteria Asian/Japanese Wisteria");
+    expect([v.split, v.suggestion]).toEqual([undefined, "Japanese wisteria"]);
+    const [asked] = check("Is English ivy (Hedera helix) banned?");
+    expect([asked.split, asked.suggestion]).toEqual([undefined, "English ivy"]);
+  });
+});
+
+describe("a line I could read before still gets its answer", () => {
+  it.each(["English ivy - Zone 5", "English ivy Zone 5", "English ivy, Zone 5", "English ivy | Zone 5", "English ivy - 1 Gallon - Zone 5", "English ivy - USDA Zones 5 to 9", "English ivy - Lot of 3",
+    "English ivy x 2 - $19.98", "English ivy x 3 ea", "English ivy x 1 each $5", "English ivy × 2", "Hedera helix?"])("%s", (line) => {
+    expect(check(line, "OR").map((v) => [v.name, v.rung])).toEqual([["Hedera helix", "LAW"]]);
+  });
+  it("every listed plant's name keeps its answer with shop words after it", () => {
+    const index = loadIndex();
+    const listed = loadBundle().entries.filter((e) => e.state === "OR").map((e) => index.bySymbol.get(e.usda_symbol)!).filter(Boolean);
+    const names = [...new Set(listed.flatMap((t) => [t.accepted_name, ...t.common_names.slice(0, 1)]))];
+    const lost = names.flatMap((n) => [`${n} - Zone 5`, `${n} x 2 - $19.98`, `${n} - Lot of 3`, `${n}?`].filter((line) => {
+      const was = verdictFor(line, "OR", loadBundle(), index);
+      return was.usda_symbol && !check(line, "OR").some((v) => v.usda_symbol === was.usda_symbol && v.rung === was.rung);
+    }));
+    expect(names.length).toBeGreaterThan(100);
+    expect(lost).toEqual([]);
+  });
+  it.each(["Tree of heaven?", "Ailanthus altissima (Tree of heaven)?"])("%s is a name, not a sentence", (line) => {
+    expect(check(line)[0].name).toBe("Ailanthus altissima");
+  });
+});
+
+describe("a run of symbols never keeps the server busy", () => {
+  it.each(["-", "!", "★", "=", "%", "- ", " 1,", "  1", " x 1", " @", " ea", ";", "?", "<a", " and "])("“%s” over and over", (mark) => {
+    const line = `English ivy ${mark.repeat(Math.floor(3000 / mark.length))} scotch broom`;
+    const start = performance.now();
+    check(line);
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
+});
+
+describe("small things from the last review", () => {
+  it("a run-together list may repeat a plant, hold a full stop or dashes, or be long", () => {
+    expect(check("Scotch broom English ivy Scotch broom")[0].split).toEqual(["Scotch broom", "English ivy"]);
+    expect(check("St. John's wort English ivy Scotch broom")[0].split).toEqual(["St John's wort", "English ivy", "Scotch broom"]);
+    const names = [...new Set([...loadIndex().bySymbol.values()].flatMap((t) => t.common_names.slice(0, 1)).filter((n) => /^[A-Za-z]+ [a-z]+$/.test(n)))].slice(0, 25);
+    expect(check(names.join(" "))[0].split?.length).toBeGreaterThan(20);
+  });
+  it("a plural offers that very plant before other plants with the word in their name", () => {
+    expect(check("apples")[0].suggestion).toBe("apple");
+  });
+  it("a name inside a sentence comes without the marks around it", () => {
+    expect(check("English ivy - is this ok?")[0].suggestion).toBe("English ivy");
+  });
+  it("reads &amp; as and", () => {
+    expect(plants("English ivy &amp; scotch broom")).toEqual(["Hedera helix", "Cytisus scoparius"]);
+  });
+  it("a priced line is never cut in the middle of a semicolon list", () => {
+    expect(typed("English ivy; Scotch broom and kudzu $5")).toHaveLength(1);
+  });
+});
+
+describe("a count in front of a name is not a size", () => {
+  it.each([["3 Indigo bush", "Amorpha fruticosa"], ["3 Galega officinalis", "Galega officinalis"], ["2 Indian swampweed", "Hygrophila polysperma"], ["English ivy 3 in", "Hedera helix"], ["English ivy 4in. pot", "Hedera helix"]])("%s is %s", (line, name) => {
+    expect(check(line, "OR")[0].name).toBe(name);
+  });
 });
