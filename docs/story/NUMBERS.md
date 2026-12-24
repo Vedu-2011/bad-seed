@@ -140,7 +140,7 @@ print("\nmismatches:", bad); sys.exit(bad > 0)
 
 ```text
 list rows 6317 {'on_law_list': 2496, 'advisory': 3210, 'sale_ban': 596, 'regulated': 15}
-plants on a list 1392 of 1795 in the file | lists 85 | by day read {'2026-12-20': 77, '2026-12-23': 9}
+plants on a list 1390 of 1795 in the file | lists 85 | by day read {'2026-12-20': 77, '2026-12-23': 9}
 states with a list 48 + DC True | sale ban with a quote 13 AR CT FL ME MN MS MT NH NY OH PA TX UT
 sale-ban rows with no quote 0 | rows with no printed date 2320
 California: plants 457 | on a law list 268 | no law-list line of their own 189 | there only for the state's ratings 35 | only on the watch list, left out 76 | with them 533 | watch rows marked in the app 108 | lists 4 || Minnesota {'advisory': 324, 'sale_ban': 56, 'regulated': 6}
@@ -152,7 +152,7 @@ research MN 6 of 62 sellers 4 low None | strict 2 loose 14
 research CA 3 of 175 sellers 2 low None | strict 1 loose 8
 research OR 3 of 133 sellers 2 low 1 | strict 1 loose 16
 research WA 4 of 132 sellers 4 low 3 | strict 3 loose 14
-research sellers 19 skipped 87 rows 500 | tests in this run 845
+research sellers 19 skipped 87 rows 500 | tests in this run 937
 audit finds sold out when read 5
 
 ok        results table, reader set 1: 67 / 57 / 75 / 15 / 9 / 23 / 18 in 1 places (DEVPOST.md)
@@ -179,7 +179,7 @@ ok        audit without the biggest shop: 3 / 38 / 7.9 / 2 / 5 in 3 places (DEVP
 ok        reader set 2, wrong out of answered: 0 / 88 in 2 places (DEVPOST.md, LINE-CHECK.md)
 ok        audit shops, in the summary: 6 in 2 places (DEVPOST.md, LINE-CHECK.md)
 ok        list rows: 6,317 in 6 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, page /method)
-ok        rows and plants: 6,317 / 1,392 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        rows and plants: 6,317 / 1,390 in 2 places (DEVPOST.md, LINE-CHECK.md)
 ok        lists: 85 in 21 places (CLAIMS.md, DEVPOST.md, LINE-CHECK.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, README.md, video/narration.json, page /method)
 ok        states: 48 in 21 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, README.md, video/narration.json, page /method, page /extension)
 ok        sale-ban states: 13 in 4 places (DEVPOST.md, LINE-CHECK.md, RUBRIC.md)
@@ -193,7 +193,7 @@ ok        audit 6 of 74: 6 / 74 in 13 places (CLAIMS.md, DEVPOST.md, LINE-CHECK.
 ok        any count of a total: 21 allowed in 82 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, video/narration.json, page /method, page /data, page /audit)
 ok        right and wrong: 9 allowed in 48 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
 ok        right: 9 allowed in 60 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
-ok        three scores with slashes: 8 allowed in 8 places (CLAIMS.md, RUBRIC.md, VIDEO.md)
+ok        three scores with slashes: 8 allowed in 11 places (CLAIMS.md, LINE-CHECK.md, RUBRIC.md, VIDEO.md)
 ok        audit shops: 2 allowed in 8 places (CLAIMS.md, DEVPOST.md, LINE-CHECK.md, page /audit)
 ok        audit finds sold out: 5 / 6 in 11 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, page /audit)
 ok        audit listings read: 15,465 in 2 places (DEVPOST.md, LINE-CHECK.md)
