@@ -137,8 +137,8 @@ html:has(.hm-dialog[open]) { overflow:hidden; }
 .hm-instead b { font-weight:700; }
 @media (min-width:900px) {
   /* every answer starts at the same left edge */
-  .hm-check-list li { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,8fr); align-content:center; justify-items:start; }
-  .hm-check-list li > span:not(.hm-instead) { font-size:17px; }
+  .hm-check-list li { display:grid; grid-template-columns:clamp(140px,12vw,172px) minmax(0,1fr); align-content:center; justify-items:start; }
+  .hm-check-list li > .hm-instead { font-size:17px; }
   .hm-check-list .hm-instead { grid-column:2; }
 }
 .hm-check-foot { margin:auto 0 0; padding-top:var(--s3); font-size:16px; line-height:1.45; }
@@ -215,7 +215,7 @@ html:has(.hm-dialog[open]) { overflow:hidden; }
 .hm-act :focus-visible { outline-color:var(--field-3); }
 .hm-azalea { display:block; width:100%; height:auto; }
 .hm-swap { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2); margin:var(--s5) 0 0; font:800 var(--t-m)/1 var(--display); font-stretch:78%; }
-.hm-swap s { text-decoration-thickness:3px; text-decoration-color:#C4300F; }
+.hm-swap s { text-decoration-thickness:2px; text-decoration-color:#C4300F; }
 .hm-swap::before { content:""; order:1; flex:none; width:40px; height:40px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8h11M8.5 3.5 13 8l-4.5 4.5' fill='none' stroke='%2314180F' stroke-width='2'/%3E%3C/svg%3E") center/32px no-repeat; }
 .home .hm-swap a { order:2; display:inline-flex; align-items:center; min-height:64px; padding:0 20px; border-radius:12px; background:var(--deep); color:var(--paper); font-size:1.25em; text-decoration:none; }
 @media (hover:hover) and (pointer:fine) { .home .hm-swap a:hover { background:var(--leaf); } }
@@ -255,15 +255,23 @@ html:has(.hm-dialog[open]) { overflow:hidden; }
 .home .hm-close .hm-num { margin-bottom:var(--s2); font-size:clamp(104px,15vw,232px); line-height:.8; }
 .home .hm-close h2 { margin-bottom:var(--s3); font-size:clamp(38px,3.6vw,56px); }
 .hm-audit .hm-num b { font-weight:inherit; color:var(--flag); }
-.hm-act-go { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2) var(--s3); margin:var(--s4) 0 0; }
+/* one button, then the two quieter ways side by side */
+.hm-act-go { display:grid; grid-template-columns:auto auto; justify-content:start; justify-items:start; gap:var(--s2) var(--s4); margin:var(--s4) 0 0; }
+.hm-act-go .btn { grid-column:1 / -1; }
 .hm-dates { margin:var(--s4) 0 0; font-size:var(--t-xs); color:rgb(241 235 210 / .8); }
 @media (min-width:900px) {
   .hm-audit { grid-column:1 / span 7; }
+  /* 74 is two even rows of 37 */
+  .hm-seeds { display:grid; grid-template-columns:repeat(37,minmax(0,1fr)); gap:10px 5px; }
+  .hm-seeds i { width:100%; height:auto; aspect-ratio:2 / 3; }
   .hm-ext { grid-column:9 / -1; }
 }
 .home + footer, main:has(.home) { padding-bottom:0; }
 main:has(.home) + footer { position:relative; background:#0F3220; padding-top:1px; width:auto; margin:-1px 0 0; padding-inline:max(20px,(100% - 1320px) / 2); }
 @media (min-width:768px) { main:has(.home) + footer { padding-inline:max(48px,(100% - 1320px) / 2); } }
+
+/* the menu's wide shadow fell on the headline right under it */
+body:has(.home) .top { box-shadow:0 2px 10px rgb(4 16 9 / .3); }
 
 /* finishing: no word left alone on its own line in a stamp, and bigger closing lines */
 .hm-stamp, .hm-check-list li > span, .hm-packet-says { text-wrap:balance; }
@@ -272,7 +280,8 @@ main:has(.home) + footer { position:relative; background:#0F3220; padding-top:1p
   .hm-swap { flex-direction:column; align-items:flex-start; }
   .hm-swap::before { transform:rotate(90deg); }
   .hm-close .g { row-gap:var(--s5); }
-  .home .hm-act-go .btn { padding-inline:var(--s2); }
+  .hm-act-go { grid-template-columns:1fr; justify-content:stretch; gap:var(--s1); }
+  .hm-act-go .btn { width:100%; }
 }
 /* an upright tablet: no tall empty first screen */
 @media (min-width:768px) and (orientation:portrait) { .hm-hero { min-height:0; } .home > .hm-hero { padding-block:calc(70px + var(--s6)) var(--s7); } }
