@@ -1,0 +1,195 @@
+{
+ "input": "docs/impact/audit-listings.csv",
+ "read_date": "2026-12-20",
+ "what_was_sampled": {
+  "shops_read": 6,
+  "how_shops_were_chosen": "picked by me, not drawn at random",
+  "listings_read": 15465,
+  "matched_to_a_usda_plant": 2181,
+  "matched_and_on_a_law_list": 112,
+  "page_names_the_same_species": 74,
+  "species": 16,
+  "share_of_all_listings_read_pct": 0.48
+ },
+ "headline": {
+  "finds": 6,
+  "listings": 74,
+  "rate_pct": 8.1
+ },
+ "finds_by_shop": {
+  "Shop A": {
+   "finds": 1,
+   "listings": 10
+  },
+  "Shop B": {
+   "finds": 2,
+   "listings": 11
+  },
+  "Shop C": {
+   "finds": 0,
+   "listings": 3
+  },
+  "Shop D": {
+   "finds": 0,
+   "listings": 7
+  },
+  "Shop E": {
+   "finds": 3,
+   "listings": 36
+  },
+  "Shop F": {
+   "finds": 0,
+   "listings": 7
+  }
+ },
+ "finds_by_species": {
+  "Arum italicum": {
+   "finds": 1,
+   "listings": 1
+  },
+  "Buddleja davidii": {
+   "finds": 2,
+   "listings": 38
+  },
+  "Cytisus scoparius": {
+   "finds": 3,
+   "listings": 3
+  }
+ },
+ "shop_and_plant_pairs": {
+  "pairs": 27,
+  "pairs_with_a_find": 4
+ },
+ "ranges_95": {
+  "independent_wilson": [
+   3.8,
+   16.6
+  ],
+  "independent_exact": [
+   3.0,
+   16.8
+  ],
+  "by_shop_bootstrap": {
+   "range": [
+    2.4,
+    12.5
+   ],
+   "share_of_redraws_with_no_find": 1.5
+  },
+  "by_shop_survey_t5": {
+   "standard_error_points": 2.1,
+   "range": [
+    2.8,
+    13.5
+   ],
+   "design_effect": 0.43
+  },
+  "by_species_bootstrap": {
+   "range": [
+    0.0,
+    25.7
+   ],
+   "share_of_redraws_with_no_find": 3.8
+  },
+  "by_shop_and_plant_pair_bootstrap": {
+   "range": [
+    1.3,
+    19.4
+   ],
+   "share_of_redraws_with_no_find": 1.4
+  },
+  "widest_of_all": [
+   0.0,
+   25.7
+  ]
+ },
+ "leave_one_shop_out": {
+  "Shop A": {
+   "finds": 5,
+   "listings": 64,
+   "rate": 7.8
+  },
+  "Shop B": {
+   "finds": 4,
+   "listings": 63,
+   "rate": 6.3
+  },
+  "Shop C": {
+   "finds": 6,
+   "listings": 71,
+   "rate": 8.5
+  },
+  "Shop D": {
+   "finds": 6,
+   "listings": 67,
+   "rate": 9.0
+  },
+  "Shop E": {
+   "finds": 3,
+   "listings": 38,
+   "rate": 7.9
+  },
+  "Shop F": {
+   "finds": 6,
+   "listings": 67,
+   "rate": 9.0
+  }
+ },
+ "leave_one_shop_out_rate_range": [
+  6.3,
+  9.0
+ ],
+ "unknowns": {
+  "open_but_cant_tell": 4,
+  "no_state_list_and_listed_outside_new_jersey": 8,
+  "no_state_list_and_listed_only_in_new_jersey": 2,
+  "floor": {
+   "finds": 6,
+   "rate_pct": 8.1
+  },
+  "ceiling_if_every_unknown_is_a_find": {
+   "finds": 18,
+   "rate_pct": 24.3
+  },
+  "among_settled_pages": {
+   "finds": 6,
+   "listings": 62,
+   "rate_pct": 9.7,
+   "wilson": [
+    4.5,
+    19.5
+   ]
+  }
+ },
+ "shops": {
+  "with_a_find": 3,
+  "read": 6,
+  "exact_range_pct": [
+   11.8,
+   88.2
+  ]
+ },
+ "finds_in_stock_on_the_saved_page": {
+  "in_stock": 1,
+  "finds": 6
+ },
+ "other_shares": {
+  "seller_blocks_every_listed_state": {
+   "count": 32,
+   "rate_pct": 43.2,
+   "wilson": [
+    32.6,
+    54.6
+   ]
+  },
+  "open_where_listed_by_law_but_sale_is_legal": {
+   "count": 21,
+   "rate_pct": 28.4,
+   "wilson": [
+    19.4,
+    39.5
+   ]
+  },
+  "finds_as_share_of_all_listings_read_pct": 0.039
+ }
+}
