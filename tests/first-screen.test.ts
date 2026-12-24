@@ -185,7 +185,8 @@ describe("one tool, once", () => {
   });
   it("has at most three background changes and one crimped seam", () => {
     const css = readFileSync("app/home.css", "utf8");
-    expect(css.match(/conic-gradient/g)).toHaveLength(1);
+    expect(css).not.toContain("conic-gradient");
+    expect(css.match(/repeat-x/g)).toHaveLength(1);
     const order = [...page.matchAll(/<section class="(hm-[a-z]+)"/g)].map((m) => css.match(new RegExp(`\\.${m[1]} \\{ background:var\\((--[a-z]+)\\)`))?.[1]);
     expect(order).not.toContain(undefined);
     expect(order.filter((c, i) => i > 0 && c !== order[i - 1]).length).toBeLessThanOrEqual(3);

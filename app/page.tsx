@@ -10,6 +10,8 @@ import "./home.css";
 const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const TRY_ID = "try";
+/** The native plant I have an old drawing of. */
+const PICTURED_NATIVE = "western azalea";
 
 /*
  * Home page, "the middle" (docs/design/PILOT-MIDDLE.md): one 12-column grid (.g) down the whole page, five type sizes, four color fields.
@@ -20,6 +22,7 @@ export default function Home() {
   const h = homeData();
   const n = h.total.toLocaleString("en-US");
   const shopPlant = DEMO_PLANTS.find((p) => p.slug === shot.plant) ?? DEMO_PLANTS[0];
+  const pictured = h.demo.swaps.find((s) => s.common.toLowerCase() === PICTURED_NATIVE); // the pair of drawings shows only if it is a real swap
   return (
     <div className="bleed home">
       {/* 1. The number, one sentence, one button, and the real card on a shop page */}
@@ -30,9 +33,9 @@ export default function Home() {
               <span className="sr-only">{n} plants are on a noxious or invasive plant list in {h.stateName}.</span>
               <span className="hm-num" aria-hidden="true" data-in style={{ "--in": 0 } as React.CSSProperties}>{n}</span>
               <span className="hm-lines" aria-hidden="true" data-in style={{ "--in": 1 } as React.CSSProperties}>
-                <span>plants are on a</span>
-                <span>noxious or invasive</span>
-                <span>plant list in</span>
+                <span>plants are on a</span>{" "}
+                <span>noxious or invasive</span>{" "}
+                <span>plant list in</span>{" "}
                 <span>{h.stateName}.</span>
               </span>
             </h1>
@@ -69,24 +72,24 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. Who says so: where the number comes from, and law or advice */}
+      {/* 3. Who says so: law or advice, and the sum behind the headline number */}
       <section className="hm-say" aria-labelledby="say-h">
         <div className="g">
+          <div className="hm-kinds">
+            <h2 id="say-h" className="hm-big">
+              Some of those lists are <span className="hm-mark is-law">law.</span> Some are <span className="hm-mark is-advice">advice.</span> I tell you which.
+            </h2>
+            <p className="hm-proof">{h.stateName}&apos;s lists checked {h.checkedOn}{h.isSample ? " (SAMPLE data)" : ""}. <a href="/method#sources">How I got this</a> <a href="#check">Not in {h.stateName}? Pick your state</a></p>
+            <p className="hm-left-out">I left out {h.watchOnly} plants that are only named on a watch list.</p>
+          </div>
           <div className="hm-sum">
-            <h2 id="say-h">Where the {n} comes from</h2>
+            <h3>Where the {n} comes from</h3>
             {/* the same words as before, set as a sum: own lists + federal list = the headline number */}
             <p className="hm-math">
               <span className="hm-term"><strong>{h.own}</strong> are on {h.stateName}&apos;s own lists.</span>
               <span className="hm-term is-plus"><strong>{h.federalOnly}</strong> more count because of the federal list.</span>
               <span className="hm-term is-total"><strong>{n}</strong> in all.</span>
             </p>
-          </div>
-          <div className="hm-kinds">
-            <p className="hm-big">
-              Some of those lists are <span className="hm-mark is-law">law.</span> Some are <span className="hm-mark is-advice">advice.</span> I tell you which.
-            </p>
-            <p className="hm-proof">{h.stateName}&apos;s lists checked {h.checkedOn}{h.isSample ? " (SAMPLE data)" : ""}. <a href="/method#sources">How I got this</a> <a href="#check">Not in {h.stateName}? Pick your state</a></p>
-            <p className="hm-left-out">I left out {h.watchOnly} plants that are only named on a watch list.</p>
           </div>
         </div>
       </section>
@@ -117,12 +120,25 @@ export default function Home() {
           <div className="hm-native">
             <h2 id="act-h">Then plant a native one.</h2>
             <p className="hm-lead">Paste your list and I swap each plant I flag for one USDA lists as native to your state, when I have one.</p>
-          </div>
-          <div className="hm-swap">
-            <p className="hm-swap-out"><s>{h.demo.plant}</s></p>
             <ul>{h.demo.swaps.map((s) => <li key={s.symbol}><a href={s.url} target="_blank" rel="noreferrer">{cap(s.common)}</a></li>)}</ul>
             <p className="hm-swap-note">Native to {h.stateName}, from USDA PLANTS</p>
           </div>
+          {pictured && (
+            <figure className="hm-swap">
+              <div className="hm-swap-pair">
+                <div className="hm-packet hm-out">
+                  <img src="/clips/plates-clean/scotch-broom.webp" srcSet="/clips/plates-clean/scotch-broom-s.webp 440w, /clips/plates-clean/scotch-broom.webp 900w" sizes="(min-width:900px) 23vw, 46vw" alt="" width={900} height={1470} loading="lazy" />
+                  <s className="hm-packet-name">{h.demo.plant}</s>
+                </div>
+                <div className="hm-packet hm-in">
+                  <img src="/clips/plates-clean/western-azalea.webp" srcSet="/clips/plates-clean/western-azalea-s.webp 440w, /clips/plates-clean/western-azalea.webp 900w" sizes="(min-width:900px) 28vw, 58vw" alt="" width={900} height={1430} loading="lazy" />
+                  <span className="hm-packet-name">{cap(pictured.common)}</span>
+                  <span className="hm-packet-says is-native">Native to {h.stateName}</span>
+                </div>
+              </div>
+              <figcaption>Azalea drawing: Flore des Serres, vol. 14, public domain.</figcaption>
+            </figure>
+          )}
         </div>
       </section>
 
@@ -141,7 +157,7 @@ export default function Home() {
               <a className="btn alt" href="/demo-shop">Try the demo shop</a>
             </p>
           </div>
-          <p className="hm-dates">The date below covers every state I check, not only {h.stateName}.</p>
+          <p className="hm-dates">For every state I check, not only {h.stateName}:</p>
         </div>
       </section>
     </div>

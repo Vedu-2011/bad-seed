@@ -50,9 +50,9 @@ try {
   const plate = await page.locator("figure img").boundingBox();
   const sources = await card.locator("a", { hasText: /./ }).evaluateAll((as) => as.map((a) => a.parentElement.getBoundingClientRect().bottom));
   const png = await page.screenshot({ type: "png" });
-  const crop = (x, y, right, bottom, file) => sharp(png)
+  const crop = (x, y, right, bottom, file, quality = 86) => sharp(png)
     .extract({ left: Math.round(x * SCALE), top: Math.round(y * SCALE), width: Math.round((right - x) * SCALE), height: Math.round((bottom - y) * SCALE) })
-    .webp({ quality: 86 }).toFile(`public/clips/${file}`);
+    .webp({ quality }).toFile(`public/clips/${file}`);
   // wide: the plant's picture and the card, down to the second list. phone: the card alone, down to the first list.
   const wide = await crop(plate.x - PAD, box.y - PAD, 1440, sources[1] + GAP, "card-wide.webp");
   const phone = await crop(box.x, box.y, box.x + box.width, sources[0] + GAP, "card-phone.webp");
@@ -69,7 +69,7 @@ try {
     return { from: range.getBoundingClientRect().bottom, to: next.getBoundingClientRect().top };
   }, REASON);
   if (!cut || cut.to <= cut.from) throw new Error("No empty gap under the card's reason line, so no clean crop.");
-  const top = await crop(box.x, box.y, box.x + box.width, Math.floor(cut.to) - 1, "card-top.webp");
+  const top = await crop(box.x, box.y, box.x + box.width, Math.floor(cut.to) - 1, "card-top.webp", 95);
   const radius = await card.evaluate((c) => getComputedStyle(c.shadowRoot?.querySelector(".bs-root") ?? c).borderTopLeftRadius);
   const words = await card.evaluate((c) => { const k = c.cloneNode(true); k.querySelectorAll("select, button").forEach((e) => e.remove()); return Array.from(k.children, (e) => e.textContent.replace(/\s+/g, " ").trim()).filter(Boolean); });
   const size = ({ width, height }) => ({ width, height });

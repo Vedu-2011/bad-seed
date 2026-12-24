@@ -25,6 +25,7 @@ PLATES = {
     "english-ivy": ("Hedera_helix0", (.045, .02, .955, .905)),
     "gorse": ("Ulex_europaeus0", (.045, .02, .955, .905)),
     "english-holly": ("Ilex_aquifolium0", (.045, .02, .955, .905)),
+    "western-azalea": ("Flore_des_serres_v14_105a", (.03, .015, .965, .925)),  # Flore des Serres vol. 14, public domain; the native swap
     "fennel": ("Foeniculum_vulgare0", (.045, .02, .955, .905)),
 }
 
