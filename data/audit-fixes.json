@@ -1,5 +1,7 @@
 {
   "about": "Fixes from docs/SOURCE-AUDIT-FIXES.md (Dec 23, 2026), each read off the list's own page. scripts/audit-fixes.mjs applies them. taxa: plants USDA's checklist has but my name files didn't (USDA symbol), or that has no USDA page of its own (id starts with x-). names: names taken off or put on a plant. change: rows moved to another plant or corrected (null = remove the field). drop: rows removed. add: rows the list prints that never reached the app.",
+  "drop_taxa_why": "CORON is the whole group Coronilla, with crown vetch's common name on it. Its one row (Iowa) is crown vetch's now. Left in, it answers 'not listed' for the bare group name.",
+  "drop_taxa": ["CORON"],
   "taxa": [
     {"id": "CIREU", "accepted_name": "Citrus reticulata subsp. unshiu", "synonyms": ["Citrus reticulata var. unshu"], "common_names": ["Unshu orange", "satsuma orange", "Unshu Oranges and Satsuma orange"]},
     {"id": "SOLAN", "accepted_name": "Solanum", "synonyms": [], "common_names": []},

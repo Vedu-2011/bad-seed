@@ -282,6 +282,15 @@
   },
   {
    "names": [
+    "coronilla"
+   ],
+   "symbols": [
+    "SEVA4",
+    "COVA4"
+   ]
+  },
+  {
+   "names": [
     "spiderwort"
    ],
    "symbols": [
@@ -369,13 +378,6 @@
     "crownvetch"
    ],
    "symbol": "SEVA4"
-  },
-  {
-   "names": [
-    "coronilla"
-   ],
-   "symbol": "SEVA4",
-   "whole": true
   },
   {
    "names": [

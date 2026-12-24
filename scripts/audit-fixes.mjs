@@ -37,6 +37,7 @@ function fixTaxa(taxa, extra, data) {
     };
     core.set(sym, { ...t, common_names: merge(t.common_names, n.commons), synonyms: merge(t.synonyms, n.synonyms) });
   }
+  for (const sym of data.drop_taxa ?? []) core.delete(sym);
   return [...core.values()];
 }
 
@@ -70,6 +71,7 @@ export function applyAuditFixes(taxa, entries, extra, data = AUDIT_FIXES) {
       rows = rows.map((e) => (e === hits[0] ? { ...e, limits: [...(e.limits ?? []).filter((l) => !l.startsWith("The same page says: ")), line] } : e)); // a corrected quote replaces the old one
     }
   }
+  for (const sym of data.drop_taxa ?? []) if (rows.some((e) => e.usda_symbol === sym)) throw new Error(`audit-fixes: ${sym} still has rows, so it can't be dropped`);
   return { taxa: fixTaxa(taxa, extra, data), entries: rows, added: added.filter((e) => !have.has(same(e))) };
 }
 

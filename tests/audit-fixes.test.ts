@@ -114,11 +114,19 @@ describe("wrong matches", () => {
 
   // Iowa prints Crown Vetch next to Coronilla L., the group it used to be filed in.
   it("Iowa's crown vetch is crown vetch", () => {
-    for (const n of ["crown vetch", "Crownvetch", "Securigera varia", "Coronilla varia", "Coronilla"]) expect(v(n, "IA"), n).toMatchObject({ usda_symbol: "SEVA4", rung: "ADV" });
+    for (const n of ["crown vetch", "Crownvetch", "Securigera varia", "Coronilla varia"]) expect(v(n, "IA"), n).toMatchObject({ usda_symbol: "SEVA4", rung: "ADV" });
     expect(rowOf("IA", "Coronilla L.").map((e) => e.usda_symbol)).toEqual(["SEVA4"]);
-    // The old group name alone means crown vetch, as USDA calls it. A named kind keeps its own answer.
     expect(v("Coronilla valentina", "IA")).toMatchObject({ usda_symbol: "COVA4", rung: "NL" });
-    for (const n of ["Coronilla glauca", "Coronilla Citrina"]) expect(v(n, "IA").rung, n).toBe("CT");
+  });
+  // Coronilla is still a group of garden plants, and crown vetch's old name. The bare group name is never read as the banned plant.
+  it("a garden Coronilla is not called crown vetch", () => {
+    for (const st of ["MN", "WI", "VA", "IA"]) {
+      for (const n of ["Coronilla", "Coronilla 'Citrina'", "Coronilla 'Brockhill Blue' 1 gal", "Coronilla seeds", "Coronilla Citrina", "Coronilla glauca"]) expect(v(n, st).rung, `${n} ${st}`).toBe("CT");
+      expect(v("Coronilla valentina 'Citrina'", st), st).toMatchObject({ usda_symbol: "COVA4", rung: "NL" });
+      expect(v("Coronilla - Coronilla valentina", st).rung, st).not.toMatch(/LAW|BAN|ADV/);
+      expect(["LAW", "BAN", "ADV"], st).toContain(v("Coronilla varia", st).rung);
+    }
+    expect(v("Coronilla", "WI").candidates?.map((c) => c.symbol).sort()).toEqual(["COVA4", "SEVA4"]);
   });
 
   it("Iowa's guide prints two names that don't belong together, so the native plants aren't flagged", () => {
