@@ -23,11 +23,11 @@
     "precision": 0.8082191780821918,
     "recall": 0.6555555555555556
   },
-  "reader_commit": "3deca695af6b39ad4ec7fcab7ec35e64cf84ab34",
+  "reader_commit": "bd9ab055a2a9aa42005025082b8b4b3822a74f6f",
   "input_sha256": {
-    "public-data/live/bundle.json": "ad3fcc8e713d40458d9a257bf57aae18ae4d98d280e414e3611cb0ae7fdd5e84",
+    "public-data/live/bundle.json": "9b096be8bdc8d43d1c4bd506ba16dbf0059fccd975dea7a729d7184556912c5e",
     "public-data/live/names_other.json": "9000defa656ead8f4dec50ca951c129922135838aee222d428f6ee3246a82e08",
     "scripts/benchmark/score.py": "4561f47ad352775198b56deca777e8b9836c8386fab10592c235a0970ce7cd3d"
   },
-  "completed_at_utc": "2026-12-24T00:48:58.471Z"
+  "completed_at_utc": "2026-12-24T06:06:48.367Z"
 }
