@@ -1,7 +1,6 @@
 import { CheckForm } from "@/components/design/Hero";
 import { HeroTry } from "@/components/design/HeroTry";
 import { ListCheck } from "@/components/design/ListCheck";
-import { SeedCard, SeedCardStyles } from "@/components/design/SeedCard";
 import { DEMO_PLANTS, SAMPLE_PRICE } from "@/lib/demo-shop";
 import { SAMPLE_GARDEN, homeData, sampleGardenHref } from "./home-data";
 import shot from "@/public/clips/card-shot.json";
@@ -117,7 +116,6 @@ export default function Home() {
 
       {/* 5. Where you shop, and what to plant instead */}
       <section className="hm-act" aria-labelledby="act-h">
-        <SeedCardStyles />
         <div className="g">
           <div className="hm-act-text">
             <h2 id="act-h">Shopping instead of pasting?</h2>
@@ -127,17 +125,14 @@ export default function Home() {
               <a className="btn alt" href="/demo-shop">Try the demo shop</a>
             </p>
           </div>
-          <div className="hm-card">
-            <SeedCard kind={h.demo.kind} plant={h.demo.plant} headline={h.demo.headline} reason={h.demo.reason} notes={h.demo.notes} sample={h.isSample} />
-          </div>
-          <div className="hm-native-text">
+          <div className="hm-native">
             <h3>Then plant a native one.</h3>
             <p className="hm-lead">Paste your list and I swap each plant I flag for one USDA lists as native to your state, when I have one.</p>
-          </div>
-          <div className="hm-swap">
-            <p><s>{h.demo.plant}</s></p>
-            <ul>{h.demo.swaps.map((s) => <li key={s.symbol}><a href={s.url} target="_blank" rel="noreferrer">{cap(s.common)}</a></li>)}</ul>
-            <p className="hm-swap-note">Native to {h.stateName}, from USDA PLANTS</p>
+            <div className="hm-swap">
+              <p><s>{h.demo.plant}</s></p>
+              <ul>{h.demo.swaps.map((s) => <li key={s.symbol}><a href={s.url} target="_blank" rel="noreferrer">{cap(s.common)}</a></li>)}</ul>
+              <p className="hm-swap-note">Native to {h.stateName}, from USDA PLANTS</p>
+            </div>
           </div>
         </div>
       </section>
