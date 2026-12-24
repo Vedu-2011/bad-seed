@@ -79,7 +79,7 @@ sentence by sentence; every line is in `docs/story/LINE-CHECK.md`.
 | A USDA Forest Service botanist's note about the cut wood is in the card | D33-34, R13-14 | `lib/swap-notes.ts:15,22-29`; `tests/swap-notes.test.ts:15` | PROVEN |
 | Swaps are USDA-native to your state and never on your state's lists | D71-72, D100-101, R12 | `lib/actions.ts:26-31`; recount: 0 of 1,928 lists break it; `tests/live.test.ts:72` | PROVEN |
 | Fix my cart never touches the shop's real cart | D72 | `lib/actions.ts:46` only makes text; `app/extension/page.tsx:25` | PROVEN |
-| Report draft with the list row and page link, for plants on a law list | D34, D73-74, R15 | `lib/actions.ts:23` (law lists only), `:81-85`; `tests/actions.test.ts:49,66` | PROVEN |
+| Report draft with the list row and page link, for plants on a law list | D34, D73-74, R15 | `lib/actions.ts:23` (law lists only), `:81-84`, `:93`, `:96-97`; `tests/actions.test.ts:49,66` | PROVEN |
 | The app never sends anything | D74, D80, R16, R28 | `lib/actions.ts:3`; the report is a `mailto:` link (`:112-113`); no network call in `extension/src` or `lib` (searched) | PROVEN |
 | Office email filled in for California, Oregon, Washington only | D74-75, D155-156, D175 | `lib/offices.ts:8-10`; source pages in `docs/OFFICES.md:11-13` | PROVEN |
 | In other states the draft links the list's source and you add the address | D156, D175 | `lib/actions.ts:99,103` (empty address, link falls back to the list's source) | PROVEN |

@@ -75,7 +75,7 @@ Result on Dec 23: 89 right, 0 wrong, 11 can't tell. That's the app's own reader 
 | Shop audit's reader | 67 | 15 | 18 | Only the audit |
 | Plain exact-name matching | 12 | 0 | 88 | Nowhere, it's the baseline |
 | **The app's own reader, before Dec 23** | **27** | **9** | **64** | **Nowhere now, it was rewritten** |
-| **The app's own reader now (paste box)** | **64** | **12** | **24** | **Paste box; the extension gets 59 / 12 / 29** |
+| **The app's own reader now (paste box)** | **64** | **14** | **22** | **Paste box; the extension gets 59 / 14 / 27 (scored again Dec 23 on the new names)** |
 
 So 67 and 12 are both right. The problem is what they describe: a judge who tries the app is using the app's own reader. The write-up now names
 both readers everywhere it gives a score, and the video says "from my shop audit".

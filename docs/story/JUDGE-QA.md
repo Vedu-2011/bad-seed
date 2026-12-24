@@ -1,6 +1,6 @@
 # Judge Q&A: the 20 hardest questions about Bad Seed
 
-**Numbers and line numbers checked on Dec 23, 2026** (branch `story-line-check`). The checks I ran by hand in questions 5 and 7 are from earlier that day, at commit 6a2e862. If the data changes, check them again before using this page.
+**Numbers and line numbers checked on Dec 23, 2026** (branch `story-line-check`). The checks I ran by hand in questions 5 and 7 are from earlier that day, at commit 6a2e862. After the data fixes the site's answers were run again and are the same; the extension's weren't run again. If the data changes, check them again before using this page.
 
 Each answer is meant to be said out loud in well under a minute. The proof under it is for looking up, not for reading out.
 In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" means `public-data/live/bundle.json`, the data the site and the extension both use.
@@ -220,7 +220,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 **Proof**
 - Both are named and linked in the write-up: `docs/story/DEVPOST.md:67`. Claude opened [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/) and the [Regulated Plants Database's method page](https://regulatedplants.unu.edu/method/) ("13 countries and blocs") on Dec 23, 2026. RISCC's page also links [a sheet](https://docs.google.com/spreadsheets/d/1XdmtsDxd4A3fURZixemEsAvCmYQ8_XM9d10WezWCWlg/edit) with the states' own wording, including the Pennsylvania line my card quotes. My 13 states are listed under question 1.
-- Works on the page: `extension/src/content.ts:59`. Swaps and reports: `lib/actions.ts:26`, `extension/src/content.ts:143`.
+- Works on the page: `extension/src/content.ts:59`. Swaps and reports: `lib/actions.ts:30`, `lib/actions.ts:81`, `extension/src/content.ts:143`.
 
 **Don't say:** "first", "only" or "nobody else does this". I can't prove any of those. Don't say RISCC leaves out the states' wording, either: it has it. Dr. Bradley also told me about a state-by-state database (`docs/FEEDBACK.md`), so experts already use tools like these.
 
@@ -257,7 +257,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Say:** "Code picks from plants USDA lists as native in your state, and it never suggests one that's on your state's lists. I also took out ash and elm, because the emerald ash borer kills ash and Dutch elm disease kills American elm. The big limit is that only 40 listed plants have a swap so far. And it doesn't know your sun or soil, so check that for your yard."
 
 **Proof**
-- The rule: `lib/actions.ts:25`. Ash and elm: `lib/swap-exclude.json:3`, `lib/swap-exclude.json:4`.
+- The rule: `lib/actions.ts:30`. Ash and elm: `lib/swap-exclude.json:3`, `lib/swap-exclude.json:4`.
 - Test: "no swap is a plant the app itself flags in that state", `tests/review-070.test.ts:60`.
 - Coverage: `public-data/live/swaps_by_state.json` has 1,928 plant-and-state swap lists, for 48 states and D.C. They cover 40 different listed plants.
 
