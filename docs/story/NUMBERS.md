@@ -250,6 +250,8 @@ Lead with Minnesota and California. Oregon and Washington are always a range, wi
 - 81.7% precision / 74.4% recall: in the held-out JSON, but I only use the right / wrong / can't tell counts (N5).
 - 90 / 0 / 10 dev-set score: tuned on, not an accuracy claim (FACTS F17).
 - 5,981 raw list rows: differs from the app's 6,317; never mix them.
+- **76 of the 533 are only on Cal-IPC's watch list** (268 law, 189 other advice, 76 watch only; 457 without them). Counted Dec 23 by ck7 030 from the class column in Cal-IPC's
+  CSV (https://www.cal-ipc.org/paf-csv/). The app's data doesn't keep that column, so the recount script can't check it.
 - 533 plants in California (was 517 until the source audit's fixes, ck7 030, and 519 before that: punagrass and Himalayan knotweed were each counted twice, once as a genus and once
   as a species; ck1 070 fixed it): MOVED to use (Dec 22). It now opens the tagline, matching gallery card 1. Source: `statsFor()` in lib/stats.ts on
   public-data/live/bundle.json (as_of 2026-12-20) for CA = 533 distinct plants on 4 lists (California's lists + the federal list),
