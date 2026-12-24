@@ -18,7 +18,7 @@ From `join-dec24`:
 
 From this job:
 
-- **Speed.** The two checks that ran out of time now finish well inside their limits (table below). The answers are the same: I compared 5,626 names in every
+- **Speed.** The two checks that ran out of time now finish well inside their limits (table below). The speed change didn't change any answer: I compared 5,626 names in every
   state before and after, and the files match byte for byte. The name search got the same treatment and the same test.
 - **Things a judge would paste.** Each one has a test in `tests/typed.test.ts`:
 
@@ -29,6 +29,7 @@ From this job:
 | A shopping cart with prices, sizes and a total | the "Total" line got its own "Can't tell" card | reads the plants, skips the total |
 | "Is English ivy banned?" | no plant found | offers English ivy, one tap to check it |
 | A web link, HTML tags, a plural | no plant found | says what to type, or reads the plant name |
+| Three plants on one line, one of them listed | could say "not on any list" | "That looks like 3 plants on one line", and each one to check |
 | Spanish or Chinese | no plant found | asks for the full English or Latin name |
 
 The extension changes too: "3 Indigo bush" is no longer read as 3 inches of "digo bush".
@@ -39,7 +40,7 @@ Kept on purpose: "kudzoo" still says "Can't tell". It is two letters away from k
 
 | Branch | What it is | When it is joined |
 | --- | --- | --- |
-| `look-draft` | the new home page | One conflict, in `components/design/Hero.tsx`. Keep the `onSubmit={sendStart}` line from here, and send any new list box through `linkFor`, or 500 lines gives a blank page again |
+| `look-draft` | the new home page, finished in mb1 job 330. Its last commits are not pushed either: patches in `_coord/design/bad-seed-lookdraft/unpushed-patches/` | One conflict, in `components/design/Hero.tsx`. Keep the `onSubmit={sendStart}` line from here, and send any new list box through `linkFor`, or 500 lines gives a blank page again |
 | `pilot-middle` | the new middle of the home page | No conflict |
 | `science-full-text` | sources read in full. Joins in a later job | No conflict |
 | `title-reading` | reads more shop titles. Still being built. Joins in a later job | Conflicts in `lib/data.ts`, `lib/match.ts`, `lib/title.ts` and `tests/site-ext-names.test.ts`. Keep the faster code from here, then run the full gate, because it changes answers |
@@ -51,14 +52,14 @@ I tested those joins on Dec 24 without saving them. Any join means running the g
 | Check | Result |
 | --- | --- |
 | Extension build, typecheck, `next build` | PASS |
-| Tests | 1,099 of 1,099 PASS, 47 files (`tests/extension/pages.test.ts` ran on its own). No limit raised, no case dropped |
+| Tests | 1,117 of 1,117 PASS, 47 files. No limit raised, no case dropped |
 | "a variety is left out only when…" (limit 5 s) | 1.5 s before, 0.07 s now, same MacBook. It took 7 to 13 s on the Mac mini |
 | "never adds a whole genus…" (limit 120 s) | 34.4 s before, 4.4 s now, same MacBook. It took 142 to 154 s on the Mac mini |
-| Judge walk (`walk.mjs`), phone and laptop | PASS, 0 problems, 0 console errors |
+| Judge walk (`walk.mjs`), phone and laptop | PASS, 0 problems, 0 console errors. The laptop home page takes 1.6 to 1.9 s with nothing else running. One earlier run, with two other browser checks going, took 2.2 s, over the 2 s mark |
 | Phone flows, 320, 360, 375, 390, 414 and 820 | PASS, every stop clean |
 | Extension from the zip, headless Playwright Chromium | PASS, 8 demo listings and the popup |
 | Odd things pasted in a real page at 375 | PASS |
-| Fresh Claude reviewer | DONE. It found a line of 24 dashes that kept the server busy for 2 seconds (more dashes, longer), and names that lost their answer when "Zone 5", "x 2 - $19.98" or "?" came after them. All fixed, with tests. ROUND2 |
+| Fresh Claude reviewer | DONE. It found a line of 24 dashes that kept the server busy for 2 seconds (more dashes, longer), and names that lost their answer when "Zone 5", "x 2 - $19.98" or "?" came after them. All fixed, with tests. A second round found a listed plant hidden behind another one on the same line ("red maple kudzu live oak" said "not listed"), "4inPot", and a variety with a "?". Fixed, with tests. Nobody has reviewed that last fix; I checked it by comparing 61,263 answers before and after: one changed, to a question that offers both plants |
 
 Not run: the new times on the Mac mini, axe, the extension's real toolbar button in a headed browser, a real phone, the real-title test, Codex review.
 
