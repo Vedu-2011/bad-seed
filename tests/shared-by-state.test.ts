@@ -208,17 +208,21 @@ describe("a shared name also offers same-genus plants whose name ends with it", 
       const m = matchName(key, index);
       if (m.usda_symbol || !m.candidates?.length) continue;
       const genera = new Set(m.candidates.map((s) => genus(index.bySymbol.get(s)!.accepted_name)));
-      const kin = taxa.filter((t) => genera.has(genus(t.accepted_name)) && t.common_names.some((c) => norm(c).endsWith(` ${key}`)));
+      // Species and below only: a whole genus is never added (see the next test).
+      const kin = taxa.filter((t) => t.accepted_name.includes(" ") && genera.has(genus(t.accepted_name)) && t.common_names.some((c) => norm(c).endsWith(` ${key}`)));
       if (!kin.length) continue;
       for (const state of states) {
         const listed = kin.filter((t) => rungOf(t.usda_symbol, state) !== "NL");
         if (!listed.length) continue;
         const v = answer(key, state);
         const shown = (v.candidates ?? []).map((c) => c.name);
-        const said = /more plants? with that name (is|are) on a list/.test(v.reason);
+        const more = Number(/\b(\d+) more plants? with that name (is|are) on a list/.exec(v.reason)?.[1] ?? 0);
         // A variety counts as shown when its species is.
         const missing = listed.filter((t) => !shown.some((n) => t.accepted_name === n || t.accepted_name.startsWith(`${n} `)));
-        if (missing.length && !said) hidden.push(`${key} in ${state}: ${missing[0].accepted_name}`);
+        // The card must be full of listed plants before it may leave one out, and it must count every one it leaves out.
+        const full = (v.candidates ?? []).length === SHOWN && (v.candidates ?? []).every((c) => !c.words.includes("not on any list"));
+        const varietiesOfShown = (t: { accepted_name: string }) => missing.some((o) => o !== t && t.accepted_name.startsWith(`${o.accepted_name} `));
+        if (missing.length && (!full || more < missing.filter((t) => !varietiesOfShown(t)).length)) hidden.push(`${key} in ${state}: ${missing[0].accepted_name}`);
       }
     }
     expect(hidden.slice(0, 10)).toEqual([]);

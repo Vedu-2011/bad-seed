@@ -228,10 +228,11 @@ type Candidate = NonNullable<Verdict["candidates"]>[number];
  * so the ones this state lists go first: "Spurge" in Utah shows myrtle spurge, which Utah lists, before a spurge it doesn't.
  * `more` counts the listed plants that didn't fit, so the card can say so. `listed` counts every one this state lists.
  */
+interface Ranked { rung: Rung; candidate: Candidate }
 interface Candidates { shown: Candidate[]; more: number; listed: number; total: number }
 const NO_CANDIDATES: Candidates = { shown: [], more: 0, listed: 0, total: 0 };
-function candidatesByState(symbols: string[], state: string, bundle: DataBundle, index: NameIndex | undefined, today: string): Candidates {
-  const all = symbols.flatMap((symbol) => {
+function candidatesByState(symbols: string[], state: string, bundle: DataBundle, index: NameIndex | undefined, today: string, added: string[] = []): Candidates {
+  const rank = (symbol: string): Ranked[] => {
     const name = index?.bySymbol.get(symbol)?.accepted_name ?? relativesFor(bundle).nameOf.get(symbol);
     if (!name) return [];
     const rows = rowsForPlant(symbol, name, state, bundle, today);
@@ -240,10 +241,13 @@ function candidatesByState(symbols: string[], state: string, bundle: DataBundle,
     const rung: Rung = top ? rungOfEntry(top) : unclear.length ? "CT" : "NL";
     const words = rungWords(rung, state, top, !hasStateRows(bundle, state));
     return [{ rung, candidate: { symbol, name, words: words.charAt(0).toLowerCase() + words.slice(1) } }];
-  });
+  };
+  // An added plant (same genus, name ends with the shared name) is only worth a line when this state lists it.
+  const all = [...symbols.flatMap(rank), ...added.flatMap(rank).filter((r) => r.rung !== "NL")];
   const strength = (rung: Rung): number => CANDIDATE_ORDER.indexOf(rung);
-  // A variety adds nothing when its own species is offered with an answer at least as strong ("Lupinus polyphyllus" and five of its varieties).
-  const kept = all.filter((r) => r.candidate.name.includes("×") || !all.some((o) => o !== r && r.candidate.name.startsWith(`${o.candidate.name} `) && o.candidate.name.includes(" ") && strength(o.rung) <= strength(r.rung)));
+  // A variety adds nothing when its own species is offered with the very same answer, or a stronger one ("Lupinus polyphyllus" and five of its varieties).
+  const sameOrStronger = (o: Ranked, r: Ranked): boolean => strength(o.rung) < strength(r.rung) || o.candidate.words === r.candidate.words;
+  const kept = all.filter((r) => r.candidate.name.includes("×") || !all.some((o) => o !== r && r.candidate.name.startsWith(`${o.candidate.name} `) && o.candidate.name.includes(" ") && sameOrStronger(o, r)));
   // Array.sort is stable, so plants with the same answer keep the order the names file gives them.
   const ranked = [...kept].sort((a, b) => strength(a.rung) - strength(b.rung));
   return {
@@ -317,8 +321,8 @@ function verdictParts(match: NameMatch, state: string, bundle: DataBundle, index
   const base = { input_text: match.input_text, state };
   if (match.kind_of) return unknownKind(match, match.kind_of, state, bundle, index, today);
   if (!match.usda_symbol) {
-    const symbols = match.candidates?.length ? [...match.candidates, ...(index ? sharedNameKin(match.candidates, match.input_text, index) : [])] : [];
-    const { shown: candidates, more, total } = symbols.length ? candidatesByState(symbols, state, bundle, index, today) : NO_CANDIDATES;
+    const kin = match.candidates?.length && index ? sharedNameKin(match.candidates, match.input_text, index) : [];
+    const { shown: candidates, more, total } = match.candidates?.length ? candidatesByState(match.candidates, state, bundle, index, today, kin) : NO_CANDIDATES;
     const near = match.near ? candidatesFor([match.near], state, bundle, index, today)[0] : undefined;
     const reason = near ? `${match.confidence_note} The shorter name means ${near.name}: ${near.words}.` : candidates.length
       ? sharedNameReason(candidates, more, total, state)

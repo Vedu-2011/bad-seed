@@ -179,7 +179,8 @@ function kinOfKey(key: string, candidates: string[], index: NameIndex): string[]
   if (cached) return cached;
   const genera = new Set(candidates.flatMap((s) => { const t = index.bySymbol.get(s); return t ? [genusOf(t)] : []; }));
   const kin = [...index.bySymbol.values()]
-    .filter((t) => genera.has(genusOf(t)) && !candidates.includes(t.usda_symbol) && t.common_names.some((c) => normalizeKey(c).endsWith(` ${key}`)))
+    // A whole genus stays out: lists describe one in a sentence ("Salt cedar (tamarisk)"), and its line would speak for species this state doesn't list.
+    .filter((t) => t.accepted_name.includes(" ") && genera.has(genusOf(t)) && !candidates.includes(t.usda_symbol) && t.common_names.some((c) => normalizeKey(c).endsWith(` ${key}`)))
     .map((t) => t.usda_symbol);
   cache.set(key, kin);
   return kin;
