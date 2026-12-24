@@ -39,8 +39,8 @@ No sign-in anywhere.
 3. **Switch back to California and press "Fix my cart".** You'll see 5 trees USDA lists as native to California ([boxelder](https://plants.usda.gov/plant-profile/ACNE2),
    [Pacific dogwood](https://plants.usda.gov/plant-profile/CONU4), [ponderosa pine](https://plants.usda.gov/plant-profile/PIPO), [quaking aspen](https://plants.usda.gov/plant-profile/POTR5), [western redcedar](https://plants.usda.gov/plant-profile/THPL)) and a note from a USDA Forest Service botanist about the cut
    wood. "Report this listing" opens a draft to California's agriculture office that you send yourself.
-4. **Paste a list on the home page** (https://bad-seed.vercel.app): up to 50 plant names, one per line, pick a state, press
-   "Check my plants". Try "Butterfly Bush #2 container", "Tree of Heaven 5 Gal." and "Pacific Ninebark 1 Gal." for Oregon:
+4. **Paste a list on the home page** (https://bad-seed.vercel.app): press "Check my own list", paste up to 50 plant names, one per
+   line, pick a state, press "Check my plants". Try "Butterfly Bush #2 container", "Tree of Heaven 5 Gal." and "Pacific Ninebark 1 Gal." for Oregon:
    the first two are on Oregon's noxious weed list, the ninebark is on none of my lists.
 
 **The real extension:** download https://bad-seed.vercel.app/bad-seed-extension.zip, unzip it, open `chrome://extensions`, turn on

@@ -20,10 +20,11 @@ const toneFor = (v: Verdict): Tone => (v.rung === "BAN" || v.rung === "LAW" ? "l
 const SHORT: Record<Exclude<Tone, "other">, string> = { law: "Law list", adv: "Advice list", ok: "Not listed" };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** Which lists name the plant, in the data's own list names. When a law list is one of them, it says which one is law. */
+/** Which lists name the plant, in the data's own list names. It says which one is law, and when a list only has the plant on its watch part. */
 function listedOn(v: Verdict): string {
   const law = new Set(v.entries.filter((e) => effectOf(e) !== "advisory").map((e) => e.list_name));
-  return [...new Set(v.entries.map((e) => e.list_name))].map((name) => (law.has(name) ? `${name} (law)` : name)).join(" and ");
+  const watchOnly = (name: string) => v.entries.filter((e) => e.list_name === name).every((e) => e.watch);
+  return [...new Set(v.entries.map((e) => e.list_name))].map((name) => (law.has(name) ? `${name} (law)` : watchOnly(name) ? `${name} (on watch)` : name)).join(" and ");
 }
 
 /** An unlisted plant: is it on another state's list, or on none of the lists I read? */
@@ -34,10 +35,13 @@ function notListed(v: Verdict, b: DataBundle, stateName: string): string {
 
 export const resultHref = (list: string) => `/result?${new URLSearchParams({ state: HOME_STATE, list })}`;
 
+/** A list I read as a raw data file, and the same list as a page people can read (docs/prep/STATE-LISTS-VERIFIED.csv). */
+const READABLE_PAGE: Record<string, string> = { "https://www.cal-ipc.org/paf-csv/": "https://www.cal-ipc.org/plants/inventory/" };
+
 /** The two kinds of list, each with a real California list to open. */
 function listOf(b: DataBundle, kind: ListEntry["list_kind"]): { name: string; url: string } | null {
   const e = b.entries.find((x) => x.state === HOME_STATE && x.list_kind === kind);
-  return e ? { name: e.list_name, url: e.source_url } : null;
+  return e ? { name: e.list_name, url: READABLE_PAGE[e.source_url] ?? e.source_url } : null;
 }
 
 /** Every number, verdict, source and date on the home page, worked out from the data the checker uses. */

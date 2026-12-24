@@ -64,7 +64,8 @@ html:has(.home) { background:#123a28; scroll-padding-top:0; }
 .hm-cap a { padding-block:2px; }
 @keyframes hm-pop { from { opacity:0; transform:translateY(16px) scale(.94); } to { opacity:1; transform:none; } }
 
-/* the list check. The part after # in the address picks what the white panel shows: #my-list is the paste box, anything else is the sample. */
+/* the list check. The part after # in the address picks what the white panel shows: #my-list is the paste box, #sample is the sample.
+   With anything else (the menu links), a box that has text in it stays open, so a half-typed list never disappears. */
 .hm-sec { padding:104px 0; }
 .hm-eyebrow { font-weight:700; color:#7a5b10; font-size:15px; margin:0 0 14px; }
 .hm-two { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:64px; align-items:center; }
@@ -74,6 +75,8 @@ html:has(.home) { background:#123a28; scroll-padding-top:0; }
 #sample, #my-list { scroll-margin-top:120px; }
 #my-list, .hm-tool:has(#my-list:target) #sample { display:none; }
 #my-list:target { display:block; }
+.hm-tool:not(:has(#sample:target)):has(textarea:not(:placeholder-shown)) #my-list { display:block; }
+.hm-tool:not(:has(#sample:target)):has(textarea:not(:placeholder-shown)) #sample { display:none; }
 .hm-rows { list-style:none; margin:0; padding:0; }
 .hm-rows li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px; align-items:center; padding:20px 22px; animation:hm-in .4s both; }
 .hm-rows li:nth-child(1) { animation-delay:.1s; } .hm-rows li:nth-child(2) { animation-delay:.35s; } .hm-rows li:nth-child(3) { animation-delay:.6s; } .hm-rows li:nth-child(4) { animation-delay:.85s; }

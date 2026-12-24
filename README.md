@@ -8,7 +8,7 @@ Made by Vedhanth Mellamputi for CrackleHacks 2026.
 
 ## Try it
 - **No install:** open the [made-up demo shop](https://bad-seed.vercel.app/demo-shop) and click a plant. Change the state in the card.
-- **Paste a list:** put up to 50 plant names into the [home page](https://bad-seed.vercel.app) and pick your state.
+- **Paste a list:** press "Check my own list" on the [home page](https://bad-seed.vercel.app), put in up to 50 plant names and pick your state.
 - **Get the extension:** [download and install steps](https://bad-seed.vercel.app/extension).
 - **See how it decides:** [/method](https://bad-seed.vercel.app/method).
 

@@ -159,7 +159,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 31 | 39 | **Switch back to California and press "Fix my cart".** | walked in a browser Dec 23, `docs/JUDGE-WALK.md:82` | kept |
 | 32 | 39 | You'll see 5 trees USDA lists as native to California (boxelder, Pacific dogwood, ponderosa pine, quaking aspen, western redcedar) and a note from a USDA Forest Service botanist about the cut wood. | walked in a browser Dec 23, `docs/JUDGE-WALK.md:82`; note `lib/swap-notes.ts:29` | kept |
 | 33 | 41 | "Report this listing" opens a draft to California's agriculture office that you send yourself. | `lib/offices.ts:8`; walked in a browser Dec 23, `docs/JUDGE-WALK.md:82` | kept |
-| 34 | 42 | **Paste a list on the home page** (https://bad-seed.vercel.app): up to 50 plant names, one per line, pick a state, press "Check my plants". | `lib/check.ts:11` (50 lines); walked in a browser Dec 23, `docs/JUDGE-WALK.md:82` | kept |
+| 34 | 42 | **Paste a list on the home page** (https://bad-seed.vercel.app): press "Check my own list", paste up to 50 plant names, one per line, pick a state, press "Check my plants". | `lib/check.ts:11` (50 lines); clicked in a browser Dec 24, `scripts/home-clicks.mjs` | changed |
 | 35 | 43 | Try "Butterfly Bush #2 container", "Tree of Heaven 5 Gal." and "Pacific Ninebark 1 Gal." for Oregon: the first two are on Oregon's noxious weed list, the ninebark is on none of my lists. | `tests/live.test.ts:32`, `tests/demo-shop.test.ts:18`; walked in a browser Dec 23, `docs/JUDGE-WALK.md:82` | kept |
 | 36 | 46 | **The real extension:** download https://bad-seed.vercel.app/bad-seed-extension.zip, unzip it, open `chrome://extensions`, turn on Developer mode, click "Load unpacked" and pick the folder. | `app/extension/page.tsx:15`; zip opened in the Dec 23 walk | kept |
 | 37 | 47 | On any plant page, click the Bad Seed icon, pick your state and press "Check this page". | `app/extension/page.tsx:21`; `extension/src/popup.ts:23` | kept |
@@ -380,7 +380,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 5 | 9 | ## Try it | Heading or label, no claim | kept |
 | 6 | 10 | **No install:** open the [made-up demo shop](https://bad-seed.vercel.app/demo-shop) and click a plant. | `app/demo-shop`; walked in a browser Dec 23, `docs/JUDGE-WALK.md:82` | kept |
 | 7 | 10 | Change the state in the card. | walked in a browser Dec 23, `docs/JUDGE-WALK.md:82` | kept |
-| 8 | 11 | **Paste a list:** put up to 50 plant names into the [home page](https://bad-seed.vercel.app) and pick your state. | `lib/check.ts:11` | kept |
+| 8 | 11 | **Paste a list:** press "Check my own list" on the [home page](https://bad-seed.vercel.app), put in up to 50 plant names and pick your state. | `lib/check.ts:11`; `scripts/home-clicks.mjs` | changed |
 | 9 | 12 | **Get the extension:** [download and install steps](https://bad-seed.vercel.app/extension). | `app/extension/page.tsx:16` | kept |
 | 10 | 13 | **See how it decides:** [/method](https://bad-seed.vercel.app/method). | `app/method/page.tsx` | kept |
 | 11 | 15 | ## What it does | Heading or label, no claim | kept |

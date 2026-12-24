@@ -42,6 +42,11 @@ describe("home page answers come from the checker", () => {
       }
     });
   });
+  it("says so when a list only has the plant on its watch part", () => {
+    const i = items.findIndex(({ v }) => v.top?.watch);
+    expect(i, "the sample has a watch-list plant").toBeGreaterThan(-1);
+    items.forEach(({ v }, n) => expect(words(rows[n]).includes("(on watch)")).toBe(v.entries.length > 0 && v.entries.some((e) => v.entries.filter((x) => x.list_name === e.list_name).every((x) => x.watch))));
+  });
   it("says 'not on any list' only for a plant that is on none of the lists I read", () => {
     items.forEach(({ v }, i) => {
       if (v.rung !== "NL") return;
@@ -84,8 +89,11 @@ describe("home page numbers", () => {
     expect(typed).not.toMatch(/\b20\d\d-|Dec \d/);
   });
   it("links each kind of list to its own official page", () => {
-    const urls = [h.lawList!, h.adviceList!];
-    for (const l of urls) { expect(page).toContain(`href="${l.url.replace(/&/g, "&amp;")}"`); expect(b.entries.some((e) => e.list_name === l.name && e.source_url === l.url)).toBe(true); }
+    for (const l of [h.lawList!, h.adviceList!]) {
+      expect(page).toContain(`href="${l.url.replace(/&/g, "&amp;")}"`);
+      expect(b.entries.some((e) => e.list_name === l.name && new URL(e.source_url).host === new URL(l.url).host)).toBe(true);
+    }
+    expect(page, "a raw data file is not a page to send people to").not.toMatch(/href="[^"]*csv/);
   });
 });
 
