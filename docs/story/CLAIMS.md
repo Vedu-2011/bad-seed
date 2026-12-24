@@ -23,7 +23,7 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | 133, 197 | sealed set 2: 88 right, 0 wrong, 12 can't tell | `public/benchmark/resolver-frozen-sealed-v2.json:4-7` | — |
 | 26-27, 55, 128, 148, 198-199 | the app's own reader on 100 real shop titles: paste box 15 right, 1 wrong, 84 can't tell; extension 14, 1, 85 (147) | `public/benchmark/shop-titles.json` (`app_reader`, `extension_reader`), one run on reader commit eac9168 | N29 |
 | 148-151 | 11 titles name no plant, 73 missed, right 15 of 16; AI answers; half picked because the shop's text names a listed plant (it read 13 of those 50 and 2 of the other 50); 8 shops | `public/benchmark/shop-titles.json` (`titles_that_name_no_single_plant`, `missed_resolvable`, `by_group`), `scripts/benchmark/shop-titles/README.md` | N29 |
-| 27, 130 | the app's own reader on the same 100 set 1 titles: paste box 64 right, 14 wrong, 22 can't tell | `public/benchmark/app-heldout.json` (`paste_box`), made by `scripts/score-app-reader.mjs` on reader commit db86449; the set 1 titles aren't in the repo | N27 |
+| 27, 130 | the app's own reader on the same 100 set 1 titles: paste box 64 right, 14 wrong, 22 can't tell | `public/benchmark/app-heldout.json` (`paste_box`), made by `scripts/score-app-reader.mjs` on reader commit 3deca69; the set 1 titles aren't in the repo | N27 |
 | 131 | the extension on the same titles: 59 right, 14 wrong, 27 can't tell | `public/benchmark/app-heldout.json` (`extension`) | N27 |
 | 152-153 | before Dec 23 the paste box got 27 right and 9 wrong | `scripts/benchmark/results-app-set1.json` | N27 |
 | 85, 103 | 6,317 list rows | `public-data/live/bundle.json` → `entries.length` (recount: 6317) | N7 |
@@ -52,8 +52,8 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | 171 | WA: 3 to 4 of 132, 3 to 4 sellers, fennel caveat | same file → `states[WA].open_question` and `plants_counted` | N25 |
 | 174-175 | MN would be 2 or 14 under other shipping rules | same file → `states[MN].if_exclusion_lists_not_counted`, `if_general_us_shipping_counted` | N22 |
 | 19, 163, 176 | 19 sellers read, 87 skipped | same file → `sellers_checked`, sum of `sellers_skipped` | N26 |
-| 210 | Minnesota's noxious weed list is in the checker; its separate water-plant list isn't | `public-data/live/bundle.json`: MN has 311 advisory rows plus 62 rows from the noxious weed list (56 sale ban, 6 regulated); `missing_lists.MN` names the water-plant rule | — |
-| 211 | A Dec 23 check found at least 135 list entries the first read had dropped, and they're in now; 41 Wisconsin plants that start Jan 1 2027 aren't | `docs/source-audit/dropped.json` (135 with `covered` false), `data/audit-fixes.json` (the added rows), `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | — |
+| 210 | Minnesota's noxious weed list is in the checker; its separate water-plant list isn't | `public-data/live/bundle.json`: MN has 324 advisory rows plus 62 rows from the noxious weed list (56 sale ban, 6 regulated); `missing_lists.MN` names the water-plant rule | — |
+| 211 | A Dec 23 check found at least 135 list entries the first import had left out, and they're in now; 41 Wisconsin plants that start Jan 1 2027 aren't | `docs/source-audit/dropped.json` (135 with `covered` false), `data/audit-fixes.json` (the added rows), `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | — |
 | 103, 105 | 36 plants have no USDA page and keep the list's name | plants in `public-data/live/bundle.json` whose `usda_symbol` starts with `x-` (36, all on a list) | N10 |
 
 ## Word claims
@@ -62,14 +62,14 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 |---|---|---|
 | 35 | Tree of heaven in CA: "On California's noxious weed list" | `lib/copy.ts:10` (LAW label); walked on port 3056 Dec 23 (`docs/JUDGE-WALK.md`, Dec 23 entry) |
 | 37-38 | PA: "Banned from sale in Pennsylvania" + a quoted line from the state's agriculture department | `lib/copy.ts:9`; quoted line is the PA row's `sale_quote` (schema `lib/schema.ts:35`) in `public-data/live/bundle.json`, found word for word on the [department's page](https://www.pa.gov/agencies/pda/plants-land-water/plant-industry/noxious-weeds-and-controlled-plants/controlled-plant-noxious-weed-lists) Dec 23 2026; walked Dec 23 |
-| 74 | "On the invasive list (advice, not a law)" | `lib/copy.ts:13` |
+| 74 | "On the invasive list (advice, not a law)", or "(a state rule may apply)" where Indiana's page cites one | `lib/copy.ts:13`, `lib/copy.ts:52-55`; 77 Indiana rows in the bundle |
 | 74, 75 | "Can't tell", with each possibility it finds | `lib/copy.ts:15`; Mystery Vine walked Dec 23 |
 | 230 | "Depends on the variety" | `lib/copy.ts:11` |
 | 39-41 | Fix my cart: 5 CA native trees + Dr. Huebner's note | USDA's [state-level map data](https://apps.geo.fpac.usda.gov/nrcs-geodata/rest/services/land_use_land_cover/plants/MapServer/4) labels all 5 "Native" in California (asked again Dec 23 2026); `lib/swap-notes.ts:29` (AIAL note), quote `lib/swap-notes.ts:15`; walked Dec 23 |
 | 41, 81 | Report draft, never sent by the app | `lib/actions.ts` builds a `mailto:` draft; walked Dec 23 (To ipcinfo@cdfa.ca.gov = `lib/offices.ts:8`) |
 | 67 | RISCC's viewer lists the states and Canadian provinces that regulate a plant you pick, all at once; the Regulated Plants Database covers 13 countries and blocs; RISCC also links a sheet with the states' wording; Bad Seed's card shows a quoted sale line for 13 states and checks one state at a time | Both pages linked in line 67 and opened Dec 23 2026; the 13 countries and blocs is on the database's [method page](https://regulatedplants.unu.edu/method/). RISCC's [sheet](https://docs.google.com/spreadsheets/d/1XdmtsDxd4A3fURZixemEsAvCmYQ8_XM9d10WezWCWlg/edit), tab "Reg.Level Definitions", opened Dec 23; it has Pennsylvania's sentence. 13 states: distinct states with a `sale_quote` on a `sale_ban` row in `public-data/live/bundle.json` |
 | 118 | No AI runs in the app or the extension | `lib/match.ts`, `lib/verdict.ts` are pure code; no model calls in `app/` or `extension/` |
-| 233-235 | Clean result says a list check is not a guarantee; /method links HACCP | `lib/verdict.ts:67` (`NOT_A_GUARANTEE`), `app/method/page.tsx:135`, `lib/copy.ts:142` (`HACCP_URL`) |
+| 233-235 | Clean result says a list check is not a guarantee; /method links HACCP | `lib/verdict.ts:67` (`NOT_A_GUARANTEE`), `app/method/page.tsx:135`, `lib/copy.ts:143` (`HACCP_URL`) |
 
 ## People and quotes
 

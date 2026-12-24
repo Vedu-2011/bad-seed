@@ -48,15 +48,15 @@ sentence by sentence; every line is in `docs/story/LINE-CHECK.md`.
 | 85 lists | D48, D77, D92, R25 | Recount: 85 different state + list names. README.md:16. `app/method/page.tsx` prints the same count | PROVEN |
 | 6,317 list rows | D77, D94 | Recount: `entries` = 6,317 | PROVEN |
 | 1,392 plants on the lists | D103 | Recount: distinct `usda_symbol` in `entries` = 1,392. The other 402 of the 1,794 in `taxa` are on no list, such as native swaps | PROVEN |
-| 48 states and Washington, D.C. | D78, D100, D211, R25 | Recount: 49 places, no AZ or MA. `tests/counts-and-dates.test.ts:15` | PROVEN |
-| Arizona and Massachusetts get the federal list only, and the app says so | D78, D178 | `tests/federal-only.test.ts:20-22`; `app/method/page.tsx:104` | PROVEN |
-| ...because I couldn't read their current official lists | D79 | `data/state-lists.json:395-407` (`not_loaded`, with the sites tried) | PROVEN |
-| Federal list is 7 CFR 360.200 | D77-78 | Recount: US rows; `app/method/page.tsx:100` | PROVEN |
+| 48 states and Washington, D.C. | D78, D100, D211, R25 | Recount: 49 places, no AZ or MA. `tests/counts-and-dates.test.ts:18` | PROVEN |
+| Arizona and Massachusetts get the federal list only, and the app says so | D78, D178 | `tests/federal-only.test.ts:20-22`; `app/method/page.tsx:148` | PROVEN |
+| ...because I couldn't read their current official lists | D79 | `data/state-lists.json:519-541` (`not_loaded`, with the sites tried) | PROVEN |
+| Federal list is 7 CFR 360.200 | D77-78 | Recount: US rows; `app/method/page.tsx:144` | PROVEN |
 | Lists checked Dec 20 to 23, 2026 | D79, R25 | `as_of` 2026-12-20 in the bundle; `read_on` there is 2026-12-20 for 77 lists and 2026-12-23 for the other 8, plus 20 Wisconsin rows read Dec 23 | PROVEN |
 | 1,928 plant-and-state swap lists, 48 states and D.C. | D100 | Recount of `public-data/live/swaps_by_state.json`: 49 places, 1,928 lists | PROVEN |
 | "Banned from sale" for 13 states, and only with a quoted line | D65-66, D150, R9, S4 | Recount: AR, CT, FL, ME, MN, MS, MT, NH, NY, OH, PA, TX, UT; no sale-ban row is missing its quote. The line can come from the rule or from an official page about it, and the write-up says so | PROVEN |
 | Minnesota's noxious weed list is in the checker; its separate list of prohibited water plants isn't yet | D176-177 | `bundle.json` → `missing_lists.MN` (Minnesota Rules, part 6216.0250, not loaded); the noxious weed list is loaded: `tests/minnesota.test.ts` | PROVEN |
-| "Many list entries are advice, not law" | D149 | Recount: 3,210 of the 6,317 rows are advice only. The old wording, "most lists", was wrong: it is 27 of 85 lists | PROVEN |
+| "Many list entries are advice, not law" | D149 | Recount: 3,210 of the 6,317 rows are on advice lists (77 of them, all Indiana's, also cite a state rule I haven't read, so that list's line says "a state rule may apply"). The old wording, "most lists", was wrong: it is 27 of 85 lists | PROVEN |
 | Each row says what it legally does: sale ban, law list, advice, seed law | D93-94 | Recount: every row has `legal_effect` and `list_kind`; `lib/copy.ts:9-15` | PROVEN |
 | Almost every plant has a USDA symbol, with synonyms and common names; 36 have no USDA page | D95-96 | Recount: `taxa` in the bundle, each keyed by its USDA symbol, or by `x-` and the list's name for 36 | PROVEN |
 | Each list is linked in the README | D211 | README.md "Sources": 85 list lines | PROVEN |
@@ -69,7 +69,7 @@ sentence by sentence; every line is in `docs/story/LINE-CHECK.md`.
 | Claim | Where it appears | Proof | Status |
 |---|---|---|---|
 | A Chrome extension that tells you on the shop page | D9, D63, R3 | `extension/src/content.ts`, `extension/manifest.json:6-8`; `tests/extension/pages.test.ts` (36 tests) | PROVEN |
-| The Bad Seed card flags a plant on screen by 0:03, with 533 in the same shot | R1, S2 | In the recorded clip (`s2-flag.mp4`, outside this repo) the card with the red chip is up at about 2.8 seconds. The 517 isn't on the picture yet: that's a change in `video/`, with steps in `docs/story/RECORDING-SCRIPT.md`, "For the planner". That clip has to be recorded again too, to fit the new lines | STALE |
+| The Bad Seed card flags a plant on screen by 0:03, with 533 in the same shot | R1, S2 | In the recorded clip (`s2-flag.mp4`, outside this repo) the card with the red chip is up at about 2.8 seconds. The 533 isn't on the picture yet: that's a change in `video/`, with steps in `docs/story/RECORDING-SCRIPT.md`, "For the planner". That clip has to be recorded again too, to fit the new lines | STALE |
 | Bad Seed, my Chrome extension, flagged one on this demo shop | R3, S2 | The demo shop runs the extension's own file, `content.js`, on the page (`public/bad-seed-content.js`, copied by `npm run ext:build`), so the card shows without installing anything. If a judge asks, say that | PROVEN |
 | No sign-in anywhere | D26 | No login page or account code in `app/`; live pages open with no login (checked Dec 23) | PROVEN |
 | Tree of heaven in California: "On California's noxious weed list", two list rows | D27-28, R4-6, S2 | Recount: AIAL in CA has the CDFA CCR 4500 row (law) and the Cal-IPC row (advice). `lib/copy.ts:10`; `docs/JUDGE-WALK.md:83` | PROVEN |
@@ -78,9 +78,9 @@ sentence by sentence; every line is in `docs/story/LINE-CHECK.md`.
 | Fix my cart in California: boxelder, Pacific dogwood, ponderosa pine, quaking aspen, western redcedar | D32-33, S5 | Recount: AIAL swaps in CA = those 5. `docs/JUDGE-WALK.md:84-85` | PROVEN |
 | A USDA Forest Service botanist's note about the cut wood is in the card | D33-34, R13-14 | `lib/swap-notes.ts:15,22-29`; `tests/swap-notes.test.ts:15` | PROVEN |
 | Swaps are USDA-native to your state and never on your state's lists | D71-72, D100-101, R12 | `lib/actions.ts:26-31`; recount: 0 of 1,928 lists break it; `tests/live.test.ts:72` | PROVEN |
-| Fix my cart never touches the shop's real cart | D72 | `lib/actions.ts:42` only makes text; `app/extension/page.tsx:25` | PROVEN |
-| Report draft with the list row and page link, for plants on a law list | D34, D73-74, R15 | `lib/actions.ts:19` (law lists only), `:69`, `:76`; `tests/actions.test.ts:49,66` | PROVEN |
-| The app never sends anything | D74, D80, R16, R28 | `lib/actions.ts:3`; the report is a `mailto:` link (`:107`); no network call in `extension/src` or `lib` (searched) | PROVEN |
+| Fix my cart never touches the shop's real cart | D72 | `lib/actions.ts:46` only makes text; `app/extension/page.tsx:25` | PROVEN |
+| Report draft with the list row and page link, for plants on a law list | D34, D73-74, R15 | `lib/actions.ts:23` (law lists only), `:81-84`, `:93`, `:96-97`; `tests/actions.test.ts:49,66` | PROVEN |
+| The app never sends anything | D74, D80, R16, R28 | `lib/actions.ts:3`; the report is a `mailto:` link (`:112-113`); no network call in `extension/src` or `lib` (searched) | PROVEN |
 | Office email filled in for California, Oregon, Washington only | D74-75, D155-156, D175 | `lib/offices.ts:8-10`; source pages in `docs/OFFICES.md:11-13` | PROVEN |
 | In other states the draft links the list's source and you add the address | D156, D175 | `lib/actions.ts:99,103` (empty address, link falls back to the list's source) | PROVEN |
 | Up to 50 plants per paste | D35, D76 | `lib/check.ts:11`; `tests/actions.test.ts:73` | PROVEN |
@@ -108,8 +108,8 @@ sentence by sentence; every line is in `docs/story/LINE-CHECK.md`.
 | Set 2 (sealed): 88 right, 0 wrong, 12 can't tell | D120, D165 | `public/benchmark/resolver-frozen-sealed-v2.json:4-7`. Not run again, to keep the set sealed | PROVEN |
 | 95% ranges: set 1, 67 (57 to 75) right and 15 (9 to 23) wrong; plain matching, 12 (7 to 20) right and 0 (0 to 4) wrong; set 2, 88 (80 to 93) right and 0 (0 to 4) wrong | Results table | Wilson ranges from the counts in the rows above; `scripts/benchmark/ranges.py` | PROVEN |
 | Plant by plant, the range for set 1's 67 is about 49 to 83 | Under the results table | `scripts/benchmark/ranges-audit-set1.json` (18 plants, 5 titles each, plus 10 titles with no plant) | PROVEN |
-| The 100 titles are made up, and it was the first run | D20, D118, R19 | `scripts/benchmark/README.md`; `app/method/page.tsx:81`. Note: `/method` calls set 1 "partly disclosed" | PROVEN |
-| Tuned on a third set, not counted | D124-125 | `scripts/benchmark/README.md` (`dev.csv`); `app/method/page.tsx:79` | PROVEN |
+| The 100 titles are made up, and it was the first run | D20, D118, R19 | `scripts/benchmark/README.md`; `app/method/page.tsx:119`. Note: `/method` calls set 1 "partly disclosed" | PROVEN |
+| Tuned on a third set, not counted | D124-125 | `scripts/benchmark/README.md` (`dev.csv`); `app/method/page.tsx:99` | PROVEN |
 | Which reader each test scored: the audit's, or the paste box and extension | D123-124, R19 | `app/method/page.tsx` ("How often I read the name right"); `scripts/benchmark/README.md`. The app's own reader gets 89 / 0 / 11 on the tuning set (`public/benchmark/app-dev.json`) and 64 / 14 / 22 on set 1 (`public/benchmark/app-heldout.json`, Dec 23). On 100 real shop titles it gets 15 / 1 / 84 (`public/benchmark/shop-titles.json`). The write-up's results table shows the last two | PROVEN |
 | "A shop-audit name reader tested on titles it never saw (67 vs 12)" | D48 | `public/benchmark/resolver-heldout.json:4-7` and `scripts/benchmark/baseline-set1.json`. The write-up now says whose reader it is | PROVEN |
 | The audit's reader has an optional Claude step, off for this test | D108-109 | `public/benchmark/resolver-heldout.json` (`ai_enabled` false, `mode` code_only) | PROVEN |
@@ -194,7 +194,7 @@ the app only says "banned" once the rule's exact line is in its data. `/audit` a
 | What I changed after her advice | D189-191 | `lib/swap-notes.ts:22-29` | PROVEN |
 | The UF/IFAS researcher's advice, by role only | D193-195 | `lib/experts.ts:39-44`; `docs/experts/EXPERTS.md:18-21` | PROVEN |
 | The cultivar rule that came from it | D195-197 | `tests/cultivars.test.ts:21-96`; `lib/cultivars.ts:40` | PROVEN |
-| Dr. Samuel Chan's quote, and the HACCP link | D199-202 | `docs/experts/EXPERTS.md:29-32`; `app/method/page.tsx:89-91` | PROVEN |
+| Dr. Samuel Chan's quote, and the HACCP link | D199-202 | `docs/experts/EXPERTS.md:29-32`; `app/method/page.tsx:133, 135` | PROVEN |
 | Prof. Tippery's and Dr. Bradley's advice isn't built yet, and `/method` says so | D204-206 | `lib/experts.ts:56-72` (`notYet`); `tests/experts.test.ts:47` | PROVEN |
 | Five experts, three changed the app within days | D166 | `lib/experts.ts:27-75`: five, two marked `notYet`; emails dated Dec 20 to 22 | PROVEN |
 
