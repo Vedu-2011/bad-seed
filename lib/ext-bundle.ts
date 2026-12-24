@@ -5,6 +5,7 @@
  */
 import type { DataBundle, ListEntry, Taxon } from "./schema";
 import type { MissingList } from "./copy";
+import type { ShopTable } from "./shopnames";
 
 type ListTuple = [state: string, kind: ListEntry["list_kind"], name: string, url: string, asOf: string, readOn?: string];
 type TaxonTuple = [sym: string, accepted: string, synonyms: string[], commons: string[], native: string[]];
@@ -16,6 +17,7 @@ export type CompactBundle = {
   swaps_by_state: Record<string, Record<string, string[]>>;
   missing_lists: Record<string, MissingList[]>;
   name_only?: [string, string, string[], string[]][];
+  shop_names?: ShopTable;
 };
 
 export type ExtData = { bundle: DataBundle; swapsByState: Record<string, Record<string, string[]>> };
@@ -33,7 +35,7 @@ export function compactBundle(b: DataBundle, swapsByState: Record<string, Record
     return row;
   });
   const taxa: TaxonTuple[] = b.taxa.map((t) => [t.usda_symbol, t.accepted_name, t.synonyms, t.common_names, t.native_states]);
-  return { v: 2, is_sample: b.is_sample, as_of: b.as_of, lists, taxa, entries, swaps_by_state: swapsByState, missing_lists: (b.missing_lists ?? {}) as Record<string, MissingList[]>, ...(b.name_only ? { name_only: b.name_only } : {}) };
+  return { v: 2, is_sample: b.is_sample, as_of: b.as_of, lists, taxa, entries, swaps_by_state: swapsByState, missing_lists: (b.missing_lists ?? {}) as Record<string, MissingList[]>, ...(b.name_only ? { name_only: b.name_only } : {}), ...(b.shop_names ? { shop_names: b.shop_names as ShopTable } : {}) };
 }
 
 export function expandBundle(input: unknown): ExtData {
@@ -59,7 +61,7 @@ export function expandBundle(input: unknown): ExtData {
       if (watch) e.watch = true;
       return e;
     });
-    return { bundle: { is_sample: !!c.is_sample, as_of: c.as_of!, taxa, entries, swaps: [], missing_lists: c.missing_lists, ...(c.name_only ? { name_only: c.name_only } : {}) }, swapsByState: c.swaps_by_state ?? {} };
+    return { bundle: { is_sample: !!c.is_sample, as_of: c.as_of!, taxa, entries, swaps: [], missing_lists: c.missing_lists, ...(c.name_only ? { name_only: c.name_only } : {}), ...(c.shop_names ? { shop_names: c.shop_names } : {}) }, swapsByState: c.swaps_by_state ?? {} };
   }
   // A plain DataBundle (older builds, tests). It comes from this repo's own build, so only the shape is checked.
   const b = raw as DataBundle;

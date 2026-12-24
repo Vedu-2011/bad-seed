@@ -189,6 +189,18 @@ function groupParts(parts: string[], shopTitle: boolean, check: NameCheck): Part
   return named.every((n) => n.named) ? each : all;
 }
 
+/** "Radish Seeds", "Dahlia Tubers": a part that ends in what is sold, so the next one may be the variety. */
+const SOLD_AS_END = /\S\s+(?:seeds|bulbs|corms|tubers|plugs)\s*$/i;
+/**
+ * One product written "plant seeds, variety" ("Okra Seeds, Red Burgundy"). Only when the later parts are in cultivar style, name no plant
+ * themselves, and the whole title is read as the same one plant the first part names. Anything else keeps the rules below.
+ */
+function isSeedAndVariety(parts: string[], check: NameCheck): boolean {
+  if (!SOLD_AS_END.test(cleanPlantName(parts[0])) || !parts.slice(1).every((p) => CULTIVAR_STYLE.test(cleanPlantName(p)) && !check.part(cleanPlantName(p)).named)) return false;
+  const first = check.part(cleanPlantName(parts[0])).symbol;
+  return !!first && check.part(cleanPlantName(parts.join(","))).symbol === first;
+}
+
 /**
  * Commas split a line into parts. A size or price part and a quoted cultivar stay with the part before (commaParts). A quoted
  * part that names a plant ("Burning Bush", 'Fireball') reads two ways, but only with the item right before it: a cultivar of
@@ -203,6 +215,7 @@ function readLine(raw: string, check?: NameCheck): { items: LineItem[] } {
   const parts = commaParts(line, check);
   if (parts.length === 1) return { items: [{ text: raw }] };
   const shopTitle = SHOP_TITLE.test(raw);
+  if (check && isSeedAndVariety(parts, check)) return { items: [{ text: raw }] };
   if (!check) return { items: shopTitle ? [{ text: raw }] : parts.map((text) => ({ text })) };
   const quoted = parts.map((p, i) => i > 0 && mayBeCultivarOf(parts[i - 1], p, shopTitle, check));
   const base = parts.flatMap((_, i) => (quoted[i] ? [] : [i]));

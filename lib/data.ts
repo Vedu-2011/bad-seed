@@ -3,6 +3,7 @@ import path from "node:path";
 import { DataBundle } from "./schema";
 import { isSeedOnly } from "./copy";
 import { buildIndex, type NameIndex, type NameOnly } from "./match";
+import type { ShopNames } from "./shopnames";
 import { offeredStates, STATE_NAMES } from "./states";
 
 export type SwapsByState = Record<string, Record<string, string[]>>;
@@ -21,9 +22,11 @@ function load() {
   const bundle = DataBundle.parse(readJson(useLive ? liveFile : path.join(dir("sample"), "bundle.json")));
   const otherFile = path.join(dir("live"), "names_other.json");
   const extra: NameOnly[] = useLive && fs.existsSync(otherFile) ? readJson(otherFile) : [];
+  const shopFile = path.join(dir("live"), "shop_names.json");
+  const shop: ShopNames | undefined = useLive && fs.existsSync(shopFile) ? readJson(shopFile) : undefined;
   const swapsFile = path.join(dir("live"), "swaps_by_state.json");
   const swaps: SwapsByState = useLive && fs.existsSync(swapsFile) ? readJson(swapsFile) : {};
-  cached = { bundle, index: buildIndex(bundle.taxa, extra), swaps };
+  cached = { bundle, index: buildIndex(bundle.taxa, extra, undefined, shop), swaps };
   return cached;
 }
 

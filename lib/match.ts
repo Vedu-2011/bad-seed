@@ -3,7 +3,8 @@ import { cleanPlantName, commaKey, normalizeKey, type NameCheck } from "./clean"
 import { isSeedOnly } from "./copy";
 import SHARED from "./shared-names.json";
 import { DEFAULT_CULTIVARS, findCultivar, type CultivarData } from "./cultivars";
-import { isShopWord, isSlip, meansOtherAfter, meansOtherBefore, slipsOf, SEPARATOR, titlePieces, trimShopWords, withoutAuthorMarks, withoutOldNames } from "./title";
+import { isShopWord, isSlip, meansOtherAfter, meansOtherBefore, NOT_PLANT_WORD, slipsOf, SEPARATOR, titlePieces, trimShopWords, withoutAuthorMarks, withoutOldNames } from "./title";
+import { buildShopIndex, readShopTitle, shopIndexFromTable, shopTable, type ShopIndex, type ShopNames, type ShopTable } from "./shopnames";
 
 type How = "exact" | "synonym";
 type Kind = "accepted" | "common" | "synonym";
@@ -26,6 +27,8 @@ export interface NameIndex {
   wholeNames: Set<string>;
   /** Last words of common names ("fern", "ivy"): an unknown name that ends in one is probably a plant too. */
   plantWords: Set<string>;
+  /** Everyday names for shop titles (shopnames.ts), asked last. Missing when that file isn't loaded. */
+  shop?: ShopIndex;
 }
 
 /** Name-only plants (not on any list) as [symbol, accepted, synonyms, common names]. */
@@ -33,9 +36,7 @@ interface Hit { taxon: Taxon; how: How; kind: Kind }
 
 export type NameOnly = [string, string, string[], string[]];
 
-/** Common names end in these too, but so does "with purple flowers": parts of a plant, colors and loose words. */
-const NOT_PLANT_WORD = /^(?:(?:flower|blossom|bloom|plume|root|fruit|leaf|eye|edge|berry|star|thorn|heart|cone|bell|trumpet|button|ear|tail|foot|head|tongue|beard|seed|pod|spike|tree|bush|shrub|vine|weed|plant|cultivar)s?|leaves|berries|varieties|variety|red|gold|white|orange|pink|purple|blue|silver|yellow|green|black|beauty|glory|spring|breath|lace|clock|ladder|glass|pipe|moss|bark|cream|lime|not)$/;
-export function buildIndex(taxa: Taxon[], extra: NameOnly[] = [], cultivars: CultivarData = DEFAULT_CULTIVARS): NameIndex {
+export function buildIndex(taxa: Taxon[], extra: NameOnly[] = [], cultivars: CultivarData = DEFAULT_CULTIVARS, shop?: ShopNames | ShopTable): NameIndex {
   const byKey: NameIndex["byKey"] = new Map();
   const sciKeys = new Set<string>();
   const bySymbol = new Map<string, Taxon>();
@@ -88,8 +89,12 @@ export function buildIndex(taxa: Taxon[], extra: NameOnly[] = [], cultivars: Cul
     const taxon = bySymbol.get(symbol);
     if (taxon) for (const n of names) { byKey.set(normalizeKey(n), [{ taxon, how: "exact", kind: "common" }]); sureNames.add(normalizeKey(n)); }
   }
+  // Plants only GRIN has. They get no names in the index above, so nothing but the shop step can answer with one.
+  for (const [usda_symbol, accepted_name] of shop?.plants ?? []) {
+    if (!bySymbol.has(usda_symbol)) bySymbol.set(usda_symbol, { usda_symbol, accepted_name, synonyms: [], common_names: [], growth_habit: "", native_states: [] });
+  }
   const plantWords = new Set(all.flatMap((t) => t.common_names).flatMap((c) => normalizeKey(c).split(" ").slice(1).slice(-1)).filter((w) => !NOT_PLANT_WORD.test(w)));
-  return { plantWords, byKey, sciKeys, bySymbol, listedNames, commaNames, cultivars, species: speciesWords(sciKeys), sureNames, wholeNames: new Set(SHARED.means.flatMap((m) => ("whole" in m && m.whole ? m.names.map(normalizeKey) : []))) };
+  return { ...(shop ? { shop: "stop" in shop ? shopIndexFromTable(shop) : buildShopIndex(all, shop, (sym) => bySymbol.get(sym)?.accepted_name ?? "") } : {}), plantWords, byKey, sciKeys, bySymbol, listedNames, commaNames, cultivars, species: speciesWords(sciKeys), sureNames, wholeNames: new Set(SHARED.means.flatMap((m) => ("whole" in m && m.whole ? m.names.map(normalizeKey) : []))) };
 }
 
 function speciesWords(sciKeys: Iterable<string>): NameIndex["species"] {
@@ -284,11 +289,27 @@ function readName(input: string, index: NameIndex, opts: { suggest?: boolean }):
   // Part of the title is something I can't read ("Snake plant - English ivy"): it may be a second plant, so the other part doesn't decide.
   if (plain.match && titlePieces(withoutAuthorMarks(input.replace(QUOTED, " "))).length < 2) return plain.match;
   if (plain.candidates.length) return severalPlants(input, plain.candidates);
+  const shop = shopTitle(input, index);
+  if (shop) return shop;
   const suggestion = opts.suggest === false ? undefined : suggestName(normalizeKey(input.replace(QUOTED, " ")), index);
   return {
     input_text: input, proposed_name: "", usda_symbol: null, how: "none",
     confidence_note: suggestion ? `I couldn't find a plant with that name in my data. Did you mean “${suggestion}”?` : "I couldn't find a plant with that name in my data.",
     ...(suggestion ? { suggestion } : {}),
+  };
+}
+
+/** The last step: an everyday name from USDA's GRIN with a variety and shop words around it (shopnames.ts). */
+function shopTitle(input: string, index: NameIndex): NameMatch | null {
+  if (!index.shop) return null;
+  const quoted = (input.match(QUOTED) ?? []).map((q) => q.slice(1, -1).trim()).filter(Boolean).join(" ");
+  const read = readShopTitle(input.replace(QUOTED, " "), quoted, index.shop, (w) => index.species.has(normalizeKey(w)));
+  const taxon = read && index.bySymbol.get(read.symbol);
+  if (!read || !taxon) return null;
+  return {
+    input_text: input, proposed_name: taxon.accepted_name, usda_symbol: taxon.usda_symbol, how: "exact",
+    confidence_note: read.variety ? `I read “${read.variety}” as a variety name and checked the plant, ${taxon.accepted_name}.` : "Matches a common name of this plant.",
+    ...(read.variety ? { variety_text: read.variety } : {}),
   };
 }
 
@@ -678,12 +699,19 @@ function withTies(taxa: Taxon[], named: NameOnly[], other: NameOnly[]): NameOnly
   return [...out.values()];
 }
 
+/** The shop-title names the extension carries (shopnames.ts): for the plants it already knows, and food crops. */
+export function shopTableFor(bundle: Pick<DataBundle, "taxa">, nameOnly: NameOnly[], other: NameOnly[], shop: ShopNames): ShopTable {
+  const plants = [...bundle.taxa, ...other.map(([usda_symbol, accepted_name, , common_names]) => ({ usda_symbol, accepted_name, common_names }))];
+  const nameOf = new Map([...shop.plants.map(([sym, name]): [string, string] => [sym, name]), ...plants.map((p): [string, string] => [p.usda_symbol, p.accepted_name])]);
+  return shopTable(plants, shop, (sym) => nameOf.get(sym) ?? "", new Set([...bundle.taxa.map((t) => t.usda_symbol), ...nameOnly.map(([sym]) => sym)]));
+}
+
 const cache = new WeakMap<DataBundle, NameIndex>();
 export function indexFor(bundle: DataBundle, extra?: NameOnly[]): NameIndex {
   if (extra) return buildIndex(bundle.taxa, extra);
   const hit = cache.get(bundle);
   if (hit) return hit;
-  const idx = buildIndex(bundle.taxa, bundle.name_only);
+  const idx = buildIndex(bundle.taxa, bundle.name_only, undefined, bundle.shop_names as ShopTable | undefined);
   cache.set(bundle, idx);
   return idx;
 }

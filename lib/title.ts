@@ -101,3 +101,6 @@ export function slipsOf(word: string): Set<string> {
   out.delete(word);
   return new Set([...out].filter((typed) => isSlip(typed, word)));
 }
+
+/** Common names end in these too, but so does "with purple flowers": parts of a plant, colors and loose words. */
+export const NOT_PLANT_WORD = /^(?:(?:flower|blossom|bloom|plume|root|fruit|leaf|eye|edge|berry|star|thorn|heart|cone|bell|trumpet|button|ear|tail|foot|head|tongue|beard|seed|pod|spike|tree|bush|shrub|vine|weed|plant|cultivar)s?|leaves|berries|varieties|variety|red|gold|white|orange|pink|purple|blue|silver|yellow|green|black|beauty|glory|spring|breath|lace|clock|ladder|glass|pipe|moss|bark|cream|lime|not)$/;
