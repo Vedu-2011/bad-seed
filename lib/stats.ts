@@ -1,4 +1,4 @@
-import type { DataBundle } from "./schema";
+import type { DataBundle, ListEntry } from "./schema";
 import { currentRows } from "./dates";
 import { effectOf, isSeedOnly, readWords } from "./copy";
 import { pickerStates, stateName } from "./states";
@@ -9,6 +9,7 @@ export interface StateStat { name: string; label: string; plants: number; lists:
 /**
  * Distinct plants and lists the checker uses for each state: that state's rows plus the federal list.
  * Rows past their end date and seed-law rows (weed seed in seed for planting) don't count, as in the checker (review 050 P2).
+ * Plants that are only on a watch list don't count either: the list itself says they are not invasive there now (ck7 040).
  */
 /** `states` = [code, picker label] pairs (pickerStates): every state + DC, federal-only ones labelled. */
 export function statsFor(b: DataBundle, states: [string, string][], today: string): Record<string, StateStat> {
@@ -16,14 +17,23 @@ export function statsFor(b: DataBundle, states: [string, string][], today: strin
   const out: Record<string, StateStat> = {};
   for (const [code, label] of states) {
     const rows = used.filter((e) => e.state === code || e.state === "US");
-    out[code] = { name: stateName(code), label, plants: new Set(rows.map((e) => e.usda_symbol)).size, lists: new Set(rows.map((e) => e.list_name)).size, checked: readWords(rows, b.as_of) };
+    out[code] = { name: stateName(code), label, plants: new Set(rows.filter((e) => !e.watch).map((e) => e.usda_symbol)).size, lists: new Set(rows.map((e) => e.list_name)).size, checked: readWords(rows, b.as_of) };
   }
   return out;
 }
 
+/** How a state's count splits: on its own lists, only on the federal list, and left out because only a watch list names it. */
+export function splitFor(b: DataBundle, state: string, today: string): { own: number; federalOnly: number; watchOnly: number } {
+  const rows = currentRows(b.entries, today).filter((e) => !isSeedOnly(e) && (e.state === state || e.state === "US"));
+  const count = (some: ListEntry[]) => new Set(some.map((e) => e.usda_symbol)).size;
+  const listed = rows.filter((e) => !e.watch);
+  const own = count(listed.filter((e) => e.state === state));
+  return { own, federalOnly: count(listed) - own, watchOnly: count(rows) - count(listed) };
+}
+
 export interface StateCoverage { code: string; name: string; law: number; advice: number; plants: number }
 
-/** The /method coverage table: each state's own law and advice lists, and the plants flagged there (its lists plus the federal list). */
+/** The /method coverage table: each state's own law and advice lists, and the plants listed there (its lists plus the federal list, less any that are only on a watch list). */
 export function coverageFor(b: DataBundle, today: string): StateCoverage[] {
   const states = pickerStates([]);
   const stats = statsFor(b, states, today);

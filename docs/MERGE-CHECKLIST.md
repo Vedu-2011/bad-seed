@@ -19,7 +19,31 @@ Updated Wed Dec 23 2026 (ck1 job 500, on top of ck2 job 200). Nothing here has b
 - **Merging still needs Vedhanth to say "merge".**
 
 `ck2-mobile`, `ck2-judge-bundle` and `shipped-reader` are now in next. Not in next: `ck8-store` (ck8), `ck3-research-3`
-and `ck3-titles-test` (ck3). If next gets any more code, run the gate again.
+and `ck3-titles-test` (ck3). The name reader has changed since `eac9168` (new plant names, ck7 030), so the real-title score describes the older one. If next gets any more code, run the gate again.
+
+## Gate, run for ck7 job 040 (branch headline-watch: 457 without watch-only plants)
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| Extension build, typecheck, `next build` | PASS | |
+| Tests | PASS | 840 of 840 tests, 41 files, run in 14 pieces. Something on the Mac mini keeps stopping the test compiler (esbuild) in the middle of a run, so a piece ran again if that happened. No test failed, and no test or limit was changed |
+| Smoke, 375 and 1440 | PASS | `/`, `/method`, `/audit`, `/demo-shop`, and the butterfly bush card in California |
+| Number recount, docs and served pages | PASS | 0 mismatches |
+| Fresh Claude reviewer on every number | DONE | Counted 533, 268, 189, 76 and 457 with its own script. 6 findings, all fixed: wording, one more clip to record, a port, a source note, two generated files |
+
+Not run for this one: axe, the real extension in a headed browser, the real-title test, Codex review.
+
+## Gate, run for ck8 job 050 (branch story-merge, ck7 030 plus the line-checked text)
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| Extension build, typecheck, `next build` | PASS | The built extension files are the same as ck7 030's |
+| Tests | PASS on rerun | 832 tests, 40 files, each file run on its own: 831 passed and 1 failed in the full run. The one that failed is a speed test in `extension/pages` (1.04 s, limit 1 s) while the Mac was very busy. Run alone, that file missed the limit once more by 0.04 s, then passed 36 of 36 four times (0.3 to 0.7 s as the Mac calmed down). Two other reruns were cut off when the test compiler was stopped from outside. No test or limit was changed. After the last wording fix, only the 10 test files that read pages or docs were run again: 240 of 240 |
+| Smoke, 375 and 1440 | PASS | `/`, `/method`, `/audit` |
+| Number recount, docs and served pages | PASS | 0 mismatches |
+| Fresh Claude reviewer on the merged text | DONE | 3 findings: 2 fixed. The third is left: for a trade name I don't know, 15 plant rows say "allowed, with rules" instead of "Depends on the variety" |
+
+Not run for this one: axe, the real extension in a headed browser, the real-title test, Codex review.
 
 ## Gate, run for ck7 job 030 (branch data-fixes)
 
@@ -76,7 +100,7 @@ Not run this time: Codex review (saved for the final merge), a real phone, real 
 
 The live site already has 85 lists and `/data`, and it says 517. These are new since main:
 
-- The source audit's 14 fixes (ck7 030): 169 list rows added, two dropped, and wrong matches like cantaloupe fixed. California goes from 517 to **533**.
+- The source audit's 14 fixes (ck7 030): 169 list rows added, two dropped, and wrong matches like cantaloupe fixed. California goes from 517 to 533, and to **457** without the 76 plants that are only on a watch list (ck7 040).
   So line 1 of the video, the tagline, the thumbnail and gallery card 1 change too.
 
 - Phones and tablets: every link and button takes a tap over 44 px (all pages but `/method`), and the menu, card and lists fit at 320 px.
@@ -92,7 +116,7 @@ Counted again from the files on Dec 23, not copied from other docs.
 
 | Number | Source |
 | --- | --- |
-| 533 California plants on 4 lists | `public-data/live/bundle.json`: different plants on rows for CA plus the federal list. Home shows the same |
+| 457 California plants on 4 lists | `scripts/california-count.mjs`: different plants on rows for CA plus the federal list, without the 76 that are only on a watch list. Home shows the same |
 | 85 lists, 48 states and D.C., 6,317 rows, 1,392 plants on a list (1,794 in the file) | same file |
 | 77 lists read Dec 20, 8 read Dec 23 (and 20 Wisconsin rows) | same file, `read_on` on every row. 2,320 rows come from lists that print no date |
 | 13 states with a quoted line that stops sales | same file; `/method` prints the same |
@@ -100,7 +124,7 @@ Counted again from the files on Dec 23, not copied from other docs.
 | Name test, set 1 (the shop audit's name reader, not the matcher in the app; see the ck6 140 handoff): 67 right, 15 wrong, 18 can't tell (rules, and with AI) | `public/benchmark/resolver-heldout.json`, `resolver-ai-heldout.json` (run earlier, not rerun after the job 130 name fixes) |
 | Name test, set 2: rules 88 / 0 / 12, with AI 89 / 0 / 11 | `resolver-frozen-sealed-v2.json`, `resolver-ai-sealed-v2.json` (same) |
 | /data: Minnesota 6 of 62 plants, 4 sellers; California 3 of 175, 2 sellers; Oregon 1 to 3 of 133; Washington 3 to 4 of 132 | `data/research/stats.json` |
-| 832 tests | the ck7 030 run |
+| 840 tests | the ck7 040 run |
 
 ## Findings from job 120
 
@@ -162,7 +186,7 @@ site needs step 5. The Mac mini is not logged in to Vercel.
    ```
    I did not run this deploy myself. `.vercelignore` does not skip `extension/bundle.json`, so it should upload. If the Vercel log
    says it can't find `bundle.json`, the build stops and the old site stays up.
-6. Check https://bad-seed.vercel.app: home says 533, a wrong address shows "Nothing is planted here", and `/data`, `/method`, `/audit`, `/extension` and `/demo-shop`
+6. Check https://bad-seed.vercel.app: home says 457, a wrong address shows "Nothing is planted here", and `/data`, `/method`, `/audit`, `/extension` and `/demo-shop`
    open, and the extension zip downloads.
 7. Release MAIN LOCK.
 

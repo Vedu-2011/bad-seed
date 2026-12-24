@@ -50,8 +50,8 @@ export default function Home() {
       <section className="hm-say" aria-label="What the number means">
         <p className="hm-big" data-fill="paper">
           {/* one string on purpose: split text nodes let a phone break the line inside "California's" */}
-          {`${h.own} are on ${h.stateName}'s own lists. ${h.federalOnly} more are only on the federal list. Some of those lists are `}
-          <span className="hm-mark is-law">law.</span> Some are <span className="hm-mark is-advice">advice.</span> I tell you which.
+          {`${h.own} are on ${h.stateName}'s own lists. ${h.federalOnly} more count because of the federal list. Some of those lists are `}
+          <span className="hm-mark is-law">law.</span> Some are <span className="hm-mark is-advice">advice.</span>{` I tell you which. I left out ${h.watchOnly} plants that are only named on a watch list.`}
         </p>
         <div className="hm-proof">
           <div className="hm-seed" data-seed-slot aria-hidden="true">
@@ -60,7 +60,7 @@ export default function Home() {
           <article className="hm-record" data-tilt>
             {h.demo.plate && <img src={`/clips/plates/${h.demo.plate}.webp`} alt={`Drawing of ${h.demo.plant} with its flowers and seed pods`} width={600} height={800} loading="lazy" />}
             <div>
-              <h2>{h.demo.plant} is one of them.</h2>
+              <h2>{h.demo.plant} is one of the {n}.</h2>
               <p>{h.demo.reason}</p>
               {h.demo.source && <p><a href={h.demo.source.source_url} target="_blank" rel="noreferrer">{h.demo.source.list_name}</a></p>}
               <p>I checked it {h.checkedOn}{h.isSample ? " (SAMPLE data)" : ""}. <a href="/method#sources">How I got this</a></p>

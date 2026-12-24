@@ -127,7 +127,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 |---|---|---|---|---|
 | 1 | 1 | **Entered for: 1st Place Overall, CrackleHacks (theme: Plants).** | Entry line. Prize and theme: `docs/RULES.md` | kept |
 | 2 | 3 | **Name:** Bad Seed | Heading or label, no claim | kept |
-| 3 | 5 | **Tagline (15 words):** 533 plants are listed noxious or invasive in California. | `public-data/live/bundle.json` (CA and US rows, 533 plants), recount in `docs/story/NUMBERS.md` | kept |
+| 3 | 5 | **Tagline (15 words):** 457 plants are listed noxious or invasive in California. | `scripts/california-count.mjs` (CA and US rows, 457 plants without the 76 that are only on a watch list), recount in `docs/story/NUMBERS.md` | changed |
 | 4 | 5 | Online shoppers can still buy some. | `data/research/stats.json`, California: 3 plants from 2 sellers, read Dec 23 | kept |
 | 5 | 9 | **Bad Seed is a Chrome extension for anyone buying plants online. | `extension/manifest.json`, `app/extension/page.tsx:14` | kept |
 | 6 | 9 | It tells you, right on the shop page, if a plant is banned or on an invasive list in your state. | `extension/src/content.ts:237`, `lib/copy.ts:9` | kept |
@@ -140,8 +140,8 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 13 | 19 | I counted which states a page leaves open, not what was in stock.) | `public/data/audit-public.json`, limits | kept |
 | 14 | 19 | Then I checked 19 online plant sellers against state lists: **6 of Minnesota's 62 listed plants, and 3 of California's 175, were for sale with shipping to the state that lists them.** | `data/research/stats.json`: Minnesota 6 of 62, California 3 of 175, 19 sellers | kept |
 | 15 | 22 | (175 is California's noxious weed list only. | `data/research/stats.json`, California `listed_plants`; `data/research/CODEBOOK.md` line 146 | kept |
-| 16 | 22 | The 533 in my tagline counts the plants on four lists: 268 are on a law list, California's own or the federal one, and the other 265 are only on advice lists. | `public-data/live/bundle.json`, split by `legal_effect`, recount in `docs/story/NUMBERS.md`. The California entries my source check found missing are in now | changed |
-| 16b | 23 | 76 of those 265 are only on Cal-IPC's watch list: high risk, but not invasive in California yet. | Class "Watch" in [Cal-IPC's CSV](https://www.cal-ipc.org/paf-csv/), read Dec 20; Cal-IPC's [inventory page](https://www.cal-ipc.org/plants/inventory/) says Watch species "are not currently invasive in California" | new |
+| 16 | 22 | The 457 in my tagline counts plants on four lists: 268 are on a law list, California's own or the federal one, and the other 189 are only on advice lists. | `scripts/california-count.mjs`, split by `legal_effect` and the Cal-IPC class, recount in `docs/story/NUMBERS.md`. The California entries my source check found missing are in now | changed |
+| 16b | 23 | I left out 76 plants that are only named on a watch list: at high risk of becoming invasive, but not invasive in California now. | Class "Watch" in [Cal-IPC's CSV](https://www.cal-ipc.org/paf-csv/), read Dec 20; Cal-IPC's [inventory page](https://www.cal-ipc.org/plants/inventory/) says Watch species "are not currently invasive in California" | new |
 | 17 | 23 | The "some" in my tagline is those 3 plants: joint-vetch, tree of heaven and Scotch broom. | `data/research/listings.csv` CA-001, CA-004, CA-018 | kept |
 | 18 | 24 | All 3 are on California's noxious weed list, and all 3 were sold as seed.) | 3 CCR 4500 rows in the bundle; seed: the saved pages, outside this repo | kept |
 | 19 | 26 | **Reading a plant's name off a messy shop title is the hard part.** | Opinion, backed by the next rows | kept |
@@ -168,9 +168,9 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 40 | 51 | The four judging criteria (25% each), as named on the CrackleHacks page. | `docs/RULES.md:11` | kept |
 | 41 | 52 | \| Criterion \| Where to see it \| | Heading or label, no claim | kept |
 | 42 | 54 | \| **Creativity & Innovation** \| Try it, steps 1–2: the check happens on the shop page itself, and the words change with the kind of list in your state. Video, about 0:00–0:43. \| | `lib/copy.ts:9`; walked in a browser Dec 23, `docs/JUDGE-WALK.md:82`; video times `docs/story/VIDEO.md` | kept |
-| 43 | 55 | \| **Technical Implementation** \| "How I built it" below: 85 lists in one data model, one verdict function shared by the site and the extension, a shop-audit name reader tested on made-up titles it never saw (67 right, plain matching 12), the app's own reader tested on 100 real shop titles (15 right, 1 wrong, 84 "Can't tell"), more than 550 automated tests. [/method](https://bad-seed.vercel.app/method) shows my rules and both readers' scores. Video, about 1:23. \| | recount in `docs/story/NUMBERS.md`; `public/benchmark/resolver-heldout.json`; `scripts/benchmark/baseline-set1.json`; `public/benchmark/shop-titles.json`; `lib/verdict.ts:30`; tests: 825 passed in the ck7 030 run. /method now shows the real titles too (`app/method/page.tsx:95`) | changed |
+| 43 | 55 | \| **Technical Implementation** \| "How I built it" below: 85 lists in one data model, one verdict function shared by the site and the extension, a shop-audit name reader tested on made-up titles it never saw (67 right, plain matching 12), the app's own reader tested on 100 real shop titles (15 right, 1 wrong, 84 "Can't tell"), more than 550 automated tests. [/method](https://bad-seed.vercel.app/method) shows my rules and both readers' scores. Video, about 1:23. \| | recount in `docs/story/NUMBERS.md`; `public/benchmark/resolver-heldout.json`; `scripts/benchmark/baseline-set1.json`; `public/benchmark/shop-titles.json`; `lib/verdict.ts:30`; tests: 832 passed in the ck7 030 run. /method now shows the real titles too (`app/method/page.tsx:97`) | changed |
 | 44 | 56 | \| **Impact & Sustainability** \| Fix my cart (native swaps) and Report this listing (Try it, step 3), the 6-shop audit ([/audit](https://bad-seed.vercel.app/audit)), the four-state listing data ([/data](https://bad-seed.vercel.app/data)), and expert advice that changed the app (bottom). Video, about 0:43–2:00. \| | `lib/actions.ts`; `public/data/audit-public.json`; `data/research/stats.json`; `docs/FEEDBACK.md`; video times `docs/story/VIDEO.md` | kept |
-| 45 | 57 | \| **Design & Presentation** \| One calm card with plain words, this Try-it list, and [/method](https://bad-seed.vercel.app/method), which explains the words the app uses. The video. \| | `components/verdict/VerdictCard.tsx`; `app/method/page.tsx:77`. "Every word" was more than the page does | changed |
+| 45 | 57 | \| **Design & Presentation** \| One calm card with plain words, this Try-it list, and [/method](https://bad-seed.vercel.app/method), which explains the words the app uses. The video. \| | `components/verdict/VerdictCard.tsx`; `app/method/page.tsx:78`. "Every word" was more than the page does | changed |
 | 46 | 59 | ## Inspiration | Heading or label, no claim | kept |
 | 47 | 60 | **Some shops still offer plants to buyers in states that ban their sale, and the shop page may not tell you.** | `public/data/audit-public.json`: 6 listings, 3 of 6 shops. "Sell" went too far: 5 of the 6 were sold out | changed |
 | 48 | 61 | Researchers at UMass Amherst found 61% of 1,285 invasive plants in the U.S. still for sale ([Beaury, Patrick & Bradley 2021](https://doi.org/10.1002/fee.2392)), at 1,330 nurseries, garden centers and online retailers ([ESA press release](https://esa.org/?p=43430)). | Beaury, Patrick & Bradley 2021 abstract and the ESA release, `docs/story/RUBRIC.md:54` | kept |
@@ -185,12 +185,12 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 57 | 70 | Bad Seed reads the plant name on the page, matches it to one scientific name, and checks your state's lists. | `extension/src/content.ts:59`, `lib/match.ts`, `lib/verdict.ts:30` | kept |
 | 58 | 71 | Then it tells you in plain words, with the source.** | `extension/src/content.ts:257` | kept |
 | 59 | 72 | **The words follow the kind of list.** | `lib/copy.ts:9` | kept |
-| 60 | 72 | It says "Banned from sale" only when I have a quoted line that bars or limits sales, from the state's rule or an official page about it, and it shows that line (13 states so far). | `tests/live.test.ts:63`; 13 states: recount in `docs/story/NUMBERS.md` | kept |
+| 60 | 72 | It says "Banned from sale" only when I have a quoted line that bars or limits sales, from the state's rule or an official page about it, and it shows that line (13 states so far). | `tests/live.test.ts:64`; 13 states: recount in `docs/story/NUMBERS.md` | kept |
 | 61 | 73 | A state noxious weed list that's law gets "On the noxious weed list". | `lib/copy.ts:10` | kept |
-| 62 | 73 | A council or advisory list gets "On the invasive list (advice, not a law)". | `lib/copy.ts:13` | kept |
-| 63 | 74 | If it sees that a name fits more than one plant, it says "Can't tell" and shows each possibility it finds. | `lib/verdict.ts:273`. Some loose names still read as one plant (`docs/story/JUDGE-QA.md`, question 5) | changed |
+| 62 | 73-74 | A council or advisory list gets "On the invasive list (advice, not a law)", or "(a state rule may apply)" where Indiana's page cites one. | `lib/copy.ts:13`, `lib/copy.ts:52-55` | changed |
+| 63 | 74 | If it sees that a name fits more than one plant, it says "Can't tell" and shows each possibility it finds. | `lib/verdict.ts:288-297`. Some loose names still read as one plant (`docs/story/JUDGE-QA.md`, question 5) | changed |
 | 64 | 76 | **Same plant, different state, different answer.** | Heading or label, no claim | kept |
-| 65 | 76 | Butterfly bush on the demo shop: in California it's "On California's invasive list (advice, not a law)". | `tests/live.test.ts:32`; walked in a browser Dec 23, `docs/JUDGE-WALK.md:82` | kept |
+| 65 | 76 | Butterfly bush on the demo shop: in California it's "On California's invasive plant watch list (advice, not a law)". | `tests/live.test.ts`; walked in a browser Dec 23, `docs/JUDGE-WALK.md:82` | kept |
 | 66 | 77 | Switch to Oregon: "On Oregon's noxious weed list". | `tests/live.test.ts:32`; walked in a browser Dec 23, `docs/JUDGE-WALK.md:82` | kept |
 | 67 | 78 | **Fix my cart.** | Heading or label, no claim | kept |
 | 68 | 78 | One click swaps a flagged plant for one USDA lists as native to your state, when I have a swap for it (mostly common garden plants so far; most listed plants don't have one yet). | `lib/actions.ts:26`, `tests/actions.test.ts:21`; 40 plants have a swap somewhere, `public-data/live/swaps_by_state.json` | kept |
@@ -199,12 +199,12 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 71 | 80 | Copy the new list. | `lib/actions.ts:42` builds the list | kept |
 | 72 | 80 | It never touches the shop's real cart. | `extension/src/content.ts:3`; `app/extension/page.tsx:25` | kept |
 | 73 | 81 | **Report this listing.** | Heading or label, no claim | kept |
-| 74 | 81 | For plants on a law list, it writes a ready-to-send note to the state agriculture office, with the exact list row and the page link. | `lib/actions.ts:19`, `tests/actions.test.ts:49` | kept |
+| 74 | 81 | For plants on a law list (except New Jersey's for now), it writes a ready-to-send note to the state agriculture office, with the exact list row and the page link. | `lib/actions.ts:81-85`, `tests/actions.test.ts:49` | changed |
 | 75 | 82 | You send it from your own email; the app never sends anything. | `lib/actions.ts:3`; the draft is a `mailto:` link | kept |
 | 76 | 82 | The office address is filled in for California, Oregon and Washington, where I read it on the state's own page. | `lib/offices.ts:8`, `tests/actions.test.ts:59` | kept |
 | 77 | 84 | **Paste a list.** | Heading or label, no claim | kept |
 | 78 | 84 | The web app checks up to 50 plants at once, with the same code. | `lib/check.ts:11`, `tests/actions.test.ts:73`; same code: `tests/site-ext-agree-1.test.ts` | kept |
-| 79 | 85 | **Every flagged answer shows its list, its link and the day I read it**, plus the list's own date when it prints one. | `tests/live.test.ts:66`, `tests/counts-and-dates.test.ts:45` | kept |
+| 79 | 85 | **Every flagged answer shows its list, its link and the day I read it**, plus the list's own date when it prints one. | `tests/live.test.ts:67`, `tests/counts-and-dates.test.ts:45` | kept |
 | 80 | 85 | 6,317 list rows from 85 lists: the federal noxious weed list (7 CFR 360.200) and lists for 48 states and Washington, D.C. | `public-data/live/bundle.json`, recount in `docs/story/NUMBERS.md` | kept |
 | 81 | 86 | Arizona and Massachusetts get the federal list only, and the app says so, because I couldn't read their current official lists. | `tests/federal-only.test.ts:20`; `data/state-lists.json` (`not_loaded`) | kept |
 | 82 | 87 | Lists checked Dec 20 to 23, 2026. | `public-data/live/bundle.json` (`read_on`: 77 read Dec 20, 8 read Dec 23) | kept |
@@ -219,18 +219,18 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 91 | 99 | First commit: Dec 20, 2026, 11:09 AM PT. | `git log --reverse`, commit 5092d85 | kept |
 | 92 | 101 | **Lists.** | Heading or label, no claim | kept |
 | 93 | 101 | I collected 85 lists from state and federal sources: state noxious weed laws, state invasive-plant councils, and the federal noxious weed list. | `public-data/live/bundle.json`, distinct `list_name`; one line each in `README.md` | kept |
-| 94 | 102 | Each row keeps its source link, the date the list prints (if it prints one), the day I read it, and what it legally does (sale ban, allowed with rules, on a law list, or advice only). | `lib/schema.ts`; `tests/live.test.ts:66`, `tests/review-040.test.ts:59` | changed |
+| 94 | 102 | Each row keeps its source link, the date the list prints (if it prints one), the day I read it, and what it legally does (sale ban, allowed with rules, on a law list, or advice only). | `lib/schema.ts`; `tests/live.test.ts:67`, `tests/review-040.test.ts:59` | changed |
 | 95 | 103 | That's 6,317 rows covering 1,392 plants. | `public-data/live/bundle.json` (`entries` 6,317, distinct `usda_symbol` 1,392). It said 1,744, which also counts plants on no list | changed |
 | 96 | 104 | **Names.** | Heading or label, no claim | kept |
 | 97 | 104 | Every plant in the app is matched to the [USDA PLANTS database](https://plants.usda.gov) symbol, with its synonyms and common names. | `public-data/live/bundle.json` (`taxa`), `lib/match.ts`. Entries I could not match were left out, so "in the app" was added | changed |
-| 98 | 105 | The name reader strips sizes, pot numbers and prices, handles "Barberry, Japanese" style names, and says "Can't tell" when it sees that a name fits more than one plant. | `tests/verdict.test.ts:34`, `tests/review-050.test.ts:18`, `lib/verdict.ts:273` | changed |
+| 98 | 105 | The name reader strips sizes, pot numbers and prices, handles "Barberry, Japanese" style names, and says "Can't tell" when it sees that a name fits more than one plant. | `tests/verdict.test.ts:34`, `tests/review-050.test.ts:18`, `lib/verdict.ts:288-297` | changed |
 | 99 | 107 | **Verdicts.** | Heading or label, no claim | kept |
 | 100 | 107 | One pure function decides the verdict for (plant, state). | `lib/verdict.ts:30` | kept |
 | 101 | 107 | The website and the extension run the same code: the extension bundles the data at build time, so checks happen on your computer. | `tests/site-ext-agree-1.test.ts` to `tests/site-ext-agree-6.test.ts`; `scripts/build-extension.mjs` | kept |
 | 102 | 109 | **Native swaps.** | Heading or label, no claim | kept |
 | 103 | 109 | From USDA PLANTS native ranges: 48 states and Washington, D.C., 1,928 plant-and-state swap lists. | `public-data/live/swaps_by_state.json`, recount in `docs/story/NUMBERS.md` | kept |
 | 104 | 109 | A swap is never on that state's lists. | `tests/review-070.test.ts:50` | kept |
-| 105 | 110 | Most flagged plants don't have a swap yet. | 40 plants have a swap somewhere, of 1,392 listed plants: `public-data/live/swaps_by_state.json` | kept |
+| 105 | 110 | More than half of the swap lists are for a plant that state doesn't flag, and most flagged plants don't have a swap yet. | Run through `verdictFor`, 848 of the 1,928 lists are for a plant flagged in that state; 40 plants have a swap somewhere, of 1,392 listed plants: `public-data/live/swaps_by_state.json` | changed |
 | 106 | 111 | **Shop audit.** | Heading or label, no claim | kept |
 | 107 | 111 | A polite crawler (robots.txt obeyed, one request every 2 seconds, no logins, no orders) read 15,465 listings at 6 shops on Dec 20, 2026. | `public/data/audit-public.json` (`listings_read` and line 26) | kept |
 | 108 | 112 | 2,181 matched a USDA plant, and 112 of those were on a state's law list. | `public/data/audit-public.json` (`matched_to_usda_plant`, `on_a_state_law_list_by_resolver`) | kept |
@@ -239,7 +239,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 111 | 114 | The app, the audit page and this write-up name no shop. | Checked: no shop name in `public/data/audit-public.json` or this file; `tests/data-page.test.ts:145` | kept |
 | 112 | 114 | The anonymized counts are in the repo (`public/data/audit-public.json`); the crawler and audit scripts live in my separate data folder. | `public/data/audit-public.json`; the folder is outside this repo | kept |
 | 113 | 116 | **Tests.** | Heading or label, no claim | kept |
-| 114 | 116 | More than 550 automated tests (Vitest), including tests for bugs the reviews found. | 832 passed in 40 files in the ck7 030 run; `tests/review-050.test.ts` has the review bugs | kept |
+| 114 | 116 | More than 550 automated tests (Vitest), including tests for bugs the reviews found. | 840 passed in 41 files in the ck7 040 run; `tests/review-050.test.ts` has the review bugs | kept |
 | 115 | 118 | **No AI runs in the app or the extension.** | Heading or label, no claim | kept |
 | 116 | 118 | Code makes every match and every verdict. | `lib/match.ts`, `lib/verdict.ts:30`; no model call in `app/`, `lib/` or `extension/` | kept |
 | 117 | 118 | (The shop audit's name reader has an optional Claude step; it was off for the 67-vs-12 test below.) | `public/benchmark/resolver-heldout.json` (`mode` is rules only); `scripts/benchmark/README.md` | kept |
@@ -282,7 +282,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 154 | 153 | I tuned on a third set of made-up titles, so I don't count that score. | `public/benchmark/app-dev.json`; `scripts/benchmark/README.md` | kept |
 | 155 | 155 | For the audit, Claude read the selling rule of each state a listing left open, from official pages. | Audit reading notes, outside this repo; California's rule is linked in the next row | kept |
 | 156 | 155 | California's is [3 CCR 3060.3](https://www.law.cornell.edu/regulations/california/3-CCR-3060.3): a plant on its noxious weed list "may not be produced, held or offered for sale as nursery stock" (the state's own summary [says the same in other words](https://pi.cdfa.ca.gov/pqm/manual/htm/107.htm)). | Both linked pages, opened Dec 23. CDFA's page is a summary in other words, so the line now says so | changed |
-| 157 | 157 | The app has no quoted line for California, Oregon or Washington yet, so there it says "On the noxious weed list", not "Banned from sale". | `tests/live.test.ts:37` | kept |
+| 157 | 157 | The app has no quoted line for California, Oregon or Washington yet, so there it says "On the noxious weed list", not "Banned from sale". | `tests/live.test.ts:38` | kept |
 | 158 | 159 | ![The shop audit reader's two test sets, as /method showed them before Dec 23](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/080/4-accuracy-test.jpg) | Screenshot `docs/screenshots/080/4-accuracy-test.jpg` (an older /method, and the caption says so) | kept |
 | 159 | 161 | **Listed plants I found for sale in four states** (read Dec 23, 2026; separate from the 6-shop audit above) | `data/research/stats.json` | kept |
 | 160 | 163 | I also checked 19 online plant sellers against four states' own official lists. | `data/research/stats.json` (`sellers_checked` 19) | kept |
@@ -303,7 +303,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 175 | 180 | ## Challenges I ran into | Heading or label, no claim | kept |
 | 176 | 181 | **"Banned" is a legal word.** | Heading or label, no claim | kept |
 | 177 | 181 | Many list entries are advice, not law, and even a noxious weed list doesn't always stop sales. | `public-data/live/bundle.json` (3,210 advice rows); `data/research/CODEBOOK.md` line 146 | kept |
-| 178 | 181 | So "Banned from sale" appears for only 13 states, each with a quoted line from the state's rule or an official page about it. | recount in `docs/story/NUMBERS.md`; `tests/live.test.ts:63`; `docs/story/JUDGE-QA.md`, question 1 | changed |
+| 178 | 181 | So "Banned from sale" appears for only 13 states, each with a quoted line from the state's rule or an official page about it. | recount in `docs/story/NUMBERS.md`; `tests/live.test.ts:64`; `docs/story/JUDGE-QA.md`, question 1 | changed |
 | 179 | 183 | **Comma names.** | Heading or label, no claim | kept |
 | 180 | 183 | "Barberry, Japanese" is one plant; "Burning bush, Scotch broom" is two. | `tests/review-050.test.ts:18`, `tests/review-050.test.ts:25` | kept |
 | 181 | 183 | Codex kept finding new edge cases for 9 review rounds. | Same handoff as row 121 | kept |
@@ -335,7 +335,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 207 | 209 | Read the report office for more states (right now 3 have an email filled in). | Plan; 3 now: `lib/offices.ts:8` | kept |
 | 208 | 210 | Add Minnesota's separate list of prohibited water plants (its noxious weed list is already in), and Arizona's and Massachusetts's own lists (today they get the federal list only). | Plan; `public-data/live/bundle.json` (`missing_lists`, Minnesota); `tests/federal-only.test.ts:20` | changed |
 | 209 | 211 | Add the 41 plants that join Wisconsin's list on January 1, 2027. | `docs/source-audit/dropped.json` (135 with `covered` false, from 43 of the lists), `data/audit-fixes.json`, `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | changed |
-| 210 | 211 | A Dec 23 check also found at least 135 list entries my first read had dropped. Those are in now, but I still have to check the lists for plants that first read never saw. | `docs/source-audit/dropped.json` (135 with `covered` false, from 43 of the lists), `data/audit-fixes.json`, `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | changed |
+| 210 | 211 | A Dec 23 check also found at least 135 list entries my first import had left out. Those are in now, but I still have to check the lists for plants my first read never saw. | `docs/source-audit/dropped.json` (135 with `covered` false, from 43 of the lists), `data/audit-fixes.json`, `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | changed |
 | 211 | 212 | Publish the extension on the Chrome Web Store so people don't need Developer mode. | Plan; `docs/EXTENSION-STORE.md` | kept |
 | 212 | 213 | Re-read the lists on a schedule; every flagged answer already shows the day I read its list. | Plan; `tests/counts-and-dates.test.ts:52` | kept |
 | 213 | 214 | Write up the shop audit, share the anonymized data, and send both to the scientists who gave me advice. | Plan, now worded as one | changed |
@@ -347,11 +347,11 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 219 | 221 | Her study: [Huebner 2025, Invasive Plant Science and Management](https://doi.org/10.1017/inp.2025.10034). | DOI opened, `docs/story/RUBRIC.md:60` | kept |
 | 220 | 222 | **What I changed:** the tree-of-heaven swap note now says to take the dead wood off the spot, mulch it and let it leach somewhere else before using it, that the effect fades once the tree is gone, and that how fast depends on rain, soil and soil microbes, which is still being studied. | `lib/swap-notes.ts:29`, `tests/swap-notes.test.ts:21` | kept |
 | 221 | 226 | **A plant-invasion researcher at the University of Florida's UF/IFAS Assessment** told me UF wants a cultivar to be less likely to spread than its parent plant, and to be easy to tell apart from it; a cultivar that looks almost the same as its parent is a red flag. | `docs/experts/EXPERTS.md`; by role only, `tests/experts.test.ts:27` | kept |
-| 222 | 228 | **What I changed:** a cultivar name I know, or one the listing puts in quotes, now gets its parent plant's verdict, unless an official assessment list (like UF/IFAS's) documents that cultivar as sterile and easy to tell apart. | `tests/cultivars.test.ts:22`, `tests/cultivars.test.ts:74` | kept |
-| 223 | 229 | For a trade name I don't know, the app says "Depends on the variety" when a list names the plant. | `tests/live.test.ts:82` | kept |
+| 222 | 228 | **What I changed:** a cultivar name I know, or one the listing puts in quotes, now gets its parent plant's verdict, unless an official assessment list (like UF/IFAS's) documents that cultivar as sterile and easy to tell apart, or the state's list leaves it out. | `tests/cultivars.test.ts:22`, `tests/cultivars.test.ts:74`; Pennsylvania's ‘Fine Line’ exemption | changed |
+| 223 | 229 | For a trade name I don't know, the app says "Depends on the variety" when a law list names the plant. | `tests/live.test.ts:83`; `lib/verdict.ts:334-341` | changed |
 | 224 | 232 | **Dr. Samuel Chan, invasive species specialist, Oregon State University Sea Grant,** told me lists "are only fully effective as part of a layered biosecurity defense." | `docs/experts/EXPERTS.md`: permission YES; `tests/experts.test.ts:35` | kept |
 | 225 | 233 | **What I changed:** every clean result now says a list check is not a guarantee, because a list can't catch bugs, snails or weed seeds riding along in the pot. | `lib/verdict.ts:67`, `tests/honesty.test.ts:44` | kept |
-| 226 | 234 | `/method` links the U.S. Fish and Wildlife Service's hitchhiker planning (HACCP). | `app/method/page.tsx:135`, `lib/copy.ts:142` | kept |
+| 226 | 234 | `/method` links the U.S. Fish and Wildlife Service's hitchhiker planning (HACCP). | `app/method/page.tsx:137`, `lib/copy.ts:146` | kept |
 | 227 | 237 | **Not in the app yet.** | Heading or label, no claim | kept |
 | 228 | 237 | Prof. Nicholas Tippery (University of Wisconsin–Whitewater) told me knotweeds and their hybrids are hard to tell apart without DNA, and that lumping all three together "would be a good solution." | `docs/experts/EXPERTS.md`: permission YES; `tests/experts.test.ts:35` | kept |
 | 229 | 238 | Dr. Bethany Bradley (University of Massachusetts Amherst) told me to also check the states next door. | `docs/experts/EXPERTS.md`: permission YES; `lib/experts.ts:65` | kept |
@@ -386,10 +386,10 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 11 | 15 | ## What it does | Heading or label, no claim | kept |
 | 12 | 16 | Checks a plant name against 85 state and federal lists (48 states, Washington, D.C. and the federal noxious weed list). | `public-data/live/bundle.json`; `tests/readme.test.ts:9` | kept |
 | 13 | 17 | Says what kind of list it is. | `lib/copy.ts:9` | kept |
-| 14 | 17 | "Banned from sale" appears only when I can quote the state's rule or its official page about it. | `tests/live.test.ts:63` | kept |
+| 14 | 17 | "Banned from sale" appears only when I can quote the state's rule or its official page about it. | `tests/live.test.ts:64` | kept |
 | 15 | 17 | A council list is called advice, not a law. | `lib/copy.ts:13` | kept |
 | 16 | 18 | Shows the list, its link, the date it prints (or “no date printed”) and the day I read it on every flagged answer. | `tests/counts-and-dates.test.ts:45`, `tests/counts-and-dates.test.ts:52` | kept |
-| 17 | 19 | Says "Can't tell" when it sees that a name could mean more than one plant. | `lib/verdict.ts:273` | changed |
+| 17 | 19 | Says "Can't tell" when it sees that a name could mean more than one plant. | `lib/verdict.ts:288-297` | changed |
 | 18 | 20 | Suggests native swaps, and drafts a report that you send yourself. | `lib/actions.ts:26`, `lib/actions.ts:3` | kept |
 | 19 | 22 | Arizona and Massachusetts get the federal list only, because I couldn't read their current official lists. | `tests/federal-only.test.ts:20`; `data/state-lists.json` (`not_loaded`) | kept |
 | 20 | 22 | My lists aren't complete, so the app can still miss a listed plant: 41 plants join Wisconsin's list on January 1, 2027, and they aren't in the app yet. | `docs/source-audit/dropped.json` (135 with `covered` false, from 43 of the lists), `data/audit-fixes.json`, `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | changed |
@@ -435,10 +435,10 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 2 | I match each plant name to one plant in the USDA PLANTS name list. | `lib/match.ts` | kept |
 | 3 | My code makes the match and picks the words. | `lib/verdict.ts:30`, `lib/copy.ts:9` | kept |
 | 4 | AI never decides a verdict. | No model call in `lib/`, `app/` or `extension/` | kept |
-| 5 | If I see that a name fits more than one plant, or I can't find it, I say “Can't tell” instead of guessing. | `lib/verdict.ts:273`. Some loose names still read as one plant, so "could be" was too strong | changed |
+| 5 | If I see that a name fits more than one plant, or I can't find it, I say “Can't tell” instead of guessing. | `lib/verdict.ts:288-297`. Some loose names still read as one plant, so "could be" was too strong | changed |
 | 6 | The words I use | Heading or label, no claim | kept |
-| 7 | Banned from sale: only when I have a quoted line that bars or limits sales, from the state's rule or an official page about it, and I show that line. | `lib/copy.ts:9`; states computed from `public-data/live/bundle.json`; `tests/live.test.ts:63` | kept |
-| 8 | Right now that's 13 states: Arkansas, Connecticut, Florida, Maine, Minnesota, Mississippi, Montana, New Hampshire, New York, Ohio, Pennsylvania, Texas, Utah. | `lib/copy.ts:9`; states computed from `public-data/live/bundle.json`; `tests/live.test.ts:63` | kept |
+| 7 | Banned from sale: only when I have a quoted line that bars or limits sales, from the state's rule or an official page about it, and I show that line. | `lib/copy.ts:9`; states computed from `public-data/live/bundle.json`; `tests/live.test.ts:64` | kept |
+| 8 | Right now that's 13 states: Arkansas, Connecticut, Florida, Maine, Minnesota, Mississippi, Montana, New Hampshire, New York, Ohio, Pennsylvania, Texas, Utah. | `lib/copy.ts:9`; states computed from `public-data/live/bundle.json`; `tests/live.test.ts:64` | kept |
 | 9 | On the noxious weed list: a state or federal list that is law. | `lib/copy.ts:10`. The old words, "unless the law says so", missed that some quotes come from official pages | kept |
 | 10 | Being on one doesn't always mean a shop can't sell it, so I don't say “banned” without a quoted line. | `lib/copy.ts:10`. The old words, "unless the law says so", missed that some quotes come from official pages | changed |
 | 11 | Depends on the variety: the list names only some kinds, like certain cultivars. | `lib/copy.ts:11` | kept |
@@ -450,9 +450,9 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 16 | My lists aren't complete (see Sources), and it doesn't mean the plant is native or harmless. | `docs/source-audit/dropped.json` (135 with `covered` false, from 43 of the lists), `data/audit-fixes.json`, `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | changed |
 | 17 | I only have the federal list: the federal list doesn't name it, and I don't have your state's own lists yet. | `tests/review-040.test.ts:94` | kept |
 | 18 | So I can't say more than that. | `tests/review-040.test.ts:94` | kept |
-| 19 | Can't tell: I couldn't match the name to exactly one plant. | `lib/verdict.ts:273`; `tests/judge-walk.test.ts:52` | kept |
-| 20 | If the name fits a few plants, I say what each one is in your state and let you pick. | `lib/verdict.ts:273`; `tests/judge-walk.test.ts:52` | kept |
-| 21 | Dates: when a list says a plant comes off it on a date, like Wisconsin's updated list, I show the date instead of a plain yes or no. | `tests/honesty.test.ts:16` | kept |
+| 19 | Can't tell: I couldn't match the name to exactly one plant. | `lib/verdict.ts:288-297`; `tests/judge-walk.test.ts:52` | kept |
+| 20 | If the name fits a few plants, I say what each one is in your state and let you pick. | `lib/verdict.ts:288-297`; `tests/judge-walk.test.ts:52` | kept |
+| 21 | Dates: when a list says a plant comes off it on a date, like Wisconsin's updated list, I show the date next to the answer. | `tests/honesty.test.ts:16` | changed |
 | 22 | New Jersey: its new law (P.L. 2025, c.290) phases in sale and growing limits, with exceptions. | `tests/review-040.test.ts:72` | kept |
 | 23 | I haven't matched the start dates to the law yet, so I only say a plant is on New Jersey's invasive plant list and link the state's page. | `tests/review-040.test.ts:72` | kept |
 | 24 | I don't offer a report for these. | `tests/review-040.test.ts:72` | kept |
@@ -462,7 +462,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 28 | Named varieties: A named variety gets the same answer as its plant, unless an official list shows it is sterile and easy to tell apart. | `tests/cultivars.test.ts:22`, `tests/cultivars.test.ts:74` | kept |
 | 29 | I keep a short list of official cultivar assessments for that. | `lib/cultivars.json` | kept |
 | 30 | None of the ones I have shows a cultivar is sterile and easy to tell apart, so right now a variety I know, or one your listing puts in quotes, gets its plant's answer. | `tests/cultivars.test.ts:54` | kept |
-| 31 | If a trade name is new to me, I check the plant type in the title instead, and say “Depends on the variety” when a list names that plant. | `tests/live.test.ts:82` | kept |
+| 31 | If a trade name is new to me, I check the plant type in the title instead, and say “Depends on the variety” when a law list names that plant. | `tests/live.test.ts:83`; `lib/verdict.ts:334-341` | changed |
 | 32 | Named exemptions: if a list exempts a variety by name, like Pennsylvania's ‘Fine Line’ buckthorn, and your listing names it, that row doesn't count. | `tests/review-040.test.ts:28` | kept |
 | 33 | How often I read the name right | Heading or label, no claim | kept |
 | 34 | Two programs read plant names here. | `scripts/benchmark/README.md` | kept |
@@ -529,8 +529,8 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 95 | It can't see bugs, snails or weed seeds riding along in the pot or the soil. | `lib/verdict.ts:67` | kept |
 | 96 | Dr. Samuel Chan, an invasive species specialist at Oregon State University Sea Grant, told me lists “are only fully effective as part of a layered biosecurity defense.” | `docs/experts/EXPERTS.md`: permission YES; `tests/experts.test.ts:35` | kept |
 | 97 | So every clean result says this too. | `tests/honesty.test.ts:44` | kept |
-| 98 | How the U.S. Fish and Wildlife Service plans for hitchhikers (HACCP) | `lib/copy.ts:142` | kept |
-| 99 | California's invasive species list (ISCC) | `lib/copy.ts:143` | kept |
+| 98 | How the U.S. Fish and Wildlife Service plans for hitchhikers (HACCP) | `lib/copy.ts:146` | kept |
+| 99 | California's invasive species list (ISCC) | `lib/copy.ts:147` | kept |
 | 100 | What experts told me, and what I changed | Heading or label, no claim | kept |
 | 101 | I emailed people who study invasive plants and asked them to check my thinking. | `docs/experts/EXPERTS.md`; `docs/FEEDBACK.md:5` | kept |
 | 102 | These are their points and what I changed because of them. | `docs/experts/EXPERTS.md`; `docs/FEEDBACK.md:5` | kept |
@@ -554,8 +554,8 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 120 | It also has to be easy to tell apart: a variety that looks almost the same as its plant is a red flag. | `docs/experts/EXPERTS.md`, my summary; `tests/experts.test.ts:27` | kept |
 | 121 | Most varieties UF has released are fully sterile and easy to tell apart. | `docs/experts/EXPERTS.md`, my summary; `tests/experts.test.ts:27` | kept |
 | 122 | What I changed: a named variety, like burning bush ‘Fireball’, now gets the same answer as its plant, when I know the variety or the listing puts it in quotes. | `tests/cultivars.test.ts:22` | kept |
-| 123 | For a trade name I don't know, I say it depends on the variety. | `tests/live.test.ts:82` | kept |
-| 124 | The only way out is an official assessment showing the variety is sterile and easy to tell apart, and that only counts in the state that made it. | `tests/cultivars.test.ts:74`, `tests/cultivars.test.ts:81` | kept |
+| 123 | For a trade name I don't know, I say it depends on the variety when a law list names the plant. | `tests/live.test.ts:83`; `lib/verdict.ts:334-341` | changed |
+| 124 | The only ways out are a list that leaves the variety out itself, or an official assessment showing it is sterile and easy to tell apart, and an assessment only counts in the state that made it. | `tests/cultivars.test.ts:74`, `tests/cultivars.test.ts:81` | changed |
 | 125 | The Florida nandina varieties I checked don't pass, so they get their plant's answer, with a link to UF's page. | `tests/cultivars.test.ts:60` | kept |
 | 126 | UF/IFAS's nandina variety assessments | Link in `lib/experts.ts` | kept |
 | 127 | Dr. Samuel Chan | Heading or label, no claim | kept |
@@ -563,8 +563,8 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 129 | Email, Dec 20, 2026. | `docs/experts/EXPERTS.md` | kept |
 | 130 | Dr. Chan told me lists “are only fully effective as part of a layered biosecurity defense.” | `docs/experts/EXPERTS.md`, exact words; `tests/experts.test.ts:35` | kept |
 | 131 | A list can't catch bugs, snails or weed seeds riding along in a pot. | `docs/experts/EXPERTS.md`, my summary | kept |
-| 132 | What I changed: every clean result now says a list check is not a guarantee. | `tests/honesty.test.ts:44`; `lib/copy.ts:142` | kept |
-| 133 | This page links the U.S. Fish and Wildlife Service's hitchhiker planning (HACCP) and California's invasive species list. | `tests/honesty.test.ts:44`; `lib/copy.ts:142` | kept |
+| 132 | What I changed: every clean result now says a list check is not a guarantee. | `tests/honesty.test.ts:44`; `lib/verdict.ts:67` | kept |
+| 133 | This page links the U.S. Fish and Wildlife Service's hitchhiker planning (HACCP) and California's invasive species list. | `tests/honesty.test.ts:44`; `lib/copy.ts:146` | kept |
 | 134 | Prof. Nicholas Tippery | Heading or label, no claim | kept |
 | 135 | University of Wisconsin–Whitewater. | `docs/experts/EXPERTS.md` | kept |
 | 136 | Advice about knotweeds. | `docs/experts/EXPERTS.md` | kept |
@@ -585,13 +585,13 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 151 | Sources | Heading or label, no claim | kept |
 | 152 | 6,317 list rows from 85 lists: the federal noxious weed list (7 CFR 360.200) and lists for 48 states and Washington, D.C. | `public-data/live/bundle.json`, recount in `docs/story/NUMBERS.md` | kept |
 | 153 | Each row comes from the law, a state page, or the page of the council or group that keeps the list. | `public-data/live/bundle.json` (`source_url`). Some lists are the council's or weed council's page, not a law | changed |
-| 154 | It keeps its link, the date the list prints, and the day I read it. | `tests/live.test.ts:66` | kept |
+| 154 | It keeps its link, the date the list prints, and the day I read it. | `tests/live.test.ts:67` | kept |
 | 155 | 2,320 rows come from lists that print no date, so those say “no date printed” and the day I read them. | `public-data/live/bundle.json`, recount in `docs/story/NUMBERS.md` | kept |
 | 156 | Every answer that a list flags shows its row with that link and those dates. | `tests/counts-and-dates.test.ts:52` | kept |
 | 157 | “Not on any list” and “Can't tell” answers have no row to show. | `tests/review-040.test.ts:134` | kept |
 | 158 | Lists checked Dec 20 to 23, 2026. | `public-data/live/bundle.json` (`read_on`) | kept |
 | 159 | On Dec 23, 2026 Claude compared what I first read from the lists with the app's rows and found at least 135 entries, from 43 of the lists, that had never made it in. They are in now. | `docs/source-audit/dropped.json` (135 with `covered` false, from 43 of the lists), `data/audit-fixes.json`, `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | changed |
-| 160 | Two things can still be missing: the 41 plants that join Wisconsin's list on January 1, 2027, and any plant my first read of a list skipped. So the app can still miss a listed plant, or say it is only on an advice list when a law list names it too. | `docs/source-audit/dropped.json` (135 with `covered` false, from 43 of the lists), `data/audit-fixes.json`, `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | changed |
+| 160 | In the lists I loaded, two things can still be missing: the 41 plants that join Wisconsin's list on January 1, 2027, and any plant my first read of a list skipped. So the app can still miss a listed plant, or say it is only on an advice list when a law list names it too. | `docs/source-audit/dropped.json` (135 with `covered` false, from 43 of the lists), `data/audit-fixes.json`, `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | changed |
 | 161 | See the plant listing data: listed plants I found for sale online in Minnesota, California, Oregon and Washington, with the files to download. | `app/data`; `data/research/stats.json` | kept |
 | 162 | What I check in each state | Heading or label, no claim | kept |
 | 163 | I check the federal list everywhere. | `lib/verdict.ts:30` | kept |
@@ -682,3 +682,37 @@ New sentences:
 | Write-up line 153, /method | Plants and names were added after the real-title test, and it hasn't been run again | `public/benchmark/shop-titles.json` names commit eac9168; the names changed in db86449 |
 
 Not moved: 85 lists, 48 states and Washington, D.C., 13 states with a quoted sale ban, the shop audit (6 of 74, 3 of 38) and the seller study.
+
+## Second read after the merge (job ck8 050, Dec 23 2026)
+
+Fresh readers checked the text against the new data. No headline number changed.
+
+| Where | What changed | Why |
+|---|---|---|
+| Write-up line 81, Q&A 14 (spoken) | The report is for plants on a law list, "except New Jersey's for now" | `lib/actions.ts:84` gives no report while New Jersey's start dates aren't matched |
+| Write-up line 110 | More than half of the 1,928 swap lists are for a plant that state doesn't flag | `verdictFor` flags the plant in 848 of them |
+| Write-up line 211 | "my first import had left out" | The first read had them; the import lost them |
+| Write-up line 228, /method | A list can leave varieties out itself; a new trade name gets "Depends on the variety" only from a law list | Pennsylvania exempts ‘Fine Line’ buckthorn; Wisconsin's burning bush row leaves out every named variety but ‘Nordine’ |
+| /method, Dates | The date is shown next to the answer, not instead of it | Asian loeseneri bittersweet in Wisconsin |
+| /method, Sources | "In the lists I loaded, two things can still be missing" | Whole lists I don't have are named further down the page |
+| /method, set 1 | The run date is the Pacific day, Dec 23 | The file's time is UTC, so the page was printing Dec 24 |
+| /audit | "Claude read each state's own selling rule" | It said "I read"; write-up line 155 already said Claude |
+| Write-up line 74, README line 17, /method | For 77 plants on Indiana's list, that list's line says "a state rule may apply" instead of "advice, not a law" | Indiana's page cites a state rule for them (`data/audit-fixes.json`, `cites_rule`; `lib/copy.ts:52-55`) |
+| Q&A 1 (spoken) | "advice, not a law", except in Indiana, where the page sometimes cites a state rule | Same 77 plants |
+| Test totals | 832 in 40 files, was 825 | Indiana and broad-name tests (`tests/audit-fixes.test.ts`) |
+
+## Watch-list plants left out of the headline (job ck7 040, Dec 23 2026)
+
+Cal-IPC says its watch plants "are not currently invasive in California", so the California number doesn't count plants that are only there. The rows above show the new words.
+
+| Where | Was | Now |
+|---|---|---|
+| Tagline, write-up lines 5 and 22, video line 1, home page | 533 (268 on a law list, 265 advice only) | 457 (268 and 189), and 76 watch-only plants left out |
+| Write-up line 77, the demo shop's butterfly bush card in California | "On California's invasive list (advice, not a law)" | "On California's invasive plant watch list (advice, not a law)" |
+| Home page | "84 more are only on the federal list"; "Scotch broom is one of them" | "84 more count because of the federal list" (2 of the 84 are on the watch list too); "Scotch broom is one of the 457" |
+| README line 17 | A council list is called advice, not a law | The same, and a plant that is only on California's watch list is called that |
+| /method | No line about the watch list | One line on what it means and that 76 plants aren't counted; the coverage note says so too |
+| Q&A | 20 questions | 21: why watch-list plants aren't counted |
+| Test totals | 832 in 40 files | 840 in 41 files (`tests/california-count.test.ts`) |
+
+Not changed: video line 10 ("butterfly bush is on an advice list, not a law"). A watch list is advice, so it's still true.

@@ -1,6 +1,6 @@
 import type { DataBundle, ListEntry, NameMatch, NoteLink, Rung, Taxon, Verdict, VerdictResult } from "./schema";
 import { matchName, indexFor, printsKind, type NameIndex } from "./match";
-import { citesRule, effectOf, formatAsOf, isSeedOnly, phaseInFor, rungWords, EXEMPTIONS_MAY_APPLY } from "./copy";
+import { adviceList, citesRule, effectOf, formatAsOf, isSeedOnly, phaseInFor, rungWords, EXEMPTIONS_MAY_APPLY } from "./copy";
 import { normalizeKey, type TwoReadings } from "./clean";
 import { dateSentence, stillListed, todayISO } from "./dates";
 import { stateName } from "./states";
@@ -13,7 +13,7 @@ const LEGACY: Record<Rung, VerdictResult> = {
 };
 
 /** "Oregon's noxious weed list" style subject for a sentence. */
-const entryLabel = (e: ListEntry) => (e.state === "US" ? "The federal noxious weed list" : `${stateName(e.state)}'s ${phaseInFor(e) ? "invasive plant list" : effectOf(e) === "advisory" ? "invasive list" : "noxious weed list"}`);
+const entryLabel = (e: ListEntry) => (e.state === "US" ? "The federal noxious weed list" : `${stateName(e.state)}'s ${phaseInFor(e) ? "invasive plant list" : effectOf(e) === "advisory" ? adviceList(e) : "noxious weed list"}`);
 
 const ORDER: Rung[] = ["BAN", "LAW", "VAR", "REG", "ADV", "NL", "CT"];
 
@@ -84,6 +84,10 @@ function reasonFor(rung: Rung, name: string, state: string, top: ListEntry | nul
           ? `${st}'s invasive list names only some kinds of ${name}. The list is advice, but the same page says a state rule covers at least one of them.`
           : `${st}'s invasive list names it. The list is advice, but the same page says a state rule covers this plant.`;
       }
+      if (top!.watch) {
+        const means = `at high risk of becoming invasive in ${st}, but not invasive there now. That is advice, not a law.`;
+        return top!.variety_only ? `${st}'s invasive plant watch list names only some kinds of ${name}, as ${means}` : `It is on ${st}'s invasive plant watch list: ${means}`;
+      }
       return top!.variety_only ? `${st}'s invasive list names only some kinds of ${name}. That is advice, not a law.` : `${st}'s invasive list names it. That is advice, not a law.`;
     case "NL": return loaded
       ? `${name} is not on any list I have for ${st}. ${NOT_A_GUARANTEE}`
@@ -149,9 +153,9 @@ function rowsForPlant(symbol: string, name: string, state: string, bundle: DataB
   return allRowsForPlant(symbol, name, state, bundle, today).filter((e) => !isSeedOnly(e));
 }
 
-/** The strongest row first, a state's own row before the federal one. Among advice rows that say the same, one that cites a state rule leads, so "not a law" never sits above it. */
+/** The strongest row first, a state's own row before the federal one, a watch-list row after the other advice rows. Among advice rows that say the same, one that cites a state rule leads, so "not a law" never sits above it. */
 function strongestFirst(rows: ListEntry[]): ListEntry[] {
-  const sorted = [...rows].sort((a, b) => ORDER.indexOf(rungOfEntry(a)) - ORDER.indexOf(rungOfEntry(b)) || (a.state === "US" ? 1 : 0) - (b.state === "US" ? 1 : 0));
+  const sorted = [...rows].sort((a, b) => ORDER.indexOf(rungOfEntry(a)) - ORDER.indexOf(rungOfEntry(b)) || (a.state === "US" ? 1 : 0) - (b.state === "US" ? 1 : 0) || Number(!!a.watch) - Number(!!b.watch));
   const top = sorted[0];
   if (!top || rungOfEntry(top) !== "ADV" || citesRule(top)) return sorted;
   const cited = sorted.find((e) => rungOfEntry(e) === "ADV" && !!e.variety_only === !!top.variety_only && citesRule(e));
