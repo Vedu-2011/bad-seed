@@ -5,6 +5,7 @@ import { loadBundle, loadIndex } from "../lib/data";
 import { compactBundle, expandBundle } from "../lib/ext-bundle";
 import { hasUsdaPage, reportDraft, rowQuoteUrl } from "../lib/actions";
 import { entryWords, isSeedOnly, missingWords } from "../lib/copy";
+import { chipWords } from "../lib/dates";
 import { verdictFor } from "../lib/verdict";
 import type { Rung } from "../lib/schema";
 
@@ -158,9 +159,27 @@ describe("second read of the new rows", () => {
       expect(entryWords(e)).toBe("On Indiana's invasive list (a state rule may apply)");
     }
     const tree = v("tree of heaven", "IN");
-    expect(tree.result).not.toMatch(/not a law/);
+    expect(chipWords(tree)).toBe("On Indiana's invasive list (a state rule may apply)");
     expect(tree.reason).toBe("Indiana's invasive list names it. The list is advice, but the same page says a state rule covers this plant.");
     expect(v("Lespedeza bicolor", "IN").reason).toMatch(/That is advice, not a law/);
+  });
+  it("an Indiana group name says only some kinds are listed, and never 'not a law' when one of them cites a rule", () => {
+    for (const name of ["honeysuckle", "Honeysuckle 'Major Wheeler'", "privet", "cattail", "thistle", "knotweed", "Lonicera", "Ligustrum", "Typha"]) {
+      const x = v(name, "IN");
+      if (x.rung === "CT") continue; // a name several groups share
+      expect(x.rung, name).toBe("ADV");
+      expect(chipWords(x), name).toBe("On Indiana's invasive list (a state rule may apply)");
+      expect(x.reason, name).toMatch(/names only some kinds of .* a state rule covers at least one of them\./);
+    }
+    expect(v("honeysuckle", "IN").rung).toBe("ADV");
+    expect(v("privet", "IN").rung).toBe("ADV");
+    expect(v("Lonicera sempervirens", "IN").rung).toBe("NL");
+  });
+  it("no Indiana answer says 'not a law' above a row that cites a rule", () => {
+    for (const t of bundle.taxa) {
+      const x = v(t.accepted_name, "IN");
+      if (x.entries.some((e) => (e.limits ?? []).some((l) => l.startsWith("The same page says:")))) expect(`${chipWords(x)} ${x.reason}`, t.accepted_name).not.toMatch(/not a law/);
+    }
   });
 });
 

@@ -188,7 +188,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 60 | 72 | It says "Banned from sale" only when I have a quoted line that bars or limits sales, from the state's rule or an official page about it, and it shows that line (13 states so far). | `tests/live.test.ts:63`; 13 states: recount in `docs/story/NUMBERS.md` | kept |
 | 61 | 73 | A state noxious weed list that's law gets "On the noxious weed list". | `lib/copy.ts:10` | kept |
 | 62 | 73 | A council or advisory list gets "On the invasive list (advice, not a law)". | `lib/copy.ts:13` | kept |
-| 63 | 74 | If it sees that a name fits more than one plant, it says "Can't tell" and shows each possibility it finds. | `lib/verdict.ts:261`. Some loose names still read as one plant (`docs/story/JUDGE-QA.md`, question 5) | changed |
+| 63 | 74 | If it sees that a name fits more than one plant, it says "Can't tell" and shows each possibility it finds. | `lib/verdict.ts:273`. Some loose names still read as one plant (`docs/story/JUDGE-QA.md`, question 5) | changed |
 | 64 | 76 | **Same plant, different state, different answer.** | Heading or label, no claim | kept |
 | 65 | 76 | Butterfly bush on the demo shop: in California it's "On California's invasive list (advice, not a law)". | `tests/live.test.ts:32`; walked in a browser Dec 23, `docs/JUDGE-WALK.md:82` | kept |
 | 66 | 77 | Switch to Oregon: "On Oregon's noxious weed list". | `tests/live.test.ts:32`; walked in a browser Dec 23, `docs/JUDGE-WALK.md:82` | kept |
@@ -223,7 +223,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 95 | 103 | That's 6,317 rows covering 1,392 plants. | `public-data/live/bundle.json` (`entries` 6,317, distinct `usda_symbol` 1,392). It said 1,744, which also counts plants on no list | changed |
 | 96 | 104 | **Names.** | Heading or label, no claim | kept |
 | 97 | 104 | Every plant in the app is matched to the [USDA PLANTS database](https://plants.usda.gov) symbol, with its synonyms and common names. | `public-data/live/bundle.json` (`taxa`), `lib/match.ts`. Entries I could not match were left out, so "in the app" was added | changed |
-| 98 | 105 | The name reader strips sizes, pot numbers and prices, handles "Barberry, Japanese" style names, and says "Can't tell" when it sees that a name fits more than one plant. | `tests/verdict.test.ts:34`, `tests/review-050.test.ts:18`, `lib/verdict.ts:261` | changed |
+| 98 | 105 | The name reader strips sizes, pot numbers and prices, handles "Barberry, Japanese" style names, and says "Can't tell" when it sees that a name fits more than one plant. | `tests/verdict.test.ts:34`, `tests/review-050.test.ts:18`, `lib/verdict.ts:273` | changed |
 | 99 | 107 | **Verdicts.** | Heading or label, no claim | kept |
 | 100 | 107 | One pure function decides the verdict for (plant, state). | `lib/verdict.ts:30` | kept |
 | 101 | 107 | The website and the extension run the same code: the extension bundles the data at build time, so checks happen on your computer. | `tests/site-ext-agree-1.test.ts` to `tests/site-ext-agree-6.test.ts`; `scripts/build-extension.mjs` | kept |
@@ -389,7 +389,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 14 | 17 | "Banned from sale" appears only when I can quote the state's rule or its official page about it. | `tests/live.test.ts:63` | kept |
 | 15 | 17 | A council list is called advice, not a law. | `lib/copy.ts:13` | kept |
 | 16 | 18 | Shows the list, its link, the date it prints (or “no date printed”) and the day I read it on every flagged answer. | `tests/counts-and-dates.test.ts:45`, `tests/counts-and-dates.test.ts:52` | kept |
-| 17 | 19 | Says "Can't tell" when it sees that a name could mean more than one plant. | `lib/verdict.ts:261` | changed |
+| 17 | 19 | Says "Can't tell" when it sees that a name could mean more than one plant. | `lib/verdict.ts:273` | changed |
 | 18 | 20 | Suggests native swaps, and drafts a report that you send yourself. | `lib/actions.ts:26`, `lib/actions.ts:3` | kept |
 | 19 | 22 | Arizona and Massachusetts get the federal list only, because I couldn't read their current official lists. | `tests/federal-only.test.ts:20`; `data/state-lists.json` (`not_loaded`) | kept |
 | 20 | 22 | My lists aren't complete, so the app can still miss a listed plant: 41 plants join Wisconsin's list on January 1, 2027, and they aren't in the app yet. | `docs/source-audit/dropped.json` (135 with `covered` false, from 43 of the lists), `data/audit-fixes.json`, `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | changed |
@@ -435,7 +435,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 2 | I match each plant name to one plant in the USDA PLANTS name list. | `lib/match.ts` | kept |
 | 3 | My code makes the match and picks the words. | `lib/verdict.ts:30`, `lib/copy.ts:9` | kept |
 | 4 | AI never decides a verdict. | No model call in `lib/`, `app/` or `extension/` | kept |
-| 5 | If I see that a name fits more than one plant, or I can't find it, I say “Can't tell” instead of guessing. | `lib/verdict.ts:261`. Some loose names still read as one plant, so "could be" was too strong | changed |
+| 5 | If I see that a name fits more than one plant, or I can't find it, I say “Can't tell” instead of guessing. | `lib/verdict.ts:273`. Some loose names still read as one plant, so "could be" was too strong | changed |
 | 6 | The words I use | Heading or label, no claim | kept |
 | 7 | Banned from sale: only when I have a quoted line that bars or limits sales, from the state's rule or an official page about it, and I show that line. | `lib/copy.ts:9`; states computed from `public-data/live/bundle.json`; `tests/live.test.ts:63` | kept |
 | 8 | Right now that's 13 states: Arkansas, Connecticut, Florida, Maine, Minnesota, Mississippi, Montana, New Hampshire, New York, Ohio, Pennsylvania, Texas, Utah. | `lib/copy.ts:9`; states computed from `public-data/live/bundle.json`; `tests/live.test.ts:63` | kept |
@@ -450,8 +450,8 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 16 | My lists aren't complete (see Sources), and it doesn't mean the plant is native or harmless. | `docs/source-audit/dropped.json` (135 with `covered` false, from 43 of the lists), `data/audit-fixes.json`, `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | changed |
 | 17 | I only have the federal list: the federal list doesn't name it, and I don't have your state's own lists yet. | `tests/review-040.test.ts:94` | kept |
 | 18 | So I can't say more than that. | `tests/review-040.test.ts:94` | kept |
-| 19 | Can't tell: I couldn't match the name to exactly one plant. | `lib/verdict.ts:261`; `tests/judge-walk.test.ts:52` | kept |
-| 20 | If the name fits a few plants, I say what each one is in your state and let you pick. | `lib/verdict.ts:261`; `tests/judge-walk.test.ts:52` | kept |
+| 19 | Can't tell: I couldn't match the name to exactly one plant. | `lib/verdict.ts:273`; `tests/judge-walk.test.ts:52` | kept |
+| 20 | If the name fits a few plants, I say what each one is in your state and let you pick. | `lib/verdict.ts:273`; `tests/judge-walk.test.ts:52` | kept |
 | 21 | Dates: when a list says a plant comes off it on a date, like Wisconsin's updated list, I show the date instead of a plain yes or no. | `tests/honesty.test.ts:16` | kept |
 | 22 | New Jersey: its new law (P.L. 2025, c.290) phases in sale and growing limits, with exceptions. | `tests/review-040.test.ts:72` | kept |
 | 23 | I haven't matched the start dates to the law yet, so I only say a plant is on New Jersey's invasive plant list and link the state's page. | `tests/review-040.test.ts:72` | kept |
