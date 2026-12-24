@@ -14,8 +14,9 @@ const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const READER = ["lib", "public-data/live/bundle.json", "public-data/live/names_other.json", "public-data/live/shop_names.json", "scripts/ext-names.mjs", "scripts/benchmark/app-names.mjs", "scripts/benchmark/score.py"];
 if (git("status", "--porcelain", "--", ...READER)) throw new Error("Commit the reader first, so the score names the exact code it ran on.");
 
+// Building the extension's name table takes a while on a busy computer, so the limit is 10 minutes. It only stops a run that hangs.
 const run = (reader) => {
-  const { dataset: name, dataset_sha256, ...score } = JSON.parse(execFileSync("python3", ["-B", "scripts/benchmark/score.py", dataset, "--", "node", reader], { encoding: "utf8" }));
+  const { dataset: name, dataset_sha256, ...score } = JSON.parse(execFileSync("python3", ["-B", "scripts/benchmark/score.py", dataset, "--timeout", "600", "--", "node", reader], { encoding: "utf8" }));
   return { name, dataset_sha256, score };
 };
 const paste = run("scripts/benchmark/app-names.mjs");
