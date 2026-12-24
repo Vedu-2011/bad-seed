@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { fitsInLink, linkFor } from "@/lib/typed";
 
 /** `label` is the picker text: the name, plus "(federal list only)" when the state has no lists of its own. */
 export interface StateStat { name: string; label: string; plants: number; lists: number; listsFrom?: string; checked: string }
@@ -16,8 +17,15 @@ export function CheckForm({ stats, defaultState, defaultList, isSample }: Props)
   const cur = stats[code] ?? stats[defaultState];
   // After a quiet spell the server takes 2 to 4 s to wake up. Wake it as this page opens, so the first answer is quick.
   useEffect(() => { fetch("/result", { priority: "low" }).catch(() => { /* the button works without this */ }); }, []);
+  // The list goes in the page address. A very long one gets a blank page back, so only its start is sent, with a count of the whole.
+  const sendStart = (e: FormEvent<HTMLFormElement>) => {
+    const list = String(new FormData(e.currentTarget).get("list") ?? "");
+    if (fitsInLink(list)) return;
+    e.preventDefault();
+    window.location.assign(linkFor(code, list));
+  };
   return (
-    <form id="check-form" className="packet" action="/result" method="get">
+    <form id="check-form" className="packet" action="/result" method="get" onSubmit={sendStart}>
       <div className="packet-body">
         <label htmlFor="state">Your state</label>
         <select id="state" name="state" value={code} onChange={(e) => setCode(e.target.value)} required>

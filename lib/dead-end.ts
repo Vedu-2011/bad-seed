@@ -1,0 +1,90 @@
+/** Server side: a pasted line with no plant found says what to type next. It never picks a plant: every answer here stays "Can't tell". */
+import type { DataBundle, Taxon, Verdict } from "./schema";
+import { normalizeKey, quotedOf, type NameCheck } from "./clean";
+import { rungWords } from "./copy";
+import { NOT_FOUND, type NameIndex } from "./match";
+import { stateName } from "./states";
+import { isLink, isSentence, namesInSentence, singulars } from "./typed";
+import { verdictFor } from "./verdict";
+
+const TRY_FULL_NAME = "Try its full English or Latin name.";
+const SHOWN = 4;
+const STRENGTH = ["BAN", "LAW", "VAR", "REG", "ADV"];
+
+interface Group { count: number; listed: Taxon[]; genus: boolean }
+const groupCache = new WeakMap<NameIndex, Map<string, { all: Set<string>; genus: boolean }>>();
+/** Every last word of a common name ("rose") and every genus ("Hedera"), with the plants under it. */
+function groupsOf(index: NameIndex) {
+  const hit = groupCache.get(index);
+  if (hit) return hit;
+  const out = new Map<string, { all: Set<string>; genus: boolean }>();
+  const add = (word: string, symbol: string, genus: boolean) => {
+    const g = out.get(word) ?? { all: new Set<string>(), genus };
+    g.all.add(symbol);
+    out.set(word, g);
+  };
+  for (const t of index.bySymbol.values()) {
+    for (const c of t.common_names) { const w = normalizeKey(c).split(" "); if (w.length > 1) add(w[w.length - 1], t.usda_symbol, false); }
+    const [genus, species] = normalizeKey(t.accepted_name).split(" ");
+    if (species) add(genus, t.usda_symbol, true);
+  }
+  groupCache.set(index, out);
+  return out;
+}
+
+/** The plants a bare word covers, or null when it is no such word. `listed` are the ones on any list. */
+function groupFor(word: string, bundle: DataBundle, index: NameIndex): Group | null {
+  const group = groupsOf(index).get(word);
+  if (!group || (!group.genus && group.all.size < 2)) return null;
+  return { count: group.all.size, genus: group.genus, listed: bundle.taxa.filter((t) => group.all.has(t.usda_symbol)) };
+}
+
+/** "Rose": which plants of that name this state lists, strongest answer first, each with its own answer to check. */
+function askForFullName(v: Verdict, word: string, group: Group, bundle: DataBundle, index: NameIndex): Verdict {
+  const cultivar = quotedOf(v.input_text);
+  const here = group.listed.flatMap((t) => {
+    const query = cultivar ? `${t.accepted_name} ${cultivar}` : t.accepted_name;
+    const own = verdictFor(query, v.state, bundle, index);
+    if (own.usda_symbol !== t.usda_symbol || !STRENGTH.includes(own.rung)) return [];
+    const answer = rungWords(own.rung, v.state, own.top, own.federal_only);
+    return [{ rank: STRENGTH.indexOf(own.rung), symbol: t.usda_symbol, name: t.accepted_name, query, words: answer.charAt(0).toLowerCase() + answer.slice(1) }];
+  }).sort((a, b) => a.rank - b.rank);
+  const candidates = here.slice(0, SHOWN).map(({ rank: _, ...c }) => c);
+  const more = here.length - candidates.length;
+  const lead = `“${word}” ${group.genus ? "is a whole genus" : "can mean many plants"}, so I need the full name.`;
+  const names = candidates.map((c) => `${c.name}, ${c.words}`).join("; ");
+  const listed = candidates.length ? ` ${candidates.length + more === 1 ? "One of them is" : `${candidates.length + more} of them are`} on a list I check for ${stateName(v.state)}${more ? ", like" : ":"} ${names}.` : " Look for it on the plant's label.";
+  const { suggestion: _, ...rest } = v;
+  return { ...rest, reason: `${lead}${listed}`, ...(candidates.length ? { candidates } : {}) };
+}
+
+function askAboutSentence(v: Verdict, check: NameCheck): Verdict {
+  const names = namesInSentence(v.input_text, check);
+  const lead = "I read one plant name per line, not whole sentences.";
+  const { suggestion: _, candidates: __, ...rest } = v;
+  if (names.length === 0) return { ...rest, reason: `${lead} Type just the plant's name.` };
+  const quoted = names.map((n) => `“${n}”`).join(" and ");
+  return { ...rest, reason: `${lead} Do you mean ${quoted}?`, ...(names.length === 1 ? { suggestion: names[0] } : { split: names }) };
+}
+
+const LAST_WORD_TYPE = / (?:trees?|shrubs?|plants?|bush(?:es)?|vines?|seeds?|bulbs?)$/;
+
+/** The verdict with a next step when the line gave no plant. Any other verdict comes back as it is. */
+export function withNextStep(v: Verdict, bundle: DataBundle, index: NameIndex, check: NameCheck): Verdict {
+  if (isLink(v.input_text)) return { ...v, reason: "That is a web link, and I can't open links here. Type the plant's name instead." };
+  if (isSentence(v.input_text)) return askAboutSentence(cleared(v), check);
+  if (v.rung !== "CT" || !v.reason.startsWith(NOT_FOUND)) return v;
+  const quoted = quotedOf(v.input_text);
+  const typed = (quoted ? v.input_text.replace(quoted, " ") : v.input_text).trim();
+  const key = normalizeKey(typed);
+  for (const name of [key, key.replace(LAST_WORD_TYPE, "")].flatMap((k) => [k, ...singulars(k)])) {
+    const group = name.includes(" ") ? null : groupFor(name, bundle, index);
+    if (group) return askForFullName(v, typed, group, bundle, index);
+  }
+  if (v.suggestion) return v;
+  const one = singulars(typed).find((name) => check.exact?.(name));
+  return one ? { ...v, suggestion: one, reason: `${NOT_FOUND} Did you mean “${one}”?` } : { ...v, reason: `${v.reason} ${TRY_FULL_NAME}` };
+}
+
+/** A sentence never gets an answer of its own, even when the matcher read a plant off its end ("is this scotch broom"). */
+const cleared = (v: Verdict): Verdict => ({ input_text: v.input_text, state: v.state, rung: "CT", result: "Can't tell", usda_symbol: null, name: "", common_name: "", entries: [], top: null, reason: "" });

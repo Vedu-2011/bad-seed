@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { loadStates } from "@/lib/data";
-import { checkList, MAX_LINES } from "@/lib/check";
+import { checkList } from "@/lib/check";
 import { replaceItem } from "@/lib/clean";
 import { loadIndex } from "@/lib/data";
 import { nameCheckFor } from "@/lib/match";
+import { pastedLines } from "@/lib/typed";
 import { pickerStates, stateName } from "@/lib/states";
 import { VerdictCard } from "@/components/verdict/VerdictCard";
 import { FixMyCart } from "@/components/actions/FixMyCart";
@@ -13,25 +14,27 @@ import s from "@/components/verdict/verdict.module.css";
 
 export const metadata = { title: "Your plant check — Bad Seed" };
 
-export default async function Result({ searchParams }: { searchParams: Promise<{ state?: string; list?: string }> }) {
+export default async function Result({ searchParams }: { searchParams: Promise<{ state?: string; list?: string; pasted?: string }> }) {
   const sp = await searchParams;
   const list = typeof sp.list === "string" ? sp.list : "";
   // One name check for the whole request: the retry links below reuse the answers the list check already found.
   const nameCheck = nameCheckFor(loadIndex());
   const r = checkList(list, typeof sp.state === "string" ? sp.state : undefined, nameCheck);
+  // Set when the list was too long to send whole and only its start arrived.
+  const pasted = pastedLines(sp.pasted, list.split("\n").length);
   const name = r.invalid ? "" : stateName(r.state);
   // Every state + DC, so a shopper can always recover from a bad link; states with no lists of their own are labelled.
   const states = Object.fromEntries(pickerStates(loadStates()));
   /** The same check, with item number `at` swapped for another name. */
   const recheckFor = (at: number) => (replacement: string) => {
-    return `/result?${new URLSearchParams({ state: r.state, list: replaceItem(list, at, replacement, nameCheck) }).toString()}`;
+    return `/result?${new URLSearchParams({ state: r.state, list: replaceItem(list, at, replacement, nameCheck), ...(pasted ? { pasted: String(pasted) } : {}) }).toString()}`;
   };
   return (
     <>
       <PreloadFonts />
       <h1>{r.invalid ? "Pick your state" : `Your plants in ${name}`}</h1>
       {r.notice && <p className={s.missing} role="status">{r.notice}</p>}
-      {(r.total > 0 || r.invalid) && <StatePicker state={r.state || "CA"} list={list} states={states} />}
+      {(r.total > 0 || r.invalid) && <StatePicker state={r.state || "CA"} list={list} states={states} pasted={pasted} />}
       {r.missing.map((m, i) => <p className={s.missing} key={i}>{m}</p>)}
       {r.total === 0 && !r.invalid && (
         <section className={s.panel}>
@@ -40,7 +43,7 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
           <p><Link className={s.tap} href="/">Go back and paste a list</Link></p>
         </section>
       )}
-      {r.capped && <p className={s.missing}>You pasted {r.total} plants. I checked the first {MAX_LINES}. Check the rest in a second batch.</p>}
+      {(r.capped || pasted) && !r.invalid && <p className={s.missing}>You pasted {(pasted ?? r.total).toLocaleString("en-US")} {pasted ? "lines" : "plants"}. I checked the first {r.items.length}{pasted ? " plants" : ""}. Check the rest in a second batch.</p>}
       <FixMyCart cart={r.cart} />
       {r.items.map(({ v, swaps, draft }, i) => (
         <VerdictCard key={i} v={v} swaps={swaps} draft={draft} missing={r.missing} recheck={recheckFor(i)} />

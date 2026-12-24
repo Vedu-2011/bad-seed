@@ -4,6 +4,7 @@ import { listItems, type NameCheck } from "./clean";
 import { verdictFor, verdictForReadings, rowsFor } from "./verdict";
 import { nameCheckFor } from "./match";
 import { fixCart, reportDraft, swapsFor, type SwapPick } from "./actions";
+import { withNextStep } from "./dead-end";
 import { missingWords } from "./copy";
 import { STATE_NAMES, stateName } from "./states";
 import type { Verdict } from "./schema";
@@ -48,7 +49,7 @@ export function checkList(text: string, wanted: string | undefined, nameCheck: N
   const lines = all.slice(0, MAX_LINES);
   const verdicts = lines.map((l) => (l.readings
     ? verdictForReadings(l.text, l.readings, state, bundle, index)
-    : verdictFor(l.text, state, bundle, index)));
+    : withNextStep(verdictFor(l.text, state, bundle, index), bundle, index, nameCheck)));
   const swapsOf = (v: Verdict): SwapPick[] => swapsFor(v, swapsState, index.bySymbol, listed);
   const missing = (bundle.missing_lists?.[state] ?? []).map((m) => missingWords(state, m));
   const st = stateName(state);

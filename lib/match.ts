@@ -238,13 +238,16 @@ function distance(a: string, b: string, max: number): number {
   return prev[b.length];
 }
 
+/** A slip in a short word is rarely in its first letter: "weed" is not "reed", and a cart's "price" is not "rice". */
+const SHORT_NAME = 6;
 /** The one listed-plant name a typo is closest to (1 letter off for short names, 2 for longer ones). Ties → none. */
 export function suggestName(key: string, index: NameIndex): string | undefined {
   if (key.length < 4) return undefined;
-  const max = key.length <= 6 ? 1 : MAX_SUGGEST_DISTANCE;
+  const max = key.length <= SHORT_NAME ? 1 : MAX_SUGGEST_DISTANCE;
   let best = max + 1;
   let found: string[] = [];
   for (const n of index.listedNames) {
+    if (key.length <= SHORT_NAME && key[0] !== n.key[0]) continue;
     const d = distance(key, n.key, Math.min(max, best));
     if (d === 0) return undefined; // it matched something, so this is not a typo
     if (d < best) { best = d; found = [n.shown]; } else if (d === best && d <= max) found.push(n.shown);
@@ -338,6 +341,7 @@ function belowSpecies(text: string, words: string[], index: NameIndex): BelowSpe
   return key ? { key, own: words[2], rest: cleanPlantName(text.replace(QUOTE_MARK, " ")).split(" ").slice(3).join(" "), typed: words[2] } : null;
 }
 
+export const NOT_FOUND = "I couldn't find a plant with that name in my data.";
 /** Letters without a space for longer than any plant word: nothing to read, and slow to try. */
 const NO_WORD = /\p{L}{80}/u;
 const FROM_SEED = /\bseed(?:s|lings?)?\b/i;
@@ -350,7 +354,7 @@ function withSeeds(m: NameMatch): NameMatch {
 
 /** Code decides the match. More than one candidate, or none → no match (never a guess). */
 export function matchName(input: string, index: NameIndex, opts: { suggest?: boolean } = {}): NameMatch {
-  if (NO_WORD.test(input)) return { input_text: input, proposed_name: "", usda_symbol: null, how: "none", confidence_note: "I couldn't find a plant with that name in my data." };
+  if (NO_WORD.test(input)) return { input_text: input, proposed_name: "", usda_symbol: null, how: "none", confidence_note: NOT_FOUND };
   return withSeeds(readName(input, index, opts));
 }
 
@@ -370,7 +374,7 @@ function readName(input: string, index: NameIndex, opts: { suggest?: boolean }):
   const suggestion = opts.suggest === false ? undefined : suggestName(normalizeKey(input.replace(QUOTED, " ")), index);
   return {
     input_text: input, proposed_name: "", usda_symbol: null, how: "none",
-    confidence_note: suggestion ? `I couldn't find a plant with that name in my data. Did you mean “${suggestion}”?` : "I couldn't find a plant with that name in my data.",
+    confidence_note: suggestion ? `${NOT_FOUND} Did you mean “${suggestion}”?` : NOT_FOUND,
     ...(suggestion ? { suggestion } : {}),
   };
 }
@@ -778,6 +782,7 @@ export function indexFor(bundle: DataBundle, extra?: NameOnly[]): NameIndex {
 export function nameCheckFor(index: NameIndex): NameCheck {
   const seen = new Map<string, { symbol: string | null; named: boolean; cultivar: string | null; variety: string | null; scientific: boolean; genus: boolean }>();
   return {
+    exact: (text) => { const r = lookup(normalizeKey(text), index); return !!r.hit || r.many; },
     knownCultivar: (symbol, text) => !!findCultivar(index.cultivars, symbol, text),
     commaName: (parts) => index.commaNames.get(commaKey(parts)) ?? [],
     part: (text) => {
