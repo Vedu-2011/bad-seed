@@ -191,3 +191,21 @@ describe("the count of a list that was too long to send whole", () => {
     expect(checkList(sent.get("list")!, "CA").items.length).toBe(50);
   });
 });
+
+// The first box on the home page is one line, so the browser puts a pasted list on one line with spaces.
+describe("a list that lost its line breaks", () => {
+  it("offers to check it as several plants, and still answers nothing by itself", () => {
+    const [v] = check("Scotch broom English ivy Pampas grass");
+    expect(v.rung).toBe("CT");
+    expect(v.split).toEqual(["Scotch broom", "English ivy", "Pampas grass"]);
+    expect(v.reason).toContain("“Scotch broom”, “English ivy” and “Pampas grass”");
+    expect(plants(v.split!.join("\n"))).toEqual(["Cytisus scoparius", "Hedera helix", "Cortaderia selloana"]);
+  });
+  it("only when every word belongs to a name", () => {
+    for (const t of ["Scotch broom xyz English ivy", "pretty English ivy", "scoth broom", "olive lily"]) expect([t, check(t)[0].split]).toEqual([t, undefined]);
+  });
+  it("shows at most the first names of a long one, but offers them all", () => {
+    const names = ["Scotch broom", "English ivy", "Pampas grass", "Tree of heaven", "Japanese knotweed", "Kudzu"];
+    expect(check(names.join(" "))[0].split).toEqual(names);
+  });
+});

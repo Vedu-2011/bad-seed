@@ -63,10 +63,10 @@ const MAX_NAME_WORDS = 5;
 const MAX_SENTENCE_WORDS = 40;
 const MAX_FOUND = 4;
 /** The plant names inside a sentence, longest first at each word. Only offered to check, never answered: "yellow foxtail lily" holds another plant's name. */
-export function namesInSentence(line: string, check: NameCheck): string[] {
+export function namesInSentence(line: string, check: NameCheck, most = MAX_FOUND): string[] {
   const all = line.replace(/[?!.,;:]+/g, " ").split(/\s+/).filter(Boolean).slice(0, MAX_SENTENCE_WORDS);
   const found: string[] = [];
-  for (let at = 0; at < all.length && found.length < MAX_FOUND; at++) {
+  for (let at = 0; at < all.length && found.length < most; at++) {
     for (let size = Math.min(MAX_NAME_WORDS, all.length - at); size > 0; size--) {
       const stretch = all.slice(at, at + size).join(" ");
       const read = check.exact?.(stretch);
@@ -77,6 +77,12 @@ export function namesInSentence(line: string, check: NameCheck): string[] {
     }
   }
   return found;
+}
+
+/** The names in a line that is nothing but plant names one after another, or [] when a word is left over. Two one-word names ("olive lily") may be one plant I don't know, so at least two have to be longer. */
+export function runTogether(line: string, check: NameCheck): string[] {
+  const names = namesInSentence(line, check, MAX_SENTENCE_WORDS);
+  return names.filter((n) => n.includes(" ")).length > 1 && names.join(" ") === line.trim().replace(/\s+/g, " ") ? names : [];
 }
 
 /** The last word as one plant: "English ivies" → "English ivy", "roses" → "rose". The likeliest spelling first. */

@@ -4,7 +4,7 @@ import { normalizeKey, quotedOf, type NameCheck } from "./clean";
 import { rungWords } from "./copy";
 import { NOT_FOUND, type NameIndex } from "./match";
 import { stateName } from "./states";
-import { isLink, isSentence, namesInSentence, singulars } from "./typed";
+import { isLink, isSentence, namesInSentence, runTogether, singulars } from "./typed";
 import { verdictFor } from "./verdict";
 
 const TRY_FULL_NAME = "Try its full English or Latin name.";
@@ -58,13 +58,14 @@ function askForFullName(v: Verdict, word: string, group: Group, bundle: DataBund
   return { ...rest, reason: `${lead}${listed}`, ...(candidates.length ? { candidates } : {}) };
 }
 
+const listed = (names: string[]): string => { const q = names.map((n) => `“${n}”`); return q.length < 2 ? q.join("") : `${q.slice(0, -1).join(", ")} and ${q[q.length - 1]}`; };
+
 function askAboutSentence(v: Verdict, check: NameCheck): Verdict {
   const names = namesInSentence(v.input_text, check);
   const lead = "I read one plant name per line, not whole sentences.";
   const { suggestion: _, candidates: __, ...rest } = v;
   if (names.length === 0) return { ...rest, reason: `${lead} Type just the plant's name.` };
-  const quoted = names.map((n) => `“${n}”`).join(" and ");
-  return { ...rest, reason: `${lead} Do you mean ${quoted}?`, ...(names.length === 1 ? { suggestion: names[0] } : { split: names }) };
+  return { ...rest, reason: `${lead} Do you mean ${listed(names)}?`, ...(names.length === 1 ? { suggestion: names[0] } : { split: names }) };
 }
 
 const LAST_WORD_TYPE = / (?:trees?|shrubs?|plants?|bush(?:es)?|vines?|seeds?|bulbs?)$/;
@@ -82,6 +83,11 @@ export function withNextStep(v: Verdict, bundle: DataBundle, index: NameIndex, c
     if (group) return askForFullName(v, typed, group, bundle, index);
   }
   if (v.suggestion) return v;
+  const several = runTogether(typed, check);
+  if (several.length) {
+    const shown = several.length > SHOWN ? `${several.slice(0, SHOWN).map((n) => `“${n}”`).join(", ")} and ${several.length - SHOWN} more` : listed(several);
+    return { ...v, split: several, reason: `That looks like ${several.length} plants on one line: ${shown}. I read one plant name per line.` };
+  }
   const one = singulars(typed).find((name) => check.exact?.(name));
   return one ? { ...v, suggestion: one, reason: `${NOT_FOUND} Did you mean “${one}”?` } : { ...v, reason: `${v.reason} ${TRY_FULL_NAME}` };
 }
