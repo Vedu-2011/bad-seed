@@ -1,11 +1,12 @@
 /* Home page, "the middle" (docs/design/PILOT-MIDDLE.md). Palette and fonts come from globals.css.
-   One 12-column grid (.g), 8px spacing steps, five type sizes, four color fields (deep, cream, leaf, deep), two shadow levels.
+   One 12-column grid (.g), 8px spacing steps, five type sizes, two shadow levels.
+   Five fields down the page: deep, cream, leaf, sage, deep. No two neighbors alike; sage is the one light botanical band.
    Motion: a short entrance on load and the sample garden's line-by-line check. Nothing moves on scroll. */
 .home {
   --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s5:48px; --s6:64px; --s7:96px; --s8:128px;
   --gut:16px; --side:20px; --pad:var(--s6);
-  --t-xl:clamp(128px,16.5vw,248px); --t-l:clamp(44px,5.2vw,80px); --t-m:clamp(26px,2.6vw,40px); --t-s:clamp(18px,1.35vw,21px); --t-xs:15px;
-  --deep:#0F3220; --leaf:#24694A; --cream:#FBF7E6;
+  --t-xl:clamp(60px,11.4vw,190px); --t-l:clamp(44px,5.2vw,80px); --t-m:clamp(26px,2.6vw,40px); --t-s:clamp(18px,1.35vw,21px); --t-xs:15px;
+  --deep:#0F3220; --leaf:#24694A; --cream:#FBF7E6; --sage:#DCE8C2;
   --lift-1:0 1px 2px rgb(4 18 10 / .18), 0 8px 24px rgb(4 18 10 / .18);
   --lift-2:0 2px 4px rgb(4 18 10 / .16), 0 18px 40px rgb(4 18 10 / .28);
   margin-top:-70px; overflow-x:clip;
@@ -22,55 +23,77 @@
 .hm-try::before { content:""; position:absolute; left:0; right:0; top:-15px; height:16px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 16'%3E%3Cpath d='M0 16 16 0l16 16z' fill='%23FBF7E6'/%3E%3C/svg%3E") 50% 0/32px 16px repeat-x; }
 
 /* links on color fields: a thicker underline on hover */
-.home a:not(.btn):not(.hm-packet) { text-decoration-thickness:2px; transition:text-decoration-color .15s var(--ease), color .15s var(--ease); }
-@media (hover:hover) and (pointer:fine) { .home a:not(.btn):not(.hm-packet):hover { text-decoration-thickness:4px; } }
+.home a:not(.btn):not(.hm-packet):not(.hm-sheet) { text-decoration-thickness:2px; transition:text-decoration-color .15s var(--ease), color .15s var(--ease); }
+@media (hover:hover) and (pointer:fine) { .home a:not(.btn):not(.hm-packet):not(.hm-sheet):hover { text-decoration-thickness:4px; } }
 .home .btn { min-height:56px; padding:0 var(--s4); font-size:var(--t-s); box-shadow:var(--lift-1); transition:transform .15s var(--ease), background-color .15s var(--ease), box-shadow .15s var(--ease), color .15s var(--ease); }
 @media (hover:hover) and (pointer:fine) { .home .btn:hover { transform:translateY(-2px); box-shadow:var(--lift-2); } }
 .home .btn:active { transform:scale(.97); box-shadow:var(--lift-1); }
 
 /* ---------- 1. first screen ---------- */
-.home > .hm-hero { background:var(--deep); padding-top:calc(70px + var(--s6) + var(--s4)); }
-.hm-hero-g { row-gap:var(--s5); align-items:center; }
-.hm-hero h1 { font-size:inherit; line-height:1; font-stretch:75%; letter-spacing:-.015em; }
-.hm-num { display:block; font-size:var(--t-xl); line-height:.8; color:var(--gold); letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
-.hm-lines { display:block; margin-top:var(--s3); font-size:var(--t-l); line-height:.94; }
-.hm-lines > span { display:block; }
-.hm-hero .hm-lead { margin-top:var(--s3); }
-.hm-go { margin:var(--s4) 0 0; }
-@media (max-width:767px) { .hm-go .btn { width:100%; } }
+.home > .hm-hero { background:var(--deep); padding-top:calc(70px + var(--s5)); padding-bottom:var(--s6); }
+.hm-hero-g { row-gap:var(--s4); align-items:center; }
+.hm-hero h1 { font-size:var(--t-xl); line-height:.88; font-stretch:75%; letter-spacing:-.02em; }
+.hm-hero h1 > span { display:block; }
+.hm-hero h1 > span + span { color:var(--gold); }
+/* the number behind the promise */
+.hm-count { display:flex; align-items:center; gap:var(--s2); margin:var(--s4) 0 0; font:700 clamp(19px,1.75vw,28px)/1.2 var(--display); font-stretch:88%; }
+.hm-num { flex:none; font-size:clamp(64px,6.4vw,104px); line-height:.8; font-weight:800; font-stretch:75%; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.hm-count > span { max-width:17em; text-wrap:balance; }
+.hm-hero .hm-lead { max-width:30em; }
+.hm-go { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2) var(--s4); margin:var(--s4) 0 0; }
+.hm-go .btn { gap:var(--s2); padding-right:12px; min-height:64px; }
+.hm-go .btn::after { content:""; flex:none; width:40px; height:40px; border-radius:50%; background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 3v10M4 9l4 4 4-4' fill='none' stroke='%23F2C230' stroke-width='2'/%3E%3C/svg%3E") center/18px no-repeat; }
+.home a.hm-own { display:inline-flex; align-items:center; min-height:48px; color:var(--paper); font:700 var(--t-s)/1.2 var(--display); text-underline-offset:6px; }
 .hm-shot { margin:0; }
 .hm-shot figcaption { margin-top:var(--s2); font:500 var(--t-xs)/1.4 var(--text); color:rgb(241 235 210 / .86); }
-/* the made-up shop page, and the top of the extension's real card hanging off the drawing's lower edge */
-.hm-stage { container-type:inline-size; }
-.hm-shop { background:var(--cream); color:var(--ink); border-radius:16px; overflow:hidden; box-shadow:var(--lift-1); }
-.hm-shop p { margin:0; padding-inline:max(14px,3.4cqw); }
-.hm-shop-bar { padding-block:max(9px,1.8cqw); background:#E9E0BD; font:800 clamp(15px,2.9cqw,19px)/1.2 var(--display); font-stretch:85%; }
-.hm-shop-bar span { margin-left:.5em; font:500 clamp(13px,2.3cqw,15px)/1.2 var(--text); }
-.hm-shop-item { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 1em; padding-block:max(9px,2cqw); font:800 clamp(18px,4cqw,26px)/1.1 var(--display); font-stretch:80%; }
-.hm-shop-item span + span { font:500 clamp(13px,2.4cqw,16px)/1.2 var(--text); }
-.hm-shop img { display:block; width:100%; height:62cqw; object-fit:cover; object-position:50% 34%; }
-.hm-card-shot { --cw:86; position:relative; z-index:1; display:block; width:round(down,calc(var(--cw) * 1cqw),1px); height:auto; box-sizing:border-box; padding-bottom:2.4cqw; background:#f0ebd2; /* the card's own color, so the cut has the same margin as its sides */ margin:-11cqw 0 0 auto; border-radius:calc(var(--card-r) / var(--card-w) * var(--cw) * 1cqw); box-shadow:var(--lift-2); }
+/* the plant stands in a soft panel and fades out at the bottom; the answer lies on a sheet in front of it */
+.hm-stage { container-type:inline-size; position:relative; }
+.hm-panel { height:112cqw; border-radius:32px; overflow:hidden; background:linear-gradient(165deg,#EDF3D3,#A9CB86); }
+.hm-panel img { display:block; width:100%; height:auto; -webkit-mask-image:linear-gradient(#000 44%,transparent 68%); mask-image:linear-gradient(#000 44%,transparent 68%); }
+.hm-sheet { position:absolute; left:-32px; right:40px; bottom:32px; display:grid; justify-items:start; gap:var(--s2); padding:var(--s4); border-radius:20px; background:var(--cream); color:var(--ink); text-decoration:none; box-shadow:var(--lift-2); transition:transform .2s var(--ease); }
+.hm-sheet::after { content:""; position:absolute; right:20px; top:20px; width:48px; height:48px; border-radius:50%; background:var(--deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M9 3h4v4M13 3 8.5 7.5M7 13H3V9M3 13l4.5-4.5' fill='none' stroke='%23FBF7E6' stroke-width='1.8'/%3E%3C/svg%3E") center/20px no-repeat; }
+@media (hover:hover) and (pointer:fine) { .hm-sheet:hover { color:var(--ink); transform:translateY(-4px); } }
+.hm-sheet:active { transform:scale(.99); }
+.hm-sheet:focus-visible { outline-offset:4px; }
+.hm-sheet-name { padding-right:64px; font:800 clamp(38px,9.6cqw,64px)/.92 var(--display); font-stretch:76%; letter-spacing:-.015em; }
+.hm-stamp { display:block; padding:12px 16px; border-radius:8px; background:var(--flag); font:800 clamp(19px,4.2cqw,27px)/1.1 var(--display); font-stretch:82%; }
+.hm-stamp > span { font-size:.8em; }
+.hm-sheet-src { font:500 clamp(16px,2.7cqw,18px)/1.35 var(--text); }
+/* the whole card, one tap away */
+.hm-dialog { width:min(620px,100% - 32px); max-height:calc(100dvh - 32px); padding:0; border:0; border-radius:20px; background:var(--cream); color:var(--ink); box-shadow:var(--lift-2); overflow-y:auto; overscroll-behavior:contain; }
+.hm-dialog::backdrop { background:rgb(4 18 10 / .72); }
+.hm-dialog-in { padding:var(--s2); }
+.hm-dialog-top { display:flex; align-items:center; justify-content:space-between; gap:var(--s2); margin:0 0 var(--s2) var(--s1); }
+.hm-dialog-top p { margin:0; font:800 var(--t-m)/1 var(--display); font-stretch:78%; }
+.hm-dialog img { display:block; width:100%; height:auto; }
+.hm-dialog-links span { flex-basis:100%; }
+.hm-dialog-links { display:flex; flex-wrap:wrap; gap:0 var(--s4); margin:var(--s1); }
+.home .hm-dialog-links a { display:inline-flex; align-items:center; min-height:48px; color:var(--ink); }
+.hm-dialog :focus-visible { outline-color:var(--field-3); }
+html:has(.hm-dialog[open]) { overflow:hidden; }
 @media (max-width:767px) {
   /* the answer has to show on the first phone screen, so everything above it is tighter */
-  .home > .hm-hero { padding-top:calc(70px + var(--s3)); padding-bottom:var(--s5); }
+  .home > .hm-hero { padding-top:calc(70px + var(--s2)); padding-bottom:var(--s6); }
   .hm-hero-g { row-gap:var(--s3); }
-  .hm-num { font-size:112px; }
-  .hm-lines { margin-top:var(--s2); font-size:clamp(33px,10vw,44px); }
-  .hm-lines > span { display:inline; }
+  .hm-hero h1 { font-size:clamp(56px,18.6vw,88px); }
+  .hm-count { margin-top:var(--s2); gap:12px; font-size:18px; }
+  .hm-num { font-size:60px; }
   .hm-hero .hm-lead { margin-top:var(--s2); font-size:17px; line-height:1.4; }
-  .hm-go { margin-top:20px; }
-  .hm-shop-item { padding-block:7px; }
-  .hm-shop img { height:46cqw; object-position:50% 30%; }
-  .hm-card-shot { --cw:96; margin:-13cqw auto 0; }
+  .hm-go { margin-top:var(--s2); gap:0 var(--s3); }
+  .hm-go .btn { width:100%; min-height:56px; }
+  .hm-go .btn::after { width:36px; height:36px; }
+  .hm-panel { height:auto; border-radius:24px; padding-bottom:52px; }
+  .hm-panel img { height:64cqw; object-fit:cover; object-position:50% 6%; -webkit-mask-image:linear-gradient(#000 50%,transparent); mask-image:linear-gradient(#000 50%,transparent); }
+  .hm-sheet { position:relative; left:auto; right:auto; bottom:auto; margin:-100px 12px 0; padding:20px; gap:12px; }
+  .hm-sheet::after { width:44px; height:44px; right:14px; top:14px; }
 }
-/* the entrance: the number, the lines, the sentence, the button and the picture, one after another, all done by 560 ms */
+/* the entrance: the promise, the number, the sentence, the button and the picture, one after another, all done by 560 ms */
 .hm-hero [data-in] { animation:hm-rise .36s var(--ease) both; animation-delay:calc(var(--in) * 50ms); }
 @keyframes hm-rise { from { opacity:0; transform:translateY(16px); } }
 @media (min-width:768px) {
-  .hm-hero { min-height:100svh; display:grid; align-items:center; padding-bottom:var(--s6); }
-  .hm-hero-text { grid-column:1 / span 6; }
-  .hm-shot { grid-column:7 / -1; justify-self:end; width:min(100%,max(320px,(100svh - 236px) * .92)); }
-  .hm-hero .hm-lead { max-width:30em; }
+  .hm-hero { min-height:100svh; display:grid; align-items:center; }
+  .hm-hero-text { grid-column:1 / span 7; }
+  .hm-shot { grid-column:8 / -1; justify-self:end; width:min(100%,max(320px,(100svh - 210px) * .89)); }
 }
 
 /* ---------- 2. the one tool ---------- */
@@ -119,134 +142,94 @@
 @keyframes hm-land { from { opacity:0; transform:translateX(12px); } }
 @keyframes hm-stamp { 0% { opacity:0; transform:scale(1.35) rotate(-3deg); } 60% { opacity:1; transform:scale(.96) rotate(0); } 100% { transform:none; } }
 @media (min-width:900px) { .hm-check { padding:var(--s5); } }
-
-/* ---------- 3. who says so (the same cream field as the tool) ---------- */
-.home > .hm-say { background:var(--cream); color:var(--ink); padding-top:0; }
-.hm-say .g { row-gap:var(--s6); }
-.hm-say a, .hm-try a { color:var(--ink); }
+.hm-try a { color:var(--ink); }
 .hm-answers a { color:var(--paper); }
-.hm-say a:hover { color:var(--field-3); }
-.hm-say :focus-visible, .hm-try .packet :focus-visible { outline-color:var(--field-3); }
-/* one real plant of each kind */
-.hm-eg { list-style:none; margin:var(--s4) 0 0; padding:0; display:grid; gap:var(--s2); font-size:var(--t-s); line-height:1.4; }
-.hm-eg li { position:relative; padding-left:28px; }
-.hm-eg li::before { content:"▲"; position:absolute; left:0; top:.1em; font-size:.85em; color:#C4300F; }
-.hm-eg .is-advice::before { content:"◆"; color:#A5760A; }
-.hm-eg strong { display:block; font:800 var(--t-m)/1.1 var(--display); font-stretch:78%; }
-/* the sum, set like sums on paper: the numbers in one column, a bar, the total */
-.hm-sum h3 { font-size:var(--t-m); line-height:1; font-stretch:78%; }
-.hm-math { margin:var(--s4) 0 0; display:grid; row-gap:var(--s2); font:500 var(--t-s)/1.35 var(--text); }
-.hm-term { display:grid; grid-template-columns:7.2rem 1fr; column-gap:var(--s3); align-items:center; }
-.hm-term strong { position:relative; text-align:right; font:800 56px/.9 var(--display); font-stretch:76%; letter-spacing:-.01em; font-variant-numeric:tabular-nums; }
-.hm-term.is-plus strong::before { content:"+" / ""; position:absolute; left:0; }
-.hm-term.is-total { padding-top:var(--s2); background:linear-gradient(var(--ink),var(--ink)) 0 0/100% 4px no-repeat; }
-.hm-term.is-total strong { color:var(--field-4); }
-.hm-big { margin:0; }
+.hm-try .packet :focus-visible { outline-color:var(--field-3); }
+
+/* ---------- 3. law or advice, on three real plants ---------- */
+.hm-say { background:var(--leaf); }
+.hm-say .g { row-gap:var(--s5); }
 .home .hm-big { line-height:1.14; }
-.hm-mark { display:inline-block; padding:0 .14em; border-radius:8px; line-height:1; }
+.hm-mark { display:inline-block; padding:0 .14em; border-radius:8px; line-height:1; color:var(--ink); }
 .hm-mark.is-law { background:var(--flag); }
 .hm-mark.is-advice { background:var(--advice); }
-.hm-proof { margin:var(--s4) 0 0; line-height:1.4; display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--s1) var(--s3); font-size:var(--t-xs); }
-.hm-left-out { margin:var(--s2) 0 0; font-size:var(--t-xs); }
-@media (min-width:900px) {
-  .hm-kinds { grid-column:1 / span 7; }
-  .home .hm-big { font-size:clamp(56px,6.6vw,104px); line-height:1.08; }
-  .hm-sum { grid-column:9 / -1; align-self:center; }
-}
-
-/* ---------- 4. seed packets: one leads, seven sit around it on the same 12 columns ---------- */
-.hm-row { background:var(--leaf); }
-.hm-row-head .hm-lead { max-width:38em; }
-.hm-row a:not(.hm-packet) { color:var(--paper); }
-.hm-packets { list-style:none; margin:var(--s5) 0 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gut); }
-.hm-packets .is-lead { grid-column:1 / -1; }
-.hm-packet { position:relative; display:flex; flex-direction:column; height:100%; background:#FBF3D4; color:var(--ink); text-decoration:none; border-radius:14px; overflow:hidden; box-shadow:var(--lift-1); transition:transform .2s var(--ease), box-shadow .2s var(--ease); }
+.hm-why .hm-lead { margin:0; }
+.home a.hm-chip { display:inline-block; margin-top:var(--s3); padding:14px 20px; border-radius:16px; background:var(--deep); color:var(--paper); font:500 16px/1.35 var(--text); text-decoration:none; }
+.hm-chip span { font-weight:700; text-decoration:underline; text-underline-offset:4px; }
+@media (hover:hover) and (pointer:fine) { .home a.hm-chip:hover { background:var(--field-2); } }
+/* seed packets with the plant growing out of the top */
+.hm-packets { list-style:none; margin:0; padding:0; display:grid; gap:var(--s3); }
+.hm-packet { position:relative; display:grid; height:100%; background:#FBF3D4; color:var(--ink); text-decoration:none; border-radius:20px; box-shadow:var(--lift-1); transition:transform .2s var(--ease), box-shadow .2s var(--ease); }
 @media (hover:hover) and (pointer:fine) { .hm-packet:hover { color:var(--ink); transform:translateY(-4px); box-shadow:var(--lift-2); } }
 .hm-packet:active { transform:scale(.98); }
 .hm-packet:focus-visible { outline-offset:4px; }
-.hm-packet img { display:block; width:100%; height:auto; aspect-ratio:1/1.05; object-fit:cover; object-position:50% 30%; }
-.hm-packet-name { padding:var(--s2) var(--s2) var(--s1); font:800 var(--t-m)/1 var(--display); font-stretch:78%; letter-spacing:-.005em; }
-.hm-packet-story { padding:0 var(--s2) var(--s2); font:500 var(--t-s)/1.4 var(--text); }
-.is-lead .hm-packet-name { font-size:var(--t-l); line-height:.94; padding-top:var(--s3); }
-.is-lead .hm-packet img { aspect-ratio:1/1; object-position:50% 25%; }
-.hm-packet-says { margin-top:auto; padding:12px var(--s2) var(--s2); font:700 16px/1.2 var(--display); font-stretch:92%; }
+.hm-packet img { display:block; }
+.hm-packet-name { font:800 var(--t-m)/1 var(--display); font-stretch:78%; letter-spacing:-.005em; }
+.hm-packet-says { padding:14px var(--s3); font:700 clamp(16px,1.3vw,19px)/1.2 var(--display); font-stretch:92%; }
 .hm-packet-says.is-law { background:var(--flag); }
 .hm-packet-says.is-advice { background:var(--advice); }
 .hm-packet-says::before { display:inline-block; margin-right:.45em; content:"▲"; font-size:.8em; }
 .hm-packet-says.is-advice::before { content:"◆"; }
-.hm-see-all { display:none; }
+.hm-credit { margin:0; font-size:var(--t-xs); color:rgb(241 235 210 / .9); }
+@media (max-width:899px) {
+  .hm-packets { gap:var(--s4); margin-top:var(--s2); }
+  .hm-packet { grid-template-columns:128px 1fr; grid-template-rows:1fr auto; }
+  .hm-packet img { grid-row:1 / 3; align-self:end; justify-self:center; width:auto; height:172px; margin:-20px 0 0; }
+  .hm-packet-name { align-self:center; padding:var(--s3) var(--s2); }
+  .hm-packet-name { padding-bottom:var(--s1); }
+  .hm-packet-says { align-self:end; margin:0 var(--s2) var(--s2); padding:10px 12px; border-radius:8px; }
+}
 @media (min-width:900px) {
-  .hm-packets { grid-template-columns:repeat(12,minmax(0,1fr)); }
-  .hm-packets li { grid-column:span 3; }
-  .hm-packets .is-lead { grid-column:1 / span 6; grid-row:1 / span 2; }
-  /* the lead fills the height of the two rows beside it: its drawing takes what the words leave */
-  .is-lead .hm-packet img { flex:1 1 0; min-height:0; aspect-ratio:auto; }
-  .is-lead .hm-packet-name, .is-lead .hm-packet-story { padding-inline:var(--s4); }
-  .is-lead .hm-packet-story { padding-bottom:var(--s3); }
-  .is-lead .hm-packet-says { padding:var(--s2) var(--s4); font-size:var(--t-s); }
-  /* the last three lie on their side under it */
-  .hm-packets li:nth-child(n+6) { grid-column:span 4; }
-  .hm-packets li:nth-child(n+6) .hm-packet { display:grid; grid-template-columns:2fr 3fr; grid-template-rows:1fr auto; }
-  .hm-packets li:nth-child(n+6) .hm-packet-name { align-self:center; }
-  .hm-packets li:nth-child(n+6) .hm-packet img { grid-row:1 / 3; height:200px; aspect-ratio:auto; }
-}
-@media (max-width:599px) {
-  .hm-packets { grid-template-columns:1fr; gap:var(--s2); }
-  .hm-packets li:not(.is-lead) .hm-packet { display:grid; grid-template-columns:112px 1fr; grid-template-rows:1fr auto; }
-  .hm-packets li:not(.is-lead) .hm-packet img { grid-row:1 / 3; height:112px; aspect-ratio:auto; }
-  .hm-packets li:not(.is-lead) .hm-packet-name { align-self:center; }
-  .hm-packet-says { font-size:15px; }
-}
-@media (max-width:599px) and (scripting:enabled) {
-  .hm-packets:not([data-all]) li:nth-child(n+5) { display:none; }
-  .hm-see-all { display:flex; width:100%; min-height:56px; margin-top:var(--s3); font-size:var(--t-s); background:var(--deep); color:var(--paper); }
-}
-.hm-credit { margin:var(--s4) 0 0; font-size:var(--t-xs); color:rgb(241 235 210 / .86); }
-
-/* ---------- 5. what to plant instead (the same leaf field as the packets) ---------- */
-.home > .hm-act { background:var(--leaf); padding-top:0; }
-.hm-act .g { row-gap:var(--s5); align-items:center; }
-.hm-native h3 { font-size:var(--t-s); font-stretch:85%; }
-.hm-native ul { list-style:none; padding:0; margin:var(--s2) 0; }
-.hm-native li { display:flex; }
-.home .hm-native li a { display:inline-flex; align-items:center; min-height:48px; padding:0; color:var(--gold); text-decoration:none; font:800 var(--t-m)/1 var(--display); font-stretch:78%; letter-spacing:-.005em; }
-@media (hover:hover) and (pointer:fine) { .home .hm-native li a:hover { color:var(--paper); text-decoration:underline; } }
-.hm-swap-note { margin:0; font-size:var(--t-xs); }
-/* one real swap: the flagged plant's packet lies behind, the native one lies on top */
-.hm-swap { margin:0; }
-.hm-swap figcaption { margin-top:var(--s3); font-size:var(--t-xs); color:rgb(241 235 210 / .86); }
-.hm-swap-pair { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); align-items:end; }
-.hm-swap .hm-packet { grid-row:1; height:auto; transform:none; }
-.hm-swap .hm-out { grid-column:1 / span 7; }
-.hm-swap .hm-in { grid-column:6 / -1; z-index:1; box-shadow:var(--lift-2); }
-.hm-swap .hm-out { margin-bottom:var(--s6); }
-.hm-swap .hm-packet img { aspect-ratio:3/4; object-position:50% 60%; }
-.hm-swap .hm-in img { object-position:50% 0; }
-.hm-swap .hm-out .hm-packet-name { padding-bottom:var(--s2); font-size:clamp(20px,2vw,30px); text-decoration-thickness:2px; text-decoration-color:var(--field-1); }
-.hm-packet-says.is-native { background:var(--deep); color:var(--paper); }
-.hm-packet-says.is-native::before { content:"●"; color:var(--gold); }
-@media (min-width:900px) {
-  /* the picture takes the left side here, so the page doesn't repeat words left, thing right all the way down */
-  .hm-act .g { row-gap:var(--s4); grid-template-rows:1fr auto auto 1fr; }
-  .hm-swap { grid-column:1 / span 7; grid-row:1 / -1; }
-  .hm-native-head { grid-column:9 / -1; grid-row:2; }
-  .hm-native { grid-column:9 / -1; grid-row:3; }
-  .hm-swap .hm-in { grid-column:5 / -1; }
+  .hm-big { grid-column:1 / span 8; }
+  .home .hm-big { font-size:clamp(52px,6vw,96px); line-height:1.08; }
+  .hm-why { grid-column:9 / -1; align-self:end; }
+  .hm-packets { grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s3) var(--gut); margin-top:var(--s6); }
+  .hm-packet { grid-template-rows:auto 1fr auto; justify-items:center; }
+  .hm-packet img { width:auto; height:clamp(340px,32vw,480px); margin-top:-72px; }
+  .hm-packet-name { justify-self:start; padding:var(--s3); font-size:clamp(32px,3.4vw,52px); }
+  .hm-packet-says { justify-self:stretch; border-radius:0 0 20px 20px; }
 }
 
-/* ---------- 6. your turn (deep green, and it runs on into the footer) ---------- */
-.home > .hm-close { background:var(--deep); padding-bottom:0; }
-.hm-close .g { row-gap:var(--s5); align-items:start; }
-.hm-act-go { display:flex; flex-wrap:wrap; gap:var(--s2); margin:var(--s4) 0 0; }
-.hm-ext h3, .hm-close-list h3 { font-size:var(--t-m); line-height:1; font-stretch:78%; }
-.hm-ext > p:not(.hm-act-go), .hm-close-list > p:not(.hm-act-go) { margin:var(--s2) 0 0; font-size:var(--t-s); line-height:1.45; max-width:34em; }
+/* ---------- 4. the light botanical band: what to plant instead ---------- */
+.hm-act { background:var(--sage); color:var(--ink); }
+.home > .hm-act { padding-bottom:0; }
+.hm-act .g { align-items:center; row-gap:var(--s4); }
+.hm-act a, .home .hm-native li a { color:var(--ink); }
+.hm-act :focus-visible { outline-color:var(--field-3); }
+.hm-azalea { display:block; width:100%; height:auto; }
+.hm-swap { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--s1) var(--s3); margin:var(--s5) 0 0; font:800 var(--t-m)/1 var(--display); font-stretch:78%; }
+.hm-swap s { text-decoration-thickness:3px; text-decoration-color:#C4300F; }
+.hm-swap strong { padding:12px 16px; border-radius:10px; background:var(--deep); color:var(--paper); font-size:1.25em; }
+.home .hm-native h3 { margin-top:var(--s4); font-size:var(--t-s); font-stretch:85%; }
+.hm-native ul { list-style:none; display:flex; flex-wrap:wrap; gap:0 var(--s3); padding:0; margin:0; }
+.hm-native li a { display:inline-flex; align-items:center; min-height:48px; font:700 var(--t-s)/1.2 var(--text); text-underline-offset:5px; }
+.hm-swap-note { margin:var(--s2) 0 0; font-size:var(--t-xs); }
+@media (max-width:899px) { .hm-azalea { grid-row:2; width:min(86%,420px); margin-inline:auto; } }
+@media (min-width:900px) {
+  /* the azalea grows from the bottom edge and up into the green above */
+  .hm-azalea { grid-column:1 / span 6; margin-top:calc(-1 * (var(--pad) + var(--s6))); }
+  .hm-native { grid-column:8 / -1; padding-bottom:var(--pad); }
+  .hm-azalea { align-self:end; }
+}
+
+/* ---------- 5. your turn (deep green, and it runs on into the footer) ---------- */
+.hm-close { background:var(--deep); }
+.home > .hm-close { padding-bottom:0; }
+.hm-close .g { row-gap:var(--s6); align-items:start; }
+.hm-close .hm-lead { margin:0; }
+.hm-close .hm-lead a { color:var(--gold); }
+/* one seed per listing I read; the red ones are the six */
+.hm-seeds { display:flex; flex-wrap:wrap; gap:8px 6px; margin:0 0 var(--s3); }
+.hm-seeds i { width:16px; height:24px; border-radius:50% 50% 50% 50% / 64% 64% 36% 36%; background:#4F8F68; }
+.hm-seeds .is-found { background:var(--flag); }
+.hm-act-go { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2) var(--s3); margin:var(--s4) 0 0; }
 .home .hm-close .btn.alt { background:var(--leaf); }
 @media (hover:hover) and (pointer:fine) { .home .hm-close .btn.alt:hover { background:var(--paper); color:var(--ink); } }
 .hm-dates { margin:var(--s4) 0 0; font-size:var(--t-xs); color:rgb(241 235 210 / .8); }
 @media (min-width:900px) {
   .hm-close h2 { font-size:min(11.7vw,172px); line-height:.88; white-space:nowrap; }
-  .hm-close-list { grid-column:1 / span 5; }
-  .hm-ext { grid-column:7 / -1; }
+  .hm-audit { grid-column:1 / span 6; }
+  .hm-ext { grid-column:8 / -1; }
 }
 .home + footer, main:has(.home) { padding-bottom:0; }
 main:has(.home) + footer { position:relative; background:#0F3220; padding-top:1px; width:auto; margin:-1px 0 0; padding-inline:max(20px,(100% - 1320px) / 2); }

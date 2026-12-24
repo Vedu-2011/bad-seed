@@ -17,11 +17,8 @@ export const PICTURED_NATIVE = "western azalea";
 const flagged = (v: Verdict) => v.rung === "BAN" || v.rung === "LAW";
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** Plants I have an old drawing of. The first one leads the packets. Law or advice on each packet comes from a real check, never from here. */
-const PLATES = [
-  ["Foxglove", "foxglove"], ["Scotch broom", "scotch-broom"], ["Giant reed", "giant-reed"], ["Yellow flag iris", "yellow-flag-iris"],
-  ["English ivy", "english-ivy"], ["Gorse", "gorse"], ["English holly", "english-holly"], ["Fennel", "fennel"],
-] as const;
+/** The three packets, each a plant I have an old drawing of. Law or advice on each one comes from a real check, never from here. */
+const PLATES = [["Foxglove", "foxglove"], ["Giant reed", "giant-reed"], ["Yellow flag iris", "yellow-flag-iris"]] as const;
 
 /** A real plant whose check in California really comes out on a law list, so the preview card is a real check, not a guess. */
 function demoPlant(b: DataBundle, index: NameIndex): { plant: string; v: Verdict } {
@@ -40,7 +37,7 @@ function demoPlant(b: DataBundle, index: NameIndex): { plant: string; v: Verdict
 export const resultHref = (list: string) => `/result?${new URLSearchParams({ state: HOME_STATE, list })}`;
 
 /** The list behind "Try a sample garden", also filled in on the full form. Real plants, the flagged one first; the check itself is a normal one. */
-export const SAMPLE_GARDEN = "Scotch broom\nButterfly bush 3 Gal.\nCalifornia poppy\nBurning bush";
+export const SAMPLE_GARDEN = "Tree of heaven\nButterfly bush 3 Gal.\nCalifornia poppy";
 export const sampleGardenHref = resultHref(SAMPLE_GARDEN);
 
 /** Every number, verdict and link on the home page, worked out from the data the checker uses. */
@@ -56,19 +53,17 @@ export function homeData() {
     .map((p) => ({ name: p.name, file: p.file, law: flagged(p.v), reason: p.v.reason, words: flagged(p.v) ? "Law: noxious weed list" : p.v.top?.watch ? `Advice: ${adviceList(p.v.top)}` : "Advice: invasive plant list", href: resultHref(p.name) }));
   /** The sample button's answers: the normal check of the sample garden, in the result page's own words. */
   const sample = checkList(SAMPLE_GARDEN, HOME_STATE).items.map(({ v: a }) => ({ name: cap(a.input_text), words: chipWords(a, today), icon: RUNG_ICON[a.rung], tone: toneOf(a) }));
-  /** What to plant instead of each flagged plant in the sample garden: one of the checker's own swaps. The plant drawn further down the page gets the swap drawn with it. */
-  const instead = Object.fromEntries(checkList(SAMPLE_GARDEN, HOME_STATE).items.flatMap(({ v: a, swaps }) => {
-    const pictured = a.input_text === plant ? swaps?.find((s) => s.common.toLowerCase() === PICTURED_NATIVE) : undefined;
-    const pick = pictured ?? swaps?.[0];
-    return pick ? [[cap(a.input_text), cap(pick.common)]] : [];
-  }));
+  /** What to plant instead of each flagged plant in the sample garden: one of the checker's own swaps, the pictured one when it is among them. */
+  const swapped = checkList(SAMPLE_GARDEN, HOME_STATE).items.flatMap(({ v: a, swaps }) => (swaps?.length ? [{ plant: cap(a.input_text), swaps, pictured: swaps.find((x) => x.common.toLowerCase() === PICTURED_NATIVE) }] : []));
+  const instead = Object.fromEntries(swapped.map((x) => [x.plant, cap((x.pictured ?? x.swaps[0]).common)]));
+  /** The swap drawn further down the page: the sample garden plant whose swaps include the native I have a drawing of. */
+  const swap = swapped.find((x) => x.pictured);
   return {
-    instead, sample, stats, total, ...splitFor(b, HOME_STATE, today), stateName: stats[HOME_STATE].name, state: HOME_STATE,
+    instead, swap, sample, stats, total, ...splitFor(b, HOME_STATE, today), stateName: stats[HOME_STATE].name, state: HOME_STATE,
     checkedOn: stats[HOME_STATE].checked, isSample: b.is_sample, packets,
     demo: {
       plant, href: resultHref(plant), kind: kindFor(v.result), headline: RUNG_LABEL[v.rung](v.state, v.top), reason: v.reason,
-      notes: v.top ? [`${entryWords(v.top)}: ${v.top.list_name}`] : [], source: v.top, plate: PLATES.find(([n]) => n === plant)?.[1],
-      swaps: checkList(plant, HOME_STATE).items[0]?.swaps ?? [],
+      notes: v.top ? [`${entryWords(v.top)}: ${v.top.list_name}`] : [], source: v.top,
     },
   };
 }

@@ -1,4 +1,5 @@
 import { loadBundle } from "@/lib/data";
+import { checkList } from "@/lib/check";
 import { countStates, offeredStates, stateName } from "@/lib/states";
 import fs from "node:fs";
 import path from "node:path";
@@ -66,6 +67,8 @@ export default function Method() {
   const missing = Object.entries(b.missing_lists ?? {}).sort(([a], [c]) => stateName(a).localeCompare(stateName(c)));
   const coverage = coverageFor(b, todayISO());
   const split = splitFor(b, "CA", todayISO());
+  /** One plant of each kind, law and advice, moved here from the home page. */
+  const examples = ["Giant reed", "English ivy"].map((name) => ({ name, reason: checkList(name, "CA").items[0].v.reason }));
   const caSplit = caLawSplit(b, todayISO());
   const federalOnly = coverage.filter((c) => c.law + c.advice === 0);
   return (
@@ -90,6 +93,20 @@ export default function Method() {
         <li><strong>Seed laws</strong>: some states list a plant only as a weed seed in seed sold for planting. That's about seed purity, so it never flags a live plant. I mention it in the answer.</li>
         <li><strong>Named varieties</strong>: {CULTIVAR_LINE} Some law lists leave varieties out without naming them, like Wisconsin's burning bush. If your listing names a variety one of those lists may leave out, I say “Depends on the variety”. I keep a short list of official cultivar assessments. None of the ones I have shows a cultivar is sterile and easy to tell apart, so right now a variety I know, or one your listing puts in quotes, gets its plant's answer, unless the list leaves it out. If a trade name is new to me, I check the plant type in the title instead, and say “Depends on the variety” when a law list names that plant.</li>
         <li><strong>Named exemptions</strong>: if a list exempts a variety by name, like Pennsylvania's ‘Fine Line’ buckthorn, and your listing names it, that row doesn't count.</li>
+      </ul>
+
+      <h2 id="count">Where the {split.own + split.federalOnly} comes from</h2>
+      <div className={s.count}>
+        <p><strong>{split.own}</strong> <span>are on California's own lists.</span></p>
+        <p><strong>+ {split.federalOnly}</strong> <span>more count because of the federal list.</span></p>
+        <p className={s.total}><strong>{split.own + split.federalOnly}</strong> <span>in all.</span></p>
+      </div>
+      <p>I left out {split.watchOnly} plants that are only named on a watch list.</p>
+      <p>Some of those lists are law. Some are advice. One of each:</p>
+      <ul>{examples.map((e) => <li key={e.name}><strong>{e.name}</strong>: {e.reason}</li>)}</ul>
+      <ul className={s.links}>
+        <li><a href="#sources">Sources</a></li>
+        <li><a href="/#check">Not in California? Pick your state</a></li>
       </ul>
 
       <h2 id="accuracy">How often I read the name right</h2>
