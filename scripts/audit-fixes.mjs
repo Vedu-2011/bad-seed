@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { groupsIn, keepSwaps } from "./add-state-lists.mjs";
+import { markWatch } from "./california-count.mjs";
 
 export const AUDIT_FIXES = JSON.parse(fs.readFileSync(new URL("../data/audit-fixes.json", import.meta.url), "utf8"));
 
@@ -81,7 +82,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const read = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
   const pick = (t) => ({ usda_symbol: t.usda_symbol, accepted_name: t.accepted_name, synonyms: t.synonyms, common_names: t.common_names, growth_habit: t.growth_habit, native_states: t.native_states });
   const bundle = read(live("bundle.json"));
-  const { taxa, entries, added } = applyAuditFixes(bundle.taxa, bundle.entries, read(path.join(root, "data/out/taxa_other.json")).map(pick));
+  const { taxa, entries: fixed, added } = applyAuditFixes(bundle.taxa, bundle.entries, read(path.join(root, "data/out/taxa_other.json")).map(pick));
+  const entries = markWatch(fixed, read(live("lists.json"))); // rows written again here would lose their watch mark
   const listed = new Set(entries.map((e) => e.usda_symbol));
   const old = read(live("swaps_by_state.json"));
   const raw = read(path.join(root, "data/out/swaps_by_state.json"));
