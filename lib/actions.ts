@@ -12,6 +12,10 @@ export type SwapPick = { symbol: string; name: string; common: string; url: stri
 export type SwapsForState = Record<string, string[]>;
 
 export const usdaUrl = (symbol: string) => `https://plants.usda.gov/plant-profile/${encodeURIComponent(symbol)}`;
+/** The page a row's quoted line is on. (Not in schema.ts: importing a value from there puts all of zod in the extension.) */
+export const rowQuoteUrl = (e: ListEntry): string => e.sale_quote_url ?? e.source_url;
+/** False for a plant with no USDA page of its own. I gave those an id that starts with "x-" (data/audit-fixes.json). */
+export const hasUsdaPage = (symbol: string): boolean => !symbol.startsWith("x-");
 
 /** Rungs where a plant is on some list, so a swap makes sense. */
 export const FLAGGED: ReadonlySet<Rung> = new Set<Rung>(["BAN", "LAW", "VAR", "REG", "ADV"]);
@@ -68,6 +72,7 @@ export type ReportDraft = { to: string; subject: string; body: string; officeNam
 function rowLines(e: ListEntry): string[] {
   const lines = [`“${e.listed_as ?? e.list_name}” on ${e.list_name}, ${dateWords(e)}`, `Source: ${e.source_url}`];
   if (e.sale_quote) lines.push(`${quoteLead(e)}: “${e.sale_quote}”`);
+  if (e.sale_quote && rowQuoteUrl(e) !== e.source_url) lines.push(`Quote from: ${rowQuoteUrl(e)}`);
   for (const l of shownLimits(e)) lines.push(`Note: ${l}`);
   return lines;
 }
@@ -86,7 +91,7 @@ export function reportDraft(v: Verdict, opts: { listing?: string; pageUrl?: stri
     "",
     `Listing: ${opts.listing ?? v.input_text}`,
     `Page: ${opts.pageUrl ?? "(paste the link here)"}`,
-    `Plant I think it is: ${plant}, USDA symbol ${v.usda_symbol}`,
+    `Plant I think it is: ${plant}${v.usda_symbol && hasUsdaPage(v.usda_symbol) ? `, USDA symbol ${v.usda_symbol}` : ""}`,
     "",
     `${entryWords(v.top)}:`,
     ...rowLines(v.top),

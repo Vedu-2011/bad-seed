@@ -60,16 +60,16 @@ TRUE_PEAK = -1.5
 # Where each card sits inside cards.mp4 (must match the data-start/data-duration in video/cards/index.html).
 CARD_WINDOWS = {"s8-proof": (0.0, 18.1), "s11-end": (18.1, 26.9)}
 REC_CLIPS = {
-    "s2-flag": "s2-flag.mp4", "s3-state": "s3-state.mp4", "s4-advice": "s4-advice.mp4", "s5-fix": "s5-fix.mp4",
+    "s2-flag": "s2-flag-v2.mp4", "s3-state": "s3-state.mp4", "s4-advice": "s4-advice-v2.mp4", "s5-fix": "s5-fix.mp4",
     "s6-report": "s6-report.mp4", "s7-canttell": "s7-canttell.mp4", "s9-audit": "s9-audit.mp4",
 }
 POPUP_SCENE, POPUP_ROW = "s10-proof2", 27  # the popup replaces the /extension page from row 27 on
 POPUP_XY, POPUP_PAD = (990, 60), 10
 LABEL_XY = (240, 150)
 
-# The 517 panel on the opening shot: from PANEL_IN until line 3 starts, over the plant pictures only.
+# The 457 panel on the opening shot: from PANEL_IN until line 3 starts, over the plant pictures only.
 PANEL_SCENE, PANEL_UNTIL_ROW, PANEL_XY, PANEL_IN = "s2-flag", 3, (820, 470), 0.3
-PANEL_HTML = ('<div class="big">517</div><div class="line">plants are listed noxious or invasive in California</div>'
+PANEL_HTML = ('<div class="big">457</div><div class="line">plants are listed noxious or invasive in California</div>'
               '<div class="src">4 plant lists, checked Dec 20, 2026</div>')
 
 CAP_X, CAP_BOTTOM = 212, 115  # caption box: left edge, gap to the bottom. Its text stays inside x 240-1680, y 135-945
@@ -374,7 +374,7 @@ def render_captions(tl: dict) -> dict[str, list[int]]:
     items = [{"id": f"c{l['n']:02d}", "kind": "cap", "text": l["cap"]} for l in all_lines(tl)]
     items.append({"id": "blank", "kind": "blank", "text": ""})
     items.append({"id": "label-popup", "kind": "label", "text": "The Bad Seed <b>extension</b>"})
-    items.append({"id": "panel-517", "kind": "panel", "text": PANEL_HTML})
+    items.append({"id": "panel-457", "kind": "panel", "text": PANEL_HTML})
     job = TMP / "captions-job.json"
     job.write_text(json.dumps({"out": str(TMP / "caps"), "capX": CAP_X, "capBottom": CAP_BOTTOM, "items": items}))
     lines = run(["node", str(REPO / "video/captions.mjs"), str(job)], True).strip().splitlines()
@@ -437,7 +437,7 @@ def compose(voice_arg: str | None, out: Path, keep: bool = False, cut: bool = Fa
     render_captions(tl)
     segs = [TMP / f"seg-{i:02d}.mp4" for i in range(len(tl["scenes"]))]
     with ThreadPoolExecutor(max_workers=2) as pool:  # two scenes at a time; the segments are temporary, so a quick preset
-        list(pool.map(lambda job: scene_segment(job[0], job[1], TMP / "caps/label-popup.png", TMP / "caps/panel-517.png"),
+        list(pool.map(lambda job: scene_segment(job[0], job[1], TMP / "caps/label-popup.png", TMP / "caps/panel-457.png"),
                       zip(tl["scenes"], segs)))
     for s in tl["scenes"]:
         print(f"  {s['id']:<12} {s['start']:7.2f} → {s['end']:7.2f}")

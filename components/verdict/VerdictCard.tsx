@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ListEntry, Verdict } from "@/lib/schema";
 import { HACCP_URL, ISCC_URL, RUNG_ICON, dateWords, entryWords, quoteLead, shownLimits, toneOf } from "@/lib/copy";
-import { usdaUrl, type ReportDraft as Draft, type SwapPick } from "@/lib/actions";
+import { hasUsdaPage, rowQuoteUrl, usdaUrl, type ReportDraft as Draft, type SwapPick } from "@/lib/actions";
 import { stateEnd } from "@/lib/states";
 import { swapNoteFor, type SwapNote } from "@/lib/swap-notes";
 import { chipWords } from "@/lib/dates";
@@ -24,7 +24,7 @@ export function EntryRow({ e }: { e: ListEntry }) {
     <li className={s.row}>
       <p><strong>{entryWords(e)}</strong>{e.listed_as ? <> as “{e.listed_as}”</> : null}</p>
       {limits.length > 0 && <ul>{limits.map((l, i) => <li key={i}>{l}</li>)}</ul>}
-      {e.sale_quote && <p className={s.quote}>{quoteLead(e)}: “{e.sale_quote}”{e.sale_quote_where ? ` (${e.sale_quote_where})` : ""}</p>}
+      {e.sale_quote && <p className={s.quote}>{quoteLead(e)}: “{e.sale_quote}”{e.sale_quote_where ? ` (${e.sale_quote_where})` : ""}{rowQuoteUrl(e) !== e.source_url && <> <a href={rowQuoteUrl(e)} target="_blank" rel="noreferrer">Read the rule</a></>}</p>}
       <p className={s.src}>Source: <a href={e.source_url} target="_blank" rel="noreferrer">{e.list_name}</a>, {dateWords(e)}</p>
     </li>
   );
@@ -87,8 +87,8 @@ function NoteLinks({ v }: { v: Verdict }) {
     <p className={s.src}>
       Also read:{" "}
       {v.links.map((l, i) => (
-        <span key={l.url + l.label}>
-          {i > 0 && " · "}
+        <span className={s.each} key={l.url + l.label}>
+          {i > 0 && <span className={s.dot}> · </span>}
           <a href={l.url} target="_blank" rel="noreferrer">{l.label}</a>{l.as_of ? `, ${dateWords({ as_of: l.as_of, read_on: l.read_on })}` : ""}
         </span>
       ))}
@@ -100,8 +100,8 @@ function NoteLinks({ v }: { v: Verdict }) {
 function NotAGuarantee({ state }: { state: string }) {
   return (
     <p className={s.small}>
-      Plants can carry pests and weed seeds in the pot. <a href={HACCP_URL} target="_blank" rel="noreferrer">How the U.S. Fish and Wildlife Service plans for hitchhikers</a>
-      {state === "CA" && <> · <a href={ISCC_URL} target="_blank" rel="noreferrer">California's invasive species list (ISCC)</a></>}
+      Plants can carry pests and weed seeds in the pot. <span className={s.each}><a href={HACCP_URL} target="_blank" rel="noreferrer">How the U.S. Fish and Wildlife Service plans for hitchhikers</a></span>
+      {state === "CA" && <span className={s.each}><span className={s.dot}> · </span><a href={ISCC_URL} target="_blank" rel="noreferrer">California's invasive species list (ISCC)</a></span>}
     </p>
   );
 }
@@ -136,7 +136,7 @@ export function VerdictCard({ v, swaps, draft, missing, recheck }: VerdictCardPr
       {v.usda_symbol && (
         <p className={s.links}>
           <Link href={`/plant/${v.usda_symbol}`}>Every list that names this exact plant</Link>
-          <a href={usdaUrl(v.usda_symbol)} target="_blank" rel="noreferrer">USDA plant page</a>
+          {hasUsdaPage(v.usda_symbol) && <a href={usdaUrl(v.usda_symbol)} target="_blank" rel="noreferrer">USDA plant page</a>}
         </p>
       )}
     </article>

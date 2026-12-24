@@ -296,10 +296,10 @@ describe("P1 comma split keeps full names and splits lists with sizes", () => {
 
 
 describe("P2 home counts leave out seed-only rows", () => {
-  it("Georgia counts 244 plants on 2 lists, not 272 on 3 (28 plants are only on the seed law)", async () => {
+  it("Georgia counts 246 plants on 2 lists, not 276 on 3 (30 plants are only on the seed law)", async () => {
     const { statsFor } = await import("../lib/stats");
     const ga = statsFor(bundle, [["GA", "Georgia"]], TODAY).GA;
-    expect(ga.plants).toBe(244);
+    expect(ga.plants).toBe(246);
     expect(ga.lists).toBe(2);
   });
   it("the home picker offers every state + DC; a seed-law-only state and AZ say federal list only and count the federal list (codex 050 round 2)", async () => {
@@ -396,6 +396,17 @@ describe("P3 demo prices and the audit page", () => {
     expect(AUDIT.readDate).toBe(data.read_date);
     expect(AUDIT.limits).toHaveLength(3);
     expect(JSON.stringify(data.shops.map((x: { shop: string }) => x.shop))).toMatch(/^\["Shop [A-F]"(,"Shop [A-F]")*\]$/);
+  });
+  it("the counts per shop add up to the published ones, and the biggest shop's share is said out loud", async () => {
+    const { AUDIT } = await import("../lib/audit");
+    const data = JSON.parse(fs.readFileSync("public/data/audit-public.json", "utf8")), { shops } = JSON.parse(fs.readFileSync("public/data/audit-by-shop.json", "utf8"));
+    const sum = (k: string) => shops.reduce((n: number, s: Record<string, number>) => n + s[k], 0);
+    expect(sum("page_confirms_species")).toBe(data.counts.page_confirms_species);
+    expect(sum("open_and_sale_ban_in_force")).toBe(data.counts.open_and_sale_ban_in_force);
+    expect(shops.map((s: Record<string, unknown>) => [s.shop, s.open_and_sale_ban_in_force])).toEqual(data.shops.map((s: Record<string, unknown>) => [s.shop, s.open_and_sale_ban_in_force]));
+    expect(AUDIT.biggestShop).toBe("One shop gave 36 of the 74 listings and 3 of the 6 I found. Without it, it’s 3 of 38 (7.9%), at 2 of 5 shops.");
+    expect(sum("of_those_in_stock")).toBe(1);
+    expect(AUDIT.stock).toBe("5 of the 6 were sold out that day. I counted which states a page leaves open, not what was in stock.");
   });
   const PUBLIC_AUDIT = `${process.env.HOME}/Hackathons/_data/cracklehacks/audit/out/audit-public.json`;
   it.skipIf(!fs.existsSync(PUBLIC_AUDIT))("the published audit data is ck3's current public export, byte for byte", () => {

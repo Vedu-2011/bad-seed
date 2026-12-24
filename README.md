@@ -14,17 +14,17 @@ Made by Vedhanth Mellamputi for CrackleHacks 2026.
 
 ## What it does
 - Checks a plant name against 85 state and federal lists (48 states, Washington, D.C. and the federal noxious weed list).
-- Says what kind of list it is. "Banned from sale" appears only when I can quote the rule. A council list is called advice, not a law.
+- Says what kind of list it is. "Banned from sale" appears only when I can quote the state's rule or its official page about it. A council list is called advice, not a law, and a plant that is only on California's watch list is called that, not invasive. For 77 plants on Indiana's list, the page also cites a state rule, so that list's line says "a state rule may apply".
 - Shows the list, its link, the date it prints (or “no date printed”) and the day I read it on every flagged answer.
-- Says "Can't tell" when a name could mean more than one plant.
+- Says "Can't tell" when it sees that a name could mean more than one plant.
 - Suggests native swaps, and drafts a report that you send yourself.
 
-Arizona and Massachusetts get the federal list only, because I couldn't read their current official lists.
+Arizona and Massachusetts get the federal list only, because I couldn't read their current official lists. My lists aren't complete, so the app can still miss a listed plant: 41 plants join Wisconsin's list on January 1, 2027, and they aren't in the app yet.
 Some lists only cover weed seeds in seed sold for planting, so those never count against a plant.
 A clean result is not a guarantee, and none of this is legal advice.
 
 ## Run it
-You need Node 22 or newer.
+Use Node 22 or newer.
 
 ```bash
 npm install
@@ -42,7 +42,7 @@ To load the extension from source, run `npm run ext:build`, open `chrome://exten
 - `extension/`: the Chrome extension (Manifest V3)
 - `lib/`: the name matcher, the verdict rules and the wording, shared by the site and the extension
 - `public-data/live/`: the plant and list data the app uses
-- `data/state-lists.json`: lists for six states and Washington, D.C. that I read by hand, line by line (loaded by `scripts/add-state-lists.mjs`)
+- `data/state-lists.json`: lists for six states and Washington, D.C. added on Dec 23, copied line by line from the official lists (loaded by `scripts/add-state-lists.mjs`)
 - `scripts/benchmark/`: the name-reading test, with [how to rerun it](scripts/benchmark/README.md)
 - `tests/`: automated tests
 

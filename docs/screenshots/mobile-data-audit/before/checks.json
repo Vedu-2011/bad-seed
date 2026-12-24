@@ -1,0 +1,561 @@
+[
+ {
+  "tag": "data-320",
+  "problems": [
+   "closed TAP<44: a \"CC BY 4.0\" 254x27 ; a \"request the full version on GitHub\" 271x29 ; a \"Spread of invasive plants into Minnesota thro\" 236x29 ; a \"Weed wide web: characterising illegal online \" 219x29",
+   "open TAP<44: a \"CC BY 4.0\" 254x27 ; a \"request the full version on GitHub\" 271x29 ; a \"Spread of invasive plants into Minnesota thro\" 236x29 ; a \"Weed wide web: characterising illegal online \" 219x29"
+  ],
+  "stops": 14,
+  "cls": 0,
+  "closed": {
+   "sideways": 0,
+   "tiny": [],
+   "tap": [
+    "a \"CC BY 4.0\" 254x27",
+    "a \"request the full version on GitHub\" 271x29",
+    "a \"Spread of invasive plants into Minnesota thro\" 236x29",
+    "a \"Weed wide web: characterising illegal online \" 219x29"
+   ],
+   "shared": [
+    "a \"Shop audit\" 42x44",
+    "a \"Sources\" 54x26"
+   ],
+   "overlap": [],
+   "cut": [],
+   "off": [],
+   "scrollers": [],
+   "tables": 0,
+   "firstScreen": [
+    "h1 \"Listed plants, for sale online\"",
+    "p \"6 of 62 Minnesota-listed plants found for sal\"",
+    "div \"\"",
+    "p \"3 of 175 California-listed plants found for s\"",
+    "div \"\""
+   ],
+   "trays": [
+    "62 seeds, 280x212",
+    "175 seeds, 280x290",
+    "133 seeds, 280x221",
+    "132 seeds, 280x221"
+   ],
+   "pageHeight": 8922,
+   "sizes": "41.6pxx1 18.4pxx2 16pxx37 18pxx30 27.2pxx7 20.8pxx16"
+  },
+  "open": {
+   "sideways": 0,
+   "tiny": [],
+   "tap": [
+    "a \"CC BY 4.0\" 254x27",
+    "a \"request the full version on GitHub\" 271x29",
+    "a \"Spread of invasive plants into Minnesota thro\" 236x29",
+    "a \"Weed wide web: characterising illegal online \" 219x29"
+   ],
+   "shared": [
+    "a \"Shop audit\" 42x44",
+    "a \"Sources\" 54x26"
+   ],
+   "overlap": [],
+   "cut": [],
+   "off": [],
+   "scrollers": [],
+   "tables": 0,
+   "firstScreen": [
+    "h1 \"Listed plants, for sale online\"",
+    "p \"6 of 62 Minnesota-listed plants found for sal\"",
+    "div \"\"",
+    "p \"3 of 175 California-listed plants found for s\"",
+    "div \"\""
+   ],
+   "trays": [
+    "62 seeds, 280x212",
+    "175 seeds, 280x290",
+    "133 seeds, 280x221",
+    "132 seeds, 280x221"
+   ],
+   "pageHeight": 8922,
+   "sizes": "41.6pxx1 18.4pxx2 16pxx37 18pxx30 27.2pxx7 20.8pxx16"
+  }
+ },
+ {
+  "tag": "data-375",
+  "problems": [
+   "closed TAP<44: a \"CC BY 4.0\" 71x27 ; a \"request the full version on GitHub\" 323x29 ; a \"Spread of invasive plants into Minnesota thro\" 255x29 ; a \"Weed wide web: characterising illegal online \" 292x29",
+   "open TAP<44: a \"CC BY 4.0\" 71x27 ; a \"request the full version on GitHub\" 323x29 ; a \"Spread of invasive plants into Minnesota thro\" 255x29 ; a \"Weed wide web: characterising illegal online \" 292x29"
+  ],
+  "stops": 14,
+  "cls": 0,
+  "closed": {
+   "sideways": 0,
+   "tiny": [],
+   "tap": [
+    "a \"CC BY 4.0\" 71x27",
+    "a \"request the full version on GitHub\" 323x29",
+    "a \"Spread of invasive plants into Minnesota thro\" 255x29",
+    "a \"Weed wide web: characterising illegal online \" 292x29"
+   ],
+   "shared": [
+    "a \"Sources\" 54x26"
+   ],
+   "overlap": [],
+   "cut": [],
+   "off": [],
+   "scrollers": [],
+   "tables": 0,
+   "firstScreen": [
+    "h1 \"Listed plants, for sale online\"",
+    "p \"6 of 62 Minnesota-listed plants found for sal\"",
+    "div \"\"",
+    "p \"3 of 175 California-listed plants found for s\"",
+    "div \"\""
+   ],
+   "trays": [
+    "62 seeds, 335x180",
+    "175 seeds, 335x244",
+    "133 seeds, 335x175",
+    "132 seeds, 335x175"
+   ],
+   "pageHeight": 7636,
+   "sizes": "41.6pxx1 18.4pxx2 16pxx37 18pxx30 27.2pxx7 20.8pxx16"
+  },
+  "open": {
+   "sideways": 0,
+   "tiny": [],
+   "tap": [
+    "a \"CC BY 4.0\" 71x27",
+    "a \"request the full version on GitHub\" 323x29",
+    "a \"Spread of invasive plants into Minnesota thro\" 255x29",
+    "a \"Weed wide web: characterising illegal online \" 292x29"
+   ],
+   "shared": [
+    "a \"Sources\" 54x26"
+   ],
+   "overlap": [],
+   "cut": [],
+   "off": [],
+   "scrollers": [],
+   "tables": 0,
+   "firstScreen": [
+    "h1 \"Listed plants, for sale online\"",
+    "p \"6 of 62 Minnesota-listed plants found for sal\"",
+    "div \"\"",
+    "p \"3 of 175 California-listed plants found for s\"",
+    "div \"\""
+   ],
+   "trays": [
+    "62 seeds, 335x180",
+    "175 seeds, 335x244",
+    "133 seeds, 335x175",
+    "132 seeds, 335x175"
+   ],
+   "pageHeight": 7636,
+   "sizes": "41.6pxx1 18.4pxx2 16pxx37 18pxx30 27.2pxx7 20.8pxx16"
+  }
+ },
+ {
+  "tag": "data-414",
+  "problems": [
+   "closed TAP<44: a \"CC BY 4.0\" 71x27 ; a \"request the full version on GitHub\" 348x29 ; a \"Spread of invasive plants into Minnesota thro\" 324x29 ; a \"Weed wide web: characterising illegal online \" 302x29",
+   "open TAP<44: a \"CC BY 4.0\" 71x27 ; a \"request the full version on GitHub\" 348x29 ; a \"Spread of invasive plants into Minnesota thro\" 324x29 ; a \"Weed wide web: characterising illegal online \" 302x29"
+  ],
+  "stops": 14,
+  "cls": 0,
+  "closed": {
+   "sideways": 0,
+   "tiny": [],
+   "tap": [
+    "a \"CC BY 4.0\" 71x27",
+    "a \"request the full version on GitHub\" 348x29",
+    "a \"Spread of invasive plants into Minnesota thro\" 324x29",
+    "a \"Weed wide web: characterising illegal online \" 302x29"
+   ],
+   "shared": [
+    "a \"Sources\" 54x26"
+   ],
+   "overlap": [],
+   "cut": [],
+   "off": [],
+   "scrollers": [],
+   "tables": 0,
+   "firstScreen": [
+    "h1 \"Listed plants, for sale online\"",
+    "p \"6 of 62 Minnesota-listed plants found for sal\"",
+    "div \"\"",
+    "p \"3 of 175 California-listed plants found for s\"",
+    "div \"\""
+   ],
+   "trays": [
+    "62 seeds, 374x148",
+    "175 seeds, 374x221",
+    "133 seeds, 374x152",
+    "132 seeds, 374x152"
+   ],
+   "pageHeight": 7129,
+   "sizes": "41.6pxx1 18.4pxx2 16pxx37 18pxx30 27.2pxx7 20.8pxx16"
+  },
+  "open": {
+   "sideways": 0,
+   "tiny": [],
+   "tap": [
+    "a \"CC BY 4.0\" 71x27",
+    "a \"request the full version on GitHub\" 348x29",
+    "a \"Spread of invasive plants into Minnesota thro\" 324x29",
+    "a \"Weed wide web: characterising illegal online \" 302x29"
+   ],
+   "shared": [
+    "a \"Sources\" 54x26"
+   ],
+   "overlap": [],
+   "cut": [],
+   "off": [],
+   "scrollers": [],
+   "tables": 0,
+   "firstScreen": [
+    "h1 \"Listed plants, for sale online\"",
+    "p \"6 of 62 Minnesota-listed plants found for sal\"",
+    "div \"\"",
+    "p \"3 of 175 California-listed plants found for s\"",
+    "div \"\""
+   ],
+   "trays": [
+    "62 seeds, 374x148",
+    "175 seeds, 374x221",
+    "133 seeds, 374x152",
+    "132 seeds, 374x152"
+   ],
+   "pageHeight": 7129,
+   "sizes": "41.6pxx1 18.4pxx2 16pxx37 18pxx30 27.2pxx7 20.8pxx16"
+  }
+ },
+ {
+  "tag": "data-1440",
+  "problems": [
+   "closed TAP<44: a \"CC BY 4.0\" 71x27 ; a \"request the full version on GitHub\" 271x29 ; a \"Spread of invasive plants into Minnesota thro\" 497x29 ; a \"Weed wide web: characterising illegal online \" 642x29",
+   "open TAP<44: a \"CC BY 4.0\" 71x27 ; a \"request the full version on GitHub\" 271x29 ; a \"Spread of invasive plants into Minnesota thro\" 497x29 ; a \"Weed wide web: characterising illegal online \" 642x29"
+  ],
+  "stops": 14,
+  "cls": 0,
+  "closed": {
+   "sideways": 0,
+   "tiny": [],
+   "tap": [
+    "a \"CC BY 4.0\" 71x27",
+    "a \"request the full version on GitHub\" 271x29",
+    "a \"Spread of invasive plants into Minnesota thro\" 497x29",
+    "a \"Weed wide web: characterising illegal online \" 642x29"
+   ],
+   "shared": [
+    "a \"Sources\" 54x26"
+   ],
+   "overlap": [],
+   "cut": [],
+   "off": [],
+   "scrollers": [],
+   "tables": 0,
+   "firstScreen": [
+    "h1 \"Listed plants, for sale online\"",
+    "p \"6 of 62 Minnesota-listed plants found for sal\"",
+    "div \"\"",
+    "p \"3 of 175 California-listed plants found for s\"",
+    "div \"\"",
+    "p \"Each seed is one plant on the state’s noxious\"",
+    "p \"Download the listings (CSV)Methods note (PDF,\"",
+    "p \"Free to use if you give credit (CC BY 4.0).\"",
+    "h2 \"Minnesota\""
+   ],
+   "trays": [
+    "62 seeds, 860x52",
+    "175 seeds, 860x106",
+    "133 seeds, 860x83",
+    "132 seeds, 860x83"
+   ],
+   "pageHeight": 4748,
+   "sizes": "83.2pxx1 22.4pxx2 16pxx37 18pxx30 41.6pxx7 20.8pxx16"
+  },
+  "open": {
+   "sideways": 0,
+   "tiny": [],
+   "tap": [
+    "a \"CC BY 4.0\" 71x27",
+    "a \"request the full version on GitHub\" 271x29",
+    "a \"Spread of invasive plants into Minnesota thro\" 497x29",
+    "a \"Weed wide web: characterising illegal online \" 642x29"
+   ],
+   "shared": [
+    "a \"Sources\" 54x26"
+   ],
+   "overlap": [],
+   "cut": [],
+   "off": [],
+   "scrollers": [],
+   "tables": 0,
+   "firstScreen": [
+    "h1 \"Listed plants, for sale online\"",
+    "p \"6 of 62 Minnesota-listed plants found for sal\"",
+    "div \"\"",
+    "p \"3 of 175 California-listed plants found for s\"",
+    "div \"\"",
+    "p \"Each seed is one plant on the state’s noxious\"",
+    "p \"Download the listings (CSV)Methods note (PDF,\"",
+    "p \"Free to use if you give credit (CC BY 4.0).\"",
+    "h2 \"Minnesota\""
+   ],
+   "trays": [
+    "62 seeds, 860x52",
+    "175 seeds, 860x106",
+    "133 seeds, 860x83",
+    "132 seeds, 860x83"
+   ],
+   "pageHeight": 4748,
+   "sizes": "83.2pxx1 22.4pxx2 16pxx37 18pxx30 41.6pxx7 20.8pxx16"
+  }
+ },
+ {
+  "tag": "audit-320",
+  "problems": [
+   "open TAP<44: a \"The counts behind this sentence (JSON)\" 232x29"
+  ],
+  "stops": 9,
+  "cls": 0,
+  "closed": {
+   "sideways": 0,
+   "tiny": [],
+   "tap": [],
+   "shared": [
+    "a \"Shop audit\" 42x44",
+    "a \"Sources\" 54x26"
+   ],
+   "overlap": [],
+   "cut": [],
+   "off": [],
+   "scrollers": [],
+   "tables": 0,
+   "firstScreen": [
+    "h1 \"6 of 74 listings leave open a state that bans\"",
+    "div \"\"",
+    "p \"6 of 74 listings whose pages name a regulated\""
+   ],
+   "trays": [
+    "74 seeds, 280x244"
+   ],
+   "pageHeight": 1356,
+   "sizes": "41.6pxx1 80pxx1 18.4pxx1 16pxx1 20pxx3 18pxx6"
+  },
+  "open": {
+   "sideways": 0,
+   "tiny": [],
+   "tap": [
+    "a \"The counts behind this sentence (JSON)\" 232x29"
+   ],
+   "shared": [
+    "a \"Shop audit\" 42x44",
+    "a \"Sources\" 54x26"
+   ],
+   "overlap": [],
+   "cut": [],
+   "off": [],
+   "scrollers": [],
+   "tables": 0,
+   "firstScreen": [
+    "h1 \"6 of 74 listings leave open a state that bans\"",
+    "div \"\"",
+    "p \"6 of 74 listings whose pages name a regulated\"",
+    "p \"Read Dec 20, 2026. The shops are not named.\"",
+    "details \"How I checkedSource: my read of the public pr\"",
+    "details \"What this does and doesn’t showNo order was p\"",
+    "details \"Why the checker says less than thisFor this a\""
+   ],
+   "trays": [
+    "74 seeds, 280x244"
+   ],
+   "pageHeight": 2303,
+   "sizes": "41.6pxx1 80pxx1 18.4pxx1 16pxx1 20pxx3 18pxx6"
+  }
+ },
+ {
+  "tag": "audit-375",
+  "problems": [
+   "open TAP<44: a \"The counts behind this sentence (JSON)\" 277x29"
+  ],
+  "stops": 9,
+  "cls": 0,
+  "closed": {
+   "sideways": 0,
+   "tiny": [],
+   "tap": [],
+   "shared": [
+    "a \"Sources\" 54x26"
+   ],
+   "overlap": [],
+   "cut": [],
+   "off": [],
+   "scrollers": [],
+   "tables": 0,
+   "firstScreen": [
+    "h1 \"6 of 74 listings leave open a state that bans\"",
+    "div \"\"",
+    "p \"6 of 74 listings whose pages name a regulated\"",
+    "p \"Read Dec 20, 2026. The shops are not named.\""
+   ],
+   "trays": [
+    "74 seeds, 335x212"
+   ],
+   "pageHeight": 1201,
+   "sizes": "41.6pxx1 80pxx1 18.4pxx1 16pxx1 20pxx3 18pxx6"
+  },
+  "open": {
+   "sideways": 0,
+   "tiny": [],
+   "tap": [
+    "a \"The counts behind this sentence (JSON)\" 277x29"
+   ],
+   "shared": [
+    "a \"Sources\" 54x26"
+   ],
+   "overlap": [],
+   "cut": [],
+   "off": [],
+   "scrollers": [],
+   "tables": 0,
+   "firstScreen": [
+    "h1 \"6 of 74 listings leave open a state that bans\"",
+    "div \"\"",
+    "p \"6 of 74 listings whose pages name a regulated\"",
+    "p \"Read Dec 20, 2026. The shops are not named.\"",
+    "details \"How I checkedSource: my read of the public pr\"",
+    "details \"What this does and doesn’t showNo order was p\"",
+    "details \"Why the checker says less than thisFor this a\""
+   ],
+   "trays": [
+    "74 seeds, 335x212"
+   ],
+   "pageHeight": 2008,
+   "sizes": "41.6pxx1 80pxx1 18.4pxx1 16pxx1 20pxx3 18pxx6"
+  }
+ },
+ {
+  "tag": "audit-414",
+  "problems": [
+   "open TAP<44: a \"The counts behind this sentence (JSON)\" 317x29"
+  ],
+  "stops": 9,
+  "cls": 0,
+  "closed": {
+   "sideways": 0,
+   "tiny": [],
+   "tap": [],
+   "shared": [
+    "a \"Sources\" 54x26"
+   ],
+   "overlap": [],
+   "cut": [],
+   "off": [],
+   "scrollers": [],
+   "tables": 0,
+   "firstScreen": [
+    "h1 \"6 of 74 listings leave open a state that bans\"",
+    "div \"\"",
+    "p \"6 of 74 listings whose pages name a regulated\"",
+    "p \"Read Dec 20, 2026. The shops are not named.\"",
+    "details \"How I checkedSource: my read of the public pr\""
+   ],
+   "trays": [
+    "74 seeds, 374x180"
+   ],
+   "pageHeight": 1139,
+   "sizes": "41.6pxx1 82.8pxx1 18.4pxx1 16pxx1 20pxx3 18pxx6"
+  },
+  "open": {
+   "sideways": 0,
+   "tiny": [],
+   "tap": [
+    "a \"The counts behind this sentence (JSON)\" 317x29"
+   ],
+   "shared": [
+    "a \"Sources\" 54x26"
+   ],
+   "overlap": [],
+   "cut": [],
+   "off": [],
+   "scrollers": [],
+   "tables": 0,
+   "firstScreen": [
+    "h1 \"6 of 74 listings leave open a state that bans\"",
+    "div \"\"",
+    "p \"6 of 74 listings whose pages name a regulated\"",
+    "p \"Read Dec 20, 2026. The shops are not named.\"",
+    "details \"How I checkedSource: my read of the public pr\"",
+    "details \"What this does and doesn’t showNo order was p\"",
+    "details \"Why the checker says less than thisFor this a\""
+   ],
+   "trays": [
+    "74 seeds, 374x180"
+   ],
+   "pageHeight": 1807,
+   "sizes": "41.6pxx1 82.8pxx1 18.4pxx1 16pxx1 20pxx3 18pxx6"
+  }
+ },
+ {
+  "tag": "audit-1440",
+  "problems": [
+   "open TAP<44: a \"The counts behind this sentence (JSON)\" 317x29"
+  ],
+  "stops": 9,
+  "cls": 0,
+  "closed": {
+   "sideways": 0,
+   "tiny": [],
+   "tap": [],
+   "shared": [
+    "a \"Sources\" 54x26"
+   ],
+   "overlap": [],
+   "cut": [],
+   "off": [],
+   "scrollers": [],
+   "tables": 0,
+   "firstScreen": [
+    "h1 \"6 of 74 listings leave open a state that bans\"",
+    "div \"\"",
+    "p \"6 of 74 listings whose pages name a regulated\"",
+    "p \"Read Dec 20, 2026. The shops are not named.\"",
+    "details \"How I checkedSource: my read of the public pr\"",
+    "details \"What this does and doesn’t showNo order was p\"",
+    "details \"Why the checker says less than thisFor this a\""
+   ],
+   "trays": [
+    "74 seeds, 860x84"
+   ],
+   "pageHeight": 1087,
+   "sizes": "83.2pxx1 176pxx1 22.4pxx1 16pxx1 20pxx3 18pxx6"
+  },
+  "open": {
+   "sideways": 0,
+   "tiny": [],
+   "tap": [
+    "a \"The counts behind this sentence (JSON)\" 317x29"
+   ],
+   "shared": [
+    "a \"Sources\" 54x26"
+   ],
+   "overlap": [],
+   "cut": [],
+   "off": [],
+   "scrollers": [],
+   "tables": 0,
+   "firstScreen": [
+    "h1 \"6 of 74 listings leave open a state that bans\"",
+    "div \"\"",
+    "p \"6 of 74 listings whose pages name a regulated\"",
+    "p \"Read Dec 20, 2026. The shops are not named.\"",
+    "details \"How I checkedSource: my read of the public pr\"",
+    "details \"What this does and doesn’t showNo order was p\"",
+    "details \"Why the checker says less than thisFor this a\""
+   ],
+   "trays": [
+    "74 seeds, 860x84"
+   ],
+   "pageHeight": 1447,
+   "sizes": "83.2pxx1 176pxx1 22.4pxx1 16pxx1 20pxx3 18pxx6"
+  }
+ }
+]

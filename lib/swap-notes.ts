@@ -11,10 +11,14 @@ export interface SwapNote {
   study: { label: string; url: string };
 }
 
-/** Dr. Cynthia Huebner's email, Dec 21 2026 (quote approved Dec 22 2026), and her study (opened Dec 22 2026). */
+/**
+ * Dr. Cynthia Huebner's email, Dec 21 2026 (quote approved Dec 22 2026), and her study (read again Dec 23 2026).
+ * The label says only what the study measured: soil taken after 18 months under the wood, three native perennials in greenhouse pots, and
+ * "lower germination and biomass production for two of the native species". Mulch made the effect smaller. Nothing was tested outdoors or past 18 months.
+ */
 export const HUEBNER_QUOTE = "The wood from the tree(s) could be mulched and moved to a spot where the compounds can be allowed to leach out and then used as mulch for the planting area.";
 export const HUEBNER_STUDY = {
-  label: "Her study: soil under decomposing tree of heaven wood held back seedlings for at least 18 months (Invasive Plant Science and Management, 2025)",
+  label: "Her study: in greenhouse pots, soil from under tree of heaven wood that had rotted for 18 months lowered sprouting and growth for 2 of 3 native plants (Invasive Plant Science and Management, 2025)",
   url: "https://doi.org/10.1017/inp.2025.10034",
 } as const;
 

@@ -1,0 +1,4360 @@
+[
+ {
+  "n": 1,
+  "state": "AK",
+  "list_name": "Alaska 11 AAC 34.020 Prohibited & Restricted Noxious Weeds",
+  "rows_in_data": 25,
+  "urls": [
+   "https://plants.alaska.gov/invasives/pdf/noxious-weeds.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "older",
+  "date_note": "Page history ends “am 10/28/83”. Ours: not printed",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "VICR",
+    "listed_as": "Tufted vetch (Vicia cracca),",
+    "source_url": "https://plants.alaska.gov/invasives/pdf/noxious-weeds.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "GATE2",
+    "listed_as": "Hempnettle (Galeopsis tetrahit)",
+    "source_url": "https://plants.alaska.gov/invasives/pdf/noxious-weeds.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "EUES",
+    "listed_as": "Leafy spurge (Euphorbia esula)",
+    "source_url": "https://plants.alaska.gov/invasives/pdf/noxious-weeds.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ELRE4",
+    "listed_as": "Quackgrass (Elymus repens)",
+    "source_url": "https://plants.alaska.gov/invasives/pdf/noxious-weeds.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LIVU2",
+    "listed_as": "Yellow toadflax (Linaria vulgaris),",
+    "source_url": "https://plants.alaska.gov/invasives/pdf/noxious-weeds.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 2,
+  "state": "AK",
+  "list_name": "Alaska Center for Conservation Science Non-Native Plant Species List",
+  "rows_in_data": 155,
+  "urls": [
+   "https://accs.uaa.alaska.edu/invasive-species/non-native-plant-species-list/"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "CEGL2",
+    "listed_as": "Cerastium glomeratum Thuill.",
+    "source_url": "https://accs.uaa.alaska.edu/invasive-species/non-native-plant-species-list/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "MESAS",
+    "listed_as": "Medicago sativa L. ssp. sativa",
+    "source_url": "https://accs.uaa.alaska.edu/invasive-species/non-native-plant-species-list/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "IRPS",
+    "listed_as": "Iris pseudacorus L.",
+    "source_url": "https://accs.uaa.alaska.edu/invasive-species/non-native-plant-species-list/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "TRDU2",
+    "listed_as": "Trifolium dubium Sibth.",
+    "source_url": "https://accs.uaa.alaska.edu/invasive-species/non-native-plant-species-list/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "RUAC3",
+    "listed_as": "Rumex acetosella L.",
+    "source_url": "https://accs.uaa.alaska.edu/invasive-species/non-native-plant-species-list/",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 3,
+  "state": "AL",
+  "list_name": "Alabama Invasive Plant Council 2012 List",
+  "rows_in_data": 90,
+  "urls": [
+   "https://www.se-eppc.org/alabama/2012-updatedALIPCinvasiveplantlist.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2012"
+  ],
+  "date_check": "same",
+  "date_note": "2012",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "VIMI2",
+    "listed_as": "common periwinkle",
+    "source_url": "https://www.se-eppc.org/alabama/2012-updatedALIPCinvasiveplantlist.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CAJA11",
+    "listed_as": "Japanese beautyberry (shrub)",
+    "source_url": "https://www.se-eppc.org/alabama/2012-updatedALIPCinvasiveplantlist.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "BRPA4",
+    "listed_as": "paper mulberry (tree)",
+    "source_url": "https://www.se-eppc.org/alabama/2012-updatedALIPCinvasiveplantlist.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "DIOP",
+    "listed_as": "Chinese yam",
+    "source_url": "https://www.se-eppc.org/alabama/2012-updatedALIPCinvasiveplantlist.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PARE3",
+    "listed_as": "torpedo grass",
+    "source_url": "https://www.se-eppc.org/alabama/2012-updatedALIPCinvasiveplantlist.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 4,
+  "state": "AR",
+  "list_name": "Arkansas 2 CAR § 50-101(d) Noxious Weeds",
+  "rows_in_data": 81,
+  "urls": [
+   "https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F2CARpt50.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "older",
+  "date_note": "Page head “Revised: December, 2014”. Ours: not printed",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "SOTE3",
+    "listed_as": "Thistle (Carduus, Cirsium, Onopordum, Silybum, Scolymus, Salsola, and other genera)",
+    "source_url": "https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F2CARpt50.pdf",
+    "result": "cant_check",
+    "why": "The rule names a group, not this plant. Our row's own note says so."
+   },
+   {
+    "usda_symbol": "ALBR5",
+    "listed_as": "Alligatorweed (Alternanthera spp.)",
+    "source_url": "https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F2CARpt50.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ORSA",
+    "listed_as": "Red rice (Oryza sativa var.)",
+    "source_url": "https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F2CARpt50.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ECRI",
+    "listed_as": "Thistle (Carduus, Cirsium, Onopordum, Silybum, Scolymus, Salsola, and other genera)",
+    "source_url": "https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F2CARpt50.pdf",
+    "result": "cant_check",
+    "why": "The rule names a group, not this plant. Our row's own note says so."
+   },
+   {
+    "usda_symbol": "CECA5",
+    "listed_as": "Thistle (Carduus, Cirsium, Onopordum, Silybum, Scolymus, Salsola, and other genera)",
+    "source_url": "https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F2CARpt50.pdf",
+    "result": "cant_check",
+    "why": "The rule names a group, not this plant. Our row's own note says so."
+   }
+  ]
+ },
+ {
+  "n": 5,
+  "state": "AR",
+  "list_name": "Arkansas 2 CAR § 50-101(f) Prohibited Plants",
+  "rows_in_data": 5,
+  "urls": [
+   "https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F2CARpt50.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "SAMO5",
+    "listed_as": "Giant salvinia (Salvinia molesta)",
+    "source_url": "https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F2CARpt50.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "IMCY",
+    "listed_as": "Japanese Blood Grass (Imperata cylindrica)",
+    "source_url": "https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F2CARpt50.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LYSA2",
+    "listed_as": "Purple Loosestrife (Lythrum salicaria)",
+    "source_url": "https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F2CARpt50.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "EICR",
+    "listed_as": "Water Hyacinth (Eichornia crassipes, E. azurea)",
+    "source_url": "https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F2CARpt50.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "EIAZ2",
+    "listed_as": "Water Hyacinth (Eichornia crassipes, E. azurea)",
+    "source_url": "https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F2CARpt50.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 6,
+  "state": "CA",
+  "list_name": "CDFA CCR 4500 Noxious Weeds",
+  "rows_in_data": 171,
+  "urls": [
+   "https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2021-06-22"
+  ],
+  "date_check": "same",
+  "date_note": "2021-06-22",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "ROAU",
+    "listed_as": "Rorippa austriaca",
+    "source_url": "https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "TAGA",
+    "listed_as": "Tamarix gallica",
+    "source_url": "https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SOCA19",
+    "listed_as": "Solanum cardiophyllum",
+    "source_url": "https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "VIAL2",
+    "listed_as": "Viscum album",
+    "source_url": "https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "AETR",
+    "listed_as": "Aegilops triuncialis",
+    "source_url": "https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 7,
+  "state": "CA",
+  "list_name": "CDFA Weed Pest Ratings",
+  "rows_in_data": 47,
+  "urls": [
+   "https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2021-06-22"
+  ],
+  "date_check": "same",
+  "date_note": "2021-06-22",
+  "list_result": "fail",
+  "sample": [
+   {
+    "usda_symbol": "MOVA",
+    "listed_as": "Monochoria vaginalis",
+    "source_url": "https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CHHY2",
+    "listed_as": "Euphorbia hypericifolia",
+    "source_url": "https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PHAU7",
+    "listed_as": "Phragmites australis subsp. altissimus",
+    "source_url": "https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf",
+    "result": "fail",
+    "why": "The list names only Phragmites australis subsp. altissimus. Our row covers every common reed."
+   },
+   {
+    "usda_symbol": "MIOR",
+    "listed_as": "Misopates orontium",
+    "source_url": "https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "EUMY2",
+    "listed_as": "Euphorbia myrsinites",
+    "source_url": "https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 8,
+  "state": "CA",
+  "list_name": "Cal-IPC Inventory and Watch List",
+  "rows_in_data": 323,
+  "urls": [
+   "https://www.cal-ipc.org/paf-csv/"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "ERCI6",
+    "listed_as": "Erodium cicutarium",
+    "source_url": "https://www.cal-ipc.org/paf-csv/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "HAGL",
+    "listed_as": "Halogeton glomeratus",
+    "source_url": "https://www.cal-ipc.org/paf-csv/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "GELI5",
+    "listed_as": "Genista linifolia",
+    "source_url": "https://www.cal-ipc.org/paf-csv/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ALPR3",
+    "listed_as": "Alopecurus pratensis",
+    "source_url": "https://www.cal-ipc.org/paf-csv/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ASAS4",
+    "listed_as": "Asparagus asparagoides",
+    "source_url": "https://www.cal-ipc.org/paf-csv/",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 9,
+  "state": "CO",
+  "list_name": "Colorado 8 CCR 1206-2 Noxious Weed Lists A, B and C",
+  "rows_in_data": 82,
+  "urls": [
+   "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=8+CCR+1206-2&ruleVersionId=11948"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2025-05-15"
+  ],
+  "date_check": "same",
+  "date_note": "2025-05-15",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "ACRE3",
+    "listed_as": "Russian knapweed (Rhaponticum repens)",
+    "source_url": "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=8+CCR+1206-2&ruleVersionId=11948",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CLOR",
+    "listed_as": "Chinese clematis (Clematis orientalis)",
+    "source_url": "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=8+CCR+1206-2&ruleVersionId=11948",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "TRTE",
+    "listed_as": "Puncturevine (Tribulus terrestris)",
+    "source_url": "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=8+CCR+1206-2&ruleVersionId=11948",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "VEDU",
+    "listed_as": "Ventenata (Ventenata dubia)",
+    "source_url": "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=8+CCR+1206-2&ruleVersionId=11948",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "COAR4",
+    "listed_as": "Field bindweed (Convolvulus arvensis)",
+    "source_url": "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=8+CCR+1206-2&ruleVersionId=11948",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 10,
+  "state": "CT",
+  "list_name": "Connecticut Invasive Plants Council Invasive Plant List",
+  "rows_in_data": 102,
+  "urls": [
+   "https://cipwg.media.uconn.edu/wp-content/uploads/sites/244/2025/09/CT-Invasive-Plant-List-2025_Scientific-Name-3-pager.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2025-10"
+  ],
+  "date_check": "same",
+  "date_note": "2025-10",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "AEPO",
+    "listed_as": "Aegopodium podagraria L.",
+    "source_url": "https://cipwg.media.uconn.edu/wp-content/uploads/sites/244/2025/09/CT-Invasive-Plant-List-2025_Scientific-Name-3-pager.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "MYSP2",
+    "listed_as": "Myriophyllum spicatum L.",
+    "source_url": "https://cipwg.media.uconn.edu/wp-content/uploads/sites/244/2025/09/CT-Invasive-Plant-List-2025_Scientific-Name-3-pager.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "HUJA",
+    "listed_as": "Humulus japonicus Sieb. & Zucc.",
+    "source_url": "https://cipwg.media.uconn.edu/wp-content/uploads/sites/244/2025/09/CT-Invasive-Plant-List-2025_Scientific-Name-3-pager.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PATO2",
+    "listed_as": "Paulownia tomentosa (Thunb.) Siebold",
+    "source_url": "https://cipwg.media.uconn.edu/wp-content/uploads/sites/244/2025/09/CT-Invasive-Plant-List-2025_Scientific-Name-3-pager.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "HYVE3",
+    "listed_as": "Hydrilla verticillata (L.f.) Royle",
+    "source_url": "https://cipwg.media.uconn.edu/wp-content/uploads/sites/244/2025/09/CT-Invasive-Plant-List-2025_Scientific-Name-3-pager.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 11,
+  "state": "CT",
+  "list_name": "Connecticut Invasive Plants Council Invasive Plant List — Prohibited by Statute",
+  "rows_in_data": 87,
+  "urls": [
+   "https://cipwg.media.uconn.edu/wp-content/uploads/sites/244/2025/09/CT-Invasive-Plant-List-2025_Scientific-Name-3-pager.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2025-10"
+  ],
+  "date_check": "same",
+  "date_note": "2025-10",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "HYVE3",
+    "listed_as": "Hydrilla verticillata (L.f.) Royle",
+    "source_url": "https://cipwg.media.uconn.edu/wp-content/uploads/sites/244/2025/09/CT-Invasive-Plant-List-2025_Scientific-Name-3-pager.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PUMO",
+    "listed_as": "Pueraria montana (Lour.) Merr.",
+    "source_url": "https://cipwg.media.uconn.edu/wp-content/uploads/sites/244/2025/09/CT-Invasive-Plant-List-2025_Scientific-Name-3-pager.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LIOB",
+    "listed_as": "Ligustrum obtusifolium Sieb. & Zucc.",
+    "source_url": "https://cipwg.media.uconn.edu/wp-content/uploads/sites/244/2025/09/CT-Invasive-Plant-List-2025_Scientific-Name-3-pager.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "IMGL",
+    "listed_as": "Impatiens glandulifera Royle",
+    "source_url": "https://cipwg.media.uconn.edu/wp-content/uploads/sites/244/2025/09/CT-Invasive-Plant-List-2025_Scientific-Name-3-pager.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "NAMI",
+    "listed_as": "Najas minor All.",
+    "source_url": "https://cipwg.media.uconn.edu/wp-content/uploads/sites/244/2025/09/CT-Invasive-Plant-List-2025_Scientific-Name-3-pager.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 12,
+  "state": "DC",
+  "list_name": "DOEE Invasive Pollinator Plants",
+  "rows_in_data": 37,
+  "urls": [
+   "https://doee.dc.gov/service/native-and-invasive-pollinator-plants"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "LONIC",
+    "listed_as": "Bush Honeysuckles (Lonicera spp.)",
+    "source_url": "https://doee.dc.gov/service/native-and-invasive-pollinator-plants",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "WIFL",
+    "listed_as": "Wisteria (Wisteris sinensis or W. floribunda)",
+    "source_url": "https://doee.dc.gov/service/native-and-invasive-pollinator-plants",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LOBE",
+    "listed_as": "Bush Honeysuckles (Lonicera spp.)",
+    "source_url": "https://doee.dc.gov/service/native-and-invasive-pollinator-plants",
+    "result": "cant_check",
+    "why": "The rule names a group, not this plant. Our row's own note says so."
+   },
+   {
+    "usda_symbol": "EUAL13",
+    "listed_as": "Winged Burning Bush (Euonymus alatus)",
+    "source_url": "https://doee.dc.gov/service/native-and-invasive-pollinator-plants",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "NADO",
+    "listed_as": "Heavenly Bamboo/Nandina (Nandina domestica)",
+    "source_url": "https://doee.dc.gov/service/native-and-invasive-pollinator-plants",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 13,
+  "state": "DE",
+  "list_name": "Delaware Department of Agriculture Noxious Weeds",
+  "rows_in_data": 6,
+  "urls": [
+   "https://agriculture.delaware.gov/plant-industries/noxious-weeds/"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "URTE2",
+    "listed_as": "Texas panicum, Panicum texanum, designated in 2012; and",
+    "source_url": "https://agriculture.delaware.gov/plant-industries/noxious-weeds/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "AMTR",
+    "listed_as": "Giant Ragweed, Ambrosia trifida, designated in 1986;",
+    "source_url": "https://agriculture.delaware.gov/plant-industries/noxious-weeds/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SOHA",
+    "listed_as": "Johnsongrass, Sorghum halepense, designated in 1970;",
+    "source_url": "https://agriculture.delaware.gov/plant-industries/noxious-weeds/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SIAN",
+    "listed_as": "Burcucumber, Sicyos angulatus, designated in 1986;",
+    "source_url": "https://agriculture.delaware.gov/plant-industries/noxious-weeds/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "AMPA",
+    "listed_as": "Palmer amaranth, Amaranthus palmeri, designated in 2012.",
+    "source_url": "https://agriculture.delaware.gov/plant-industries/noxious-weeds/",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 14,
+  "state": "DE",
+  "list_name": "Delaware Invasive Species Council 2023 Assessment",
+  "rows_in_data": 107,
+  "urls": [
+   "https://delawareinvasives.net/blog1/wp-content/uploads/2024/02/2023-Invasive-Plant-Species-Assessement-Results.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2023"
+  ],
+  "date_check": "same",
+  "date_note": "2023",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "MOAL",
+    "listed_as": "Morus alba",
+    "source_url": "https://delawareinvasives.net/blog1/wp-content/uploads/2024/02/2023-Invasive-Plant-Species-Assessement-Results.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "NAPS",
+    "listed_as": "Narcissus pseudonarcissus",
+    "source_url": "https://delawareinvasives.net/blog1/wp-content/uploads/2024/02/2023-Invasive-Plant-Species-Assessement-Results.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "MYAQ2",
+    "listed_as": "Myriophyllum aquaticum",
+    "source_url": "https://delawareinvasives.net/blog1/wp-content/uploads/2024/02/2023-Invasive-Plant-Species-Assessement-Results.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ACPA2",
+    "listed_as": "Acer palmatum",
+    "source_url": "https://delawareinvasives.net/blog1/wp-content/uploads/2024/02/2023-Invasive-Plant-Species-Assessement-Results.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LILA8",
+    "listed_as": "Lilium lancifolium",
+    "source_url": "https://delawareinvasives.net/blog1/wp-content/uploads/2024/02/2023-Invasive-Plant-Species-Assessement-Results.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 15,
+  "state": "FL",
+  "list_name": "Florida Invasive Species Council Plant List",
+  "rows_in_data": 173,
+  "urls": [
+   "https://www.floridainvasives.org/wp-content/uploads/2026/07/FISC-2026-Plant-List-Cat-I-II_April2026.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2026-04"
+  ],
+  "date_check": "same",
+  "date_note": "2026-04",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "ARJA4",
+    "listed_as": "Ardisia japonica",
+    "source_url": "https://www.floridainvasives.org/wp-content/uploads/2026/07/FISC-2026-Plant-List-Cat-I-II_April2026.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SCTE",
+    "listed_as": "Schinus terebinthifolia",
+    "source_url": "https://www.floridainvasives.org/wp-content/uploads/2026/07/FISC-2026-Plant-List-Cat-I-II_April2026.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "JAFL",
+    "listed_as": "Jasminum fluminense",
+    "source_url": "https://www.floridainvasives.org/wp-content/uploads/2026/07/FISC-2026-Plant-List-Cat-I-II_April2026.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "MEQU",
+    "listed_as": "Melaleuca quinquenervia",
+    "source_url": "https://www.floridainvasives.org/wp-content/uploads/2026/07/FISC-2026-Plant-List-Cat-I-II_April2026.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "EUUN2",
+    "listed_as": "Eugenia uniflora",
+    "source_url": "https://www.floridainvasives.org/wp-content/uploads/2026/07/FISC-2026-Plant-List-Cat-I-II_April2026.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 16,
+  "state": "FL",
+  "list_name": "Florida Rule 5B-57.007(1) Noxious Weed List",
+  "rows_in_data": 102,
+  "urls": [
+   "https://flrules.org/gateway/readFile.asp?sid=0&tid=23639596&type=1&file=5B-57.007.doc"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2020-09-28"
+  ],
+  "date_check": "same",
+  "date_note": "2020-09-28",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "DIAB",
+    "listed_as": "Digitaria scalarum – African couchgrass, fingergrass",
+    "source_url": "https://flrules.org/gateway/readFile.asp?sid=0&tid=23639596&type=1&file=5B-57.007.doc",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "MEMA",
+    "listed_as": "Melastoma malabathricum – Indian rhododendron",
+    "source_url": "https://flrules.org/gateway/readFile.asp?sid=0&tid=23639596&type=1&file=5B-57.007.doc",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SCSET",
+    "listed_as": "Scaevola taccada – beach naupaka",
+    "source_url": "https://flrules.org/gateway/readFile.asp?sid=0&tid=23639596&type=1&file=5B-57.007.doc",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "STAL6",
+    "listed_as": "Stratiotes aloides – water-aloe, soldier-plant",
+    "source_url": "https://flrules.org/gateway/readFile.asp?sid=0&tid=23639596&type=1&file=5B-57.007.doc",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "NYPE",
+    "listed_as": "Nymphoides peltata – yellow floating heart",
+    "source_url": "https://flrules.org/gateway/readFile.asp?sid=0&tid=23639596&type=1&file=5B-57.007.doc",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 17,
+  "state": "FL",
+  "list_name": "Florida Rule 5B-57.007(2) Prohibited Aquatic Plants",
+  "rows_in_data": 3,
+  "urls": [
+   "https://flrules.org/gateway/readFile.asp?sid=0&tid=23639596&type=1&file=5B-57.007.doc"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2020-09-28"
+  ],
+  "date_check": "same",
+  "date_note": "2020-09-28",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "PIST2",
+    "listed_as": "Pistia stratiotes - waterlettuce",
+    "source_url": "https://flrules.org/gateway/readFile.asp?sid=0&tid=23639596&type=1&file=5B-57.007.doc",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LISE3",
+    "listed_as": "Limnophila sessiliflora – ambulia",
+    "source_url": "https://flrules.org/gateway/readFile.asp?sid=0&tid=23639596&type=1&file=5B-57.007.doc",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "HYPO3",
+    "listed_as": "Hygrophila polysperma – hygro",
+    "source_url": "https://flrules.org/gateway/readFile.asp?sid=0&tid=23639596&type=1&file=5B-57.007.doc",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 18,
+  "state": "GA",
+  "list_name": "Georgia Invasive Species Council Plant List",
+  "rows_in_data": 143,
+  "urls": [
+   "https://gainvasivespeciescouncil.org/list/invasive-plants/"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "MUKE",
+    "listed_as": "Murdannia keisak",
+    "source_url": "https://gainvasivespeciescouncil.org/list/invasive-plants/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ROLA",
+    "listed_as": "Rosa laevigata",
+    "source_url": "https://gainvasivespeciescouncil.org/list/invasive-plants/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LYMI",
+    "listed_as": "Lygodium microphyllum",
+    "source_url": "https://gainvasivespeciescouncil.org/list/invasive-plants/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ELUM",
+    "listed_as": "Elaeagnus umbellata",
+    "source_url": "https://gainvasivespeciescouncil.org/list/invasive-plants/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "FISI2",
+    "listed_as": "Firmiana simplex",
+    "source_url": "https://gainvasivespeciescouncil.org/list/invasive-plants/",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 19,
+  "state": "GA",
+  "list_name": "Georgia Rule 40-12-4-.01 Noxious Weed Seeds",
+  "rows_in_data": 142,
+  "urls": [
+   "https://rules.sos.ga.gov/gac/40-12-4"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "SEIN10",
+    "listed_as": "Senecio inaequidens",
+    "source_url": "https://rules.sos.ga.gov/gac/40-12-4",
+    "result": "pass",
+    "why": "Named by reference: the page takes in the federal list (7 CFR 360.200), and the plant is on it."
+   },
+   {
+    "usda_symbol": "BRSE",
+    "listed_as": "Cheat or Chess (Bromus commutatus and/or Bromus secalinus)",
+    "source_url": "https://rules.sos.ga.gov/gac/40-12-4",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LYMI",
+    "listed_as": "Lygodium microphyllum",
+    "source_url": "https://rules.sos.ga.gov/gac/40-12-4",
+    "result": "pass",
+    "why": "Named by reference: the page takes in the federal list (7 CFR 360.200), and the plant is on it."
+   },
+   {
+    "usda_symbol": "SABI9",
+    "listed_as": "Salvinia biloba",
+    "source_url": "https://rules.sos.ga.gov/gac/40-12-4",
+    "result": "pass",
+    "why": "Named by reference: the page takes in the federal list (7 CFR 360.200), and the plant is on it."
+   },
+   {
+    "usda_symbol": "EUTE10",
+    "listed_as": "Euphorbia terracina",
+    "source_url": "https://rules.sos.ga.gov/gac/40-12-4",
+    "result": "pass",
+    "why": "Named by reference: the page takes in the federal list (7 CFR 360.200), and the plant is on it."
+   }
+  ]
+ },
+ {
+  "n": 20,
+  "state": "HI",
+  "list_name": "Hawaii HAR 4-68 Noxious Weeds for Eradication or Control",
+  "rows_in_data": 78,
+  "urls": [
+   "https://dab.hawaii.gov/pi/files/2013/01/AR-68.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "1992-06-18"
+  ],
+  "date_check": "same",
+  "date_note": "1992-06-18",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "RUNI4",
+    "listed_as": "Rubus niveus",
+    "source_url": "https://dab.hawaii.gov/pi/files/2013/01/AR-68.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "HYSU3",
+    "listed_as": "Hyptis suaveolens",
+    "source_url": "https://dab.hawaii.gov/pi/files/2013/01/AR-68.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "URLO",
+    "listed_as": "Urena lobata",
+    "source_url": "https://dab.hawaii.gov/pi/files/2013/01/AR-68.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "MIFL3",
+    "listed_as": "Miscanthus floridulus",
+    "source_url": "https://dab.hawaii.gov/pi/files/2013/01/AR-68.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "COAR4",
+    "listed_as": "Convolvulus arvensis",
+    "source_url": "https://dab.hawaii.gov/pi/files/2013/01/AR-68.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 21,
+  "state": "IA",
+  "list_name": "Iowa Code § 317.1A Noxious weeds",
+  "rows_in_data": 28,
+  "urls": [
+   "https://www.legis.iowa.gov/docs/code/317.1A.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2027"
+  ],
+  "date_check": "same",
+  "date_note": "2027",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "XAST",
+    "listed_as": "Cocklebur (Xanthium strumarium) annual.",
+    "source_url": "https://www.legis.iowa.gov/docs/code/317.1A.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SOBI2",
+    "listed_as": "Shattercane (Sorghum bicolor) annual.",
+    "source_url": "https://www.legis.iowa.gov/docs/code/317.1A.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ACRE3",
+    "listed_as": "Russian knapweed (Acroptilon repens).",
+    "source_url": "https://www.legis.iowa.gov/docs/code/317.1A.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "AMPA",
+    "listed_as": "Palmer amaranth (Amaranthus palmeri).",
+    "source_url": "https://www.legis.iowa.gov/docs/code/317.1A.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "DACA6",
+    "listed_as": "Wild carrot (Daucus carota) biennial.",
+    "source_url": "https://www.legis.iowa.gov/docs/code/317.1A.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 22,
+  "state": "IA",
+  "list_name": "Iowa DNR Forest Invasive Species Guide",
+  "rows_in_data": 37,
+  "urls": [
+   "https://www.iowadnr.gov/programs-services/forestry-resources/forest-tree-health/invasive-plants"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "CEST8",
+    "listed_as": "Centaurea stoebe L.",
+    "source_url": "https://www.iowadnr.gov/programs-services/forestry-resources/forest-tree-health/invasive-plants",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CORON",
+    "listed_as": "Coronilla L.",
+    "source_url": "https://www.iowadnr.gov/programs-services/forestry-resources/forest-tree-health/invasive-plants",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CIVU",
+    "listed_as": "Cirsium vulgare",
+    "source_url": "https://www.iowadnr.gov/programs-services/forestry-resources/forest-tree-health/invasive-plants",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "POCU6",
+    "listed_as": "Polygonum cuspidatum",
+    "source_url": "https://www.iowadnr.gov/programs-services/forestry-resources/forest-tree-health/invasive-plants",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ELAN",
+    "listed_as": "Elaeagnus angustifolia L.",
+    "source_url": "https://www.iowadnr.gov/programs-services/forestry-resources/forest-tree-health/invasive-plants",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 23,
+  "state": "ID",
+  "list_name": "Idaho IDAPA 02.06.09 § 220 Noxious Weed Designations",
+  "rows_in_data": 71,
+  "urls": [
+   "https://files.dfm.idaho.gov/dfm-admin-website/rules/current/02/020609.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "differs",
+  "date_note": "Section prints (3-15-22), file prints 7-1-26. Ours: not printed",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "SAAE",
+    "listed_as": "Salvia aethiopis",
+    "source_url": "https://files.dfm.idaho.gov/dfm-admin-website/rules/current/02/020609.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CEDI3",
+    "listed_as": "Centaurea diffusa",
+    "source_url": "https://files.dfm.idaho.gov/dfm-admin-website/rules/current/02/020609.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SPART2",
+    "listed_as": "Spartium",
+    "source_url": "https://files.dfm.idaho.gov/dfm-admin-website/rules/current/02/020609.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "HYNI",
+    "listed_as": "Hyoscyamus niger",
+    "source_url": "https://files.dfm.idaho.gov/dfm-admin-website/rules/current/02/020609.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "BUUM",
+    "listed_as": "Butomus umbellatus",
+    "source_url": "https://files.dfm.idaho.gov/dfm-admin-website/rules/current/02/020609.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 24,
+  "state": "IL",
+  "list_name": "17 Ill. Adm. Code § 1100.30 Official List of Exotic Weeds",
+  "rows_in_data": 34,
+  "urls": [
+   "https://www.ilga.gov/ftp/JCAR/AdminCode/017/017011000000300R.html"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "RHAR6",
+    "listed_as": "Rhamnus arguta",
+    "source_url": "https://www.ilga.gov/ftp/JCAR/AdminCode/017/017011000000300R.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "RHJA8",
+    "listed_as": "Rhamnus japonica",
+    "source_url": "https://www.ilga.gov/ftp/JCAR/AdminCode/017/017011000000300R.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "DIPSA",
+    "listed_as": "Dipsacus spp.",
+    "source_url": "https://www.ilga.gov/ftp/JCAR/AdminCode/017/017011000000300R.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CEOR7",
+    "listed_as": "Celastrus orbiculatus",
+    "source_url": "https://www.ilga.gov/ftp/JCAR/AdminCode/017/017011000000300R.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LOMO2",
+    "listed_as": "Lonicera morrowii",
+    "source_url": "https://www.ilga.gov/ftp/JCAR/AdminCode/017/017011000000300R.html",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 25,
+  "state": "IL",
+  "list_name": "8 Ill. Adm. Code § 220.60 Noxious Weeds",
+  "rows_in_data": 8,
+  "urls": [
+   "https://www.ilga.gov/ftp/JCAR/AdminCode/008/008002200000600R.html"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2002-09-23"
+  ],
+  "date_check": "same",
+  "date_note": "2002-09-23",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "CASA3",
+    "listed_as": "a) Marihuana (Cannabis sativa L.);",
+    "source_url": "https://www.ilga.gov/ftp/JCAR/AdminCode/008/008002200000600R.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "AMAR2",
+    "listed_as": "c) Common Ragweed (Ambrosia artemisiifolia L.) within the corporate limits of cities, villages, and incorporated towns;",
+    "source_url": "https://www.ilga.gov/ftp/JCAR/AdminCode/008/008002200000600R.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CIAR4",
+    "listed_as": "d) Canada Thistle (Cirsium arvense);",
+    "source_url": "https://www.ilga.gov/ftp/JCAR/AdminCode/008/008002200000600R.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SOAR2",
+    "listed_as": "e) Perennial Sowthistle (Sonchus arvensis);",
+    "source_url": "https://www.ilga.gov/ftp/JCAR/AdminCode/008/008002200000600R.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CANU4",
+    "listed_as": "f) Musk Thistle (Carduus nutans);",
+    "source_url": "https://www.ilga.gov/ftp/JCAR/AdminCode/008/008002200000600R.html",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 26,
+  "state": "IN",
+  "list_name": "Indiana Invasive Species Council Official Invasive Plant List",
+  "rows_in_data": 121,
+  "urls": [
+   "https://ag.purdue.edu/department/entm/iisc/invasive-plants.html"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2020-04-17"
+  ],
+  "date_check": "same",
+  "date_note": "2020-04-17",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "LIOV",
+    "listed_as": "Ligustrum ovalifolium",
+    "source_url": "https://ag.purdue.edu/department/entm/iisc/invasive-plants.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LAMA15",
+    "listed_as": "Lagarosiphon major",
+    "source_url": "https://ag.purdue.edu/department/entm/iisc/invasive-plants.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SPER",
+    "listed_as": "Sparganium erectum",
+    "source_url": "https://ag.purdue.edu/department/entm/iisc/invasive-plants.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "HYPO3",
+    "listed_as": "Hygrophilia polysperma",
+    "source_url": "https://ag.purdue.edu/department/entm/iisc/invasive-plants.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PEFR4",
+    "listed_as": "Perilla frutescens",
+    "source_url": "https://ag.purdue.edu/department/entm/iisc/invasive-plants.html",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 27,
+  "state": "KS",
+  "list_name": "Kansas K.A.R. 4-8-44 Designation of Noxious Weeds",
+  "rows_in_data": 16,
+  "urls": [
+   "https://sos.ks.gov/publications/Register/Volume-45/Issues/Issue-18/04-30-26-54120.html"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2026-05-15"
+  ],
+  "date_check": "same",
+  "date_note": "2026-05-15",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "COAR4",
+    "listed_as": "Field bindweed, Convolvulus arvensis",
+    "source_url": "https://sos.ks.gov/publications/Register/Volume-45/Issues/Issue-18/04-30-26-54120.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LOMA6",
+    "listed_as": "amur honeysuckle, Lonicera maackii",
+    "source_url": "https://sos.ks.gov/publications/Register/Volume-45/Issues/Issue-18/04-30-26-54120.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SOHA",
+    "listed_as": "Johnsongrass, Sorghum halepense",
+    "source_url": "https://sos.ks.gov/publications/Register/Volume-45/Issues/Issue-18/04-30-26-54120.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ELRE4",
+    "listed_as": "quackgrass, Elymus repens",
+    "source_url": "https://sos.ks.gov/publications/Register/Volume-45/Issues/Issue-18/04-30-26-54120.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CEDI3",
+    "listed_as": "diffuse knapweed, Centaurea diffusa",
+    "source_url": "https://sos.ks.gov/publications/Register/Volume-45/Issues/Issue-18/04-30-26-54120.html",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 28,
+  "state": "KY",
+  "list_name": "Kentucky KRS 176.051 and 603 KAR 3:100 Noxious Weeds and Invasive Plants",
+  "rows_in_data": 12,
+  "urls": [
+   "https://apps.legislature.ky.gov/law/kar/titles/603/003/100/",
+   "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=46641"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2017-06-29",
+   "2022-01-25"
+  ],
+  "date_check": "same",
+  "date_note": "2017-06-29, 2022-01-25",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "ROMU",
+    "listed_as": "Multiflora rose",
+    "source_url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=46641",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "COMA2",
+    "listed_as": "Poison hemlock",
+    "source_url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=46641",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CANU4",
+    "listed_as": "The thistles Cirsium arvense and Carduus nutans, commonly known as Canada thistles and nodding thistles, respectively",
+    "source_url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=46641",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CIAR4",
+    "listed_as": "The thistles Cirsium arvense and Carduus nutans, commonly known as Canada thistles and nodding thistles, respectively",
+    "source_url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=46641",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "DILA4",
+    "listed_as": "Cutleaf teasel",
+    "source_url": "https://apps.legislature.ky.gov/law/kar/titles/603/003/100/",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 29,
+  "state": "KY",
+  "list_name": "Kentucky Noxious Weed Seeds",
+  "rows_in_data": 14,
+  "urls": [
+   "https://www.rs.uky.edu/regulatory/seed/industry/noxious.php"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "CIAR4",
+    "listed_as": "Cirsium arvense",
+    "source_url": "https://www.rs.uky.edu/regulatory/seed/industry/noxious.php",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SOAL",
+    "listed_as": "Sorghum halepenseSorghum almum(and perennial derivatives of these species)",
+    "source_url": "https://www.rs.uky.edu/regulatory/seed/industry/noxious.php",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SEFA",
+    "listed_as": "Setaria faberii",
+    "source_url": "https://www.rs.uky.edu/regulatory/seed/industry/noxious.php",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "RUAC3",
+    "listed_as": "Rumex acetosella",
+    "source_url": "https://www.rs.uky.edu/regulatory/seed/industry/noxious.php",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "AGGI",
+    "listed_as": "Agrostemma githago",
+    "source_url": "https://www.rs.uky.edu/regulatory/seed/industry/noxious.php",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 30,
+  "state": "LA",
+  "list_name": "Louisiana LAC 76:VII.1101 Invasive Noxious Aquatic Plants",
+  "rows_in_data": 32,
+  "urls": [
+   "https://www.doa.la.gov/media/ln5kb5vu/76.docx"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2009-06"
+  ],
+  "date_check": "same",
+  "date_note": "2009-06",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "MOVA",
+    "listed_as": "Monochoria hastata and Monochoria vaginalis (false pickerelweeds)",
+    "source_url": "https://www.doa.la.gov/media/ln5kb5vu/76.docx",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "TRNA",
+    "listed_as": "Trapa natans (water chestnut)",
+    "source_url": "https://www.doa.la.gov/media/ln5kb5vu/76.docx",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "MAMI13",
+    "listed_as": "Marsilea minuta and Marsilea mutica (water clovers)",
+    "source_url": "https://www.doa.la.gov/media/ln5kb5vu/76.docx",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "MYSP2",
+    "listed_as": "Myriophyllum spicatum (Eurasian watermilfoil)",
+    "source_url": "https://www.doa.la.gov/media/ln5kb5vu/76.docx",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "MAMU2",
+    "listed_as": "Marsilea minuta and Marsilea mutica (water clovers)",
+    "source_url": "https://www.doa.la.gov/media/ln5kb5vu/76.docx",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 31,
+  "state": "LA",
+  "list_name": "Louisiana LAC 7:XIII § 109 Noxious Weeds and Seed Limitations",
+  "rows_in_data": 34,
+  "urls": [
+   "https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/RulesAndRegulations/457_Seed%20Regulations.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2018-10"
+  ],
+  "date_check": "same",
+  "date_note": "2018-10",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "PLLA",
+    "listed_as": "Plantago lanceolata",
+    "source_url": "https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/RulesAndRegulations/457_Seed%20Regulations.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "RUMEX",
+    "listed_as": "Rumex spp.",
+    "source_url": "https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/RulesAndRegulations/457_Seed%20Regulations.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "AEIN",
+    "listed_as": "Aeschynomene indica",
+    "source_url": "https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/RulesAndRegulations/457_Seed%20Regulations.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CAHA13",
+    "listed_as": "Cardiospermum halicacabum",
+    "source_url": "https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/RulesAndRegulations/457_Seed%20Regulations.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CASE13",
+    "listed_as": "Calystegia sepium",
+    "source_url": "https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/RulesAndRegulations/457_Seed%20Regulations.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 32,
+  "state": "MD",
+  "list_name": "Maryland Department of Agriculture Noxious Weeds",
+  "rows_in_data": 8,
+  "urls": [
+   "https://mda.maryland.gov/plants-pests/plant-protection-weed-management/noxious-weed-control"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "AMPA",
+    "listed_as": "Palmer amaranth, Amaranthus palmeri, designated in 2020",
+    "source_url": "https://mda.maryland.gov/plants-pests/plant-protection-weed-management/noxious-weed-control",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CANU4",
+    "listed_as": "Musk/knodding thistle, Carduus nutans, designated in 1984",
+    "source_url": "https://mda.maryland.gov/plants-pests/plant-protection-weed-management/noxious-weed-control",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CIAR4",
+    "listed_as": "Canada thistle, Circium arvense, designated in 1984",
+    "source_url": "https://mda.maryland.gov/plants-pests/plant-protection-weed-management/noxious-weed-control",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SOBI2",
+    "listed_as": "Shattercane, Sorghum bicolor, designated in 1987",
+    "source_url": "https://mda.maryland.gov/plants-pests/plant-protection-weed-management/noxious-weed-control",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CAAC",
+    "listed_as": "Plumeless thistle, Carduus acanthoides, designated in 1984",
+    "source_url": "https://mda.maryland.gov/plants-pests/plant-protection-weed-management/noxious-weed-control",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 33,
+  "state": "MD",
+  "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern",
+  "rows_in_data": 243,
+  "urls": [
+   "https://mdinvasives.org/species-of-concern/terrestrial-plants/"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2024-04-18"
+  ],
+  "date_check": "same",
+  "date_note": "2024-04-18",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "LISP10",
+    "listed_as": "Liriope spicata",
+    "source_url": "https://mdinvasives.org/species-of-concern/terrestrial-plants/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CYIR",
+    "listed_as": "Cyperus iria",
+    "source_url": "https://mdinvasives.org/species-of-concern/terrestrial-plants/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "VIOP",
+    "listed_as": "Viburnum opulus",
+    "source_url": "https://mdinvasives.org/species-of-concern/terrestrial-plants/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "HEHE",
+    "listed_as": "Hedera helix",
+    "source_url": "https://mdinvasives.org/species-of-concern/terrestrial-plants/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "BECH",
+    "listed_as": "Iris domestica",
+    "source_url": "https://mdinvasives.org/species-of-concern/terrestrial-plants/",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 34,
+  "state": "ME",
+  "list_name": "Maine CMR 01-001 Chapter 273 Invasive Plant Do Not Sell List",
+  "rows_in_data": 62,
+  "urls": [
+   "https://www1.maine.gov/DACF/php/horticulture/documents/InvasivePlantListHandoutUpdated2024.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "EUAL13",
+    "listed_as": "Euonymus alatus",
+    "source_url": "https://www1.maine.gov/DACF/php/horticulture/documents/InvasivePlantListHandoutUpdated2024.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "GLHE2",
+    "listed_as": "Glechoma hederacea",
+    "source_url": "https://www1.maine.gov/DACF/php/horticulture/documents/InvasivePlantListHandoutUpdated2024.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "RUPH",
+    "listed_as": "Rubus phoenicolasius",
+    "source_url": "https://www1.maine.gov/DACF/php/horticulture/documents/InvasivePlantListHandoutUpdated2024.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "POPE10",
+    "listed_as": "Persicaria perfoliata",
+    "source_url": "https://www1.maine.gov/DACF/php/horticulture/documents/InvasivePlantListHandoutUpdated2024.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LOXY",
+    "listed_as": "Lonicera xylosteum",
+    "source_url": "https://www1.maine.gov/DACF/php/horticulture/documents/InvasivePlantListHandoutUpdated2024.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 35,
+  "state": "MI",
+  "list_name": "Michigan Part 413 Prohibited and Restricted Plant Species",
+  "rows_in_data": 23,
+  "urls": [
+   "https://www.michigan.gov/invasives/id-report/prohibitedrestricted"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "older",
+  "date_note": "Page shows an order dated 5-20-2026 about future additions. Ours: not printed",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "SABI9",
+    "listed_as": "Salvinia molesta, auriculata, biloba, or herzogii",
+    "source_url": "https://www.michigan.gov/invasives/id-report/prohibitedrestricted",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LYSA2",
+    "listed_as": "Lythrum salicaria",
+    "source_url": "https://www.michigan.gov/invasives/id-report/prohibitedrestricted",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LAMA15",
+    "listed_as": "Lagarosiphon major",
+    "source_url": "https://www.michigan.gov/invasives/id-report/prohibitedrestricted",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "POCU6",
+    "listed_as": "Fallopia japonica",
+    "source_url": "https://www.michigan.gov/invasives/id-report/prohibitedrestricted",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "MYSP2",
+    "listed_as": "Myriophyllum spicatum",
+    "source_url": "https://www.michigan.gov/invasives/id-report/prohibitedrestricted",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 36,
+  "state": "MI",
+  "list_name": "Michigan Seed Law Noxious Weeds",
+  "rows_in_data": 38,
+  "urls": [
+   "https://www.michigan.gov/mdard/-/media/Project/Websites/mdard/documents/pesticide-plant-pest/planthealth/michigan_prohibited_and_restricted_weeds.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "DAST",
+    "listed_as": "Datura stramonium........................................................................................................ jimsonweed",
+    "source_url": "https://www.michigan.gov/mdard/-/media/Project/Websites/mdard/documents/pesticide-plant-pest/planthealth/michigan_prohibited_and_restricted_weeds.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CASES",
+    "listed_as": "Convolvulus sepium ................................................................................................ hedge bindweed",
+    "source_url": "https://www.michigan.gov/mdard/-/media/Project/Websites/mdard/documents/pesticide-plant-pest/planthealth/michigan_prohibited_and_restricted_weeds.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ELRE4",
+    "listed_as": "Agropyron repens (synonym Elytrigia repens) ...............................................................quackgrass",
+    "source_url": "https://www.michigan.gov/mdard/-/media/Project/Websites/mdard/documents/pesticide-plant-pest/planthealth/michigan_prohibited_and_restricted_weeds.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CANU4",
+    "listed_as": "Carduus nutans .............................................................................................................. musk thistle",
+    "source_url": "https://www.michigan.gov/mdard/-/media/Project/Websites/mdard/documents/pesticide-plant-pest/planthealth/michigan_prohibited_and_restricted_weeds.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SODU",
+    "listed_as": "Solanum dulcamara ................................................................................................bitter nightshade",
+    "source_url": "https://www.michigan.gov/mdard/-/media/Project/Websites/mdard/documents/pesticide-plant-pest/planthealth/michigan_prohibited_and_restricted_weeds.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 37,
+  "state": "MN",
+  "list_name": "Minnesota Department of Agriculture Noxious Weed List",
+  "rows_in_data": 62,
+  "urls": [
+   "https://www.lrl.mn.gov/docs/2026/mandated/260239.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2026-01-30"
+  ],
+  "date_check": "same",
+  "date_note": "2026-01-30",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "PEHY",
+    "listed_as": "Common butterbur – Petasites hybridus (L.) G. Gaertn., B. Mey, & Scherb.",
+    "source_url": "https://www.lrl.mn.gov/docs/2026/mandated/260239.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ROMU",
+    "listed_as": "Multiflora rose – Rosa multiflora Thunb.",
+    "source_url": "https://www.lrl.mn.gov/docs/2026/mandated/260239.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PEJA3",
+    "listed_as": "Giant butterbur – Petasites japonicus (Siebold & Zucc.) Maxim.",
+    "source_url": "https://www.lrl.mn.gov/docs/2026/mandated/260239.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "FRAL4",
+    "listed_as": "Glossy buckthorn (all cultivars) – Frangula alnus Mill.",
+    "source_url": "https://www.lrl.mn.gov/docs/2026/mandated/260239.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CEST8",
+    "listed_as": "Spotted knapweed – Centaurea stoebe L. ssp. micranthos (Gugler) Hayek",
+    "source_url": "https://www.lrl.mn.gov/docs/2026/mandated/260239.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 38,
+  "state": "MN",
+  "list_name": "Minnesota Invasive Species Advisory Council Ratings",
+  "rows_in_data": 311,
+  "urls": [
+   "https://www.mninvasives.org/s/Spreadsheet-of-species-ratings.xlsx"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "INBR",
+    "listed_as": "Inula britannica",
+    "source_url": "https://www.mninvasives.org/s/Spreadsheet-of-species-ratings.xlsx",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "GLHE2",
+    "listed_as": "Glechoma hederacea",
+    "source_url": "https://www.mninvasives.org/s/Spreadsheet-of-species-ratings.xlsx",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ELRE4",
+    "listed_as": "Elytrigia repens",
+    "source_url": "https://www.mninvasives.org/s/Spreadsheet-of-species-ratings.xlsx",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "GYPA",
+    "listed_as": "Gypsophila paniculata",
+    "source_url": "https://www.mninvasives.org/s/Spreadsheet-of-species-ratings.xlsx",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ALPE4",
+    "listed_as": "Alliaria petiolata",
+    "source_url": "https://www.mninvasives.org/s/Spreadsheet-of-species-ratings.xlsx",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 39,
+  "state": "MO",
+  "list_name": "Missouri Department of Agriculture Noxious Weed List",
+  "rows_in_data": 12,
+  "urls": [
+   "https://agriculture.mo.gov/plants/pests/noxiousweedlist.php"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "LYSA2",
+    "listed_as": "Lythrum salicaria L.",
+    "source_url": "https://agriculture.mo.gov/plants/pests/noxiousweedlist.php",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PUMO",
+    "listed_as": "Pueraria montana [Lour.] Merr.",
+    "source_url": "https://agriculture.mo.gov/plants/pests/noxiousweedlist.php",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SOHA",
+    "listed_as": "Sorghum halepense L.",
+    "source_url": "https://agriculture.mo.gov/plants/pests/noxiousweedlist.php",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CANU4",
+    "listed_as": "Carduus nutans L.",
+    "source_url": "https://agriculture.mo.gov/plants/pests/noxiousweedlist.php",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ROMU",
+    "listed_as": "Rosa multiflora Thunb. ex Murr.",
+    "source_url": "https://agriculture.mo.gov/plants/pests/noxiousweedlist.php",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 40,
+  "state": "MO",
+  "list_name": "Missouri Invasive Plant Council Top 25 Statewide Invasive Plants",
+  "rows_in_data": 26,
+  "urls": [
+   "https://moinvasives.org/wp-content/uploads/2023/04/MO-Top-Overall-Invasives_Flyer_reduced.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "SCAR7",
+    "listed_as": "Festuca arundinacea",
+    "source_url": "https://moinvasives.org/wp-content/uploads/2023/04/MO-Top-Overall-Invasives_Flyer_reduced.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PHAR3",
+    "listed_as": "Phalaris arundinacea",
+    "source_url": "https://moinvasives.org/wp-content/uploads/2023/04/MO-Top-Overall-Invasives_Flyer_reduced.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "POCR3",
+    "listed_as": "Potamogeton crispus",
+    "source_url": "https://moinvasives.org/wp-content/uploads/2023/04/MO-Top-Overall-Invasives_Flyer_reduced.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "HUJA",
+    "listed_as": "Humulus japonicus",
+    "source_url": "https://moinvasives.org/wp-content/uploads/2023/04/MO-Top-Overall-Invasives_Flyer_reduced.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LOJA",
+    "listed_as": "Lonicera japonica",
+    "source_url": "https://moinvasives.org/wp-content/uploads/2023/04/MO-Top-Overall-Invasives_Flyer_reduced.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 41,
+  "state": "MS",
+  "list_name": "Mississippi BPI Rule 136.01 Noxious Weed List",
+  "rows_in_data": 10,
+  "urls": [
+   "https://agnet.mdac.ms.gov/agManage/uploads/1631.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2018-12-28"
+  ],
+  "date_check": "same",
+  "date_note": "2018-12-28",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "SAMO5",
+    "listed_as": "Salvinia molesta",
+    "source_url": "https://agnet.mdac.ms.gov/agManage/uploads/1631.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "IMBR",
+    "listed_as": "Imperata braziliensis",
+    "source_url": "https://agnet.mdac.ms.gov/agManage/uploads/1631.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PARE3",
+    "listed_as": "Panicum repens",
+    "source_url": "https://agnet.mdac.ms.gov/agManage/uploads/1631.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "HYVE3",
+    "listed_as": "Hydrilla verticillata",
+    "source_url": "https://agnet.mdac.ms.gov/agManage/uploads/1631.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "COBE2",
+    "listed_as": "Commelina benghalensis",
+    "source_url": "https://agnet.mdac.ms.gov/agManage/uploads/1631.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 42,
+  "state": "MT",
+  "list_name": "Montana Invasive Species to Watch",
+  "rows_in_data": 4,
+  "urls": [
+   "https://invasivespecies.mt.gov/Montanas-Invasive-Species-to-Watch_2024.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "TAMAR2",
+    "listed_as": "Tamarix spp.",
+    "source_url": "https://invasivespecies.mt.gov/Montanas-Invasive-Species-to-Watch_2024.pdf",
+    "result": "cant_check",
+    "why": "The common name is on the page. No scientific name is printed there."
+   },
+   {
+    "usda_symbol": "BUUM",
+    "listed_as": "Butomus umbellatus",
+    "source_url": "https://invasivespecies.mt.gov/Montanas-Invasive-Species-to-Watch_2024.pdf",
+    "result": "cant_check",
+    "why": "The common name is on the page. No scientific name is printed there."
+   },
+   {
+    "usda_symbol": "CHJU",
+    "listed_as": "Chondrilla juncea",
+    "source_url": "https://invasivespecies.mt.gov/Montanas-Invasive-Species-to-Watch_2024.pdf",
+    "result": "cant_check",
+    "why": "The common name is on the page. No scientific name is printed there."
+   },
+   {
+    "usda_symbol": "VEDU",
+    "listed_as": "Ventenata dubia",
+    "source_url": "https://invasivespecies.mt.gov/Montanas-Invasive-Species-to-Watch_2024.pdf",
+    "result": "cant_check",
+    "why": "The common name is on the page. No scientific name is printed there."
+   }
+  ]
+ },
+ {
+  "n": 43,
+  "state": "MT",
+  "list_name": "Montana Noxious Weed List",
+  "rows_in_data": 38,
+  "urls": [
+   "https://agr.mt.gov/_docs/weeds-docs/2019-Montana-Noxious-Weed-List.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2019-06-21"
+  ],
+  "date_check": "same",
+  "date_note": "2019-06-21",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "ECVU",
+    "listed_as": "Echium vulgare",
+    "source_url": "https://agr.mt.gov/_docs/weeds-docs/2019-Montana-Noxious-Weed-List.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LEVU",
+    "listed_as": "Leucanthemum vulgare",
+    "source_url": "https://agr.mt.gov/_docs/weeds-docs/2019-Montana-Noxious-Weed-List.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "BEIN2",
+    "listed_as": "Berteroa incana",
+    "source_url": "https://agr.mt.gov/_docs/weeds-docs/2019-Montana-Noxious-Weed-List.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ACRE3",
+    "listed_as": "Acroptilon repens",
+    "source_url": "https://agr.mt.gov/_docs/weeds-docs/2019-Montana-Noxious-Weed-List.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ISTI",
+    "listed_as": "Isatis tinctoria",
+    "source_url": "https://agr.mt.gov/_docs/weeds-docs/2019-Montana-Noxious-Weed-List.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 44,
+  "state": "MT",
+  "list_name": "Montana Priority 3 Regulated Plants",
+  "rows_in_data": 5,
+  "urls": [
+   "https://agr.mt.gov/_docs/weeds-docs/2019-Montana-Noxious-Weed-List.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2019-06-21"
+  ],
+  "date_check": "same",
+  "date_note": "2019-06-21",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "MYAQ2",
+    "listed_as": "Myriophyllum aquaticum",
+    "source_url": "https://agr.mt.gov/_docs/weeds-docs/2019-Montana-Noxious-Weed-List.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "HYVE3",
+    "listed_as": "Hydrilla verticillata",
+    "source_url": "https://agr.mt.gov/_docs/weeds-docs/2019-Montana-Noxious-Weed-List.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "BRTE",
+    "listed_as": "Bromus tectorum",
+    "source_url": "https://agr.mt.gov/_docs/weeds-docs/2019-Montana-Noxious-Weed-List.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ELAN",
+    "listed_as": "Elaeagnus angustifolia",
+    "source_url": "https://agr.mt.gov/_docs/weeds-docs/2019-Montana-Noxious-Weed-List.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "EGDE",
+    "listed_as": "Egeria densa",
+    "source_url": "https://agr.mt.gov/_docs/weeds-docs/2019-Montana-Noxious-Weed-List.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 45,
+  "state": "NC",
+  "list_name": "North Carolina Native Plant Society Invasive Plants List",
+  "rows_in_data": 239,
+  "urls": [
+   "https://ncwildflower.org/wp-content/uploads/ncnps-invasive-plant-list-20231107-3.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2023-11-07"
+  ],
+  "date_check": "same",
+  "date_note": "2023-11-07",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "COES",
+    "listed_as": "Colocasia esculenta",
+    "source_url": "https://ncwildflower.org/wp-content/uploads/ncnps-invasive-plant-list-20231107-3.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "POCR3",
+    "listed_as": "Potamogeton crispus",
+    "source_url": "https://ncwildflower.org/wp-content/uploads/ncnps-invasive-plant-list-20231107-3.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CESTM",
+    "listed_as": "Centaurea stoebe ssp. micranthos",
+    "source_url": "https://ncwildflower.org/wp-content/uploads/ncnps-invasive-plant-list-20231107-3.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "TOAR",
+    "listed_as": "Torilis helvetica",
+    "source_url": "https://ncwildflower.org/wp-content/uploads/ncnps-invasive-plant-list-20231107-3.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "STAS2",
+    "listed_as": "Striga asiatica",
+    "source_url": "https://ncwildflower.org/wp-content/uploads/ncnps-invasive-plant-list-20231107-3.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 46,
+  "state": "NC",
+  "list_name": "North Carolina Plant Industry Noxious Weeds List",
+  "rows_in_data": 129,
+  "urls": [
+   "https://www.ncagr.gov/plant-industry-noxious-weeds-list"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "AEGIN",
+    "listed_as": "Aeginetia spp.",
+    "source_url": "https://www.ncagr.gov/plant-industry-noxious-weeds-list",
+    "result": "pass",
+    "why": "Named by reference: the page takes in the federal list (7 CFR 360.200), and the plant is on it."
+   },
+   {
+    "usda_symbol": "MIPE2",
+    "listed_as": "Mimosa pigra",
+    "source_url": "https://www.ncagr.gov/plant-industry-noxious-weeds-list",
+    "result": "pass",
+    "why": "Named by reference: the page takes in the federal list (7 CFR 360.200), and the plant is on it."
+   },
+   {
+    "usda_symbol": "GAOF",
+    "listed_as": "Galega officinalis",
+    "source_url": "https://www.ncagr.gov/plant-industry-noxious-weeds-list",
+    "result": "pass",
+    "why": "Named by reference: the page takes in the federal list (7 CFR 360.200), and the plant is on it."
+   },
+   {
+    "usda_symbol": "ORLO3",
+    "listed_as": "Oryza longistaminata",
+    "source_url": "https://www.ncagr.gov/plant-industry-noxious-weeds-list",
+    "result": "pass",
+    "why": "Named by reference: the page takes in the federal list (7 CFR 360.200), and the plant is on it."
+   },
+   {
+    "usda_symbol": "PRSE5",
+    "listed_as": "Prosopis sericantha",
+    "source_url": "https://www.ncagr.gov/plant-industry-noxious-weeds-list",
+    "result": "pass",
+    "why": "Named by reference: the page takes in the federal list (7 CFR 360.200), and the plant is on it."
+   }
+  ]
+ },
+ {
+  "n": 47,
+  "state": "ND",
+  "list_name": "North Dakota Game and Fish Aquatic Nuisance Species — Plants",
+  "rows_in_data": 5,
+  "urls": [
+   "https://gf.nd.gov/ans/species"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "NAMI",
+    "listed_as": "Najas minor",
+    "source_url": "https://gf.nd.gov/ans/species",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "EGDE",
+    "listed_as": "Egeria densa",
+    "source_url": "https://gf.nd.gov/ans/species",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "BUUM",
+    "listed_as": "Butomus umbellatus",
+    "source_url": "https://gf.nd.gov/ans/species",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "POCR3",
+    "listed_as": "Potamogeton crispus",
+    "source_url": "https://gf.nd.gov/ans/species",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "MYSP2",
+    "listed_as": "Myriophyllum spicatum",
+    "source_url": "https://gf.nd.gov/ans/species",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 48,
+  "state": "ND",
+  "list_name": "North Dakota Noxious Weed List",
+  "rows_in_data": 13,
+  "urls": [
+   "https://www.ndda.nd.gov/sites/www/files/documents/files/2025%20Noxious%20Weeds%20Book.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2025-07"
+  ],
+  "date_check": "same",
+  "date_note": "2025-07",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "CIAR4",
+    "listed_as": "Cirsium arvense (L.) Scop.",
+    "source_url": "https://www.ndda.nd.gov/sites/www/files/documents/files/2025%20Noxious%20Weeds%20Book.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "AMPA",
+    "listed_as": "Amaranthus palmeri",
+    "source_url": "https://www.ndda.nd.gov/sites/www/files/documents/files/2025%20Noxious%20Weeds%20Book.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LIVU2",
+    "listed_as": "Linaria vulgaris",
+    "source_url": "https://www.ndda.nd.gov/sites/www/files/documents/files/2025%20Noxious%20Weeds%20Book.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CYOF",
+    "listed_as": "Cynoglossum officinale L.",
+    "source_url": "https://www.ndda.nd.gov/sites/www/files/documents/files/2025%20Noxious%20Weeds%20Book.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "EUES",
+    "listed_as": "Euphorbia esula L.",
+    "source_url": "https://www.ndda.nd.gov/sites/www/files/documents/files/2025%20Noxious%20Weeds%20Book.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 49,
+  "state": "NE",
+  "list_name": "25 NAC 10 § 001 Designation and Publication of Noxious Weeds",
+  "rows_in_data": 11,
+  "urls": [
+   "https://nda.nebraska.gov/regulations/plant/NoxiousWeedRegulations.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2012-04-26"
+  ],
+  "date_check": "same",
+  "date_note": "2012-04-26",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "CEDI3",
+    "listed_as": "Centaurea diffusa Lam.",
+    "source_url": "https://nda.nebraska.gov/regulations/plant/NoxiousWeedRegulations.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LYSA2",
+    "listed_as": "Lythrum salicaria L.",
+    "source_url": "https://nda.nebraska.gov/regulations/plant/NoxiousWeedRegulations.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "POCU6",
+    "listed_as": "Fallopia japonica",
+    "source_url": "https://nda.nebraska.gov/regulations/plant/NoxiousWeedRegulations.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CESTM",
+    "listed_as": "Centaurea maculosa Lam.",
+    "source_url": "https://nda.nebraska.gov/regulations/plant/NoxiousWeedRegulations.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CIAR4",
+    "listed_as": "Cirsium arvense (L.) Scop.",
+    "source_url": "https://nda.nebraska.gov/regulations/plant/NoxiousWeedRegulations.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 50,
+  "state": "NE",
+  "list_name": "Nebraska Invasive Species Council Terrestrial Invasive Plant Species List",
+  "rows_in_data": 83,
+  "urls": [
+   "https://www.unl.edu/ianr/snr/nebraska-cooperative-fish-wildlife-research-unit/invasive-species/sites/unl.edu.ianr.snr.nebraska-cooperative-fish-wildlife-research-unit.invasive-species/files/media/file/20251028_TIPList.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2025-10-28"
+  ],
+  "date_check": "same",
+  "date_note": "2025-10-28",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "AGGI2",
+    "listed_as": "Agrostis gigantean",
+    "source_url": "https://www.unl.edu/ianr/snr/nebraska-cooperative-fish-wildlife-research-unit/invasive-species/sites/unl.edu.ianr.snr.nebraska-cooperative-fish-wildlife-research-unit.invasive-species/files/media/file/20251028_TIPList.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "COAR4",
+    "listed_as": "Convolvulus arvensis",
+    "source_url": "https://www.unl.edu/ianr/snr/nebraska-cooperative-fish-wildlife-research-unit/invasive-species/sites/unl.edu.ianr.snr.nebraska-cooperative-fish-wildlife-research-unit.invasive-species/files/media/file/20251028_TIPList.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CADR",
+    "listed_as": "Cardaria draba",
+    "source_url": "https://www.unl.edu/ianr/snr/nebraska-cooperative-fish-wildlife-research-unit/invasive-species/sites/unl.edu.ianr.snr.nebraska-cooperative-fish-wildlife-research-unit.invasive-species/files/media/file/20251028_TIPList.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "TACA8",
+    "listed_as": "Taeniatherum caput-medusae",
+    "source_url": "https://www.unl.edu/ianr/snr/nebraska-cooperative-fish-wildlife-research-unit/invasive-species/sites/unl.edu.ianr.snr.nebraska-cooperative-fish-wildlife-research-unit.invasive-species/files/media/file/20251028_TIPList.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "BOIS",
+    "listed_as": "Bothriochloa ischaemum",
+    "source_url": "https://www.unl.edu/ianr/snr/nebraska-cooperative-fish-wildlife-research-unit/invasive-species/sites/unl.edu.ianr.snr.nebraska-cooperative-fish-wildlife-research-unit.invasive-species/files/media/file/20251028_TIPList.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 51,
+  "state": "NH",
+  "list_name": "New Hampshire Agr 3802.01 Prohibited Plant Species",
+  "rows_in_data": 34,
+  "urls": [
+   "https://gc.nh.gov/rules/state_agencies/agr3800.html"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:03 PST",
+  "date_in_data": [
+   "2017-01-09"
+  ],
+  "date_check": "same",
+  "date_note": "2017-01-09",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "CEOR7",
+    "listed_as": "Celastrus orbiculatus Thunb.",
+    "source_url": "https://gc.nh.gov/rules/state_agencies/agr3800.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PUMOL",
+    "listed_as": "Pueraria montana (Lour.) Merr. var. lobata (Willd.) Maesen & S. Almeida",
+    "source_url": "https://gc.nh.gov/rules/state_agencies/agr3800.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LOBE",
+    "listed_as": "Lonicera ×bella Zabel*",
+    "source_url": "https://gc.nh.gov/rules/state_agencies/agr3800.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "AIAL",
+    "listed_as": "Ailanthus altissima (P. Mill.) Swingle",
+    "source_url": "https://gc.nh.gov/rules/state_agencies/agr3800.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "IMGL",
+    "listed_as": "Impatiens glandulifera Royle",
+    "source_url": "https://gc.nh.gov/rules/state_agencies/agr3800.html",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 52,
+  "state": "NJ",
+  "list_name": "New Jersey Noxious Weed Seed Regulations",
+  "rows_in_data": 23,
+  "urls": [
+   "https://www.nj.gov/agriculture/divisions/pi/prog/noxious.shtml"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "HOLA",
+    "listed_as": "Velvetgrass - Holcus lanatus",
+    "source_url": "https://www.nj.gov/agriculture/divisions/pi/prog/noxious.shtml",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ALCA3",
+    "listed_as": "Wild onion - Allium canadense",
+    "source_url": "https://www.nj.gov/agriculture/divisions/pi/prog/noxious.shtml",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ANCR2",
+    "listed_as": "Spurred anoda - Anoda cristata",
+    "source_url": "https://www.nj.gov/agriculture/divisions/pi/prog/noxious.shtml",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CYDA",
+    "listed_as": "Bermuda grass - Cynodon dactylon",
+    "source_url": "https://www.nj.gov/agriculture/divisions/pi/prog/noxious.shtml",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SORGH2",
+    "listed_as": "Johnsongrass, perennial sweet Sudangrass, Sorghum almum, and hybrids derived therefrom - Sorghum spp., perennial",
+    "source_url": "https://www.nj.gov/agriculture/divisions/pi/prog/noxious.shtml",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 53,
+  "state": "NJ",
+  "list_name": "New Jersey Prohibited Invasive Plant List",
+  "rows_in_data": 28,
+  "urls": [
+   "https://nj.gov/agriculture/divisions/pi/prog/InvasivePlants.shtml"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "No list date. The law passed January 8, 2026",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "WISI",
+    "listed_as": "Wisteria sinensis",
+    "source_url": "https://nj.gov/agriculture/divisions/pi/prog/InvasivePlants.shtml",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "EUAL13",
+    "listed_as": "Euonymus alatus",
+    "source_url": "https://nj.gov/agriculture/divisions/pi/prog/InvasivePlants.shtml",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CLTE4",
+    "listed_as": "Clematis terniflora",
+    "source_url": "https://nj.gov/agriculture/divisions/pi/prog/InvasivePlants.shtml",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "HUJA",
+    "listed_as": "Humulus japonicas",
+    "source_url": "https://nj.gov/agriculture/divisions/pi/prog/InvasivePlants.shtml",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "AREL8",
+    "listed_as": "Aralia elata",
+    "source_url": "https://nj.gov/agriculture/divisions/pi/prog/InvasivePlants.shtml",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 54,
+  "state": "NM",
+  "list_name": "New Mexico Noxious Weed List",
+  "rows_in_data": 40,
+  "urls": [
+   "https://nmdeptag.nmsu.edu/media/pdf/noxious-weed-memo-and-list-june-2020.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "2020-06"
+  ],
+  "date_check": "same",
+  "date_note": "2020-06",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "CEME2",
+    "listed_as": "Centaurea melitensis",
+    "source_url": "https://nmdeptag.nmsu.edu/media/pdf/noxious-weed-memo-and-list-june-2020.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "POCR3",
+    "listed_as": "Potamogeton crispus",
+    "source_url": "https://nmdeptag.nmsu.edu/media/pdf/noxious-weed-memo-and-list-june-2020.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "HYVE3",
+    "listed_as": "Hydrilla verticllata",
+    "source_url": "https://nmdeptag.nmsu.edu/media/pdf/noxious-weed-memo-and-list-june-2020.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CANU4",
+    "listed_as": "Carduus nutans",
+    "source_url": "https://nmdeptag.nmsu.edu/media/pdf/noxious-weed-memo-and-list-june-2020.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "TAMAR2",
+    "listed_as": "Tamarix spp.",
+    "source_url": "https://nmdeptag.nmsu.edu/media/pdf/noxious-weed-memo-and-list-june-2020.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 55,
+  "state": "NM",
+  "list_name": "New Mexico Noxious Weed Watch List",
+  "rows_in_data": 5,
+  "urls": [
+   "https://nmdeptag.nmsu.edu/media/pdf/noxious-weed-memo-and-list-june-2020.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "2020-06"
+  ],
+  "date_check": "same",
+  "date_note": "2020-06",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "CENI3",
+    "listed_as": "Centaurea pratensis",
+    "source_url": "https://nmdeptag.nmsu.edu/media/pdf/noxious-weed-memo-and-list-june-2020.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "BOIS",
+    "listed_as": "Bothriochloa ischaemum",
+    "source_url": "https://nmdeptag.nmsu.edu/media/pdf/noxious-weed-memo-and-list-june-2020.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "EUMY2",
+    "listed_as": "Euphorbia myrsinites",
+    "source_url": "https://nmdeptag.nmsu.edu/media/pdf/noxious-weed-memo-and-list-june-2020.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "COSE4",
+    "listed_as": "Cortaderia sellonana",
+    "source_url": "https://nmdeptag.nmsu.edu/media/pdf/noxious-weed-memo-and-list-june-2020.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PESE3",
+    "listed_as": "Pennisetum setaceum",
+    "source_url": "https://nmdeptag.nmsu.edu/media/pdf/noxious-weed-memo-and-list-june-2020.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 56,
+  "state": "NV",
+  "list_name": "Nevada Noxious Weed List by Category",
+  "rows_in_data": 54,
+  "urls": [
+   "https://agri.nv.gov/uploadedFiles/agrinvgov/Content/Plant/Noxious_Weeds/Documents/NVNoxiousWeedList_by%20category_2012.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "2025-01-02"
+  ],
+  "date_check": "same",
+  "date_note": "2025-01-02",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "BUUM",
+    "listed_as": "Butomus umbellatus",
+    "source_url": "https://agri.nv.gov/uploadedFiles/agrinvgov/Content/Plant/Noxious_Weeds/Documents/NVNoxiousWeedList_by%20category_2012.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "VEDU",
+    "listed_as": "Ventenata dubia",
+    "source_url": "https://agri.nv.gov/uploadedFiles/agrinvgov/Content/Plant/Noxious_Weeds/Documents/NVNoxiousWeedList_by%20category_2012.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "TRTE",
+    "listed_as": "Tribulus terrestris",
+    "source_url": "https://agri.nv.gov/uploadedFiles/agrinvgov/Content/Plant/Noxious_Weeds/Documents/NVNoxiousWeedList_by%20category_2012.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CIMA2",
+    "listed_as": "Cicuta maculata",
+    "source_url": "https://agri.nv.gov/uploadedFiles/agrinvgov/Content/Plant/Noxious_Weeds/Documents/NVNoxiousWeedList_by%20category_2012.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ZYFA",
+    "listed_as": "Zygophyllum fabago",
+    "source_url": "https://agri.nv.gov/uploadedFiles/agrinvgov/Content/Plant/Noxious_Weeds/Documents/NVNoxiousWeedList_by%20category_2012.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 57,
+  "state": "NY",
+  "list_name": "6 NYCRR Part 575 Prohibited and Regulated Invasive Species",
+  "rows_in_data": 74,
+  "urls": [
+   "https://extapps.dec.ny.gov/docs/lands_forests_pdf/islist.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "2014-09-10"
+  ],
+  "date_check": "same",
+  "date_note": "2014-09-10",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "IMCY",
+    "listed_as": "Imperata cylindrica (I. arundinacea, Lagurus cylindricus), Cogon Grass",
+    "source_url": "https://extapps.dec.ny.gov/docs/lands_forests_pdf/islist.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ARVU",
+    "listed_as": "Artemisia vulgaris, Mugwort",
+    "source_url": "https://extapps.dec.ny.gov/docs/lands_forests_pdf/islist.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "EUCY2",
+    "listed_as": "Euphorbia cyparissias, Cypress Spurge",
+    "source_url": "https://extapps.dec.ny.gov/docs/lands_forests_pdf/islist.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ALPE4",
+    "listed_as": "Alliaria petiolata, Garlic Mustard",
+    "source_url": "https://extapps.dec.ny.gov/docs/lands_forests_pdf/islist.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "MYHE2",
+    "listed_as": "Myriophyllum heterophyllum, Broadleaf Water-milfoil",
+    "source_url": "https://extapps.dec.ny.gov/docs/lands_forests_pdf/islist.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 58,
+  "state": "OH",
+  "list_name": "Ohio Administrative Code 901:5-30-01 Invasive plant species",
+  "rows_in_data": 63,
+  "urls": [
+   "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/901/5/30/901$5-30-01_20230213.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "2023-02-13"
+  ],
+  "date_check": "same",
+  "date_note": "2023-02-13",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "ELUM",
+    "listed_as": "Elaeagnus umbellata",
+    "source_url": "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/901/5/30/901$5-30-01_20230213.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ALPE4",
+    "listed_as": "Alliaria petiolata",
+    "source_url": "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/901/5/30/901$5-30-01_20230213.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "MOAL",
+    "listed_as": "Morus alba",
+    "source_url": "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/901/5/30/901$5-30-01_20230213.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SAFR",
+    "listed_as": "Salix fragilis",
+    "source_url": "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/901/5/30/901$5-30-01_20230213.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "MAQU",
+    "listed_as": "Marsilea guadrifolia",
+    "source_url": "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/901/5/30/901$5-30-01_20230213.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 59,
+  "state": "OH",
+  "list_name": "Ohio Administrative Code 901:5-37-01 Prohibited noxious weeds",
+  "rows_in_data": 30,
+  "urls": [
+   "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/901/5/37/901$5-37-01_20250216.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "2025-02-16"
+  ],
+  "date_check": "same",
+  "date_note": "2025-02-16",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "SOAL",
+    "listed_as": "Sorghum x almum",
+    "source_url": "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/901/5/37/901$5-37-01_20250216.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "NATR3",
+    "listed_as": "Nassella trichotoma",
+    "source_url": "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/901/5/37/901$5-37-01_20250216.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CEST8",
+    "listed_as": "Centaurea stoebe",
+    "source_url": "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/901/5/37/901$5-37-01_20250216.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CIAR4",
+    "listed_as": "Cirsium arvense",
+    "source_url": "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/901/5/37/901$5-37-01_20250216.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "AMTU",
+    "listed_as": "Amaranthus tuberculatus",
+    "source_url": "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/901/5/37/901$5-37-01_20250216.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 60,
+  "state": "OH",
+  "list_name": "Ohio Invasive Plants Council Plant Assessment Results",
+  "rows_in_data": 72,
+  "urls": [
+   "https://www.oipc.info/list-of-assessed-species.html"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "fail",
+  "sample": [
+   {
+    "usda_symbol": "CEST8",
+    "listed_as": "Centaurea stoebe",
+    "source_url": "https://www.oipc.info/list-of-assessed-species.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PATO2",
+    "listed_as": "Paulownia tomentosa",
+    "source_url": "https://www.oipc.info/list-of-assessed-species.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PHAU7",
+    "listed_as": "Phragmites australis",
+    "source_url": "https://www.oipc.info/list-of-assessed-species.html",
+    "result": "fail",
+    "why": "The list prints Phragmites australis subsp. australis. Our row says the whole species."
+   },
+   {
+    "usda_symbol": "ELAN",
+    "listed_as": "Elaeagnus angustifolia",
+    "source_url": "https://www.oipc.info/list-of-assessed-species.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LYSA2",
+    "listed_as": "Lythrum salicaria",
+    "source_url": "https://www.oipc.info/list-of-assessed-species.html",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 61,
+  "state": "OK",
+  "list_name": "Oklahoma Noxious Weed Law and Rules",
+  "rows_in_data": 3,
+  "urls": [
+   "https://ag.ok.gov/wp-content/uploads/2020/11/Oklahoma-Noxious-Weed-Law.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "CANU4",
+    "listed_as": "Carduus nutans L.",
+    "source_url": "https://ag.ok.gov/wp-content/uploads/2020/11/Oklahoma-Noxious-Weed-Law.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CIAR4",
+    "listed_as": "Cirsium arvense",
+    "source_url": "https://ag.ok.gov/wp-content/uploads/2020/11/Oklahoma-Noxious-Weed-Law.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ONAC",
+    "listed_as": "Onopordum acanthium L.",
+    "source_url": "https://ag.ok.gov/wp-content/uploads/2020/11/Oklahoma-Noxious-Weed-Law.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 62,
+  "state": "OR",
+  "list_name": "Oregon Noxious Weed Policy and Classification",
+  "rows_in_data": 135,
+  "urls": [
+   "https://www.oregon.gov/oda/Documents/Publications/Weeds/NoxiousWeedPolicyClassification.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "2026"
+  ],
+  "date_check": "same",
+  "date_note": "2026",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "SPAL",
+    "listed_as": "Spartina alterniflora",
+    "source_url": "https://www.oregon.gov/oda/Documents/Publications/Weeds/NoxiousWeedPolicyClassification.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CEIB",
+    "listed_as": "Centaurea Iberica",
+    "source_url": "https://www.oregon.gov/oda/Documents/Publications/Weeds/NoxiousWeedPolicyClassification.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "NYPE",
+    "listed_as": "Nymphoides peltata",
+    "source_url": "https://www.oregon.gov/oda/Documents/Publications/Weeds/NoxiousWeedPolicyClassification.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "IRPS",
+    "listed_as": "Iris pseudacorus",
+    "source_url": "https://www.oregon.gov/oda/Documents/Publications/Weeds/NoxiousWeedPolicyClassification.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CEST8",
+    "listed_as": "Centaurea stoebe (C. maculosa)",
+    "source_url": "https://www.oregon.gov/oda/Documents/Publications/Weeds/NoxiousWeedPolicyClassification.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 63,
+  "state": "PA",
+  "list_name": "PISC Invasive Plant List 2021",
+  "rows_in_data": 142,
+  "urls": [
+   "https://www.pa.gov/content/dam/copapwp-pagov/en/pda/documents/plants_land_water/plantindustry/gisc/documents/PISC%20Full%20Plant%20Priority%20List.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "2021"
+  ],
+  "date_check": "same",
+  "date_note": "2021",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "ANSY",
+    "listed_as": "Anthriscus sylvestris",
+    "source_url": "https://www.pa.gov/content/dam/copapwp-pagov/en/pda/documents/plants_land_water/plantindustry/gisc/documents/PISC%20Full%20Plant%20Priority%20List.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "POPE10",
+    "listed_as": "Persicaria perfoliata",
+    "source_url": "https://www.pa.gov/content/dam/copapwp-pagov/en/pda/documents/plants_land_water/plantindustry/gisc/documents/PISC%20Full%20Plant%20Priority%20List.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PHBA80",
+    "listed_as": "Phyllostachys bambusoides",
+    "source_url": "https://www.pa.gov/content/dam/copapwp-pagov/en/pda/documents/plants_land_water/plantindustry/gisc/documents/PISC%20Full%20Plant%20Priority%20List.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "EUFO5",
+    "listed_as": "Euonymus fortunei",
+    "source_url": "https://www.pa.gov/content/dam/copapwp-pagov/en/pda/documents/plants_land_water/plantindustry/gisc/documents/PISC%20Full%20Plant%20Priority%20List.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "TYGL",
+    "listed_as": "Typha x glauca",
+    "source_url": "https://www.pa.gov/content/dam/copapwp-pagov/en/pda/documents/plants_land_water/plantindustry/gisc/documents/PISC%20Full%20Plant%20Priority%20List.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 64,
+  "state": "PA",
+  "list_name": "Pennsylvania Controlled Plant and Noxious Weed Lists",
+  "rows_in_data": 161,
+  "urls": [
+   "https://www.pa.gov/agencies/pda/plants-land-water/plant-industry/noxious-weeds-and-controlled-plants/controlled-plant-noxious-weed-lists"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "PRRU4",
+    "listed_as": "Prosopis ruizlealii",
+    "source_url": "https://www.pa.gov/agencies/pda/plants-land-water/plant-industry/noxious-weeds-and-controlled-plants/controlled-plant-noxious-weed-lists",
+    "result": "pass",
+    "why": "Named by reference: the page takes in the federal list (7 CFR 360.200), and the plant is on it."
+   },
+   {
+    "usda_symbol": "CEOR7",
+    "listed_as": "Oriental bittersweet - Celastrus orbiculatus",
+    "source_url": "https://www.pa.gov/agencies/pda/plants-land-water/plant-industry/noxious-weeds-and-controlled-plants/controlled-plant-noxious-weed-lists",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SEMA15",
+    "listed_as": "Senecio madagascariensis",
+    "source_url": "https://www.pa.gov/agencies/pda/plants-land-water/plant-industry/noxious-weeds-and-controlled-plants/controlled-plant-noxious-weed-lists",
+    "result": "pass",
+    "why": "Named by reference: the page takes in the federal list (7 CFR 360.200), and the plant is on it."
+   },
+   {
+    "usda_symbol": "LIJA",
+    "listed_as": "Japanese privet - Ligustrum japonicum",
+    "source_url": "https://www.pa.gov/agencies/pda/plants-land-water/plant-industry/noxious-weeds-and-controlled-plants/controlled-plant-noxious-weed-lists",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SPER",
+    "listed_as": "Sparganium erectum",
+    "source_url": "https://www.pa.gov/agencies/pda/plants-land-water/plant-industry/noxious-weeds-and-controlled-plants/controlled-plant-noxious-weed-lists",
+    "result": "pass",
+    "why": "Named by reference: the page takes in the federal list (7 CFR 360.200), and the plant is on it."
+   }
+  ]
+ },
+ {
+  "n": 65,
+  "state": "RI",
+  "list_name": "Rhode Island Invasive Species Council Invasive Plants in Rhode Island 2020",
+  "rows_in_data": 84,
+  "urls": [
+   "https://rinhs.org/wp-content/uploads/2021/10/Invasive-and-Weedy-Plants-in-RI-2020_-FINAL.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "2020"
+  ],
+  "date_check": "same",
+  "date_note": "2020",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "CEOR7",
+    "listed_as": "Celastrus orbiculatus",
+    "source_url": "https://rinhs.org/wp-content/uploads/2021/10/Invasive-and-Weedy-Plants-in-RI-2020_-FINAL.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LELA2",
+    "listed_as": "Lepidium latifolium",
+    "source_url": "https://rinhs.org/wp-content/uploads/2021/10/Invasive-and-Weedy-Plants-in-RI-2020_-FINAL.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "POPE10",
+    "listed_as": "Persicaria perfoliata",
+    "source_url": "https://rinhs.org/wp-content/uploads/2021/10/Invasive-and-Weedy-Plants-in-RI-2020_-FINAL.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "EUFO5",
+    "listed_as": "Euonymus fortunei",
+    "source_url": "https://rinhs.org/wp-content/uploads/2021/10/Invasive-and-Weedy-Plants-in-RI-2020_-FINAL.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "HEMA17",
+    "listed_as": "Heracleum mantegazzianum",
+    "source_url": "https://rinhs.org/wp-content/uploads/2021/10/Invasive-and-Weedy-Plants-in-RI-2020_-FINAL.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 66,
+  "state": "SC",
+  "list_name": "South Carolina Invasive Pest Council Invasive Exotic Plant List",
+  "rows_in_data": 122,
+  "urls": [
+   "https://scnps.org/wp-content/uploads/2026/05/2024-SC-Invasive-Plant-List-SCIPC.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "2024-07"
+  ],
+  "date_check": "same",
+  "date_note": "2024-07",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "PYCA80",
+    "listed_as": "Pyrus calleryana",
+    "source_url": "https://scnps.org/wp-content/uploads/2026/05/2024-SC-Invasive-Plant-List-SCIPC.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "EUAL13",
+    "listed_as": "Euonymus alatus",
+    "source_url": "https://scnps.org/wp-content/uploads/2026/05/2024-SC-Invasive-Plant-List-SCIPC.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LYSA2",
+    "listed_as": "Lythrum salicaria",
+    "source_url": "https://scnps.org/wp-content/uploads/2026/05/2024-SC-Invasive-Plant-List-SCIPC.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PATO2",
+    "listed_as": "Paulownia tomentosa",
+    "source_url": "https://scnps.org/wp-content/uploads/2026/05/2024-SC-Invasive-Plant-List-SCIPC.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "GLTR",
+    "listed_as": "Gleditsia triacanthos",
+    "source_url": "https://scnps.org/wp-content/uploads/2026/05/2024-SC-Invasive-Plant-List-SCIPC.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 67,
+  "state": "SC",
+  "list_name": "South Carolina State Plant Pest List — Plants",
+  "rows_in_data": 99,
+  "urls": [
+   "https://www.clemson.edu/public/regulatory/plant-industry/invasive/plant-pest-information/pests-list.html"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "fail",
+  "sample": [
+   {
+    "usda_symbol": "PYCA80",
+    "listed_as": "Pyrus calleryana",
+    "source_url": "https://www.clemson.edu/public/regulatory/plant-industry/invasive/plant-pest-information/pests-list.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "NATR3",
+    "listed_as": "Nassella trichotoma",
+    "source_url": "https://www.clemson.edu/public/regulatory/plant-industry/invasive/plant-pest-information/pests-list.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PIST2",
+    "listed_as": "Pistia stratiotes",
+    "source_url": "https://www.clemson.edu/public/regulatory/plant-industry/invasive/plant-pest-information/pests-list.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PHAU7",
+    "listed_as": "Phragmites australis",
+    "source_url": "https://www.clemson.edu/public/regulatory/plant-industry/invasive/plant-pest-information/pests-list.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CIRE3",
+    "listed_as": "Citrus reticulata var. unshu",
+    "source_url": "https://www.clemson.edu/public/regulatory/plant-industry/invasive/plant-pest-information/pests-list.html",
+    "result": "fail",
+    "why": "The list names only Citrus reticulata var. unshu. Our row covers every Citrus reticulata."
+   }
+  ]
+ },
+ {
+  "n": 68,
+  "state": "SD",
+  "list_name": "South Dakota ARSD 41:10:04:01 Aquatic Invasive Species",
+  "rows_in_data": 6,
+  "urls": [
+   "https://sdlegislature.gov/api/Rules/41:10:04:01"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "2026-12-03"
+  ],
+  "date_check": "same",
+  "date_note": "2026-12-03",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "NAMI",
+    "listed_as": "Najas minor",
+    "source_url": "https://sdlegislature.gov/api/Rules/41:10:04:01",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "MYSP2",
+    "listed_as": "Myriophyllum spicatum",
+    "source_url": "https://sdlegislature.gov/api/Rules/41:10:04:01",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "BUUM",
+    "listed_as": "Butomus umbellatus",
+    "source_url": "https://sdlegislature.gov/api/Rules/41:10:04:01",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PHAU7",
+    "listed_as": "Phragmites australis",
+    "source_url": "https://sdlegislature.gov/api/Rules/41:10:04:01",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "POCR3",
+    "listed_as": "Potamogeton crispus",
+    "source_url": "https://sdlegislature.gov/api/Rules/41:10:04:01",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 69,
+  "state": "SD",
+  "list_name": "South Dakota State Noxious Weed List",
+  "rows_in_data": 7,
+  "urls": [
+   "https://danr.sd.gov/Conservation/PlantIndustry/WeedPest/WeedandPestInfo/StateNoxious/default.aspx"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "LYSA2",
+    "listed_as": "Lythrum salicaria",
+    "source_url": "https://danr.sd.gov/Conservation/PlantIndustry/WeedPest/WeedandPestInfo/StateNoxious/default.aspx",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CADR",
+    "listed_as": "Cardaria draba",
+    "source_url": "https://danr.sd.gov/Conservation/PlantIndustry/WeedPest/WeedandPestInfo/StateNoxious/default.aspx",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ARAB3",
+    "listed_as": "Artemisia absinthium",
+    "source_url": "https://danr.sd.gov/Conservation/PlantIndustry/WeedPest/WeedandPestInfo/StateNoxious/default.aspx",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CIAR4",
+    "listed_as": "Cirsium arvense",
+    "source_url": "https://danr.sd.gov/Conservation/PlantIndustry/WeedPest/WeedandPestInfo/StateNoxious/default.aspx",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "TAMAR2",
+    "listed_as": "Tamarix",
+    "source_url": "https://danr.sd.gov/Conservation/PlantIndustry/WeedPest/WeedandPestInfo/StateNoxious/default.aspx",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 70,
+  "state": "TN",
+  "list_name": "Tennessee Invasive Plant Council Invasive Plants List",
+  "rows_in_data": 62,
+  "urls": [
+   "https://www.tnipc.org/wp-content/plugins/Plants/DownloadCSV.php"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "TRSE6",
+    "listed_as": "Triadica sebifera (L.) Small",
+    "source_url": "https://www.tnipc.org/wp-content/plugins/Plants/DownloadCSV.php",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ACRE3",
+    "listed_as": "Acroptilon repens (L.) DC.",
+    "source_url": "https://www.tnipc.org/wp-content/plugins/Plants/DownloadCSV.php",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PUMOL",
+    "listed_as": "Pueraria montana var. lobata (Willd.) Maesen & S. Almeida",
+    "source_url": "https://www.tnipc.org/wp-content/plugins/Plants/DownloadCSV.php",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CLTE4",
+    "listed_as": "Clematis terniflora DC.",
+    "source_url": "https://www.tnipc.org/wp-content/plugins/Plants/DownloadCSV.php",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LISI",
+    "listed_as": "Ligustrum sinense Lour.",
+    "source_url": "https://www.tnipc.org/wp-content/plugins/Plants/DownloadCSV.php",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 71,
+  "state": "TX",
+  "list_name": "Texas 4 TAC § 19.300(a) Invasive plants",
+  "rows_in_data": 6,
+  "urls": [
+   "https://texasagriculture.gov/Portals/0/images/ACP/Other%20Pests/TDA's%20List%20of%20Noxious%20and%20Invasive%20plants%20%204%20TAC%20%C2%A719.300(a).pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "TRSE6",
+    "listed_as": "Triadica sebifera",
+    "source_url": "https://texasagriculture.gov/Portals/0/images/ACP/Other%20Pests/TDA's%20List%20of%20Noxious%20and%20Invasive%20plants%20%204%20TAC%20%C2%A719.300(a).pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SOVI2",
+    "listed_as": "Solanum viarum",
+    "source_url": "https://texasagriculture.gov/Portals/0/images/ACP/Other%20Pests/TDA's%20List%20of%20Noxious%20and%20Invasive%20plants%20%204%20TAC%20%C2%A719.300(a).pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "TAMAR2",
+    "listed_as": "Tamarix spp.",
+    "source_url": "https://texasagriculture.gov/Portals/0/images/ACP/Other%20Pests/TDA's%20List%20of%20Noxious%20and%20Invasive%20plants%20%204%20TAC%20%C2%A719.300(a).pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "MEAZ",
+    "listed_as": "Melia azedarach",
+    "source_url": "https://texasagriculture.gov/Portals/0/images/ACP/Other%20Pests/TDA's%20List%20of%20Noxious%20and%20Invasive%20plants%20%204%20TAC%20%C2%A719.300(a).pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LYJA",
+    "listed_as": "Lygodium japonicum",
+    "source_url": "https://texasagriculture.gov/Portals/0/images/ACP/Other%20Pests/TDA's%20List%20of%20Noxious%20and%20Invasive%20plants%20%204%20TAC%20%C2%A719.300(a).pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 72,
+  "state": "TX",
+  "list_name": "Texas 4 TAC § 19.300(a) Noxious plants",
+  "rows_in_data": 26,
+  "urls": [
+   "https://texasagriculture.gov/Portals/0/images/ACP/Other%20Pests/TDA's%20List%20of%20Noxious%20and%20Invasive%20plants%20%204%20TAC%20%C2%A719.300(a).pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "LAPU12",
+    "listed_as": "Spirodela oligorrhiza",
+    "source_url": "https://texasagriculture.gov/Portals/0/images/ACP/Other%20Pests/TDA's%20List%20of%20Noxious%20and%20Invasive%20plants%20%204%20TAC%20%C2%A719.300(a).pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PARE3",
+    "listed_as": "Panicum repens",
+    "source_url": "https://texasagriculture.gov/Portals/0/images/ACP/Other%20Pests/TDA's%20List%20of%20Noxious%20and%20Invasive%20plants%20%204%20TAC%20%C2%A719.300(a).pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "MEQU",
+    "listed_as": "Melaleuca quinquenervia",
+    "source_url": "https://texasagriculture.gov/Portals/0/images/ACP/Other%20Pests/TDA's%20List%20of%20Noxious%20and%20Invasive%20plants%20%204%20TAC%20%C2%A719.300(a).pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "NATR3",
+    "listed_as": "Nassella trichotoma",
+    "source_url": "https://texasagriculture.gov/Portals/0/images/ACP/Other%20Pests/TDA's%20List%20of%20Noxious%20and%20Invasive%20plants%20%204%20TAC%20%C2%A719.300(a).pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "MYSP2",
+    "listed_as": "Myriophyllum spicatum",
+    "source_url": "https://texasagriculture.gov/Portals/0/images/ACP/Other%20Pests/TDA's%20List%20of%20Noxious%20and%20Invasive%20plants%20%204%20TAC%20%C2%A719.300(a).pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 73,
+  "state": "US",
+  "list_name": "7 CFR § 360.200 — Designation of noxious weeds",
+  "rows_in_data": 111,
+  "urls": [
+   "https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol5/xhtml/CFR-2026-title7-vol5-part360.html"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "2026-01-01"
+  ],
+  "date_check": "same",
+  "date_note": "2026-01-01",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "MOCO8",
+    "listed_as": "Moraea collina Thunberg (apricot Cape-tulip)",
+    "source_url": "https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol5/xhtml/CFR-2026-title7-vol5-part360.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PEPO14",
+    "listed_as": "Pennisetum polystachion (Linnaeus) Schultes (missiongrass, thin napiergrass)",
+    "source_url": "https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol5/xhtml/CFR-2026-title7-vol5-part360.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ARCA45",
+    "listed_as": "Arctotheca calendula (Linnaeus) Levyns (capeweed)",
+    "source_url": "https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol5/xhtml/CFR-2026-title7-vol5-part360.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "GAOF",
+    "listed_as": "Galega officinalis Linnaeus (goatsrue)",
+    "source_url": "https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol5/xhtml/CFR-2026-title7-vol5-part360.html",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SPER",
+    "listed_as": "Sparganium erectum Linnaeus (exotic bur-reed)",
+    "source_url": "https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol5/xhtml/CFR-2026-title7-vol5-part360.html",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 74,
+  "state": "UT",
+  "list_name": "State of Utah Noxious Weed List",
+  "rows_in_data": 55,
+  "urls": [
+   "https://ag.utah.gov/plant-industry/noxious-weed-control-resources/state-of-utah-noxious-weed-list"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "CEST8",
+    "listed_as": "Centaurea stoebe",
+    "source_url": "https://ag.utah.gov/plant-industry/noxious-weed-control-resources/state-of-utah-noxious-weed-list",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "BREL2",
+    "listed_as": "Brassica elongata",
+    "source_url": "https://ag.utah.gov/plant-industry/noxious-weed-control-resources/state-of-utah-noxious-weed-list",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "TRTE",
+    "listed_as": "Tribulus terrestris",
+    "source_url": "https://ag.utah.gov/plant-industry/noxious-weed-control-resources/state-of-utah-noxious-weed-list",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SOHA",
+    "listed_as": "Sorghum halepense",
+    "source_url": "https://ag.utah.gov/plant-industry/noxious-weed-control-resources/state-of-utah-noxious-weed-list",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ANAR16",
+    "listed_as": "Anchusa arvensis",
+    "source_url": "https://ag.utah.gov/plant-industry/noxious-weed-control-resources/state-of-utah-noxious-weed-list",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 75,
+  "state": "VA",
+  "list_name": "Virginia 2VAC5-317-20 Noxious Weeds",
+  "rows_in_data": 25,
+  "urls": [
+   "https://law.lis.virginia.gov/admincode/title2/agency5/chapter317/section20/"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "2024-07-04"
+  ],
+  "date_check": "same",
+  "date_note": "2024-07-04",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "PUMO",
+    "listed_as": "Pueraria montana",
+    "source_url": "https://law.lis.virginia.gov/admincode/title2/agency5/chapter317/section20/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LYSA2",
+    "listed_as": "Lythrum salicaria",
+    "source_url": "https://law.lis.virginia.gov/admincode/title2/agency5/chapter317/section20/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "AMBR7",
+    "listed_as": "Ampelopsis brevipedunculata",
+    "source_url": "https://law.lis.virginia.gov/admincode/title2/agency5/chapter317/section20/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "IPAQ",
+    "listed_as": "Ipomoea aquatica",
+    "source_url": "https://law.lis.virginia.gov/admincode/title2/agency5/chapter317/section20/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "AIAL",
+    "listed_as": "Ailanthus altissima",
+    "source_url": "https://law.lis.virginia.gov/admincode/title2/agency5/chapter317/section20/",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 76,
+  "state": "VA",
+  "list_name": "Virginia DCR Invasive Plant Species List",
+  "rows_in_data": 97,
+  "urls": [
+   "https://www.dcr.virginia.gov/natural-heritage/document/nh-invasive-plant-list-2024.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "2024-09"
+  ],
+  "date_check": "same",
+  "date_note": "2024-09",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "HEMA17",
+    "listed_as": "Heracleum mantegazzianum",
+    "source_url": "https://www.dcr.virginia.gov/natural-heritage/document/nh-invasive-plant-list-2024.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CESTM",
+    "listed_as": "Centaurea stoebe ssp. micranthos",
+    "source_url": "https://www.dcr.virginia.gov/natural-heritage/document/nh-invasive-plant-list-2024.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "STME2",
+    "listed_as": "Stellaria media",
+    "source_url": "https://www.dcr.virginia.gov/natural-heritage/document/nh-invasive-plant-list-2024.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "POAL7",
+    "listed_as": "Populus alba",
+    "source_url": "https://www.dcr.virginia.gov/natural-heritage/document/nh-invasive-plant-list-2024.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ARIT",
+    "listed_as": "Arum italicum",
+    "source_url": "https://www.dcr.virginia.gov/natural-heritage/document/nh-invasive-plant-list-2024.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 77,
+  "state": "VT",
+  "list_name": "Vermont Invasives Gallery of Terrestrial Plants",
+  "rows_in_data": 51,
+  "urls": [
+   "https://vtinvasives.org/gallery-of-terrestrial-plants"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "ELAN",
+    "listed_as": "Elaeagnus angustifolia",
+    "source_url": "https://vtinvasives.org/gallery-of-terrestrial-plants",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "FRAL4",
+    "listed_as": "Frangula alnus",
+    "source_url": "https://vtinvasives.org/gallery-of-terrestrial-plants",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "IRPS",
+    "listed_as": "Iris pseudacorus",
+    "source_url": "https://vtinvasives.org/gallery-of-terrestrial-plants",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LONIC",
+    "listed_as": "Lonicera sp.",
+    "source_url": "https://vtinvasives.org/gallery-of-terrestrial-plants",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "EUEU7",
+    "listed_as": "Euonymus europaeus",
+    "source_url": "https://vtinvasives.org/gallery-of-terrestrial-plants",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 78,
+  "state": "VT",
+  "list_name": "Vermont Regulated Introduced Plant Species Quarantine List",
+  "rows_in_data": 159,
+  "urls": [
+   "https://agriculture.vermont.gov/sites/agriculture/files/documents/RIPS%20quarantine%20list%20final%20Nov2026.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "2026-11"
+  ],
+  "date_check": "same",
+  "date_note": "2026-11",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "ALECT2",
+    "listed_as": "Alectra spp.",
+    "source_url": "https://agriculture.vermont.gov/sites/agriculture/files/documents/RIPS%20quarantine%20list%20final%20Nov2026.pdf",
+    "result": "pass",
+    "why": "Named by reference: the page takes in the federal list (7 CFR 360.200), and the plant is on it."
+   },
+   {
+    "usda_symbol": "MOPA8",
+    "listed_as": "Moraea pallida",
+    "source_url": "https://agriculture.vermont.gov/sites/agriculture/files/documents/RIPS%20quarantine%20list%20final%20Nov2026.pdf",
+    "result": "pass",
+    "why": "Named by reference: the page takes in the federal list (7 CFR 360.200), and the plant is on it."
+   },
+   {
+    "usda_symbol": "PRCA11",
+    "listed_as": "Prosopis campestris",
+    "source_url": "https://agriculture.vermont.gov/sites/agriculture/files/documents/RIPS%20quarantine%20list%20final%20Nov2026.pdf",
+    "result": "pass",
+    "why": "Named by reference: the page takes in the federal list (7 CFR 360.200), and the plant is on it."
+   },
+   {
+    "usda_symbol": "EUTE10",
+    "listed_as": "Euphorbia terracina",
+    "source_url": "https://agriculture.vermont.gov/sites/agriculture/files/documents/RIPS%20quarantine%20list%20final%20Nov2026.pdf",
+    "result": "pass",
+    "why": "Named by reference: the page takes in the federal list (7 CFR 360.200), and the plant is on it."
+   },
+   {
+    "usda_symbol": "OPAU10",
+    "listed_as": "Opuntia aurantiaca",
+    "source_url": "https://agriculture.vermont.gov/sites/agriculture/files/documents/RIPS%20quarantine%20list%20final%20Nov2026.pdf",
+    "result": "pass",
+    "why": "Named by reference: the page takes in the federal list (7 CFR 360.200), and the plant is on it."
+   }
+  ]
+ },
+ {
+  "n": 79,
+  "state": "WA",
+  "list_name": "Washington Invasive Species Council Priority Species",
+  "rows_in_data": 32,
+  "urls": [
+   "https://invasivespecies.wa.gov/priorityspecies/brazilian-elodea/",
+   "https://invasivespecies.wa.gov/priorityspecies/butterfly-bush/",
+   "https://invasivespecies.wa.gov/priorityspecies/common-crupina/",
+   "https://invasivespecies.wa.gov/priorityspecies/common-reed/",
+   "https://invasivespecies.wa.gov/priorityspecies/eurasian-watermilfoil/",
+   "https://invasivespecies.wa.gov/priorityspecies/flowering-rush/",
+   "https://invasivespecies.wa.gov/priorityspecies/garlic-mustard/",
+   "https://invasivespecies.wa.gov/priorityspecies/hydrilla/",
+   "https://invasivespecies.wa.gov/priorityspecies/japanese-knotweed/",
+   "https://invasivespecies.wa.gov/priorityspecies/knapweeds/",
+   "https://invasivespecies.wa.gov/priorityspecies/kudzu/",
+   "https://invasivespecies.wa.gov/priorityspecies/leafy-spurge/",
+   "https://invasivespecies.wa.gov/priorityspecies/parrotfeather/",
+   "https://invasivespecies.wa.gov/priorityspecies/poison-hemlock/",
+   "https://invasivespecies.wa.gov/priorityspecies/puncturevine/",
+   "https://invasivespecies.wa.gov/priorityspecies/purple-loosestrife/",
+   "https://invasivespecies.wa.gov/priorityspecies/rush-skeletonweed/",
+   "https://invasivespecies.wa.gov/priorityspecies/saltcedar/",
+   "https://invasivespecies.wa.gov/priorityspecies/scotch-broom/",
+   "https://invasivespecies.wa.gov/priorityspecies/scotch-thistle/",
+   "https://invasivespecies.wa.gov/priorityspecies/spartina-cordgrass/",
+   "https://invasivespecies.wa.gov/priorityspecies/variable-leaf-milfoil/",
+   "https://invasivespecies.wa.gov/priorityspecies/yellow-starthistle/"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "TRTE",
+    "listed_as": "Tribulus terrestris",
+    "source_url": "https://invasivespecies.wa.gov/priorityspecies/puncturevine/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "BUUM",
+    "listed_as": "Butomus umbellatus",
+    "source_url": "https://invasivespecies.wa.gov/priorityspecies/flowering-rush/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CENI2",
+    "listed_as": "Centaurea nigra",
+    "source_url": "https://invasivespecies.wa.gov/priorityspecies/knapweeds/",
+    "result": "cant_check",
+    "why": "The page prints “black” knapweed. No scientific name is printed there."
+   },
+   {
+    "usda_symbol": "EUES",
+    "listed_as": "Euphorbia esula",
+    "source_url": "https://invasivespecies.wa.gov/priorityspecies/leafy-spurge/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ALPE4",
+    "listed_as": "Alliaria petiolata",
+    "source_url": "https://invasivespecies.wa.gov/priorityspecies/garlic-mustard/",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 80,
+  "state": "WA",
+  "list_name": "Washington State Noxious Weed List",
+  "rows_in_data": 163,
+  "urls": [
+   "https://www.nwcb.wa.gov/pdfs/scientific-name-2026.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "2026"
+  ],
+  "date_check": "same",
+  "date_note": "2026",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "LIVU2",
+    "listed_as": "Linaria vulgaris",
+    "source_url": "https://www.nwcb.wa.gov/pdfs/scientific-name-2026.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "AMTU",
+    "listed_as": "Amaranthus tuberculatus",
+    "source_url": "https://www.nwcb.wa.gov/pdfs/scientific-name-2026.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "DALA11",
+    "listed_as": "Daphne laureola",
+    "source_url": "https://www.nwcb.wa.gov/pdfs/scientific-name-2026.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SPAL",
+    "listed_as": "Spartina alterniflora",
+    "source_url": "https://www.nwcb.wa.gov/pdfs/scientific-name-2026.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "HYRA3",
+    "listed_as": "Hypochaeris radicata",
+    "source_url": "https://www.nwcb.wa.gov/pdfs/scientific-name-2026.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 81,
+  "state": "WI",
+  "list_name": "Wisconsin NR 40 Invasive Plant List",
+  "rows_in_data": 125,
+  "urls": [
+   "https://dnr.wisconsin.gov/sites/default/files/topic/Invasives/NR40plantlist.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "2027-01-01"
+  ],
+  "date_check": "same",
+  "date_note": "2027-01-01",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "DILA4",
+    "listed_as": "Dipsacus laciniatus",
+    "source_url": "https://dnr.wisconsin.gov/sites/default/files/topic/Invasives/NR40plantlist.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "HEMA17",
+    "listed_as": "Heracleum mantegazzianum",
+    "source_url": "https://dnr.wisconsin.gov/sites/default/files/topic/Invasives/NR40plantlist.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "TRNA",
+    "listed_as": "Trapa natans",
+    "source_url": "https://dnr.wisconsin.gov/sites/default/files/topic/Invasives/NR40plantlist.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ACJA",
+    "listed_as": "Achyranthes japonica",
+    "source_url": "https://dnr.wisconsin.gov/sites/default/files/topic/Invasives/NR40plantlist.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "OTAL",
+    "listed_as": "Ottelia alismoides",
+    "source_url": "https://dnr.wisconsin.gov/sites/default/files/topic/Invasives/NR40plantlist.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 82,
+  "state": "WV",
+  "list_name": "WVDNR Priority Invasive Plants",
+  "rows_in_data": 215,
+  "urls": [
+   "https://wvdnr.gov/wp-content/uploads/2025/04/WV-Priority-Invasive-Plants-List-2025.pdf"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "2025-04"
+  ],
+  "date_check": "same",
+  "date_note": "2025-04",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "DAST",
+    "listed_as": "Datura stramonium",
+    "source_url": "https://wvdnr.gov/wp-content/uploads/2025/04/WV-Priority-Invasive-Plants-List-2025.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "STMEP",
+    "listed_as": "Stellaria pallida",
+    "source_url": "https://wvdnr.gov/wp-content/uploads/2025/04/WV-Priority-Invasive-Plants-List-2025.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "RAAC3",
+    "listed_as": "Ranunculus acris",
+    "source_url": "https://wvdnr.gov/wp-content/uploads/2025/04/WV-Priority-Invasive-Plants-List-2025.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "SPJA",
+    "listed_as": "Spiraea japonica",
+    "source_url": "https://wvdnr.gov/wp-content/uploads/2025/04/WV-Priority-Invasive-Plants-List-2025.pdf",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "MYSP2",
+    "listed_as": "Myriophyllum spicatum",
+    "source_url": "https://wvdnr.gov/wp-content/uploads/2025/04/WV-Priority-Invasive-Plants-List-2025.pdf",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 83,
+  "state": "WV",
+  "list_name": "West Virginia 61 CSR 14A Declaration of Noxious Weeds",
+  "rows_in_data": 11,
+  "urls": [
+   "https://apps.sos.wv.gov/adlaw/csr/readfile.aspx?DocId=56077&Format=WORD&KeyWord="
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "2023-05-01"
+  ],
+  "date_check": "same",
+  "date_note": "2023-05-01",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "LOTA",
+    "listed_as": "Lonicera tartarica",
+    "source_url": "https://apps.sos.wv.gov/adlaw/csr/readfile.aspx?DocId=56077&Format=WORD&KeyWord=",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "MIVI",
+    "listed_as": "Microstegium vimineum",
+    "source_url": "https://apps.sos.wv.gov/adlaw/csr/readfile.aspx?DocId=56077&Format=WORD&KeyWord=",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "POPE10",
+    "listed_as": "Polygonum perfoliatum",
+    "source_url": "https://apps.sos.wv.gov/adlaw/csr/readfile.aspx?DocId=56077&Format=WORD&KeyWord=",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CAAC",
+    "listed_as": "Carduus acanthoides (L.)",
+    "source_url": "https://apps.sos.wv.gov/adlaw/csr/readfile.aspx?DocId=56077&Format=WORD&KeyWord=",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "BETH",
+    "listed_as": "Berberis thunbergii DC",
+    "source_url": "https://apps.sos.wv.gov/adlaw/csr/readfile.aspx?DocId=56077&Format=WORD&KeyWord=",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 84,
+  "state": "WV",
+  "list_name": "West Virginia 61 CSR 14A Federal Noxious Weed List, Appendix A",
+  "rows_in_data": 110,
+  "urls": [
+   "https://apps.sos.wv.gov/adlaw/csr/readfile.aspx?DocId=56077&Format=WORD&KeyWord="
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "2010-11-10"
+  ],
+  "date_check": "same",
+  "date_note": "2010-11-10",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "PRAL11",
+    "listed_as": "Prosopis alpataco R. A. Philippi",
+    "source_url": "https://apps.sos.wv.gov/adlaw/csr/readfile.aspx?DocId=56077&Format=WORD&KeyWord=",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ONIL",
+    "listed_as": "Onopordum Illyricum (Illyricum thistle)",
+    "source_url": "https://apps.sos.wv.gov/adlaw/csr/readfile.aspx?DocId=56077&Format=WORD&KeyWord=",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "NATR3",
+    "listed_as": "Nassella trichotoma (Nees) Hackel ex Arechavaleta (serrated tussock)",
+    "source_url": "https://apps.sos.wv.gov/adlaw/csr/readfile.aspx?DocId=56077&Format=WORD&KeyWord=",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "PRRO4",
+    "listed_as": "Prosopis rojasiana Burkart",
+    "source_url": "https://apps.sos.wv.gov/adlaw/csr/readfile.aspx?DocId=56077&Format=WORD&KeyWord=",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LYFL7",
+    "listed_as": "Lygodium flexuosum (Maidenhair creeper)",
+    "source_url": "https://apps.sos.wv.gov/adlaw/csr/readfile.aspx?DocId=56077&Format=WORD&KeyWord=",
+    "result": "pass"
+   }
+  ]
+ },
+ {
+  "n": 85,
+  "state": "WY",
+  "list_name": "Wyoming Weed and Pest Council State Designated Weed List",
+  "rows_in_data": 32,
+  "urls": [
+   "https://wyoweed.org/identify-weeds/"
+  ],
+  "http_status": [
+   200
+  ],
+  "opened": "2026-12-23 14:04 PST",
+  "date_in_data": [
+   "not printed"
+  ],
+  "date_check": "none",
+  "date_note": "none on the page",
+  "list_result": "pass",
+  "sample": [
+   {
+    "usda_symbol": "VEDU",
+    "listed_as": "Ventenata dubia (Leers) Coss.",
+    "source_url": "https://wyoweed.org/identify-weeds/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ISTI",
+    "listed_as": "Isatis tinctoria L.",
+    "source_url": "https://wyoweed.org/identify-weeds/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "LIDA",
+    "listed_as": "Linaria dalmatica (L.) Mill.",
+    "source_url": "https://wyoweed.org/identify-weeds/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "CAPU6",
+    "listed_as": "Cardaria pubescens (L.) Desv.",
+    "source_url": "https://wyoweed.org/identify-weeds/",
+    "result": "pass"
+   },
+   {
+    "usda_symbol": "ONAC",
+    "listed_as": "Onopordum acanthium L.",
+    "source_url": "https://wyoweed.org/identify-weeds/",
+    "result": "pass"
+   }
+  ]
+ }
+]

@@ -75,7 +75,9 @@ export type LawCultivarRule = { kind: "exempt"; name: string } | { kind: "depend
 const SAYS = /^The list says: (.+)$/;
 const NAMED_EXCEPT = /\bexcept the cultivars? (.+)$/i;
 const ONLY_INCLUDED = /\bincluding the cultivars? (.+?) and excluding all other cultivars\b/i;
-const SOME_LEFT_OUT = /\bexcept all cultivars\b|\bexcept male cultivars\b|\bcultivated varieties are exempt\b|\bexempted varieties\b|\bvarieties may be exempted\b/i;
+/** Wisconsin's barberry row: the plain plant and these cultivars, no others. */
+const THESE_ONLY = /\bonly applies to\b.*\bthe following cultivars: (.+)$/i;
+const SOME_LEFT_OUT = /\bexcept all cultivars\b|\bexcept male cultivars\b|\bcultivated varieties are exempt\b|\bexempted varieties\b|\bvarieties may be exempted\b|\byellow and gold leaf forms\b/i;
 
 const namesIn = (list: string): string[] => list.split(/,?\s+and\s+|,\s*/).map((n) => n.replace(QUOTES, "").trim()).filter(Boolean);
 
@@ -85,7 +87,7 @@ export function lawCultivarRule(e: ListEntry, cultivar: string, plantNames: stri
   for (const line of e.limits ?? []) {
     const words = SAYS.exec(line)?.[1];
     if (!words) continue;
-    const only = ONLY_INCLUDED.exec(words);
+    const only = ONLY_INCLUDED.exec(words) ?? THESE_ONLY.exec(words);
     if (only) return namesIn(only[1]).some((n) => cultivarKey(n) === want) ? null : { kind: "depends", words };
     const named = NAMED_EXCEPT.exec(words);
     if (named) {

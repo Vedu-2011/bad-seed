@@ -1,0 +1,33 @@
+{
+  "dataset": "heldout.csv",
+  "dataset_sha256": "1dba77ad732e7df4ad4bfea6e4d318685d0e132df112a159c91574aecdba7667",
+  "paste_box": {
+    "total": 100,
+    "right": 64,
+    "wrong": 14,
+    "cant_tell": 22,
+    "expected_resolvable": 90,
+    "correct_abstentions": 10,
+    "missed_resolvable": 12,
+    "precision": 0.8205128205128205,
+    "recall": 0.7111111111111111
+  },
+  "extension": {
+    "total": 100,
+    "right": 59,
+    "wrong": 14,
+    "cant_tell": 27,
+    "expected_resolvable": 90,
+    "correct_abstentions": 10,
+    "missed_resolvable": 17,
+    "precision": 0.8082191780821918,
+    "recall": 0.6555555555555556
+  },
+  "reader_commit": "3deca695af6b39ad4ec7fcab7ec35e64cf84ab34",
+  "input_sha256": {
+    "public-data/live/bundle.json": "ad3fcc8e713d40458d9a257bf57aae18ae4d98d280e414e3611cb0ae7fdd5e84",
+    "public-data/live/names_other.json": "9000defa656ead8f4dec50ca951c129922135838aee222d428f6ee3246a82e08",
+    "scripts/benchmark/score.py": "4561f47ad352775198b56deca777e8b9836c8386fab10592c235a0970ce7cd3d"
+  },
+  "completed_at_utc": "2026-12-24T00:48:58.471Z"
+}

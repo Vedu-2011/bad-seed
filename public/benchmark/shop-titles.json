@@ -1,0 +1,488 @@
+{
+  "set": "100 real shop titles (kept outside the repo)",
+  "set_sha256": "fc106d0ad611e8a115aedb54fd04aa92f3d0bd739c28b297e54b2260484a1891",
+  "reader_commit": "eac916854437f9407692ca22475930406c365175",
+  "scored_at_commit": "59f5baf647e9307d63f97c7ab0083a7a9ef61e88",
+  "run_started_at_utc": "2026-12-23T21:03:28+00:00",
+  "finished_after_a_stop": false,
+  "tries_since_the_last_start": {
+    "app_reader": 1,
+    "extension_reader": 1,
+    "exact_names_baseline": 1,
+    "exact_names_with_the_apps_names": 1,
+    "page_asks": 1
+  },
+  "answers_written_by": "AI labels: two AI labelers who worked apart and a third AI that settled the rest. No botanist checked them.",
+  "titles_that_name_no_single_plant": 11,
+  "titles_whose_plant_is_not_in_the_apps_names": 10,
+  "names_file_sha256": "20dbc7bed95085390c3f6f72fa0a6c841ec0f130749400b18e3adcad9fe27e0d",
+  "reader_files_git_hash": {
+    "lib": "eb42e03bee22df7e3f1c5070893e1d245e0e0dae",
+    "public-data": "dfbf8f67ca02c34104a218b094f2ce19015ec829",
+    "scripts/benchmark/app-names.mjs": "75d801e4c211452c32200bcba13ab753e2964457",
+    "scripts/ext-names.mjs": "34dad2da23b3050c0c00f8f8461b803040989e76"
+  },
+  "code_sha256": {
+    "shop-titles/score_once.py": "cb4fa354b97837b320d3d619740a71abb952cb273616fa2cfd32788d62d8ecdd",
+    "shop-titles/exact_same_names.py": "6681f427f049ae1109c2700bd25b361ea2e7e3859bf81f29a770a51ba6004706",
+    "shop-titles/page-asks.mjs": "00a6918494d522129cb27b5bb1b2b733cd70708caa2e878c780986ca15aa1062",
+    "score.py": "4561f47ad352775198b56deca777e8b9836c8386fab10592c235a0970ce7cd3d",
+    "baseline.py": "4be7a0c59e1f76b034ed226dc08510abe53a7f10ac28b908eed6b12be7aa5d7c"
+  },
+  "app_reader": {
+    "total": 100,
+    "right": 15,
+    "wrong": 1,
+    "cant_tell": 84,
+    "expected_resolvable": 89,
+    "correct_abstentions": 11,
+    "missed_resolvable": 73,
+    "precision": 0.9375,
+    "recall": 0.16853932584269662,
+    "range_95": {
+      "right_of_all": [
+        0.0931,
+        0.2328
+      ],
+      "wrong_of_all": [
+        0.0018,
+        0.0545
+      ],
+      "cant_tell_of_all": [
+        0.7558,
+        0.899
+      ],
+      "right_of_answered": [
+        0.7167,
+        0.9889
+      ],
+      "right_of_titles_that_name_a_plant": [
+        0.1049,
+        0.2596
+      ]
+    },
+    "same_species": {
+      "right": 15,
+      "wrong": 1
+    },
+    "by_group": {
+      "any": {
+        "total": 50,
+        "right": 2,
+        "wrong": 0,
+        "cant_tell": 48,
+        "expected_resolvable": 41,
+        "correct_abstentions": 9,
+        "missed_resolvable": 39,
+        "precision": 1.0,
+        "recall": 0.04878048780487805,
+        "range_95": {
+          "right_of_all": [
+            0.011,
+            0.1346
+          ],
+          "wrong_of_all": [
+            0.0,
+            0.0713
+          ],
+          "cant_tell_of_all": [
+            0.8654,
+            0.989
+          ],
+          "right_of_answered": [
+            0.3424,
+            1
+          ],
+          "right_of_titles_that_name_a_plant": [
+            0.0135,
+            0.1614
+          ]
+        },
+        "same_species": {
+          "right": 2,
+          "wrong": 0
+        }
+      },
+      "listed-search": {
+        "total": 50,
+        "right": 13,
+        "wrong": 1,
+        "cant_tell": 36,
+        "expected_resolvable": 48,
+        "correct_abstentions": 2,
+        "missed_resolvable": 34,
+        "precision": 0.9285714285714286,
+        "recall": 0.2708333333333333,
+        "range_95": {
+          "right_of_all": [
+            0.1587,
+            0.3955
+          ],
+          "wrong_of_all": [
+            0.0035,
+            0.105
+          ],
+          "cant_tell_of_all": [
+            0.5833,
+            0.8253
+          ],
+          "right_of_answered": [
+            0.6853,
+            0.9873
+          ],
+          "right_of_titles_that_name_a_plant": [
+            0.1657,
+            0.41
+          ]
+        },
+        "same_species": {
+          "right": 13,
+          "wrong": 1
+        }
+      }
+    },
+    "titles_where_the_page_asks": 0,
+    "titles_split_into_several_items_counted_as_cant_tell": 12,
+    "if_asking_did_not_count_as_cant_tell": {
+      "right": 15,
+      "wrong": 1,
+      "cant_tell": 84
+    }
+  },
+  "extension_reader": {
+    "total": 100,
+    "right": 14,
+    "wrong": 1,
+    "cant_tell": 85,
+    "expected_resolvable": 89,
+    "correct_abstentions": 11,
+    "missed_resolvable": 74,
+    "precision": 0.9333333333333333,
+    "recall": 0.15730337078651685,
+    "range_95": {
+      "right_of_all": [
+        0.0853,
+        0.2214
+      ],
+      "wrong_of_all": [
+        0.0018,
+        0.0545
+      ],
+      "cant_tell_of_all": [
+        0.7672,
+        0.9069
+      ],
+      "right_of_answered": [
+        0.7018,
+        0.9881
+      ],
+      "right_of_titles_that_name_a_plant": [
+        0.0961,
+        0.2469
+      ]
+    },
+    "same_species": {
+      "right": 14,
+      "wrong": 1
+    },
+    "by_group": {
+      "any": {
+        "total": 50,
+        "right": 1,
+        "wrong": 0,
+        "cant_tell": 49,
+        "expected_resolvable": 41,
+        "correct_abstentions": 9,
+        "missed_resolvable": 40,
+        "precision": 1.0,
+        "recall": 0.024390243902439025,
+        "range_95": {
+          "right_of_all": [
+            0.0035,
+            0.105
+          ],
+          "wrong_of_all": [
+            0.0,
+            0.0713
+          ],
+          "cant_tell_of_all": [
+            0.895,
+            0.9965
+          ],
+          "right_of_answered": [
+            0.2065,
+            1
+          ],
+          "right_of_titles_that_name_a_plant": [
+            0.0043,
+            0.126
+          ]
+        },
+        "same_species": {
+          "right": 1,
+          "wrong": 0
+        }
+      },
+      "listed-search": {
+        "total": 50,
+        "right": 13,
+        "wrong": 1,
+        "cant_tell": 36,
+        "expected_resolvable": 48,
+        "correct_abstentions": 2,
+        "missed_resolvable": 34,
+        "precision": 0.9285714285714286,
+        "recall": 0.2708333333333333,
+        "range_95": {
+          "right_of_all": [
+            0.1587,
+            0.3955
+          ],
+          "wrong_of_all": [
+            0.0035,
+            0.105
+          ],
+          "cant_tell_of_all": [
+            0.5833,
+            0.8253
+          ],
+          "right_of_answered": [
+            0.6853,
+            0.9873
+          ],
+          "right_of_titles_that_name_a_plant": [
+            0.1657,
+            0.41
+          ]
+        },
+        "same_species": {
+          "right": 13,
+          "wrong": 1
+        }
+      }
+    }
+  },
+  "exact_names_baseline": {
+    "total": 100,
+    "right": 1,
+    "wrong": 0,
+    "cant_tell": 99,
+    "expected_resolvable": 89,
+    "correct_abstentions": 11,
+    "missed_resolvable": 88,
+    "precision": 1.0,
+    "recall": 0.011235955056179775,
+    "range_95": {
+      "right_of_all": [
+        0.0018,
+        0.0545
+      ],
+      "wrong_of_all": [
+        0.0,
+        0.037
+      ],
+      "cant_tell_of_all": [
+        0.9455,
+        0.9982
+      ],
+      "right_of_answered": [
+        0.2065,
+        1
+      ],
+      "right_of_titles_that_name_a_plant": [
+        0.002,
+        0.0609
+      ]
+    },
+    "same_species": {
+      "right": 1,
+      "wrong": 0
+    },
+    "by_group": {
+      "any": {
+        "total": 50,
+        "right": 0,
+        "wrong": 0,
+        "cant_tell": 50,
+        "expected_resolvable": 41,
+        "correct_abstentions": 9,
+        "missed_resolvable": 41,
+        "precision": null,
+        "recall": 0.0,
+        "range_95": {
+          "right_of_all": [
+            0.0,
+            0.0713
+          ],
+          "wrong_of_all": [
+            0.0,
+            0.0713
+          ],
+          "cant_tell_of_all": [
+            0.9287,
+            1
+          ],
+          "right_of_answered": null,
+          "right_of_titles_that_name_a_plant": [
+            0,
+            0.0857
+          ]
+        },
+        "same_species": {
+          "right": 0,
+          "wrong": 0
+        }
+      },
+      "listed-search": {
+        "total": 50,
+        "right": 1,
+        "wrong": 0,
+        "cant_tell": 49,
+        "expected_resolvable": 48,
+        "correct_abstentions": 2,
+        "missed_resolvable": 47,
+        "precision": 1.0,
+        "recall": 0.020833333333333332,
+        "range_95": {
+          "right_of_all": [
+            0.0035,
+            0.105
+          ],
+          "wrong_of_all": [
+            0.0,
+            0.0713
+          ],
+          "cant_tell_of_all": [
+            0.895,
+            0.9965
+          ],
+          "right_of_answered": [
+            0.2065,
+            1
+          ],
+          "right_of_titles_that_name_a_plant": [
+            0.0037,
+            0.109
+          ]
+        },
+        "same_species": {
+          "right": 1,
+          "wrong": 0
+        }
+      }
+    }
+  },
+  "exact_names_with_the_apps_names": {
+    "total": 100,
+    "right": 2,
+    "wrong": 0,
+    "cant_tell": 98,
+    "expected_resolvable": 89,
+    "correct_abstentions": 11,
+    "missed_resolvable": 87,
+    "precision": 1.0,
+    "recall": 0.02247191011235955,
+    "range_95": {
+      "right_of_all": [
+        0.0055,
+        0.07
+      ],
+      "wrong_of_all": [
+        0.0,
+        0.037
+      ],
+      "cant_tell_of_all": [
+        0.93,
+        0.9945
+      ],
+      "right_of_answered": [
+        0.3424,
+        1
+      ],
+      "right_of_titles_that_name_a_plant": [
+        0.0062,
+        0.0783
+      ]
+    },
+    "same_species": {
+      "right": 2,
+      "wrong": 0
+    },
+    "by_group": {
+      "any": {
+        "total": 50,
+        "right": 1,
+        "wrong": 0,
+        "cant_tell": 49,
+        "expected_resolvable": 41,
+        "correct_abstentions": 9,
+        "missed_resolvable": 40,
+        "precision": 1.0,
+        "recall": 0.024390243902439025,
+        "range_95": {
+          "right_of_all": [
+            0.0035,
+            0.105
+          ],
+          "wrong_of_all": [
+            0.0,
+            0.0713
+          ],
+          "cant_tell_of_all": [
+            0.895,
+            0.9965
+          ],
+          "right_of_answered": [
+            0.2065,
+            1
+          ],
+          "right_of_titles_that_name_a_plant": [
+            0.0043,
+            0.126
+          ]
+        },
+        "same_species": {
+          "right": 1,
+          "wrong": 0
+        }
+      },
+      "listed-search": {
+        "total": 50,
+        "right": 1,
+        "wrong": 0,
+        "cant_tell": 49,
+        "expected_resolvable": 48,
+        "correct_abstentions": 2,
+        "missed_resolvable": 47,
+        "precision": 1.0,
+        "recall": 0.020833333333333332,
+        "range_95": {
+          "right_of_all": [
+            0.0035,
+            0.105
+          ],
+          "wrong_of_all": [
+            0.0,
+            0.0713
+          ],
+          "cant_tell_of_all": [
+            0.895,
+            0.9965
+          ],
+          "right_of_answered": [
+            0.2065,
+            1
+          ],
+          "right_of_titles_that_name_a_plant": [
+            0.0037,
+            0.109
+          ]
+        },
+        "same_species": {
+          "right": 1,
+          "wrong": 0
+        }
+      }
+    }
+  }
+}

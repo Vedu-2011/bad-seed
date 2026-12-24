@@ -4,6 +4,9 @@ import css from "./audit.module.css";
 
 export const metadata = { title: "Shop audit — Bad Seed" };
 
+/** A date like 2026-12-20 stays on one line; the words do not change. */
+const wholeDates = (t: string) => t.split(/(\d{4}-\d{2}-\d{2})/).map((x, i) => (i % 2 ? <span key={i} className={css.date}>{x}</span> : x));
+
 /** ck3's shop-audit sentence, its numbers read from the published audit data (review 050: no placeholder, no typed counts). */
 export default function Audit() {
   return (
@@ -13,22 +16,22 @@ export default function Audit() {
         {Array.from({ length: AUDIT.of }, (_, i) => <i key={i} className={i < AUDIT.found ? css.found : undefined} />)}
       </div>
       <p className={`lead ${css.lead}`}>{AUDIT.sentence}</p>
-      <p className="note">Read {formatAsOf(AUDIT.readDate)}. The shops are not named.</p>
+      <p className="note">Read {formatAsOf(AUDIT.readDate)}. {AUDIT.stock} The shops are not named.</p>
       <details className={css.more}>
         <summary>How I checked</summary>
         <p>
           Source: {AUDIT.source}.{" "}
-          <a href={AUDIT.dataUrl}>The counts behind this sentence (JSON)</a>
+          <a className={css.tall} href={AUDIT.dataUrl}>The counts behind this sentence (JSON)</a>
         </p>
       </details>
       <details className={css.more}>
         <summary>What this does and doesn’t show</summary>
-        <ul>{AUDIT.limits.map((l) => <li key={l}>{l}</li>)}</ul>
+        <ul className={css.list}><li>{AUDIT.biggestShop}</li>{AUDIT.limits.map((l) => <li key={l}>{wholeDates(l)}</li>)}</ul>
       </details>
       <details className={css.more}>
         <summary>Why the checker says less than this</summary>
         <p>
-          For this audit I read each state’s own selling rule for these plants, one by one. The checker covers far more plants, and it says “banned from sale” only when the list row it uses has that line. So for the plants and states above, it says “on the noxious weed list”. That’s true, but it says less than the audit does.
+          For this audit, Claude read each state’s own selling rule for these plants, one by one. The checker covers far more plants, and it says “banned from sale” only when the list row it uses has that line. So for the plants and states above, it says “on the noxious weed list”. That’s true, but it says less than the audit does.
         </p>
       </details>
     </>

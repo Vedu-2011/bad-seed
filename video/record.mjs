@@ -3,6 +3,7 @@
  *   BASE=https://bad-seed.vercel.app node video/record.mjs [scene ...]
  * Without BASE it uses a local server (npx next start -p 3056), but then the report draft shows a localhost link.
  * Run node video/plan.mjs first: clip lengths and line starts come from its plan.json.
+ * TAG=-v2 writes <scene>-v2.mp4, so a new take never replaces the old clip.
  * Viewport 1280x720 at DPR 1.5 → 1920x1080 frames (a 150% zoom, so text reads on a phone).
  * Frames come from Chrome's own screencast (CDP), each with its timestamp, so the clip plays at real speed.
  * Output: ~/Hackathons/_data/cracklehacks/video/clips/<scene>.mp4 (30 fps, no audio).
@@ -24,6 +25,7 @@ const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const EXT = join(REPO, "extension/dist");
 const BASE = process.env.BASE ?? "http://localhost:3056";
 const CLIPS = join(DATA, "clips");
+const TAG = process.env.TAG ?? "";
 const PLAN = JSON.parse(readFileSync(join(DATA, "plan.json"), "utf8"));
 const FPS = 30;
 const VIEW = { width: 1280, height: 720 };
@@ -66,7 +68,7 @@ addEventListener("DOMContentLoaded", () => {
 class Recorder {
   constructor(page, name) { this.page = page; this.name = name; this.frames = []; this.pos = { x: 640, y: 420 }; }
   async start() {
-    this.dir = join(CLIPS, `_frames-${this.name}`);
+    this.dir = join(CLIPS, `_frames-${this.name}${TAG}`);
     rmSync(this.dir, { recursive: true, force: true });
     mkdirSync(this.dir, { recursive: true });
     this.cdp = await this.page.context().newCDPSession(this.page);
@@ -99,7 +101,7 @@ class Recorder {
     lines.push(`file '${this.frames.at(-1).file}'`, "option framerate 1000");
     const list = join(this.dir, "list.txt");
     writeFileSync(list, lines.join("\n"));
-    const out = join(CLIPS, `${this.name}.mp4`);
+    const out = join(CLIPS, `${this.name}${TAG}.mp4`);
     execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list,
       "-vf", `fps=${FPS},${vf},format=yuv420p`, "-t", String(len),
       "-c:v", "libx264", "-preset", "slow", "-crf", "16", out]);
@@ -172,7 +174,7 @@ async function shopScene(ctx, name, path, act, fromList = null) {
   if (fromList) {
     await page.goto(BASE + "/demo-shop");
     await page.waitForLoadState("networkidle");
-    r.pos = { x: 960, y: 440 };   // on the Tree of Heaven picture: the 517 panel (compose.py) must not hide the cursor
+    r.pos = { x: 960, y: 440 };   // on the Tree of Heaven picture: the 457 panel (compose.py) must not hide the cursor
     await page.mouse.move(r.pos.x, r.pos.y);
     await r.start();
     await sleep(1300);
@@ -194,16 +196,18 @@ async function shopScene(ctx, name, path, act, fromList = null) {
 const SCENES = {
   // 0:10 — the card appears on the demo shop page by itself, then the cursor reads down the list rows.
   "s2-flag": (ctx) => shopScene(ctx, "s2-flag", "/demo-shop/tree-of-heaven", async (r) => {
+    // The points were picked when the card's top sat at y 131; the card grows upward when its words or buttons do.
+    const up = 131 - (await r.box(CARD)).y;
     await r.until(lineAt(3) + 0.2);
-    await r.moveTo(985, 160, 1000);    // "Bad Seed" at the top of the card
+    await r.moveTo(985, 160 - up, 1000);    // "Bad Seed" at the top of the card
     await r.until(lineAt(4) - 0.1);
-    await r.moveTo(1110, 212, 700);    // the plant's name
+    await r.moveTo(1110, 212 - up, 700);    // the plant's name
     await r.until(lineAt(5) + 0.4);
     await r.toChip(800);               // the red chip
     await r.until(lineAt(5) + 2.4);
-    await r.moveTo(1040, 360, 900);    // CDFA row
+    await r.moveTo(1040, 360 - up, 900);    // CDFA row
     await r.until(lineAt(6) + 0.8);
-    await r.moveTo(1040, 456, 900);    // Cal-IPC row
+    await r.moveTo(1040, 456 - up, 900);    // Cal-IPC row
   }, "Tree of Heaven 5 Gal."),
   // 0:30 — switch the state to Pennsylvania: the verdict and the quoted law change.
   "s3-state": (ctx) => shopScene(ctx, "s3-state", "/demo-shop/tree-of-heaven", async (r, page) => {
@@ -317,7 +321,7 @@ const SCENES = {
     const size = await page.evaluate((z) => { document.documentElement.style.zoom = String(z);
       const d = document.documentElement; return { w: d.scrollWidth, h: d.scrollHeight, z }; }, POPUP_ZOOM);
     await page.setViewportSize({ width: Math.min(1200, size.w), height: Math.min(1000, size.h) });
-    writeFileSync(join(CLIPS, "s10-popup.json"), JSON.stringify(size));
+    writeFileSync(join(CLIPS, `s10-popup${TAG}.json`), JSON.stringify(size));
     await sleep(600);                          // let the resize settle before the first frame
     const r = new Recorder(page, "s10-popup");
     r.pos = { x: 290 * POPUP_ZOOM / 1.35, y: 60 * POPUP_ZOOM / 1.35 };  // inside the frame, so the cursor is never cut off

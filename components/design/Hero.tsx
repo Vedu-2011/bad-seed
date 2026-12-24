@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 
 /** `label` is the picker text: the name, plus "(federal list only)" when the state has no lists of its own. */
-export interface StateStat { name: string; label: string; plants: number; lists: number; checked: string }
+export interface StateStat { name: string; label: string; plants: number; lists: number; listsFrom?: string; checked: string }
 interface Props {
   stats: Record<string, StateStat>;
   defaultState: string;
@@ -24,7 +24,7 @@ export function CheckForm({ stats, defaultState, defaultList, isSample }: Props)
           {Object.entries(stats).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
         </select>
         <p className="note" aria-live="polite">
-          {cur.plants.toLocaleString("en-US")} plants on {cur.lists} official {cur.lists === 1 ? "list" : "lists"}, checked {cur.checked}{isSample ? ", SAMPLE data" : ""}.
+          {cur.plants.toLocaleString("en-US")} plants on {cur.lists} {cur.lists === 1 ? "list" : "lists"}{cur.listsFrom ? ` (${cur.listsFrom})` : ""}, checked {cur.checked}{isSample ? ", SAMPLE data" : ""}.
         </p>
       </div>
       <div className="packet-body">

@@ -1,5 +1,5 @@
+> Old plan; [RECORDING-SCRIPT.md](../story/RECORDING-SCRIPT.md) is current.
 # CrackleHacks — screen-by-screen spec (ia8, job 030, written Dec 19 2026, docs only)
-
 Read with: PLAN.md (the idea), PREP.md (design direction), COPY.md (every word on screen, by id), TESTCASES.md (40 inputs with
 expected answers). The app name is NOT locked (NAMES.md top pick: "Bad Seed"). This spec writes **[App]** wherever the name goes.
 Nothing here is code. ck1 builds the screens, ck2 the data, ck3 the audit and name resolver (PLAN.md lanes).

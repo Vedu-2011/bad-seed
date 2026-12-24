@@ -21,3 +21,15 @@
 @media (max-width: 359.98px) { .coverage th, .coverage td { padding: 9px 4px; } }
 .coverage tbody tr:nth-child(odd) { background: var(--field-2, #123A26); }
 .coverage small { display: block; font-weight: 400; color: var(--advice, #F0D27A); }
+
+/* Name reader scores: one tinted block per set of titles, no lines. */
+.scores { width: 100%; margin: 1em 0; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.scores th, .scores td { padding: 8px 10px; text-align: right; vertical-align: top; }
+.scores th:first-child { text-align: left; font-weight: 600; }
+.scores thead th { font-size: .9em; }
+.scores tbody tr { background: var(--field-2, #123A26); }
+.scores tbody th[colspan] { padding-top: 14px; font-weight: 700; }
+.scores tbody tr:last-child > * { padding-bottom: 14px; }
+.scores tbody + tbody tr:first-child > * { border-top: 10px solid var(--field-1, #0C2A1B); }
+.scores small { display: block; margin-top: 2px; font-weight: 400; color: var(--advice, #F0D27A); }
+@media (max-width: 359.98px) { .scores th, .scores td { padding-left: 5px; padding-right: 5px; } }

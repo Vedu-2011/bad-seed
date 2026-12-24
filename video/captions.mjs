@@ -3,7 +3,7 @@
  *   node video/captions.mjs <job.json>
  * job.json = { "out": "<dir>", "capX": 212, "capBottom": 115,
  *              "items": [{ "id": "c01", "kind": "cap" | "label" | "panel" | "blank", "text": "..." }] }
- * "panel" = the 517 panel that sits on the opening shot (html in "text", 360x360).
+ * "panel" = the 457 panel that sits on the opening shot (html in "text", 360x360).
  * "cap" and "blank" = a full 1920x1080 transparent frame (caption box at capX / capBottom), so compose.py can join
  * them into ONE caption track; "label" = just the text. Prints { "<id>": [w, h], ... } (box size) as JSON.
  * Called by video/compose.py (this ffmpeg build has no drawtext/subtitles filter, so captions are PNG overlays).

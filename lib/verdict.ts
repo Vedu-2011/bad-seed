@@ -1,6 +1,6 @@
 import type { DataBundle, ListEntry, NameMatch, NoteLink, Rung, Taxon, Verdict, VerdictResult } from "./schema";
 import { matchName, indexFor, printsKind, type NameIndex } from "./match";
-import { effectOf, formatAsOf, isSeedOnly, phaseInFor, rungWords, EXEMPTIONS_MAY_APPLY } from "./copy";
+import { adviceList, citesRule, effectOf, formatAsOf, isSeedOnly, phaseInFor, rungWords, EXEMPTIONS_MAY_APPLY } from "./copy";
 import { normalizeKey, type TwoReadings } from "./clean";
 import { dateSentence, stillListed, todayISO } from "./dates";
 import { stateName } from "./states";
@@ -13,7 +13,7 @@ const LEGACY: Record<Rung, VerdictResult> = {
 };
 
 /** "Oregon's noxious weed list" style subject for a sentence. */
-const entryLabel = (e: ListEntry) => (e.state === "US" ? "The federal noxious weed list" : `${stateName(e.state)}'s ${phaseInFor(e) ? "invasive plant list" : effectOf(e) === "advisory" ? "invasive list" : "noxious weed list"}`);
+const entryLabel = (e: ListEntry) => (e.state === "US" ? "The federal noxious weed list" : `${stateName(e.state)}'s ${phaseInFor(e) ? "invasive plant list" : effectOf(e) === "advisory" ? adviceList(e) : "noxious weed list"}`);
 
 const ORDER: Rung[] = ["BAN", "LAW", "VAR", "REG", "ADV", "NL", "CT"];
 
@@ -74,11 +74,21 @@ function reasonFor(rung: Rung, name: string, state: string, top: ListEntry | nul
     return `${st}'s invasive plant list${some}. Under P.L. 2025, c.290, sale and growing limits phase in, with exceptions and waivers. For dates and exemptions, see the ${phase.label} link below.`;
   }
   switch (rung) {
-    case "BAN": return `The law says: “${top!.sale_quote}”`;
+    case "BAN": return `The state says: “${top!.sale_quote}”`;
     case "LAW": return top!.state === "US" ? "It is on the federal noxious weed list, which applies in every state." : `It is on ${st}'s noxious weed list, which is law.`;
     case "VAR": return `${top!.state === "US" ? "The federal" : `${st}'s`} noxious weed list names only some kinds of ${name}, so ${EXEMPTIONS_MAY_APPLY}.`;
     case "REG": return `${st} allows it with rules.`;
-    case "ADV": return top!.variety_only ? `${st}'s invasive list names only some kinds of ${name}. That is advice, not a law.` : `${st}'s invasive list names it. That is advice, not a law.`;
+    case "ADV":
+      if (citesRule(top!)) {
+        return top!.variety_only
+          ? `${st}'s invasive list names only some kinds of ${name}. The list is advice, but the same page says a state rule covers at least one of them.`
+          : `${st}'s invasive list names it. The list is advice, but the same page says a state rule covers this plant.`;
+      }
+      if (top!.watch) {
+        const means = `at high risk of becoming invasive in ${st}, but not invasive there now. That is advice, not a law.`;
+        return top!.variety_only ? `${st}'s invasive plant watch list names only some kinds of ${name}, as ${means}` : `It is on ${st}'s invasive plant watch list: ${means}`;
+      }
+      return top!.variety_only ? `${st}'s invasive list names only some kinds of ${name}. That is advice, not a law.` : `${st}'s invasive list names it. That is advice, not a law.`;
     case "NL": return loaded
       ? `${name} is not on any list I have for ${st}. ${NOT_A_GUARANTEE}`
       : `${name} is not on the federal noxious weed list, but it can still be on ${st}'s own lists, which I haven't loaded yet. ${NOT_A_GUARANTEE}`;
@@ -143,29 +153,49 @@ function rowsForPlant(symbol: string, name: string, state: string, bundle: DataB
   return allRowsForPlant(symbol, name, state, bundle, today).filter((e) => !isSeedOnly(e));
 }
 
+/** The strongest row first, a state's own row before the federal one, a watch-list row after the other advice rows. Among advice rows that say the same, one that cites a state rule leads, so "not a law" never sits above it. */
+function strongestFirst(rows: ListEntry[]): ListEntry[] {
+  const sorted = [...rows].sort((a, b) => ORDER.indexOf(rungOfEntry(a)) - ORDER.indexOf(rungOfEntry(b)) || (a.state === "US" ? 1 : 0) - (b.state === "US" ? 1 : 0) || Number(!!a.watch) - Number(!!b.watch));
+  const top = sorted[0];
+  if (!top || rungOfEntry(top) !== "ADV" || citesRule(top)) return sorted;
+  const cited = sorted.find((e) => rungOfEntry(e) === "ADV" && !!e.variety_only === !!top.variety_only && citesRule(e));
+  return cited ? [cited, ...sorted.filter((e) => e !== cited)] : sorted;
+}
+
+/** A state's rows plus the federal ones, picked out once per data file: a page asks about the same state for every title on it. */
+const stateRows = new WeakMap<ListEntry[], Map<string, ListEntry[]>>();
+function rowsInState(entries: ListEntry[], state: string): ListEntry[] {
+  const byState = stateRows.get(entries) ?? new Map<string, ListEntry[]>();
+  stateRows.set(entries, byState);
+  const rows = byState.get(state) ?? entries.filter((e) => e.state === state || e.state === "US");
+  byState.set(state, rows);
+  return rows;
+}
+
 function allRowsForPlant(symbol: string, name: string, state: string, bundle: DataBundle, today: string): ListEntry[] {
   const rel = relativesFor(bundle);
   const lower = name.toLowerCase();
   const parts = lower.split(/\s+/);
   // A row whose "comes off the list" day has passed no longer counts.
-  const inState = (e: ListEntry) => (e.state === state || e.state === "US") && stillListed(e, today);
+  const entries = rowsInState(bundle.entries, state);
+  const listed = (e: ListEntry) => stillListed(e, today);
   // For a variety, its species' rows count in full.
   const species = new Set(parts.length > 2 ? rel.byName.get(parts.slice(0, 2).join(" ")) ?? [] : []);
   const own = new Set([symbol, ...species]);
-  const rows = bundle.entries.filter((e) => own.has(e.usda_symbol) && inState(e));
+  const rows = entries.filter((e) => own.has(e.usda_symbol) && listed(e));
   // A list may name a whole genus (Tamarix spp.); only those rows carry down to a species.
   const genusName = name.split(/\s+/)[0];
   const genusSyms = new Set(parts.length > 1 ? (rel.byName.get(parts[0]) ?? []).filter((g) => !own.has(g)) : []);
-  const fromGenus = bundle.entries
-    .filter((e) => genusSyms.has(e.usda_symbol) && inState(e))
+  const fromGenus = entries
+    .filter((e) => genusSyms.has(e.usda_symbol) && listed(e))
     .flatMap((e) => genusRowFor(e, genusName, name) ?? []);
-  const kids = bundle.entries
-    .filter((e) => !own.has(e.usda_symbol) && !genusSyms.has(e.usda_symbol) && inState(e) && (rel.nameOf.get(e.usda_symbol) ?? "").toLowerCase().startsWith(`${lower} `))
+  const kids = entries
+    .filter((e) => !own.has(e.usda_symbol) && !genusSyms.has(e.usda_symbol) && listed(e) && (rel.nameOf.get(e.usda_symbol) ?? "").toLowerCase().startsWith(`${lower} `))
     .map((e): ListEntry => ({
       ...e, variety_only: true,
       limits: [...(e.limits ?? []), `This row names ${rel.nameOf.get(e.usda_symbol)}, one kind of ${name}.`],
     }));
-  return [...rows, ...fromGenus, ...kids].sort((a, b) => ORDER.indexOf(rungOfEntry(a)) - ORDER.indexOf(rungOfEntry(b)) || (a.state === "US" ? 1 : 0) - (b.state === "US" ? 1 : 0));
+  return strongestFirst([...rows, ...fromGenus, ...kids]);
 }
 
 const isNativeKind = (symbol: string): boolean => Object.hasOwn(NATIVE_KINDS.kinds, symbol);
@@ -227,8 +257,7 @@ function unknownKind(match: NameMatch, kind: NonNullable<NameMatch["kind_of"]>, 
   const printed = bundle.entries.filter((e) => (e.state === state || e.state === "US") && !isSeedOnly(e) && stillListed(e, today) && printsKind(e.listed_as ?? "", kind.species, kind.own));
   // Once a row names the kind, its species' other rows count too, as they do for any known kind: a law on the species outranks advice on the kind.
   const same = (a: ListEntry, b: ListEntry) => a.list_name === b.list_name && a.listed_as === b.listed_as;
-  const entries = [...printed, ...rows.filter((r) => !printed.some((p) => same(p, r)))]
-    .sort((a, b) => ORDER.indexOf(rungOfEntry(a)) - ORDER.indexOf(rungOfEntry(b)) || (a.state === "US" ? 1 : 0) - (b.state === "US" ? 1 : 0));
+  const entries = strongestFirst([...printed, ...rows.filter((r) => !printed.some((p) => same(p, r)))]);
   // A row for the whole genus covers every kind, but it only answers when the species' own rows don't say something stronger.
   const { nameOf } = relativesFor(bundle);
   const genus = entries.find((e) => !e.variety_only && /^\S+$/.test(nameOf.get(e.usda_symbol) ?? ""));
@@ -285,9 +314,9 @@ function verdictParts(match: NameMatch, state: string, bundle: DataBundle, index
   // A row that names this cultivar as exempt doesn't count for it (Pennsylvania: Rhamnus 'Fine Line'), nor does the invasive list of
   // the one state whose official assessment shows the cultivar is sterile and easy to tell apart.
   const exempt = all.filter((e) => !isSeedOnly(e) && (exemptCultivar(e, cultivar, ownNames) || cv.drops(e)));
-  const entries = all.filter((e) => !isSeedOnly(e) && !exempt.includes(e)).map((e) => lawDepends(e, match.cultivar_text ?? "", ownNames))
-    .sort((a, b) => ORDER.indexOf(rungOfEntry(a)) - ORDER.indexOf(rungOfEntry(b)) || (a.state === "US" ? 1 : 0) - (b.state === "US" ? 1 : 0));
+  const entries = strongestFirst(all.filter((e) => !isSeedOnly(e) && !exempt.includes(e)).map((e) => lawDepends(e, match.cultivar_text ?? "", ownNames)));
   const notes = [
+    ...(match.spelling_note ? [match.spelling_note] : []),
     ...exempt.filter((e) => exemptCultivar(e, cultivar, ownNames)).map((e) => `${entryLabel(e)} names ‘${exemptCultivar(e, cultivar, ownNames)}’ as an exempt variety, so that row doesn't count here.`),
     ...(entries.length || exempt.length ? cv.notes : []),
     ...seedNotes(all.filter(isSeedOnly)),
@@ -354,6 +383,9 @@ function notListedIn(e: ListEntry, cultivar: string, plantNames: string[]): Exem
  */
 function exemptCultivar(e: ListEntry, cultivar: string, plantNames: string[]): string {
   if (!cultivar) return "";
+  // Several kinds in one title ("Fire Ball / Seedless") are exempt only when each one is.
+  const kinds = cultivar.split(" / ").filter(Boolean);
+  if (kinds.length > 1) return kinds.every((kind) => exemptCultivar(e, kind, plantNames)) ? kinds.join(" / ") : "";
   const hit = notListedIn(e, cultivar, plantNames);
   if (hit?.sure) return hit.name;
   const rule = lawCultivarRule(e, cultivar, plantNames);
