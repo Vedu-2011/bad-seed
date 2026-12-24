@@ -18,7 +18,7 @@ it("probe", () => {
   out.names = shared.size;
   for (const [key, cands] of shared) {
     const gen = new Set(cands.map((s) => genus(index.bySymbol.get(s)!.accepted_name)));
-    const all = [...new Set([...cands, ...taxa.filter((t) => gen.has(genus(t.accepted_name)) && t.common_names.some((c: string) => norm(c).endsWith(" " + key))).map((t) => t.usda_symbol)])];
+    const all = [...new Set([...cands, ...taxa.filter((t) => t.accepted_name.includes(" ") && gen.has(genus(t.accepted_name)) && t.common_names.some((c: string) => norm(c).endsWith(" " + key))).map((t) => t.usda_symbol)])];
     for (const st of states) {
       const listed = all.filter((s) => rung(s, st) !== "NL"); if (!listed.length) continue;
       out.pairsWithListed++;
