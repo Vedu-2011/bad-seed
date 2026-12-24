@@ -139,8 +139,15 @@ export function missingWords(state: string, m: MissingList): string {
   const st = stateName(state);
   if (m.status === "Partly loaded") return `I only have part of ${st}'s noxious weed list: ${m.note}`;
   const what = m.kind === "water" ? `${st}'s separate list of prohibited water plants` : m.kind === "invasive" ? `${st}'s invasive plant council list` : `${st}'s noxious weed list`;
-  return `I don't have ${what} yet (${m.status.toLowerCase()}), so answers for ${st} leave it out.`;
+  const why = MISSING_WHY[m.status.toLowerCase()];
+  return `I don't have ${what} yet${why ? ` (${why})` : ""}, so answers for ${st} leave it out.`;
 }
+/** Why a list is missing, in a shopper's words. The data file's own status words ("roster unavailable") are for builders, not for the page. */
+const MISSING_WHY: Record<string, string> = {
+  "not fetched": "its website would not open for me",
+  "no verified direct roster": "I could not find the list itself to read",
+  "roster unavailable": "the link to it was broken",
+};
 
 /** Links Dr. Samuel Chan (Oregon State Sea Grant) sent on Dec 20 2026 for what a list check can't catch (_coord/experts/LEDGER.md). */
 export const HACCP_URL = "https://www.fws.gov/program/hazard-analysis-and-critical-control-point-planning-prevent-spread-invasive-species";

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import raw from "../public/data/audit-public.json";
 import byShop from "../public/data/audit-by-shop.json";
+import interval from "../docs/impact/shop-interval.json";
 
 /**
  * The shop-audit headline (codex review 050: counts come from the data, not typed in).
@@ -40,11 +41,31 @@ const rest = shops.filter((s) => s !== top);
 const restFound = rest.reduce((n, s) => n + s.open_and_sale_ban_in_force, 0);
 const restOf = rest.reduce((n, s) => n + s.page_confirms_species, 0);
 
+/** How sure the count is (scripts/impact/shop-interval.py; plain words in docs/impact/SHOP-RESULT.md). */
+const sure = z.object({
+  headline: z.object({ finds: z.number().int(), listings: z.number().int(), rate_pct: z.number() }),
+  finds_by_species: z.record(z.string(), z.object({ finds: z.number().int(), listings: z.number().int() })),
+  ranges_95: z.object({ independent_wilson: z.tuple([z.number(), z.number()]), by_species_bootstrap: z.object({ range: z.tuple([z.number(), z.number()]) }) }),
+  unknowns: z.object({
+    open_but_cant_tell: z.number().int(),
+    no_state_list_and_listed_outside_new_jersey: z.number().int(),
+    ceiling_if_every_unknown_is_a_find: z.object({ finds: z.number().int() }),
+  }),
+}).parse(interval);
+if (sure.headline.finds !== c.open_and_sale_ban_in_force || sure.headline.listings !== c.page_confirms_species) throw new Error("docs/impact/shop-interval.json is out of date: rerun scripts/impact/shop-interval.py");
+const broom = sure.finds_by_species["Cytisus scoparius"], bush = sure.finds_by_species["Buddleja davidii"];
+if (!broom || !bush || broom.finds !== broom.listings) throw new Error("docs/impact/shop-interval.json no longer matches the sentence on /audit");
+const unsettled = sure.unknowns.open_but_cant_tell + sure.unknowns.no_state_list_and_listed_outside_new_jersey;
+
 const soldOut = c.open_and_sale_ban_in_force - shops.reduce((n, s) => n + s.of_those_in_stock, 0);
 
 export const AUDIT = {
   /** Said right under the headline sentence: an open page isn't the same as a plant in stock. */
   stock: `${soldOut} of the ${c.open_and_sale_ban_in_force} were sold out that day. I counted which states a page leaves open, not what was in stock.`,
+  /** What "leave open" means, said once in a shopper's words. A page with no state list at all is not counted as open. */
+  openMeans: "“Leave open” means the page names the states it won’t ship to, and that state is not one of them.",
+  /** The count is a floor, and the percent has a wide range. */
+  howSure: `If I read each state’s rule right, the count on these pages is at least ${c.open_and_sale_ban_in_force} and at most ${sure.unknowns.ceiling_if_every_unknown_is_a_find.finds}: on ${unsettled} more pages I could not tell. ${c.open_and_sale_ban_in_force} of ${c.page_confirms_species} is ${sure.headline.rate_pct}%. A count this small is shaky: a standard check gives ${sure.ranges_95.independent_wilson[0]}% to ${sure.ranges_95.independent_wilson[1]}%, and that counts those ${unsettled} pages as “no”. It also treats every page as separate, but pages for the same plant tend to match: all ${broom.listings} Scotch broom pages were open, and only ${bush.finds} of the ${bush.listings} butterfly bush pages were. Grouping the pages by plant gives ${sure.ranges_95.by_species_bootstrap.range[0]}% to ${sure.ranges_95.by_species_bootstrap.range[1]}%. I picked the shops myself, so none of this is a rate for all online shops.`,
   /** The same count with and without the biggest shop. */
   biggestShop: `One shop gave ${top.page_confirms_species} of the ${c.page_confirms_species} listings and ${top.open_and_sale_ban_in_force} of the ${c.open_and_sale_ban_in_force} I found. Without it, it’s ${restFound} of ${restOf} (${((100 * restFound) / restOf).toFixed(1)}%), at ${rest.filter((s) => s.open_and_sale_ban_in_force > 0).length} of ${rest.length} shops.`,
   /** The big number on /audit, and the short line it opens. The exact sentence always follows it. */
