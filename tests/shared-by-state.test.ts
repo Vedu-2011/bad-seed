@@ -169,10 +169,34 @@ describe("a shared name also offers same-genus plants whose name ends with it", 
     expect(v.candidates?.[0]?.words).not.toContain("not on any list");
   });
 
-  it("a variety is left out when its own species is already offered with an answer at least as strong", () => {
+  it("a variety is left out only when its own species is offered with the very same answer, or a stronger one", () => {
     const names = (answer("Lupine", "CA").candidates ?? []).map((c) => c.name);
-    expect(names.filter((n) => n.startsWith("Lupinus polyphyllus")).length).toBeLessThanOrEqual(1);
+    expect(names.filter((n) => n.startsWith("Lupinus polyphyllus"))).toEqual(["Lupinus polyphyllus"]);
+    for (const key of ["spurge", "bluegrass", "primrose willow", "blackberry", "lupine", "iris"]) for (const state of states) {
+      const shown = answer(key, state).candidates ?? [];
+      for (const c of shown) for (const o of shown) if (o !== c && c.name.startsWith(`${o.name} `) && o.name.includes(" ") && !c.name.includes("×")) expect(`${key} ${state} ${c.name}: ${c.words}`).not.toBe(`${key} ${state} ${c.name}: ${o.words}`);
+    }
   });
+
+  // Review, Dec 24: a whole-genus row ("Tamarix") came in through a list's description of it and said Georgia lists the genus. It doesn't.
+  it("never adds a whole genus, and never adds a plant this state doesn't list", () => {
+    expect(answer("Tamarisk", "GA").reason).not.toContain("Tamarix:");
+    expect((answer("Tamarisk", "GA").candidates ?? []).map((c) => c.name)).toContain("Tamarix gallica");
+    expect(answer("Johnsongrass", "NC").reason).not.toContain("Sorghum:");
+    expect(answer("Wild oat", "CA").reason).not.toContain("Avena:");
+    expect(answer("Broom", "NY").reason).not.toContain("Cytisus multiflorus");
+    const bad: string[] = [];
+    for (const [key, hits] of index.byKey) {
+      if (hits.length < 2) continue;
+      const m = matchName(key, index);
+      if (m.usda_symbol || !m.candidates?.length) continue;
+      for (const state of states) for (const c of answer(key, state).candidates ?? []) {
+        if (m.candidates.includes(c.symbol)) continue;
+        if (!c.name.includes(" ") || c.words.includes("not on any list")) bad.push(`${key} ${state}: ${c.name}: ${c.words}`);
+      }
+    }
+    expect(bad.slice(0, 10)).toEqual([]);
+  }, 120_000);
 
   it("for every shared name and state, no listed same-genus plant with that name is left out without saying so", () => {
     const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
