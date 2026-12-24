@@ -18,7 +18,7 @@ Run it from the repo root after any change to the data or the write-ups. `TESTS`
 ```sh
 sed -n '/^```python$/,/^```$/p' docs/story/NUMBERS.md | sed '1d;$d' > /tmp/recount.py
 npx next start -p 3065 &   # after npm run build
-BASE=http://localhost:3065 TESTS=840 python3 /tmp/recount.py
+BASE=http://localhost:3062 TESTS=845 python3 /tmp/recount.py
 ```
 
 ```python
@@ -140,10 +140,10 @@ print("\nmismatches:", bad); sys.exit(bad > 0)
 
 ```text
 list rows 6317 {'on_law_list': 2496, 'advisory': 3210, 'sale_ban': 596, 'regulated': 15}
-plants on a list 1392 of 1794 in the file | lists 85 | by day read {'2026-12-20': 77, '2026-12-23': 9}
+plants on a list 1392 of 1795 in the file | lists 85 | by day read {'2026-12-20': 77, '2026-12-23': 9}
 states with a list 48 + DC True | sale ban with a quote 13 AR CT FL ME MN MS MT NH NY OH PA TX UT
 sale-ban rows with no quote 0 | rows with no printed date 2320
-California: plants 457 | on a law list 268 | advice only 189 | only on the watch list, left out 76 | with them 533 | watch rows marked in the app 108 | lists 4 || Minnesota {'advisory': 324, 'sale_ban': 56, 'regulated': 6}
+California: plants 457 | on a law list 268 | not named on a law list 189 | there only for the state's ratings 35 | only on the watch list, left out 76 | with them 533 | watch rows marked in the app 108 | lists 4 || Minnesota {'advisory': 324, 'sale_ban': 56, 'regulated': 6}
 swap places 49 | swap lists 1928 | offices ['CA', 'OR', 'WA'] | paste limit 50
 name reader set 1 [67, 15, 18] set 2 [88, 0, 12] set 2 with AI [89, 0, 11] | exact names [12, 0, 88] | app reader: paste box [64, 14, 22] extension [59, 14, 27] real shop titles [15, 1, 84] extension [14, 1, 85] missed 73 no plant 11 practice [89, 0, 11] before Dec 23 [27, 9, 64]
 audit {'sellers_read': 6, 'listings_read': 15465, 'matched_to_usda_plant': 2181, 'on_a_state_law_list_by_resolver': 112, 'page_confirms_species': 74, 'page_blocks_every_listed_state': 32, 'open_and_sale_ban_in_force': 6, 'sale_ban_listings_by_shop_count': 3} | shops add up True
@@ -152,7 +152,7 @@ research MN 6 of 62 sellers 4 low None | strict 2 loose 14
 research CA 3 of 175 sellers 2 low None | strict 1 loose 8
 research OR 3 of 133 sellers 2 low 1 | strict 1 loose 16
 research WA 4 of 132 sellers 4 low 3 | strict 3 loose 14
-research sellers 19 skipped 87 rows 500 | tests in this run 840
+research sellers 19 skipped 87 rows 500 | tests in this run 845
 audit finds sold out when read 5
 
 ok        results table, reader set 1: 67 / 57 / 75 / 15 / 9 / 23 / 18 in 1 places (DEVPOST.md)
@@ -171,7 +171,8 @@ ok        results table, paste box: 64 / 54 / 73 / 14 / 9 / 22 / 22 in 1 places 
 ok        results table, extension: 59 / 49 / 68 / 14 / 9 / 22 / 27 in 1 places (DEVPOST.md)
 ok        app reader before Dec 23: 27 / 9 in 4 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md)
 ok        app reader, right when it answers, real or made-up: 2 allowed in 3 places (DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md)
-ok        California split, law and advice only: 268 / 189 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        California split, on a law list or not: 268 / 189 in 4 places (DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, page /method)
+ok        California plants there only for the state's ratings: 35 / 189 in 4 places (DEVPOST.md, JUDGE-QA.md, page /method)
 ok        California plants left out, watch list only: 76 in 5 places (DEVPOST.md, LINE-CHECK.md, page /, page /method)
 ok        biggest shop's share: 36 / 74 / 3 / 6 in 3 places (DEVPOST.md, LINE-CHECK.md, page /audit)
 ok        audit without the biggest shop: 3 / 38 / 7.9 / 2 / 5 in 3 places (DEVPOST.md, LINE-CHECK.md, page /audit)
@@ -186,9 +187,10 @@ ok        sale-ban states, in a sentence: 13 in 5 places (DEVPOST.md, JUDGE-QA.m
 ok        California plants: 457 in 8 places (CLAIMS.md, DEVPOST.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /)
 ok        California plants, said short: 457 in 9 places (DEVPOST.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md)
 ok        California lists: 4 in 3 places (RECORDING-SCRIPT.md, VIDEO.md, page /)
+ok        California lists, who keeps them: 3 / 1 in 2 places (LINE-CHECK.md, page /)
 ok        swap lists: 1,928 in 4 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md)
 ok        audit 6 of 74: 6 / 74 in 13 places (CLAIMS.md, DEVPOST.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /audit)
-ok        any count of a total: 20 allowed in 79 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, video/narration.json, page /data, page /audit)
+ok        any count of a total: 21 allowed in 82 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, video/narration.json, page /method, page /data, page /audit)
 ok        right and wrong: 9 allowed in 48 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
 ok        right: 9 allowed in 60 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
 ok        three scores with slashes: 8 allowed in 8 places (CLAIMS.md, RUBRIC.md, VIDEO.md)
@@ -233,7 +235,7 @@ mismatches: 0
 | N13 | **48** states and D.C. with native-swap lists (was 45), **1,928** (was 1,768) plant-and-state swap lists | How I built it | `public-data/live/swaps_by_state.json` | probe: key count 45, sum of per-state plant counts 1768 (FACTS F06, F07). Rechecked Dec 23 after ash and elm came out: same counts. ck1 080 added 40 each for AR, CO, DC and KS. Most flagged plants have no swap: in California 11 of the 457 do; over all places about 8% of plant-and-place pairs (rough count, ck1 140; don't publish the percent) |
 | N14 | **50** plants pasted at once | What it does | `lib/check.ts` → `MAX_LINES` | FACTS F45 |
 | N15 | I checked the Terms of **10** shops: **4** forbid bots, **2** wouldn't load (so 8 were read) | Challenges | `~/Hackathons/_data/cracklehacks/private-prep/SELLER-TERMS.md` (moved out of the repo) | FACTS F40–F42 The notes name shops, so they can't be linked or put in this repo |
-| N16 | **More than 550** automated tests (840 counted Dec 23, ck7 040; was 832, 738, 737, 719, 560, 559, 553, 445, 305, 225) · 161 in the Dec 22 video script · 122 in older drafts | How I built it, judge's map, video S10 | `tests/*.test.ts` | `npx vitest run` on next, Dec 23 2026 (ck1 070): 20 files, 200 passed. After ck1 080: 21 files, 225 tests. After ck1 100 (all branches together, Dec 23): 25 files, 305 tests. On next @ b1bd488 (ck6 085, Dec 23): 29 files, 445 tests. On next @ af8dcb0 (ck1 140, Dec 23): 35 files, 553 tests. On `ck2-judge-bundle` (ck2 200, Dec 23): 36 files, 559 tests. The words say "more than 550" so they stay true when more tests are added. `video/narration.json` says it too since ck2 200 |
+| N16 | **More than 550** automated tests (845 counted Dec 23, ck2 220; was 840, 832, 738, 737, 719, 560, 559, 553, 445, 305, 225) · 161 in the Dec 22 video script · 122 in older drafts | How I built it, judge's map, video S10 | `tests/*.test.ts` | `npx vitest run` on next, Dec 23 2026 (ck1 070): 20 files, 200 passed. After ck1 080: 21 files, 225 tests. After ck1 100 (all branches together, Dec 23): 25 files, 305 tests. On next @ b1bd488 (ck6 085, Dec 23): 29 files, 445 tests. On next @ af8dcb0 (ck1 140, Dec 23): 35 files, 553 tests. On `ck2-judge-bundle` (ck2 200, Dec 23): 36 files, 559 tests. The words say "more than 550" so they stay true when more tests are added. `video/narration.json` says it too since ck2 200 |
 | N17 | **18 months**, **2 of 3** native plants (Dr. Huebner's study) | The tree of heaven swap note and /method (`lib/swap-notes.ts`); not in the write-up | her abstract, https://doi.org/10.1017/inp.2025.10034 | my words, not a quote. Read Dec 23, 2026: soil from under the wood after 18 months, three native perennials in greenhouse pots, lower germination and biomass for two of them |
 | N18 | **61%** of **1,285** invasive plants still sold, **1,330** sellers (Beaury et al. 2021) | Inspiration | cited paper, link opened by ck6 research step (see RUBRIC.md "Citations") | from the paper's abstract; see the citation note for the exact sentence |
 | N19 | **Dec 20 to 23, 2026** lists checked (was Dec 20; 8 lists were added Dec 23). The site footer prints the newest day, Dec 23. California's 4 lists are all Dec 20, so the 457 at the start of the video keeps Dec 20 | What it does, video | `public-data/live/bundle.json` → `read_on` on each row: 2026-12-20 for 77 lists, 2026-12-23 for the other 8 and for 20 rows of Wisconsin's | the recount script above |
