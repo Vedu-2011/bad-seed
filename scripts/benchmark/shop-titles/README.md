@@ -5,7 +5,7 @@ hash in `manifest.json` before any reader was run on the titles. The result is i
 
 **The answers are AI labels.** No botanist checked them.
 
-## The result
+## The result of the first test
 One run on December 23, 2026, on reader commit `eac9168`. Ranges are 95%.
 
 | Reader | Right | Wrong | Can't tell |
@@ -19,6 +19,27 @@ One run on December 23, 2026, on reader commit `eac9168`. Ranges are 95%.
 - It gave up on 73 of the 89 titles that do name a plant. "Can't tell" was the right answer for the other 11 titles.
 - It did better on the `listed-search` titles (13 right, 1 wrong, 36 "Can't tell") than on `any` (2, 0, 48).
 - On my made-up practice titles the same reader got 89 of 100. Real shop titles are much harder for it, so 89 is not what to expect from a shop.
+
+## After the reader learned more names: one half, before and after
+"Can't tell" on 84 of 100 was too many, so I split the 100 titles into two halves of 50 (`split.py`, seeded, plants of one genus kept together)
+and saved the split in `split.json` before anyone read a title for this step. I worked on the `tune` half only. The `held_out` half was scored
+once, on December 23, 2026, on reader commit `a0cfbbe`, against commit `470ea6b`. No held-out title was read, before or after the score.
+
+| Held-out half, 50 titles | Right | Wrong | Can't tell |
+|---|---|---|---|
+| Paste box, before | 6 (6–24%) | 0 (0–7%) | 44 (76–94%) |
+| Paste box, after | 14 (17–42%) | **2** (1–13%) | 34 (54–79%) |
+| Extension, before | 6 (6–24%) | 0 (0–7%) | 44 (76–94%) |
+| Extension, after | 9 (10–31%) | **2** (1–13%) | 39 (65–87%) |
+
+- The goal was fewer "Can't tell" with no new wrong answers. The first part worked. The second didn't: wrong answers went from 0 to 2.
+- The two wrong titles are the same in both readers, and both were "Can't tell" before. Checked by code, without reading the titles: one answer is
+  the right species but the wrong subspecies or variety, and the other is a different species of the right genus. For both titles, the lists say the same about
+  the plant I named and the right plant in every state, so neither hides a warning.
+- 4 of the 50 titles name no single plant, so "Can't tell" is right for those.
+- On the tuning half the paste box went from 9 right, 1 wrong, 40 "Can't tell" to 16, 1, 33. I worked on those titles, so that isn't a fair test.
+- This half is used up. If the reader changes again because of these two answers, only new titles can test it fairly.
+- Counts and ranges: `public/benchmark/shop-titles-halves.json`, made by `score_half.py`.
 
 ## The titles
 - They come from product lists that 8 U.S. shops publish. I saved those lists on December 23, 2026, for the shop research, after reading each

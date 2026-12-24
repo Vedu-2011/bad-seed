@@ -116,6 +116,7 @@ export default function Method() {
           </tbody>
         ))}
       </table>
+      {half.paste_box.after.wrong > half.paste_box.before.wrong && <p>That has a cost. On those titles the paste box got {half.paste_box.after.right - half.paste_box.before.right} more right, but it now has {half.paste_box.after.wrong} wrong instead of {half.paste_box.before.wrong}. It used to say “Can't tell” on {half.paste_box.after.wrong - half.paste_box.before.wrong} of those.</p>}
       <p>{half.titles_that_name_no_single_plant} of the {half.titles} don't name one plant, so “Can't tell” is right for those. {half.titles} titles is a small test: the paste box's real “Can't tell” rate could be anywhere from {Math.round(half.paste_box.after.range_95.cant_tell[0] * 100)}% to {Math.round(half.paste_box.after.range_95.cant_tell[1] * 100)}%. The answers are the same AI-written ones.</p>
       <p><strong>Made-up titles:</strong></p>
       <table className={s.scores}>
