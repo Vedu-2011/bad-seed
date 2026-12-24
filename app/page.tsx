@@ -80,7 +80,6 @@ export default function Home() {
           </h2>
           <div className="hm-why">
             <p className="hm-lead">{SAID.map((name) => h.packets.find((p) => p.name === name)).map((p) => p && <span key={p.file}><strong>{p.name}:</strong> {p.reason} </span>)}</p>
-            <a className="hm-chip" href="/method#count">{h.stateName}&apos;s lists checked {h.checkedOn}{h.isSample ? " (SAMPLE data)" : ""}. <span>How I got this</span></a>
           </div>
           <ul className="hm-packets">
             {h.packets.map((p) => (
@@ -93,22 +92,25 @@ export default function Home() {
               </li>
             ))}
           </ul>
-          <p className="hm-credit">Plant drawings: Otto Wilhelm Thomé, 1885, public domain.</p>
+          <div className="hm-say-foot">
+            <a className="hm-chip" href="/method#count">{h.stateName}&apos;s lists checked {h.checkedOn}{h.isSample ? " (SAMPLE data)" : ""}. <span>How I got this</span></a>
+            <p className="hm-credit">Plant drawings: Otto Wilhelm Thomé, 1885, public domain.</p>
+          </div>
         </div>
       </section>
 
       {/* 4. What to plant instead: one real swap from the sample garden above */}
       <section className="hm-act" aria-labelledby="act-h">
         <div className="g">
-          <img className="hm-azalea" {...cut("western-azalea")} sizes="(min-width:900px) 46vw, 80vw" alt="" width={CUT_WIDTH} height={CUT_HEIGHT["western-azalea"]} loading="lazy" />
+          <img className="hm-azalea" {...cut("western-azalea")} sizes="(min-width:900px) 48vw, 100vw" alt="" width={CUT_WIDTH} height={CUT_HEIGHT["western-azalea"]} loading="lazy" />
           <div className="hm-native">
             <h2 id="act-h">Then plant a native one.</h2>
             <p className="hm-lead">Paste your list and I swap each plant I flag for one USDA lists as native to your state, when I have one.</p>
             {h.swap?.pictured && (
               <>
-                <p className="hm-swap"><s>{h.swap.plant}</s> <strong><span className="sr-only">Plant instead: </span>{cap(h.swap.pictured.common)}</strong></p>
-                <h3>In place of {h.swap.plant}</h3>
-                <ul>{h.swap.swaps.map((x) => <li key={x.symbol}><a href={x.url} target="_blank" rel="noreferrer">{cap(x.common)}</a></li>)}</ul>
+                <p className="hm-swap"><s>{h.swap.plant}</s> <a href={h.swap.pictured.url} target="_blank" rel="noreferrer"><span className="sr-only">Plant instead: </span>{cap(h.swap.pictured.common)}</a></p>
+                <h3>Or one of these</h3>
+                <ul>{h.swap.swaps.filter((x) => x.symbol !== h.swap?.pictured?.symbol).map((x) => <li key={x.symbol}><a href={x.url} target="_blank" rel="noreferrer">{cap(x.common)}</a></li>)}</ul>
                 <p className="hm-swap-note">Native to {h.stateName}, from USDA PLANTS. Azalea drawing: Flore des Serres, vol. 14, public domain.</p>
               </>
             )}
@@ -121,8 +123,10 @@ export default function Home() {
         <div className="g">
           <h2 id="close-h">Check before you plant.</h2>
           <div className="hm-audit">
+            <p className="hm-lead">I read shop pages too. One seed is one listing.</p>
             <p className="hm-seeds" aria-hidden="true">{Array.from({ length: AUDIT.of }, (_, i) => <i key={i} className={i < AUDIT.found ? "is-found" : undefined} />)}</p>
-            <p className="hm-lead">I read shop pages too. {AUDIT.found} of {AUDIT.of} listings leave open a state that bans selling the plant. <a href="/audit">See the shop audit</a></p>
+            <p className="hm-count"><strong className="hm-num"><b>{AUDIT.found}</b> of {AUDIT.of}</strong> <span>listings leave open a state that bans selling the plant.</span></p>
+            <p className="hm-lead"><a href="/audit">See the shop audit</a></p>
           </div>
           <div className="hm-ext">
             <p className="hm-lead">At a shop? Open a plant page and click the icon. You get the same answer on the page you are looking at.</p>
