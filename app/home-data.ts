@@ -1,7 +1,7 @@
 import { loadBundle, loadStates } from "@/lib/data";
 import { pickerStates } from "@/lib/states";
 import { checkList } from "@/lib/check";
-import { RUNG_ICON, RUNG_LABEL, effectOf, formatAsOf, isSeedOnly } from "@/lib/copy";
+import { RUNG_ICON, RUNG_LABEL, effectOf, formatAsOf, isSeedOnly, readWords } from "@/lib/copy";
 import { todayISO } from "@/lib/dates";
 import { statsFor } from "@/lib/stats";
 import { DEMO_PLANTS } from "@/lib/demo-shop";
@@ -48,7 +48,7 @@ function listOf(b: DataBundle, kind: ListEntry["list_kind"]): { name: string; ur
 export function homeData() {
   const b = loadBundle();
   const stats = statsFor(b, pickerStates(loadStates()), todayISO()); // every state + DC (job 050 item 4, codex 050 round 2)
-  const { name: stateName, plants: total, checked: checkedOn } = stats[HOME_STATE];
+  const { name: stateName, plants: total } = stats[HOME_STATE];
 
   const lines = SAMPLE_GARDEN.split("\n");
   const sample = checkList(SAMPLE_GARDEN, HOME_STATE).items.map(({ v }, i) => {
@@ -60,7 +60,7 @@ export function homeData() {
   const { v, swaps } = checkList(shop.plant, HOME_STATE).items[0];
   const native = toneFor(v) === "law" ? swaps.find((s) => NATIVE_PLATES[s.symbol]) : undefined;
   return {
-    stats, total, stateName, state: HOME_STATE, checkedOn, isSample: b.is_sample, sample,
+    stats, total, stateName, state: HOME_STATE, checkedOn: readWords(b.entries, b.as_of), isSample: b.is_sample, sample,
     lawList: listOf(b, "state_noxious"), adviceList: listOf(b, "state_invasive_advisory"),
     demo: {
       ...shop, icon: RUNG_ICON[v.rung], headline: RUNG_LABEL[v.rung](v.state, v.top),

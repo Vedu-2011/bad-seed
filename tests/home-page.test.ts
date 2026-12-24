@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import Home from "@/app/page";
 import { SAMPLE_GARDEN, homeData, resultHref } from "@/app/home-data";
 import { checkList } from "@/lib/check";
-import { effectOf, formatAsOf, RUNG_LABEL } from "@/lib/copy";
+import { effectOf, formatAsOf, readWords, RUNG_LABEL } from "@/lib/copy";
 import { loadBundle, loadStates } from "@/lib/data";
 import { todayISO } from "@/lib/dates";
 import { pickerStates } from "@/lib/states";
@@ -81,6 +81,9 @@ describe("home page numbers", () => {
     const { own, federalOnly } = splitFor(b, "CA", todayISO());
     expect(own + federalOnly).toBe(total);
     expect(readFileSync("app/method/page.tsx", "utf8")).toContain('id="count"');
+  });
+  it("the 'lists checked' date covers every state, like the footer on the other pages", () => {
+    expect(words(between('<p class="hm-note"', "</p>"))).toBe(`A list match is not legal advice. Lists checked ${readWords(b.entries, b.as_of)}.`);
   });
   it("has no number, list name or date typed into the page", () => {
     const typed = source.slice(source.indexOf("return ("));
