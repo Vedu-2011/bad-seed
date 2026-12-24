@@ -143,3 +143,54 @@ describe("one spelling of a shared name never gives a clean answer where the oth
     expect(wrong).toEqual([]);
   }, 120_000);
 });
+
+// "Iris" is the whole common name of two rare hybrids only, so the card offered those two and left out yellow flag iris,
+// which Washington lists. A plant of the same genus whose name ends with the shared name is one of the plants the person may mean.
+describe("a shared name also offers same-genus plants whose name ends with it", () => {
+  it.each([
+    ["Iris", "WA", "Iris pseudacorus"],
+    ["Broom", "OR", "Cytisus scoparius"],
+    ["Sage", "CO", "Salvia aethiopis"],
+    ["Viburnum", "PA", "Viburnum dilatatum"],
+    ["Lespedeza", "GA", "Lespedeza cuneata"],
+    ["Pondweed", "MN", "Potamogeton crispus"],
+    ["Cordgrass", "WA", "Spartina alterniflora"],
+    ["Iris seeds", "WA", "Iris pseudacorus"],
+  ])("%s in %s offers %s and still won't guess", (name, state, plant) => {
+    const v = answer(name, state);
+    expect(v.rung).toBe("CT");
+    expect(v.candidates?.[0]?.name).toBe(plant);
+    expect(v.candidates?.[0]?.words).not.toContain("not on any list");
+  });
+
+  it("a variety is left out when its own species is already offered with an answer at least as strong", () => {
+    const names = (answer("Lupine", "CA").candidates ?? []).map((c) => c.name);
+    expect(names.filter((n) => n.startsWith("Lupinus polyphyllus")).length).toBeLessThanOrEqual(1);
+  });
+
+  it("for every shared name and state, no listed same-genus plant with that name is left out without saying so", () => {
+    const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+    const genus = (name: string) => name.split(" ")[0];
+    const taxa = [...index.bySymbol.values()];
+    const hidden: string[] = [];
+    for (const [key, hits] of index.byKey) {
+      if (hits.length < 2) continue;
+      const m = matchName(key, index);
+      if (m.usda_symbol || !m.candidates?.length) continue;
+      const genera = new Set(m.candidates.map((s) => genus(index.bySymbol.get(s)!.accepted_name)));
+      const kin = taxa.filter((t) => genera.has(genus(t.accepted_name)) && t.common_names.some((c) => norm(c).endsWith(` ${key}`)));
+      if (!kin.length) continue;
+      for (const state of states) {
+        const listed = kin.filter((t) => rungOf(t.usda_symbol, state) !== "NL");
+        if (!listed.length) continue;
+        const v = answer(key, state);
+        const shown = (v.candidates ?? []).map((c) => c.name);
+        const said = /more plants? with that name (is|are) on a list/.test(v.reason);
+        // A variety counts as shown when its species is.
+        const missing = listed.filter((t) => !shown.some((n) => t.accepted_name === n || t.accepted_name.startsWith(`${n} `)));
+        if (missing.length && !said) hidden.push(`${key} in ${state}: ${missing[0].accepted_name}`);
+      }
+    }
+    expect(hidden.slice(0, 10)).toEqual([]);
+  }, 120_000);
+});

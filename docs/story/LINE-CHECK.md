@@ -239,7 +239,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 111 | 114 | The app, the audit page and this write-up name no shop. | Checked: no shop name in `public/data/audit-public.json` or this file; `tests/data-page.test.ts:145` | kept |
 | 112 | 114 | The anonymized counts are in the repo (`public/data/audit-public.json`); the crawler and audit scripts live in my separate data folder. | `public/data/audit-public.json`; the folder is outside this repo | kept |
 | 113 | 116 | **Tests.** | Heading or label, no claim | kept |
-| 114 | 116 | More than 550 automated tests (Vitest), including tests for bugs the reviews found. | 942 passed in 44 files in the ck8 720 run; `tests/review-050.test.ts` has the review bugs | kept |
+| 114 | 116 | More than 550 automated tests (Vitest), including tests for bugs the reviews found. | 972 passed in 45 files in the mb1 702 run (Dec 24); `tests/review-050.test.ts` has the review bugs | kept |
 | 115 | 118 | **No AI runs in the app or the extension.** | Heading or label, no claim | kept |
 | 116 | 118 | Code makes every match and every verdict. | `lib/match.ts`, `lib/verdict.ts:30`; no model call in `app/`, `lib/` or `extension/` | kept |
 | 117 | 118 | (The shop audit's name reader has an optional Claude step; it was off for the 67-vs-12 test below.) | `public/benchmark/resolver-heldout.json` (`mode` is rules only); `scripts/benchmark/README.md` | kept |
@@ -489,7 +489,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 55 | In each set, 10 titles don't name one plant, so “Can't tell” is the right answer for those. | `tests/app-reader-score.test.ts:22` | kept |
 | 56 | On the rest it means I missed the plant. | `public/benchmark/app-heldout.json` | kept |
 | 57 | I would rather say “Can't tell” than give you the wrong plant. | Opinion | kept |
-| 58 | I ran this on Dec 23, 2026 (commit e1fd24c). | `public/benchmark/app-heldout.json`, run date and commit in the file | kept |
+| 58 | I ran this on Dec 24, 2026 (commit f88f515). The page reads both from the file, so the line moved by itself when I ran the scores again. | `public/benchmark/app-heldout.json`, run date and commit in the file | kept |
 | 59 | I have not run the paste box or the extension on set 2, the sealed set below, so they have no clean score on made-up titles. | `scripts/benchmark/README.md`. Set 2 is still untouched; "on made-up titles" added because the real titles are a clean score | changed |
 | 60 | The scores as JSON: | Heading or label, no claim | kept |
 | 61 | practice titles | Link to the file | kept |
@@ -740,5 +740,5 @@ The headline (457) and the video lines didn't change. The lists name *Prosopis a
 | Write-up line 103 | 1,392 plants | 1,390 | Distinct `usda_symbol` in `public-data/live/bundle.json`. Velvet mesquite, *Lepidium pubescens* and the group record *Coronilla* came off; *Prosopis articulata* went on |
 | Write-up line 105 | 37 have no USDA page of their own | 38, with *Prosopis articulata* | `usda_symbol` starts with `x-` |
 | Write-up line 153, /method, the real titles | Plants and names were added after the test | Also says I made small fixes to the reader | `lib/clean.ts` (quantities like "x2") and `lib/shared-names.json` (bare names like "Barberry") changed after commit eac9168 |
-| Judge Q&A, the made-up titles | "I haven't changed its code since" | Names the two fixes, and that the scores came out the same | `public/benchmark/app-dev.json` and `app-heldout.json`, run again on reader commit e1fd24c: 89 / 0 / 11, 64 / 14 / 22 and 59 / 14 / 27, as before |
-| Test totals | 845 in 41 files | 942 in 44 files | my own run |
+| Judge Q&A, the made-up titles | "I haven't changed its code since" | Names the two fixes, and that the scores came out the same | `public/benchmark/app-dev.json` and `app-heldout.json`, run again on reader commit f88f515 (Dec 24, after the shared-name fix): 89 / 0 / 11, 64 / 14 / 22 and 59 / 14 / 27, as before |
+| Test totals | 845 in 41 files | 972 in 45 files (was 942 in 44 before the Dec 24 shared-name fix) | my own run |
