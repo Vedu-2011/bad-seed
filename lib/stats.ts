@@ -31,6 +31,19 @@ export function splitFor(b: DataBundle, state: string, today: string): { own: nu
   return { own, federalOnly: count(listed) - own, watchOnly: count(rows) - count(listed) };
 }
 
+/**
+ * California's count split by what the lists are: named on a law list, not named on one, and of those the plants
+ * that are there only because of CDFA's weed ratings (a state agency's ratings, which CDFA says "are not laws").
+ */
+export function caLawSplit(b: DataBundle, today: string): { law: number; notNamed: number; ratingsOnly: number } {
+  const rows = currentRows(b.entries, today).filter((e) => !isSeedOnly(e) && !e.watch && (e.state === "CA" || e.state === "US"));
+  const symbols = (some: ListEntry[]) => new Set(some.map((e) => e.usda_symbol));
+  const law = symbols(rows.filter((e) => effectOf(e) !== "advisory"));
+  const council = symbols(rows.filter((e) => effectOf(e) === "advisory" && e.list_name !== "CDFA Weed Pest Ratings"));
+  const notNamed = [...symbols(rows)].filter((s) => !law.has(s));
+  return { law: law.size, notNamed: notNamed.length, ratingsOnly: notNamed.filter((s) => !council.has(s)).length };
+}
+
 export interface StateCoverage { code: string; name: string; law: number; advice: number; plants: number }
 
 /** The /method coverage table: each state's own law and advice lists, and the plants listed there (its lists plus the federal list, less any that are only on a watch list). */

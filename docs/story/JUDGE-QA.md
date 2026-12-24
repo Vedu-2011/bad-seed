@@ -176,10 +176,12 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ## 11. You say 457 plants are listed in California. Are 457 plants banned there?
 
-**Say:** "No. 457 is how many plants are listed noxious or invasive on at least one of four lists. 268 are on a law list: California's own or the federal one. The other 189 are only on advice lists, which aren't laws. That's why I say 'listed noxious or invasive' and not 'banned', and the card tells you which kind of list it is."
+**Say:** "No. 457 is how many plants are listed noxious or invasive on at least one of four lists. 268 are on a law list: California's own or the federal one. The other 189 are not named on a law list themselves. They're on a council's invasive plant list or the state's own weed ratings, and neither of those is a law. That's why I say 'listed noxious or invasive' and not 'banned', and the card tells you which kind of list it is."
 
 **Proof**
 - The split is in the write-up: `docs/story/DEVPOST.md:22`. The count comes from the bundle: distinct plants with a CA or US row (`docs/story/NUMBERS.md`, the recount's "California" line).
+- For 4 of the 189, a law list names the species or the whole genus, so the card shows that law list: Scotch thistle, spotted knapweed, Dalmatian toadflax (as subspecies *dalmatica*) and Egyptian broomrape. `tests/california-count.test.ts` lists them.
+- 35 of the 189 are there only because of the state's own weed ratings: question 22.
 - 76 more plants are only named on a watch list, and I don't count them: question 21.
 - The words the card uses: `lib/copy.ts:10` (law list), `lib/copy.ts:13` (advice, not a law).
 - The "some" in my tagline is 3 plants on California's own noxious weed list, all sold as seed (`docs/story/DEVPOST.md:23`).
@@ -315,7 +317,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 **Proof**
 - Cal-IPC's words: https://www.cal-ipc.org/plants/inventory/ (read Dec 23, 2026). The class of each plant (High, Moderate, Limited or Watch) is in its CSV, read Dec 20, and in `public-data/live/lists.json` as `list_class`.
-- The count: `node scripts/california-count.mjs` prints 533 on any list, 268 on a law list, 189 only on advice lists, 76 only on the watch list. `tests/california-count.test.ts` checks it against the number the site shows.
+- The count: `node scripts/california-count.mjs` prints 533 on any list, 268 on a law list, 189 not named on a law list themselves (the script prints "only on advice lists"), 76 only on the watch list. `tests/california-count.test.ts` checks it against the number the site shows.
 - A watch plant that is also on a law list still counts. The law list is the reason.
 - One of the 76, Japanese dodder, isn't named on a law list, but the law lists name dodders as a group. So its card says "Depends on the variety", and the group is already in the 457.
 
@@ -323,3 +325,19 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 - Some other states' lists have watch plants too. I haven't split those out yet, so their cards still say "invasive list", and `/method` says so.
 
 **Don't say:** "Watch-list plants are safe to plant."
+
+---
+
+## 22. Some of those plants are rated by the state itself. Why do you call that advice?
+
+**Say:** "Fair point. 35 of the 189 are there only because California's agriculture department rates them as weeds. That's the state, not a council, so 'advice' is a soft word for it. The department says its ratings 'are not laws, but are policy guidelines', so I don't call them law either."
+
+**Proof**
+- The department's words: https://www.cdfa.ca.gov/plant/ipc/encycloweedia/winfo_weedratings.html (read Dec 23, 2026).
+- The 35: 26 are on no other list I check, and 9 are also on Cal-IPC's watch list. `tests/california-count.test.ts` counts them.
+- The ratings I use are dated June 22, 2021 (`CDFA Weed Pest Ratings` in `public-data/live/bundle.json`).
+
+**Weak spots, say them if asked**
+- A rating can have teeth. The same page says A-rated pests "are prohibited from entering the state". 14 of the 35 are A-rated, and my card still says "advice, not a law" for them.
+
+**Don't say:** "Those ratings are only a suggestion."

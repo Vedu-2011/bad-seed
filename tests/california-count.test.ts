@@ -8,7 +8,7 @@ import { verdictFor } from "../lib/verdict";
 import { chipWords, todayISO } from "../lib/dates";
 import { entryWords } from "../lib/copy";
 import { compactBundle, expandBundle } from "../lib/ext-bundle";
-import { coverageFor, splitFor, statsFor } from "../lib/stats";
+import { caLawSplit, coverageFor, splitFor, statsFor } from "../lib/stats";
 
 // Job ck7 040: Cal-IPC says its Watch plants “are not currently invasive in California”, so the headline leaves out plants that are only there.
 const read = (f: string) => JSON.parse(fs.readFileSync(`public-data/live/${f}`, "utf8"));
@@ -28,6 +28,24 @@ describe("the California count", () => {
     expect(statsFor(bundle, [["CA", "California"]], today).CA.plants).toBe(c.headline);
     expect(coverageFor(bundle, today).find((x) => x.code === "CA")!.plants).toBe(c.headline);
     expect(splitFor(bundle, "CA", today)).toEqual({ own: c.own, federalOnly: c.federalOnly, watchOnly: c.watchOnly });
+  });
+  // Job 220: why the write-up says "not named on a law list themselves" and not "only on advice lists".
+  it("4 of the 189 still get a law list's answer, because it names their species or genus", () => {
+    const rows = bundle.entries.filter((e) => (e.state === "CA" || e.state === "US") && !e.watch);
+    const law = new Set(rows.filter((e) => e.legal_effect !== "advisory").map((e) => e.usda_symbol));
+    const others = [...new Set(rows.map((e) => e.usda_symbol))].filter((s) => !law.has(s));
+    expect(others).toHaveLength(c.advice);
+    const nameOf = new Map(bundle.taxa.map((t) => [t.usda_symbol, t.accepted_name]));
+    const lawful = others.map((s) => [nameOf.get(s)!, ca(nameOf.get(s)!)] as const).filter(([, v]) => v.rung !== "ADV");
+    expect(lawful.map(([name, v]) => [name, v.rung, v.top?.listed_as]).sort()).toEqual([
+      ["Centaurea stoebe subsp. micranthos", "LAW", "Centaurea stoebe (syn. C. maculosa )"],
+      ["Linaria dalmatica subsp. dalmatica", "LAW", "Linaria dalmatica (syn. L. genistifolia subsp. d.)"],
+      ["Onopordum acanthium", "LAW", "Onopordum spp."],
+      ["Orobanche aegyptiaca", "VAR", expect.stringMatching(/^Orobanche spp\. \(broomrapes\)/)],
+    ]);
+  });
+  it("35 of the 189 are there only because of the state's own weed ratings", () => {
+    expect(caLawSplit(bundle, today)).toEqual({ law: c.law, notNamed: c.advice, ratingsOnly: 35 });
   });
   it("marks exactly Cal-IPC's Watch rows, by the class in lists.json, and marking twice changes nothing", () => {
     expect([...calIpcClasses(lists).values()].filter((k) => k === "Watch")).toHaveLength(108);
