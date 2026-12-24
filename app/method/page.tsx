@@ -156,7 +156,7 @@ export default function Method() {
           <p><a className={s.tap} href={e.url} target="_blank" rel="noreferrer">Open the source</a></p>
         </section>
       ))}
-      <p><strong>Why the listing is the place to check.</strong> Listed plants are easy to buy, the rules change at each state line, and many online sellers are in another state. The shop page is where the buyer and the plant meet, and it doesn't say what the buyer's state lists. Bad Seed reads the plant's name there and checks it against your state's lists.</p>
+      <p><strong>Why the listing is the place to check.</strong> Listed plants are easy to buy, and the rules change at each state line. Minnesota says most online sellers of species that could be invasive there are out of state. The shop page is where you pick the plant. Some shop pages say which states they won't ship to. I didn't find a study that checked how often. Bad Seed reads the plant's name there and checks it against your state's lists.</p>
       <p><strong>What nobody has shown yet.</strong> None of these tested a warning on an online shop page, and I haven't measured whether Bad Seed changes what anyone buys. None shows that a sale caused an invasion. The first four come from one research group, so they aren't four separate checks.</p>
 
       <h2 id="sources">Sources</h2>

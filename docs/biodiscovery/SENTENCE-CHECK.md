@@ -54,3 +54,28 @@ doesn't show, and the two closing paragraphs. Checked words: `ECOLOGY-EVIDENCE.m
 - Two sources (BioScience full text, USDA APHIS) were read through an AI page-reading tool because the sites refused a plain download.
 - Four of the eight sources come from one research group.
 - No source tests a warning on a shop listing. Whether Bad Seed changes a purchase is not measured.
+
+## After the reviewer's attack (same day)
+
+A fresh reviewer (Opus) opened the eight sources and attacked the new section. What I changed because of it:
+
+| # | Old (my first draft) | New | Why |
+|---|---|---|---|
+| R1 | The shop page … doesn't say what the buyer's state lists. | Some shop pages say which states they won't ship to. I didn't find a study that checked how often. | No source checked this, and my own audit saw pages that exclude states |
+| R2 | For any other weed, USDA says no federal permit is needed | To move other noxious weeds inside the US, USDA says you don't need one | USDA's sentence is only about moving a weed "within the United States", not importing |
+| R3 | many online sellers are in another state | Minnesota says most online sellers of species that could be invasive there are out of state. | One state's page was read as a national fact. The page says "species", not plants |
+| R4 | That finding shaped the app. | The 2024 study shaped the app: sales alone are a poor guide to which plants turn invasive. | "That finding" pointed at the wrong paragraph after the rewrite |
+| R5 | [propagule pressure] "has been proposed as a primary driver" | It is part of a plant's introduction history, which "has been proposed as a primary driver…" | The quote's subject is introduction history |
+| R6 | More places sold means more plants that take hold. | Plants sold in more places were more likely to take hold. | The first wording read as cause |
+| R7 | (source 1, does not show) | added: "whether a plant was sold in a state that bans it" | "50% of state-regulated species" could be misread as sold where banned |
+| R8 | plants sold in more places were more likely to end up growing wild; old US plant sale records | more likely to establish, which means keep a wild population going on their own; non-native garden plants sold in the US in the past | "Established" is narrower than "growing wild" |
+| R9 | sellers in other states | out-of-state sellers | The page says "out of state", which can include other countries |
+| R10 | Does not show: US shops | A count for the US | The survey included eBay; the abstract gives no separate US numbers |
+| R11 | Sold next to where they are already spreading. | Sold within 21 km of a recorded invasion. | 21 km is not "next to", and a record is not proof of spread today |
+| R12 | a page-reading tool | an AI page-reading tool | Say plainly that an AI tool read those two pages |
+| R13 | people bid $1.01 to $1.66 less; 0 to 162 plants; It compares the rules | were willing to pay … less on average; kinds of plants; compares the rules with each other and with where the plants grow | Closer to the abstracts |
+| R14 | Two studies … show how big the supply still is | show how many invasive species are still offered for sale | Both count species offered, not how many plants |
+
+Not changed, and why:
+- The reviewer said the heading "Plant one of these instead" on the result card is firmer than /method's caveat. That is the result page, which this job does not restyle or reword.
+- Gallery card `10-biology.png` still says "Sales help a plant take hold." (see above).
