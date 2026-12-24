@@ -38,16 +38,16 @@ export function splitFor(b: DataBundle, state: string, today: string): { own: nu
 }
 
 /**
- * California's count split by what the lists are: named on a law list, not named on one, and of those the plants
+ * California's count split by what the lists are: a line of their own on a law list, no line of their own on one, and of those the plants
  * that are there only because of CDFA's weed ratings (a state agency's ratings, which CDFA says "are not laws").
  */
-export function caLawSplit(b: DataBundle, today: string): { law: number; notNamed: number; ratingsOnly: number } {
+export function caLawSplit(b: DataBundle, today: string): { law: number; noLine: number; ratingsOnly: number } {
   const rows = currentRows(b.entries, today).filter((e) => !isSeedOnly(e) && !e.watch && (e.state === "CA" || e.state === "US"));
   const symbols = (some: ListEntry[]) => new Set(some.map((e) => e.usda_symbol));
   const law = symbols(rows.filter((e) => effectOf(e) !== "advisory"));
   const council = symbols(rows.filter((e) => effectOf(e) === "advisory" && e.list_name !== "CDFA Weed Pest Ratings"));
-  const notNamed = [...symbols(rows)].filter((s) => !law.has(s));
-  return { law: law.size, notNamed: notNamed.length, ratingsOnly: notNamed.filter((s) => !council.has(s)).length };
+  const noLine = [...symbols(rows)].filter((s) => !law.has(s));
+  return { law: law.size, noLine: noLine.length, ratingsOnly: noLine.filter((s) => !council.has(s)).length };
 }
 
 export interface StateCoverage { code: string; name: string; law: number; advice: number; plants: number }

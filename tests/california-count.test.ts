@@ -29,8 +29,9 @@ describe("the California count", () => {
     expect(coverageFor(bundle, today).find((x) => x.code === "CA")!.plants).toBe(c.headline);
     expect(splitFor(bundle, "CA", today)).toEqual({ own: c.own, federalOnly: c.federalOnly, watchOnly: c.watchOnly });
   });
-  // Job 220: why the write-up says "not named on a law list themselves" and not "only on advice lists".
-  it("4 of the 189 still get a law list's answer, because it names their species or genus", () => {
+  // Job 220: why the write-up says 189 "have no line of their own on a law list". Not "only on advice lists", and not "not named" either:
+  // two of the law lines below also print the plant's old name, C. maculosa and L. genistifolia subsp. dalmatica.
+  it("4 of the 189 still get a law list's answer, because it has a line for their species or genus", () => {
     const rows = bundle.entries.filter((e) => (e.state === "CA" || e.state === "US") && !e.watch);
     const law = new Set(rows.filter((e) => e.legal_effect !== "advisory").map((e) => e.usda_symbol));
     const others = [...new Set(rows.map((e) => e.usda_symbol))].filter((s) => !law.has(s));
@@ -45,7 +46,7 @@ describe("the California count", () => {
     ]);
   });
   it("35 of the 189 are there only because of the state's own weed ratings", () => {
-    expect(caLawSplit(bundle, today)).toEqual({ law: c.law, notNamed: c.advice, ratingsOnly: 35 });
+    expect(caLawSplit(bundle, today)).toEqual({ law: c.law, noLine: c.advice, ratingsOnly: 35 });
   });
   it("the home page says who keeps California's 4 lists, and no other state gets that line", () => {
     const s = statsFor(bundle, [["CA", "California"], ["OR", "Oregon"], ["AZ", "Arizona"]], today);

@@ -54,9 +54,9 @@ const cards={
   +T('sm',188,785,1124,'California also bars selling it as nursery stock (3 CCR 3060.3). My card doesn’t quote that rule yet. The demo shop is made up.')),
  'card-04':page(T('h',188,125,1124,'Click Fix my cart and a listed plant is swapped <b>for a native one, when I have one.</b>','font-size:64px')
   +crop('fixcart',whole('fixcart'),188,285,940)+T('sm',188,762,1124,'In California, butterfly bush is only on a watch list (advice). “Native” means USDA lists the plant as native to your state. If I have no swap, I take it out.')),
- 'card-05':page(T('h',188,125,1124,`Some of ${N.stateName}’s ${N.plants} are named on a law list. <b>Some aren’t.</b> I keep them apart.`,'font-size:64px')
+ 'card-05':page(T('h',188,125,1124,`Some of ${N.stateName}’s ${N.plants} have their own line on a law list. <b>Some don’t.</b> I keep them apart.`,'font-size:64px')
   +T('num',188,290,400,N.caLaw,`font-size:190px;color:${LAW}`)+`<div class="tag t" style="left:188px;top:455px;background:${LAW}">Named on a noxious weed list, which is law</div>`
-  +T('num',778,290,400,N.caAdvice,`font-size:190px;color:${ADVICE}`)+`<div class="tag t" style="left:778px;top:455px;background:${ADVICE}">Named only on other lists</div>`
+  +T('num',778,290,400,N.caAdvice,`font-size:190px;color:${ADVICE}`)+`<div class="tag t" style="left:778px;top:455px;background:${ADVICE}">No line of their own on a law list</div>`
   +seeds(188,526,26,13,17,7.5,[[N.caLaw,LAW]])+seeds(778,526,26,13,17,7.5,[[N.caAdvice,ADVICE]])
   +T('sm',778,746,534,`<b>I left out ${N.watchOnly} plants</b> only named on a watch list: high risk, but not invasive in ${N.stateName} now, says Cal-IPC, which keeps it.`,'font-size:27px')),
  'card-06':page(T('h',188,150,560,'Report a listing <b>in your own email.</b>','font-size:76px')

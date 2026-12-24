@@ -17,7 +17,7 @@ Run it from the repo root after any change to the data or the write-ups. `TESTS`
 
 ```sh
 sed -n '/^```python$/,/^```$/p' docs/story/NUMBERS.md | sed '1d;$d' > /tmp/recount.py
-npx next start -p 3065 &   # after npm run build
+npx next start -p 3062 &   # after npm run build
 BASE=http://localhost:3062 TESTS=845 python3 /tmp/recount.py
 ```
 
@@ -56,7 +56,7 @@ tests = int(os.environ.get("TESTS", 0)); said = 550
 print("list rows", len(E), dict(eff)); print("plants on a list", len({e["usda_symbol"] for e in E}), "of", len(b["taxa"]), "in the file | lists", len(lists), "| by day read", days)
 print("states with a list", states, "+ DC", "DC" in places, "| sale ban with a quote", len(ban), " ".join(ban))
 print("sale-ban rows with no quote", sum(e["legal_effect"] == "sale_ban" and not e.get("sale_quote") for e in E), "| rows with no printed date", sum(e["as_of"] == "not printed" for e in E))
-print("California: plants", len(head), "| on a law list", len(law), "| not named on a law list", len(advice), "| there only for the state's ratings", len(rated), "| only on the watch list, left out", len(watch), "| with them", len(head | watch), "| watch rows marked in the app", marks, "| lists", len({key(e) for e in ca}), "|| Minnesota", dict(mn))
+print("California: plants", len(head), "| on a law list", len(law), "| no law-list line of their own", len(advice), "| there only for the state's ratings", len(rated), "| only on the watch list, left out", len(watch), "| with them", len(head | watch), "| watch rows marked in the app", marks, "| lists", len({key(e) for e in ca}), "|| Minnesota", dict(mn))
 print("swap places", len(swaps), "| swap lists", sum(map(len, swaps.values())), "| offices", offices, "| paste limit", paste)
 print("name reader set 1", set1, "set 2", set2, "set 2 with AI", set2ai, "| exact names", base, "| app reader: paste box", app, "extension", ext, "real shop titles", real, "extension", realext, "missed", shop["app_reader"]["missed_resolvable"], "no plant", shop["titles_that_name_no_single_plant"], "practice", dev, "before Dec 23", old)
 print("audit", {k: c[k] for k in ("sellers_read", "listings_read", "matched_to_usda_plant", "on_a_state_law_list_by_resolver", "page_confirms_species", "page_blocks_every_listed_state", "open_and_sale_ban_in_force", "sale_ban_listings_by_shop_count")}, "| shops add up", sum(x["listings_read"] for x in a["shops"]) == c["listings_read"])
@@ -87,7 +87,7 @@ CLAIMS = [
  ("results table, real titles", rf"paste box, 100 real shop{ROW}", cells(real)), ("titles with no plant, and missed", rf"right answer for {N} of them. The paste box gave up on the other {N}", trio((shop["titles_that_name_no_single_plant"], shop["app_reader"]["missed_resolvable"]))),
  ("results table, paste box", rf"app's paste box, same{ROW}", cells(app)), ("results table, extension", rf"app's extension, same{ROW}", cells(ext)),
  ("app reader before Dec 23", rf"[Bb]efore (?:that|Dec 23) the paste box got {N} right and {N} wrong", trio(old[:2])), ("app reader, right when it answers, real or made-up", rf"right {N} times out of {N}", {trio((x[0], x[0] + x[1])) for x in (app, real)}),
- ("California split, on a law list or not", rf"{N} are on a law list.{{1,60}}?other {N} are not named on a law list themselves", trio((len(law), len(advice)))),
+ ("California split, on a law list or not", rf"{N} are on a law list.{{1,60}}?other {N} have no line of their own on a law list", trio((len(law), len(advice)))),
  ("California plants there only for the state's ratings", rf"\b{N} of the {N} are there only because", trio((len(rated), len(advice)))),
  ("California plants left out, watch list only", rf"(?:left out|don't count the|without the|less) {N} (?:plants )?that are only (?:on|named on|named there)", (str(len(watch)),)),
  ("biggest shop's share", rf"One shop gave {N} of the {N} listings and {N} of the {N} I found", trio((top["page_confirms_species"], c["page_confirms_species"], top["open_and_sale_ban_in_force"], c["open_and_sale_ban_in_force"]))),
@@ -270,7 +270,7 @@ Count it: `node scripts/california-count.mjs` (test: `tests/california-count.tes
 |---|---|
 | On any California or federal list | 533 |
 | On a law list (174 on California's own, 111 on the federal one, 17 on both) | **268** |
-| Not named on a law list themselves, watch list not counted | **189** |
+| No line of their own on a law list, watch list not counted | **189** |
 | Only on Cal-IPC's watch list, so left out | **76** |
 | **Headline: 268 + 189** | **457** |
 
@@ -280,9 +280,9 @@ Count it: `node scripts/california-count.mjs` (test: `tests/california-count.tes
   script marks them `"watch": true` in the app's data, and the app's words and counts use that mark.
 - The 457 are on 4 lists: California's three and the federal one. Three come from government; Cal-IPC's comes from the California Invasive Plant Council, so the home page doesn't call all four "official". 373 are on California's own lists and 84 count only because of the federal list. Same number as the home page. Always say
   "in California": other states give other numbers. Past-end-date and seed-law rows are left out. California's own law list has 175 entries; the app ties it to 174 plants.
-- **"Not named on a law list themselves", not "only on advice lists".** For 4 of the 189 a law list names the species or the whole genus, so the app's card shows that law list:
+- **"No line of their own on a law list", not "only on advice lists".** For 4 of the 189 a law list has a line for the species or the whole genus, so the app's card shows that law list:
   *Onopordum acanthium* (the row is "Onopordum spp."), *Centaurea stoebe* subsp. *micranthos*, *Linaria dalmatica* subsp. *dalmatica* and *Orobanche aegyptiaca* (its card says
-  "Depends on the variety"). `tests/california-count.test.ts` lists them. The count script's own label still says "only on advice lists".
+  "Depends on the variety"). "Not named on a law list" would be wrong too: the knapweed and toadflax lines also print those plants' old names (*C. maculosa*, *L. genistifolia* subsp. *dalmatica*). `tests/california-count.test.ts` lists the 4. The count script's own label still says "only on advice lists".
 - **35 of the 189 are there only because of CDFA's Weed Pest Ratings.** 26 are on no other list and 9 are also on Cal-IPC's watch list. CDFA is a state agency, so "advice" is a soft word for it.
   [CDFA says](https://www.cdfa.ca.gov/plant/ipc/encycloweedia/winfo_weedratings.html) (read Dec 23, 2026) the ratings "are not laws, but are policy guidelines". It also says A-rated pests
   "are prohibited from entering the state": 14 of the 35 are A-rated.

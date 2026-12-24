@@ -140,7 +140,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 13 | 19 | I counted which states a page leaves open, not what was in stock.) | `public/data/audit-public.json`, limits | kept |
 | 14 | 19 | Then I checked 19 online plant sellers against state lists: **6 of Minnesota's 62 listed plants, and 3 of California's 175, were for sale with shipping to the state that lists them.** | `data/research/stats.json`: Minnesota 6 of 62, California 3 of 175, 19 sellers | kept |
 | 15 | 22 | (175 is California's noxious weed list only. | `data/research/stats.json`, California `listed_plants`; `data/research/CODEBOOK.md` line 146 | kept |
-| 16 | 22 | The 457 in my tagline counts plants on four lists: 268 are on a law list, California's own or the federal one, and the other 189 are not named on a law list themselves. | `scripts/california-count.mjs`, split by `legal_effect` and the Cal-IPC class, recount in `docs/story/NUMBERS.md`. The California entries my source check found missing are in now | changed |
+| 16 | 22 | The 457 in my tagline counts plants on four lists: 268 are on a law list, California's own or the federal one, and the other 189 have no line of their own on a law list. | `scripts/california-count.mjs`, split by `legal_effect` and the Cal-IPC class, recount in `docs/story/NUMBERS.md`. The California entries my source check found missing are in now | changed |
 | 16b | 23 | I left out 76 plants that are only named on a watch list: at high risk of becoming invasive, but not invasive in California now. | Class "Watch" in [Cal-IPC's CSV](https://www.cal-ipc.org/paf-csv/), read Dec 20; Cal-IPC's [inventory page](https://www.cal-ipc.org/plants/inventory/) says Watch species "are not currently invasive in California" | new |
 | 17 | 23 | The "some" in my tagline is those 3 plants: joint-vetch, tree of heaven and Scotch broom. | `data/research/listings.csv` CA-001, CA-004, CA-018 | kept |
 | 18 | 24 | All 3 are on California's noxious weed list, and all 3 were sold as seed.) | 3 CCR 4500 rows in the bundle; seed: the saved pages, outside this repo | kept |
@@ -723,8 +723,9 @@ No headline number and no video line changed.
 
 | Where | Was | Now |
 |---|---|---|
-| Write-up line 23, Q&A 11 and 21, `CLAIMS.md`, `NUMBERS.md` | "the other 189 are only on advice lists" | "the other 189 are not named on a law list themselves": for 4 of them a law list names the species or whole genus, and the app shows that law list |
-| Write-up line 23, /method, Q&A 22 (new) | Nothing about whose advice it is | 35 of the 189 are there only because of the state agriculture department's own weed ratings, which it says "are not laws, but are policy guidelines" |
+| Write-up line 23, Q&A 11 and 21, `CLAIMS.md`, `NUMBERS.md` | "the other 189 are only on advice lists" | "the other 189 have no line of their own on a law list": for 4 of them a law list has a line for the species or whole genus, and the app shows that law list |
+| Write-up line 23, /method, Q&A 22 (new) | Nothing about whose advice it is | 35 of the 189 are there only because of the state agriculture department's own weed ratings, which it says "are not laws, but are policy guidelines". /method and the write-up add that A-rated pests can't enter the state |
+| Gallery card 05 and its caption | 189 "Named only on other lists" | 189 "No line of their own on a law list" |
 | Home page, under the state picker | "457 plants on 4 official lists" | "457 plants on 4 lists (3 from government, 1 from the California Invasive Plant Council)". Other states just say how many lists |
 | Tree of heaven's swap note (site and extension) and /method, the link to Dr. Huebner's study | "soil under decomposing tree of heaven wood held back seedlings for at least 18 months" | "in greenhouse pots, soil from under tree of heaven wood that had rotted for 18 months lowered sprouting and growth for 2 of 3 native plants" |
 | Sugargum's card in California | "Syzygium nervosum", a different tree that USDA files the name under | "Eucalyptus cladocalyx", the plant Cal-IPC lists. The California counts didn't change |
