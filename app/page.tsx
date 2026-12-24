@@ -4,7 +4,7 @@ import { HeroTry } from "@/components/design/HeroTry";
 import { ListCheck } from "@/components/design/ListCheck";
 import { AUDIT } from "@/lib/audit";
 import { formatAsOf } from "@/lib/copy";
-import { DEMO_PLANTS } from "@/lib/demo-shop";
+import { DEMO_PLANTS, SAMPLE_PRICE } from "@/lib/demo-shop";
 import { SAMPLE_GARDEN, homeData, sampleGardenHref } from "./home-data";
 import shot from "@/public/clips/card-shot.json";
 import "./home.css";
@@ -43,6 +43,7 @@ export default function Home() {
           <figure className="hm-shot" data-in style={step(4)}>
             <div className="hm-stage">
               <div className="hm-panel" aria-hidden="true">
+                <p className="hm-shopbar"><span>Demo shop</span> <span>{shopPlant.price} <small>{SAMPLE_PRICE}</small></span></p>
                 <img {...cut("scotch-broom")} sizes="(min-width:768px) 44vw, 92vw" alt="" width={CUT_WIDTH} height={CUT_HEIGHT["scotch-broom"]} fetchPriority="high" />
               </div>
               <HeroCard plant={h.demo.plant} shopHref={`/demo-shop/${shopPlant.slug}`} resultHref={h.demo.href} full={shot.full} scale={shot.scale}>
@@ -121,18 +122,18 @@ export default function Home() {
       {/* 5. Your turn, and what I found when I read shop pages myself */}
       <section className="hm-close" aria-labelledby="close-h">
         <div className="g">
-          <h2 id="close-h">Check before you plant.</h2>
           <div className="hm-audit">
             <p className="hm-lead">I read shop pages too. One seed is one listing.</p>
             <p className="hm-seeds" aria-hidden="true">{Array.from({ length: AUDIT.of }, (_, i) => <i key={i} className={i < AUDIT.found ? "is-found" : undefined} />)}</p>
-            <p className="hm-count"><strong className="hm-num"><b>{AUDIT.found}</b> of {AUDIT.of}</strong> <span>listings leave open a state that bans selling the plant.</span></p>
+            <p className="hm-found"><strong className="hm-num"><b>{AUDIT.found}</b> of {AUDIT.of}</strong> <span>listings leave open a state that bans selling the plant.</span></p>
             <p className="hm-lead"><a href="/audit">See the shop audit</a></p>
           </div>
           <div className="hm-ext">
+            <h2 id="close-h">Check before you plant.</h2>
             <p className="hm-lead">At a shop? Open a plant page and click the icon. You get the same answer on the page you are looking at.</p>
             <p className="hm-act-go">
               <a className="btn" href="#check">Check my list</a>
-              <a className="btn alt" href="/extension">Get the extension</a>
+              <a className="hm-own" href="/extension">Get the extension</a>
               <a className="hm-own" href="/demo-shop">Try the demo shop</a>
             </p>
           </div>

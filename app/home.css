@@ -49,6 +49,9 @@
 /* the plant stands in a soft panel and fades out at the bottom; the answer lies on a sheet in front of it */
 .hm-stage { container-type:inline-size; position:relative; }
 .hm-panel { height:112cqw; border-radius:32px; overflow:hidden; background:linear-gradient(165deg,#EDF3D3,#A9CB86); }
+/* the top of the made-up shop page the answer sits on */
+.hm-shopbar { position:relative; z-index:1; display:flex; justify-content:space-between; align-items:baseline; gap:var(--s2); margin:0; padding:14px 24px; background:var(--cream); color:var(--ink); font:700 18px/1.3 var(--display); font-stretch:88%; }
+.hm-shopbar small { font:500 var(--t-xs)/1.3 var(--text); }
 .hm-panel img { display:block; width:100%; height:auto; -webkit-mask-image:linear-gradient(#000 44%,transparent 68%); mask-image:linear-gradient(#000 44%,transparent 68%); }
 .hm-sheet { position:absolute; left:-32px; right:40px; bottom:32px; display:grid; justify-items:start; gap:var(--s2); padding:var(--s4); border-radius:20px; background:var(--cream); color:var(--ink); text-decoration:none; box-shadow:var(--lift-2); transition:transform .2s var(--ease); }
 .hm-sheet::after { content:""; position:absolute; right:20px; top:20px; width:48px; height:48px; border-radius:50%; background:var(--deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M9 3h4v4M13 3 8.5 7.5M7 13H3V9M3 13l4.5-4.5' fill='none' stroke='%23FBF7E6' stroke-width='1.8'/%3E%3C/svg%3E") center/20px no-repeat; }
@@ -83,7 +86,8 @@ html:has(.hm-dialog[open]) { overflow:hidden; }
   .hm-go .btn { width:100%; min-height:56px; }
   .hm-go .btn::after { width:36px; height:36px; }
   .hm-panel { height:auto; border-radius:24px; padding-bottom:52px; }
-  .hm-panel img { height:54cqw; object-fit:cover; object-position:50% 6%; -webkit-mask-image:linear-gradient(#000 50%,transparent); mask-image:linear-gradient(#000 50%,transparent); }
+  .hm-shopbar { padding:8px 16px; font-size:16px; }
+  .hm-panel img { height:39cqw; object-fit:cover; object-position:50% 6%; -webkit-mask-image:linear-gradient(#000 50%,transparent); mask-image:linear-gradient(#000 50%,transparent); }
   .hm-sheet { position:relative; left:auto; right:auto; bottom:auto; margin:-100px 12px 0; padding:16px; gap:10px; }
   .hm-sheet::after { width:44px; height:44px; right:14px; top:14px; }
 }
@@ -131,6 +135,12 @@ html:has(.hm-dialog[open]) { overflow:hidden; }
 .hm-check-list li > span { font-size:16px; }
 .hm-instead { flex-basis:100%; font:500 16px/1.2 var(--text); }
 .hm-instead b { font-weight:700; }
+@media (min-width:900px) {
+  /* every answer starts at the same left edge */
+  .hm-check-list li { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,8fr); align-content:center; justify-items:start; }
+  .hm-check-list li > span:not(.hm-instead) { font-size:17px; }
+  .hm-check-list .hm-instead { grid-column:2; }
+}
 .hm-check-foot { margin:auto 0 0; padding-top:var(--s3); font-size:16px; line-height:1.45; }
 .hm-scan { position:absolute; left:0; right:0; top:0; height:calc(100% / var(--rows)); z-index:2; pointer-events:none; opacity:0; border-radius:10px; box-shadow:inset 5px 0 0 var(--field-4); background:linear-gradient(90deg,rgb(44 122 82 / .16),transparent 70%); }
 /* the signature motion: a line goes down the list, each answer lands in turn, the one on a law list turns red with a stamp */
@@ -168,8 +178,8 @@ html:has(.hm-dialog[open]) { overflow:hidden; }
 .hm-packet img { display:block; }
 .hm-packet-name { font:800 var(--t-m)/1 var(--display); font-stretch:78%; letter-spacing:-.005em; }
 .hm-packet-says { padding:14px var(--s3); font:700 clamp(16px,1.3vw,19px)/1.2 var(--display); font-stretch:92%; }
-.hm-packet-says.is-law { background:var(--flag); }
-.hm-packet-says.is-advice { background:var(--advice); }
+.hm-packet .is-law { background:var(--flag); }
+.hm-packet .is-advice { background:var(--advice); }
 .hm-packet-says::before { display:inline-block; margin-right:.45em; content:"▲"; font-size:.8em; }
 .hm-packet-says.is-advice::before { content:"◆"; }
 .hm-credit { margin:0; font-size:var(--t-xs); color:rgb(241 235 210 / .9); }
@@ -187,10 +197,14 @@ html:has(.hm-dialog[open]) { overflow:hidden; }
   .home .hm-big { font-size:clamp(52px,6vw,96px); line-height:1.08; }
   .hm-why { grid-column:9 / -1; align-self:end; }
   .hm-packets { grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s3) var(--gut); margin-top:var(--s5); }
+  /* the stems go down behind the colored block, so the plant stands on its own answer */
   .hm-packet { grid-template-rows:auto 1fr auto; justify-items:center; }
-  .hm-packet img { width:auto; height:clamp(340px,32vw,480px); margin-top:-72px; }
-  .hm-packet-name { justify-self:start; padding:var(--s3); font-size:clamp(32px,3.4vw,52px); }
-  .hm-packet-says { justify-self:stretch; border-radius:0 0 20px 20px; }
+  .hm-packet img { width:auto; height:clamp(320px,28vw,430px); margin:-72px 0 -20px; }
+  .hm-packet-name, .hm-packet-says { position:relative; justify-self:stretch; }
+  .hm-packet-name { padding:var(--s3) var(--s3) 0; font-size:clamp(32px,3.4vw,52px); }
+  .hm-packet:has(.is-law) .hm-packet-name { background:var(--flag); }
+  .hm-packet:has(.is-advice) .hm-packet-name { background:var(--advice); }
+  .hm-packet-says { padding:var(--s1) var(--s3) var(--s3); border-radius:0 0 20px 20px; }
 }
 
 /* ---------- 4. the light botanical band: what to plant instead ---------- */
@@ -211,35 +225,41 @@ html:has(.hm-dialog[open]) { overflow:hidden; }
 @media (hover:hover) and (pointer:fine) { .home .hm-native li a:hover { background:#FFFDF4; text-decoration:underline; } }
 .hm-swap-note { margin:var(--s3) 0 0; font-size:var(--t-xs); }
 /* the old plate ends at the leaves, so the drawing runs off the screen's own edge there */
-@media (max-width:899px) { .hm-azalea { grid-row:2; justify-self:end; width:min(100%,520px); margin-right:calc(-1 * var(--side)); } }
+@media (max-width:899px) {
+  .home > .hm-act { padding-bottom:var(--pad); }
+  .hm-act .g { row-gap:0; }
+  .hm-native { display:contents; }
+  .hm-native > * { grid-column:1 / -1; }
+  /* right under its own name */
+  .hm-azalea { order:1; justify-self:end; width:min(78%,440px); margin:var(--s2) calc(-1 * var(--side)) 0 0; }
+  .hm-swap ~ * { order:2; }
+}
 @media (min-width:900px) {
   /* the azalea grows from the bottom edge and up into the green above */
-  .hm-azalea { grid-area:1 / 7 / 2 / -1; margin-top:calc(-1 * (var(--pad) + var(--s6))); width:calc(100% + (100vw - min(1320px,100vw - 2 * var(--side))) / 2); max-width:none; }
-  .hm-native { grid-area:1 / 1 / 2 / span 6; padding-bottom:var(--pad); }
-  .hm-azalea { align-self:end; }
+  .hm-azalea { grid-area:1 / 8 / 2 / -1; align-self:end; margin-top:calc(-1 * (var(--pad) + var(--s6))); width:calc(100% + (100vw - min(1320px,100vw - 2 * var(--side))) / 2); max-width:none; }
+  .hm-native { grid-area:1 / 1 / 2 / span 7; padding-bottom:var(--pad); }
 }
 
 /* ---------- 5. your turn (deep green, and it runs on into the footer) ---------- */
 .hm-close { background:var(--deep); }
 .home > .hm-close { padding-bottom:0; }
-.hm-close .g { row-gap:var(--s6); align-items:start; }
+.hm-close .g { row-gap:var(--s6); align-items:end; }
 .hm-close .hm-lead { margin:0; }
 .hm-close .hm-lead a { color:var(--gold); }
 /* one seed per listing I read; the red ones are the six */
 .hm-seeds { display:flex; flex-wrap:wrap; gap:8px 6px; margin:var(--s3) 0 var(--s4); }
 .hm-seeds i { width:16px; height:24px; border-radius:50% 50% 50% 50% / 64% 64% 36% 36%; background:#4F8F68; }
 .hm-seeds .is-found { background:var(--flag); }
-.hm-audit .hm-count { margin:0 0 var(--s2); }
-.hm-audit .hm-num { font-size:clamp(56px,6.4vw,104px); }
+.hm-found { margin:0 0 var(--s3); font:800 clamp(34px,4vw,64px)/1 var(--display); font-stretch:76%; letter-spacing:-.01em; text-wrap:balance; }
+.hm-found > * { display:block; }
+.home .hm-close .hm-num { margin-bottom:var(--s2); font-size:clamp(104px,15vw,232px); line-height:.8; }
+.home .hm-close h2 { margin-bottom:var(--s3); font-size:clamp(38px,3.6vw,56px); }
 .hm-audit .hm-num b { font-weight:inherit; color:var(--flag); }
 .hm-act-go { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2) var(--s3); margin:var(--s4) 0 0; }
-.home .hm-close .btn.alt { background:var(--leaf); }
-@media (hover:hover) and (pointer:fine) { .home .hm-close .btn.alt:hover { background:var(--paper); color:var(--ink); } }
 .hm-dates { margin:var(--s4) 0 0; font-size:var(--t-xs); color:rgb(241 235 210 / .8); }
 @media (min-width:900px) {
-  .hm-close h2 { font-size:min(11.7vw,172px); line-height:.88; white-space:nowrap; }
-  .hm-audit { grid-column:1 / span 6; }
-  .hm-ext { grid-column:8 / -1; }
+  .hm-audit { grid-column:1 / span 7; }
+  .hm-ext { grid-column:9 / -1; }
 }
 .home + footer, main:has(.home) { padding-bottom:0; }
 main:has(.home) + footer { position:relative; background:#0F3220; padding-top:1px; width:auto; margin:-1px 0 0; padding-inline:max(20px,(100% - 1320px) / 2); }
@@ -248,9 +268,12 @@ main:has(.home) + footer { position:relative; background:#0F3220; padding-top:1p
 /* finishing: no word left alone on its own line in a stamp, and bigger closing lines */
 .hm-stamp, .hm-check-list li > span, .hm-packet-says { text-wrap:balance; }
 @media (max-width:767px) {
-  .hm-swap s { flex-basis:100%; }
-  .home .hm-close h2 { font-size:clamp(52px,17vw,84px); line-height:.9; }
+  /* the swap reads top to bottom: old plant, arrow down, new plant */
+  .hm-swap { flex-direction:column; align-items:flex-start; }
+  .hm-swap::before { transform:rotate(90deg); }
   .hm-close .g { row-gap:var(--s5); }
   .home .hm-act-go .btn { padding-inline:var(--s2); }
 }
+/* an upright tablet: no tall empty first screen */
+@media (min-width:768px) and (orientation:portrait) { .hm-hero { min-height:0; } .home > .hm-hero { padding-block:calc(70px + var(--s6)) var(--s7); } }
 @media (min-width:900px) { .home .hm-native h2 { font-size:clamp(52px,6vw,96px); line-height:.92; } }
