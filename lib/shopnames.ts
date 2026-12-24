@@ -91,13 +91,40 @@ const MORE_SELLING = new Set(("raw coated uncoated treated untreated organic hei
   + "corm corms tuber tubers rhizome rhizomes root roots bare bareroot potted grafted dwarf semi semidwarf annual evergreen fresh variety cultivar lb lbs pound pounds oz ounce ounces acre bag packet packets "
   + "seed seeds bulb bulbs tree trees shrub shrubs vine vines plant plants plugs form multi stem live large small medium for of the a an and by").split(" "));
 /** The title sells something that isn't the plant, or more than one kind of plant. */
-const OTHER_GOODS = /\b(?:fertilizers?|feeders?|feed|food|kits?|treatments?|care|sprays?|soils?|mulch|bark|books?|signs?|hats?|traps?|repellents?|mycorrhizal|cages?|stakes?|trellis(?:es)?|gloves?|shirts?|labels|markers?|oils?|extract|soap|candles?|tea bags?|powder|dried|wreaths?|bouquets?|prints?|posters?|stickers?|ornaments?|pruners?|tools?|protection|control|insurance|gift|guide|mix|mixes|mixed|mixture|blends?|collections?|assortments?|assorted|combo|sampler|bundle|duo|trio|varieties|companion|inoculant|killer|resistant to|flavou?red|scented|colou?red|shaped|print|wood|lumber|chips|firewood|weathervane|statue|nectar|jars?|sprouting|sprouter|attractant|toasted|roasted|hulled|shelled|edible|snacks?|beads?|necklace|bracelet|plush|plushies?|(?:seed|plant|tree) (?:starter|pot|stand)s?|earrings?|meal|protectors?|plates?|planters?|seeders?|rollers?|ramps?|birdhouses?|plastic|artificial|faux|fake|lifelike|realistic|trays?|(?<!ground )covers?(?! crop)|supports?|(?:peanut|apple|almond) butter|(?:butterfly|bee|bird|bat|green) ?houses?)\b/i;
+const OTHER_GOODS = /\b(?:fertilizers?|feeders?|feed|food|kits?|treatments?|care|sprays?|soils?|mulch|bark|books?|signs?|hats?|traps?|repellents?|mycorrhizal|cages?|stakes?|trellis(?:es)?|gloves?|shirts?|labels|markers?|oils?|extract|soap|candles?|tea bags?|powder|dried|wreaths?|bouquets?|prints?|posters?|stickers?|ornaments?|pruners?|tools?|protection|control|insurance|gift|guide|mix|mixes|mixed|mixture|blends?|collections?|assortments?|assorted|combo|sampler|bundle|duo|trio|varieties|companion|inoculant|killer|resistant to|flavou?red|scented|colou?red|shaped|print|wood|lumber|chips|firewood|weathervane|statue|nectar|jars?|sprouting|sprouter|attractant|toasted|roasted|ceramic|crochet(?:ed)?|knitted|wooden|metal|felt|preserved|holders?|silk(?! (?:tree|floss|tassel|vine|oak))|hulled|shelled|edible|snacks?|beads?|necklace|bracelet|plush|plushies?|(?:seed|plant|tree) (?:starter|pot|stand)s?|earrings?|meal|protectors?|plates?|planters?|seeders?|rollers?|ramps?|birdhouses?|plastic|artificial|faux|fake|lifelike|realistic|trays?|(?<!ground )covers?(?! crop)|supports?|(?:peanut|apple|almond) butter|(?:butterfly|bee|bird|bat|green) ?houses?)\b/i;
 /** Marks a title as the plant itself: after one of these the rest is a variety. */
 const SOLD_AS = /^(?:seeds?|bulbs?|corms?|tubers?|plants?|trees?|shrubs?|vines?|plugs?)$/i;
 /** What a variety can follow without another word: "Okra Seeds, Red Burgundy". */
 const SOLD_IN_PACKS = /^(?:seeds|bulbs|corms|tubers|plugs)$/i;
 /** Words that mark another kind of plant in front of a name, never just a variety. */
 const OTHER_KIND = /^(?:brazilian|egyptian|okinawa|longevity|malabar|ceylon|chaya|pregnant|exploding|persian|native|wild|false|mock|american|western|eastern|northern|southern|north|south|african|asian|asiatic|chinese|japanese|korean|indian|european|english|french|spanish|mexican|australian|siberian|russian|canadian|california|texas|florida|mountain|swamp|prairie|desert|beach|sea|water|marsh|bog|rock|tropical|ornamental|flowering|creeping|climbing|trailing|weeping|perennial|perpetual|evergreen|aztec|vietnamese|thai|ethiopian|belgian|bush|tree|ground|vine|sweet|hot|bitter|sour|hardy|cape|common|giant|dwarf|sand|river|coastal|coast|island|hybrid)$/i;
+/**
+ * One-word crop names are also half of other plants' names: "Kangkong spinach" and "soda apple" are banned plants, and no list has every name like that.
+ * So an unknown word may stand in front of only these crops, which almost no other plant is named after ("Cherokee Purple Tomato") …
+ */
+const FRONT_OK = /^(?:alfalfa|avocado|beet|cauliflower|kohlrabi|lychee|nectarine|orchardgrass|peach|pomegranate|safflower|soybean|switchgrass|tomato|watermelon)s?$/;
+/** … and may come after only these and those ("Lettuce Lassen Seed"). The others ("spinach", "celery") answer only when no other word is left. */
+const BACK_OK = /^(?:broccoli|corn|cowpea|cucumber|edamame|eggplant|lettuce|okra)s?$/;
+/** Words that make it another plant wherever they stand: the ones above, less those that varieties are often called ("Tomato Giant Italian"). */
+const OFTEN_VARIETY = /^(?:american|giant|dwarf|sweet|bush|hot|hybrid|common|english|french|spanish|california|texas|florida|island|mountain|north|south|northern|southern|eastern|western|perpetual)$/i;
+const OTHER_CROP = new RegExp("\\b(?:kang ?kong|ong ?choy|rau muong|hollow|floating|floater|pond|nile|aquatic|pok+ak|pea eggplant|makh?ua|turkey ?berry|susumber|gully bean|soda|sticky|litchi|porcupine|cannibals?|"
+  + "devils?|sodoms?|everglades|currant|kangaroo|thorny|husk|horned|burr?|star|cucamelon|mouse ?melon|gherkin|achocha|sour|squirting|citron|tsamma|egusi|opium|miners?|lambs?|prickly|osage|broom|guinea|kaff?ir|"
+  + "chicken|scarlet eggplant|gboma|garden egg|luffa|loofah|silk|ridged?|ground ?nut|bambara|tulsi|basil|poison|java|flamingo)\\b", "i");
+/** Apples sell under the variety's name first. These are well-known ones, so "Honeycrisp Apple Tree" can answer and "Osage Apple Tree" can't. */
+const APPLES = new RegExp("^(?:honeycrisp|(?:royal )?gala|(?:red )?fuji|granny smith|(?:red )?mcintosh|(?:red|golden|yellow) delicious|jonagold|jonathan|(?:stayman )?winesap|arkansas black|gravenstein|pink lady|empire|cortland|liberty|"
+  + "enterprise|anna|dorsett golden|ein shemer|braeburn|mutsu|rome(?: beauty)?|macoun|zestar|haralson|honeygold|freedom|williams pride|cox'?s orange pippin|ashmead'?s kernel|northern spy|wealthy|wolf river|fireside|sweet sixteen|"
+  + "state fair|snowsweet|idared|gold ?rush|pristine|baldwin|roxbury russet|yellow transparent|lodi|scarlet sentinel|northpole|akane|cripps pink|ambrosia|cameo|jazz|envy|fameuse|spartan)$", "i");
+const plainWords = (text: string) => text.replace(/[™®*"“”‘]/g, "").replace(/[’']s\b/g, "s").replace(/[’']/g, "").trim();
+/** May these words be a variety of the crop with this one-word name? */
+function isVarietyOf(crop: string, front: string[], after: string[]): boolean {
+  const all = [...front, ...after].map(plainWords);
+  if (!all.length) return true;
+  if (/^apples?$/.test(crop)) return all.every((v) => APPLES.test(v));
+  if (front.length ? !FRONT_OK.test(crop) : !FRONT_OK.test(crop) && !BACK_OK.test(crop)) return false;
+  // "Prairie Fire" and "Cheyenne Sky" are switchgrasses, and no other plant is called one. The word right before the name was checked already.
+  if (/^switchgrass(?:es)?$/.test(crop)) return true;
+  return all.every((v) => !OTHER_CROP.test(v) && v.split(/[\s-]+/).every((w) => !OTHER_KIND.test(w) || OFTEN_VARIETY.test(w)));
+}
 const MAX_VARIETY = 4;
 const GOODS_END = /^(?:plant|tree|vine|bush|shrub|flower|weed|hedge|seed|bulb)s?$/;
 const ENDS_LIKE_GOODS = /^(?:plant|tree|vine|bush|shrub|flower|weed)s?$/;
@@ -187,7 +214,8 @@ export function readShopTitle(input: string, quoted: string, index: ShopIndex, i
   if (OTHER_GOODS.test(input) || /\bor\b/i.test(input) || meansOtherBefore(input) || SEPARATOR.test(input) && /[&+]|\band\b/i.test(input)) return null;
   const found = new Set<string>();
   const variety: string[] = quoted ? [quoted] : [];
-  let soldAs = false;
+  const [fronts, afters]: string[][] = [[], [...variety]];
+  let [soldAs, oneWord] = [false, ""];
   for (const piece of titlePieces(input)) {
     const words = piece.map((w) => w.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, ""));
     const mark = words.findIndex((w) => SOLD_AS.test(w));
@@ -206,6 +234,7 @@ export function readShopTitle(input: string, quoted: string, index: ShopIndex, i
       if (!left.length) continue;
       if (!soldAs || left.length > MAX_VARIETY || left.some(isLatinWord)) return null;
       variety.push(left.join(" "));
+      afters.push(left.join(" "));
       continue;
     }
     if (names.length > 1 || !names[0].symbol) return null;
@@ -231,7 +260,11 @@ export function readShopTitle(input: string, quoted: string, index: ShopIndex, i
     if (tail.length && !soldFirst && !soldLast) return null;
     soldAs ||= mark >= 0;
     found.add(n.symbol!);
+    if (n.end - n.at === 1) oneWord = normalizeKey(words[n.at]);
+    fronts.push(...[front.join(" ")].filter(Boolean));
+    afters.push(...[tail.join(" ")].filter(Boolean));
     variety.push(...[front.join(" "), tail.join(" ")].filter(Boolean));
   }
+  if (oneWord && !isVarietyOf(oneWord, fronts, afters)) return null;
   return found.size === 1 ? { symbol: [...found][0], variety: variety.join(" / ") } : null;
 }

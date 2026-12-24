@@ -131,6 +131,30 @@ describe("a title that could be another plant, or no plant, stays Can't tell", (
   });
 });
 
+describe("a one-word crop name next to a word I don't know", () => {
+  it.each([
+    // Listed plants that carry a crop's name.
+    "Kangkong Spinach Seeds", "Ong Choy Spinach Seeds", "Rau Muong Spinach Seeds", "Hollow Stem Spinach Seeds", "Hollow Heart Spinach Seeds", "Spinach Seeds, Kangkong", "Spinach Seeds - Ong Choy",
+    "Spinach 'Kangkong' Seeds", 'Spinach "Water" Seeds', "Soda Apple Seeds", "Apple Seeds - Tropical Soda", "Pokak Eggplant Seeds", "Makhua Phuang Eggplant Seeds", "Eggplant 'Turkey Berry' Seeds",
+    "Eggplant Seeds, Pokak", "Floating Pond Lettuce Plants", "Nile Lettuce Plant", "Aquatic Lettuce Plant", "Lettuce Seeds - Water", "Lettuce Seeds, Nile", "Flamingo Celery Plant", "Java Celery Plant", "Osage Apple Tree",
+    // Other plants that carry a crop's name.
+    "Sylvetta Arugula Seeds", "Rustic Arugula Seeds", "Wasabi Arugula Seeds", "Arugula Seeds, Sylvetta", "Okinawan Spinach Plant", "Surinam Spinach Seeds", "Molokhia Spinach Seeds", "Callaloo Spinach Seeds",
+    "Magenta Spinach Seeds", "Black Turmeric Rhizome", "Blue Turmeric Rhizome", "Three Cornered Leek Bulbs", "Few Flowered Leek Bulbs", "Babaco Papaya Plant", "Bambara Peanut Seeds", "Cempedak Jackfruit Seeds",
+    "Kwini Mango Tree", "Cucamelon Cucumber Seeds", "Guinea Corn Seeds", "Opium Lettuce Seeds", "Everglades Tomato Seeds", "Devil's Tomato Seeds", "Litchi Tomato Seeds", "Sodom's Apple Plant", "Hican Pecan Tree",
+    "Star Cucumber Seeds", "Tomato Seeds, Tulsi",
+    // Not a live plant.
+    "Ceramic Pineapple Plant", "Crochet Tomato Plant", "Wooden Apple Tree", "Metal Apple Tree", "Felt Lettuce Seeds", "Corn Seeds Packet Holder", "Silk Boston Fern", "Preserved Boston Fern",
+  ])("%s stays Can't tell", (title) => {
+    expect(onSite(title).usda_symbol).toBeNull();
+    expect(onPage(title)?.usda_symbol ?? null).toBeNull();
+  });
+
+  it.each([["Honeycrisp™ Apple Tree", "Malus pumila"], ["Spinach Seeds", "Spinacia oleracea"], ["Prairie Moonlight Switchgrass", "Panicum virgatum"], ["Lettuce Moonlight Seed", "Lactuca sativa"], ["Tomato Moonlight Giant Seed", "Solanum lycopersicum"]])("%s still answers", (title, name) => {
+    expect(onSite(title).proposed_name).toBe(name);
+    expect(onPage(title)?.proposed_name).toBe(name);
+  });
+});
+
 describe("the step only fills gaps", () => {
   it("gives every name of a listed plant the same answer as before", () => {
     const listed = new Set(bundle.entries.map((e) => e.usda_symbol));
