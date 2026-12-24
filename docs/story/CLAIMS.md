@@ -11,7 +11,7 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 |---|---|---|---|
 | 5 | 457 plants listed noxious or invasive in California | `public-data/live/bundle.json` via `statsFor("CA")` (lib/stats.ts): 457 plants on 4 lists (3 for California and the federal list), without 76 that are only on Cal-IPC's watch list; `scripts/california-count.mjs` | 457 note |
 | 5 | Online shoppers can still buy some of them | `data/research/stats.json`, California: `plants_counted` 3 of `listed_plants` 175, `sellers_counted` 2 of 19, read Dec 23, 2026 | — |
-| 13 | About 80% of the invasive plants Morey and others looked at could be bought online | CBS Minnesota, Apr 23 2025 (link in line 15); wording checked in `docs/story/OPENER-OPTIONS.md:18` | — |
+| 13 | About 80% of the invasive plants Morey and others looked at could be bought online | CBS Minnesota, Apr 24 2025 (link in line 15); wording checked in `docs/story/OPENER-OPTIONS.md:18` | — |
 | 17-18, 134, 193 | 6 of 74 listings leave open a state where the sale ban is in force | `public/data/audit-public.json:8` (`page_confirms_species` 74) and `:12` (`open_and_sale_ban_in_force` 6) | N1 |
 | 134 | at 3 of 6 shops | `public/data/audit-public.json:18` (`sale_ban_listings_by_shop_count` 3), `:4` (`sellers_read` 6) | N1 |
 | 134 | Italian arum, butterfly bush, Scotch broom; CA, OR, WA | `public/data/audit-public.json:21` (headline sentence) | N1 |

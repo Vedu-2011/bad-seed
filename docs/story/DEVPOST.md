@@ -12,7 +12,7 @@ on an invasive list in your state. Theme: Plants.**
 Amy Morey, a research associate at the Minnesota Invasive Terrestrial Plants and Pest Center, wanted to see how easy it is to buy
 invasive plants online and have them shipped to Minnesota. About 80% of the invasive plants she and other researchers looked at
 could be bought online, including many that are regulated in Minnesota
-([CBS Minnesota, Apr 23 2025](https://www.cbsnews.com/minnesota/news/dangers-buying-invasive-plants-online)).
+([CBS Minnesota, Apr 24 2025](https://www.cbsnews.com/minnesota/news/dangers-buying-invasive-plants-online)).
 
 My main result comes from real shop pages. I checked 6 online plant shops: **6 of 74 listings whose pages
 name a regulated plant leave open a state where that state's sale ban is in force today.** (5 of the 6 were sold out the day I read
