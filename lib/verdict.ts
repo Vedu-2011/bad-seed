@@ -263,6 +263,7 @@ const candidatesFor = (symbols: string[], state: string, bundle: DataBundle, ind
 
 /** The sentence for a name several plants share. `total` is how many plants the name fits, shown or not. */
 function sharedNameReason(shown: Candidate[], more: number, total: number, state: string): string {
+  if (shown.length === 1 && !more) return `Shops use that name for more than one plant, so I won't guess. One of them is ${shown[0].name}: ${shown[0].words}. Which scientific name is on the tag or the page? Type that one to check it.`;
   const count = shown.length === MAX_CANDIDATES && total > MAX_CANDIDATES ? "several" : `at least ${shown.length}`;
   const rest = more ? ` ${more} more ${more === 1 ? "plant with that name is" : "plants with that name are"} on a list I check for ${stateName(state)}.` : "";
   return `That name fits ${count} plants, so I won't guess. ${shown.map((c) => `${c.name}: ${c.words}.`).join(" ")}${rest} Type the scientific name to check one.`;

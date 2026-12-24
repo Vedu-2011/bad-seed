@@ -8,14 +8,20 @@ import { normalizeKey } from "./clean";
 import type { Taxon } from "./schema";
 import { isShopWord, meansOtherBefore, NOT_PLANT_WORD, SEPARATOR, titlePieces } from "./title";
 
+/** Names USDA PLANTS gives to one plant and shops use for others too (scripts/shared-shop-names.mjs). `shared`: each name with the plants it can be.
+ * `loose`: a word that describes and a whole group ("climbing rose"). Neither ever answers alone.
+ * `crosses`: a plant that is a parent of garden hybrids, with those hybrids. Shops sell the hybrids under the parent's name ("Armstrong Red Maple").
+ * `also`: a name that keeps its answer, its plant, and the plants on some list that share it, for the states that list those. */
+export type Contested = { crosses?: [plant: string, hybrids: string[]][]; also?: [name: string, own: string, others: string[]][]; shared?: [name: string, symbols: string[]][]; loose?: string[] };
 /** `same`: names in `ask` that are a listed plant under another Latin spelling, with that plant. */
-export type ShopNames = { ask: string[]; same?: Record<string, string[]>; sure: string[]; crops: string[]; plants: [string, string, string[], string[]][] };
+export type ShopNames = Contested & { ask: string[]; same?: Record<string, string[]>; sure: string[]; crops: string[]; plants: [string, string, string[], string[]][] };
 /** What a name means: one plant (and whether it is a food crop's own name), or null when it is too loose to answer.
  * `elsewhere`: the whole name is a plant's own, but not one to answer with: a name in `ask`, or in the extension a plant it doesn't know.
  * `kin`: the plants the data gives that name to, so reading one of them is no mistake. */
 export type Meaning = { symbol: string | null; crop?: boolean; elsewhere?: true; kin?: string[] };
-/** The extension's small copy: the plants it can answer with, each with its names (a crop's own names after them), and names that only stop a wrong answer ("!" after one: see `elsewhere`). */
-export type ShopTable = { plants: [symbol: string, accepted: string, names: string, ...cropNames: string[]][]; stop: string };
+/** The extension's small copy: the plants it can answer with, each with its names (a crop's own names after them), and names that only stop a wrong answer ("!" after one: see `elsewhere`).
+ * `others`: plants it only names as a choice for a shared name. */
+export type ShopTable = Contested & { others?: [symbol: string, accepted: string][]; plants: [symbol: string, accepted: string, names: string, ...cropNames: string[]][]; stop: string };
 /** Names are looked up without spaces: "switch grass" and "switchgrass" are one name. */
 export interface ShopIndex { look: (key: string) => Meaning | undefined }
 interface ShopData { names: Map<string, Set<string>>; spelled: Map<string, string[]>; oneWord: Set<string>; ask: Set<string>; same: Map<string, string[]>; sure: Set<string>; endings: Map<string, Set<string>>; genera: Set<string>; crops: Set<string>; grin: Map<string, Set<string>>; nameOf: (sym: string) => string }
@@ -42,7 +48,7 @@ function shopData(plants: Plant[], shop: ShopNames, nameOf: ShopData["nameOf"]):
   for (const p of plants) add(p.usda_symbol, p.common_names);
   for (const [sym, accepted, , commons] of shop.plants) { add(sym, commons); for (const c of commons) put(grin, squash(c), sym); if (accepted.includes(" ")) name(accepted, sym); }
   const genera = new Set([...plants.map((p) => p.accepted_name), ...shop.plants.map((p) => p[1])].map((n) => normalizeKey(n).split(" ")[0]));
-  return { names, spelled, oneWord, ask: new Set(shop.ask.map(squash)), same: new Map(Object.entries(shop.same ?? {}).map(([n, syms]) => [squash(n), syms])), sure: new Set(shop.sure.map(squash)), endings, genera, crops: new Set(shop.crops), grin, nameOf };
+  return { names, spelled, oneWord, ask: new Set([...shop.ask, ...(shop.loose ?? [])].map(squash)), same: new Map(Object.entries(shop.same ?? {}).map(([n, syms]) => [squash(n), syms])), sure: new Set(shop.sure.map(squash)), endings, genera, crops: new Set(shop.crops), grin, nameOf };
 }
 
 export function buildShopIndex(plants: Plant[], shop: ShopNames, nameOf: (sym: string) => string): ShopIndex {
