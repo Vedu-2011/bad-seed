@@ -28,7 +28,7 @@ In `~/Hackathons/_data/cracklehacks/extension-store/` (not in git). Every card i
 | File | Size | Shows |
 |---|---|---|
 | `1-check-the-page.png` | 1280x800 | The card on a Scotch broom listing |
-| `2-your-state-decides.png` | 1280x800 | Butterfly bush in California (advice) and Oregon (law). Take it again: the California card now says "On California's invasive plant watch list" |
+| `2-your-state-decides.png` | 1280x800 | Butterfly bush in California (advice) and Oregon (law). Taken again Dec 23 from a local build of `next`: the California card says "On California's invasive plant watch list (advice, not a law)". Upload it only after that build is live |
 | `3-swap-it.png` | 1280x800 | "Fix my cart" with native plants |
 | `4-report-it.png` | 1280x800 | The report draft |
 | `5-says-cant-tell.png` | 1280x800 | "Can't tell" |
