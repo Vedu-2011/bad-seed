@@ -13,7 +13,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 **Proof**
 - The words for each kind of answer: `lib/copy.ts:9` (banned), `lib/copy.ts:10` (law list), `lib/copy.ts:13` (advice).
-- A row marked as a sale ban with no quoted law line can't load (`lib/schema.ts:38`), and the wording code drops it to "law list" anyway (`lib/copy.ts:84`).
+- A row marked as a sale ban with no quoted law line can't load (`lib/schema.ts:38`), and the wording code drops it to "law list" anyway (`lib/copy.ts:89`).
 - The quote is what the card prints: `lib/verdict.ts:77`.
 - Test: "never says banned from sale without a quoted line, even if the row claims it", `tests/verdict.test.ts:37`.
 - Where the quotes come from (`sale_quote_where` in the bundle): the rule's own text for AR, FL, MS, NH, OH, TX (Texas from [Cornell's copy of the rule](https://www.law.cornell.edu/regulations/texas/4-Tex-Admin-Code-SS-19-300)); an official page or list that explains the rule for CT, ME, MN, MT, NY, PA, UT.
@@ -79,8 +79,8 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Say:** "It means I'm not sure which plant it is, or whether the state's list means that plant, so I won't guess. If I see that a name fits a few plants, I show what each one is in your state, and on the website you can pick one. Some loose names still get read as just one plant, so check the scientific name on the card. A wrong 'you're fine' is worse than an honest 'I don't know'."
 
 **Proof**
-- The rule in code: no single plant means "Can't tell", with up to 4 possible plants listed (`lib/verdict.ts:259`, `lib/verdict.ts:202`).
-- The second case: the name fits one plant, but the list may mean a different kind of it (`lib/verdict.ts:287`). Example: "American cranberrybush" in Ohio.
+- The rule in code: no single plant means "Can't tell", with up to 4 possible plants listed (`lib/verdict.ts:261`, `lib/verdict.ts:204`).
+- The second case: the name fits one plant, but the list may mean a different kind of it (`lib/verdict.ts:289`). Example: "American cranberrybush" in Ohio.
 - The extension card lists the possible plants as text and has no pick button yet (`extension/src/content.ts:240`). The website has the buttons (`components/verdict/VerdictCard.tsx:70`).
 - A loose name read as one plant: type "Bittersweet" for New York and the checker answers for Solanum dulcamara, "not on any list". Type "Celastrus orbiculatus", the banned one, and it says banned from sale. "Oriental bittersweet" says "Can't tell" and shows two plants, because the name fits both. I ran all three at commit 6a2e862, on the site's code and the extension's.
 - Test: "says can't tell for an unknown name, never a guess", `tests/verdict.test.ts:31`.
@@ -130,7 +130,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Proof**
 - It runs only on the button press: `extension/src/popup.ts:23`. Its permissions are `storage`, `activeTab` and `scripting`, with no standing access to any site: `extension/manifest.json:6`.
 - What it reads: the page's product data, its title, its heading and a labelled botanical name (`extension/src/content.ts:59`). It "never sends anything" (`extension/src/content.ts:3`), and the lists ship inside it (`extension/src/content.ts:15`).
-- It prints "I read this as: ..." so you can catch a misread (`extension/src/content.ts:237`), then each list row with a link and its date, or "no date printed" (`extension/src/content.ts:257`, `lib/copy.ts:100`).
+- It prints "I read this as: ..." so you can catch a misread (`extension/src/content.ts:237`), then each list row with a link and its date, or "no date printed" (`extension/src/content.ts:257`, `lib/copy.ts:105`).
 - Site and extension share one verdict function: `lib/verdict.ts:30`. Tests compare their answers on every common name of a listed plant in 6 states (CA, NY, CT, OH, FL, MN): `tests/site-ext-agree-1.test.ts` to `tests/site-ext-agree-6.test.ts`.
 - Report drafts say "I never send it": `extension/src/content.ts:143`. An office email is filled in for 3 states (`lib/offices.ts:7`).
 - Tested on 10 saved product pages from 2 shop layouts, cut down and made anonymous: `tests/extension/pages.test.ts:39`, `tests/extension/pages.test.ts:57`.
@@ -208,7 +208,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 - California's rule is 3 CCR 3060.3, quoted and linked in `docs/story/DEVPOST.md:156`. The seed question is in `docs/story/DEVPOST.md:169`.
 - Claude read the selling rules for the audit, from official pages (`docs/story/DEVPOST.md:155`). `data/research/CODEBOOK.md:146` says the rule wasn't checked there. That line is about the separate four-state data.
 - Test: "Scotch broom: on the CA, OR and WA noxious lists, never 'banned from sale' (no quoted sale line)", `tests/live.test.ts:37`.
-- The rule that needs a quote: `lib/schema.ts:38`, `lib/copy.ts:84`.
+- The rule that needs a quote: `lib/schema.ts:38`, `lib/copy.ts:89`.
 
 **If they push:** This is the kind of miss I chose. The app can be weaker than the law, but it shouldn't claim a ban it can't show you.
 
@@ -273,7 +273,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 - The check: `docs/SOURCE-AUDIT.md` (Dec 23). The entries it found missing are in `docs/source-audit/dropped.json`: 135 with `covered` false, from 43 of the lists, 48 not advisory. The fixes are in `data/audit-fixes.json`, and `tests/audit-fixes.test.ts` checks them. It took up to 5 rows per list, so it's a check, not an error rate for the whole file.
 - Wisconsin was missing more. The 20 that are on its list today are in now. The 41 that start on January 1, 2027 aren't, because the app can't hold a future start date yet, so it would call them listed today.
 - One you can try: type saltcedar and pick North Dakota. Before the fix the app said "Not on any list". Now it says "On North Dakota's noxious weed list".
-- The bundle's rows carry `source_url`, `as_of` and `read_on`. 2,320 of the rows have no printed date, and the card says "no date printed" for those (`lib/copy.ts:100`).
+- The bundle's rows carry `source_url`, `as_of` and `read_on`. 2,320 of the rows have no printed date, and the card says "no date printed" for those (`lib/copy.ts:105`).
 - The card prints each source with its date: `extension/src/content.ts:258`.
 - Re-reading on a schedule is still a plan: `docs/story/DEVPOST.md:213`.
 - Arizona and Massachusetts: their own sites turned my reader away, so I left their state lists out instead of using a copy I couldn't check (`data/state-lists.json:523`, `data/state-lists.json:535`).

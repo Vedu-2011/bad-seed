@@ -37,7 +37,7 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | 109 | 1,928 plant-and-state swap lists | native-swap data in `public-data/live/` (probe: 49 keys, sum 1928) | N13 |
 | 84 | up to 50 plants at once | `lib/check.ts:11` (`MAX_LINES = 50`) | N14 |
 | 185 | Terms of 10 shops checked: 4 forbid bots, 2 wouldn't load | `~/Hackathons/_data/cracklehacks/private-prep/SELLER-TERMS.md` (moved out of the repo) | N15 |
-| 55, 116 | More than 550 automated tests | `npx vitest run` on `data-fixes`, Dec 23 2026 (ck7 030): 40 files, 825 tests | N16 |
+| 55, 116 | More than 550 automated tests | `npx vitest run` on `story-merge`, Dec 23 2026 (ck8 050): 40 files, 830 tests | N16 |
 | 61-63 | 61% of 1,285 invasive plants still sold, at 1,330 sellers | Beaury, Patrick & Bradley 2021 (doi link, line 62) + ESA press release (line 63) | N18 |
 | 99 | First commit Dec 20, 2026, 11:09 AM PT | `git log --reverse` first commit on the repo | — |
 | 123, 183 | Codex review of the comma parser ran 9 rounds | `~/Hackathons/_coord/handoffs/2026-12-21-0046--cracklehacks--codex--050-round-9-review.md` (round 9 of the job-050 review) | — |
@@ -62,14 +62,14 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 |---|---|---|
 | 35 | Tree of heaven in CA: "On California's noxious weed list" | `lib/copy.ts:10` (LAW label); walked on port 3056 Dec 23 (`docs/JUDGE-WALK.md`, Dec 23 entry) |
 | 37-38 | PA: "Banned from sale in Pennsylvania" + a quoted line from the state's agriculture department | `lib/copy.ts:9`; quoted line is the PA row's `sale_quote` (schema `lib/schema.ts:35`) in `public-data/live/bundle.json`, found word for word on the [department's page](https://www.pa.gov/agencies/pda/plants-land-water/plant-industry/noxious-weeds-and-controlled-plants/controlled-plant-noxious-weed-lists) Dec 23 2026; walked Dec 23 |
-| 74 | "On the invasive list (advice, not a law)" | `lib/copy.ts:13` |
+| 74 | "On the invasive list (advice, not a law)", or "(a state rule may apply)" where Indiana's page cites one | `lib/copy.ts:13`, `lib/copy.ts:52-55`; 77 Indiana rows in the bundle |
 | 74, 75 | "Can't tell", with each possibility it finds | `lib/copy.ts:15`; Mystery Vine walked Dec 23 |
 | 230 | "Depends on the variety" | `lib/copy.ts:11` |
 | 39-41 | Fix my cart: 5 CA native trees + Dr. Huebner's note | USDA's [state-level map data](https://apps.geo.fpac.usda.gov/nrcs-geodata/rest/services/land_use_land_cover/plants/MapServer/4) labels all 5 "Native" in California (asked again Dec 23 2026); `lib/swap-notes.ts:29` (AIAL note), quote `lib/swap-notes.ts:15`; walked Dec 23 |
 | 41, 81 | Report draft, never sent by the app | `lib/actions.ts` builds a `mailto:` draft; walked Dec 23 (To ipcinfo@cdfa.ca.gov = `lib/offices.ts:8`) |
 | 67 | RISCC's viewer lists the states and Canadian provinces that regulate a plant you pick, all at once; the Regulated Plants Database covers 13 countries and blocs; RISCC also links a sheet with the states' wording; Bad Seed's card shows a quoted sale line for 13 states and checks one state at a time | Both pages linked in line 67 and opened Dec 23 2026; the 13 countries and blocs is on the database's [method page](https://regulatedplants.unu.edu/method/). RISCC's [sheet](https://docs.google.com/spreadsheets/d/1XdmtsDxd4A3fURZixemEsAvCmYQ8_XM9d10WezWCWlg/edit), tab "Reg.Level Definitions", opened Dec 23; it has Pennsylvania's sentence. 13 states: distinct states with a `sale_quote` on a `sale_ban` row in `public-data/live/bundle.json` |
 | 118 | No AI runs in the app or the extension | `lib/match.ts`, `lib/verdict.ts` are pure code; no model calls in `app/` or `extension/` |
-| 233-235 | Clean result says a list check is not a guarantee; /method links HACCP | `lib/verdict.ts:67` (`NOT_A_GUARANTEE`), `app/method/page.tsx:135`, `lib/copy.ts:137` (`HACCP_URL`) |
+| 233-235 | Clean result says a list check is not a guarantee; /method links HACCP | `lib/verdict.ts:67` (`NOT_A_GUARANTEE`), `app/method/page.tsx:135`, `lib/copy.ts:142` (`HACCP_URL`) |
 
 ## People and quotes
 

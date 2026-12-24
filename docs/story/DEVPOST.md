@@ -71,7 +71,7 @@ Good lookups exist: pick a plant in [RISCC's viewer](https://www.riscctools.org/
 matches it to one scientific name, and checks your state's lists. Then it tells you what it found in plain words, with the source.
 - **The words follow the kind of list.** It says "Banned from sale" only when I have a quoted line that bars or limits sales, from
   the state's rule or an official page about it, and it shows that line (13 states so far). A state noxious weed list that's law gets "On the noxious weed list". A council or
-  advisory list gets "On the invasive list (advice, not a law)". If it sees that a name fits more than one plant, it says "Can't tell"
+  advisory list gets "On the invasive list (advice, not a law)", or "(a state rule may apply)" where Indiana's page cites one. If it sees that a name fits more than one plant, it says "Can't tell"
   and shows each possibility it finds.
 - **The answer depends on your state.** On the demo shop, butterfly bush in California is "On California's
   invasive list (advice, not a law)", but if you switch to Oregon it's "On Oregon's noxious weed list".

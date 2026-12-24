@@ -27,7 +27,7 @@ The times in the judge's map moved.
 sentence by sentence; every line is in `docs/story/LINE-CHECK.md`.
 
 **Update, Dec 23 (job ck7 030):** the source audit's fixes are in the data, so these counts moved: 517 to 533, 6,150 rows to 6,317, 1,345 plants to 1,392,
-738 tests to 825. The live site shows the old numbers until the next deploy.
+738 tests to 830. The live site shows the old numbers until the next deploy.
 
 ## Fix these first
 1. **The live site is older than `next`.** Checked again Dec 23 (job ck8 020): the home page says 517, and `/data` and the write-up's three
@@ -56,13 +56,13 @@ sentence by sentence; every line is in `docs/story/LINE-CHECK.md`.
 | 1,928 plant-and-state swap lists, 48 states and D.C. | D100 | Recount of `public-data/live/swaps_by_state.json`: 49 places, 1,928 lists | PROVEN |
 | "Banned from sale" for 13 states, and only with a quoted line | D65-66, D150, R9, S4 | Recount: AR, CT, FL, ME, MN, MS, MT, NH, NY, OH, PA, TX, UT; no sale-ban row is missing its quote. The line can come from the rule or from an official page about it, and the write-up says so | PROVEN |
 | Minnesota's noxious weed list is in the checker; its separate list of prohibited water plants isn't yet | D176-177 | `bundle.json` → `missing_lists.MN` (Minnesota Rules, part 6216.0250, not loaded); the noxious weed list is loaded: `tests/minnesota.test.ts` | PROVEN |
-| "Many list entries are advice, not law" | D149 | Recount: 3,210 of the 6,317 rows are advice only. The old wording, "most lists", was wrong: it is 27 of 85 lists | PROVEN |
+| "Many list entries are advice, not law" | D149 | Recount: 3,210 of the 6,317 rows are on advice lists (77 of them, all Indiana's, also cite a state rule I haven't read, so the card says "a state rule may apply"). The old wording, "most lists", was wrong: it is 27 of 85 lists | PROVEN |
 | Each row says what it legally does: sale ban, law list, advice, seed law | D93-94 | Recount: every row has `legal_effect` and `list_kind`; `lib/copy.ts:9-15` | PROVEN |
 | Almost every plant has a USDA symbol, with synonyms and common names; 36 have no USDA page | D95-96 | Recount: `taxa` in the bundle, each keyed by its USDA symbol, or by `x-` and the list's name for 36 | PROVEN |
 | Each list is linked in the README | D211 | README.md "Sources": 85 list lines | PROVEN |
-| Every flagged answer shows its list, link and **date** | D77, R6, S2 | All 6,317 rows have the day I read them (`read_on`), and the card prints it, plus the list's own date when there is one (`lib/copy.ts:99-102`, `tests/counts-and-dates.test.ts`). 2,320 rows have no printed date | PROVEN |
+| Every flagged answer shows its list, link and **date** | D77, R6, S2 | All 6,317 rows have the day I read them (`read_on`), and the card prints it, plus the list's own date when there is one (`lib/copy.ts:104-107`, `tests/counts-and-dates.test.ts`). 2,320 rows have no printed date | PROVEN |
 | Each row keeps the date the list prints (if it prints one) and the day I read it | D93 | Same proof as the row above | PROVEN |
-| "Every flagged answer already shows the day I read its list" | D180 | It does (`lib/copy.ts:99-102`) | PROVEN |
+| "Every flagged answer already shows the day I read its list" | D180 | It does (`lib/copy.ts:104-107`) | PROVEN |
 
 ## What the app does
 
@@ -73,7 +73,7 @@ sentence by sentence; every line is in `docs/story/LINE-CHECK.md`.
 | Bad Seed, my Chrome extension, flagged one on this demo shop | R3, S2 | The demo shop runs the extension's own file, `content.js`, on the page (`public/bad-seed-content.js`, copied by `npm run ext:build`), so the card shows without installing anything. If a judge asks, say that | PROVEN |
 | No sign-in anywhere | D26 | No login page or account code in `app/`; live pages open with no login (checked Dec 23) | PROVEN |
 | Tree of heaven in California: "On California's noxious weed list", two list rows | D27-28, R4-6, S2 | Recount: AIAL in CA has the CDFA CCR 4500 row (law) and the Cal-IPC row (advice). `lib/copy.ts:10`; `docs/JUDGE-WALK.md:83` | PROVEN |
-| ...each with its source and **date** | D29 | Both rows now show the day I read them; the Cal-IPC row says "no date printed" first (`lib/copy.ts:92,99-102`) | PROVEN |
+| ...each with its source and **date** | D29 | Both rows now show the day I read them; the Cal-IPC row says "no date printed" first (`lib/copy.ts:97,104-107`) | PROVEN |
 | In Pennsylvania: "Banned from sale", with the quoted law | D30-31, R8, S3 | Recount: AIAL in PA, `sale_ban`, same words in `sale_quote`. `lib/verdict.ts:77`; `docs/JUDGE-WALK.md:84` | PROVEN |
 | Fix my cart in California: boxelder, Pacific dogwood, ponderosa pine, quaking aspen, western redcedar | D32-33, S5 | Recount: AIAL swaps in CA = those 5. `docs/JUDGE-WALK.md:84-85` | PROVEN |
 | A USDA Forest Service botanist's note about the cut wood is in the card | D33-34, R13-14 | `lib/swap-notes.ts:15,22-29`; `tests/swap-notes.test.ts:15` | PROVEN |
