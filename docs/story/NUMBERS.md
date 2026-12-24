@@ -143,7 +143,7 @@ list rows 6317 {'on_law_list': 2496, 'advisory': 3210, 'sale_ban': 596, 'regulat
 plants on a list 1392 of 1795 in the file | lists 85 | by day read {'2026-12-20': 77, '2026-12-23': 9}
 states with a list 48 + DC True | sale ban with a quote 13 AR CT FL ME MN MS MT NH NY OH PA TX UT
 sale-ban rows with no quote 0 | rows with no printed date 2320
-California: plants 457 | on a law list 268 | not named on a law list 189 | there only for the state's ratings 35 | only on the watch list, left out 76 | with them 533 | watch rows marked in the app 108 | lists 4 || Minnesota {'advisory': 324, 'sale_ban': 56, 'regulated': 6}
+California: plants 457 | on a law list 268 | no law-list line of their own 189 | there only for the state's ratings 35 | only on the watch list, left out 76 | with them 533 | watch rows marked in the app 108 | lists 4 || Minnesota {'advisory': 324, 'sale_ban': 56, 'regulated': 6}
 swap places 49 | swap lists 1928 | offices ['CA', 'OR', 'WA'] | paste limit 50
 name reader set 1 [67, 15, 18] set 2 [88, 0, 12] set 2 with AI [89, 0, 11] | exact names [12, 0, 88] | app reader: paste box [64, 14, 22] extension [59, 14, 27] real shop titles [15, 1, 84] extension [14, 1, 85] missed 73 no plant 11 practice [89, 0, 11] before Dec 23 [27, 9, 64]
 audit {'sellers_read': 6, 'listings_read': 15465, 'matched_to_usda_plant': 2181, 'on_a_state_law_list_by_resolver': 112, 'page_confirms_species': 74, 'page_blocks_every_listed_state': 32, 'open_and_sale_ban_in_force': 6, 'sale_ban_listings_by_shop_count': 3} | shops add up True

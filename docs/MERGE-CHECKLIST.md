@@ -21,6 +21,18 @@ Updated Wed Dec 23 2026 (ck1 job 500, on top of ck2 job 200). Nothing here has b
 `ck2-mobile`, `ck2-judge-bundle` and `shipped-reader` are now in next. Not in next: `ck8-store` (ck8), `ck3-research-3`
 and `ck3-titles-test` (ck3). The name reader has changed since `eac9168` (new plant names, ck7 030), so the real-title score describes the older one. If next gets any more code, run the gate again.
 
+## Gate, run for ck2 job 220 (branch advice-wording: words about the 189, sugargum's name)
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| Extension build, typecheck, `next build` | PASS | The extension zip changed (sugargum, one study label) |
+| Tests | PASS | 845 of 845 tests, 41 files, run in 14 pieces. The Mac mini stopped the test compiler in 5 pieces, and 3 speed tests went over their limit while the Mac was busy. Those 8 files ran again on their own and passed. No test or limit was changed |
+| Smoke, 375 and 1440 | PASS | `/`, `/method`, `/audit`, the sugargum and tree of heaven cards in California. No console errors, no sideways scroll |
+| Number recount, docs and served pages | PASS | 0 mismatches; 533, 268, 189, 76 and 457 didn't change |
+| Fresh Claude reviewer | DONE | Found that "not named on a law list" was still wrong for 2 plants, whose old names are printed there. Now "no line of their own on a law list". Card 05 redrawn |
+
+Not run for this one: axe, the real extension in a headed browser, the real-title test, Codex review.
+
 ## Gate, run for ck7 job 040 (branch headline-watch: 457 without watch-only plants)
 
 | Check | Result | Notes |
@@ -124,7 +136,7 @@ Counted again from the files on Dec 23, not copied from other docs.
 | Name test, set 1 (the shop audit's name reader, not the matcher in the app; see the ck6 140 handoff): 67 right, 15 wrong, 18 can't tell (rules, and with AI) | `public/benchmark/resolver-heldout.json`, `resolver-ai-heldout.json` (run earlier, not rerun after the job 130 name fixes) |
 | Name test, set 2: rules 88 / 0 / 12, with AI 89 / 0 / 11 | `resolver-frozen-sealed-v2.json`, `resolver-ai-sealed-v2.json` (same) |
 | /data: Minnesota 6 of 62 plants, 4 sellers; California 3 of 175, 2 sellers; Oregon 1 to 3 of 133; Washington 3 to 4 of 132 | `data/research/stats.json` |
-| 840 tests | the ck7 040 run |
+| 845 tests | the ck2 220 run |
 
 ## Findings from job 120
 

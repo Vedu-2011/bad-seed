@@ -1,6 +1,6 @@
 # Devpost gallery captions
 
-Made by `scripts/captions3.mjs` from the app at commit 58f2cd2. **Put this version of the app live before uploading:** on Dec 23, 2026 the live site still printed 517 plants and 6,150 rows. Upload in this order. The thumbnail also works as the video thumbnail.
+Made by `scripts/captions3.mjs` from the app at commit 193df0d. **Put this version of the app live before uploading:** on Dec 23, 2026 the live site still printed 517 plants and 6,150 rows. Upload in this order. The thumbnail also works as the video thumbnail.
 The numbers are read from the data; run live3, make3 and captions3 again after the data changes.
 
 ## thumbnail.png
@@ -30,9 +30,9 @@ Fix my cart: two plants on a law or watch list out, two California natives in. T
 - **2 plants**: the app’s own answer for Butterfly bush, Scotch broom and California poppy in California; swaps from `public-data/live/swaps_by_state.json` (USDA PLANTS). Scotch broom is on California’s noxious weed list. Butterfly bush is only on Cal-IPC’s watch list, so it isn’t one of the 457
 
 ## card-05.png
-268 of California’s 457 are named on a law list, state or federal. The other 189 are named only on Cal-IPC’s list or state pest ratings.
+268 of California’s 457 have their own line on a law list. The other 189 don’t: they’re on Cal-IPC’s list or the state’s pest ratings.
 
-- **268 and 189**: `public-data/live/bundle.json`: a plant counts as law if any current California or federal row for it is not `advisory`; the rest are only on Cal-IPC’s inventory or CDFA’s Weed Pest Ratings (35 are there only because of the ratings, a state agency’s, so I don’t call them all advice: 26 are on nothing else and 9 are also on Cal-IPC’s watch list). A few of the 189, like Onopordum acanthium, aren’t named on a law list, but one names their whole genus or species, so the app’s card shows the law list. Watch-only plants are left out. They add up to 457. One seed is one plant.
+- **268 and 189**: `public-data/live/bundle.json`: a plant counts as law if any current California or federal row for it is not `advisory`; the rest have rows only on Cal-IPC’s inventory or CDFA’s Weed Pest Ratings (35 are there only because of the ratings, a state agency’s, so I don’t call them all advice: 26 are on nothing else and 9 are also on Cal-IPC’s watch list). A few of the 189, like Onopordum acanthium, have no line of their own on a law list, but one has a line for their whole genus or species, so the app’s card shows the law list. Watch-only plants are left out. They add up to 457. One seed is one plant.
 - **76**: plants whose only California listing is rated "Watch" in Cal-IPC’s file, https://www.cal-ipc.org/paf-csv/ (saved copy: `_data/cracklehacks/lists/raw/L004.source`; the live file gave the same count Dec 23, 2026)
 
 ## card-06.png
