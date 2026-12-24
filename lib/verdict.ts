@@ -396,8 +396,12 @@ function exemptCultivar(e: ListEntry, cultivar: string, plantNames: string[]): s
  * A law row whose own words leave some cultivars out ("except all cultivars") only says "depends" for a typed cultivar. So does a
  * row that names an exempt variety the text mentions next to words I can't place.
  */
+const ONLY_LISTED = /^Only these varieties are listed: (.+)$/;
 function lawDepends(e: ListEntry, cultivar: string, plantNames: string[]): ListEntry {
   if (!cultivar || effectOf(e) === "advisory") return e;
+  // "Only these varieties are listed: Baltica, Pittsburgh, Star": a typed variety the row names is listed, so the row counts in full.
+  const listed = (e.limits ?? []).map((l) => ONLY_LISTED.exec(l)?.[1]).find(Boolean);
+  if (listed && e.variety_only && exemptNameIn(listed.split(/,\s*/), cultivar, plantNames)?.sure) return { ...e, variety_only: false };
   if (!notListedIn(e, cultivar, plantNames) && lawCultivarRule(e, cultivar, plantNames)?.kind !== "depends") return e;
   return { ...e, variety_only: true, limits: [...(e.limits ?? []), `You typed the variety ‘${cultivar.replace(/['‘’"“”]/g, "").trim()}’, and this list leaves some varieties out, so check the source.`] };
 }
