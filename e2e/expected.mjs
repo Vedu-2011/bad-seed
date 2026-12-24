@@ -3,10 +3,10 @@ import { createRequire } from "node:module"; import fs from "node:fs"; import pa
 const wt = path.resolve(process.argv[2]); const { build } = createRequire(wt + "/package.json")("esbuild");
 const src = `
 import { loadBundle, loadStates } from "@/lib/data"; import { pickerStates, offeredStates, countStates } from "@/lib/states";
-import { statsFor } from "@/lib/stats"; import { currentRows, todayISO } from "@/lib/dates"; import { isSeedOnly, readWords } from "@/lib/copy"; import { AUDIT } from "@/lib/audit";
+import { splitFor, statsFor } from "@/lib/stats"; import { currentRows, todayISO } from "@/lib/dates"; import { isSeedOnly, readWords } from "@/lib/copy"; import { AUDIT } from "@/lib/audit";
 const b = loadBundle(); const st = statsFor(b, pickerStates(loadStates()), todayISO());
-const own = new Set(currentRows(b.entries, todayISO()).filter((e) => !isSeedOnly(e) && e.state === "CA").map((e) => e.usda_symbol)).size;
-export default { ca: st.CA, own, federalOnly: st.CA.plants - own, rows: b.entries.length, lists: new Set(b.entries.map((e) => e.state + "|" + e.list_name)).size,
+const { own, federalOnly } = splitFor(b, "CA", todayISO());
+export default { ca: st.CA, own, federalOnly, rows: b.entries.length, lists: new Set(b.entries.map((e) => e.state + "|" + e.list_name)).size,
   methodStates: countStates(offeredStates(b.entries)), extStates: countStates(loadStates()), checked: readWords(b.entries, b.as_of), audit: [AUDIT.found, AUDIT.of], or: st.OR, wa: st.WA };`;
 const out = path.join(wt, ".cache/expected.mjs"); fs.mkdirSync(path.dirname(out), { recursive: true });
 await build({ stdin: { contents: src, resolveDir: wt, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: out, logLevel: "error", tsconfig: wt + "/tsconfig.json", banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" } });
