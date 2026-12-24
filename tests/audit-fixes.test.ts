@@ -182,6 +182,12 @@ describe("Wisconsin", () => {
     expect(words).toMatch(/^I only have part of Wisconsin's noxious weed list/);
     expect(words).toMatch(/41 plants/);
   });
+  it("a missing list is explained in a shopper's words, never the data file's status words (job 701)", () => {
+    const all = Object.entries(bundle.missing_lists!).flatMap(([st, rows]) => rows.map((m) => missingWords(st, m)));
+    expect(all.length).toBeGreaterThan(10);
+    for (const w of all) expect(w).not.toMatch(/roster|fetched|not loaded|\(\)/i);
+    expect(missingWords("OR", bundle.missing_lists!.OR[0])).toBe("I don't have Oregon's invasive plant council list yet (the link to it was broken), so answers for Oregon leave it out.");
+  });
   it("leaves golden moneywort out, as the rule does", () => expect(v("Lysimachia nummularia 'Aurea'", "WI").rung).not.toBe("LAW"));
   it("the bittersweet row ends Jan 1, 2027", () => expect(verdictFor("Celastrus loeseneri", "WI", bundle, index, "2027-01-02").rung).toBe("NL"));
 });

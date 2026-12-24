@@ -16,7 +16,7 @@ export default function Audit() {
         {Array.from({ length: AUDIT.of }, (_, i) => <i key={i} className={i < AUDIT.found ? css.found : undefined} />)}
       </div>
       <p className={`lead ${css.lead}`}>{AUDIT.sentence}</p>
-      <p className="note">Read {formatAsOf(AUDIT.readDate)}. {AUDIT.stock} The shops are not named.</p>
+      <p className="note">Read {formatAsOf(AUDIT.readDate)}. {AUDIT.openMeans} {AUDIT.stock} The shops are not named.</p>
       <details className={css.more}>
         <summary>How I checked</summary>
         <p>
@@ -26,7 +26,7 @@ export default function Audit() {
       </details>
       <details className={css.more}>
         <summary>What this does and doesn’t show</summary>
-        <ul className={css.list}><li>{AUDIT.biggestShop}</li>{AUDIT.limits.map((l) => <li key={l}>{wholeDates(l)}</li>)}</ul>
+        <ul className={css.list}><li>{AUDIT.howSure}</li><li>{AUDIT.biggestShop}</li>{AUDIT.limits.map((l) => <li key={l}>{wholeDates(l)}</li>)}</ul>
       </details>
       <details className={css.more}>
         <summary>Why the checker says less than this</summary>
