@@ -26,6 +26,9 @@ The times in the judge's map moved.
 **Update, Dec 23 (job ck8 020):** the live site was checked again, and five STALE rows are PROVEN now. The write-up, README and `/method` were read
 sentence by sentence; every line is in `docs/story/LINE-CHECK.md`.
 
+**Update, Dec 23 (job ck7 030):** the source audit's fixes are in the data, so these counts moved: 517 to 533, 6,150 rows to 6,317, 1,345 plants to 1,392,
+738 tests to 825. The live site shows the old numbers until the next deploy.
+
 ## Fix these first
 1. **The live site is older than `next`.** Checked again Dec 23 (job ck8 020): the home page says 517, and `/data` and the write-up's three
    pictures open. Three files that only `next` has are still a 404 there: `/benchmark/shop-titles.json`, `/benchmark/app-heldout.json` and
@@ -39,25 +42,25 @@ sentence by sentence; every line is in `docs/story/LINE-CHECK.md`.
 
 | Claim | Where it appears | Proof | Status |
 |---|---|---|---|
-| 517 plants are listed noxious or invasive in California | D5, R1, S2 | Recount: 517 different plants on rows with state CA or US. `lib/stats.ts`. The live home page says 517 (checked Dec 23, job ck8 020) | PROVEN |
-| Online shoppers can still buy some of the 517 | D5, D19, R2, S2 | `data/research/stats.json:118,124,125`: 3 of the 175 plants on California's noxious weed list (joint-vetch, tree of heaven, Scotch broom) were for sale with shipping to California, from 2 of 19 sellers, Dec 23, 2026. Recount: all 3 are in the 517. Only 3 are proven, so keep the word "some". It doesn't say a sale is illegal | PROVEN |
-| 4 plant lists behind the 517, checked Dec 20, 2026 | S2 | Recount: 4 lists for CA + US; `as_of` 2026-12-20 in the bundle. 82 of the 517 are only on the federal list | PROVEN |
+| 533 plants are listed noxious or invasive in California | D5, R1, S2 | Recount: 533 different plants on rows with state CA or US. `lib/stats.ts`. The live home page still says 517 until the next deploy | PROVEN in `next`, STALE on the live site |
+| Online shoppers can still buy some of the 533 | D5, D19, R2, S2 | `data/research/stats.json:118,124,125`: 3 of the 175 plants on California's noxious weed list (joint-vetch, tree of heaven, Scotch broom) were for sale with shipping to California, from 2 of 19 sellers, Dec 23, 2026. Recount: all 3 are in the 533. Only 3 are proven, so keep the word "some". It doesn't say a sale is illegal | PROVEN |
+| 4 plant lists behind the 533, checked Dec 20, 2026 | S2 | Recount: 4 lists for CA + US; `as_of` 2026-12-20 in the bundle. 82 of the 533 are only on the federal list | PROVEN |
 | 85 lists | D48, D77, D92, R25 | Recount: 85 different state + list names. README.md:16. `app/method/page.tsx` prints the same count | PROVEN |
-| 6,150 list rows | D77, D94 | Recount: `entries` = 6,150 | PROVEN |
-| 1,345 plants on the lists (said 1,744 until Dec 23) | D103 | Recount: distinct `usda_symbol` in `entries` = 1,345. The other 399 of the 1,744 in `taxa` are on no list, such as native swaps | PROVEN |
+| 6,317 list rows | D77, D94 | Recount: `entries` = 6,317 | PROVEN |
+| 1,392 plants on the lists | D103 | Recount: distinct `usda_symbol` in `entries` = 1,392. The other 402 of the 1,794 in `taxa` are on no list, such as native swaps | PROVEN |
 | 48 states and Washington, D.C. | D78, D100, D211, R25 | Recount: 49 places, no AZ or MA. `tests/counts-and-dates.test.ts:15` | PROVEN |
 | Arizona and Massachusetts get the federal list only, and the app says so | D78, D178 | `tests/federal-only.test.ts:20-22`; `app/method/page.tsx:104` | PROVEN |
 | ...because I couldn't read their current official lists | D79 | `data/state-lists.json:395-407` (`not_loaded`, with the sites tried) | PROVEN |
 | Federal list is 7 CFR 360.200 | D77-78 | Recount: US rows; `app/method/page.tsx:100` | PROVEN |
-| Lists checked Dec 20 to 23, 2026 | D79, R25 | `as_of` 2026-12-20 in the bundle; `read_on` there is 2026-12-20 for 77 lists and 2026-12-23 for the other 8 | PROVEN |
+| Lists checked Dec 20 to 23, 2026 | D79, R25 | `as_of` 2026-12-20 in the bundle; `read_on` there is 2026-12-20 for 77 lists and 2026-12-23 for the other 8, plus 20 Wisconsin rows read Dec 23 | PROVEN |
 | 1,928 plant-and-state swap lists, 48 states and D.C. | D100 | Recount of `public-data/live/swaps_by_state.json`: 49 places, 1,928 lists | PROVEN |
 | "Banned from sale" for 13 states, and only with a quoted line | D65-66, D150, R9, S4 | Recount: AR, CT, FL, ME, MN, MS, MT, NH, NY, OH, PA, TX, UT; no sale-ban row is missing its quote. The line can come from the rule or from an official page about it, and the write-up says so | PROVEN |
 | Minnesota's noxious weed list is in the checker; its separate list of prohibited water plants isn't yet | D176-177 | `bundle.json` → `missing_lists.MN` (Minnesota Rules, part 6216.0250, not loaded); the noxious weed list is loaded: `tests/minnesota.test.ts` | PROVEN |
-| "Many list entries are advice, not law" | D149 | Recount: 3,123 of the 6,150 rows are advice only. The old wording, "most lists", was wrong: it is 27 of 85 lists | PROVEN |
+| "Many list entries are advice, not law" | D149 | Recount: 3,210 of the 6,317 rows are advice only. The old wording, "most lists", was wrong: it is 27 of 85 lists | PROVEN |
 | Each row says what it legally does: sale ban, law list, advice, seed law | D93-94 | Recount: every row has `legal_effect` and `list_kind`; `lib/copy.ts:9-15` | PROVEN |
-| Every plant has a USDA symbol, with synonyms and common names | D95-96 | Recount: `taxa` in the bundle, each keyed by its USDA symbol | PROVEN |
+| Almost every plant has a USDA symbol, with synonyms and common names; 36 have no USDA page | D95-96 | Recount: `taxa` in the bundle, each keyed by its USDA symbol, or by `x-` and the list's name for 36 | PROVEN |
 | Each list is linked in the README | D211 | README.md "Sources": 85 list lines | PROVEN |
-| Every flagged answer shows its list, link and **date** | D77, R6, S2 | All 6,150 rows have the day I read them (`read_on`), and the card prints it, plus the list's own date when there is one (`lib/copy.ts:99-102`, `tests/counts-and-dates.test.ts`). 2,348 rows have no printed date | PROVEN |
+| Every flagged answer shows its list, link and **date** | D77, R6, S2 | All 6,317 rows have the day I read them (`read_on`), and the card prints it, plus the list's own date when there is one (`lib/copy.ts:99-102`, `tests/counts-and-dates.test.ts`). 2,320 rows have no printed date | PROVEN |
 | Each row keeps the date the list prints (if it prints one) and the day I read it | D93 | Same proof as the row above | PROVEN |
 | "Every flagged answer already shows the day I read its list" | D180 | It does (`lib/copy.ts:99-102`) | PROVEN |
 
@@ -66,7 +69,7 @@ sentence by sentence; every line is in `docs/story/LINE-CHECK.md`.
 | Claim | Where it appears | Proof | Status |
 |---|---|---|---|
 | A Chrome extension that tells you on the shop page | D9, D63, R3 | `extension/src/content.ts`, `extension/manifest.json:6-8`; `tests/extension/pages.test.ts` (36 tests) | PROVEN |
-| The Bad Seed card flags a plant on screen by 0:03, with 517 in the same shot | R1, S2 | In the recorded clip (`s2-flag.mp4`, outside this repo) the card with the red chip is up at about 2.8 seconds. The 517 isn't on the picture yet: that's a change in `video/`, with steps in `docs/story/RECORDING-SCRIPT.md`, "For the planner". That clip has to be recorded again too, to fit the new lines | STALE |
+| The Bad Seed card flags a plant on screen by 0:03, with 533 in the same shot | R1, S2 | In the recorded clip (`s2-flag.mp4`, outside this repo) the card with the red chip is up at about 2.8 seconds. The 517 isn't on the picture yet: that's a change in `video/`, with steps in `docs/story/RECORDING-SCRIPT.md`, "For the planner". That clip has to be recorded again too, to fit the new lines | STALE |
 | Bad Seed, my Chrome extension, flagged one on this demo shop | R3, S2 | The demo shop runs the extension's own file, `content.js`, on the page (`public/bad-seed-content.js`, copied by `npm run ext:build`), so the card shows without installing anything. If a judge asks, say that | PROVEN |
 | No sign-in anywhere | D26 | No login page or account code in `app/`; live pages open with no login (checked Dec 23) | PROVEN |
 | Tree of heaven in California: "On California's noxious weed list", two list rows | D27-28, R4-6, S2 | Recount: AIAL in CA has the CDFA CCR 4500 row (law) and the Cal-IPC row (advice). `lib/copy.ts:10`; `docs/JUDGE-WALK.md:83` | PROVEN |

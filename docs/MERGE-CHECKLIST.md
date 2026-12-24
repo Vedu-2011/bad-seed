@@ -62,7 +62,10 @@ Not run this time: Codex review (saved for the final merge), a real phone, real 
 
 ## What changes on the live site
 
-The live site already has 517, 85 lists and `/data`. These are new since main:
+The live site already has 85 lists and `/data`, and it says 517. These are new since main:
+
+- The source audit's 14 fixes (ck7 030): 169 list rows added, two dropped, and wrong matches like cantaloupe fixed. California goes from 517 to **533**.
+  So line 1 of the video, the tagline, the thumbnail and gallery card 1 change too.
 
 - Phones and tablets: every link and button takes a tap over 44 px (all pages but `/method`), and the menu, card and lists fit at 320 px.
 - A wrong address gets a real page with a way back, instead of the plain error.
@@ -77,15 +80,15 @@ Counted again from the files on Dec 23, not copied from other docs.
 
 | Number | Source |
 | --- | --- |
-| 517 California plants on 4 lists | `public-data/live/bundle.json`: different plants on rows for CA plus the federal list. Home shows the same |
-| 85 lists, 48 states and D.C., 6,150 rows, 1,744 plants | same file |
-| 77 lists read Dec 20, 8 read Dec 23 | same file, `read_on` on every row. 2,348 rows come from lists that print no date |
+| 533 California plants on 4 lists | `public-data/live/bundle.json`: different plants on rows for CA plus the federal list. Home shows the same |
+| 85 lists, 48 states and D.C., 6,317 rows, 1,392 plants on a list (1,794 in the file) | same file |
+| 77 lists read Dec 20, 8 read Dec 23 (and 20 Wisconsin rows) | same file, `read_on` on every row. 2,320 rows come from lists that print no date |
 | 13 states with a quoted line that stops sales | same file; `/method` prints the same |
 | 6 of 74 listings, 3 of 6 shops | `public/data/audit-public.json` |
 | Name test, set 1 (the shop audit's name reader, not the matcher in the app; see the ck6 140 handoff): 67 right, 15 wrong, 18 can't tell (rules, and with AI) | `public/benchmark/resolver-heldout.json`, `resolver-ai-heldout.json` (run earlier, not rerun after the job 130 name fixes) |
 | Name test, set 2: rules 88 / 0 / 12, with AI 89 / 0 / 11 | `resolver-frozen-sealed-v2.json`, `resolver-ai-sealed-v2.json` (same) |
 | /data: Minnesota 6 of 62 plants, 4 sellers; California 3 of 175, 2 sellers; Oregon 1 to 3 of 133; Washington 3 to 4 of 132 | `data/research/stats.json` |
-| 738 tests | the ck2 210 gate |
+| 825 tests | the ck7 030 run |
 
 ## Findings from job 120
 
@@ -99,7 +102,7 @@ Counted again from the files on Dec 23, not copied from other docs.
 | 6 | People notes in `docs/AUTOPLAN.md` | **Fixed** in the file. Older branches still hold them (list in the handoff) |
 | 7 | "Official lists" also covers lists from nonprofits and councils | Open, low |
 | 8 | Old docs: old test counts, links to removed files, old screenshots | Open, low. The numbers in `docs/story/*` were recounted and fixed (ck1 140: 85 lists, 6,150 rows, 1,744 plants, 13 sale-ban states). `video/narration.json` was brought up to date in ck2 200; the video itself still needs a new render |
-| 9 | `/method` fixes today's date when it is built, and nine Wisconsin rows end Jan 1, 2027 | Open, low. Deploy again after that |
+| 9 | `/method` fixes today's date when it is built, and 10 Wisconsin rows end Jan 1, 2027 (41 other plants join the list that day and have to be added) | Open, low. Deploy again after that |
 | 10 | The repo is 54 MB, 44 MB of it screenshots | Open, low |
 
 Found and fixed while clearing these: a variety that Minnesota exempts was called banned when a shop title had both of its names
@@ -147,7 +150,7 @@ site needs step 5. The Mac mini is not logged in to Vercel.
    ```
    I did not run this deploy myself. `.vercelignore` does not skip `extension/bundle.json`, so it should upload. If the Vercel log
    says it can't find `bundle.json`, the build stops and the old site stays up.
-6. Check https://bad-seed.vercel.app: home says 517, a wrong address shows "Nothing is planted here", and `/data`, `/method`, `/audit`, `/extension` and `/demo-shop`
+6. Check https://bad-seed.vercel.app: home says 533, a wrong address shows "Nothing is planted here", and `/data`, `/method`, `/audit`, `/extension` and `/demo-shop`
    open, and the extension zip downloads.
 7. Release MAIN LOCK.
 

@@ -2,7 +2,7 @@
 
 **Name:** Bad Seed
 
-**Tagline (15 words):** 517 plants are listed noxious or invasive in California. Online shoppers can still buy some.
+**Tagline (15 words):** 533 plants are listed noxious or invasive in California. Online shoppers can still buy some.
 
 ---
 
@@ -19,8 +19,8 @@ name a regulated plant leave open a state where that state's sale ban is in forc
 them. I counted which states a page leaves open, not what was in stock.) Then I checked 19 online plant sellers against state lists:
 **6 of Minnesota's 62 listed plants, and 3 of California's 175, were for sale with shipping to the state that lists them.**
 
-(175 is California's noxious weed list only. The 517 in my tagline counts the plants on four lists that I could match to a USDA name: 265 are on a law list,
-California's own or the federal one, and the other 252 are only on advice lists. The "some" in my tagline is those 3 plants: joint-vetch,
+(175 is California's noxious weed list only. The 533 in my tagline counts the plants on four lists: 268 are on a law list,
+California's own or the federal one, and the other 265 are only on advice lists. The "some" in my tagline is those 3 plants: joint-vetch,
 tree of heaven and Scotch broom. All 3 are on California's noxious weed list, and all 3 were sold as seed.)
 
 **Reading a plant's name off a messy shop title is the hard part.** On 100 real shop titles, the app's paste box got **15 right, 1 wrong and
@@ -82,7 +82,7 @@ matches it to one scientific name, and checks your state's lists. Then it tells 
   exact list row and the page link. You send it from your own email; the app never sends anything. The office address is filled
   in for California, Oregon and Washington, where I read it on the state's own page.
 - **Paste a list.** The web app checks up to 50 plants at once, with the same code.
-- **Every flagged answer shows its list, its link and the day I read it**, plus the list's own date when it prints one. 6,150
+- **Every flagged answer shows its list, its link and the day I read it**, plus the list's own date when it prints one. 6,317
   list rows from 85 lists: the federal noxious weed list (7 CFR 360.200) and lists for 48 states and Washington, D.C. Arizona and
   Massachusetts get the federal list only, and the app says so, because I couldn't read their current official lists. Lists checked
   Dec 20 to 23, 2026.
@@ -100,10 +100,10 @@ All code and all data processing were built during the event. First commit: Dec 
 
 1. **Lists.** I collected 85 lists from state and federal sources: state noxious weed laws, state invasive-plant councils, and the
    federal noxious weed list. Each row keeps its source link, the date the list prints (if it prints one), the day I read it, and
-   what it legally does (sale ban, allowed with rules, on a law list, or advice only). That's 6,150 rows covering 1,345 plants, each matched to a USDA symbol.
-2. **Names.** Every plant in the app is matched to the [USDA PLANTS database](https://plants.usda.gov) symbol, with its synonyms and common
-   names. The name reader strips sizes, pot numbers and prices, handles "Barberry, Japanese" style names, and says "Can't tell"
-   when it sees that a name fits more than one plant.
+   what it legally does (sale ban, allowed with rules, on a law list, or advice only). That's 6,317 rows covering 1,392 plants.
+2. **Names.** Almost every plant in the app is matched to its [USDA PLANTS database](https://plants.usda.gov) symbol, with synonyms and common
+   names. (36 have no USDA page of their own, so I use the list's name.) The name reader strips sizes, pot numbers and prices, handles
+   "Barberry, Japanese" style names, and says "Can't tell" when it sees that a name fits more than one plant.
 3. **Verdicts.** One pure function decides the verdict for (plant, state). The website and the extension run the same code: the
    extension bundles the data at build time, so checks happen on your computer.
 4. **Native swaps.** From USDA PLANTS native ranges: 48 states and Washington, D.C., 1,928 plant-and-state swap lists. A swap is
@@ -208,7 +208,7 @@ for listings that leave open a state where selling that plant is banned.
 ## What's next
 - Read the report office for more states (right now 3 have an email filled in).
 - Add Minnesota's separate list of prohibited water plants (its noxious weed list is already in), and Arizona's and Massachusetts's own lists (today they get the federal list only).
-- Add the list entries a Dec 23 check found missing: at least 135, from 43 of the 85 lists. Today the app can miss those plants, or call one advice when a law list names it too.
+- Add the 41 plants that join Wisconsin's list on January 1, 2027. A Dec 23 check also found at least 135 list entries my first read had dropped. Those are in now, but I still have to check the lists for plants that first read never saw.
 - Publish the extension on the Chrome Web Store so people don't need Developer mode.
 - Re-read the lists on a schedule; every flagged answer already shows the day I read its list.
 - Write up the shop audit, share the anonymized data, and send both to the scientists who gave me advice.

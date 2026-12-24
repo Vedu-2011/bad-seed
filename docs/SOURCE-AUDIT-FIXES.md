@@ -1,7 +1,29 @@
 # Data fixes from the source audit
 
-From [SOURCE-AUDIT.md](SOURCE-AUDIT.md), Dec 23, 2026. **Nothing here is applied yet.** The most important ones are first.
-"The app says" is what the app's own verdict code gives on today's data. A fresh reviewer checked this list, and I changed it after that review.
+From [SOURCE-AUDIT.md](SOURCE-AUDIT.md), Dec 23, 2026. The most important ones are first.
+**All 14 are applied** (job ck7 030, Dec 23, 2026); what was done is in the table below. The text under it is the audit as it was written, so
+"the app says" means before the fixes. A fresh reviewer checked this list, and I changed it after that review.
+
+## What was done
+
+The added rows and changes are in `data/audit-fixes.json`. `scripts/audit-fixes.mjs` applies them, and `tests/audit-fixes.test.ts` checks the answers.
+
+| Fix | Done | How |
+|---|---|---|
+| 1 | Yes | All 135 rows are in, plus the three extra names (WA *H. hibernica*, AK *C. pubescens*, GA *Sinapis arvensis*). Plants with no USDA page got their own entry |
+| 2 | Yes, for today's list | The 20 plants that are listed today are in, read from the rule in force now. The 41 that start January 1, 2027 are left out, and the card says so. **On January 1: add those 41** and take *Celastrus loeseneri* off |
+| 3 | Yes | Dudaim melon has its own entry. "Cantaloupe" says "Depends on the variety" |
+| 4 | Yes | Satsuma (var. *unshu*) stays on the list. "Tangerine" says "Depends on the variety" |
+| 5 | Yes | Ribbon grass has its own entry. "Reed canary grass" says "Depends on the variety" in Oregon and Wisconsin |
+| 6 | Yes | OH, PA and MN name subsp. *australis* now; CA says only subsp. *altissimus* is listed |
+| 7 | Yes | Virginia's row is on wavyleaf basketgrass (`OPHIU2`) |
+| 8 | Yes | Both West Virginia rows carry the variety |
+| 9 | Yes | A limit line names the variety |
+| 10 | Yes | The exceptions are limits now |
+| 11 | Yes | Dropped *Diervilla* and *Senna lindheimeriana*. The burning bush row is on *Euonymus alatus* now, because that's where the page's own link goes. A note says the page's names disagree |
+| 12 | Yes | The rows show the names the pages print. The three cordgrasses say they're my reading of "four species" |
+| 13 | Yes | Idaho's date is March 15, 2022 |
+| 14 | Yes | The Texas quote links to the rule's text on Cornell's site |
 
 ## Fix before the freeze
 

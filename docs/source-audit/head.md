@@ -1,6 +1,7 @@
 # Source audit: all 85 lists, checked against their sources
 
 Checked Dec 23, 2026 (job 020, lane ck7). I changed no data. Every fix is in [SOURCE-AUDIT-FIXES.md](SOURCE-AUDIT-FIXES.md).
+**Update, same day (job 030):** all 14 fixes are in the data now. The numbers below are from before them.
 
 ## The result
 
