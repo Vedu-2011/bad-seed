@@ -198,7 +198,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 71 | 80 | Copy the new list. | `lib/actions.ts:42` builds the list | kept |
 | 72 | 80 | It never touches the shop's real cart. | `extension/src/content.ts:3`; `app/extension/page.tsx:25` | kept |
 | 73 | 81 | **Report this listing.** | Heading or label, no claim | kept |
-| 74 | 81 | For plants on a law list, it writes a ready-to-send note to the state agriculture office, with the exact list row and the page link. | `lib/actions.ts:19`, `tests/actions.test.ts:49` | kept |
+| 74 | 81 | For plants on a law list (except New Jersey's for now), it writes a ready-to-send note to the state agriculture office, with the exact list row and the page link. | `lib/actions.ts:81-85`, `tests/actions.test.ts:49` | changed |
 | 75 | 82 | You send it from your own email; the app never sends anything. | `lib/actions.ts:3`; the draft is a `mailto:` link | kept |
 | 76 | 82 | The office address is filled in for California, Oregon and Washington, where I read it on the state's own page. | `lib/offices.ts:8`, `tests/actions.test.ts:59` | kept |
 | 77 | 84 | **Paste a list.** | Heading or label, no claim | kept |
@@ -229,7 +229,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 102 | 109 | **Native swaps.** | Heading or label, no claim | kept |
 | 103 | 109 | From USDA PLANTS native ranges: 48 states and Washington, D.C., 1,928 plant-and-state swap lists. | `public-data/live/swaps_by_state.json`, recount in `docs/story/NUMBERS.md` | kept |
 | 104 | 109 | A swap is never on that state's lists. | `tests/review-070.test.ts:50` | kept |
-| 105 | 110 | Most flagged plants don't have a swap yet. | 40 plants have a swap somewhere, of 1,392 listed plants: `public-data/live/swaps_by_state.json` | kept |
+| 105 | 110 | The lists cover plants that aren't flagged there too, and most flagged plants don't have a swap yet. | Run through the app's own code, 832 of the 1,928 lists are for a plant flagged in that state; 40 plants have a swap somewhere, of 1,392 listed plants: `public-data/live/swaps_by_state.json` | changed |
 | 106 | 111 | **Shop audit.** | Heading or label, no claim | kept |
 | 107 | 111 | A polite crawler (robots.txt obeyed, one request every 2 seconds, no logins, no orders) read 15,465 listings at 6 shops on Dec 20, 2026. | `public/data/audit-public.json` (`listings_read` and line 26) | kept |
 | 108 | 112 | 2,181 matched a USDA plant, and 112 of those were on a state's law list. | `public/data/audit-public.json` (`matched_to_usda_plant`, `on_a_state_law_list_by_resolver`) | kept |
@@ -334,7 +334,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 207 | 209 | Read the report office for more states (right now 3 have an email filled in). | Plan; 3 now: `lib/offices.ts:8` | kept |
 | 208 | 210 | Add Minnesota's separate list of prohibited water plants (its noxious weed list is already in), and Arizona's and Massachusetts's own lists (today they get the federal list only). | Plan; `public-data/live/bundle.json` (`missing_lists`, Minnesota); `tests/federal-only.test.ts:20` | changed |
 | 209 | 211 | Add the 41 plants that join Wisconsin's list on January 1, 2027. | `docs/source-audit/dropped.json` (135 with `covered` false, from 43 of the lists), `data/audit-fixes.json`, `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | changed |
-| 210 | 211 | A Dec 23 check also found at least 135 list entries my first read had dropped. Those are in now, but I still have to check the lists for plants that first read never saw. | `docs/source-audit/dropped.json` (135 with `covered` false, from 43 of the lists), `data/audit-fixes.json`, `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | changed |
+| 210 | 211 | A Dec 23 check also found at least 135 list entries my first import had left out. Those are in now, but I still have to check the lists for plants that first read never saw. | `docs/source-audit/dropped.json` (135 with `covered` false, from 43 of the lists), `data/audit-fixes.json`, `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | changed |
 | 211 | 212 | Publish the extension on the Chrome Web Store so people don't need Developer mode. | Plan; `docs/EXTENSION-STORE.md` | kept |
 | 212 | 213 | Re-read the lists on a schedule; every flagged answer already shows the day I read its list. | Plan; `tests/counts-and-dates.test.ts:52` | kept |
 | 213 | 214 | Write up the shop audit, share the anonymized data, and send both to the scientists who gave me advice. | Plan, now worded as one | changed |
@@ -346,7 +346,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 219 | 221 | Her study: [Huebner 2025, Invasive Plant Science and Management](https://doi.org/10.1017/inp.2025.10034). | DOI opened, `docs/story/RUBRIC.md:60` | kept |
 | 220 | 222 | **What I changed:** the tree-of-heaven swap note now says to take the dead wood off the spot, mulch it and let it leach somewhere else before using it, that the effect fades once the tree is gone, and that how fast depends on rain, soil and soil microbes, which is still being studied. | `lib/swap-notes.ts:29`, `tests/swap-notes.test.ts:21` | kept |
 | 221 | 226 | **A plant-invasion researcher at the University of Florida's UF/IFAS Assessment** told me UF wants a cultivar to be less likely to spread than its parent plant, and to be easy to tell apart from it; a cultivar that looks almost the same as its parent is a red flag. | `docs/experts/EXPERTS.md`; by role only, `tests/experts.test.ts:27` | kept |
-| 222 | 228 | **What I changed:** a cultivar name I know, or one the listing puts in quotes, now gets its parent plant's verdict, unless an official assessment list (like UF/IFAS's) documents that cultivar as sterile and easy to tell apart. | `tests/cultivars.test.ts:22`, `tests/cultivars.test.ts:74` | kept |
+| 222 | 228 | **What I changed:** a cultivar name I know, or one the listing puts in quotes, now gets its parent plant's verdict, unless an official assessment list (like UF/IFAS's) documents that cultivar as sterile and easy to tell apart, or the state's list leaves it out. | `tests/cultivars.test.ts:22`, `tests/cultivars.test.ts:74`; Pennsylvania's ‘Fine Line’ exemption | changed |
 | 223 | 229 | For a trade name I don't know, the app says "Depends on the variety" when a list names the plant. | `tests/live.test.ts:82` | kept |
 | 224 | 232 | **Dr. Samuel Chan, invasive species specialist, Oregon State University Sea Grant,** told me lists "are only fully effective as part of a layered biosecurity defense." | `docs/experts/EXPERTS.md`: permission YES; `tests/experts.test.ts:35` | kept |
 | 225 | 233 | **What I changed:** every clean result now says a list check is not a guarantee, because a list can't catch bugs, snails or weed seeds riding along in the pot. | `lib/verdict.ts:67`, `tests/honesty.test.ts:44` | kept |
@@ -450,7 +450,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 18 | So I can't say more than that. | `tests/review-040.test.ts:94` | kept |
 | 19 | Can't tell: I couldn't match the name to exactly one plant. | `lib/verdict.ts:259`; `tests/judge-walk.test.ts:52` | kept |
 | 20 | If the name fits a few plants, I say what each one is in your state and let you pick. | `lib/verdict.ts:259`; `tests/judge-walk.test.ts:52` | kept |
-| 21 | Dates: when a list says a plant comes off it on a date, like Wisconsin's updated list, I show the date instead of a plain yes or no. | `tests/honesty.test.ts:16` | kept |
+| 21 | Dates: when a list says a plant comes off it on a date, like Wisconsin's updated list, I show the date next to the answer. | `tests/honesty.test.ts:16` | changed |
 | 22 | New Jersey: its new law (P.L. 2025, c.290) phases in sale and growing limits, with exceptions. | `tests/review-040.test.ts:72` | kept |
 | 23 | I haven't matched the start dates to the law yet, so I only say a plant is on New Jersey's invasive plant list and link the state's page. | `tests/review-040.test.ts:72` | kept |
 | 24 | I don't offer a report for these. | `tests/review-040.test.ts:72` | kept |
@@ -553,7 +553,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 121 | Most varieties UF has released are fully sterile and easy to tell apart. | `docs/experts/EXPERTS.md`, my summary; `tests/experts.test.ts:27` | kept |
 | 122 | What I changed: a named variety, like burning bush ‘Fireball’, now gets the same answer as its plant, when I know the variety or the listing puts it in quotes. | `tests/cultivars.test.ts:22` | kept |
 | 123 | For a trade name I don't know, I say it depends on the variety. | `tests/live.test.ts:82` | kept |
-| 124 | The only way out is an official assessment showing the variety is sterile and easy to tell apart, and that only counts in the state that made it. | `tests/cultivars.test.ts:74`, `tests/cultivars.test.ts:81` | kept |
+| 124 | The only ways out are a list that leaves the variety out itself, or an official assessment showing it is sterile and easy to tell apart, and an assessment only counts in the state that made it. | `tests/cultivars.test.ts:74`, `tests/cultivars.test.ts:81` | changed |
 | 125 | The Florida nandina varieties I checked don't pass, so they get their plant's answer, with a link to UF's page. | `tests/cultivars.test.ts:60` | kept |
 | 126 | UF/IFAS's nandina variety assessments | Link in `lib/experts.ts` | kept |
 | 127 | Dr. Samuel Chan | Heading or label, no claim | kept |
@@ -589,7 +589,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 157 | “Not on any list” and “Can't tell” answers have no row to show. | `tests/review-040.test.ts:134` | kept |
 | 158 | Lists checked Dec 20 to 23, 2026. | `public-data/live/bundle.json` (`read_on`) | kept |
 | 159 | On Dec 23, 2026 Claude compared what I first read from the lists with the app's rows and found at least 135 entries, from 43 of the lists, that had never made it in. They are in now. | `docs/source-audit/dropped.json` (135 with `covered` false, from 43 of the lists), `data/audit-fixes.json`, `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | changed |
-| 160 | Two things can still be missing: the 41 plants that join Wisconsin's list on January 1, 2027, and any plant my first read of a list skipped. So the app can still miss a listed plant, or say it is only on an advice list when a law list names it too. | `docs/source-audit/dropped.json` (135 with `covered` false, from 43 of the lists), `data/audit-fixes.json`, `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | changed |
+| 160 | In the lists I loaded, two things can still be missing: the 41 plants that join Wisconsin's list on January 1, 2027, and any plant my first read of a list skipped. So the app can still miss a listed plant, or say it is only on an advice list when a law list names it too. | `docs/source-audit/dropped.json` (135 with `covered` false, from 43 of the lists), `data/audit-fixes.json`, `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | changed |
 | 161 | See the plant listing data: listed plants I found for sale online in Minnesota, California, Oregon and Washington, with the files to download. | `app/data`; `data/research/stats.json` | kept |
 | 162 | What I check in each state | Heading or label, no claim | kept |
 | 163 | I check the federal list everywhere. | `lib/verdict.ts:30` | kept |
@@ -680,3 +680,17 @@ New sentences:
 | Write-up line 153, /method | Plants and names were added after the real-title test, and it hasn't been run again | `public/benchmark/shop-titles.json` names commit eac9168; the names changed in db86449 |
 
 Not moved: 85 lists, 48 states and Washington, D.C., 13 states with a quoted sale ban, the shop audit (6 of 74, 3 of 38) and the seller study.
+
+## Second read after the merge (job ck8 050, Dec 23 2026)
+
+Two fresh readers checked the text against the new data. No number changed.
+
+| Where | What changed | Why |
+|---|---|---|
+| Write-up line 81, Q&A 14 (spoken) | The report is for plants on a law list, "except New Jersey's for now" | `lib/actions.ts:84` gives no report while New Jersey's start dates aren't matched |
+| Write-up line 110 | The 1,928 swap lists cover plants that aren't flagged there too | 832 of them are for a plant flagged in that state |
+| Write-up line 211 | "my first import had left out" | The first read had them; the import lost them |
+| Write-up line 228, /method | A list can leave a variety out itself, and some lists cover only some varieties | Pennsylvania exempts ‘Fine Line’ buckthorn; Wisconsin's burning bush row covers only ‘Nordine’ |
+| /method, Dates | The date is shown next to the answer, not instead of it | Asian loeseneri bittersweet in Wisconsin |
+| /method, Sources | "In the lists I loaded, two things can still be missing" | Whole lists I don't have are named further down the page |
+| /audit | "Claude read each state's own selling rule" | It said "I read"; write-up line 155 already said Claude |

@@ -41,7 +41,7 @@ export const EXPERTS: readonly ExpertNote[] = [
     role: "Works on UF/IFAS's Assessment of Non-native Plants. I didn't ask to quote this researcher, so this is my summary, by role only. Email, Dec 22, 2026.",
     date: "2026-12-22",
     said: "A named variety only counts as safer if it is less likely to spread than its plant, so it can't turn back into the plant or cross with it. It also has to be easy to tell apart: a variety that looks almost the same as its plant is a red flag. Most varieties UF has released are fully sterile and easy to tell apart.",
-    changed: "a named variety, like burning bush ‘Fireball’, now gets the same answer as its plant, when I know the variety or the listing puts it in quotes. For a trade name I don't know, I say it depends on the variety. The only way out is an official assessment showing the variety is sterile and easy to tell apart, and that only counts in the state that made it. The Florida nandina varieties I checked don't pass, so they get their plant's answer, with a link to UF's page.",
+    changed: "a named variety, like burning bush ‘Fireball’, now gets the same answer as its plant, when I know the variety or the listing puts it in quotes. For a trade name I don't know, I say it depends on the variety. The only ways out are a list that leaves the variety out itself, or an official assessment showing it is sterile and easy to tell apart, and an assessment only counts in the state that made it. The Florida nandina varieties I checked don't pass, so they get their plant's answer, with a link to UF's page.",
     link: { label: "UF/IFAS's nandina variety assessments", url: "https://assessment.ifas.ufl.edu/assessments/?query=nandina" },
   },
   {

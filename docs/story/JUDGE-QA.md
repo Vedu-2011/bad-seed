@@ -13,7 +13,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 **Proof**
 - The words for each kind of answer: `lib/copy.ts:9` (banned), `lib/copy.ts:10` (law list), `lib/copy.ts:13` (advice).
-- A row marked as a sale ban with no quoted law line can't load (`lib/schema.ts:37`), and the wording code drops it to "law list" anyway (`lib/copy.ts:84`).
+- A row marked as a sale ban with no quoted law line can't load (`lib/schema.ts:38`), and the wording code drops it to "law list" anyway (`lib/copy.ts:84`).
 - The quote is what the card prints: `lib/verdict.ts:77`.
 - Test: "never says banned from sale without a quoted line, even if the row claims it", `tests/verdict.test.ts:37`.
 - Where the quotes come from (`sale_quote_where` in the bundle): the rule's own text for AR, FL, MS, NH, OH, TX (Texas from [Cornell's copy of the rule](https://www.law.cornell.edu/regulations/texas/4-Tex-Admin-Code-SS-19-300)); an official page or list that explains the rule for CT, ME, MN, MT, NY, PA, UT.
@@ -114,7 +114,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 - After (commit 6a2e862), same 55 names: 53 say banned from sale, 2 say "Depends on the variety" (Pastinaca sativa, Berberis thunbergii), 0 say advice, 0 say "not on any list". Site and extension agree.
 - By common name (the first one in my data for each of the 55): 46 say banned, 2 say "Depends on the variety", and 7 say "Can't tell", such as purple loosestrife, Johnsongrass and Oriental bittersweet. The answer for those lists each possible plant, and marks the banned one as banned from sale in Minnesota.
 - Tests: `tests/minnesota.test.ts:27` runs all 55, `tests/minnesota.test.ts:42` covers the other 7, and `tests/minnesota.test.ts:22` checks that the checker and /data use the same list.
-- Minnesota in the bundle now: 56 sale-ban rows, 6 allowed with rules, 311 advice. The list and its date: `data/state-lists.json:366`, dated 2026-01-30.
+- Minnesota in the bundle now: 56 sale-ban rows, 6 allowed with rules, 324 advice. The list and its date: `data/state-lists.json:366`, dated 2026-01-30.
 - The places with only advice rows and no weed-law list: AL, DC, IN, RI, TN. Question 10 counts more places without that list because CT, WI, WY are marked as missing it too, but have a law list loaded. Wyoming's is the weed council's copy of the state's list, not the state's own page.
 
 **If they push:** Minnesota still isn't complete. Its separate list of banned water plants isn't loaded, and the bundle says so (`missing_lists.MN`: "Minnesota Rules, part 6216.0250, lists prohibited invasive water plants apart from the noxious weed list.").
@@ -162,7 +162,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Proof**
 - Not in the store: the write-up tells people to use Developer mode and "Load unpacked" (`docs/story/DEVPOST.md`, "The real extension"), and lists the store under "What's next" (same file).
 - Arizona and Massachusetts have no rows of their own in the bundle. What I tried is in `data/state-lists.json`, `not_loaded`. Test: `tests/state-lists.test.ts:148`.
-- Places missing one list: `missing_lists` in the bundle, 23 entries (AL, AR, CO, CT, DC, HI, ID, IN, KS, KY, LA, ME, MN, MS, NM, NV, OK, OR, RI, TN, UT, WI, WY). For 8 of them it's the weed-law list. When a result there is clean or only advice, the card says which list is missing (`extension/src/content.ts:262`).
+- Places missing one list: `missing_lists` in the bundle, 23 entries (AL, AR, CO, CT, DC, HI, ID, IN, KS, KY, LA, ME, MN, MS, NM, NV, OK, OR, RI, TN, UT, WI, WY). For 8 of them it's the weed-law list. When a result there is clean or only advice, the card says which list is missing (`extension/src/content.ts:263`).
 - 23 is what the app marks, not every gap: IL, MI, ND, NH, NJ, NY, SD, TX have no advice list loaded, and the app doesn't mark them. WI and WY have none either, and they're marked only for the weed-law list.
 - The 41 Wisconsin plants: `missing_lists.WI` in the bundle, and the card says so for Wisconsin. The 135 entries I had missed are in now: question 18.
 - Lists on a schedule: `docs/story/DEVPOST.md`, "What's next". No botanist: `data/research/methods-note.md:59`.
@@ -178,7 +178,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Say:** "No. 533 is how many plants are on at least one of four lists: California's own weed law list, the federal one, and two kinds of advice. 268 are on a law list. The other 265 are only on advice lists, which aren't laws. That's why I say 'listed noxious or invasive' and not 'banned', and the card tells you which kind of list it is."
 
 **Proof**
-- The split is in the write-up: `docs/story/DEVPOST.md:22`. The count comes from the bundle: distinct plants with a CA or US row (`docs/story/NUMBERS.md:139`).
+- The split is in the write-up: `docs/story/DEVPOST.md:22`. The count comes from the bundle: distinct plants with a CA or US row (`docs/story/NUMBERS.md`, the recount's "California" line).
 - The words the card uses: `lib/copy.ts:10` (law list), `lib/copy.ts:13` (advice, not a law).
 - The "some" in my tagline is 3 plants on California's own noxious weed list, all sold as seed (`docs/story/DEVPOST.md:23`).
 
@@ -208,7 +208,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 - California's rule is 3 CCR 3060.3, quoted and linked in `docs/story/DEVPOST.md:156`. The seed question is in `docs/story/DEVPOST.md:169`.
 - Claude read the selling rules for the audit, from official pages (`docs/story/DEVPOST.md:155`). `data/research/CODEBOOK.md:146` says the rule wasn't checked there. That line is about the separate four-state data.
 - Test: "Scotch broom: on the CA, OR and WA noxious lists, never 'banned from sale' (no quoted sale line)", `tests/live.test.ts:37`.
-- The rule that needs a quote: `lib/schema.ts:37`, `lib/copy.ts:84`.
+- The rule that needs a quote: `lib/schema.ts:38`, `lib/copy.ts:84`.
 
 **If they push:** This is the kind of miss I chose. The app can be weaker than the law, but it shouldn't claim a ban it can't show you.
 
@@ -216,7 +216,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ## 14. Doesn't this already exist?
 
-**Say:** "Good lookups exist. RISCC has a viewer: you pick a plant, and it lists the states and Canadian provinces that regulate it. The Regulated Plants Database covers 13 countries and blocs. But you have to leave the shop page and look it up there. Mine works on the shop page, right where you're about to buy. For 13 states so far, the card shows the state's own words about sales right there. Then it helps you swap in a native plant, when I have one, or report the listing if the plant is on a law list. RISCC links a sheet with the states' wording too, and its view is wider: it shows all the states at once, and mine checks one state at a time."
+**Say:** "Good lookups exist. RISCC has a viewer: you pick a plant, and it lists the states and Canadian provinces that regulate it. The Regulated Plants Database covers 13 countries and blocs. But you have to leave the shop page and look it up there. Mine works on the shop page, right where you're about to buy. For 13 states so far, the card shows the state's own words about sales right there. Then it helps you swap in a native plant, when I have one, or report the listing if the plant is on a law list, except New Jersey's for now. RISCC links a sheet with the states' wording too, and its view is wider: it shows all the states at once, and mine checks one state at a time."
 
 **Proof**
 - Both are named and linked in the write-up: `docs/story/DEVPOST.md:67`. Claude opened [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/) and the [Regulated Plants Database's method page](https://regulatedplants.unu.edu/method/) ("13 countries and blocs") on Dec 23, 2026. RISCC's page also links [a sheet](https://docs.google.com/spreadsheets/d/1XdmtsDxd4A3fURZixemEsAvCmYQ8_XM9d10WezWCWlg/edit) with the states' own wording, including the Pennsylvania line my card quotes. My 13 states are listed under question 1.
@@ -258,7 +258,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 **Proof**
 - The rule: `lib/actions.ts:25`. Ash and elm: `lib/swap-exclude.json:3`, `lib/swap-exclude.json:4`.
-- Test: "no swap is a plant the app itself flags in that state", `tests/review-070.test.ts:50`.
+- Test: "no swap is a plant the app itself flags in that state", `tests/review-070.test.ts:60`.
 - Coverage: `public-data/live/swaps_by_state.json` has 1,928 plant-and-state swap lists, for 48 states and D.C. They cover 40 different listed plants.
 
 **If they push:** "Native in your state" is a whole-state answer. A plant can be native on one side of a state and not the other.

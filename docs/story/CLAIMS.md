@@ -52,8 +52,8 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | 171 | WA: 3 to 4 of 132, 3 to 4 sellers, fennel caveat | same file → `states[WA].open_question` and `plants_counted` | N25 |
 | 174-175 | MN would be 2 or 14 under other shipping rules | same file → `states[MN].if_exclusion_lists_not_counted`, `if_general_us_shipping_counted` | N22 |
 | 19, 163, 176 | 19 sellers read, 87 skipped | same file → `sellers_checked`, sum of `sellers_skipped` | N26 |
-| 210 | Minnesota's noxious weed list is in the checker; its separate water-plant list isn't | `public-data/live/bundle.json`: MN has 311 advisory rows plus 62 rows from the noxious weed list (56 sale ban, 6 regulated); `missing_lists.MN` names the water-plant rule | — |
-| 211 | A Dec 23 check found at least 135 list entries the first read had dropped, and they're in now; 41 Wisconsin plants that start Jan 1 2027 aren't | `docs/source-audit/dropped.json` (135 with `covered` false), `data/audit-fixes.json` (the added rows), `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | — |
+| 210 | Minnesota's noxious weed list is in the checker; its separate water-plant list isn't | `public-data/live/bundle.json`: MN has 324 advisory rows plus 62 rows from the noxious weed list (56 sale ban, 6 regulated); `missing_lists.MN` names the water-plant rule | — |
+| 211 | A Dec 23 check found at least 135 list entries the first import had left out, and they're in now; 41 Wisconsin plants that start Jan 1 2027 aren't | `docs/source-audit/dropped.json` (135 with `covered` false), `data/audit-fixes.json` (the added rows), `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | — |
 | 103, 105 | 36 plants have no USDA page and keep the list's name | plants in `public-data/live/bundle.json` whose `usda_symbol` starts with `x-` (36, all on a list) | N10 |
 
 ## Word claims

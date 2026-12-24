@@ -78,7 +78,7 @@ matches it to one scientific name, and checks your state's lists. Then it tells 
 - **Fix my cart.** One click swaps a flagged plant for one USDA lists as native to your state, when I have a swap for it (mostly
   common garden plants so far; most listed plants don't have one yet). If I don't, the paste-a-list page takes the plant out and says so, and the shop card doesn't show the button. It never
   suggests a plant that's on your state's lists. You can copy the new list, but Bad Seed never touches the shop's real cart.
-- **Report this listing.** For plants on a law list, it writes a ready-to-send note to the state agriculture office, with the
+- **Report this listing.** For plants on a law list (except New Jersey's for now), it writes a ready-to-send note to the state agriculture office, with the
   exact list row and the page link. You send it from your own email; the app never sends anything. The office address is filled
   in for California, Oregon and Washington, where I read it on the state's own page.
 - **Paste a list.** The web app checks up to 50 plants at once, with the same code.
@@ -107,7 +107,7 @@ All code and all data processing were built during the event. First commit: Dec 
 3. **Verdicts.** One pure function decides the verdict for (plant, state). The website and the extension run the same code: the
    extension bundles the data at build time, so checks happen on your computer.
 4. **Native swaps.** From USDA PLANTS native ranges: 48 states and Washington, D.C., 1,928 plant-and-state swap lists. A swap is
-   never on that state's lists. Most flagged plants don't have a swap yet.
+   never on that state's lists. The lists cover plants that aren't flagged there too, and most flagged plants don't have a swap yet.
 5. **Shop audit.** A crawler read 15,465 listings at 6 shops on Dec 20, 2026. It obeyed robots.txt, made one request every 2 seconds,
    and never logged in or ordered. 2,181 matched a USDA plant, and 112 of those were on a state's law list. My scripts read those
    product pages and kept a listing only if the page names the same species (74). For the 32 that left a listed state open, Claude
@@ -208,7 +208,7 @@ for listings that leave open a state where selling that plant is banned.
 ## What's next
 - Read the report office for more states (right now 3 have an email filled in).
 - Add Minnesota's separate list of prohibited water plants (its noxious weed list is already in), and Arizona's and Massachusetts's own lists (today they get the federal list only).
-- Add the 41 plants that join Wisconsin's list on January 1, 2027. A Dec 23 check also found at least 135 list entries my first read had dropped. Those are in now, but I still have to check the lists for plants that first read never saw.
+- Add the 41 plants that join Wisconsin's list on January 1, 2027. A Dec 23 check also found at least 135 list entries my first import had left out. Those are in now, but I still have to check the lists for plants that first read never saw.
 - Publish the extension on the Chrome Web Store so people don't need Developer mode.
 - Re-read the lists on a schedule; every flagged answer already shows the day I read its list.
 - Write up the shop audit, share the anonymized data, and send both to the scientists who gave me advice.
@@ -226,7 +226,7 @@ which is still being studied.
 **A plant-invasion researcher at the University of Florida's UF/IFAS Assessment** told me UF wants a cultivar to be less likely
 to spread than its parent plant, and to be easy to tell apart from it; a cultivar that looks almost the same as its parent is a red
 flag. **What I changed:** a cultivar name I know, or one the listing puts in quotes, now gets its parent plant's verdict, unless an official
-assessment list (like UF/IFAS's) documents that cultivar as sterile and easy to tell apart. For a trade name I don't know, the app says
+assessment list (like UF/IFAS's) documents that cultivar as sterile and easy to tell apart, or the state's list leaves it out. For a trade name I don't know, the app says
 "Depends on the variety" when a list names the plant.
 
 **Dr. Samuel Chan, invasive species specialist, Oregon State University Sea Grant,** told me lists "are only fully effective as
