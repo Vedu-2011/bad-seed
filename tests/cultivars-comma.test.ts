@@ -5,11 +5,12 @@ import { buildIndex, nameCheckFor, type NameOnly } from "../lib/match";
 import { verdictFor } from "../lib/verdict";
 import { checkList } from "../lib/check";
 import { replaceItem, splitList } from "../lib/clean";
+import { shop } from "./shop-names";
 
 // Job 060 step 2: the two open round-9 P1 cases from codex review 050, fixed with the cultivar data.
 const bundle = DataBundle.parse(JSON.parse(fs.readFileSync("public-data/live/bundle.json", "utf8")));
 const extra: NameOnly[] = JSON.parse(fs.readFileSync("public-data/live/names_other.json", "utf8"));
-const index = buildIndex(bundle.taxa, extra);
+const index = buildIndex(bundle.taxa, extra, undefined, shop);
 const check = nameCheckFor(index);
 const v = (name: string, state: string) => verdictFor(name, state, bundle, index, "2026-12-20");
 

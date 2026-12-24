@@ -4,11 +4,12 @@ import { DataBundle } from "../lib/schema";
 import { buildIndex, type NameOnly } from "../lib/match";
 import { verdictFor } from "../lib/verdict";
 import { fixCart, type SwapPick } from "../lib/actions";
+import { shop } from "./shop-names";
 
 // Breaks found in the job 030 judge walk (docs/JUDGE-WALK.md), on the real data.
 const bundle = DataBundle.parse(JSON.parse(fs.readFileSync("public-data/live/bundle.json", "utf8")));
 const extra: NameOnly[] = JSON.parse(fs.readFileSync("public-data/live/names_other.json", "utf8"));
-const index = buildIndex(bundle.taxa, extra);
+const index = buildIndex(bundle.taxa, extra, undefined, shop);
 const v = (name: string, state: string) => verdictFor(name, state, bundle, index);
 
 describe("B3: a genus that shares its species' common name never wins", () => {

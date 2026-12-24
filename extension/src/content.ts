@@ -206,8 +206,8 @@ function makeRoom(phone: boolean) {
   else if (!phone && pagePadding !== null) { style.paddingBottom = pagePadding; pagePadding = null; }
 }
 
-function buildCard({ name, from }: PageRead, state: string, listing: string): HTMLElement {
-  const v = verdictFor(name, state, bundle, index);
+function buildCard({ name, from, disagree }: PageRead, state: string, listing: string): HTMLElement {
+  const v = verdictFor(name, state, bundle, index, undefined, { shop: !disagree });
   const phone = isPhone(), roomy = thumbs(); // roomy: big links need big gaps, or they cover their neighbours
   const card = el("div", "", phone ? PHONE + SHORT : WIDE);
   card.id = CARD_ID;
@@ -270,7 +270,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
     await saveState(s);
     const wasOpen = card.querySelector(`#${SIZE_ID}`)?.getAttribute("aria-expanded") === "true";
     card.remove();
-    const next = show({ name, from }, s, listing);
+    const next = show({ name, from, disagree }, s, listing);
     if (wasOpen) (next.querySelector(`#${SIZE_ID}`) as HTMLElement | null)?.click(); // an open sheet stays open
     (next.querySelector(`#${STATE_ID}`) as HTMLElement | null)?.focus({ preventScroll: true }); // the same picker, so a keyboard keeps its place and the answer stays in view
   }));

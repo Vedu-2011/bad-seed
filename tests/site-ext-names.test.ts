@@ -2,9 +2,10 @@ import fs from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { loadBundle, loadIndex } from "../lib/data";
 import { compactBundle, expandBundle } from "../lib/ext-bundle";
-import { indexFor, matchName, nameOnlyFor, type NameIndex, type NameOnly } from "../lib/match";
+import { indexFor, matchName, extensionNames, type NameIndex, type NameOnly } from "../lib/match";
 import type { DataBundle } from "../lib/schema";
 import { verdictFor } from "../lib/verdict";
+import { shop } from "./shop-names";
 
 // The extension ships a small part of the USDA name list. Every USDA name has to get the site's answer, or "Can't tell" for a plant no list names.
 const site = loadBundle();
@@ -15,7 +16,7 @@ let names: string[];
 
 beforeAll(() => {
   const other: NameOnly[] = JSON.parse(fs.readFileSync("public-data/live/names_other.json", "utf8"));
-  ext = expandBundle(JSON.stringify(compactBundle({ ...site, name_only: nameOnlyFor(site, other) }, {}))).bundle;
+  ext = expandBundle(JSON.stringify(compactBundle({ ...site, ...extensionNames(site, other, shop) }, {}))).bundle;
   extIndex = indexFor(ext);
   names = [...new Set([...site.taxa.flatMap((t) => [t.accepted_name, ...t.synonyms, ...t.common_names]), ...other.flatMap(([, name, old, common]) => [name, ...old, ...common])])];
 }, 60_000);

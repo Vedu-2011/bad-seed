@@ -4,11 +4,12 @@ import { DataBundle } from "../lib/schema";
 import { buildIndex, type NameOnly } from "../lib/match";
 import { verdictFor } from "../lib/verdict";
 import { CULTIVAR_LINE, DEFAULT_CULTIVARS, cultivarData, isException } from "../lib/cultivars";
+import { shop } from "./shop-names";
 
 // Job 060 step 1: the cultivar rule from the UF/IFAS researcher's advice (docs/experts/EXPERTS.md).
 const bundle = DataBundle.parse(JSON.parse(fs.readFileSync("public-data/live/bundle.json", "utf8")));
 const extra: NameOnly[] = JSON.parse(fs.readFileSync("public-data/live/names_other.json", "utf8"));
-const index = buildIndex(bundle.taxa, extra);
+const index = buildIndex(bundle.taxa, extra, undefined, shop);
 const TODAY = "2026-12-20";
 const v = (name: string, state: string, idx = index) => verdictFor(name, state, bundle, idx, TODAY);
 

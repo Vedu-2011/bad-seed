@@ -11,7 +11,7 @@ await build({
 });
 const { buildIndex, matchName, nameCheckFor, splitList } = await import(out);
 const read = (f) => JSON.parse(fs.readFileSync(path.join("public-data/live", f), "utf8"));
-const index = buildIndex(read("bundle.json").taxa, read("names_other.json"));
+const index = buildIndex(read("bundle.json").taxa, read("names_other.json"), undefined, read("shop_names.json"));
 
 const check = nameCheckFor(index);
 

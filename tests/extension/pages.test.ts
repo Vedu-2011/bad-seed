@@ -5,16 +5,17 @@ import path from "node:path";
 import { parse } from "next/dist/compiled/node-html-parser";
 import { cleanPlantName } from "../../lib/clean";
 import { compactBundle, expandBundle } from "../../lib/ext-bundle";
-import { indexFor, nameOnlyFor } from "../../lib/match";
+import { indexFor, extensionNames } from "../../lib/match";
 import { labelledName, readPage, type PageNode, type PageSignals } from "../../lib/pagename";
 import { DataBundle } from "../../lib/schema";
 import { verdictFor } from "../../lib/verdict";
+import { shop } from "../shop-names";
 
 // Real product pages from two shop layouts, cut down and made anonymous (fixtures/README.md).
 // The data is what the extension ships: the live bundle after compacting, with the same name-only plants as scripts/build-extension.mjs.
 const live = DataBundle.parse(JSON.parse(fs.readFileSync("public-data/live/bundle.json", "utf8")));
 const others = JSON.parse(fs.readFileSync("public-data/live/names_other.json", "utf8"));
-const compact = compactBundle({ ...live, name_only: nameOnlyFor(live, others) }, {});
+const compact = compactBundle({ ...live, ...extensionNames(live, others, shop) }, {});
 const { bundle } = expandBundle(compact);
 const index = indexFor(bundle);
 const DAY = "2026-12-23";

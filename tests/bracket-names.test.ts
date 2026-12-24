@@ -2,18 +2,19 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import { checkList } from "../lib/check";
 import { compactBundle, expandBundle } from "../lib/ext-bundle";
-import { buildIndex, indexFor, matchName, nameOnlyFor, type NameOnly } from "../lib/match";
+import { buildIndex, indexFor, matchName, extensionNames, type NameOnly } from "../lib/match";
 import { readPage } from "../lib/pagename";
 import { DataBundle } from "../lib/schema";
 import { verdictFor } from "../lib/verdict";
+import { shop } from "./shop-names";
 
 // "Burning Bush (Euonymus alatus)": the common name, then the Latin name in brackets, the way shops write it.
 // Every title goes the whole way a shopper's does: the paste box (checkList) and the extension (readPage, with its smaller name file).
 const bundle = DataBundle.parse(JSON.parse(fs.readFileSync("public-data/live/bundle.json", "utf8")));
 const other: NameOnly[] = JSON.parse(fs.readFileSync("public-data/live/names_other.json", "utf8"));
-const extBundle = expandBundle(JSON.stringify(compactBundle({ ...bundle, name_only: nameOnlyFor(bundle, other) }, {}))).bundle;
+const extBundle = expandBundle(JSON.stringify(compactBundle({ ...bundle, ...extensionNames(bundle, other, shop) }, {}))).bundle;
 const extIndex = indexFor(extBundle);
-const siteIndex = buildIndex(bundle.taxa, other);
+const siteIndex = buildIndex(bundle.taxa, other, undefined, shop);
 
 function site(title: string, state: string) {
   const { items } = checkList(title, state);

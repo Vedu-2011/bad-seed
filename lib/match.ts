@@ -3,7 +3,8 @@ import { cleanPlantName, commaKey, normalizeKey, type NameCheck } from "./clean"
 import { isSeedOnly } from "./copy";
 import SHARED from "./shared-names.json";
 import { DEFAULT_CULTIVARS, findCultivar, type CultivarData } from "./cultivars";
-import { isShopWord, isSlip, meansOtherAfter, meansOtherBefore, slipsOf, SEPARATOR, titlePieces, trimShopWords, withoutAuthorMarks, withoutOldNames } from "./title";
+import { isShopWord, isSlip, meansOtherAfter, meansOtherBefore, NOT_PLANT_WORD, slipsOf, SEPARATOR, titlePieces, trimShopWords, withoutAuthorMarks, withoutOldNames } from "./title";
+import { buildShopIndex, fitsShortLatin, readShopTitle, shopIndexFromTable, shopTable, wholeName, type Meaning, type ShopIndex, type ShopNames, type ShopTable } from "./shopnames";
 
 type How = "exact" | "synonym";
 type Kind = "accepted" | "common" | "synonym";
@@ -26,6 +27,8 @@ export interface NameIndex {
   wholeNames: Set<string>;
   /** Last words of common names ("fern", "ivy"): an unknown name that ends in one is probably a plant too. */
   plantWords: Set<string>;
+  /** Everyday names for shop titles (shopnames.ts), asked last. Missing when that file isn't loaded. */
+  shop?: ShopIndex;
 }
 
 /** Name-only plants (not on any list) as [symbol, accepted, synonyms, common names]. */
@@ -33,9 +36,7 @@ interface Hit { taxon: Taxon; how: How; kind: Kind }
 
 export type NameOnly = [string, string, string[], string[]];
 
-/** Common names end in these too, but so does "with purple flowers": parts of a plant, colors and loose words. */
-const NOT_PLANT_WORD = /^(?:(?:flower|blossom|bloom|plume|root|fruit|leaf|eye|edge|berry|star|thorn|heart|cone|bell|trumpet|button|ear|tail|foot|head|tongue|beard|seed|pod|spike|tree|bush|shrub|vine|weed|plant|cultivar)s?|leaves|berries|varieties|variety|red|gold|white|orange|pink|purple|blue|silver|yellow|green|black|beauty|glory|spring|breath|lace|clock|ladder|glass|pipe|moss|bark|cream|lime|not)$/;
-export function buildIndex(taxa: Taxon[], extra: NameOnly[] = [], cultivars: CultivarData = DEFAULT_CULTIVARS): NameIndex {
+export function buildIndex(taxa: Taxon[], extra: NameOnly[] = [], cultivars: CultivarData = DEFAULT_CULTIVARS, shop?: ShopNames | ShopTable): NameIndex {
   const byKey: NameIndex["byKey"] = new Map();
   const sciKeys = new Set<string>();
   const bySymbol = new Map<string, Taxon>();
@@ -88,8 +89,12 @@ export function buildIndex(taxa: Taxon[], extra: NameOnly[] = [], cultivars: Cul
     const taxon = bySymbol.get(symbol);
     if (taxon) for (const n of names) { byKey.set(normalizeKey(n), [{ taxon, how: "exact", kind: "common" }]); sureNames.add(normalizeKey(n)); }
   }
+  // Plants only GRIN has. They get no names in the index above, so nothing but the shop step can answer with one.
+  for (const [usda_symbol, accepted_name] of shop?.plants ?? []) {
+    if (!bySymbol.has(usda_symbol)) bySymbol.set(usda_symbol, { usda_symbol, accepted_name, synonyms: [], common_names: [], growth_habit: "", native_states: [] });
+  }
   const plantWords = new Set(all.flatMap((t) => t.common_names).flatMap((c) => normalizeKey(c).split(" ").slice(1).slice(-1)).filter((w) => !NOT_PLANT_WORD.test(w)));
-  return { plantWords, byKey, sciKeys, bySymbol, listedNames, commaNames, cultivars, species: speciesWords(sciKeys), sureNames, wholeNames: new Set(SHARED.means.flatMap((m) => ("whole" in m && m.whole ? m.names.map(normalizeKey) : []))) };
+  return { ...(shop ? { shop: "stop" in shop ? shopIndexFromTable(shop) : buildShopIndex(all, shop, (sym) => bySymbol.get(sym)?.accepted_name ?? "") } : {}), plantWords, byKey, sciKeys, bySymbol, listedNames, commaNames, cultivars, species: speciesWords(sciKeys), sureNames, wholeNames: new Set(SHARED.means.flatMap((m) => ("whole" in m && m.whole ? m.names.map(normalizeKey) : []))) };
 }
 
 function speciesWords(sciKeys: Iterable<string>): NameIndex["species"] {
@@ -334,13 +339,17 @@ function withSeeds(m: NameMatch): NameMatch {
   return { ...m, [m.cultivar_text ? "cultivar_text" : "variety_text"]: `${variety} seeds` };
 }
 
+/** `shop: false` leaves out the last step for shop titles (shopnames.ts). */
+interface ReadOptions { suggest?: boolean; shop?: boolean }
 /** Code decides the match. More than one candidate, or none → no match (never a guess). */
-export function matchName(input: string, index: NameIndex, opts: { suggest?: boolean } = {}): NameMatch {
-  if (NO_WORD.test(input)) return { input_text: input, proposed_name: "", usda_symbol: null, how: "none", confidence_note: "I couldn't find a plant with that name in my data." };
+export function matchName(input: string, index: NameIndex, opts: ReadOptions = {}): NameMatch {
+  if (NO_WORD.test(input)) return notFound(input);
   return withSeeds(readName(input, index, opts));
 }
 
-function readName(input: string, index: NameIndex, opts: { suggest?: boolean }): NameMatch {
+const notFound = (input: string): NameMatch => ({ input_text: input, proposed_name: "", usda_symbol: null, how: "none", confidence_note: "I couldn't find a plant with that name in my data." });
+
+function readName(input: string, index: NameIndex, opts: ReadOptions): NameMatch {
   const plain = plainMatch(input, index);
   // A name with nothing around it, and a kind of a plant my data doesn't have, are settled.
   if (plain.match && (plain.exact || plain.match.kind_of)) return plain.match;
@@ -348,16 +357,43 @@ function readName(input: string, index: NameIndex, opts: { suggest?: boolean }):
   const newer = withoutOldNames(input);
   const named = newer ? plainMatch(newer, index).match : null;
   if (named?.usda_symbol) return { ...named, input_text: input };
+  // "Canary date palm" is a plant of its own, not a "Canary" variety of the date palm.
+  const typed = input.trim().split(/\s+/);
+  if (opts.shop !== false && plain.match?.variety_text && anotherPlant([typed, trimShopWords(typed)], plain.match, index)) return shopTitle(input, index) ?? notFound(input);
   const title = titleMatch(input, index) ?? typoMatch(input, index);
   if (title) return { ...title, input_text: input };
   // Part of the title is something I can't read ("Snake plant - English ivy"): it may be a second plant, so the other part doesn't decide.
   if (plain.match && titlePieces(withoutAuthorMarks(input.replace(QUOTED, " "))).length < 2) return plain.match;
   if (plain.candidates.length) return severalPlants(input, plain.candidates);
+  const shop = opts.shop === false ? null : shopTitle(input, index);
+  if (shop) return shop;
   const suggestion = opts.suggest === false ? undefined : suggestName(normalizeKey(input.replace(QUOTED, " ")), index);
   return {
     input_text: input, proposed_name: "", usda_symbol: null, how: "none",
     confidence_note: suggestion ? `I couldn't find a plant with that name in my data. Did you mean “${suggestion}”?` : "I couldn't find a plant with that name in my data.",
     ...(suggestion ? { suggestion } : {}),
+  };
+}
+
+/** True when a whole name is surely not the plant that was read in it. Two kinds of one species are not two plants. */
+const isAnother = (whole: Meaning, was: NameMatch, index: NameIndex): boolean =>
+  whole.elsewhere ? !whole.kin?.some((sym) => twoWords(index.bySymbol.get(sym)?.accepted_name ?? "") === twoWords(was.proposed_name)) : (!!whole.symbol && twoWords(index.bySymbol.get(whole.symbol)?.accepted_name ?? "") !== twoWords(was.proposed_name));
+/** The same for words read as "variety + name", with and without the shop words at their ends ("Climbing Umbrella Plant"). */
+const anotherPlant = (texts: string[][], was: NameMatch, index: NameIndex): boolean =>
+  texts.some((words) => { const whole = index.shop && wholeName(words, index.shop); return !!whole && isAnother(whole, was, index); });
+const twoWords = (name: string) => name.replace("×", "").split(" ").slice(0, 2).join(" ");
+
+/** The last step: an everyday name from USDA's GRIN with a variety and shop words around it (shopnames.ts). */
+function shopTitle(input: string, index: NameIndex): NameMatch | null {
+  if (!index.shop) return null;
+  const quoted = (input.match(QUOTED) ?? []).map((q) => q.slice(1, -1).trim()).filter(Boolean).join(" ");
+  const read = readShopTitle(input.replace(QUOTED, " "), quoted, index.shop, (w) => index.species.has(normalizeKey(w)));
+  const taxon = read && index.bySymbol.get(read.symbol);
+  if (!read || !taxon || !fitsShortLatin(input, taxon.accepted_name)) return null;
+  return {
+    input_text: input, proposed_name: taxon.accepted_name, usda_symbol: taxon.usda_symbol, how: "exact",
+    confidence_note: read.variety ? `I read “${read.variety}” as a variety name and checked the plant, ${taxon.accepted_name}.` : "Matches a common name of this plant.",
+    ...(read.variety ? { variety_text: read.variety } : {}),
   };
 }
 
@@ -412,7 +448,8 @@ function plainMatch(input: string, index: NameIndex): PlainMatch {
 }
 
 /** What one stretch of a title names. `sure` is false for a one-word name ("olive", "lily"), which can back up another name but never decide. */
-interface Read { match: NameMatch; sure: boolean }
+/** `not`: the words are another plant's whole name, one I don't answer with, though they hold the name of this plant ("Common Milk Thistle"). `read` is this plant, or "" when the name is known to be another one. */
+interface Read { match: NameMatch; sure: boolean; not?: { read: string; meant: string[] } }
 
 /** Reads a stretch of a title that has to be a name from end to end, apart from the shop words around it. */
 function readStretch(words: string[], index: NameIndex): Read | null {
@@ -422,6 +459,11 @@ function readStretch(words: string[], index: NameIndex): Read | null {
   // "Hedera helix with spider plant": a second plant, but the "plant" was just trimmed off.
   if (SOME_PLANT.test(words.join(" "))) return null;
   const { match, candidates } = plainMatch(text, index);
+  // "Annual White Clover Seed" is no "Annual" variety of white clover.
+  if (match?.variety_text && anotherPlant([words, text.split(/\s+/)], match, index)) {
+    const whole = index.shop && (wholeName(words, index.shop) ?? wholeName(text.split(/\s+/), index.shop));
+    return { match: notFound(text), sure: false, not: { read: whole?.symbol ? "" : match.proposed_name, meant: [whole?.symbol ?? [], whole?.kin ?? []].flat() } };
+  }
   if (match) return { match, sure: key.includes(" ") || index.sureNames.has(key) };
   return candidates.length ? { match: severalPlants(text, candidates), sure: false } : null;
 }
@@ -490,7 +532,9 @@ function agree(reads: Read[], index: NameIndex): NameMatch | "conflict" | null {
   const best = sure.find((m) => isLatin(m, index)) ?? sure[0];
   if (!best) return null;
   const within = (a: string, b: string) => a === b || a.startsWith(`${b} `);
-  const fits = ({ match: m, sure: s }: Read) => {
+  const fits = ({ match: m, sure: s, not }: Read) => {
+    // The title's own Latin name settles what such a name means here: "Common Milk Thistle (Silybum marianum)", but not "Quercus alba Common Milk Thistle".
+    if (not) return isLatin(best, index) && [not.read, ...not.meant.map((sym) => index.bySymbol.get(sym)?.accepted_name ?? "")].some((name) => twoWords(name) === twoWords(best.proposed_name));
     if (!m.usda_symbol) return !!m.candidates?.includes(best.usda_symbol!);
     if (m.usda_symbol === best.usda_symbol) return true;
     // A species and its own variety, or a one-word genus name ("Euonymus"), when the Latin name settles which.
@@ -532,7 +576,7 @@ function readOne(words: string[], index: NameIndex): Read[] | null {
   if (!one) return null;
   const after = isLatin(one.match, index) && words.length > 3 ? readStretch(words.slice(2), index) : null;
   // The words between the two names are an author, not a variety ("Solanum viarum Dunal tropical soda apple").
-  return after?.sure || after?.match.candidates ? [one, { ...after, match: { ...after.match, variety_text: undefined } }] : [one];
+  return after && (after.sure || after.match.candidates || after.not) ? [one, { ...after, match: { ...after.match, variety_text: undefined } }] : [one];
 }
 
 /** A stretch with no separators read as one name, or as two names side by side ("Norway Maple Acer platanoides"; brackets are already gone). */
@@ -563,8 +607,8 @@ function titleMatch(input: string, index: NameIndex): NameMatch | null {
   const known = reads.flatMap((r) => r ?? []);
   let found = agree(known, index);
   if (found === "conflict") {
-    const symbols = [...new Set(known.flatMap((r) => r.match.usda_symbol ?? r.match.candidates ?? []))];
-    return severalPlants(input, symbols);
+    const symbols = [...new Set(known.flatMap((r) => r.match.usda_symbol ?? r.match.candidates ?? r.not?.meant.filter((sym) => index.bySymbol.has(sym)) ?? []))];
+    return symbols.length > 1 ? severalPlants(input, symbols) : notFound(input);
   }
   for (const [i, words] of pieces.entries()) {
     if (reads[i]) continue;
@@ -573,6 +617,8 @@ function titleMatch(input: string, index: NameIndex): NameMatch | null {
     if (!found || !row) return null;
     found = { ...found, cultivar_text: [found.cultivar_text, words.join(" ")].filter(Boolean).join(" / ") };
   }
+  // Another plant's whole name and a variety in quotes ("Cypressvine Morning-Glory 'Alba'"): never the plant whose name it holds.
+  if (!found && known.length === 1 && known[0].not) return shopTitle(input, index) ?? notFound(input);
   // One name and nothing but shop words: whatever that name says, even "Can't tell" ("Burning bush starter", "Native burning bush, potted").
   const answer = found ?? (known.length === 1 && (known[0].match.candidates || known[0].match.near || known[0].match.kind_of) ? known[0].match : null);
   if (!answer || !answer.usda_symbol || !quoted) return answer;
@@ -747,12 +793,36 @@ function withTies(taxa: Taxon[], named: NameOnly[], other: NameOnly[]): NameOnly
   return [...out.values()];
 }
 
+/** All the name data the extension carries on top of the lists: nameOnlyFor's plants, and shop-title names (shopnames.ts) for the plants it knows and food crops. */
+export function extensionNames(bundle: Pick<DataBundle, "taxa" | "entries">, other: NameOnly[], shop: ShopNames): { name_only: NameOnly[]; shop_names: ShopTable } {
+  const name_only = nameOnlyFor(bundle, other);
+  const plants = [...bundle.taxa, ...other.map(([usda_symbol, accepted_name, , common_names]) => ({ usda_symbol, accepted_name, common_names }))];
+  const nameOf = new Map([...shop.plants.map(([sym, name]): [string, string] => [sym, name]), ...plants.map((p): [string, string] => [p.usda_symbol, p.accepted_name])]);
+  const shop_names = shopTable(plants, shop, (sym) => nameOf.get(sym) ?? "", new Set([...bundle.taxa.map((t) => t.usda_symbol), ...name_only.map(([sym]) => sym)]));
+  // A name of a plant the extension doesn't know ("narrow corncockle", "Orophaca sericea") must never be read as a variety of one it does.
+  const small = buildIndex(bundle.taxa, name_only, undefined, shop_names);
+  const species = (sym: string) => twoWords(nameOf.get(sym) ?? sym);
+  const full = buildShopIndex(plants, shop, (sym) => nameOf.get(sym) ?? "");
+  const owners = new Map<string, Set<string>>();
+  for (const [sym, name, synonyms, commons] of [...other, ...shop.plants]) for (const n of [name, ...synonyms, ...commons]) owners.set(n, (owners.get(n) ?? new Set()).add(sym));
+  const listed = new Map<string, string[]>(); // the lists' own names count too: "Creeping Water-Primrose" is a listed plant's
+  for (const t of bundle.taxa) for (const n of t.common_names) { const key = normalizeKey(n).replace(/ /g, ""); listed.set(key, [...(listed.get(key) ?? []), t.usda_symbol]); }
+  for (const n of shop.ask) owners.set(n, new Set([...(owners.get(n) ?? []), ...(shop.same?.[n] ?? []), ...(listed.get(normalizeKey(n).replace(/ /g, "")) ?? [])]));
+  // "Seeds" too: "Shadow beni" alone is no plant to it, but "Shadow Beni Seeds" would be sesame ("beni").
+  const misread = [...owners].filter(([n, own]) => [n, `${n} Seeds`].some((title) => { const as = matchName(title, small, { suggest: false }).usda_symbol; return as && !own.has(as) && ![...own].some((sym) => species(sym) === species(as)); })).map(([n]) => {
+    const key = normalizeKey(n).replace(/ /g, "");
+    const whole = full.look(key);
+    return whole?.symbol || whole?.elsewhere ? `${key}!` : key;
+  });
+  return { name_only, shop_names: { ...shop_names, stop: [...new Set([shop_names.stop, ...misread])].join("|") } };
+}
+
 const cache = new WeakMap<DataBundle, NameIndex>();
 export function indexFor(bundle: DataBundle, extra?: NameOnly[]): NameIndex {
   if (extra) return buildIndex(bundle.taxa, extra);
   const hit = cache.get(bundle);
   if (hit) return hit;
-  const idx = buildIndex(bundle.taxa, bundle.name_only);
+  const idx = buildIndex(bundle.taxa, bundle.name_only, undefined, bundle.shop_names as ShopTable | undefined);
   cache.set(bundle, idx);
   return idx;
 }
@@ -764,6 +834,7 @@ export function indexFor(bundle: DataBundle, extra?: NameOnly[]): NameIndex {
 export function nameCheckFor(index: NameIndex): NameCheck {
   const seen = new Map<string, { symbol: string | null; named: boolean; cultivar: string | null; variety: string | null; scientific: boolean; genus: boolean }>();
   return {
+    near: (text) => !!suggestName(normalizeKey(text), index) || [text, `${text}s`].some((t) => index.shop && wholeName(t.trim().split(/\s+/), index.shop)), // "Lamb's Ear" is lamb's-ears
     knownCultivar: (symbol, text) => !!findCultivar(index.cultivars, symbol, text),
     commaName: (parts) => index.commaNames.get(commaKey(parts)) ?? [],
     part: (text) => {

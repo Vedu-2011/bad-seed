@@ -4,11 +4,12 @@ import { DataBundle } from "../lib/schema";
 import { buildIndex, type NameOnly } from "../lib/match";
 import { verdictFor } from "../lib/verdict";
 import { chipWords, datesOf, prettyLimit, todayISO } from "../lib/dates";
+import { shop } from "./shop-names";
 
 // Job 030 step 4: dates instead of a flat yes/no, and a clean result is not a guarantee.
 const bundle = DataBundle.parse(JSON.parse(fs.readFileSync("public-data/live/bundle.json", "utf8")));
 const extra: NameOnly[] = JSON.parse(fs.readFileSync("public-data/live/names_other.json", "utf8"));
-const index = buildIndex(bundle.taxa, extra);
+const index = buildIndex(bundle.taxa, extra, undefined, shop);
 const BEFORE = "2026-12-20";
 const AFTER = "2027-01-02";
 

@@ -104,6 +104,8 @@ export const DataBundle = z.object({
   swaps: z.array(Swap),
   /** Unlisted plants whose common name a listed plant shares, so the extension says "Can't tell" where the site does. */
   name_only: z.array(z.tuple([z.string(), z.string(), z.array(z.string()), z.array(z.string())])).optional(),
+  /** Everyday names for shop titles, the extension's small copy (shopnames.ts). */
+  shop_names: z.object({ plants: z.array(z.tuple([z.string(), z.string(), z.string()]).rest(z.string())), stop: z.string() }).optional(),
   /** Lists a state has that I could not load, from the lists lane's coverage table. */
   missing_lists: z.record(z.string(), z.array(z.object({ kind: z.enum(["noxious", "invasive", "water"]), status: z.string(), note: z.string() }))).optional(),
 });

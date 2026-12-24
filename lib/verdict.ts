@@ -27,8 +27,8 @@ export function rungOfEntry(e: ListEntry): Rung {
 }
 
 /** The ONE verdict function. The site and the extension both call it, so their answers cannot disagree. */
-export function verdictFor(input: string, state: string, bundle: DataBundle, index: NameIndex = indexFor(bundle), today: string = todayISO()): Verdict {
-  return verdictFromMatch(matchName(input, index), state, bundle, index, today);
+export function verdictFor(input: string, state: string, bundle: DataBundle, index: NameIndex = indexFor(bundle), today: string = todayISO(), opts: { shop?: boolean } = {}): Verdict {
+  return verdictFromMatch(matchName(input, index, opts), state, bundle, index, today);
 }
 
 /**

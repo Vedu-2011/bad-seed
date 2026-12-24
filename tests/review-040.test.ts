@@ -9,12 +9,13 @@ import { reportDraft } from "../lib/actions";
 import { checkList } from "../lib/check";
 import { splitList } from "../lib/clean";
 import { findPlantName } from "../lib/pagename";
+import { shop } from "./shop-names";
 
 // Job 040: one test per finding in _data/cracklehacks/tests/out/review-next-20261220.md.
 // Rule: when the app is not sure a legal claim applies, it says less, never more.
 const bundle = DataBundle.parse(JSON.parse(fs.readFileSync("public-data/live/bundle.json", "utf8")));
 const extra: NameOnly[] = JSON.parse(fs.readFileSync("public-data/live/names_other.json", "utf8"));
-const index = buildIndex(bundle.taxa, extra);
+const index = buildIndex(bundle.taxa, extra, undefined, shop);
 const TODAY = "2026-12-20";
 const v = (name: string, state: string, today = TODAY) => verdictFor(name, state, bundle, index, today);
 /** Everything a person reads for one verdict: chip, reason, every detail row and the report draft. */
