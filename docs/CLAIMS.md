@@ -32,7 +32,7 @@ sentence by sentence; every line is in `docs/story/LINE-CHECK.md`.
 **Update, Dec 23 (job ck7 040):** the California number leaves out the 76 plants that are only on Cal-IPC's watch list, so 533 is now 457.
 
 **Update, Dec 23 (jobs ck8 710 and 720):** velvet mesquite and two other plants came off the lists because the lists name a different plant, so 1,392 plants
-is now 1,390, the plants on no list went from 403 to 405, and 37 with no USDA page is now 38. 845 tests are now 937. 457 didn't change.
+is now 1,390, the plants on no list went from 403 to 405, and 37 with no USDA page is now 38. 845 tests are now 942. 457 didn't change.
 
 ## Fix these first
 1. **The live site is older than `next`.** Checked again Dec 23 (job ck8 020): the home page says 517, and `/data` and the write-up's three
