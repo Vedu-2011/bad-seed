@@ -5,6 +5,7 @@ import { compactBundle, expandBundle } from "../lib/ext-bundle";
 import { buildIndex, extensionNames, indexFor, matchName, nameCheckFor, type NameOnly } from "../lib/match";
 import { readPage } from "../lib/pagename";
 import { DataBundle } from "../lib/schema";
+import { BACK_OK, FRONT_OK } from "../lib/shopnames";
 import { shop } from "./shop-names";
 
 // The last step of the title reader (lib/shopnames.ts) on the real data. Every title and variety here is made up; none comes from a scored set.
@@ -25,10 +26,10 @@ describe("a shop title with a variety in it gets its plant", () => {
   it.each([
     ["Tomato Moonlight Parade F1 Seed", "Solanum lycopersicum"],
     ["Moonlight Parade Tomato Seeds", "Solanum lycopersicum"],
-    ["Okra Seeds, Moonlight Parade", "Abelmoschus esculentus"],
-    ["Eggplant Seeds, Little Lantern", "Solanum melongena"],
+    ["Beet Seeds, Moonlight Parade", "Beta vulgaris"],
+    ["Edamame Seeds, Little Lantern", "Glycine max"],
     ["Moonlight Parade Avocado Tree", "Persea americana"],
-    ["Cucumber Moonlight Organic Seed", "Cucumis sativus"],
+    ["Watermelon Moonlight Organic Seed", "Citrullus lanatus"],
     ["Tree Tomato Seeds", "Solanum betaceum"], // not the tomato
     ["Narrow Leaf Purple Coneflower", "Echinacea angustifolia"], // not the purple coneflower, E. purpurea
   ])("%s → %s, in the paste box and on a shop page", (title, name) => {
@@ -142,6 +143,12 @@ describe("a one-word crop name next to a word I don't know", () => {
     "Magenta Spinach Seeds", "Black Turmeric Rhizome", "Blue Turmeric Rhizome", "Three Cornered Leek Bulbs", "Few Flowered Leek Bulbs", "Babaco Papaya Plant", "Bambara Peanut Seeds", "Cempedak Jackfruit Seeds",
     "Kwini Mango Tree", "Cucamelon Cucumber Seeds", "Guinea Corn Seeds", "Opium Lettuce Seeds", "Everglades Tomato Seeds", "Devil's Tomato Seeds", "Litchi Tomato Seeds", "Sodom's Apple Plant", "Hican Pecan Tree",
     "Star Cucumber Seeds", "Tomato Seeds, Tulsi",
+    // Found by the fourth review. The first three lines are listed plants under a crop's name.
+    "Pokak Egg Plant Seeds", "Makhua Phuang Egg Plant Seeds", "Prickly Egg Plant Seeds", "Egg Plant 'Turkey Berry' Seeds", "Egg Plant Seeds, Pokak", "Sundakkai Eggplant Seeds", "Takokak Eggplant Seeds", "Terung Pipit Eggplant Seeds",
+    "Aquatic Leaf Lettuce Plant", "Nile Head Lettuce Plant", "Lettuce 'Willow Leaf' Seeds", "Lettuce Seeds - Willowleaf", "Lettuce Seeds - Duck", "Lettuce Seeds - Wall", "Safflower 'Woolly' Seeds", "Safflower Seeds - Woolly", "Distaff Safflower Seeds",
+    "Jeweled Safflower Seeds", "Cucumber 'Gooseberry' Seeds", "Okra Seeds - Bastard", "Torpedo Switchgrass", "Guinea Switchgrass", "Johnson Switchgrass", "Japanese Blood Switchgrass", "Buffel Switchgrass", "Switchgrass Seeds, Torpedo",
+    "Everglades Cherry Tomato Seeds", "Bambara Pea Nut Seeds", "Cempedak Jack Fruit Seeds", "Tamarillo Tomato Seeds", "Naranjilla Tomato Seeds", "Tomatillo Tomato Seeds", "Galapagos Tomato Seeds", "Hairy Lychee Tree", "Dragon Eye Lychee Tree",
+    "Quandong Peach Tree", "Jilo Eggplant Seeds", "Caigua Cucumber Seeds", "Mouse Watermelon Seeds", "Watermelon Berry Plant", "Lettuce Tree Seeds", "Peach Vine Seeds", "Corn Seeds, Shattercane",
     // Not a live plant.
     "Ceramic Pineapple Plant", "Crochet Tomato Plant", "Wooden Apple Tree", "Metal Apple Tree", "Felt Lettuce Seeds", "Corn Seeds Packet Holder", "Silk Boston Fern", "Preserved Boston Fern",
   ])("%s stays Can't tell", (title) => {
@@ -149,9 +156,27 @@ describe("a one-word crop name next to a word I don't know", () => {
     expect(onPage(title)?.usda_symbol ?? null).toBeNull();
   });
 
-  it.each([["Honeycrisp™ Apple Tree", "Malus pumila"], ["Spinach Seeds", "Spinacia oleracea"], ["Prairie Moonlight Switchgrass", "Panicum virgatum"], ["Lettuce Moonlight Seed", "Lactuca sativa"], ["Tomato Moonlight Giant Seed", "Solanum lycopersicum"]])("%s still answers", (title, name) => {
+  it.each([["Honeycrisp™ Apple Tree", "Malus pumila"], ["Spinach Seeds", "Spinacia oleracea"], ["Prairie Moonlight Switchgrass", "Panicum virgatum"], ["Lettuce Seeds", "Lactuca sativa"], ["Okra Seeds", "Abelmoschus esculentus"], ["Heavy Metal Switchgrass", "Panicum virgatum"], ["Moonlight Parade Tomatoes Seeds", "Solanum lycopersicum"], ["Moonlight Peaches Tree", "Prunus persica"],
+    ["Tomato Moonlight Giant Seed", "Solanum lycopersicum"]])("%s still answers", (title, name) => {
     expect(onSite(title).proposed_name).toBe(name);
     expect(onPage(title)?.proposed_name).toBe(name);
+  });
+});
+
+describe("the crops that may stand next to a word I don't know", () => {
+  it("share their name with no listed plant of another species", () => {
+    const listed = new Set(bundle.entries.map((e) => e.usda_symbol));
+    const grin = new Map(shop.plants.map(([sym, , , names]) => [sym, names]));
+    const species = (name: string) => name.replace("×", "").split(" ").slice(0, 2).join(" ");
+    const named = bundle.taxa.filter((t) => listed.has(t.usda_symbol)).flatMap((t) => [...t.common_names, ...(grin.get(t.usda_symbol) ?? [])].map((n) => [n, t.accepted_name] as const));
+    const shared = named.filter(([n, accepted]) => {
+      const last = n.toLowerCase().split(/[\s-]+/).pop()!;
+      const crop = onSite(last).proposed_name;
+      return (FRONT_OK.test(last) || BACK_OK.test(last)) && !!crop && species(crop) !== species(accepted);
+    });
+    expect(shared).toEqual([]);
+    expect(named.some(([n]) => /eggplant$/i.test(n))).toBe(true); // why eggplant is not one of them
+    expect(FRONT_OK.test("eggplant") || BACK_OK.test("eggplant")).toBe(false);
   });
 });
 
@@ -173,7 +198,7 @@ describe("the step only fills gaps", () => {
 describe("“plant seeds, variety” is one item in the paste box", () => {
   const items = (line: string) => splitList(line, 50, nameCheckFor(site));
   it("joins the variety to its plant", () => {
-    expect(items("Okra Seeds, Moonlight Parade")).toHaveLength(1);
+    expect(items("Beet Seeds, Moonlight Parade")).toHaveLength(1);
   });
   it("still splits two plants", () => {
     expect(items("Tomato Seeds, Okra Seeds")).toHaveLength(2);
