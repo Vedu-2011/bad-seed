@@ -197,6 +197,6 @@ it("the coverage table counts each state's own lists, and D.C. is never called a
   expect(rows.DC).toMatchObject({ name: "Washington, D.C.", law: 0, advice: 1 });
   expect(rows.AR).toMatchObject({ law: 2, advice: 0 });
   expect(rows.KY).toMatchObject({ law: 1, advice: 0 }); // its seed law isn't counted
-  expect(rows.CA).toMatchObject({ advice: 2, plants: 517 });
+  expect(rows.CA).toMatchObject({ advice: 2, plants: 533 });
   expect(countStates(loadStates())).toBe("48 states and Washington, D.C.");
 });

@@ -34,6 +34,7 @@ export const ListEntry = z.object({
   not_for: z.array(z.string()).optional(), // on a whole-genus row: species it doesn't reach (garden onion under "wild onion (Allium spp.)")
   sale_quote: z.string().optional(), // the law's own words, required for sale_ban
   sale_quote_where: z.string().optional(),
+  sale_quote_url: z.string().url().optional(), // the page the quote is on, when it isn't the list's own page
 }).refine((e) => e.legal_effect !== "sale_ban" || !!e.sale_quote, { message: "sale_ban needs a quoted line" });
 export type ListEntry = z.infer<typeof ListEntry>;
 

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { loadBundle, loadIndex } from "@/lib/data";
 import { stateName } from "@/lib/states";
 import { currentRows, todayISO } from "@/lib/dates";
-import { usdaUrl } from "@/lib/actions";
+import { hasUsdaPage, usdaUrl } from "@/lib/actions";
 import { EntryRow } from "@/components/verdict/VerdictCard";
 import { PreloadFonts } from "@/components/design/PreloadFonts";
 import type { Taxon } from "@/lib/schema";
@@ -28,7 +28,9 @@ export default async function Plant({ params }: { params: Promise<{ symbol: stri
     <>
       <PreloadFonts />
       <h1 className={s.plantName}>{titleFor(taxon)}</h1>
-      <p><em>{taxon.accepted_name}</em> · USDA symbol {symbol} · <a href={usdaUrl(symbol)} target="_blank" rel="noreferrer">USDA plant page</a></p>
+      <p><em>{taxon.accepted_name}</em>{hasUsdaPage(symbol)
+        ? <> · USDA symbol {symbol} · <a href={usdaUrl(symbol)} target="_blank" rel="noreferrer">USDA plant page</a></>
+        : " · USDA PLANTS has no page for this name, so I use the list's own."}</p>
       {entries.length === 0
         ? <p>I have no list that names this plant. That doesn't make it native or harmless.</p>
         : <p>{entries.length === 1 ? "1 list names it" : `${entries.length} list rows name it`}, in {states.size === 1 ? "1 place" : `${states.size} places`} (the federal list counts as one).</p>}

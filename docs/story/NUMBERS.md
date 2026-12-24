@@ -6,7 +6,7 @@ vitest probe on this commit (probe deleted, not committed). Audit and accuracy n
 `~/Hackathons/_data/cracklehacks/audit/FACTS.md` (ck3's registry, rechecked by its `test_facts.py`).
 Rule: if a file changes, change the write-up, never the other way round.
 
-## Recount of every number (Dec 23 2026, ck2 210, branch `ck2-judge-ws1`)
+## Recount of every number (Dec 23 2026, ck7 030, branch `data-fixes`; script from ck2 210)
 This script counts each number again from the data, then finds it in `docs/story/`, `README.md`, `video/narration.json` and the pages
 the app serves, and compares. It exits 1 on a mismatch, or when a claim it knows is
 found nowhere. I planted 27 wrong numbers to test it and it caught all 27 (two earlier versions missed seven that reviewers planted).
@@ -18,7 +18,7 @@ Run it from the repo root after any change to the data or the write-ups. `TESTS`
 ```sh
 sed -n '/^```python$/,/^```$/p' docs/story/NUMBERS.md | sed '1d;$d' > /tmp/recount.py
 npx next start -p 3061 &   # after npm run build
-BASE=http://localhost:3061 TESTS=738 python3 /tmp/recount.py
+BASE=http://localhost:3061 TESTS=832 python3 /tmp/recount.py
 ```
 
 ```python
@@ -49,7 +49,7 @@ offices = re.findall(r"^\s+([A-Z]{2}): \{", open("lib/offices.ts").read(), re.M)
 paste = int(re.search(r"MAX_LINES = (\d+)", open("lib/check.ts").read())[1])
 cant_ship = sum(t["rows_by_outcome"]["shipping_cant_tell"] for t in S.values())
 tests = int(os.environ.get("TESTS", 0)); said = 550
-print("list rows", len(E), dict(eff)); print("plants", len(b["taxa"]), "| lists", len(lists), "| by day read", days)
+print("list rows", len(E), dict(eff)); print("plants on a list", len({e["usda_symbol"] for e in E}), "of", len(b["taxa"]), "in the file | lists", len(lists), "| by day read", days)
 print("states with a list", states, "+ DC", "DC" in places, "| sale ban with a quote", len(ban), " ".join(ban))
 print("sale-ban rows with no quote", sum(e["legal_effect"] == "sale_ban" and not e.get("sale_quote") for e in E), "| rows with no printed date", sum(e["as_of"] == "not printed" for e in E))
 print("California: plants", len({e["usda_symbol"] for e in ca}), "| on a law list", len(law), "| advice only", len(advice), "| lists", len({key(e) for e in ca}), "|| Minnesota", dict(mn))
@@ -83,11 +83,11 @@ CLAIMS = [
  ("results table, real titles", rf"paste box, 100 real shop{ROW}", cells(real)), ("titles with no plant, and missed", rf"right answer for {N} of them. The paste box gave up on the other {N}", trio((shop["titles_that_name_no_single_plant"], shop["app_reader"]["missed_resolvable"]))),
  ("results table, paste box", rf"app's paste box, same{ROW}", cells(app)), ("results table, extension", rf"app's extension, same{ROW}", cells(ext)),
  ("app reader before Dec 23", rf"[Bb]efore (?:that|Dec 23) the paste box got {N} right and {N} wrong", trio(old[:2])), ("app reader, right when it answers, real or made-up", rf"right {N} times out of {N}", {trio((x[0], x[0] + x[1])) for x in (app, real)}),
- ("517 split, law and advice only", rf"{N} are on a law list, .{{0,60}}?other {N} are only on advice", trio((len(law), len(advice)))),
+ ("California split, law and advice only", rf"{N} are on a law list, .{{0,60}}?other {N} are only on advice", trio((len(law), len(advice)))),
  ("biggest shop's share", rf"One shop gave {N} of the {N} listings and {N} of the {N} I found", trio((top["page_confirms_species"], c["page_confirms_species"], top["open_and_sale_ban_in_force"], c["open_and_sale_ban_in_force"]))),
  ("audit without the biggest shop", rf"Without (?:it|that shop),? it's {N} of {N} \((\d+\.\d)%\), at {N} of {N} shops", (str(r_hit), str(r_of), f"{100 * r_hit / r_of:.1f}", str(r_shops), str(len(rest)))), ("reader set 2, wrong out of answered", rf"set 2 the reader got {N} wrong out of {N}", (str(set2[1]), str(set2[0] + set2[1]))),
  ("audit shops, in the summary", rf"I checked {N} online plant shops", (str(c["sellers_read"]),)),
- ("list rows", rf"{N}\s+list rows", (n(len(E)),)), ("rows and plants", rf"That's {N} rows tied to {N} USDA plants", (n(len(E)), n(len(b["taxa"])))),
+ ("list rows", rf"{N}\s+list rows", (n(len(E)),)), ("rows and plants", rf"That's {N} rows covering {N} plants", (n(len(E)), n(len({e["usda_symbol"] for e in E})))),
  ("lists", rf"(?<!on )(?<!MN\.)\b(\d\d)\s+(?:state and federal |plant )?lists\b(?! \(|, checked|, 2026)(?!.{{0,3}}and 2026)", (n(len(lists)),)), ("states", rf"(?<!all )\b{N} states(?: and|,) (?:Washington, D\.C\.|D\.C\.|DC)", (str(states),)),
  ("sale-ban states", rf"\b{N} states(?: where I quote| with a quoted| so far\)| today|, each with the quoted)", None),
  ("sale-ban states, in a sentence", rf"(?:covers|that's|for only) {N} states(?! so far)", None),
@@ -112,7 +112,7 @@ CLAIMS = [
  ("paste limit", rf"up to {N} plant", (str(paste),)), ("tests", rf"[Mm]ore than {N}\s+(?:automated )?tests", (str(said),)), ("tests, exact", rf"{N} automated tests check", (str(said),)),
 ]
 docs = [f for f in sorted(glob.glob("docs/story/*.md")) if not f.endswith("NUMBERS.md")] + ["README.md", "video/narration.json"]
-text = {f: open(f).read() for f in docs}
+text = {f: re.sub(r"(?m)^  - (?:Before|Now): .*$|^\| Tagline, write-up.*$|^\| Write-up line.*$", "", open(f).read()) for f in docs} # LINE-CHECK keeps old wording as history
 for p in ("/", "/method", "/extension", "/data", "/audit") if os.environ.get("BASE") else ():
     t = re.sub(r"<(script|style)[\s\S]*?</\1>|<!-- -->", "", urllib.request.urlopen(os.environ["BASE"] + p).read().decode())
     text["page " + p] = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"</?(?:strong|span|b|a|em)\b[^>]*>", "", t)))
@@ -132,72 +132,72 @@ print("\nmismatches:", bad); sys.exit(bad > 0)
 ```
 
 ```text
-list rows 6150 {'on_law_list': 2421, 'advisory': 3123, 'sale_ban': 591, 'regulated': 15}
-plants 1744 | lists 85 | by day read {'2026-12-20': 77, '2026-12-23': 8}
+list rows 6317 {'on_law_list': 2496, 'advisory': 3210, 'sale_ban': 596, 'regulated': 15}
+plants on a list 1392 of 1794 in the file | lists 85 | by day read {'2026-12-20': 77, '2026-12-23': 9}
 states with a list 48 + DC True | sale ban with a quote 13 AR CT FL ME MN MS MT NH NY OH PA TX UT
-sale-ban rows with no quote 0 | rows with no printed date 2348
-California: plants 517 | on a law list 265 | advice only 252 | lists 4 || Minnesota {'advisory': 311, 'sale_ban': 56, 'regulated': 6}
+sale-ban rows with no quote 0 | rows with no printed date 2320
+California: plants 533 | on a law list 268 | advice only 265 | lists 4 || Minnesota {'advisory': 324, 'sale_ban': 56, 'regulated': 6}
 swap places 49 | swap lists 1928 | offices ['CA', 'OR', 'WA'] | paste limit 50
-name reader set 1 [67, 15, 18] set 2 [88, 0, 12] set 2 with AI [89, 0, 11] | exact names [12, 0, 88] | app reader: paste box [64, 12, 24] extension [59, 12, 29] real shop titles [15, 1, 84] extension [14, 1, 85] missed 73 no plant 11 practice [89, 0, 11] before Dec 23 [27, 9, 64]
+name reader set 1 [67, 15, 18] set 2 [88, 0, 12] set 2 with AI [89, 0, 11] | exact names [12, 0, 88] | app reader: paste box [64, 14, 22] extension [59, 14, 27] real shop titles [15, 1, 84] extension [14, 1, 85] missed 73 no plant 11 practice [89, 0, 11] before Dec 23 [27, 9, 64]
 audit {'sellers_read': 6, 'listings_read': 15465, 'matched_to_usda_plant': 2181, 'on_a_state_law_list_by_resolver': 112, 'page_confirms_species': 74, 'page_blocks_every_listed_state': 32, 'open_and_sale_ban_in_force': 6, 'sale_ban_listings_by_shop_count': 3} | shops add up True
 audit without the biggest shop 3 of 38 7.9% at 2 of 5 shops | the biggest one 36 listings, 3 found
 research MN 6 of 62 sellers 4 low None | strict 2 loose 14
 research CA 3 of 175 sellers 2 low None | strict 1 loose 8
 research OR 3 of 133 sellers 2 low 1 | strict 1 loose 16
 research WA 4 of 132 sellers 4 low 3 | strict 3 loose 14
-research sellers 19 skipped 87 rows 500 | tests in this run 738
+research sellers 19 skipped 87 rows 500 | tests in this run 832
 audit finds sold out when read 5
 
 ok        results table, reader set 1: 67 / 57 / 75 / 15 / 9 / 23 / 18 in 1 places (DEVPOST.md)
 ok        results table, exact names: 12 / 7 / 20 / 0 / 0 / 4 / 88 in 1 places (DEVPOST.md)
 ok        results table, reader set 2: 88 / 80 / 93 / 0 / 0 / 4 / 12 in 1 places (DEVPOST.md)
-ok        audit rate and its range: 8.1 / 3.8 / 16.6 in 1 places (DEVPOST.md)
+ok        audit rate and its range: 8.1 / 3.8 / 16.6 in 2 places (DEVPOST.md, LINE-CHECK.md)
 ok        seller table, Minnesota: 6 / 62 / 4 in 1 places (DEVPOST.md)
 ok        seller table, California: 3 / 175 / 2 in 1 places (DEVPOST.md)
 ok        seller table, Oregon: 1 / 3 / 133 / 1 / 2 in 1 places (DEVPOST.md)
 ok        seller table, Washington: 3 / 4 / 132 / 3 / 4 in 1 places (DEVPOST.md)
-ok        app reader on real titles: 15 / 1 / 84 in 2 places (DEVPOST.md)
-ok        app reader on real titles, short: 15 / 1 in 1 places (DEVPOST.md)
+ok        app reader on real titles: 15 / 1 / 84 in 4 places (DEVPOST.md, LINE-CHECK.md)
+ok        app reader on real titles, short: 15 / 1 in 1 places (LINE-CHECK.md)
 ok        results table, real titles: 15 / 9 / 23 / 1 / 0 / 5 / 84 in 1 places (DEVPOST.md)
 ok        titles with no plant, and missed: 11 / 73 in 1 places (DEVPOST.md)
-ok        results table, paste box: 64 / 54 / 73 / 12 / 7 / 20 / 24 in 1 places (DEVPOST.md)
-ok        results table, extension: 59 / 49 / 68 / 12 / 7 / 20 / 29 in 1 places (DEVPOST.md)
-ok        app reader before Dec 23: 27 / 9 in 3 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md)
-ok        app reader, right when it answers, real or made-up: 2 allowed in 2 places (DEVPOST.md, JUDGE-QA.md)
-ok        517 split, law and advice only: 265 / 252 in 1 places (DEVPOST.md)
-ok        biggest shop's share: 36 / 74 / 3 / 6 in 2 places (DEVPOST.md, page /audit)
-ok        audit without the biggest shop: 3 / 38 / 7.9 / 2 / 5 in 2 places (DEVPOST.md, page /audit)
-ok        reader set 2, wrong out of answered: 0 / 88 in 1 places (DEVPOST.md)
-ok        audit shops, in the summary: 6 in 1 places (DEVPOST.md)
-ok        list rows: 6,150 in 4 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, page /method)
-ok        rows and plants: 6,150 / 1,744 in 1 places (DEVPOST.md)
-ok        lists: 85 in 14 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, README.md, video/narration.json, page /method)
-ok        states: 48 in 14 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, VIDEO.md, README.md, video/narration.json, page /method, page /extension)
-ok        sale-ban states: 13 in 3 places (DEVPOST.md, RUBRIC.md)
-ok        sale-ban states, in a sentence: 13 in 3 places (DEVPOST.md, JUDGE-QA.md, page /method)
-ok        California plants: 517 in 7 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /)
-ok        California plants, said short: 517 in 8 places (DEVPOST.md, RECORDING-SCRIPT.md, VIDEO.md)
+ok        results table, paste box: 64 / 54 / 73 / 14 / 9 / 22 / 22 in 1 places (DEVPOST.md)
+ok        results table, extension: 59 / 49 / 68 / 14 / 9 / 22 / 27 in 1 places (DEVPOST.md)
+ok        app reader before Dec 23: 27 / 9 in 4 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md)
+ok        app reader, right when it answers, real or made-up: 2 allowed in 3 places (DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md)
+ok        California split, law and advice only: 268 / 265 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        biggest shop's share: 36 / 74 / 3 / 6 in 3 places (DEVPOST.md, LINE-CHECK.md, page /audit)
+ok        audit without the biggest shop: 3 / 38 / 7.9 / 2 / 5 in 3 places (DEVPOST.md, LINE-CHECK.md, page /audit)
+ok        reader set 2, wrong out of answered: 0 / 88 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        audit shops, in the summary: 6 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        list rows: 6,317 in 6 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, page /method)
+ok        rows and plants: 6,317 / 1,392 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        lists: 85 in 21 places (CLAIMS.md, DEVPOST.md, LINE-CHECK.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, README.md, video/narration.json, page /method)
+ok        states: 48 in 21 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, README.md, video/narration.json, page /method, page /extension)
+ok        sale-ban states: 13 in 4 places (DEVPOST.md, LINE-CHECK.md, RUBRIC.md)
+ok        sale-ban states, in a sentence: 13 in 5 places (DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, page /method)
+ok        California plants: 533 in 8 places (CLAIMS.md, DEVPOST.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /)
+ok        California plants, said short: 533 in 9 places (DEVPOST.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md)
 ok        California lists: 4 in 3 places (RECORDING-SCRIPT.md, VIDEO.md, page /)
-ok        swap lists: 1,928 in 2 places (CLAIMS.md, DEVPOST.md)
-ok        audit 6 of 74: 6 / 74 in 10 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /audit)
-ok        any count of a total: 20 allowed in 57 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, video/narration.json, page /data, page /audit)
-ok        right and wrong: 9 allowed in 32 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
-ok        right: 9 allowed in 40 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
+ok        swap lists: 1,928 in 4 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md)
+ok        audit 6 of 74: 6 / 74 in 13 places (CLAIMS.md, DEVPOST.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /audit)
+ok        any count of a total: 20 allowed in 79 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, video/narration.json, page /data, page /audit)
+ok        right and wrong: 9 allowed in 48 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
+ok        right: 9 allowed in 60 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
 ok        three scores with slashes: 8 allowed in 8 places (CLAIMS.md, RUBRIC.md, VIDEO.md)
-ok        audit shops: 2 allowed in 6 places (CLAIMS.md, DEVPOST.md, page /audit)
-ok        audit finds sold out: 5 / 6 in 6 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, page /audit)
-ok        audit listings read: 15,465 in 1 places (DEVPOST.md)
-ok        audit matched: 2,181 / 112 in 1 places (DEVPOST.md)
-ok        right, wrong and can't tell: 8 allowed in 26 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
-ok        reader set 1 vs exact names: 67 / 12 in 1 places (DEVPOST.md)
-ok        exact names: 12 in 5 places (DEVPOST.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json)
-ok        research sellers: 19 in 7 places (DEVPOST.md, JUDGE-QA.md, page /data)
-ok        research skipped: 87 in 2 places (DEVPOST.md, page /data)
-ok        research MN if stricter, looser: 2 / 14 in 1 places (DEVPOST.md)
-ok        report emails: 3 in 1 places (DEVPOST.md)
-ok        report emails, next: 3 in 1 places (DEVPOST.md)
-ok        paste limit: 50 in 4 places (CLAIMS.md, DEVPOST.md, README.md)
-ok        tests: 550 in 9 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, video/narration.json)
+ok        audit shops: 2 allowed in 8 places (CLAIMS.md, DEVPOST.md, LINE-CHECK.md, page /audit)
+ok        audit finds sold out: 5 / 6 in 11 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, page /audit)
+ok        audit listings read: 15,465 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        audit matched: 2,181 / 112 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        right, wrong and can't tell: 8 allowed in 39 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
+ok        reader set 1 vs exact names: 67 / 12 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        exact names: 12 in 6 places (DEVPOST.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json)
+ok        research sellers: 19 in 9 places (DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, page /data)
+ok        research skipped: 87 in 3 places (DEVPOST.md, LINE-CHECK.md, page /data)
+ok        research MN if stricter, looser: 2 / 14 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        report emails: 3 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        report emails, next: 3 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        paste limit: 50 in 7 places (CLAIMS.md, DEVPOST.md, LINE-CHECK.md, README.md)
+ok        tests: 550 in 11 places (CLAIMS.md, DEVPOST.md, LINE-CHECK.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, video/narration.json)
 ok        tests, exact: 550 in 4 places (RECORDING-SCRIPT.md, VIDEO.md, video/narration.json)
 
 mismatches: 0
@@ -206,7 +206,7 @@ mismatches: 0
 | # | Number as written | Where it is used | File (repo path unless marked) | How computed |
 |---|---|---|---|---|
 | N1 | **6 of 74** listings, 3 of 6 shops (ck3's exact sentence) | tagline area, Accomplishments, results table, video 1:40 | `public/data/audit-public.json` → `headline_sentences[0]`, `counts.open_and_sale_ban_in_force` = 6, `counts.page_confirms_species` = 74, `counts.sale_ban_listings_by_shop_count` = 3, `counts.sellers_read` = 6 | read directly. Same as FACTS F28, F24, F29, F20, F34. `/audit` renders it via `lib/audit.ts` |
-| N1b | Without the biggest shop: **3 of 38** (7.9%), at 2 of 5 shops. That shop gave **36** of the 74 listings and 3 of the 6 | under the results table, Accomplishments, `/audit` | `public/data/audit-by-shop.json`, made by `scripts/audit-by-shop.py` from the private audit files | recounted Dec 23 2026 (ck2 210). The 3 are all Scotch broom open to California, where 3 CCR 3060.3 says a noxious weed "may not be produced, held or offered for sale as nursery stock" |
+| N1b | Without the shop with the most matches (4th of the 6 by listings read): **3 of 38** (7.9%), at 2 of 5 shops. That shop gave **36** of the 74 listings and 3 of the 6 | under the results table, Accomplishments, `/audit` | `public/data/audit-by-shop.json`, made by `scripts/audit-by-shop.py` from the private audit files | recounted Dec 23 2026 (ck2 210). The 3 are all Scotch broom open to California, where 3 CCR 3060.3 says a noxious weed "may not be produced, held or offered for sale as nursery stock" |
 | N1c | **5 of the 6** were sold out when read (all but the Italian arum) | opener, under the results table, Accomplishments, `/audit`, JUDGE-QA 6 | `public/data/audit-by-shop.json` → `of_those_in_stock` adds up to 1 | counted Dec 23 2026 (ck2 210) by `scripts/audit-by-shop.py` from the pages saved Dec 20: the product's own stock label, or its "available" flags where the page has no label |
 | N2 | **15,465** listings read | How I built it | `public/data/audit-public.json` → `counts.listings_read` | read directly (FACTS F21) |
 | N3 | **2,181** listings tied to a USDA plant | How I built it | `public/data/audit-public.json` → `counts.matched_to_usda_plant` | read directly (FACTS F22). 112 of the 2,181 were on a state law list (`counts.on_a_state_law_list_by_resolver`); only those product pages were opened, and 74 name the same species |
@@ -214,21 +214,21 @@ mismatches: 0
 | N5 | **67 right, 15 wrong, 18 can't tell, of 100** (held-out) | tagline area, results table, video 1:23 | `public/benchmark/resolver-heldout.json` → `right`, `wrong`, `cant_tell`, `total` | read directly (FACTS F10–F13). `ai_enabled: false`, one run 2026-12-20. This is set 1. `/method` and JUDGE-WALK.md also show set 2, the sealed one: **88 / 0 / 12** with rules only and **89 / 0 / 11** with the AI step (`resolver-frozen-sealed-v2.json`, `resolver-ai-sealed-v2.json`). Always say which set |
 | N6 | exact-name baseline **12 right, 0 wrong, 88 can't tell** | results table, video 1:36 | `scripts/benchmark/baseline-set1.json` | FACTS F14–F16. Not shown on the live site yet; the write-up says where it comes from |
 | N28 | 95% ranges: 67 (57 to 75), 15 (9 to 23), 12 (7 to 20), 0 (0 to 4), 88 (80 to 93), and 6 of 74 = 8.1% (3.8% to 16.6%); plant by plant, 67 is about 49 to 83 | results table and under it | N1, N5, N6 counts; `scripts/benchmark/ranges.py`; `scripts/benchmark/ranges-audit-set1.json` | Wilson, z = 1.96; plant by plant = redraw whole plants. The six shops are not a random sample |
-| N29 | The app's own reader on 100 real shop titles: paste box **15 right, 1 wrong, 84 can't tell**, extension 14 / 1 / 85 (title only) | opener, results table and under it, JUDGE-QA, RUBRIC | `public/benchmark/shop-titles.json` (ck3 500), one run on reader commit eac9168, Dec 23 2026 | AI wrote the answers. 8 shops, one night. 50 titles were picked because the shop's text names a listed plant (13 / 1 / 36), 50 were any plant (2 / 0 / 48) |
-| N27 | The app's own reader on the same 100 set 1 titles: paste box **64 right, 12 wrong, 24 can't tell**, extension 59 / 12 / 29 | opener, results table and under it, RUBRIC, JUDGE-QA | `public/benchmark/app-heldout.json`, made by `scripts/score-app-reader.mjs` on reader commit eac9168 (the set 1 titles aren't in this repo) | run Dec 23 2026 by ck1 500; ck2 210 ran both again and got the same. Before that day's rewrite the paste box got 27 / 9 / 64 (`scripts/benchmark/results-app-set1.json`), so wrong names went up by 3. Not a clean test: the audit reader's mistakes on set 1 had been seen. Never mix it with N5 |
-| N7 | **6,150** list rows (was 6,088, 5,823) | What it does, How I built it | `public-data/live/bundle.json` → `entries.length` | probe: `loadBundle().entries.length` = 5823 (Dec 23, after the genus fix; FACTS F05 says 5822, from before it). `/method` prints the same. ck1 080 (Dec 23) added 265 rows from 7 official lists: 6,088. ck1 130 added Minnesota's noxious weed list, 62 rows: 6,150 |
+| N29 | The app's own reader on 100 real shop titles: paste box **15 right, 1 wrong, 84 can't tell**, extension 14 / 1 / 85 (title only) | opener, results table and under it, JUDGE-QA, RUBRIC | `public/benchmark/shop-titles.json` (ck3 500), one run on reader commit eac9168, Dec 23 2026, before ck7 030 added plants and names; not run again | AI wrote the answers. 8 shops, one night. 50 titles were picked because the shop's text names a listed plant (13 / 1 / 36), 50 were any plant (2 / 0 / 48) |
+| N27 | The app's own reader on the same 100 set 1 titles: paste box **64 right, 14 wrong, 22 can't tell**, extension 59 / 14 / 27 | opener, results table and under it, RUBRIC, JUDGE-QA | `public/benchmark/app-heldout.json`, made by `scripts/score-app-reader.mjs` on reader commit db86449 (the set 1 titles aren't in this repo) | run Dec 23 2026 by ck7 030 on the new names. Before them it was 64 right, 12 wrong and 24 can't tell on eac9168. The 2 that moved are water hyacinth: the app now knows the newer Latin name and answers with the older one. All 14 wrong answers are the right plant under an older Latin name (Japanese knotweed 5, Brazilian peppertree 5, water hyacinth 4). Before that day's rewrite the paste box got 27 / 9 / 64 (`scripts/benchmark/results-app-set1.json`), so wrong names went up by 5. Not a clean test: the audit reader's mistakes on set 1 had been seen. Never mix it with N5 |
+| N7 | **6,317** list rows (was 6,150, 6,088, 5,823) | What it does, How I built it | `public-data/live/bundle.json` → `entries.length` | probe: `loadBundle().entries.length` = 5823 (Dec 23, after the genus fix; FACTS F05 says 5822, from before it). `/method` prints the same. ck1 080 (Dec 23) added 265 rows from 7 official lists: 6,088. ck1 130 added Minnesota's noxious weed list, 62 rows: 6,150. ck7 030 added 169 from the source audit and dropped 2: 6,317 |
 | N8 | **85** lists (was 84, 77) | What it does, How I built it | `public-data/live/bundle.json` | probe: distinct `state|list_name` = 77 (the `/method` formula). FACTS F03 counts 77 list_ids in the raw file too. ck1 080 added two for AR and one each for CO, DC, KS, KY and LA: 84. ck1 130 added Minnesota's: 85. 27 are advice only, 58 are law or federal |
 | N9 | **48** states and Washington, D.C. + the federal list (was 43 states) | tagline area, What it does | `public-data/live/bundle.json` via `loadStates()` | Before ck1 080: `loadStates().length` was 43 (the number `/extension` prints and ext:build logs). `offeredStates()` was 45 because KY and LA have seed-law rows only; DEVPOST.md then said 45 states held the 77 lists and 43 could flag a plant (ck1 070). After ck1 080: `loadStates()` and `offeredStates()` are both 49 = 48 states + D.C. Never write "49 states" |
-| N10 | **1,744** plants (was 1,742, 1,714) | How I built it | `public-data/live/bundle.json` → `taxa.length` | probe = 1714 (Dec 23, after the genus fix; FACTS F04 says 1707). ck1 080 moved 28 plants in from the name-only file: 1,742. With Minnesota's list: 1,744 |
+| N10 | **1,392** plants on the lists (was 1,345 before ck7 030; the write-up once said 1,744, which was every plant in the file. That is 1,794 now, and 402 of them are on no list, such as native swaps). **36** of the 1,392 have no USDA page of their own (`usda_symbol` starts with `x-`) | How I built it | `public-data/live/bundle.json` → distinct `entries[].usda_symbol` | 1,392. History of the old count, `taxa.length`: probe = 1714 (Dec 23, after the genus fix; FACTS F04 says 1707). ck1 080 moved 28 plants in from the name-only file: 1,742. With Minnesota's list: 1,744. After ck7 030: 1,794 |
 | N11 | **13** states where I quote a "banned from sale" line (was 12, 11; MN is new) (AR, CT, FL, ME, MN, MS, MT, NH, NY, OH, PA, TX, UT) | What it does | `public-data/live/bundle.json` | probe: states with an entry where `legal_effect == "sale_ban"` and `sale_quote` set (the `/method` formula) |
 | N12 | **3** states with a verified report email (CA, OR, WA) | What it does, Challenges, What's next | `lib/offices.ts` → `OFFICES` keys | read directly. Every other state: blank "To", draft links the list's source |
-| N13 | **48** states and D.C. with native-swap lists (was 45), **1,928** (was 1,768) plant-and-state swap lists | How I built it | `public-data/live/swaps_by_state.json` | probe: key count 45, sum of per-state plant counts 1768 (FACTS F06, F07). Rechecked Dec 23 after ash and elm came out: same counts. ck1 080 added 40 each for AR, CO, DC and KS. Most flagged plants have no swap: in California 13 of the 517 do; over all places about 8% of plant-and-place pairs (rough count, ck1 140; don't publish the percent) |
+| N13 | **48** states and D.C. with native-swap lists (was 45), **1,928** (was 1,768) plant-and-state swap lists | How I built it | `public-data/live/swaps_by_state.json` | probe: key count 45, sum of per-state plant counts 1768 (FACTS F06, F07). Rechecked Dec 23 after ash and elm came out: same counts. ck1 080 added 40 each for AR, CO, DC and KS. Most flagged plants have no swap: in California 13 of the 533 do; over all places about 8% of plant-and-place pairs (rough count, ck1 140; don't publish the percent) |
 | N14 | **50** plants pasted at once | What it does | `lib/check.ts` → `MAX_LINES` | FACTS F45 |
 | N15 | I checked the Terms of **10** shops: **4** forbid bots, **2** wouldn't load (so 8 were read) | Challenges | `~/Hackathons/_data/cracklehacks/private-prep/SELLER-TERMS.md` (moved out of the repo) | FACTS F40–F42 The notes name shops, so they can't be linked or put in this repo |
-| N16 | **More than 550** automated tests (738 counted Dec 23, ck2 210; was 737, 719, 560, 559, 553, 445, 305, 225) · 161 in the Dec 22 video script · 122 in older drafts | How I built it, judge's map, video S10 | `tests/*.test.ts` | `npx vitest run` on next, Dec 23 2026 (ck1 070): 20 files, 200 passed. After ck1 080: 21 files, 225 tests. After ck1 100 (all branches together, Dec 23): 25 files, 305 tests. On next @ b1bd488 (ck6 085, Dec 23): 29 files, 445 tests. On next @ af8dcb0 (ck1 140, Dec 23): 35 files, 553 tests. On `ck2-judge-bundle` (ck2 200, Dec 23): 36 files, 559 tests. The words say "more than 550" so they stay true when more tests are added. `video/narration.json` says it too since ck2 200 |
+| N16 | **More than 550** automated tests (832 counted Dec 23, ck7 030; was 738, 737, 719, 560, 559, 553, 445, 305, 225) · 161 in the Dec 22 video script · 122 in older drafts | How I built it, judge's map, video S10 | `tests/*.test.ts` | `npx vitest run` on next, Dec 23 2026 (ck1 070): 20 files, 200 passed. After ck1 080: 21 files, 225 tests. After ck1 100 (all branches together, Dec 23): 25 files, 305 tests. On next @ b1bd488 (ck6 085, Dec 23): 29 files, 445 tests. On next @ af8dcb0 (ck1 140, Dec 23): 35 files, 553 tests. On `ck2-judge-bundle` (ck2 200, Dec 23): 36 files, 559 tests. The words say "more than 550" so they stay true when more tests are added. `video/narration.json` says it too since ck2 200 |
 | N17 | **18 months** (Dr. Huebner's study) | The app's Fix my cart card (`lib/swap-notes.ts`); no longer in the write-up | `docs/experts/EXPERTS.md` | her exact words, quoted in context |
 | N18 | **61%** of **1,285** invasive plants still sold, **1,330** sellers (Beaury et al. 2021) | Inspiration | cited paper, link opened by ck6 research step (see RUBRIC.md "Citations") | from the paper's abstract; see the citation note for the exact sentence |
-| N19 | **Dec 20 to 23, 2026** lists checked (was Dec 20; 8 lists were added Dec 23). The site footer prints the newest day, Dec 23. California's 4 lists are all Dec 20, so the 517 at the start of the video keeps Dec 20 | What it does, video | `public-data/live/bundle.json` → `read_on` on each row: 2026-12-20 for 77 lists, 2026-12-23 for the other 8 | the recount script above |
+| N19 | **Dec 20 to 23, 2026** lists checked (was Dec 20; 8 lists were added Dec 23). The site footer prints the newest day, Dec 23. California's 4 lists are all Dec 20, so the 533 at the start of the video keeps Dec 20 | What it does, video | `public-data/live/bundle.json` → `read_on` on each row: 2026-12-20 for 77 lists, 2026-12-23 for the other 8 and for 20 rows of Wisconsin's | the recount script above |
 | N21 | **2** places say "federal list only": Arizona and Massachusetts (was 8: AR, AZ, CO, DC, KS, KY, LA, MA) | /method coverage table, state picker | `data/state-lists.json` → `not_loaded`; `coverageFor()` in lib/stats.ts | Arizona's and Massachusetts's own sites turned away automated readers on Dec 23, so I skipped them instead of trusting old copies |
 | N20 | Demo-shop verdicts: PA tree of heaven = "Banned from sale in Pennsylvania"; CA Scotch broom = "On California's noxious weed list"; CA butterfly bush = "advice, not a law"; OR butterfly bush = "On Oregon's noxious weed list"; OR report To = info@oda.oregon.gov; Pacific ninebark = "Not on any list I check"; Mystery Vine = "Can't tell" | video shot list | `lib/demo-shop.ts` names, run through `verdictFor()` + `RUNG_LABEL` + `reportDraft()` on `bundle.json` | probe output, Dec 22 2026 |
 
@@ -249,14 +249,17 @@ Lead with Minnesota and California. Oregon and Washington are always a range, wi
 ## Numbers I chose NOT to use
 - 81.7% precision / 74.4% recall: in the held-out JSON, but I only use the right / wrong / can't tell counts (N5).
 - 90 / 0 / 10 dev-set score: tuned on, not an accuracy claim (FACTS F17).
-- 5,981 raw list rows: differs from the app's 6,150; never mix them.
-- 517 plants in California (was 519 until Dec 23: punagrass and Himalayan knotweed were each counted twice, once as a genus and once
+- 5,981 raw list rows: differs from the app's 6,317; never mix them.
+- **76 of the 533 are only on Cal-IPC's watch list** (268 law, 189 other advice, 76 watch only; 457 without them). Counted Dec 23 by ck7 030 from the class column in Cal-IPC's
+  CSV (https://www.cal-ipc.org/paf-csv/). The app's data doesn't keep that column, so the recount script can't check it.
+- 533 plants in California (was 517 until the source audit's fixes, ck7 030, and 519 before that: punagrass and Himalayan knotweed were each counted twice, once as a genus and once
   as a species; ck1 070 fixed it): MOVED to use (Dec 22). It now opens the tagline, matching gallery card 1. Source: `statsFor()` in lib/stats.ts on
-  public-data/live/bundle.json (as_of 2026-12-20) for CA = 517 distinct USDA plants on 4 lists (California's lists + the federal list),
+  public-data/live/bundle.json (as_of 2026-12-20) for CA = 533 distinct plants on 4 lists (California's lists + the federal list),
   past-end-date and seed-law rows left out; probe run Dec 23 2026. Same number as the home page hero ("N plants are on a noxious or
   invasive plant list in California"). Always say "in California": other states give other numbers.
-  The split (ck2 210, Dec 23): **265** are on a law list (171 on California's own, 111 on the federal one, 17 on both) and **252** are only on
-  advice lists. California's own list has 175 entries; the app ties it to 171 USDA plants.
+  The split (ck7 030, Dec 23): **268** are on a law list (174 on California's own, 111 on the federal one, 17 on both) and **265** are only on
+  advice lists. California's own list has 175 entries; the app ties it to 174 plants. One of the 265 is a seaweed
+  (*Undaria*, on Cal-IPC's list), and a few times a list names both a species and its subspecies, which count as two.
 - "Online shoppers can still buy some" (tagline and video line 2, Dec 23): 3 plants on California's noxious weed list (joint-vetch, tree of
   heaven, Scotch broom) for sale with shipping to California, from 2 of the 19 sellers I checked, Dec 23, 2026
-  (`data/research/stats.json`). All 3 are in the 517, all 3 are named in 3 CCR 4500, and all 3 were sold as seed. Keep the word "some". It doesn't say a sale is illegal.
+  (`data/research/stats.json`). All 3 are in the 533, all 3 are named in 3 CCR 4500, and all 3 were sold as seed. Keep the word "some". It doesn't say a sale is illegal.

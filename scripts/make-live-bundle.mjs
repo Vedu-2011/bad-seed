@@ -16,6 +16,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { rekey } from "./rekey.mjs";
+import { applyAuditFixes, AUDIT_FIXES, fixNamesOther } from "./audit-fixes.mjs";
 import { addStateLists, groupsIn, keepSwaps, STATE_LISTS } from "./add-state-lists.mjs";
 
 const ROOT = process.env.DATA_ROOT ?? path.join(os.homedir(), "Hackathons/_data/cracklehacks");
@@ -117,7 +118,9 @@ if (joinMiss.length) console.warn("rows not joined (dropped):", joinMiss.length,
 // Rows that name one species or hybrid but were filed under the genus go to that plant (scripts/rekey-rules.json).
 const rekeyed = rekey(ck2.taxa, joined, other);
 // Official state lists read after ck4's export (data/state-lists.json).
-const { taxa: coreTaxa, entries } = addStateLists(rekeyed.taxa, rekeyed.entries, other);
+const stated = addStateLists(rekeyed.taxa, rekeyed.entries, other);
+// What the source audit found missing or on the wrong plant (data/audit-fixes.json).
+const { taxa: coreTaxa, entries } = applyAuditFixes(stated.taxa, stated.entries, other);
 
 const listed = new Set(entries.map((e) => e.usda_symbol));
 const states = [...new Set(entries.map((e) => e.state))].filter((s) => s !== "US").sort();
@@ -137,9 +140,9 @@ const bundle = {
   taxa: coreTaxa.map(pick),
   entries,
   swaps: [],
-  missing_lists: { ...Object.fromEntries(states.filter((s) => missing[s]).map((s) => [s, missing[s]])), ...STATE_LISTS.still_missing },
+  missing_lists: { ...Object.fromEntries(states.filter((s) => missing[s]).map((s) => [s, missing[s]])), ...STATE_LISTS.still_missing, ...AUDIT_FIXES.missing_lists },
 };
-const namesOther = other.filter((t) => !coreSyms.has(t.usda_symbol)).map((t) => [t.usda_symbol, t.accepted_name, t.synonyms, t.common_names]);
+const namesOther = fixNamesOther(other.filter((t) => !coreSyms.has(t.usda_symbol)).map((t) => [t.usda_symbol, t.accepted_name, t.synonyms, t.common_names]));
 
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, "bundle.json"), JSON.stringify(bundle));
