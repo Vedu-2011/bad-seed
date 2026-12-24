@@ -16,7 +16,7 @@ export async function numbers(){
   const {build}=need('esbuild');
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'bs-numbers-')); const out=path.join(dir,'app.mjs');
   // same functions the site calls: statsFor (home), loadStates + countStates (/method)
-  await build({stdin:{contents:`export {statsFor,coverageFor} from './lib/stats'; export {isSeedOnly,effectOf} from './lib/copy'; export {pickerStates,countStates} from './lib/states';
+  await build({stdin:{contents:`export {statsFor,coverageFor,splitFor} from './lib/stats'; export {isSeedOnly,effectOf} from './lib/copy'; export {pickerStates,countStates} from './lib/states';
     export {loadBundle,loadStates} from './lib/data'; export {todayISO,currentRows} from './lib/dates';`,resolveDir:REPO,loader:'ts'},
     bundle:true,nodePaths:[MODS],platform:'node',format:'esm',outfile:out,logLevel:'error',tsconfig:path.join(REPO,'tsconfig.json')});
   const cwd=process.cwd(); process.chdir(REPO); // lib/data.ts reads public-data/ from the current folder, as soon as it is imported
@@ -27,14 +27,16 @@ export async function numbers(){
   // law vs advice in California: the same rows statsFor counts (that state's + federal, current, not seed-only). A plant on any law list counts as law.
   const used=app.currentRows(b.entries,app.todayISO()).filter((e)=>!app.isSeedOnly(e)); const caRows=used.filter((e)=>e.state==='CA'||e.state==='US');
   const law=new Set(caRows.filter((e)=>app.effectOf(e)!=='advisory').map((e)=>e.usda_symbol));
-  const advice=new Set(caRows.map((e)=>e.usda_symbol).filter((x)=>!law.has(x)));
-  if(law.size+advice.size!==ca.plants) throw new Error(`law ${law.size} + advice ${advice.size} is not ${ca.plants}`);
-  // plants whose only California listing is Cal-IPC's watch list ("not currently invasive in California"). The app's data drops the rating, so read it from the saved Cal-IPC file.
+  const all=new Set(caRows.map((e)=>e.usda_symbol));
+  // plants whose only California listing is Cal-IPC's watch list ("not currently invasive in California"). They are left out of the headline.
+  // Counted here from Cal-IPC's own saved file, then compared with the marks the app uses, so one checks the other.
   const csv=(t)=>{const o=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++;}else q=false;}else c+=x;}else if(x==='"')q=true;else if(x===','){r.push(c);c='';}else if(x==='\n'){r.push(c);o.push(r);r=[];c='';}else if(x!=='\r')c+=x;}if(c||r.length){r.push(c);o.push(r);}return o;};
   const [head,...plantsCsv]=csv(fs.readFileSync(path.resolve(ROOT,'../lists/raw/L004.source'),'utf8').replace(/^\uFEFF/,'')); const tidy=(s)=>s.replace(/\s+/g,' ').trim().toLowerCase();
   const rating=new Map(plantsCsv.filter((r)=>r.length>5).map((r)=>[tidy(r[head.indexOf('Latin binomial')]),r[head.indexOf('Rating')].trim()]));
   const notWatch=new Set(caRows.filter((e)=>{if(!e.list_name.startsWith('Cal-IPC')) return true; const k=rating.get(tidy(e.listed_as)); if(!k) throw new Error('no Cal-IPC rating for '+e.listed_as); return k!=='Watch';}).map((e)=>e.usda_symbol));
-  const watchOnly=[...advice].filter((x)=>!notWatch.has(x)).length;
+  const watchOnly=[...all].filter((x)=>!notWatch.has(x)).length, advice=new Set([...notWatch].filter((x)=>!law.has(x)));
+  const split=app.splitFor(b,'CA',app.todayISO());
+  if(law.size+advice.size!==ca.plants||all.size-watchOnly!==ca.plants||split.watchOnly!==watchOnly||split.own+split.federalOnly!==ca.plants) throw new Error(`California does not add up: law ${law.size}, advice ${advice.size}, watch ${watchOnly}, all ${all.size}, app ${ca.plants} ${JSON.stringify(split)}`);
   // states where the card quotes a line about sales (same rule as /method)
   const saleBanStates=new Set(b.entries.filter((e)=>e.legal_effect==='sale_ban'&&e.sale_quote).map((e)=>e.state)).size;
   // card 8 footnote. Seed-only list = every row is only about weed seed in seed sold for planting (the app's isSeedOnly).
@@ -56,10 +58,9 @@ export async function numbers(){
     top:{found:top.open_and_sale_ban_in_force,of:top.page_confirms_species},rest:{found:sum(rest,'open_and_sale_ban_in_force'),of:sum(rest,'page_confirms_species'),shops:rest.length,atShops:hit(rest)}};
   if(sum(shops,'page_confirms_species')!==audit.of||sum(shops,'open_and_sale_ban_in_force')!==audit.found||hit(shops)!==audit.atShops||shops.length!==audit.shops) throw new Error('the two audit files disagree');
   return {
-    caLaw:law.size, caAdvice:advice.size, watchOnly, notWatchOnly:law.size+advice.size-watchOnly, saleBanStates, audit,
+    caLaw:law.size, caAdvice:advice.size, watchOnly, withWatch:all.size, split, saleBanStates, audit,
     realTitles:tally(json('public/benchmark/shop-titles.json').app_reader), madeUpTitles:tally(json('public/benchmark/app-heldout.json').paste_box),
-    headline:process.env.HEAD==='B'?{n:fmt(ca.plants-watchOnly),short:`plants on a noxious or invasive list for ${ca.name}.`,long:`plants are on a noxious or invasive list for ${ca.name}.`}
-      :{n:fmt(ca.plants),short:`plants on a noxious, invasive or watch list for ${ca.name}.`,long:`plants are on a noxious, invasive or watch list for ${ca.name}.`},
+    headline:{n:fmt(ca.plants),short:`plants on a noxious or invasive list for ${ca.name}.`,long:`plants are on a noxious or invasive list for ${ca.name}.`},
     // the last commit that changed the app itself (docs don't count), so a docs commit doesn't make the pictures old
     commit:execFileSync('git',['-C',REPO,'log','-1','--format=%h','--','.',':!docs']).toString().trim(), dataFile:'public-data/live/bundle.json', asOf:b.as_of,
     plants:fmt(ca.plants), stateName:ca.name, caLists:ca.lists,

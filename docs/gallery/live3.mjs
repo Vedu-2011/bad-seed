@@ -32,7 +32,7 @@ const shots={
   'card-pa':async()=>{const p=await open(TREE,820,900); await p.selectOption('#bad-seed-state','PA'); await p.waitForTimeout(500); await blur(p);
     await must(p.locator(card),'Banned from sale in Pennsylvania','cannot be sold, transported, planted, or otherwise propagated in Pennsylvania.'); cuts['card-pa']=await firstRow(p); await p.locator(card).screenshot(file('card-pa'));},
   fixcart:async()=>{const p=await open(list('Butterfly bush\nScotch broom\nCalifornia poppy'),660); await p.getByRole('button',{name:'Fix my cart'}).first().click(); await p.waitForTimeout(600); await blur(p);
-    const x=boxOf(p,'Fix my cart'); await must(x,'Deerbrush','Pacific ninebark','California poppy'); await x.screenshot(file('fixcart'));},
+    const x=boxOf(p,'Fix my cart'); await must(p.locator('main'),"On California's invasive plant watch list (advice, not a law)","On California's noxious weed list"); await must(x,'Deerbrush','Pacific ninebark','California poppy'); await x.screenshot(file('fixcart'));},
   // the page is served from this computer but under its public address, so the draft shows the link a visitor would get
   report:async()=>{const c=await b.newContext({viewport:{width:820,height:1400},deviceScaleFactor:3}); await c.route('https://bad-seed.vercel.app/**',async(r)=>{const u=new URL(r.request().url()); const x=await fetch(B+u.pathname+u.search); await r.fulfill({status:x.status,contentType:x.headers.get('content-type')??undefined,body:Buffer.from(await x.arrayBuffer())});});
     const p=await c.newPage(); await p.goto('https://bad-seed.vercel.app'+TREE,{waitUntil:'load'}); await p.waitForTimeout(1500); await p.locator(card).getByRole('button',{name:'Report this listing'}).click(); await p.waitForTimeout(500); await blur(p);
@@ -55,11 +55,13 @@ const shots={
     await p.screenshot({...file('coverage'),fullPage:true,clip:{x:Math.max(0,t.x),y:t.y,width:t.width,height:t.rows}});},
   // no pictures: the numbers the live pages print must be the numbers on the cards
   pages:async()=>{const h=await open('/',1440,900); await h.waitForTimeout(3000); const n=(await h.locator('.hm-num').innerText()).trim(); if(n!==N.plants) throw new Error(`home shows ${n}`);
+    await must(h.locator('main'),`${N.split.own} are on ${N.stateName}'s own lists. ${N.split.federalOnly} more are only on the federal list.`,`I left out ${N.watchOnly} plants that are only on a watch list.`);
     const a=N.audit, p=await open('/audit'); await p.evaluate(()=>document.querySelectorAll('details').forEach((d)=>{d.open=true;}));
     await must(p.locator('main'),`${a.found} of ${a.of}`,`${a.atShops} of ${a.shops} shops`,`${a.soldOut} of the ${a.found} were sold out`,`${a.rest.found} of ${a.rest.of}`,`${a.rest.atShops} of ${a.rest.shops} shops`);
-    const m=await open('/method'); await must(m.locator('main'),`${N.rows} list rows from ${N.lists} lists`,`Right now that's ${N.saleBanStates} states`); const t=N.madeUpTitles; await must(m.locator('main'),`${t.right} ${t.wrong} ${t.cantTell}`);
+    const m=await open('/method'); await must(m.locator('main'),`${N.rows} list rows from ${N.lists} lists`,`Right now that's ${N.saleBanStates} states`,`I don't count the ${N.watchOnly} plants that are only on it`); const t=N.madeUpTitles; await must(m.locator('main'),`${t.right} ${t.wrong} ${t.cantTell}`);
     console.log('home, /audit and /method print the same numbers');},
 };
 const want=process.argv.slice(2), names=want.length?want:Object.keys(shots); let bad=0;
-for(const n of names){delete log[n]; try{await shots[n](); log[n]=N.commit; console.log('ok',n);}catch(e){bad=1; console.log('FAIL',n,String(e).slice(0,500));}}
+// three at a time: every shot has its own page, and the logs are written once at the end
+const todo=[...names]; await Promise.all([1,2,3].map(async()=>{for(let n;(n=todo.shift());){delete log[n]; try{await shots[n](); log[n]=N.commit; console.log('ok',n);}catch(e){bad=1; console.log('FAIL',n,String(e).slice(0,500));}}}));
 fs.writeFileSync(CUTS,JSON.stringify(cuts,null,1)); fs.writeFileSync(LOG,JSON.stringify(log,null,1)); await b.close(); process.exitCode=bad;

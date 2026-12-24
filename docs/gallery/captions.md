@@ -1,17 +1,17 @@
 # Devpost gallery captions
 
-Made by `scripts/captions3.mjs` from the app at commit 151d3b2. **Put this version of the app live before uploading:** on Dec 23, 2026 the live site still printed 517 plants and 6,150 rows. Upload in this order. The thumbnail also works as the video thumbnail.
+Made by `scripts/captions3.mjs` from the app at commit d951adf. **Put this version of the app live before uploading:** on Dec 23, 2026 the live site still printed 517 plants and 6,150 rows. Upload in this order. The thumbnail also works as the video thumbnail.
 The numbers are read from the data; run live3, make3 and captions3 again after the data changes.
 
 ## thumbnail.png
-533 plants are on a noxious, invasive or watch list for California. The card is Bad Seed on a made-up demo shop.
+457 plants are on a noxious or invasive list for California. The card is Bad Seed on a made-up demo shop.
 
-- **533**: `public-data/live/bundle.json`: different USDA plants on California's own lists plus the federal one (4 lists). The home page prints 533 once this version is live. 76 of the 533 are only on Cal-IPC's watch list ("Rating" column of https://www.cal-ipc.org/paf-csv/); 457 without them.
+- **457**: `public-data/live/bundle.json`: different USDA plants on California's own lists plus the federal one (4 lists). The home page prints 457 once this version is live. Left out: 76 plants that are only on Cal-IPC's watch list ("Rating" column of https://www.cal-ipc.org/paf-csv/); 533 with them.
 
 ## card-01.png
-533 plants are on a noxious, invasive or watch list for California. Is one in your cart?
+457 plants are on a noxious or invasive list for California. Is one in your cart?
 
-- **533**: same as the thumbnail
+- **457**: same as the thumbnail
 
 ## card-02.png
 Press “Check this page” on a plant page. The card names the lists, with a source for each. This shop is made up.
@@ -25,14 +25,14 @@ Change the state to Pennsylvania and the card quotes the state’s sale ban. Try
 - **3 CCR 3060.3**: https://www.law.cornell.edu/regulations/california/3-CCR-3060.3; the state’s summary: https://pi.cdfa.ca.gov/pqm/manual/htm/107.htm (read Dec 23, 2026)
 
 ## card-04.png
-Fix my cart: two listed plants out, two USDA-listed California natives in. The poppy wasn’t on a list, so it stays.
+Fix my cart: two plants on a law or watch list out, two California natives in. The poppy isn’t on a list, so it stays.
 
-- **2 plants**: the app’s own answer for Butterfly bush, Scotch broom and California poppy in California; swaps from `public-data/live/swaps_by_state.json` (USDA PLANTS)
+- **2 plants**: the app’s own answer for Butterfly bush, Scotch broom and California poppy in California; swaps from `public-data/live/swaps_by_state.json` (USDA PLANTS). Scotch broom is on California’s noxious weed list. Butterfly bush is only on Cal-IPC’s watch list, so it isn’t one of the 457
 
 ## card-05.png
-268 of the 533 are on a law list (California’s or the federal one). The other 265 are only on advice lists.
+268 of the 457 are on a law list (California’s or the federal one). The other 189 are only on advice lists.
 
-- **268 and 265**: `public-data/live/bundle.json`: a plant counts as law if any current California or federal row for it is not `advisory`; the rest are advice only. They add up to 533. One seed is one plant.
+- **268 and 189**: `public-data/live/bundle.json`: a plant counts as law if any current California or federal row for it is not `advisory`; the rest are advice only, without the watch-only plants. They add up to 457. One seed is one plant.
 - **76**: plants whose only California listing is rated "Watch" in Cal-IPC’s file, https://www.cal-ipc.org/paf-csv/ (saved copy: `_data/cracklehacks/lists/raw/L004.source`; the live file gave the same count Dec 23, 2026)
 
 ## card-06.png
