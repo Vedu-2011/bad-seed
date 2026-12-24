@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { checkList } from "../lib/check";
+import bundle from "../public-data/live/bundle.json";
+import otherNames from "../public-data/live/names_other.json";
+import sharedNames from "../lib/shared-names.json";
 
 const answer = (name: string, state: string) => checkList(name, state).items[0].v;
 
@@ -9,6 +12,10 @@ describe("a bare name USDA gives to a rare hybrid is never a clean answer", () =
     ["Barberry", "NY", "Berberis thunbergii: banned from sale in New York"],
     ["Barberry", "CT", "Berberis vulgaris: banned from sale in Connecticut"],
     ["Spurge", "NY", "Euphorbia esula: banned from sale in New York"],
+    ["Spurge", "PA", "Euphorbia terracina: banned from sale in Pennsylvania"],
+    ["Primrose willow", "NY", "Ludwigia grandiflora subsp. hexapetala: banned from sale in New York"],
+    ["Poppy", "ME", "Glaucium flavum: banned from sale in Maine"],
+    ["Yellowcress", "WA", "Rorippa austriaca: on Washington's noxious weed list"],
     ["Alder", "ME", "Alnus glutinosa: banned from sale in Maine"],
     ["Mountain ash", "ME", "Sorbus aucuparia: banned from sale in Maine"],
     ["Floatingheart", "NY", "Nymphoides peltata: banned from sale in New York"],
@@ -18,6 +25,17 @@ describe("a bare name USDA gives to a rare hybrid is never a clean answer", () =
   ])("%s in %s", (name, state, words) => {
     expect(answer(name, state).rung).toBe("CT");
     expect(answer(name, state).reason).toContain(words);
+  });
+
+  // The bare names added on Dec 23. A mistyped symbol would be dropped quietly, so every symbol must be a real one.
+  const added = "alder, barberry, bedstraw, beggarticks, blackberry, bluegrass, catchfly, daisy, eyebright, floatingheart, gum, halberd fern, hyacinthoides, lettuce, lily, lupine, marshweed, mountain ash, naupaka, passionflower, poppy, primrose willow, saltbush, spiderwort, spurge, tobacco, yellowcress".split(", ");
+  const listed = new Set(bundle.entries.map((e) => e.usda_symbol));
+  const real = new Set([...listed, ...(otherNames as unknown as [string][]).map((row) => row[0])]);
+  it.each(added)("%s offers its plants and never says not on any list", (name) => {
+    const entry = sharedNames.shared.find((e) => e.names.includes(name))!;
+    expect(entry.symbols.filter((s) => !real.has(s))).toEqual([]);
+    expect(entry.symbols.some((s) => listed.has(s))).toBe(true);
+    for (const state of ["NY", "OR", "MN"]) expect(answer(name, state).rung).toBe("CT");
   });
 
   it.each([["Japanese barberry", "NY", "BAN"], ["Barberry, Japanese", "NY", "BAN"], ["Yellow bush lupine", "OR", "LAW"], ["Bigleaf lupine", "MN", "ADV"], ["Sundial lupine", "MN", "NL"], ["Shasta daisy", "WA", "CT"], ["Red alder", "OR", "NL"]])("%s in %s keeps its own answer", (name, state, rung) => {

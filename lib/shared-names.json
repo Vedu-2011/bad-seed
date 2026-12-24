@@ -151,7 +151,9 @@
    ],
    "symbols": [
     "NYHU",
-    "NYPE"
+    "NYPE",
+    "NYCR",
+    "NYIN"
    ]
   },
   {
@@ -253,7 +255,9 @@
    ],
    "symbols": [
     "PAST11",
-    "PANUA"
+    "PANUA",
+    "GLFL",
+    "BOFR2"
    ]
   },
   {
@@ -311,7 +315,9 @@
    ],
    "symbols": [
     "NAST4",
-    "NAMI2"
+    "NAMI2",
+    "ROAU",
+    "ROSY"
    ]
   }
  ],
