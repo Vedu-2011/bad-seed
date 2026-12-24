@@ -118,7 +118,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 - The AI step runs "only when my rules say “Can't tell”" → "only when my rules find no match for a name". It doesn't run when a name fits several plants.
 - "measures real shop pages or whether each state's answer is right" → "reads a whole shop page or checks whether each state's answer is right".
 - "Each row was read from the state's own page or law" → "Each row comes from the law, a state page, or the page of the council or group that keeps the list."
-- Dr. Huebner's study: "held back seedlings" → "likely holds back some newly seeded plants", which is what her abstract says. The text is in `lib/experts.ts`, and only this page uses it. The app's own card still has the old words (`lib/swap-notes.ts:17`).
+- Dr. Huebner's study: "held back seedlings" → "likely holds back some newly seeded plants", which is what her abstract says. Later on Dec 23 (ck2 220) this page and the app's card got one shared label that says only what the study measured (`lib/swap-notes.ts`).
 - Arizona and Massachusetts: "because I haven't loaded their own lists yet" → "because I couldn't read their current official lists".
 
 ## The write-up, line by line
@@ -545,7 +545,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 111 | She said more research is needed. | `docs/experts/EXPERTS.md` | kept |
 | 112 | What I changed: a tree of heaven result now has a note under its native swaps: take the dead wood off the spot, let chipped wood sit somewhere else before you use it as mulch, and know that the timing is still being studied. | `lib/swap-notes.ts:29`; `tests/swap-notes.test.ts:21` | kept |
 | 113 | Her words are in the note, on the site and in the extension. | `lib/swap-notes.ts:29`; `tests/swap-notes.test.ts:21` | kept |
-| 114 | Her study: soil under decomposing tree of heaven wood likely holds back some newly seeded plants for at least 18 months (Invasive Plant Science and Management, 2025) | Her abstract, `docs/story/RUBRIC.md:61` | changed |
+| 114 | Her study: in greenhouse pots, soil from under tree of heaven wood that had rotted for 18 months lowered sprouting and growth for 2 of 3 native plants (Invasive Plant Science and Management, 2025) | Her abstract, read at the DOI on Dec 23, 2026 | changed |
 | 115 | A plant-invasion researcher at the University of Florida | Heading or label, no claim | kept |
 | 116 | Works on UF/IFAS's Assessment of Non-native Plants. | `docs/experts/EXPERTS.md`; `tests/experts.test.ts:27` | kept |
 | 117 | I didn't ask to quote this researcher, so this is my summary, by role only. | `docs/experts/EXPERTS.md`; `tests/experts.test.ts:27` | kept |
@@ -726,4 +726,5 @@ No headline number and no video line changed.
 | Write-up line 23, Q&A 11 and 21, `CLAIMS.md`, `NUMBERS.md` | "the other 189 are only on advice lists" | "the other 189 are not named on a law list themselves": for 4 of them a law list names the species or whole genus, and the app shows that law list |
 | Write-up line 23, /method, Q&A 22 (new) | Nothing about whose advice it is | 35 of the 189 are there only because of the state agriculture department's own weed ratings, which it says "are not laws, but are policy guidelines" |
 | Home page, under the state picker | "457 plants on 4 official lists" | "457 plants on 4 lists (3 from government, 1 from the California Invasive Plant Council)". Other states just say how many lists |
+| Tree of heaven's swap note (site and extension) and /method, the link to Dr. Huebner's study | "soil under decomposing tree of heaven wood held back seedlings for at least 18 months" | "in greenhouse pots, soil from under tree of heaven wood that had rotted for 18 months lowered sprouting and growth for 2 of 3 native plants" |
 

@@ -33,7 +33,7 @@ export const EXPERTS: readonly ExpertNote[] = [
     quote: HUEBNER_QUOTE,
     said: "She told me the tree's effect on the soil fades once it is gone, and how fast depends on rain, soil type and the microbes in the soil. She said more research is needed.",
     changed: "a tree of heaven result now has a note under its native swaps: take the dead wood off the spot, let chipped wood sit somewhere else before you use it as mulch, and know that the timing is still being studied. Her words are in the note, on the site and in the extension.",
-    link: { ...HUEBNER_STUDY, label: "Her study: soil under decomposing tree of heaven wood likely holds back some newly seeded plants for at least 18 months (Invasive Plant Science and Management, 2025)" },
+    link: HUEBNER_STUDY,
   },
   {
     id: "ufifas",
