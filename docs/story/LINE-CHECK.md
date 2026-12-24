@@ -239,7 +239,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 111 | 114 | The app, the audit page and this write-up name no shop. | Checked: no shop name in `public/data/audit-public.json` or this file; `tests/data-page.test.ts:145` | kept |
 | 112 | 114 | The anonymized counts are in the repo (`public/data/audit-public.json`); the crawler and audit scripts live in my separate data folder. | `public/data/audit-public.json`; the folder is outside this repo | kept |
 | 113 | 116 | **Tests.** | Heading or label, no claim | kept |
-| 114 | 116 | More than 550 automated tests (Vitest), including tests for bugs the reviews found. | 832 passed in 40 files in the ck7 030 run; `tests/review-050.test.ts` has the review bugs | kept |
+| 114 | 116 | More than 550 automated tests (Vitest), including tests for bugs the reviews found. | 840 passed in 41 files in the ck7 040 run; `tests/review-050.test.ts` has the review bugs | kept |
 | 115 | 118 | **No AI runs in the app or the extension.** | Heading or label, no claim | kept |
 | 116 | 118 | Code makes every match and every verdict. | `lib/match.ts`, `lib/verdict.ts:30`; no model call in `app/`, `lib/` or `extension/` | kept |
 | 117 | 118 | (The shop audit's name reader has an optional Claude step; it was off for the 67-vs-12 test below.) | `public/benchmark/resolver-heldout.json` (`mode` is rules only); `scripts/benchmark/README.md` | kept |
@@ -712,5 +712,6 @@ Cal-IPC says its watch plants "are not currently invasive in California", so the
 | README line 17 | A council list is called advice, not a law | The same, and a plant that is only on California's watch list is called that |
 | /method | No line about the watch list | One line on what it means and that 76 plants aren't counted; the coverage note says so too |
 | Q&A | 20 questions | 21: why watch-list plants aren't counted |
+| Test totals | 832 in 40 files | 840 in 41 files (`tests/california-count.test.ts`) |
 
 Not changed: video line 10 ("butterfly bush is on an advice list, not a law"). A watch list is advice, so it's still true.

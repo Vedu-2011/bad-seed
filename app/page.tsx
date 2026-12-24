@@ -60,7 +60,7 @@ export default function Home() {
           <article className="hm-record" data-tilt>
             {h.demo.plate && <img src={`/clips/plates/${h.demo.plate}.webp`} alt={`Drawing of ${h.demo.plant} with its flowers and seed pods`} width={600} height={800} loading="lazy" />}
             <div>
-              <h2>{h.demo.plant} is one of them.</h2>
+              <h2>{h.demo.plant} is one of the {n}.</h2>
               <p>{h.demo.reason}</p>
               {h.demo.source && <p><a href={h.demo.source.source_url} target="_blank" rel="noreferrer">{h.demo.source.list_name}</a></p>}
               <p>I checked it {h.checkedOn}{h.isSample ? " (SAMPLE data)" : ""}. <a href="/method#sources">How I got this</a></p>
