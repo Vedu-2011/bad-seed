@@ -12,6 +12,8 @@ import type { NameIndex } from "@/lib/match";
 
 const HOME_STATE = "CA";
 const PREVIEW_FIRST = "Scotch broom";
+/** The native plant I have an old drawing of. */
+export const PICTURED_NATIVE = "western azalea";
 const flagged = (v: Verdict) => v.rung === "BAN" || v.rung === "LAW";
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -54,8 +56,14 @@ export function homeData() {
     .map((p) => ({ name: p.name, file: p.file, law: flagged(p.v), reason: p.v.reason, words: flagged(p.v) ? "Law: noxious weed list" : p.v.top?.watch ? `Advice: ${adviceList(p.v.top)}` : "Advice: invasive plant list", href: resultHref(p.name) }));
   /** The sample button's answers: the normal check of the sample garden, in the result page's own words. */
   const sample = checkList(SAMPLE_GARDEN, HOME_STATE).items.map(({ v: a }) => ({ name: cap(a.input_text), words: chipWords(a, today), icon: RUNG_ICON[a.rung], tone: toneOf(a) }));
+  /** What to plant instead of each flagged plant in the sample garden: one of the checker's own swaps. The plant drawn further down the page gets the swap drawn with it. */
+  const instead = Object.fromEntries(checkList(SAMPLE_GARDEN, HOME_STATE).items.flatMap(({ v: a, swaps }) => {
+    const pictured = a.input_text === plant ? swaps?.find((s) => s.common.toLowerCase() === PICTURED_NATIVE) : undefined;
+    const pick = pictured ?? swaps?.[0];
+    return pick ? [[cap(a.input_text), cap(pick.common)]] : [];
+  }));
   return {
-    sample, stats, total, ...splitFor(b, HOME_STATE, today), stateName: stats[HOME_STATE].name, state: HOME_STATE,
+    instead, sample, stats, total, ...splitFor(b, HOME_STATE, today), stateName: stats[HOME_STATE].name, state: HOME_STATE,
     checkedOn: stats[HOME_STATE].checked, isSample: b.is_sample, packets,
     demo: {
       plant, href: resultHref(plant), kind: kindFor(v.result), headline: RUNG_LABEL[v.rung](v.state, v.top), reason: v.reason,

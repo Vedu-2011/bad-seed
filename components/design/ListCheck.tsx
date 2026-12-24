@@ -5,6 +5,8 @@ import s from "../verdict/verdict.module.css";
 export interface SampleAnswer { name: string; words: string; icon: string; tone: "bad" | "warn" | "info" | "ok" | "na" }
 interface Props {
   answers: SampleAnswer[];
+  /** plant name -> a native plant the checker offers in its place */
+  instead: Record<string, string>;
   stateName: string;
   /** the same garden on the full check page */
   href: string;
@@ -21,7 +23,7 @@ const IN_VIEW = 0.5;
  * page opened lower down). Only when the list is still below the screen does the script hide the answers, then play the check once
  * when half the list is in view. The first screen's button plays it again.
  */
-export function ListCheck({ answers, stateName, href }: Props) {
+export function ListCheck({ answers, instead, stateName, href }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [run, setRun] = useState<Run>("done");
 
@@ -56,6 +58,7 @@ export function ListCheck({ answers, stateName, href }: Props) {
             <li key={a.name} data-tone={a.tone} style={{ "--i": i } as React.CSSProperties}>
               <strong>{a.name}</strong>
               <span className={`${s.chip} ${s[a.tone]}`}><span aria-hidden="true">{a.icon}</span>{a.words}</span>
+              {instead[a.name] && <span className="hm-instead">Plant instead: <b>{instead[a.name]}</b></span>}
             </li>
           ))}
         </ol>

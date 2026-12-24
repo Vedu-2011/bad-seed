@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import Home from "@/app/page";
 import { SAMPLE_GARDEN, homeData, sampleGardenHref } from "@/app/home-data";
+import { AUDIT } from "@/lib/audit";
 import { checkList } from "@/lib/check";
 import { dateWords } from "@/lib/copy";
 import { chipWords, todayISO } from "@/lib/dates";
@@ -112,6 +113,21 @@ describe("the answers the sample button shows on the page", () => {
   });
 });
 
+describe("the plants named instead", () => {
+  it("are real swaps the checker offers for that plant, and are on the page", () => {
+    const items = checkList(SAMPLE_GARDEN, h.state).items;
+    expect(Object.keys(h.instead).length).toBeGreaterThan(0);
+    for (const [name, native] of Object.entries(h.instead)) {
+      const item = items.find((i) => i.v.input_text.toLowerCase() === name.toLowerCase());
+      expect(item?.swaps?.map((s) => s.common.toLowerCase())).toContain(native.toLowerCase());
+      expect(words(page)).toContain(`Plant instead: ${native}`);
+    }
+  });
+  it("quotes the shop audit's own numbers and sentence", () => {
+    expect(words(page)).toContain(`${AUDIT.found} of ${AUDIT.of} listings leave open a state that bans selling the plant`);
+  });
+});
+
 describe("the packets", () => {
   it("each have a small drawing for phones", () => { for (const k of h.packets) expect(readFileSync(`public/clips/plates-clean/${k.file}-s.webp`).length).toBeGreaterThan(5000); });
 });
@@ -149,7 +165,7 @@ describe("the card picture", () => {
     entries.forEach((e, i) => expect(sources[i]).toMatch(new RegExp(`Source: ${esc(e.list_name)}, ${esc(dateWords(e))}$`)));
   });
 
-  it("has the size the page says, and is the top of the whole card at the same width, cut under the reason", () => {
+  it("has the size the page says, and is the top of the whole card at the same width, cut under the verdict", () => {
     const top = webpSize(readFileSync("public/clips/card-top.webp")), full = webpSize(readFileSync("public/clips/card-full.webp"));
     expect(top).toEqual(shot.top);
     expect(full).toEqual({ width: shot.full.width, height: shot.full.height });

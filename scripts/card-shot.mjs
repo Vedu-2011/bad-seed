@@ -1,6 +1,6 @@
 // The home page's hero picture: a real screenshot of the extension's card on the made-up demo shop.
 // Loads the extension from public/bad-seed-extension.zip in Playwright's own Chromium, presses "Check this page", and crops the picture.
-// Writes public/clips/card-top.webp (the card from its top edge down to the reason, used on the home page), card-full.webp (the whole card), card-wide.webp, card-phone.webp and public/clips/card-shot.json (the words that were on the card).
+// Writes public/clips/card-top.webp (the card from its top edge down to the verdict, used on the home page) and card-top-s.webp (the same picture at the size a laptop shows it, so the browser doesn't blur it), card-full.webp (the whole card), card-wide.webp, card-phone.webp and public/clips/card-shot.json (the words that were on the card).
 // Rerun it after the card, the lists or the demo shop change; tests/first-screen.test.ts fails when the picture is out of date.
 // usage: PW=<folder with playwright in node_modules> node scripts/card-shot.mjs http://localhost:3063
 import { createRequire } from "node:module";
@@ -12,7 +12,7 @@ import sharp from "sharp";
 const need = createRequire(path.join(process.env.PW ?? process.cwd(), "package.json"));
 const { chromium } = need("playwright");
 const BASE = process.argv[2];
-const PLANT = "scotch-broom", STATE = "CA", SCALE = 3, REASON = "It is on California's", PAD = 16, GAP = 5; // GAP: the card leaves 6 px between its boxes
+const PLANT = "scotch-broom", STATE = "CA", SCALE = 3, REASON = "It is on California's", PAD = 16, GAP = 5, LAPTOP_WIDTH = 525; // GAP: the card leaves 6 px between its boxes
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bs-card-"));
 const ext = path.join(tmp, "ext");
@@ -58,18 +58,16 @@ try {
   const phone = await crop(box.x, box.y, box.x + box.width, sources[0] + GAP, "card-phone.webp");
   // full: the whole card, top to bottom, nothing cut (the pilot home page lays it over the plate; its corners are rounded there in CSS).
   const full = await crop(box.x, box.y, box.x + box.width, box.y + box.height, "card-full.webp");
-  // top: the same picture cut straight across in the empty gap between the reason and the first list, so no line of text is cut.
+  // top: the same picture cut straight across in the empty gap between the verdict and the reason under it, so no line of text is cut.
   const cut = await card.evaluate((c, words) => {
     const boxes = Array.from(c.children).filter((e) => e.getBoundingClientRect().height > 0);
     const reason = boxes.findIndex((e) => e.textContent.trim().startsWith(words));
-    const next = boxes[reason + 1];
-    if (reason < 0 || !next) return null;
-    const range = document.createRange();
-    range.selectNodeContents(boxes[reason]);
-    return { from: range.getBoundingClientRect().bottom, to: next.getBoundingClientRect().top };
+    if (reason < 1) return null;
+    return { from: boxes[reason - 1].getBoundingClientRect().bottom, to: boxes[reason].getBoundingClientRect().top };
   }, REASON);
-  if (!cut || cut.to <= cut.from) throw new Error("No empty gap under the card's reason line, so no clean crop.");
-  const top = await crop(box.x, box.y, box.x + box.width, Math.floor(cut.to) - 1, "card-top.webp", 95);
+  if (!cut || cut.to <= cut.from) throw new Error("No empty gap under the card's verdict, so no clean crop.");
+  const top = await crop(box.x, box.y, box.x + box.width, Math.floor(cut.to), "card-top.webp", 95);
+  await sharp("public/clips/card-top.webp").resize({ width: LAPTOP_WIDTH }).webp({ quality: 95 }).toFile("public/clips/card-top-s.webp");
   const radius = await card.evaluate((c) => getComputedStyle(c.shadowRoot?.querySelector(".bs-root") ?? c).borderTopLeftRadius);
   const words = await card.evaluate((c) => { const k = c.cloneNode(true); k.querySelectorAll("select, button").forEach((e) => e.remove()); return Array.from(k.children, (e) => e.textContent.replace(/\s+/g, " ").trim()).filter(Boolean); });
   const size = ({ width, height }) => ({ width, height });

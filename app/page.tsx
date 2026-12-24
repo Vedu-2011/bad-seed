@@ -2,16 +2,17 @@ import { CheckForm } from "@/components/design/Hero";
 import { HeroTry } from "@/components/design/HeroTry";
 import { ListCheck } from "@/components/design/ListCheck";
 import { PacketShelf } from "@/components/design/PacketShelf";
+import { AUDIT } from "@/lib/audit";
 import { DEMO_PLANTS, SAMPLE_PRICE } from "@/lib/demo-shop";
-import { SAMPLE_GARDEN, homeData, sampleGardenHref } from "./home-data";
+import { PICTURED_NATIVE, SAMPLE_GARDEN, homeData, sampleGardenHref } from "./home-data";
 import shot from "@/public/clips/card-shot.json";
 import "./home.css";
 
 const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const TRY_ID = "try";
-/** The native plant I have an old drawing of. */
-const PICTURED_NATIVE = "western azalea";
+/** One plant of each kind, shown under the law or advice line. */
+const EXAMPLES = ["Giant reed", "English ivy"];
 
 /*
  * Home page, "the middle" (docs/design/PILOT-MIDDLE.md): one 12-column grid (.g) down the whole page, five type sizes, four color fields.
@@ -49,7 +50,7 @@ export default function Home() {
                 <p className="hm-shop-item"><span>{shopPlant.name}</span> <span>{shopPlant.price} ({SAMPLE_PRICE})</span></p>
                 <img src={`/clips/plates-clean/${shopPlant.slug}.webp`} alt="" width={900} height={1473} fetchPriority="high" />
               </div>
-              <img className="hm-card-shot" src="/clips/card-top.webp" alt={`The top of the Bad Seed card on a shop page. It says: ${h.demo.plant}. ${h.demo.headline}. ${h.demo.reason}`} width={shot.top.width} height={shot.top.height} fetchPriority="high" />
+              <img className="hm-card-shot" src="/clips/card-top.webp" srcSet={`/clips/card-top-s.webp 525w, /clips/card-top.webp ${shot.top.width}w`} sizes="(min-width:768px) 525px, 92vw" alt={`The top of the Bad Seed card on a shop page. It says: ${h.demo.plant}. ${h.demo.headline}.`} width={shot.top.width} height={shot.top.height} fetchPriority="high" />
             </div>
             <figcaption>My Chrome extension on a made-up shop page. Drawing: Otto Wilhelm Thomé, 1885.</figcaption>
           </figure>
@@ -66,7 +67,7 @@ export default function Home() {
           <div className="hm-tool">
             <CheckForm stats={h.stats} defaultState={h.state} defaultList={SAMPLE_GARDEN} isSample={h.isSample} />
             <div className="hm-answers" id={TRY_ID}>
-              <ListCheck answers={h.sample} stateName={h.stateName} href={sampleGardenHref} />
+              <ListCheck answers={h.sample} instead={h.instead} stateName={h.stateName} href={sampleGardenHref} />
             </div>
           </div>
         </div>
@@ -79,6 +80,7 @@ export default function Home() {
             <h2 id="say-h" className="hm-big">
               Some of those lists are <span className="hm-mark is-law">law.</span> Some are <span className="hm-mark is-advice">advice.</span> I tell you which.
             </h2>
+            <ul className="hm-eg">{h.packets.filter((p) => EXAMPLES.includes(p.name)).map((p) => <li key={p.file} className={p.law ? "is-law" : "is-advice"}><strong>{p.name}</strong> {p.reason}</li>)}</ul>
             <p className="hm-proof">{h.stateName}&apos;s lists checked {h.checkedOn}{h.isSample ? " (SAMPLE data)" : ""}. <a href="/method#sources">How I got this</a> <a href="#check">Not in {h.stateName}? Pick your state</a></p>
             <p className="hm-left-out">I left out {h.watchOnly} plants that are only named on a watch list.</p>
           </div>
@@ -97,7 +99,10 @@ export default function Home() {
       {/* 4. Which ones: real answers, as seed packets. One leads, the rest sit around it */}
       <section className="hm-row" aria-labelledby="row-h">
         <div className="g">
-          <h2 id="row-h">{COUNT_WORDS[h.packets.length]} pretty plants. Every one is on a list.</h2>
+          <div className="hm-row-head">
+            <h2 id="row-h">{COUNT_WORDS[h.packets.length]} pretty plants. Every one is on a list.</h2>
+            <p className="hm-lead">I read shop pages too. {AUDIT.found} of {AUDIT.of} listings leave open a state that bans selling the plant. <a href="/audit">See the shop audit</a></p>
+          </div>
           <PacketShelf total={h.packets.length}>
             {h.packets.map((p, i) => (
               <li key={p.file} className={i === 0 ? "is-lead" : undefined}>
@@ -117,11 +122,9 @@ export default function Home() {
       {/* 5. What to plant instead */}
       <section className="hm-act" aria-labelledby="act-h">
         <div className="g">
-          <div className="hm-native">
+          <div className="hm-native-head">
             <h2 id="act-h">Then plant a native one.</h2>
             <p className="hm-lead">Paste your list and I swap each plant I flag for one USDA lists as native to your state, when I have one.</p>
-            <ul>{h.demo.swaps.map((s) => <li key={s.symbol}><a href={s.url} target="_blank" rel="noreferrer">{cap(s.common)}</a></li>)}</ul>
-            <p className="hm-swap-note">Native to {h.stateName}, from USDA PLANTS</p>
           </div>
           {pictured && (
             <figure className="hm-swap">
@@ -139,14 +142,21 @@ export default function Home() {
               <figcaption>Azalea drawing: Flore des Serres, vol. 14, public domain.</figcaption>
             </figure>
           )}
+          <div className="hm-native">
+            <h3>In place of {h.demo.plant}</h3>
+            <ul>{h.demo.swaps.map((s) => <li key={s.symbol}><a href={s.url} target="_blank" rel="noreferrer">{cap(s.common)}</a></li>)}</ul>
+            <p className="hm-swap-note">Native to {h.stateName}, from USDA PLANTS</p>
+          </div>
         </div>
       </section>
 
       {/* 6. Your turn: the list up the page, or the extension at the shop */}
       <section className="hm-close" aria-labelledby="close-h">
         <div className="g">
+          <h2 id="close-h">Check before you plant.</h2>
           <div className="hm-close-list">
-            <h2 id="close-h">Check before you plant.</h2>
+            <h3>Got a list?</h3>
+            <p>Paste it, and every plant on it gets an answer.</p>
             <p className="hm-act-go"><a className="btn" href="#check">Check my list</a></p>
           </div>
           <div className="hm-ext">
