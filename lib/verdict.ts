@@ -1,6 +1,6 @@
 import type { DataBundle, ListEntry, NameMatch, NoteLink, Rung, Taxon, Verdict, VerdictResult } from "./schema";
 import { matchName, indexFor, printsKind, type NameIndex } from "./match";
-import { effectOf, formatAsOf, isSeedOnly, phaseInFor, rungWords, EXEMPTIONS_MAY_APPLY } from "./copy";
+import { citesRule, effectOf, formatAsOf, isSeedOnly, phaseInFor, rungWords, EXEMPTIONS_MAY_APPLY } from "./copy";
 import { normalizeKey, type TwoReadings } from "./clean";
 import { dateSentence, stillListed, todayISO } from "./dates";
 import { stateName } from "./states";
@@ -78,7 +78,9 @@ function reasonFor(rung: Rung, name: string, state: string, top: ListEntry | nul
     case "LAW": return top!.state === "US" ? "It is on the federal noxious weed list, which applies in every state." : `It is on ${st}'s noxious weed list, which is law.`;
     case "VAR": return `${top!.state === "US" ? "The federal" : `${st}'s`} noxious weed list names only some kinds of ${name}, so ${EXEMPTIONS_MAY_APPLY}.`;
     case "REG": return `${st} allows it with rules.`;
-    case "ADV": return top!.variety_only ? `${st}'s invasive list names only some kinds of ${name}. That is advice, not a law.` : `${st}'s invasive list names it. That is advice, not a law.`;
+    case "ADV":
+      if (citesRule(top!)) return `${st}'s invasive list names it. The list is advice, but the same page says a state rule covers this plant.`;
+      return top!.variety_only ? `${st}'s invasive list names only some kinds of ${name}. That is advice, not a law.` : `${st}'s invasive list names it. That is advice, not a law.`;
     case "NL": return loaded
       ? `${name} is not on any list I have for ${st}. ${NOT_A_GUARANTEE}`
       : `${name} is not on the federal noxious weed list, but it can still be on ${st}'s own lists, which I haven't loaded yet. ${NOT_A_GUARANTEE}`;
