@@ -1,17 +1,22 @@
 {
   "plant": "scotch-broom",
   "state": "CA",
+  "scale": 3,
+  "top": {
+    "width": 1080,
+    "height": 536
+  },
   "wide": {
-    "width": 1660,
-    "height": 774
+    "width": 2490,
+    "height": 1161
   },
   "phone": {
-    "width": 720,
-    "height": 543
+    "width": 1080,
+    "height": 815
   },
   "full": {
-    "width": 720,
-    "height": 1185,
+    "width": 1080,
+    "height": 1778,
     "radius": 14
   },
   "words": [
