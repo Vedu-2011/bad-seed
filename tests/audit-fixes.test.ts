@@ -49,6 +49,27 @@ describe("wrong matches", () => {
     expect(v("Viburnum plicatum", "MD").reason).toContain("only some kinds");
   });
 
+  // 7 CFR 360.200 names Prosopis articulata. USDA files that name under velvet mesquite, a different tree that grows wild in Arizona.
+  it("the federal law's Prosopis articulata is not velvet mesquite", () => {
+    const states = ["US", "PA", "GA", "NC", "WV", "VT"];
+    for (const st of states) {
+      const rows = bundle.entries.filter((e) => e.state === st && e.listed_as?.startsWith("Prosopis articulata"));
+      expect(rows.map((e) => e.usda_symbol), st).toEqual(["x-prosopis-articulata"]);
+    }
+    expect(bundle.entries.filter((e) => e.usda_symbol === "PRVE")).toEqual([]);
+    for (const name of ["velvet mesquite", "Prosopis velutina", "Neltuma velutina", "Prosopis juliflora var. velutina", "Velvet Mesquite 15 Gal."]) {
+      for (const st of ["AZ", "CA", "TX", "PA", "GA", "NC", "WV", "VT"]) {
+        expect(v(name, st), `${name} ${st}`).toMatchObject({ name: "Prosopis velutina", rung: "NL" });
+      }
+    }
+    for (const name of ["Prosopis articulata", "Prosopis juliflora var. articulata"]) {
+      for (const st of ["AZ", "CA", "TX", "GA", "NC", "WV", "VT"]) expect(v(name, st), `${name} ${st}`).toMatchObject({ name: "Prosopis articulata", rung: "LAW" });
+      expect(v(name, "PA").rung).toBe("BAN");
+    }
+    expect(v("mesquite", "TX").rung).toBe("VAR"); // the bare name still says only some kinds are listed
+    expect(hasUsdaPage("x-prosopis-articulata")).toBe(false);
+  });
+
   // USDA files Eucalyptus cladocalyx under Syzygium nervosum, a different tree. Cal-IPC lists the eucalyptus.
   it("sugargum is Eucalyptus cladocalyx, on California's watch list, and never Syzygium nervosum", () => {
     for (const name of ["sugargum", "Sugar gum", "Eucalyptus cladocalyx", "Sugargum 5 Gal."]) {

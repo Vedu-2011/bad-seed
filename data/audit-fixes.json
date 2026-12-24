@@ -42,10 +42,12 @@
     {"id": "x-celastrus-loeseneri", "accepted_name": "Celastrus loeseneri", "synonyms": ["Celastrus rosthornianus"], "common_names": ["Asian loeseneri bittersweet"]},
     {"id": "x-ternstroemia-gymnanthera", "accepted_name": "Ternstroemia gymnanthera", "synonyms": [], "common_names": []},
     {"id": "x-orobanche-cumana", "accepted_name": "Orobanche cumana", "synonyms": [], "common_names": ["sunflower broomrape"]},
-    {"id": "x-eucalyptus-cladocalyx", "accepted_name": "Eucalyptus cladocalyx", "synonyms": [], "common_names": ["sugargum", "sugar gum"]}
+    {"id": "x-eucalyptus-cladocalyx", "accepted_name": "Eucalyptus cladocalyx", "synonyms": [], "common_names": ["sugargum", "sugar gum"]},
+    {"id": "x-prosopis-articulata", "accepted_name": "Prosopis articulata", "synonyms": ["Prosopis juliflora var. articulata"], "common_names": []}
   ],
   "names": {
     "SYNE2": {"drop": ["Eucalyptus cladocalyx", "sugargum"]},
+    "PRVE": {"drop": ["Prosopis articulata", "Prosopis juliflora var. articulata"]},
     "HIPI2": {"commons": ["kingdevil"]},
     "SOLAN": {"drop": ["nightshade"]},
     "x-undaria-pinnatifida": {"drop": ["wakame"]},
@@ -118,7 +120,13 @@
     {"state": "WA", "list_name": "Washington Invasive Species Council Priority Species", "symbol": "SPPA", "set": {"limits": ["The page says “There are four species present in Washington; all are listed as Class A noxious weeds.” It doesn’t name this one. The state’s noxious weed list does."]}},
     {"state": "WI", "list_name": "Wisconsin NR 40 Invasive Plant List", "symbol": "MYSP2", "set": {"limits": []}},
     {"state": "IN", "list_name": "Indiana Invasive Species Council Official Invasive Plant List", "symbol": "MISCA", "set": {"usda_symbol": "MIGI2", "limits": [], "one_kind": null, "variety_only": null}},
-    {"state": "CA", "list_name": "Cal-IPC Inventory and Watch List", "symbol": "SYNE2", "set": {"usda_symbol": "x-eucalyptus-cladocalyx"}}
+    {"state": "CA", "list_name": "Cal-IPC Inventory and Watch List", "symbol": "SYNE2", "set": {"usda_symbol": "x-eucalyptus-cladocalyx"}},
+    {"state": "US", "list_name": "7 CFR § 360.200 — Designation of noxious weeds", "symbol": "PRVE", "set": {"usda_symbol": "x-prosopis-articulata"}},
+    {"state": "PA", "list_name": "Pennsylvania Controlled Plant and Noxious Weed Lists", "symbol": "PRVE", "set": {"usda_symbol": "x-prosopis-articulata"}},
+    {"state": "GA", "list_name": "Georgia Rule 40-12-4-.01 Noxious Weed Seeds", "symbol": "PRVE", "set": {"usda_symbol": "x-prosopis-articulata"}},
+    {"state": "NC", "list_name": "North Carolina Plant Industry Noxious Weeds List", "symbol": "PRVE", "set": {"usda_symbol": "x-prosopis-articulata"}},
+    {"state": "WV", "list_name": "West Virginia 61 CSR 14A Federal Noxious Weed List, Appendix A", "symbol": "PRVE", "set": {"usda_symbol": "x-prosopis-articulata"}},
+    {"state": "VT", "list_name": "Vermont Regulated Introduced Plant Species Quarantine List", "symbol": "PRVE", "set": {"usda_symbol": "x-prosopis-articulata"}}
   ],
   "drop": [
     {"state": "IA", "list_name": "Iowa DNR Forest Invasive Species Guide", "symbol": "DIERV", "why": "The page prints Bush Honeysuckle next to Diervilla, a native plant. Iowa's Lonicera row covers bush honeysuckle."},
