@@ -4,11 +4,13 @@
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path';
 import { numbers, ROOT, REPO } from './numbers.mjs';
 const { chromium }=createRequire(path.join(process.env.PW??path.resolve(ROOT,'../../../CodeTheCure'),'package.json'))('playwright');
-const N=await numbers(), A=N.audit, OUT=ROOT+'/out3'; fs.mkdirSync(OUT,{recursive:true});
+const N=await numbers(), A=N.audit, OUT=ROOT+(process.env.HEAD==='B'?'/out3/option-b':'/out3'); fs.mkdirSync(OUT,{recursive:true});
 const F=(n)=>'file://'+ROOT+'/fonts/'+n, R=(n)=>'file://'+ROOT+'/raw3/'+n+'.png';
 const size=(n)=>{const b=fs.readFileSync(`${ROOT}/raw3/${n}.png`);return [b.readUInt32BE(16),b.readUInt32BE(20)];};
 const CUT=JSON.parse(fs.readFileSync(ROOT+'/raw3/cuts.json','utf8'));
 const readOn=new Date(A.read+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+// The headline. A counts every plant on any list. B leaves out the plants that are only on Cal-IPC's watch list. HEAD=B node scripts/make3.mjs (captions3.mjs takes HEAD too)
+const HEAD=N.headline;
 const CSS=`
 @font-face{font-family:Bric;src:url(${F('bricolage-latin.woff2')});font-weight:200 800;font-stretch:75% 100%}
 @font-face{font-family:Hank;src:url(${F('hanken-latin.woff2')});font-weight:100 900}
@@ -41,11 +43,11 @@ const LAW='#FF5A36', ADVICE='#F0D27A', GOLD='#F2C230', DIM='#2C7A52', PAPER='#F1
 const name=(l,t)=>`<div class="chip t" style="left:${l}px;top:${t}px"><div class=dot></div>Bad Seed</div>`;
 const cards={
  thumbnail:page(crop('thumbshop',[372,0,448,620],756,136,524,'border-radius:26px;transform:rotate(-3deg)')
-  +T('num',184,150,560,N.plants,'font-size:380px')
-  +T('h',190,478,540,`plants listed noxious or invasive in ${N.stateName}. <b>Is one in your cart?</b>`,'font-size:62px')+name(190,790)),
+  +T('num',184,150,560,HEAD.n,'font-size:380px')
+  +T('h',190,478,540,`${HEAD.short} <b>Is one in your cart?</b>`,'font-size:60px')+name(190,790)),
  'card-01':page(`<img src="file://${REPO}/public/clips/pod.webp" style="position:absolute;left:700px;top:130px;width:880px">`
-  +T('num',182,140,700,N.plants)
-  +T('h',192,492,1110,`plants are on a noxious or invasive plant list in ${N.stateName}.<br><b>Is one in your cart?</b>`,'font-size:88px;line-height:1')+name(192,800),'gold'),
+  +T('num',182,140,700,HEAD.n)
+  +T('h',192,492,1110,`${HEAD.long}<br><b>Is one in your cart?</b>`,'font-size:88px;line-height:1')+name(192,800),'gold'),
  'card-02':page(T('h',188,125,1124,'The answer shows up on the shop page, <b>next to the plant.</b>','font-size:64px')+crop('shop',whole('shop'),188,275,1124)),
  'card-03':page(T('h',188,125,1124,'Same tree for sale. Pick Pennsylvania <b>and it quotes the sale ban.</b>','font-size:64px')
   +crop('card-ca',[0,0,360,CUT['card-ca']+5],188,288,526)+crop('card-pa',[0,0,360,CUT['card-pa']+5],786,288,526)
@@ -53,9 +55,10 @@ const cards={
  'card-04':page(T('h',188,125,1124,'Click Fix my cart and a listed plant is swapped <b>for a native one, when I have one.</b>','font-size:64px')
   +crop('fixcart',whole('fixcart'),188,285,940)+T('sm',188,762,1124,'If I have no swap, I take the plant out and say so. “Native” means USDA lists the plant as native to your state. You copy the new list; Bad Seed never touches the shop’s cart.')),
  'card-05':page(T('h',188,125,1124,`Some of the ${N.plants} are on a law list. <b>Some are only advice.</b> I keep them apart.`,'font-size:64px')
-  +T('num',184,302,400,N.caLaw,`font-size:190px;color:${LAW}`)+`<div class="tag t" style="left:188px;top:470px;background:${LAW}">On a noxious weed list, which is law</div>`
-  +T('num',774,302,400,N.caAdvice,`font-size:190px;color:${ADVICE}`)+`<div class="tag t" style="left:778px;top:470px;background:${ADVICE}">On an advice list, not a law</div>`
-  +seeds(188,548,23,15,19,8,[[N.caLaw,LAW]])+seeds(778,548,23,15,19,8,[[N.caAdvice,ADVICE]])),
+  +T('num',184,290,400,N.caLaw,`font-size:190px;color:${LAW}`)+`<div class="tag t" style="left:188px;top:455px;background:${LAW}">On a noxious weed list, which is law</div>`
+  +T('num',774,290,400,N.caAdvice,`font-size:190px;color:${ADVICE}`)+`<div class="tag t" style="left:778px;top:455px;background:${ADVICE}">On an advice list, not a law</div>`
+  +seeds(188,526,26,13,17,7.5,[[N.caLaw,LAW]])+seeds(778,526,26,13,17,7.5,[[N.caAdvice-N.watchOnly,ADVICE],[N.watchOnly,'#8C8B55']])
+  +T('sm',778,808,534,`The ${N.watchOnly} darker seeds are only on a watch list: high risk, but not invasive in ${N.stateName} yet.`,'font-size:25px;line-height:1.25')),
  'card-06':page(T('h',188,150,560,'Report a listing <b>in your own email.</b>','font-size:76px')
   +T('sm',188,350,560,'For a plant on a law list, Bad Seed writes a draft with the plant, the list and the page. In California, Oregon and Washington it also fills in the state office’s email.<br><br>You change it and send it. Bad Seed never sends anything.')
   +crop('report',[0,CUT.report-6,328,size('report')[1]/3-CUT.report+6],868,132,444)),
@@ -68,7 +71,7 @@ const cards={
   +[[N.realTitles,188,'real shop titles'],[N.madeUpTitles,778,'made-up titles']].map(([s,l,what])=>T('sm',l,285,534,`<b>${s.total} ${what}</b>`,'font-size:32px')
    +seeds(l,342,20,16,22,10.4,[[s.right,GOLD],[s.wrong,LAW],[s.cantTell,DIM]])
    +[[s.right,'right',GOLD],[s.wrong,'wrong',LAW],[s.cantTell,'can’t tell','#B4CBB6']].map(([n,w,c],i)=>T('num',l+[0,170,330][i],545,170,n,`font-size:120px;color:${c}`)+T('sm',l+[0,170,330][i]+2,652,190,w)).join('')).join('')
-  +T('sm',188,735,1124,`On the real titles, ${N.realTitles.missed} of the ${N.realTitles.cantTell} “can’t tell” were plants it missed. This is the paste box’s reader, run once, scored against answers an AI wrote. The made-up set isn’t a clean test: I’d seen another reader’s mistakes on it.`,'font-size:28px')),
+  +T('sm',188,735,1124,`This is the paste box’s reader. On the real titles, ${N.realTitles.missed} of the ${N.realTitles.cantTell} “can’t tell” were plants it missed. I ran those once, before my latest list fixes. An AI wrote the answers. The made-up set isn’t a clean test: I’d seen another reader’s mistakes on it.`,'font-size:28px')),
  'card-09':page(T('sm',188,135,1124,'I asked a plant scientist where and when to plant after cutting down a tree of heaven.',`color:${GOLD};font-weight:700;font-size:28px;white-space:nowrap`)
   +T('h',188,205,610,'“Tree of heaven does release some allelopathic compounds as a living tree, but if the tree is removed from the site, its impact (from any decomposing wood) will decrease.”','font-size:45px;line-height:1.12;font-stretch:88%;font-weight:700;text-wrap:pretty')
   +T('sm',188,590,600,'<b>Dr. Cynthia Huebner</b><br>Research Botanist, USDA Forest Service, Northern Research Station')

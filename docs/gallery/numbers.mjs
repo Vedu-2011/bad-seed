@@ -29,6 +29,12 @@ export async function numbers(){
   const law=new Set(caRows.filter((e)=>app.effectOf(e)!=='advisory').map((e)=>e.usda_symbol));
   const advice=new Set(caRows.map((e)=>e.usda_symbol).filter((x)=>!law.has(x)));
   if(law.size+advice.size!==ca.plants) throw new Error(`law ${law.size} + advice ${advice.size} is not ${ca.plants}`);
+  // plants whose only California listing is Cal-IPC's watch list ("not currently invasive in California"). The app's data drops the rating, so read it from the saved Cal-IPC file.
+  const csv=(t)=>{const o=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++;}else q=false;}else c+=x;}else if(x==='"')q=true;else if(x===','){r.push(c);c='';}else if(x==='\n'){r.push(c);o.push(r);r=[];c='';}else if(x!=='\r')c+=x;}if(c||r.length){r.push(c);o.push(r);}return o;};
+  const [head,...plantsCsv]=csv(fs.readFileSync(path.resolve(ROOT,'../lists/raw/L004.source'),'utf8').replace(/^\uFEFF/,'')); const tidy=(s)=>s.replace(/\s+/g,' ').trim().toLowerCase();
+  const rating=new Map(plantsCsv.filter((r)=>r.length>5).map((r)=>[tidy(r[head.indexOf('Latin binomial')]),r[head.indexOf('Rating')].trim()]));
+  const notWatch=new Set(caRows.filter((e)=>{if(!e.list_name.startsWith('Cal-IPC')) return true; const k=rating.get(tidy(e.listed_as)); if(!k) throw new Error('no Cal-IPC rating for '+e.listed_as); return k!=='Watch';}).map((e)=>e.usda_symbol));
+  const watchOnly=[...advice].filter((x)=>!notWatch.has(x)).length;
   // states where the card quotes a line about sales (same rule as /method)
   const saleBanStates=new Set(b.entries.filter((e)=>e.legal_effect==='sale_ban'&&e.sale_quote).map((e)=>e.state)).size;
   // card 8 footnote. Seed-only list = every row is only about weed seed in seed sold for planting (the app's isSeedOnly).
@@ -50,8 +56,10 @@ export async function numbers(){
     top:{found:top.open_and_sale_ban_in_force,of:top.page_confirms_species},rest:{found:sum(rest,'open_and_sale_ban_in_force'),of:sum(rest,'page_confirms_species'),shops:rest.length,atShops:hit(rest)}};
   if(sum(shops,'page_confirms_species')!==audit.of||sum(shops,'open_and_sale_ban_in_force')!==audit.found||hit(shops)!==audit.atShops||shops.length!==audit.shops) throw new Error('the two audit files disagree');
   return {
-    caLaw:law.size, caAdvice:advice.size, saleBanStates, audit,
+    caLaw:law.size, caAdvice:advice.size, watchOnly, notWatchOnly:law.size+advice.size-watchOnly, saleBanStates, audit,
     realTitles:tally(json('public/benchmark/shop-titles.json').app_reader), madeUpTitles:tally(json('public/benchmark/app-heldout.json').paste_box),
+    headline:process.env.HEAD==='B'?{n:fmt(ca.plants-watchOnly),short:`plants listed noxious or invasive in ${ca.name}.`,long:`plants are listed noxious or invasive in ${ca.name}.`}
+      :{n:fmt(ca.plants),short:`plants on a noxious, invasive or watch list for ${ca.name}.`,long:`plants are on a noxious, invasive or watch list for ${ca.name}.`},
     commit:execFileSync('git',['-C',REPO,'rev-parse','--short','HEAD']).toString().trim(), dataFile:'public-data/live/bundle.json', asOf:b.as_of,
     plants:fmt(ca.plants), stateName:ca.name, caLists:ca.lists,
     rows:fmt(b.entries.length), lists:fmt(allLists.size), plantLists:fmt(plantLists), seedLists:fmt(seedLists), places:app.countStates(states),

@@ -1,17 +1,17 @@
 # Devpost gallery captions
 
-Made by `scripts/captions3.mjs` from the app at commit 5f0b730. Upload in this order. The thumbnail also works as the video thumbnail.
+Made by `scripts/captions3.mjs` from the app at commit 9c331e4. Upload in this order. The thumbnail also works as the video thumbnail.
 The numbers are read from the data; run live3, make3 and captions3 again after the data changes.
 
 ## thumbnail.png
-517 plants are listed noxious or invasive in California. The card is Bad Seed on a made-up demo shop.
+533 plants are on a noxious, invasive or watch list for California. The card is Bad Seed on a made-up demo shop.
 
-- **517**: `public-data/live/bundle.json`: different USDA plants on California's own lists plus the federal one (4 lists). The home page prints it.
+- **533**: `public-data/live/bundle.json`: different USDA plants on California's own lists plus the federal one (4 lists). The home page prints 533. 76 of the 533 are only on Cal-IPC's watch list ("Rating" column of https://www.cal-ipc.org/paf-csv/); 457 without them.
 
 ## card-01.png
-517 plants are on a noxious or invasive plant list in California. Is one in your cart?
+533 plants are on a noxious, invasive or watch list for California. Is one in your cart?
 
-- **517**: same as the thumbnail
+- **533**: same as the thumbnail
 
 ## card-02.png
 Press “Check this page” on a plant page. The card names the lists, with a source for each. This shop is made up.
@@ -30,9 +30,10 @@ Fix my cart: two listed plants out, two USDA-listed California natives in. The p
 - **2 plants**: the app’s own answer for Butterfly bush, Scotch broom and California poppy in California; swaps from `public-data/live/swaps_by_state.json` (USDA PLANTS)
 
 ## card-05.png
-265 of the 517 are on a law list (California’s or the federal one). The other 252 are only on advice lists.
+268 of the 533 are on a law list (California’s or the federal one). The other 265 are only on advice lists.
 
-- **265 and 252**: `public-data/live/bundle.json`: a plant counts as law if any current California or federal row for it is not `advisory`; the rest are advice only. They add up to 517. One seed is one plant.
+- **268 and 265**: `public-data/live/bundle.json`: a plant counts as law if any current California or federal row for it is not `advisory`; the rest are advice only. They add up to 533. One seed is one plant.
+- **76**: plants whose only California listing is rated "Watch" in Cal-IPC’s file, https://www.cal-ipc.org/paf-csv/ (saved copy: `_data/cracklehacks/lists/raw/L004.source`; the live file gave the same count Dec 23, 2026)
 
 ## card-06.png
 Report this listing writes a draft with the plant, the list and the link. You change it and send it yourself.
@@ -48,8 +49,8 @@ Report this listing writes a draft with the plant, the list and the link. You ch
 ## card-08.png
 On 100 real shop titles: 15 right, 1 wrong, 84 “Can’t tell”. 73 of those were plants it missed.
 
-- **15 / 1 / 84**: `public/benchmark/shop-titles.json`, `app_reader`: one run, answers written by AI, no botanist. 73 = `missed_resolvable`. Half the titles were picked because the shop’s text names a listed plant (13 of those 50 right, 2 of the other 50)
-- **64 / 12 / 24**: `public/benchmark/app-heldout.json`, `paste_box`, printed on https://bad-seed.vercel.app/method as set 1 (not a clean test)
+- **15 / 1 / 84**: `public/benchmark/shop-titles.json`, `app_reader`: one run, before the reader’s plant names were last changed, answers written by AI, no botanist. 73 = `missed_resolvable`. Half the titles were picked because the shop’s text names a listed plant (13 of those 50 right, 2 of the other 50)
+- **64 / 14 / 22**: `public/benchmark/app-heldout.json`, `paste_box`, printed on https://bad-seed.vercel.app/method as set 1 (not a clean test)
 
 ## card-09.png
 Dr. Cynthia Huebner answered my question, and I changed the swap note. Study: doi.org/10.1017/inp.2025.10034
@@ -69,8 +70,8 @@ RISCC’s viewer shows more places at once: riscctools.org/regulatory-visualizat
 - **RISCC facts**: https://www.riscctools.org/regulatory-visualization/ (read Dec 23, 2026): pick a state, province or species; regulated lists from the National Plant Board, Invasive.org and CCIPR; its “here” link opens the sheet with the states’ wording
 
 ## card-12.png
-6,150 list rows from 85 lists: the federal one, plus lists for 48 states and Washington, D.C.
+6,317 list rows from 85 lists: the federal one, plus lists for 48 states and Washington, D.C.
 
-- **6,150 rows, 85 lists, 48 states and Washington, D.C.**: `public-data/live/bundle.json`; https://bad-seed.vercel.app/method prints them
+- **6,317 rows, 85 lists, 48 states and Washington, D.C.**: `public-data/live/bundle.json`; https://bad-seed.vercel.app/method prints them
 - **79 and 6**: `public-data/live/bundle.json`: lists with any whole-plant row, and lists only about weed seed
 - **the table**: https://bad-seed.vercel.app/method, “What I check in each state”, first rows
