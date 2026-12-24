@@ -196,16 +196,18 @@ async function shopScene(ctx, name, path, act, fromList = null) {
 const SCENES = {
   // 0:10 — the card appears on the demo shop page by itself, then the cursor reads down the list rows.
   "s2-flag": (ctx) => shopScene(ctx, "s2-flag", "/demo-shop/tree-of-heaven", async (r) => {
+    // The points were picked when the card's top sat at y 131; the card grows upward when its words or buttons do.
+    const up = 131 - (await r.box(CARD)).y;
     await r.until(lineAt(3) + 0.2);
-    await r.moveTo(985, 160, 1000);    // "Bad Seed" at the top of the card
+    await r.moveTo(985, 160 - up, 1000);    // "Bad Seed" at the top of the card
     await r.until(lineAt(4) - 0.1);
-    await r.moveTo(1110, 212, 700);    // the plant's name
+    await r.moveTo(1110, 212 - up, 700);    // the plant's name
     await r.until(lineAt(5) + 0.4);
     await r.toChip(800);               // the red chip
     await r.until(lineAt(5) + 2.4);
-    await r.moveTo(1040, 360, 900);    // CDFA row
+    await r.moveTo(1040, 360 - up, 900);    // CDFA row
     await r.until(lineAt(6) + 0.8);
-    await r.moveTo(1040, 456, 900);    // Cal-IPC row
+    await r.moveTo(1040, 456 - up, 900);    // Cal-IPC row
   }, "Tree of Heaven 5 Gal."),
   // 0:30 — switch the state to Pennsylvania: the verdict and the quoted law change.
   "s3-state": (ctx) => shopScene(ctx, "s3-state", "/demo-shop/tree-of-heaven", async (r, page) => {
