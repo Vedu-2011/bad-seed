@@ -79,15 +79,17 @@ function askAboutSeveral(v: Verdict, plants: string[]): Verdict {
 const strength = (v: Verdict): number => { const at = STRENGTH.indexOf(v.rung); return at < 0 ? STRENGTH.length : at; };
 /**
  * "red maple kudzu live oak": the matcher answers for the live oak and takes the rest for a variety name, so the kudzu is never named.
- * The plants on such a line, when it is sure to be a list or when one of them has a stronger or an unsure answer here.
+ * The plants on such a line, when it is sure to be a list or when one read as the variety has a stronger or an unsure answer here.
  */
 function plantsHidden(v: Verdict, bundle: DataBundle, index: NameIndex, check: NameCheck): string[] {
-  if (v.rung === "CT" || !check.part(v.input_text).variety) return [];
+  const variety = v.rung === "CT" ? null : check.part(v.input_text).variety;
+  if (!variety) return [];
   const sure = runTogether(v.input_text, check);
   if (sure.length > 1) return sure;
   const plants = allPlants(v.input_text, check);
   const stronger = (own: Verdict): boolean => (own.rung === "CT" ? v.rung === "NL" : strength(own) < strength(v)); // "whitetop" alone is a question, so it is one here too
-  return plants.length > 1 && plants.some((p) => stronger(verdictFor(p, v.state, bundle, index))) ? plants : [];
+  const inVariety = (p: string): boolean => ` ${normalizeKey(variety)} `.includes(` ${normalizeKey(p)} `); // never the plant the answer is about
+  return plants.length > 1 && plants.some((p) => inVariety(p) && stronger(verdictFor(p, v.state, bundle, index))) ? plants : [];
 }
 
 /** The verdict with a next step when the line gave no plant or holds several. Any other verdict comes back as it is. */

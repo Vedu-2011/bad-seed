@@ -309,5 +309,7 @@ describe("the second review of the release candidate", () => {
   });
   it("a real variety name in front of a plant keeps its answer", () => {
     expect(check("Pink Cascade Butterfly Bush", "OR")[0].name).toBe("Buddleja davidii");
+    expect(check("Lemon garlic mustard", "WA")[0].name).toBe("Alliaria petiolata"); // lemon is a plant too, but no list has it
+    expect(check("Rose blackberry lily", "WA")[0].rung).toBe("NL");
   });
 });
