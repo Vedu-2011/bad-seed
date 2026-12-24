@@ -150,5 +150,152 @@
         "wrong to wrong": 1
       }
     }
+  },
+  "held_out": {
+    "scored_at_utc": "2026-12-24T06:23:29+00:00",
+    "before_commit": "470ea6be78be616e5b1535f5babf2ccde4b43b5b",
+    "after_commit": "a0cfbbe558723873055ead1d3ff2faf342993838",
+    "titles": 50,
+    "titles_that_name_no_single_plant": 4,
+    "paste_box": {
+      "before": {
+        "right": 6,
+        "wrong": 0,
+        "cant_tell": 44,
+        "range_95": {
+          "right": [
+            0.0562,
+            0.238
+          ],
+          "wrong": [
+            0.0,
+            0.0713
+          ],
+          "cant_tell": [
+            0.762,
+            0.9438
+          ]
+        },
+        "by_group": {
+          "any": {
+            "right": 1,
+            "wrong": 0,
+            "cant_tell": 24
+          },
+          "listed-search": {
+            "right": 5,
+            "wrong": 0,
+            "cant_tell": 20
+          }
+        }
+      },
+      "after": {
+        "right": 14,
+        "wrong": 2,
+        "cant_tell": 34,
+        "range_95": {
+          "right": [
+            0.1747,
+            0.4167
+          ],
+          "wrong": [
+            0.011,
+            0.1346
+          ],
+          "cant_tell": [
+            0.5419,
+            0.7924
+          ]
+        },
+        "by_group": {
+          "any": {
+            "right": 5,
+            "wrong": 1,
+            "cant_tell": 19
+          },
+          "listed-search": {
+            "right": 9,
+            "wrong": 1,
+            "cant_tell": 15
+          }
+        }
+      },
+      "title_by_title": {
+        "cant_tell to cant_tell": 34,
+        "cant_tell to right": 8,
+        "cant_tell to wrong": 2,
+        "right to right": 6
+      }
+    },
+    "extension": {
+      "before": {
+        "right": 6,
+        "wrong": 0,
+        "cant_tell": 44,
+        "range_95": {
+          "right": [
+            0.0562,
+            0.238
+          ],
+          "wrong": [
+            0.0,
+            0.0713
+          ],
+          "cant_tell": [
+            0.762,
+            0.9438
+          ]
+        },
+        "by_group": {
+          "any": {
+            "right": 1,
+            "wrong": 0,
+            "cant_tell": 24
+          },
+          "listed-search": {
+            "right": 5,
+            "wrong": 0,
+            "cant_tell": 20
+          }
+        }
+      },
+      "after": {
+        "right": 9,
+        "wrong": 2,
+        "cant_tell": 39,
+        "range_95": {
+          "right": [
+            0.0977,
+            0.308
+          ],
+          "wrong": [
+            0.011,
+            0.1346
+          ],
+          "cant_tell": [
+            0.6476,
+            0.8725
+          ]
+        },
+        "by_group": {
+          "any": {
+            "right": 1,
+            "wrong": 1,
+            "cant_tell": 23
+          },
+          "listed-search": {
+            "right": 8,
+            "wrong": 1,
+            "cant_tell": 16
+          }
+        }
+      },
+      "title_by_title": {
+        "cant_tell to cant_tell": 39,
+        "cant_tell to right": 3,
+        "cant_tell to wrong": 2,
+        "right to right": 6
+      }
+    }
   }
 }
