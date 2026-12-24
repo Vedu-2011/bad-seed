@@ -58,9 +58,10 @@ export async function numbers(){
   return {
     caLaw:law.size, caAdvice:advice.size, watchOnly, notWatchOnly:law.size+advice.size-watchOnly, saleBanStates, audit,
     realTitles:tally(json('public/benchmark/shop-titles.json').app_reader), madeUpTitles:tally(json('public/benchmark/app-heldout.json').paste_box),
-    headline:process.env.HEAD==='B'?{n:fmt(ca.plants-watchOnly),short:`plants listed noxious or invasive in ${ca.name}.`,long:`plants are listed noxious or invasive in ${ca.name}.`}
+    headline:process.env.HEAD==='B'?{n:fmt(ca.plants-watchOnly),short:`plants on a noxious or invasive list for ${ca.name}.`,long:`plants are on a noxious or invasive list for ${ca.name}.`}
       :{n:fmt(ca.plants),short:`plants on a noxious, invasive or watch list for ${ca.name}.`,long:`plants are on a noxious, invasive or watch list for ${ca.name}.`},
-    commit:execFileSync('git',['-C',REPO,'rev-parse','--short','HEAD']).toString().trim(), dataFile:'public-data/live/bundle.json', asOf:b.as_of,
+    // the last commit that changed the app itself (docs don't count), so a docs commit doesn't make the pictures old
+    commit:execFileSync('git',['-C',REPO,'log','-1','--format=%h','--','.',':!docs']).toString().trim(), dataFile:'public-data/live/bundle.json', asOf:b.as_of,
     plants:fmt(ca.plants), stateName:ca.name, caLists:ca.lists,
     rows:fmt(b.entries.length), lists:fmt(allLists.size), plantLists:fmt(plantLists), seedLists:fmt(seedLists), places:app.countStates(states),
     set2:score('public/benchmark/resolver-frozen-sealed-v2.json'), set1:score('public/benchmark/resolver-heldout.json'),

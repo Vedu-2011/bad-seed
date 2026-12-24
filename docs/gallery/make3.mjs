@@ -44,7 +44,7 @@ const name=(l,t)=>`<div class="chip t" style="left:${l}px;top:${t}px"><div class
 const cards={
  thumbnail:page(crop('thumbshop',[372,0,448,620],756,136,524,'border-radius:26px;transform:rotate(-3deg)')
   +T('num',184,150,560,HEAD.n,'font-size:380px')
-  +T('h',190,478,540,`${HEAD.short} <b>Is one in your cart?</b>`,'font-size:60px')+name(190,790)),
+  +T('h',190,478,540,`${HEAD.short}<br><b>Is one in your cart?</b>`,'font-size:60px')+name(190,790)),
  'card-01':page(`<img src="file://${REPO}/public/clips/pod.webp" style="position:absolute;left:700px;top:130px;width:880px">`
   +T('num',182,140,700,HEAD.n)
   +T('h',192,492,1110,`${HEAD.long}<br><b>Is one in your cart?</b>`,'font-size:88px;line-height:1')+name(192,800),'gold'),
@@ -56,11 +56,11 @@ const cards={
   +crop('fixcart',whole('fixcart'),188,285,940)+T('sm',188,762,1124,'If I have no swap, I take the plant out and say so. “Native” means USDA lists the plant as native to your state. You copy the new list; Bad Seed never touches the shop’s cart.')),
  'card-05':page(T('h',188,125,1124,`Some of the ${N.plants} are on a law list. <b>Some are only advice.</b> I keep them apart.`,'font-size:64px')
   +T('num',184,290,400,N.caLaw,`font-size:190px;color:${LAW}`)+`<div class="tag t" style="left:188px;top:455px;background:${LAW}">On a noxious weed list, which is law</div>`
-  +T('num',774,290,400,N.caAdvice,`font-size:190px;color:${ADVICE}`)+`<div class="tag t" style="left:778px;top:455px;background:${ADVICE}">On an advice list, not a law</div>`
+  +T('num',774,290,400,N.caAdvice,`font-size:190px;color:${ADVICE}`)+`<div class="tag t" style="left:778px;top:455px;background:${ADVICE}">On advice lists, not a noxious weed law</div>`
   +seeds(188,526,26,13,17,7.5,[[N.caLaw,LAW]])+seeds(778,526,26,13,17,7.5,[[N.caAdvice-N.watchOnly,ADVICE],[N.watchOnly,'#8C8B55']])
   +T('sm',778,808,534,`The ${N.watchOnly} darker seeds are only on a watch list: high risk, but not invasive in ${N.stateName} yet.`,'font-size:25px;line-height:1.25')),
  'card-06':page(T('h',188,150,560,'Report a listing <b>in your own email.</b>','font-size:76px')
-  +T('sm',188,350,560,'For a plant on a law list, Bad Seed writes a draft with the plant, the list and the page. In California, Oregon and Washington it also fills in the state office’s email.<br><br>You change it and send it. Bad Seed never sends anything.')
+  +T('sm',188,350,560,'For a plant on a law list already in force, Bad Seed writes a draft with the plant, the list and the page. In California, Oregon and Washington it also fills in the state office’s email.<br><br>You change it and send it. Bad Seed never sends anything.')
   +crop('report',[0,CUT.report-6,328,size('report')[1]/3-CUT.report+6],868,132,444)),
  'card-07':page(T('num',182,140,900,`${A.found} of ${A.of}`,'font-size:250px')
   +T('h',188,352,1124,'listings leave open a state that bans selling the plant','font-size:60px')
@@ -71,12 +71,12 @@ const cards={
   +[[N.realTitles,188,'real shop titles'],[N.madeUpTitles,778,'made-up titles']].map(([s,l,what])=>T('sm',l,285,534,`<b>${s.total} ${what}</b>`,'font-size:32px')
    +seeds(l,342,20,16,22,10.4,[[s.right,GOLD],[s.wrong,LAW],[s.cantTell,DIM]])
    +[[s.right,'right',GOLD],[s.wrong,'wrong',LAW],[s.cantTell,'can’t tell','#B4CBB6']].map(([n,w,c],i)=>T('num',l+[0,170,330][i],545,170,n,`font-size:120px;color:${c}`)+T('sm',l+[0,170,330][i]+2,652,190,w)).join('')).join('')
-  +T('sm',188,735,1124,`This is the paste box’s reader. On the real titles, ${N.realTitles.missed} of the ${N.realTitles.cantTell} “can’t tell” were plants it missed. I ran those once, before my latest list fixes. An AI wrote the answers. The made-up set isn’t a clean test: I’d seen another reader’s mistakes on it.`,'font-size:28px')),
+  +T('sm',188,728,1124,`This is the paste box’s reader. On the real titles, ${N.realTitles.missed} of the ${N.realTitles.cantTell} “can’t tell” were plants it missed. Half the real ones were picked because the shop’s text names a listed plant. I ran them once, before my latest list fixes, and an AI wrote those answers. The made-up set isn’t a clean test: I’d seen another reader’s mistakes on it.`,'font-size:26px')),
  'card-09':page(T('sm',188,135,1124,'I asked a plant scientist where and when to plant after cutting down a tree of heaven.',`color:${GOLD};font-weight:700;font-size:28px;white-space:nowrap`)
   +T('h',188,205,610,'“Tree of heaven does release some allelopathic compounds as a living tree, but if the tree is removed from the site, its impact (from any decomposing wood) will decrease.”','font-size:45px;line-height:1.12;font-stretch:88%;font-weight:700;text-wrap:pretty')
   +T('sm',188,590,600,'<b>Dr. Cynthia Huebner</b><br>Research Botanist, USDA Forest Service, Northern Research Station')
   +T('sm',188,738,600,`<b style="color:${GOLD}">What I changed:</b> the swap note for this tree now says to take the dead wood away first.`)
-  +crop('note',whole('note'),850,212,462,'border-radius:16px')),
+  +crop('note',[0,0,308,302],850,212,462,'border-radius:16px;height:469px;border-bottom:16px solid #F1EBD2')),
  'card-10':page(T('h',188,150,560,'It reads the page you have open. <b>It sends nothing.</b>','font-size:76px')
   +T('sm',188,430,540,'The check runs on your computer. It never opens other pages, clicks, or adds to a cart.')
   +T('sm',188,570,540,'It can’t see a page until you click its icon there. It has no standing access to any website.')

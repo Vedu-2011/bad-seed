@@ -1,12 +1,12 @@
 # Devpost gallery captions
 
-Made by `scripts/captions3.mjs` from the app at commit 9c331e4. Upload in this order. The thumbnail also works as the video thumbnail.
+Made by `scripts/captions3.mjs` from the app at commit 151d3b2. **Put this version of the app live before uploading:** on Dec 23, 2026 the live site still printed 517 plants and 6,150 rows. Upload in this order. The thumbnail also works as the video thumbnail.
 The numbers are read from the data; run live3, make3 and captions3 again after the data changes.
 
 ## thumbnail.png
 533 plants are on a noxious, invasive or watch list for California. The card is Bad Seed on a made-up demo shop.
 
-- **533**: `public-data/live/bundle.json`: different USDA plants on California's own lists plus the federal one (4 lists). The home page prints 533. 76 of the 533 are only on Cal-IPC's watch list ("Rating" column of https://www.cal-ipc.org/paf-csv/); 457 without them.
+- **533**: `public-data/live/bundle.json`: different USDA plants on California's own lists plus the federal one (4 lists). The home page prints 533 once this version is live. 76 of the 533 are only on Cal-IPC's watch list ("Rating" column of https://www.cal-ipc.org/paf-csv/); 457 without them.
 
 ## card-01.png
 533 plants are on a noxious, invasive or watch list for California. Is one in your cart?
@@ -56,7 +56,7 @@ On 100 real shop titles: 15 right, 1 wrong, 84 “Can’t tell”. 73 of those w
 Dr. Cynthia Huebner answered my question, and I changed the swap note. Study: doi.org/10.1017/inp.2025.10034
 
 - **the quotes**: her email of Dec 21, 2026, quoted with permission (`docs/experts/EXPERTS.md`). The big quote is one sentence from a longer email. She does not endorse Bad Seed.
-- **18 months, 2025**: her study, https://doi.org/10.1017/inp.2025.10034, as the app’s note says it (`lib/swap-notes.ts`)
+- **the picture**: the app’s own note, cut above its study link
 
 ## card-10.png
 The extension’s real popup. It reads only the page you check, on your computer, and sends nothing.
@@ -72,6 +72,6 @@ RISCC’s viewer shows more places at once: riscctools.org/regulatory-visualizat
 ## card-12.png
 6,317 list rows from 85 lists: the federal one, plus lists for 48 states and Washington, D.C.
 
-- **6,317 rows, 85 lists, 48 states and Washington, D.C.**: `public-data/live/bundle.json`; https://bad-seed.vercel.app/method prints them
+- **6,317 rows, 85 lists, 48 states and Washington, D.C.**: `public-data/live/bundle.json`; https://bad-seed.vercel.app/method prints them once this version is live
 - **79 and 6**: `public-data/live/bundle.json`: lists with any whole-plant row, and lists only about weed seed
 - **the table**: https://bad-seed.vercel.app/method, “What I check in each state”, first rows
