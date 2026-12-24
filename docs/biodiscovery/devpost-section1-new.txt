@@ -1,0 +1,40 @@
+## 1. Scientific background: a garden plant is a seed supply
+The federal definition of an invasive species is "a non-native organism whose introduction causes or is likely to cause" harm to the economy,
+the environment, or human, animal or plant health, judged "with regard to a particular ecosystem" (Executive Order 13751, 2016) [S13](https://www.govinfo.gov/content/pkg/FR-2016-12-08/html/2016-29519.htm). The
+phrase "a particular ecosystem" matters: a plant native to one part of the US can still be invasive where it spreads outside that
+range. A study of the US plant trade says "The sale of ornamental nonnative plants is a primary pathway of invasive plant
+introduction into the US" [S1](https://doi.org/10.1002/fee.2392).
+
+**What is known about invasive plants for sale.** I did not run these studies. I opened each one on Dec 24, 2026.
+
+| Source | What it found | What it does not show |
+| --- | --- | --- |
+| Beaury, Patrick & Bradley 2021 [S1](https://doi.org/10.1002/fee.2392) | Of **1,285** plant species identified as invasive in the US, **61%** were still for sale, including **50%** of state-regulated species and **20%** of federal noxious weeds | How many plants were sold, who bought them, whether a plant was sold in a state that bans it, or whether any spread from a garden |
+| Beaury et al. 2023 [S3](https://doi.org/10.1093/biosci/biad069) | Of **89** invasive plants sold by **672** nurseries, about half (49) were sold by a nursery within **21 km** of a place where that plant was already recorded as invading | That a sale caused an invasion. The authors write that their aim is not to show a causal link |
+| Fertakos & Bradley 2024 [S5](https://doi.org/10.1111/ele.14494) | Among non-native garden plants sold in the US in the past, those sold in more places were more likely to establish (keep a wild population going). That sales history was "a poor predictor of invasive success" | That selling a plant makes it invasive, or anything about today's online shops |
+| Beaury, Fusco, Allen & Bradley 2021 [S16](https://doi.org/10.1111/1365-2664.13934) | States regulate from **0 to 162** kinds of plants each. Neighboring states share only **16.8%** of their regulated plants on average | Anything about shops or buyers |
+| Humair et al. 2015 [S24](https://doi.org/10.1111/cobi.12579) | A daily watch of 10 big online auction sites found more than **500** recognized invasive plant species on offer worldwide | A count for the US, anything about US state lists, or who bought what |
+| Yue, Hurley & Anderson 2011 [S25](https://doi.org/10.1111/j.1574-0862.2010.00510.x) | In an auction experiment, people were willing to pay **$1.01 to $1.66 less** on average for a plant labeled invasive | Real purchases online, or a warning in a browser |
+| USDA APHIS [S26](https://www.aphis.usda.gov/organism-soil-imports/federal-noxious-weeds) | You need a federal permit to bring a federal noxious weed into the US or move it between states. To move other noxious weeds inside the US, USDA says you don't need one, and to ask the states | How often listed plants are sold or shipped |
+| Minnesota DNR [S27](https://www.dnr.state.mn.us/invasives/ais/ais-online-sales.html) | Many species that could be invasive in Minnesota are sold online, mostly by out-of-state sellers | Any counts. One state, on a page about invasive species in water |
+
+**Why the listing is the place to check.** Listed plants are easy to buy, and the rules change at each state line. Minnesota says most
+online sellers of species that could be invasive there are out of state. The shop page is where the buyer picks the plant. Some shop
+pages say which states they will not ship to. I did not find a study that checked how often.
+
+**The idea behind it, and its limit.** Ecologists call the number of plants and seeds released into new places, and how often, propagule
+pressure. It is part of a plant's introduction history, which "has been proposed as a primary driver of biological invasions" [S5](https://doi.org/10.1111/ele.14494).
+The 2024 study above tested it: introduction history was "a strong predictor of establishment", and species were likely to establish
+"if they were introduced to only eight locations". But it was a poor predictor of which plants became invasive. That may depend more on
+other things, "like plant traits and local scale processes" [S5](https://doi.org/10.1111/ele.14494). The 2023 study says horticulture
+"could be seeding invasions" for **73 of the 89** species [S3](https://doi.org/10.1093/biosci/biad069). That means at least one nursery sold the plant inside the area where
+models say it could invade. It is a risk, not a proven cause.
+
+**What nobody has shown.** None of these sources tested a warning on an online shop page, and I have not measured whether Bad Seed
+changes what anyone buys. None shows that a sale caused an invasion. S1, S3, S5 and S16 come from one research group, so they are
+not four separate checks.
+
+The 2024 study shaped the app: sales alone are a poor guide to which plants turn invasive. So I do not guess from sales which plants are bad. I check the lists that each state's own experts wrote.
+
+[[IMAGE 10-biology.png]]
+

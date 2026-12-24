@@ -1,0 +1,16 @@
+Many were brought in on purpose. A study of the US plant trade says "The sale of ornamental nonnative plants is a primary pathway of invasive plant
+introduction into the US" [S1](https://doi.org/10.1002/fee.2392).
+
+- Of **1,285** plant species identified as invasive in the US, **61%** were still for sale, including **50% of state-regulated
+  species** and **20% of federal noxious weeds** [S1](https://doi.org/10.1002/fee.2392).
+- Researchers looked at **89** invasive plants sold by **672** nurseries. Half the species were sold within **21 km** of a place where
+  that plant was already recorded as an invader [S3](https://doi.org/10.1093/biosci/biad069). That is the median distance people travel to buy landscaping plants [S4](https://www.umass.edu/news/article/study-finds-plant-nurseries-are-exacerbating-climate-driven-spread-80-invasive-species).
+- They concluded that horticulture "could be seeding invasions" for **73 of the 89** species [S3](https://doi.org/10.1093/biosci/biad069).
+
+**The mechanism is propagule pressure:** how many plants and seeds of a species get released into new places, and how often. One shop can
+put the same plant into thousands of yards.
+
+**What that does and does not explain.** A 2024 *Ecology Letters* study of historic US plant sales found that introduction history was "a
+strong predictor of establishment, but only marginally significant and a poor predictor of invasive success" [S5](https://doi.org/10.1111/ele.14494). So selling a plant
+helps it take hold. Whether it then becomes invasive depends on other things, "like plant traits and local scale processes" [S5](https://doi.org/10.1111/ele.14494).
+
