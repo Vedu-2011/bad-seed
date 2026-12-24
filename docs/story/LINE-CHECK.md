@@ -445,6 +445,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 12 | I show which ones. | `lib/copy.ts:11` | kept |
 | 13 | On the invasive list (advice, not a law): a council or advisory list. | `lib/copy.ts:13` | kept |
 | 14 | It's good advice, but it is not a law. | `lib/copy.ts:13` | kept |
+| 14b | Indiana's page also says when a state rule covers a plant. I haven't read those rules myself, so the card tells you to check. | `cites_rule` in `data/audit-fixes.json`: 77 plants, each with the page's own words | added in ck7 030 |
 | 15 | Not on any list I check: none of the list rows I loaded name it. | `lib/copy.ts:14`. "None of my lists" was too much: some entries never got loaded | changed |
 | 16 | My lists aren't complete (see Sources), and it doesn't mean the plant is native or harmless. | `docs/source-audit/dropped.json` (135 with `covered` false, from 43 of the lists), `data/audit-fixes.json`, `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | changed |
 | 17 | I only have the federal list: the federal list doesn't name it, and I don't have your state's own lists yet. | `tests/review-040.test.ts:94` | kept |
@@ -488,7 +489,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 55 | In each set, 10 titles don't name one plant, so “Can't tell” is the right answer for those. | `tests/app-reader-score.test.ts:22` | kept |
 | 56 | On the rest it means I missed the plant. | `public/benchmark/app-heldout.json` | kept |
 | 57 | I would rather say “Can't tell” than give you the wrong plant. | Opinion | kept |
-| 58 | I ran this on Dec 23, 2026 (commit db86449). | `public/benchmark/app-heldout.json`, run date and commit in the file | kept |
+| 58 | I ran this on Dec 23, 2026 (commit 38f0aee). | `public/benchmark/app-heldout.json`, run date and commit in the file | kept |
 | 59 | I have not run the paste box or the extension on set 2, the sealed set below, so they have no clean score on made-up titles. | `scripts/benchmark/README.md`. Set 2 is still untouched; "on made-up titles" added because the real titles are a clean score | changed |
 | 60 | The scores as JSON: | Heading or label, no claim | kept |
 | 61 | practice titles | Link to the file | kept |

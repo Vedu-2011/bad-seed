@@ -14,6 +14,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Proof**
 - The words for each kind of answer: `lib/copy.ts:9` (banned), `lib/copy.ts:10` (law list), `lib/copy.ts:13` (advice).
 - A row marked as a sale ban with no quoted law line can't load (`lib/schema.ts:38`), and the wording code drops it to "law list" anyway (`lib/copy.ts:89`).
+- Indiana is the exception: its council's page also says when a state rule covers a plant (77 plants). I haven't read those rules, so those cards say "a state rule may apply" and quote the page (`cites_rule` in `data/audit-fixes.json`).
 - The quote is what the card prints: `lib/verdict.ts:77`.
 - Test: "never says banned from sale without a quoted line, even if the row claims it", `tests/verdict.test.ts:37`.
 - Where the quotes come from (`sale_quote_where` in the bundle): the rule's own text for AR, FL, MS, NH, OH, TX (Texas from [Cornell's copy of the rule](https://www.law.cornell.edu/regulations/texas/4-Tex-Admin-Code-SS-19-300)); an official page or list that explains the rule for CT, ME, MN, MT, NY, PA, UT.
