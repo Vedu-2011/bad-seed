@@ -34,7 +34,11 @@ for (const [view, opt] of Object.entries(VIEWS)) { if (only && only !== view) co
 
   await go("home", () => p.goto(BASE + "/", { waitUntil: "load" }), () => see(p.getByRole("button", { name: "Check my plants" })));
   const intro = Date.now(); await p.waitForFunction((v) => document.querySelector(".hm-num")?.textContent === v, n(X.ca.plants), { timeout: 8000 }).catch(() => bad.push("home: NUMBER headline never settles on " + X.ca.plants)); steps.push({ name: "headline settled", ms: Date.now() - intro, ok: true }); await p.screenshot({ path: `${out}/${view}-01-home-settled.png` });
-  for (const t of [`${n(X.own)} are on California's own lists`, `${n(X.federalOnly)} more count because of the federal list`]) await has("home", t);
+  await go("whole-card", () => tap(p.locator(".hm-sheet")), async () => { await see(p.getByRole("dialog")); await see(p.getByRole("dialog").locator("img")); });
+  await go("whole-card-close", () => tap(p.getByRole("dialog").getByRole("button", { name: "Close" })), () => p.getByRole("dialog").waitFor({ state: "hidden", timeout: 6000 }), false);
+  await go("the-sum", () => tap(p.getByRole("link", { name: "How I got this" })), async () => { await url(/\/method#count$/); await see(p.getByRole("heading", { name: `Where the ${n(X.ca.plants)} comes from` })); });
+  for (const t of [`${n(X.own)} are on California's own lists`, `${n(X.federalOnly)} more count because of the federal list`]) await has("the-sum", t);
+  await go("home-from-sum", () => p.goto(BASE + "/", { waitUntil: "load" }), () => see(p.getByRole("button", { name: "Check my plants" })));
   await go("sample-garden", () => tap(p.getByRole("link", { name: "Try a sample garden" })), async () => { await see(p.locator(".hm-answers li").last()); await see(p.locator(".hm-answers").getByText("On California's noxious weed list")); await see(p.locator(".hm-answers").getByText("advice, not a law")); });
   await go("sample-sources", () => tap(p.getByRole("link", { name: "See the sources and what to plant instead" })), async () => { await url(/\/result/); await see(p.getByText("On California's noxious weed list").first()); });
   await go("home-again", () => p.goto(BASE + "/", { waitUntil: "load" }), () => see(p.getByRole("button", { name: "Check my plants" })));

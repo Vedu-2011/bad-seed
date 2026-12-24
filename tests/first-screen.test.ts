@@ -1,4 +1,4 @@
-// The home page's first screen: one claim, one sentence, one sample to try, one real picture of the card.
+// The home page's first screen: one claim, one sentence, one sample to try, one real answer in three lines.
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
 import { createElement } from "react";
@@ -8,7 +8,7 @@ import Home from "@/app/page";
 import { SAMPLE_GARDEN, homeData, sampleGardenHref } from "@/app/home-data";
 import { AUDIT } from "@/lib/audit";
 import { checkList } from "@/lib/check";
-import { dateWords } from "@/lib/copy";
+import { dateWords, formatAsOf } from "@/lib/copy";
 import { chipWords, todayISO } from "@/lib/dates";
 import shot from "@/public/clips/card-shot.json";
 
@@ -16,6 +16,8 @@ import shot from "@/public/clips/card-shot.json";
 const h = homeData();
 const page = renderToStaticMarkup(createElement(Home));
 const hero = page.slice(page.indexOf('<section class="hm-hero"'), page.indexOf('<section class="hm-try"'));
+const methodPage = readFileSync("app/method/page.tsx", "utf8");
+const section = (name: string) => { const from = page.indexOf(`<section class="${name}"`); expect(from, name).toBeGreaterThan(-1); return page.slice(from, page.indexOf("</section>", from)); };
 const words = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
 
 const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -23,6 +25,13 @@ const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const webpSize = (b: Buffer) => { expect(b.toString("latin1", 8, 16)).toBe("WEBPVP8 "); return { width: b.readUInt16LE(26) & 0x3fff, height: b.readUInt16LE(28) & 0x3fff }; };
 
 describe("first screen", () => {
+  it("opens with the promise, and the counted number comes right after it", () => {
+    expect(page.match(/<h1/g)).toHaveLength(1);
+    expect(words(hero.slice(hero.indexOf("<h1"), hero.indexOf("</h1>")))).toBe("Know before you plant.");
+    expect(words(hero.slice(hero.indexOf("</h1>")))).toMatch(new RegExp(`^${h.total.toLocaleString("en-US")} plants are on`));
+    expect(hero).toContain('href="#check"');
+  });
+
   it("keeps the headline number and claim from the data", () => {
     expect(words(hero)).toContain(`${h.total.toLocaleString("en-US")} plants are on a noxious or invasive plant list in ${h.stateName}.`);
   });
@@ -62,10 +71,9 @@ describe("sample garden", () => {
     expect(items[0].v.rung).toBe("LAW");
     expect(rungs).toMatchInlineSnapshot(`
       {
-        "Burning bush": "NL",
         "Butterfly bush": "ADV",
         "California poppy": "NL",
-        "Scotch broom": "LAW",
+        "Tree of heaven": "LAW",
       }
     `);
   });
@@ -79,7 +87,7 @@ describe("the answers the sample button shows on the page", () => {
       [
         {
           "icon": "▲",
-          "name": "Scotch broom",
+          "name": "Tree of heaven",
           "tone": "bad",
           "words": "On California's noxious weed list",
         },
@@ -95,17 +103,10 @@ describe("the answers the sample button shows on the page", () => {
           "tone": "ok",
           "words": "Not on any list I check for California",
         },
-        {
-          "icon": "○",
-          "name": "Burning bush",
-          "tone": "ok",
-          "words": "Not on any list I check for California",
-        },
       ]
     `);
   });
   it("are on the page with no script, right under the first screen, every row with its answer", () => {
-    expect(hero).toContain("card-top.webp");
     const tryIt = page.slice(page.indexOf('<section class="hm-try"'), page.indexOf('<section class="hm-say"'));
     expect(tryIt).toContain('data-run="done"');
     for (const a of h.sample) { expect(words(tryIt)).toContain(a.name); expect(words(tryIt)).toContain(a.words); }
@@ -129,7 +130,28 @@ describe("the plants named instead", () => {
 });
 
 describe("the packets", () => {
-  it("each have a small drawing for phones", () => { for (const k of h.packets) expect(readFileSync(`public/clips/plates-clean/${k.file}-s.webp`).length).toBeGreaterThan(5000); });
+  it("are three real plants, each with a cut-out drawing at the size the page says and a small one for phones", async () => {
+    expect(h.packets).toHaveLength(3);
+    for (const k of h.packets) {
+      const img = page.match(new RegExp(`<img[^>]*plates-cut/${k.file}\\.webp[^>]*>`))?.[0] ?? "";
+      const { width, height } = await sharp(`public/clips/plates-cut/${k.file}.webp`).metadata();
+      expect(img).toContain(`width="${width}" height="${height}"`);
+      expect((await sharp(`public/clips/plates-cut/${k.file}-s.webp`).metadata()).width).toBe(440);
+    }
+  });
+  it("say law or advice as a fresh check says it, and open that check", () => {
+    for (const k of h.packets) {
+      const rung = checkList(k.name, h.state).items[0].v.rung;
+      expect(k.law, k.name).toBe(rung === "LAW" || rung === "BAN");
+      expect(words(section("hm-say"))).toContain(`${k.name} ${k.words}`);
+      expect(section("hm-say")).toContain(`href="${k.href.replace(/&/g, "&amp;")}"`);
+    }
+  });
+  it("are other plants than the first screen's and the sample garden's: Scotch broom is on the page once", () => {
+    const named = [h.demo.plant, ...h.sample.map((a) => a.name.replace(/ 3 Gal\.$/, "")), ...h.packets.map((k) => k.name)];
+    expect(new Set(named).size).toBe(named.length);
+    expect(words(page.slice(page.indexOf('<section class="hm-try"')))).not.toContain(h.demo.plant);
+  });
 });
 
 describe("nothing moves on scroll (Vedhanth, Dec 24: too many effects, then: keep some effects)", () => {
@@ -153,6 +175,23 @@ describe("nothing moves on scroll (Vedhanth, Dec 24: too many effects, then: kee
   });
 });
 
+describe("the answer on the first screen", () => {
+  const { v } = checkList(h.demo.plant, h.state).items[0];
+  it("is three lines, straight from the check: the plant, the list, the source", () => {
+    const sheet = hero.slice(hero.indexOf('<a class="hm-sheet"'), hero.indexOf("</a>", hero.indexOf('<a class="hm-sheet"')));
+    expect(v.top).toBeTruthy();
+    expect(words(sheet)).toBe(`${h.demo.plant} ▲ ${h.demo.headline} Source: ${v.top!.list_name}, ${formatAsOf(v.top!.as_of)} See the full card.`);
+  });
+  it("opens the whole card, and works as a plain link to the demo shop without scripts", () => {
+    expect(hero).toContain(`<a class="hm-sheet" href="/demo-shop/${shot.plant}"`);
+    const box = hero.slice(hero.indexOf("<dialog"), hero.indexOf("</dialog>"));
+    expect(box).not.toMatch(/<dialog[^>]* open/);
+    expect(box).toContain("/clips/card-full.webp");
+    expect(box).toContain(`href="${h.demo.href.replace(/&/g, "&amp;")}"`);
+    expect(box).toContain(">Close</button>");
+  });
+});
+
 describe("the card picture", () => {
   it("shows the same answer the checker gives today (if this fails, rerun scripts/card-shot.mjs)", () => {
     expect(shot.state).toBe(h.state);
@@ -171,7 +210,7 @@ describe("the card picture", () => {
     expect(full).toEqual({ width: shot.full.width, height: shot.full.height });
     expect(top.width).toBe(full.width);
     expect(top.height).toBeLessThan(full.height);
-    expect(hero).toContain(`width="${shot.top.width}" height="${shot.top.height}"`);
+    expect(hero).toContain(`width="${shot.full.width}" height="${shot.full.height}"`);
   });
 
   it("is really those pixels of the whole card, not a redrawn one", async () => {
@@ -189,22 +228,30 @@ describe("one tool, once", () => {
     expect(tool).toContain('id="check-form"');
     expect(page.slice(page.indexOf('<section class="hm-close"'))).toContain('href="#check"');
   });
-  it("keeps the watch-list note word for word, with the sources, away from the headline number", () => {
-    const say = words(page.slice(page.indexOf('<section class="hm-say"'), page.indexOf('<section class="hm-row"')));
-    expect(say).toContain(`${h.stateName}'s lists checked ${h.checkedOn}`);
-    expect(say.indexOf(`I left out ${h.watchOnly} plants that are only named on a watch list.`)).toBeGreaterThan(say.indexOf("How I got this"));
+  it("links the law section to the sum, which kept its words on the method page", () => {
+    const say = section("hm-say");
+    expect(words(say)).toContain(`${h.stateName}'s lists checked ${h.checkedOn}. How I got this`);
+    expect(say).toContain('href="/method#count"');
+    expect(words(say)).not.toContain("watch list"); // it stays away from the headline number
+    const count = methodPage.slice(methodPage.indexOf('<h2 id="count">'), methodPage.indexOf('<h2 id="accuracy">'));
+    for (const kept of ["are on California's own lists.", "more count because of the federal list.", "in all.", "I left out {split.watchOnly} plants that are only named on a watch list.", "Not in California? Pick your state"]) expect(count).toContain(kept);
   });
-  it("shows every packet without scripts, and the lead packet's line is the checker's own", () => {
-    expect(page.match(/class="hm-packet"/g)).toHaveLength(h.packets.length);
-    expect(words(page)).toContain(h.packets[0].reason);
-    expect(page).toContain(`See all ${h.packets.length}`);
+  it("explains one law plant and one advice plant in the checker's own words", () => {
+    for (const name of ["Giant reed", "Foxglove"]) expect(words(section("hm-say"))).toContain(`${name}: ${checkList(name, h.state).items[0].v.reason}`);
   });
-  it("has at most three background changes and one crimped seam", () => {
+  it("shows one seed per listing in the shop audit, and the red ones are the ones it found", () => {
+    const seeds = section("hm-close").match(/<p class="hm-seeds".*?<\/p>/)?.[0] ?? "";
+    expect(seeds.match(/<i[ >]/g)).toHaveLength(AUDIT.of);
+    expect(seeds.match(/is-found/g)).toHaveLength(AUDIT.found);
+  });
+  it("has at most four sections after the first screen, no two neighbors the same color, one light botanical band and one crimped seam", () => {
     const css = readFileSync("app/home.css", "utf8");
     expect(css).not.toContain("conic-gradient");
     expect(css.match(/repeat-x/g)).toHaveLength(1);
     const order = [...page.matchAll(/<section class="(hm-[a-z]+)"/g)].map((m) => css.match(new RegExp(`\\.${m[1]} \\{ background:var\\((--[a-z]+)\\)`))?.[1]);
     expect(order).not.toContain(undefined);
-    expect(order.filter((c, i) => i > 0 && c !== order[i - 1]).length).toBeLessThanOrEqual(3);
+    expect(order.length).toBeLessThanOrEqual(5);
+    expect(order.filter((c, i) => i > 0 && c === order[i - 1])).toEqual([]);
+    expect(order.filter((c) => c === "--sage")).toHaveLength(1);
   });
 });

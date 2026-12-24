@@ -31,6 +31,8 @@ const visit = async (w, h, url, reduced) => {
   if (url === "/") { // the sample garden, checked line by line, after one tap on the button
     await page.evaluate(() => scrollTo(0, 0)); const b = page.locator(".hm-go .btn"); await (w < 700 ? b.tap() : b.click());
     await page.waitForTimeout(2400); await scan(page, `${tag} list check`);
+    await page.evaluate(() => scrollTo(0, 0)); const sheet = page.locator(".hm-sheet"); await (w < 700 ? sheet.tap() : sheet.click()); // the whole card, open over the page
+    await page.getByRole("dialog").waitFor(); await page.waitForTimeout(400); await scan(page, `${tag} whole card`);
   }
   await ctx.close();
 };
@@ -38,8 +40,10 @@ await Promise.all([[375, 812], [1440, 900]].flatMap(([w, h]) => [visit(w, h, "/"
 // The picture must never cover the headline, the sentence or the button, or be cut off by the first screen, on any common window.
 for (const [w, h] of [[375, 667], [844, 390], [932, 430], [768, 1024], [900, 700], [1024, 700], [1280, 640], [1280, 720], [1280, 800], [1366, 768], [1440, 780], [1440, 900], [1536, 730], [1920, 1080]]) {
   const p = await browser.newPage({ viewport: { width: w, height: h } }); await p.goto(base, { waitUntil: "load" }); await p.evaluate(() => document.fonts.ready);
-  const hits = () => p.evaluate(() => { const box = (e) => e.getBoundingClientRect(), shot = box(document.querySelector(".hm-shot")), hero = box(document.querySelector(".hm-hero"));
-    const over = [...document.querySelectorAll(".hm-num,.hm-lines > span,.hm-hero .hm-lead,.hm-go .btn")].filter((e) => { const r = box(e); return r.width && r.left < shot.right && r.right > shot.left && r.top < shot.bottom && r.bottom > shot.top; }).map((e) => e.textContent.slice(0, 30));
+  const hits = () => p.evaluate(() => { const box = (e) => e.getBoundingClientRect(), fig = box(document.querySelector(".hm-shot")), sheet = box(document.querySelector(".hm-sheet")), hero = box(document.querySelector(".hm-hero"));
+    const shot = { left: Math.min(fig.left, sheet.left), right: Math.max(fig.right, sheet.right), top: Math.min(fig.top, sheet.top), bottom: Math.max(fig.bottom, sheet.bottom) }; // the answer sheet hangs out of the panel
+    const ink = (e) => { const g = document.createRange(); g.selectNodeContents(e); return e.matches(".btn") ? box(e) : box(g); }; // the words themselves, not the empty rest of their line
+    const over = [...document.querySelectorAll(".hm-hero h1 > span,.hm-num,.hm-count > span,.hm-hero .hm-lead,.hm-go .btn,.hm-go .hm-own")].filter((e) => { const r = ink(e); return r.width && r.left < shot.right && r.right > shot.left && r.top < shot.bottom && r.bottom > shot.top; }).map((e) => e.textContent.slice(0, 30));
     return [...over, ...(shot.bottom > hero.bottom ? ["cut off at the bottom"] : [])]; });
   await p.waitForTimeout(700); const over = await hits(); scans++;
   if (over.length) { bad++; console.log("FAIL", `${w}x${h}`, "picture over:", over); }

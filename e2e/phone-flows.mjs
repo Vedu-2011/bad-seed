@@ -14,14 +14,16 @@ const measure = () => {
   const seen = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 1 && r.height > 1 && c.visibility !== "hidden" && c.clip === "auto" && e.checkVisibility({ opacityProperty: false }) && !e.closest('[aria-hidden="true"]'); };
   const name = (e) => `${e.tagName.toLowerCase()} "${(e.textContent.trim() || e.name || e.id || "").replace(/\s+/g, " ").slice(0, 42)}"`;
   const where = (e) => (e.closest("#bad-seed-card") ? "card" : e.closest("header.top") ? "menu" : e.closest("footer") ? "footer" : "page");
-  for (const e of document.querySelectorAll("body *")) {
+  // An open <dialog> makes the page behind it unreachable (inert), so while one is open only what is inside it can be read or tapped.
+  const root = document.querySelector("dialog:modal") || document.body;
+  for (const e of root.querySelectorAll("*")) {
     if (["SCRIPT", "STYLE", "OPTION"].includes(e.tagName) || !seen(e)) continue;
     if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
     const r = e.getBoundingClientRect(), c = getComputedStyle(e);
     if (r.right > W + 1 || r.left < -1) o.off.push(`${name(e)} ${Math.round(r.left)}..${Math.round(r.right)}`);
     if ((["hidden", "clip"].includes(c.overflowX) && e.scrollWidth > e.clientWidth + 1) || (["hidden", "clip"].includes(c.overflowY) && e.scrollHeight > e.clientHeight + 2)) o.cut.push(name(e));
   }
-  const taps = [...document.querySelectorAll("a[href],button,summary,select,textarea,input:not([type=hidden])")].filter(seen);
+  const taps = [...root.querySelectorAll("a[href],button,summary,select,textarea,input:not([type=hidden])")].filter(seen);
   const boxes = taps.map((e) => (getComputedStyle(e).display === "inline" ? [...e.getClientRects()] : [e.getBoundingClientRect()]));
   taps.forEach((e, i) => { const h = Math.max(e.offsetHeight * (getComputedStyle(e).display !== "inline"), Math.min(...boxes[i].map((q) => q.height))), w = Math.max(e.offsetWidth, ...boxes[i].map((q) => q.width)); // (offset sizes: a button shrinks a little while it is pressed)
     if (Math.round(h) < 44 || Math.round(w) < 44) o.small.push(`[${where(e)}] ${name(e)} ${Math.round(w)}x${Math.round(h)}`); });
@@ -32,7 +34,7 @@ const measure = () => {
 };
 // What a finger really hits: scroll each target into view and count the tallest unbroken run of pixels that lands on it.
 // The shop card is a sheet over the bottom of the page: page targets are measured in the strip above it, and only while it is not opened wide.
-const fingers = () => { const y0 = scrollY, card = document.getElementById("bad-seed-card"), c0 = card?.scrollTop; const free = card ? card.getBoundingClientRect().top : innerHeight; const bad = [...document.querySelectorAll("main a[href],main button,main summary,footer a[href],#bad-seed-card a[href],#bad-seed-card button")].filter((e) => (e.closest("#bad-seed-card") || free > innerHeight / 2) && e.checkVisibility() && !e.closest('[aria-hidden="true"],[data-row-view]')).flatMap((e) => {
+const fingers = () => { const modal = document.querySelector("dialog:modal"), y0 = scrollY, card = document.getElementById("bad-seed-card"), c0 = card?.scrollTop; const free = card ? card.getBoundingClientRect().top : innerHeight; const bad = [...document.querySelectorAll("main a[href],main button,main summary,footer a[href],#bad-seed-card a[href],#bad-seed-card button")].filter((e) => (!modal || modal.contains(e)) && (e.closest("#bad-seed-card") || free > innerHeight / 2) && e.checkVisibility() && !e.closest('[aria-hidden="true"],[data-row-view]')).flatMap((e) => {
     e.scrollIntoView({ block: "center", behavior: "instant" }); if (card && !card.contains(e)) scrollBy({ top: e.getBoundingClientRect().top - 90, behavior: "instant" }); const all = e.getBoundingClientRect(); let worst = 1e9;
     for (const q of getComputedStyle(e).display === "inline" ? e.getClientRects() : [all]) { if (q.width < 2) continue; const x = q.left + q.width / 2; let best = 0, n = 0; for (let y = Math.max(0, all.top - 2); y < Math.min(innerHeight, all.bottom + 2); y++) { n = e.contains(document.elementFromPoint(x, y)) ? n + 1 : 0; best = Math.max(best, n); } worst = Math.min(worst, best); }
     return worst < 43 ? [`${e.tagName.toLowerCase()} "${(e.textContent || "").trim().replace(/\s+/g, " ").slice(0, 42)}" ${worst}px`] : []; });
@@ -64,7 +66,10 @@ async function phone(b, w) {
   const card = p.locator("#bad-seed-card"), btn = (name, root = p) => root.getByRole("button", { name, exact: true }).first();
 
   await stop("home", open("/"), () => see(btn("Check my plants")));
-  if (w < 600) await stop("see-all-packets", async () => { const seen = () => p.locator(".hm-row .hm-packet:visible").count(); if (await seen() !== 4) throw new Error(`${await seen()} packets before the tap, not 4`); await tap(btn("See all 8")); if (await seen() !== 8) throw new Error(`${await seen()} packets after the tap, not 8`); }, () => see(p.getByRole("link", { name: /Fennel/ })));
+  await stop("whole-card", async () => { await tap(p.locator(".hm-sheet")); }, async () => { await see(p.getByRole("dialog").locator("img")); await see(btn("Close", p.getByRole("dialog"))); });
+  await stop("whole-card-closed", () => tap(btn("Close", p.getByRole("dialog"))), () => p.getByRole("dialog").waitFor({ state: "hidden" }));
+  await stop("packet", async () => { const seen = await p.locator(".hm-say .hm-packet:visible").count(); if (seen !== 3) throw new Error(`${seen} packets, not 3`); await tap(p.locator(".hm-say .hm-packet", { hasText: "Giant reed" })); await p.waitForURL(/\/result\?.*Giant/, { waitUntil: "load" }); }, () => see(p.getByText("On California's noxious weed list").first()));
+  await stop("home-again", open("/"), () => see(btn("Check my plants")));
   await stop("answer", async () => { const f = p.locator("#check textarea[name=list]"); await f.tap(); await f.fill("Tree of heaven"); await tap(btn("Check my plants")); await p.waitForURL(/\/result/, { waitUntil: "load" }); }, () => see(p.getByText("On California's noxious weed list").first()));
   await stop("fix-my-cart", () => tap(btn("Fix my cart")), () => see(p.getByRole("region", { name: "Your new list" })));
   await stop("report-draft", () => tap(p.locator("summary", { hasText: "Report this listing" }).first()), () => see(btn("Copy draft")));
