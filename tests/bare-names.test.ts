@@ -20,11 +20,17 @@ describe("a bare name USDA gives to a rare hybrid is never a clean answer", () =
     ["Mountain ash", "ME", "Sorbus aucuparia: banned from sale in Maine"],
     ["Floatingheart", "NY", "Nymphoides peltata: banned from sale in New York"],
     ["Daisy", "WA", "Leucanthemum vulgare: on Washington's noxious weed list"],
+    ["Spiderwort", "NY", "Murdannia keisak: banned from sale in New York"],
+    ["Spiderwort", "CA", "Commelina benghalensis: on the federal noxious weed list"],
     ["Lupine", "OR", "Lupinus arboreus: on Oregon's noxious weed list"],
     ["Lupine 'The Governor' 1 gallon", "MN", "Lupinus polyphyllus: on Minnesota's invasive list"],
   ])("%s in %s", (name, state, words) => {
     expect(answer(name, state).rung).toBe("CT");
     expect(answer(name, state).reason).toContain(words);
+  });
+
+  it("says at least, because the card offers only a few of the plants that share a name", () => {
+    expect(answer("Barberry", "NY").reason).toContain("That name fits at least 4 plants, so I won't guess.");
   });
 
   // The bare names added on Dec 23. A mistyped symbol would be dropped quietly, so every symbol must be a real one.

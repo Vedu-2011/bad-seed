@@ -5,8 +5,8 @@ Updated Wed Dec 23 2026 (ck1 job 500, on top of ck2 job 200). Nothing here has b
 - **Ready to merge: YES.** Since the last list: the paste box and the extension read whole shop titles, and `/method` shows their own
   score. Before that: bigger tap targets on phones, and story numbers counted again from the data. The deploy still needs one extra build step (step 4 below).
 - **Code reviewed:** `8b44cdb`, and ck2 210's changes on top of it (`/audit`, `/data`, `lib/audit.ts`, one script, tests, docs), each by a fresh
-  Claude reviewer. No Codex review yet. The name reader is still the one frozen at `eac9168`, the one ck3's real-title test scored. If it
-  changes, that score no longer describes it.
+  Claude reviewer. No Codex review yet. At that point the name reader was still the one frozen at `eac9168`, the one ck3's real-title test
+  scored. It has changed since (see the last line of this section).
 - **Added since (ck1 job 600):** tests only, for titles like "Burning Bush (Euonymus alatus)". Now 737 of 737 tests in 39 files; typecheck,
   extension build and `next build` pass again. No app code changed.
 - **Added since (ck2 job 210):** the write-up has the new reader's scores, and leads with the one on 100 real shop titles (15 right, 1 wrong,

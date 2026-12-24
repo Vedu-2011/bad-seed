@@ -289,7 +289,7 @@ function verdictParts(match: NameMatch, state: string, bundle: DataBundle, index
     const candidates = match.candidates?.length ? candidatesFor(match.candidates, state, bundle, index, today) : [];
     const near = match.near ? candidatesFor([match.near], state, bundle, index, today)[0] : undefined;
     const reason = near ? `${match.confidence_note} The shorter name means ${near.name}: ${near.words}.` : candidates.length
-      ? `That name fits ${candidates.length === MAX_CANDIDATES && (match.candidates?.length ?? 0) > MAX_CANDIDATES ? "several" : candidates.length} plants, so I won't guess. ${candidates.map((c) => `${c.name}: ${c.words}.`).join(" ")} Type the scientific name to check one.`
+      ? `That name fits ${candidates.length === MAX_CANDIDATES && (match.candidates?.length ?? 0) > MAX_CANDIDATES ? "several" : `at least ${candidates.length}`} plants, so I won't guess. ${candidates.map((c) => `${c.name}: ${c.words}.`).join(" ")} Type the scientific name to check one.`
       : match.confidence_note;
     return {
       ...base, rung: "CT", result: "Can't tell", usda_symbol: null, name: "", common_name: "", entries: [], top: null, reason,
@@ -401,7 +401,9 @@ function lawDepends(e: ListEntry, cultivar: string, plantNames: string[]): ListE
   if (!cultivar || effectOf(e) === "advisory") return e;
   // "Only these varieties are listed: Baltica, Pittsburgh, Star": a typed variety the row names is listed, so the row counts in full.
   const listed = (e.limits ?? []).map((l) => ONLY_LISTED.exec(l)?.[1]).find(Boolean);
-  if (listed && e.variety_only && exemptNameIn(listed.split(/,\s*/), cultivar, plantNames)?.sure) return { ...e, variety_only: false };
+  // One listed name has to cover all of it: "Pittsburgh Star" is neither 'Pittsburgh' nor 'Star'. Two listed names typed together look
+  // the same here (the quotes are gone), so they get the safe answer, "depends", too.
+  if (listed && e.variety_only && listed.split(/,\s*/).some((n) => exemptNameIn([n], cultivar, plantNames)?.sure)) return { ...e, variety_only: false };
   if (!notListedIn(e, cultivar, plantNames) && lawCultivarRule(e, cultivar, plantNames)?.kind !== "depends") return e;
   return { ...e, variety_only: true, limits: [...(e.limits ?? []), `You typed the variety ‘${cultivar.replace(/['‘’"“”]/g, "").trim()}’, and this list leaves some varieties out, so check the source.`] };
 }

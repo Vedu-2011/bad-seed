@@ -16,7 +16,7 @@ describe("a variety the list names is on the list", () => {
 
   it.each([
     "English ivy", "Hedera helix", "Hedera hibernica", "Hedera helix 'Thorndale'", "Hedera helix 'Gold Child'", "Hedera helix 'Baltica' / 'Thorndale'",
-    "Hedera helix 'Hibernica'", "Hedera hibernica 'Baltica'", "Hedera helix 'Gold Star'",
+    "Hedera helix 'Hibernica'", "Hedera hibernica 'Baltica'", "Hedera helix 'Gold Star'", "English ivy 'Pittsburgh Star'", "Hedera helix 'Baltica' / 'Pittsburgh'",
   ])("%s in Washington still depends", (name) => expect(answer(name, "WA").rung).toBe("VAR"));
 
   it("Pennsylvania's sale ban names Red Baron blood grass", () => {
