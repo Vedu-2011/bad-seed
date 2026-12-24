@@ -1,0 +1,138 @@
+import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import data from "../data/audit-fixes.json";
+import { loadBundle, loadIndex } from "../lib/data";
+import { compactBundle, expandBundle } from "../lib/ext-bundle";
+import { hasUsdaPage, reportDraft, rowQuoteUrl } from "../lib/actions";
+import { isSeedOnly, missingWords } from "../lib/copy";
+import { verdictFor } from "../lib/verdict";
+import type { Rung } from "../lib/schema";
+
+// Job 030: the fixes in docs/SOURCE-AUDIT-FIXES.md. Each expectation was read off the list's own page.
+const bundle = loadBundle();
+const index = loadIndex();
+const v = (name: string, st: string) => verdictFor(name, st, bundle, index, "2026-12-23");
+const rowOf = (st: string, listedAs: string) => bundle.entries.filter((e) => e.state === st && e.listed_as === listedAs);
+
+describe("wrong matches", () => {
+  /** what a shopper types, the state, the answer */
+  const CASES: [string, string, Rung][] = [
+    // California's rule names only Cucumis melo var. dudaim.
+    ["cantaloupe", "CA", "VAR"], ["Cucumis melo", "CA", "VAR"], ["dudaim melon", "CA", "LAW"], ["Cucumis melo var. dudaim", "CA", "LAW"],
+    // South Carolina's list names only the Unshu (satsuma) orange.
+    ["tangerine", "SC", "VAR"], ["Citrus reticulata", "SC", "VAR"], ["satsuma orange", "SC", "LAW"], ["Unshu orange", "SC", "LAW"],
+    // Oregon and Wisconsin name only ribbon grass. Washington, Ohio and Maine print the whole species.
+    ["reed canary grass", "OR", "VAR"], ["reed canary grass", "WI", "VAR"], ["Phalaris arundinacea", "OR", "VAR"],
+    ["ribbon grass", "OR", "LAW"], ["Phalaris arundinacea var. picta", "WI", "LAW"], ["ribbongrass", "WI", "LAW"],
+    ["reed canary grass", "WA", "LAW"], ["ribbon grass", "WA", "LAW"], ["reed canary grass", "OH", "BAN"], ["ribbon grass", "ME", "BAN"],
+    // Virginia's rule names only wavyleaf basketgrass. New York and Pennsylvania print the whole species.
+    ["wavyleaf basketgrass", "VA", "LAW"], ["Oplismenus hirtellus", "VA", "VAR"], ["wavyleaf basketgrass", "NY", "BAN"], ["wavyleaf basketgrass", "PA", "BAN"],
+  ];
+  it.each(CASES)("%s in %s is %s", (name, st, rung) => expect(v(name, st).rung).toBe(rung));
+
+  it("Ohio, Pennsylvania and Minnesota councils name only the European kind of common reed", () => {
+    for (const st of ["OH", "PA", "MN"]) {
+      const rows = bundle.entries.filter((e) => e.state === st && e.legal_effect === "advisory" && /^Phragmites australis/.test(e.listed_as ?? ""));
+      expect(rows.map((e) => e.usda_symbol)).toEqual(["PHAUA7"]);
+      expect(rows[0].listed_as).toMatch(/(subsp\.|ssp|spp\.) australis$/);
+      const native = v("Phragmites australis subsp. americanus", st);
+      expect(["NL", "CT"]).toContain(native.rung);
+    }
+    const ca = rowOf("CA", "Phragmites australis subsp. altissimus")[0];
+    expect(ca).toMatchObject({ variety_only: true, limits: ["Only this kind is listed: subspecies altissimus"] });
+  });
+
+  it("West Virginia's federal appendix and Maryland's doublefile viburnum say which kind is listed", () => {
+    expect(rowOf("WV", "Prosopis reptans Bentham var. reptans")[0].variety_only).toBe(true);
+    expect(rowOf("WV", "Mimosa pigra Linneaus var. pigra (catclaw mimosa)")[0].variety_only).toBe(true);
+    expect(v("Viburnum plicatum", "MD").reason).toContain("only some kinds");
+  });
+
+  it("Iowa's guide prints two names that don't belong together, so the native plants aren't flagged", () => {
+    for (const n of ["Diervilla lonicera", "Euonymus occidentalis", "Senna lindheimeriana"]) expect(v(n, "IA").entries, n).toHaveLength(0);
+  });
+});
+
+describe("plants the lists name that never reached the app", () => {
+  const CASES: [string, string, Rung][] = [
+    ["Lythrum salicaria", "PA", "BAN"], ["Lythrum virgatum", "PA", "BAN"], ["saltcedar", "ND", "LAW"], ["porcelain berry", "ME", "BAN"],
+    ["porcelain berry", "NJ", "LAW"], ["Phyllostachys aurea", "NJ", "LAW"], ["Bohemian knotweed", "NH", "BAN"], ["Chinese yam", "VA", "LAW"],
+    ["Carduus crispus", "WV", "LAW"], ["musk thistle", "WV", "LAW"], ["Japanese knotweed", "WV", "LAW"], ["Lonicera morrowii", "WV", "LAW"],
+    ["Lythrum virgatum", "NE", "LAW"], ["giant knotweed", "NE", "LAW"], ["Alhagi maurorum", "NM", "LAW"], ["Passiflora mollissima", "HI", "LAW"],
+    ["squarrose knapweed", "ID", "LAW"], ["Typha angustifolia", "WA", "LAW"], ["Hieracium pilosella", "WA", "LAW"], ["Carduus cinereus", "OR", "LAW"],
+    ["Orobanche cumana", "WA", "LAW"], ["Volutaria tubuliflora", "NV", "LAW"], ["Dryopteris erythrosora", "GA", "ADV"],
+  ];
+  it.each(CASES)("%s in %s is %s", (name, st, rung) => expect(v(name, st).rung).toBe(rung));
+
+  it("Washington's cattail row leaves out the native common cattail", () => {
+    expect(v("Typha latifolia", "WA").entries).toHaveLength(0);
+    expect(v("common cattail", "WA").rung).not.toBe("LAW");
+  });
+  it("Washington's hawkweed rows name nonnative kinds, so a native hawkweed is never flatly listed", () => {
+    expect(["VAR", "NL", "CT"]).toContain(v("Hieracium albiflorum", "WA").rung);
+  });
+  it("seed-law rows still never flag a live plant", () => {
+    expect(rowOf("MI", "Seteria faberii").every(isSeedOnly)).toBe(true);
+    expect(v("giant foxtail", "MI").rung).toBe("NL");
+    expect(v("tomato", "MI").rung).not.toBe("LAW");
+  });
+  it("every added row is in the app's data once, on its list, with the list's own link", () => {
+    for (const a of data.add) for (const r of a.rows) {
+      const hits = bundle.entries.filter((e) => e.state === a.state && e.list_name === a.list_name && e.usda_symbol === r.symbol && e.listed_as === r.listed_as);
+      expect(hits, `${a.state} ${r.symbol} ${r.listed_as}`).toHaveLength(1);
+    }
+  });
+});
+
+describe("Wisconsin", () => {
+  const IN = ["Japanese barberry", "Amur honeysuckle", "moneywort", "glossy buckthorn", "Amur cork tree", "lesser celandine", "giant knotweed", "Bohemian knotweed", "Japanese hops", "Dalmatian toadflax",
+    "Sorghum halepense", "Leymus arenarius", "Glyceria maxima", "black swallow-wort", "wild chervil", "Epilobium hirsutum", "Torilis japonica", "Chinese yam", "Typha laxmannii", "Celastrus loeseneri"];
+  it.each(IN)("%s was on the list before 2027, so it is listed", (name) => {
+    const x = v(name, "WI");
+    expect(["LAW", "VAR"]).toContain(x.rung);
+    expect(x.top!.state).toBe("WI");
+    expect(x.top!.legal_effect).toBe("on_law_list"); // no sale-ban words
+  });
+  it.each(["Callery pear", "Norway maple", "Miscanthus sinensis", "Ligustrum obtusifolium", "Ligustrum vulgare", "Gypsophila paniculata"])("%s starts Jan 1, 2027, so it isn't shown as listed today", (name) => {
+    expect(v(name, "WI").entries.filter((e) => e.state === "WI")).toHaveLength(0);
+  });
+  it("says part of the list is missing, not that the list wasn't fetched", () => {
+    const words = missingWords("WI", bundle.missing_lists!.WI[0]);
+    expect(words).toMatch(/^I only have part of Wisconsin's noxious weed list/);
+    expect(words).toMatch(/41 plants/);
+  });
+  it("leaves golden moneywort out, as the rule does", () => expect(v("Lysimachia nummularia 'Aurea'", "WI").rung).not.toBe("LAW"));
+  it("the bittersweet row ends Jan 1, 2027", () => expect(verdictFor("Celastrus loeseneri", "WI", bundle, index, "2027-01-02").rung).toBe("NL"));
+});
+
+describe("plants USDA has no page for", () => {
+  it("get no USDA link and no USDA symbol in the report", () => {
+    expect(hasUsdaPage("CYSC4")).toBe(true);
+    expect(hasUsdaPage("x-carduus-cinereus")).toBe(false);
+    const d = reportDraft(v("Carduus cinereus", "OR"));
+    expect(d!.body).not.toMatch(/x-carduus|USDA symbol/);
+  });
+  it("every plant with an app-made id is marked x-, and every other id looks like a USDA symbol", () => {
+    for (const t of bundle.taxa) expect(t.usda_symbol).toMatch(/^(?:x-[a-z-]+|[A-Z]{3,5}\d*)$/);
+  });
+});
+
+describe("sources", () => {
+  it("Texas quotes link to the page the quote is on, and the extension keeps that link", () => {
+    const tx = bundle.entries.filter((e) => e.state === "TX" && e.sale_quote);
+    expect(tx.length).toBe(32);
+    for (const e of tx) expect(rowQuoteUrl(e)).toBe("https://www.law.cornell.edu/regulations/texas/4-Tex-Admin-Code-SS-19-300");
+    const back = expandBundle(JSON.stringify(compactBundle(bundle, {}))).bundle;
+    expect(back.entries.find((e) => e.state === "TX" && e.sale_quote)!.sale_quote_url).toBe(tx[0].sale_quote_url);
+    const oh = bundle.entries.find((e) => e.state === "OH" && e.sale_quote)!;
+    expect(rowQuoteUrl(oh)).toBe(oh.source_url);
+  });
+  it("Idaho's list has its date", () => expect(new Set(bundle.entries.filter((e) => e.state === "ID" && e.list_name.startsWith("Idaho IDAPA")).map((e) => e.as_of))).toEqual(new Set(["2022-03-15"])));
+  it("Washington's four cordgrasses say the page doesn't name them", () => {
+    for (const s of ["SPAN5", "SPDE2", "SPPA"]) expect(bundle.entries.find((e) => e.state === "WA" && e.usda_symbol === s && e.legal_effect === "advisory")!.limits!.join(" ")).toMatch(/four species/);
+  });
+});
+
+it("the extension carries no zod (a value import from lib/schema.ts adds 460 KB of it)", () => {
+  expect(fs.readFileSync("public/bad-seed-content.js", "utf8")).not.toMatch(/ZodError|invalid_type/);
+});

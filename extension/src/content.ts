@@ -7,7 +7,7 @@ import { verdictFor, rowsFor } from "../../lib/verdict";
 import { RUNG_ICON, dateWords, entryWords, isSeedOnly, missingWords, shownLimits, toneOf } from "../../lib/copy";
 import { chipWords } from "../../lib/dates";
 import { indexFor } from "../../lib/match";
-import { fixCart, reportDraft, swapsFor, mailtoFor, usdaUrl, type SwapPick } from "../../lib/actions";
+import { fixCart, reportDraft, swapsFor, mailtoFor, hasUsdaPage, usdaUrl, type SwapPick } from "../../lib/actions";
 import { expandBundle } from "../../lib/ext-bundle";
 import { offeredStates, pickerStates, stateName } from "../../lib/states";
 import type { Verdict } from "../../lib/schema";
@@ -256,6 +256,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
     for (const l of shownLimits(e)) row.append(el("div", `• ${l}`));
     const src = el("div", "Source: ");
     src.append(link(e.list_name, e.source_url), el("span", `, ${dateWords(e)}`));
+    if (e.sale_quote_url) src.append(el("span", " · "), link("Read the rule", e.sale_quote_url));
     row.append(src);
     card.append(row);
   }
@@ -273,7 +274,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
     if (wasOpen) (next.querySelector(`#${SIZE_ID}`) as HTMLElement | null)?.click(); // an open sheet stays open
     (next.querySelector(`#${STATE_ID}`) as HTMLElement | null)?.focus({ preventScroll: true }); // the same picker, so a keyboard keeps its place and the answer stays in view
   }));
-  if (v.usda_symbol) {
+  if (v.usda_symbol && hasUsdaPage(v.usda_symbol)) {
     const more = el("div", "", SMALL + (roomy ? ";padding:10px 0" : ""));
     more.append(link("USDA plant page", usdaUrl(v.usda_symbol)));
     card.append(more);

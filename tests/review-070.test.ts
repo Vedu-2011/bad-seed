@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
+import { isSeedOnly } from "../lib/copy";
 import { loadBundle, loadIndex, loadSwaps } from "../lib/data";
 import { verdictFor } from "../lib/verdict";
 
@@ -23,8 +24,17 @@ describe("a row that names one species flags that species", () => {
       if (genus.includes(" ") || e.genus_wide || e.one_kind) return false;
       return !/\bspp\b|\ball other species\b|\bgenus\b/i.test(line) && !new RegExp(`^${genus}\\b\\s*(L\\.|Mill\\.)?\\s*$`, "i").test(line);
     });
-    // Alaska's row is a seed-purity rule, which never flags a plant.
-    expect(unread.map((e) => `${e.state} ${e.listed_as}`)).toEqual(["AK Buckhorn plantain (Plantago sp.),"]);
+    // Alaska's and Michigan's rows are seed-purity rules, which never flag a plant. Washington's three name part of the genus and say which part.
+    expect(unread.map((e) => `${e.state} ${e.listed_as}`)).toEqual([
+      "AK Buckhorn plantain (Plantago sp.),",
+      "MI Solanum species: including all of the following species and any other species with indistinguishable seed",
+      "WA Hieracium, subgenus Hieracium", "WA Hieracium, subgenus Pilosella", "WA Typha species",
+    ]);
+    for (const e of unread.filter((x) => x.state === "WA")) {
+      expect(e.variety_only, e.listed_as).toBe(true);
+      expect((e.limits ?? []).join(" "), e.listed_as).toMatch(/nonnative .*species and hybrids/i);
+    }
+    expect(unread.filter((e) => e.state !== "WA").every(isSeedOnly)).toBe(true);
   });
 });
 

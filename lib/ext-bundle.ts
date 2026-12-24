@@ -8,7 +8,7 @@ import type { MissingList } from "./copy";
 
 type ListTuple = [state: string, kind: ListEntry["list_kind"], name: string, url: string, asOf: string, readOn?: string];
 type TaxonTuple = [sym: string, accepted: string, synonyms: string[], commons: string[], native: string[]];
-type EntryTuple = [sym: string, list: number, effect: ListEntry["legal_effect"] | 0, listedAs: string | 0, limits: string[] | 0, varietyOnly: 0 | 1, quote: string | 0, quoteWhere: string | 0, genus?: 0 | 1 | string, notFor?: string[]];
+type EntryTuple = [sym: string, list: number, effect: ListEntry["legal_effect"] | 0, listedAs: string | 0, limits: string[] | 0, varietyOnly: 0 | 1, quote: string | 0, quoteWhere: string | 0, genus?: 0 | 1 | string, notFor?: string[] | 0, quoteUrl?: string];
 
 export type CompactBundle = {
   v: 2; is_sample: boolean; as_of: string;
@@ -27,7 +27,8 @@ export function compactBundle(b: DataBundle, swapsByState: Record<string, Record
     const key = [e.state, e.list_kind, e.list_name, e.source_url, e.as_of, e.read_on ?? ""].join("|");
     if (!listKey.has(key)) { listKey.set(key, lists.length); lists.push([e.state, e.list_kind, e.list_name, e.source_url, e.as_of, ...(e.read_on ? [e.read_on] as [string] : [] as [])]); }
     const row: EntryTuple = [e.usda_symbol, listKey.get(key)!, e.legal_effect ?? 0, e.listed_as ?? 0, e.limits?.length ? e.limits : 0, e.variety_only ? 1 : 0, e.sale_quote ?? 0, e.sale_quote_where ?? 0, e.one_kind ?? (e.genus_wide ? 1 : 0)];
-    if (e.not_for) row.push(e.not_for);
+    if (e.not_for || e.sale_quote_url) row.push(e.not_for ?? 0);
+    if (e.sale_quote_url) row.push(e.sale_quote_url);
     return row;
   });
   const taxa: TaxonTuple[] = b.taxa.map((t) => [t.usda_symbol, t.accepted_name, t.synonyms, t.common_names, t.native_states]);
@@ -40,7 +41,7 @@ export function expandBundle(input: unknown): ExtData {
   if (c && c.v === 2 && Array.isArray(c.entries)) {
     const lists = c.lists!;
     const taxa: Taxon[] = c.taxa!.map(([usda_symbol, accepted_name, synonyms, common_names, native_states]) => ({ usda_symbol, accepted_name, synonyms, common_names, growth_habit: "", native_states }));
-    const entries: ListEntry[] = c.entries.map(([usda_symbol, li, effect, listedAs, limits, varietyOnly, quote, where, genus, notFor]) => {
+    const entries: ListEntry[] = c.entries.map(([usda_symbol, li, effect, listedAs, limits, varietyOnly, quote, where, genus, notFor, quoteUrl]) => {
       const [state, list_kind, list_name, source_url, as_of, read_on] = lists[li];
       const e: ListEntry = { usda_symbol, state, list_kind, list_name, source_url, as_of };
       if (read_on) e.read_on = read_on;
@@ -53,6 +54,7 @@ export function expandBundle(input: unknown): ExtData {
       if (genus === 1) e.genus_wide = true;
       else if (genus) e.one_kind = String(genus);
       if (notFor) e.not_for = notFor;
+      if (quoteUrl) e.sale_quote_url = quoteUrl;
       return e;
     });
     return { bundle: { is_sample: !!c.is_sample, as_of: c.as_of!, taxa, entries, swaps: [], missing_lists: c.missing_lists, ...(c.name_only ? { name_only: c.name_only } : {}) }, swapsByState: c.swaps_by_state ?? {} };

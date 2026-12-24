@@ -129,6 +129,7 @@ export type MissingList = { kind: "noxious" | "invasive" | "water"; status: stri
 /** Say plainly when a state's data is missing a list (e.g. Oregon's council list), so a "not listed" answer is read right. */
 export function missingWords(state: string, m: MissingList): string {
   const st = stateName(state);
+  if (m.status === "Partly loaded") return `I only have part of ${st}'s noxious weed list: ${m.note}`;
   const what = m.kind === "water" ? `${st}'s separate list of prohibited water plants` : m.kind === "invasive" ? `${st}'s invasive plant council list` : `${st}'s noxious weed list`;
   return `I don't have ${what} yet (${m.status.toLowerCase()}), so answers for ${st} leave it out.`;
 }

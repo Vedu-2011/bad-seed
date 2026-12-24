@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
+import auditFixes from "../data/audit-fixes.json";
 import stateLists from "../data/state-lists.json";
 import { dateWords, formatAsOf, isSeedOnly, readWords } from "../lib/copy";
 import { loadBundle } from "../lib/data";
@@ -25,8 +26,11 @@ describe("the state count", () => {
 describe("the dates", () => {
   const { entries, as_of } = loadBundle();
   const handRead = new Map(stateLists.lists.map((l) => [`${l.state}|${l.list_name}`, l.read_on]));
+  // The plants Wisconsin's rule names were read off the rule itself on Dec 23, later than the rest of that list.
+  const readLater = new Map(auditFixes.add.flatMap((g) => g.rows.flatMap((r) =>
+    "read_on" in r && r.read_on ? [[`${g.state}|${g.list_name}|${r.symbol}|${r.listed_as}`, r.read_on] as const] : [])));
   it("every row carries the day its own list was read", () => {
-    for (const e of entries) expect(e.read_on, `${e.state} ${e.list_name}`).toBe(handRead.get(`${e.state}|${e.list_name}`) ?? "2026-12-20");
+    for (const e of entries) expect(e.read_on, `${e.state} ${e.list_name}`).toBe(readLater.get(`${e.state}|${e.list_name}|${e.usda_symbol}|${e.listed_as}`) ?? handRead.get(`${e.state}|${e.list_name}`) ?? "2026-12-20");
   });
   it("words one day, a few days in a month, and a span over months", () => {
     const words = (...days: string[]) => readWords(days.map((read_on) => ({ read_on })), "2026-01-01");
