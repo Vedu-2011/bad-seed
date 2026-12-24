@@ -3,9 +3,9 @@ import { pickerStates } from "@/lib/states";
 import { indexFor } from "@/lib/match";
 import { verdictFor } from "@/lib/verdict";
 import { checkList } from "@/lib/check";
-import { RUNG_LABEL, entryWords, isSeedOnly } from "@/lib/copy";
-import { currentRows, todayISO } from "@/lib/dates";
-import { statsFor } from "@/lib/stats";
+import { RUNG_LABEL, adviceList, entryWords } from "@/lib/copy";
+import { todayISO } from "@/lib/dates";
+import { splitFor, statsFor } from "@/lib/stats";
 import { kindFor } from "@/components/design/seed-card-data";
 import type { DataBundle, Verdict } from "@/lib/schema";
 import type { NameIndex } from "@/lib/match";
@@ -43,14 +43,13 @@ export function homeData() {
   const today = todayISO();
   const stats = statsFor(b, pickerStates(loadStates()), today); // every state + DC (job 050 item 4, codex 050 round 2)
   const total = stats[HOME_STATE].plants;
-  const own = new Set(currentRows(b.entries, today).filter((e) => !isSeedOnly(e) && e.state === HOME_STATE).map((e) => e.usda_symbol)).size;
   const index = indexFor(b);
   const { plant, v } = demoPlant(b, index);
   const packets = PLATES.map(([name, file]) => ({ name, file, v: verdictFor(name, HOME_STATE, b, index) }))
     .filter((p) => flagged(p.v) || p.v.rung === "ADV")
-    .map((p) => ({ name: p.name, file: p.file, law: flagged(p.v), words: flagged(p.v) ? "Law: noxious weed list" : "Advice: invasive plant list", href: resultHref(p.name) }));
+    .map((p) => ({ name: p.name, file: p.file, law: flagged(p.v), words: flagged(p.v) ? "Law: noxious weed list" : p.v.top?.watch ? `Advice: ${adviceList(p.v.top)}` : "Advice: invasive plant list", href: resultHref(p.name) }));
   return {
-    stats, total, own, federalOnly: total - own, stateName: stats[HOME_STATE].name, state: HOME_STATE,
+    stats, total, ...splitFor(b, HOME_STATE, today), stateName: stats[HOME_STATE].name, state: HOME_STATE,
     checkedOn: stats[HOME_STATE].checked, isSample: b.is_sample, packets,
     demo: {
       plant, href: resultHref(plant), kind: kindFor(v.result), headline: RUNG_LABEL[v.rung](v.state, v.top), reason: v.reason,

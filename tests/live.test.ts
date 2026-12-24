@@ -29,8 +29,9 @@ describe("live data: the five check plants", () => {
     expect(wa.rung).toBe("VAR");
     expect(wa.top?.limits?.join(" ")).toMatch(/Baltica, Pittsburgh, Star/);
   });
-  it("butterfly bush: CA advice; OR and WA noxious lists", () => {
+  it("butterfly bush: CA watch list (advice); OR and WA noxious lists", () => {
     expect(v("Butterfly bush 3 Gal.", "CA").rung).toBe("ADV");
+    expect(label("Butterfly bush", "CA")).toBe("On California's invasive plant watch list (advice, not a law)");
     expect(label("Butterfly bush", "OR")).toBe("On Oregon's noxious weed list");
     expect(label("Butterfly bush", "WA")).toBe("On Washington's noxious weed list");
   });

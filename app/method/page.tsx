@@ -6,7 +6,7 @@ import { z } from "zod";
 import { HACCP_URL, ISCC_URL, formatAsOf, readWords } from "@/lib/copy";
 import { CULTIVAR_LINE } from "@/lib/cultivars";
 import { todayISO } from "@/lib/dates";
-import { coverageFor } from "@/lib/stats";
+import { coverageFor, splitFor } from "@/lib/stats";
 import { EXPERTS, type ExpertNote } from "@/lib/experts";
 import { PreloadFonts } from "@/components/design/PreloadFonts";
 import s from "./method.module.css";
@@ -65,6 +65,7 @@ export default function Method() {
   const [onSet1, onSet2] = [aiEffect(bench, v1Ai), aiEffect(sealedRules, sealedAi)];
   const missing = Object.entries(b.missing_lists ?? {}).sort(([a], [c]) => stateName(a).localeCompare(stateName(c)));
   const coverage = coverageFor(b, todayISO());
+  const split = splitFor(b, "CA", todayISO());
   const federalOnly = coverage.filter((c) => c.law + c.advice === 0);
   return (
     <>
@@ -78,6 +79,7 @@ export default function Method() {
         <li><strong>On the noxious weed list</strong>: a state or federal list that is law. Being on one doesn't always mean a shop can't sell it, so I don't say “banned” without a quoted line.</li>
         <li><strong>Depends on the variety</strong>: the list names only some kinds, like certain cultivars. I show which ones.</li>
         <li><strong>On the invasive list (advice, not a law)</strong>: a council or advisory list. It's good advice, but it is not a law. Indiana's page also says when a state rule covers a plant. I haven't read those rules myself, so the card tells you to check.</li>
+        <li><strong>On California's invasive plant watch list (advice, not a law)</strong>: Cal-IPC keeps California's invasive plant list and a watch list with it. It says watch plants “are not currently invasive in California” but are at high risk of becoming invasive. I still show them, but I don't count the {split.watchOnly} plants that are only on it in the number on my home page. Some other states' lists have watch plants too. I haven't split those out yet, so they still say “invasive list”.</li>
         <li><strong>Not on any list I check</strong>: none of the list rows I loaded name it. My lists aren't complete (see <a href="#sources">Sources</a>), and it doesn't mean the plant is native or harmless.</li>
         <li><strong>I only have the federal list</strong>: the federal list doesn't name it, and I don't have your state's own lists yet. So I can't say more than that.</li>
         <li><strong>Can't tell</strong>: I couldn't match the name to exactly one plant. If the name fits a few plants, I say what each one is in your state and let you pick.</li>
@@ -145,11 +147,11 @@ export default function Method() {
       <p><a href="/data">See the plant listing data</a>: listed plants I found for sale online in Minnesota, California, Oregon and Washington, with the files to download.</p>
 
       <h2 id="coverage">What I check in each state</h2>
-      <p>I check the federal list everywhere. {federalOnly.length === 0 ? "Every state has a list of its own too." : `${federalOnly.map((c) => c.name).join(" and ")} ${federalOnly.length === 1 ? "gets" : "get"} the federal list only, because I couldn't read ${federalOnly.length === 1 ? "its" : "their"} current official lists.`} Seed laws aren't counted here.</p>
+      <p>I check the federal list everywhere. {federalOnly.length === 0 ? "Every state has a list of its own too." : `${federalOnly.map((c) => c.name).join(" and ")} ${federalOnly.length === 1 ? "gets" : "get"} the federal list only, because I couldn't read ${federalOnly.length === 1 ? "its" : "their"} current official lists.`} Seed laws aren't counted here, and neither are plants that are only on California's watch list.</p>
       <details className={s.coverage}>
         <summary>See all {countStates(coverage.map((c) => c.code))}</summary>
         <table>
-          <thead><tr><th scope="col">State</th><th scope="col">Law lists</th><th scope="col">Advice lists</th><th scope="col">Plants flagged</th></tr></thead>
+          <thead><tr><th scope="col">State</th><th scope="col">Law lists</th><th scope="col">Advice lists</th><th scope="col">Plants listed</th></tr></thead>
           <tbody>{coverage.map((c) => (
             <tr key={c.code}><th scope="row">{c.name}{c.law + c.advice === 0 && <small>federal list only</small>}</th><td>{c.law}</td><td>{c.advice}</td><td>{c.plants}</td></tr>
           ))}</tbody>

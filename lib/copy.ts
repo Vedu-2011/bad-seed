@@ -10,7 +10,7 @@ export const RUNG_LABEL: Record<Rung, (state: string, top?: ListEntry | null) =>
   LAW: (s, top) => (top?.state === "US" ? "On the federal noxious weed list" : top && phaseInFor(top) ? `On ${stateName(s)}'s invasive plant list` : `On ${stateName(s)}'s noxious weed list`),
   VAR: () => "Depends on the variety",
   REG: (s) => `Allowed in ${stateName(s)}, with rules`,
-  ADV: (s, top) => `On ${stateName(s)}'s invasive list (${top && citesRule(top) ? RULE_MAY_APPLY : "advice, not a law"})`,
+  ADV: (s, top) => `On ${stateName(s)}'s ${adviceList(top)} (${top && citesRule(top) ? RULE_MAY_APPLY : "advice, not a law"})`,
   NL: (s) => `Not on any list I check for ${stateName(s)}`,
   CT: () => "Can't tell",
 };
@@ -54,6 +54,9 @@ const CITES_RULE = /^The same page says: “[^”]*\bI(?:A)?C \d/;
 export const citesRule = (e: ListEntry): boolean => (e.limits ?? []).some((l) => CITES_RULE.test(l));
 const RULE_MAY_APPLY = "a state rule may apply";
 
+/** What to call the advice list a row is on. Cal-IPC says its Watch plants are not invasive in California now, so those never read as "invasive list". */
+export const adviceList = (e?: ListEntry | null): string => (e?.watch ? "invasive plant watch list" : "invasive list");
+
 export const EXEMPTIONS_MAY_APPLY = "exemptions may apply";
 
 /** Words for one list row, used in the detail lines under a verdict and in the report draft. Scoped rows never read as a flat ban. */
@@ -64,7 +67,7 @@ export function entryWords(e: ListEntry): string {
   if (phase) return `On ${st}'s invasive plant list; ${phase.words}${e.variety_only ? `; some varieties are exempt` : ""}`;
   const effect = effectOf(e);
   if (effect === "regulated") return `Allowed in ${st}, with rules`;
-  if (effect === "advisory") return `On ${st}'s invasive list (${citesRule(e) ? RULE_MAY_APPLY : "advice, not a law"})`;
+  if (effect === "advisory") return `On ${st}'s ${adviceList(e)} (${citesRule(e) ? RULE_MAY_APPLY : "advice, not a law"})`;
   const list = e.state === "US" ? "On the federal noxious weed list" : `On ${st}'s noxious weed list`;
   if (e.variety_only) return `${list} for some varieties only; ${EXEMPTIONS_MAY_APPLY}`;
   if (effect === "sale_ban") return `Banned from sale in ${st}`;

@@ -15,6 +15,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { markWatch } from "./california-count.mjs";
 import { rekey } from "./rekey.mjs";
 import { applyAuditFixes, AUDIT_FIXES, fixNamesOther } from "./audit-fixes.mjs";
 import { addStateLists, groupsIn, keepSwaps, STATE_LISTS } from "./add-state-lists.mjs";
@@ -120,7 +121,9 @@ const rekeyed = rekey(ck2.taxa, joined, other);
 // Official state lists read after ck4's export (data/state-lists.json).
 const stated = addStateLists(rekeyed.taxa, rekeyed.entries, other);
 // What the source audit found missing or on the wrong plant (data/audit-fixes.json).
-const { taxa: coreTaxa, entries } = applyAuditFixes(stated.taxa, stated.entries, other);
+const { taxa: coreTaxa, entries: fixed } = applyAuditFixes(stated.taxa, stated.entries, other);
+// Cal-IPC's Watch rows say so on the row (scripts/california-count.mjs).
+const entries = markWatch(fixed, rows);
 
 const listed = new Set(entries.map((e) => e.usda_symbol));
 const states = [...new Set(entries.map((e) => e.state))].filter((s) => s !== "US").sort();
