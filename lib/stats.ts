@@ -3,8 +3,13 @@ import { currentRows } from "./dates";
 import { effectOf, isSeedOnly, readWords } from "./copy";
 import { pickerStates, stateName } from "./states";
 
-/** `label` is the picker text: the name, plus "(federal list only)" when the state has no lists of its own. `checked` is when I read these lists. */
-export interface StateStat { name: string; label: string; plants: number; lists: number; checked: string }
+/** `label` is the picker text: the name, plus "(federal list only)" when the state has no lists of its own. `checked` is when I read these lists. `listsFrom` says who keeps them. */
+export interface StateStat { name: string; label: string; plants: number; lists: number; listsFrom?: string; checked: string }
+
+/** Lists kept by a group that isn't a government office. Only California's are sorted out so far, so only its line says who keeps them. */
+const CAL_IPC = "Cal-IPC Inventory and Watch List";
+const caListsFrom = (names: Set<string>): string | undefined =>
+  names.has(CAL_IPC) && names.size > 1 ? `${names.size - 1} from government, 1 from the California Invasive Plant Council` : undefined;
 
 /**
  * Distinct plants and lists the checker uses for each state: that state's rows plus the federal list.
@@ -17,7 +22,8 @@ export function statsFor(b: DataBundle, states: [string, string][], today: strin
   const out: Record<string, StateStat> = {};
   for (const [code, label] of states) {
     const rows = used.filter((e) => e.state === code || e.state === "US");
-    out[code] = { name: stateName(code), label, plants: new Set(rows.filter((e) => !e.watch).map((e) => e.usda_symbol)).size, lists: new Set(rows.map((e) => e.list_name)).size, checked: readWords(rows, b.as_of) };
+    const names = new Set(rows.map((e) => e.list_name));
+    out[code] = { name: stateName(code), label, plants: new Set(rows.filter((e) => !e.watch).map((e) => e.usda_symbol)).size, lists: names.size, ...(code === "CA" && { listsFrom: caListsFrom(names) }), checked: readWords(rows, b.as_of) };
   }
   return out;
 }

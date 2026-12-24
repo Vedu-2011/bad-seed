@@ -68,7 +68,7 @@ Every number on screen and where it comes from:
 | On screen | Value now | Source |
 |---|---|---|
 | Home hero "N plants are on a noxious or invasive plant list in <state>" | 457 (CA; it was 533 with the 76 watch-only plants, and 517 before the Dec 23 source fixes) | distinct `usda_symbol` in `public-data/live/bundle.json` rows for the state + US, without plants that are only on Cal-IPC's watch list (`statsFor`, app/page.tsx) |
-| Home "N official lists, checked <date>" | 4 (CA), Dec 20, 2026 | distinct `list_name` in the same rows; the `read_on` days of those rows (`readWords`, lib/copy.ts) |
+| Home "N lists (3 from government, 1 from the California Invasive Plant Council), checked <date>" | 4 (CA), Dec 20, 2026 | distinct `list_name` in the same rows; the `read_on` days of those rows (`readWords`, lib/copy.ts) |
 | /method "N list rows from N lists … lists for N states and Washington, D.C." | 6,317 rows, 85 lists, 48 states and D.C. | `bundle.entries.length`, distinct `list_name`, states in the bundle (`docs/story/NUMBERS.md` N7–N9) |
 | /method accuracy, out of 100 (right / wrong / can't tell): set 1 67 / 15 / 18 → 67 / 15 / 18 (AI), sealed set 88 / 0 / 12 → 89 / 0 / 11 (AI), dates, commits | as shown | `public/benchmark/resolver-heldout.json` (ck5) and the other `resolver-*.json` files there (ck3 job 080, blind runs) |
 | Dates on cards (Jan 1, 2027 / Jan 1, 2030) | per row | the row's `limits` line in bundle.json |

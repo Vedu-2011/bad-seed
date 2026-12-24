@@ -99,7 +99,8 @@ CLAIMS = [
  ("sale-ban states, in a sentence", rf"(?:covers|that's|for only) {N} states(?! so far)", None),
  ("California plants", rf"\b{N}\s+plants\s+(?:are\s+)?(?:listed\s+noxious|on a noxious)", (str(len(head)),)),
  ("California plants, said short", rf"(?:gold|[Tt]he|with|next to the) \"?{N}\"?(?= on (?:it|the picture)| in my tagline| fades|: chip| must)", (str(len(head)),)),
- ("California lists", rf"\b{N} (?:plant|official) lists, checked", (str(len({key(e) for e in ca})),)),
+ ("California lists", rf"\b{N} (?:plant lists|lists \(\d from government, \d from the California Invasive Plant Council\)), checked", (str(len({key(e) for e in ca})),)),
+ ("California lists, who keeps them", rf"\({N} from government, {N} from the California Invasive Plant Council\)", trio((len({key(e) for e in ca}) - 1, sum(k[1].startswith("Cal-IPC") for k in {key(e) for e in ca})))),
  ("swap lists", rf"{N} plant-and-state", (n(sum(map(len, swaps.values()))),)),
  ("audit 6 of 74", rf"\b{N} of {N} listings (?:whose|leave|\(8|that name)", (str(c["open_and_sale_ban_in_force"]), str(c["page_confirms_species"]))),
  ("any count of a total", rf"\b{N}(?: to {N})? (?:of|out of) (?:[A-Z]\w+'s )?{N}\b", OF), ("right and wrong", rf"\b{N} right(?:,| and| ·) {N} wrong", {x[:2] for x in SCORES} | {trio(old[:2])}),
@@ -275,7 +276,7 @@ Count it: `node scripts/california-count.mjs` (test: `tests/california-count.tes
   invasive in California." It rates them a high risk of becoming invasive. A plant on the watch list and on a law list still counts.
 - The class comes from Cal-IPC's CSV (https://www.cal-ipc.org/paf-csv/, read Dec 20), kept as `list_class` in `public-data/live/lists.json`. 108 rows are Watch; the
   script marks them `"watch": true` in the app's data, and the app's words and counts use that mark.
-- The 457 are on 4 lists: California's three and the federal one. 373 are on California's own lists and 84 count only because of the federal list. Same number as the home page. Always say
+- The 457 are on 4 lists: California's three and the federal one. Three come from government; Cal-IPC's comes from the California Invasive Plant Council, so the home page doesn't call all four "official". 373 are on California's own lists and 84 count only because of the federal list. Same number as the home page. Always say
   "in California": other states give other numbers. Past-end-date and seed-law rows are left out. California's own law list has 175 entries; the app ties it to 174 plants.
 - **"Not named on a law list themselves", not "only on advice lists".** For 4 of the 189 a law list names the species or the whole genus, so the app's card shows that law list:
   *Onopordum acanthium* (the row is "Onopordum spp."), *Centaurea stoebe* subsp. *micranthos*, *Linaria dalmatica* subsp. *dalmatica* and *Orobanche aegyptiaca* (its card says

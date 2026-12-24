@@ -47,6 +47,11 @@ describe("the California count", () => {
   it("35 of the 189 are there only because of the state's own weed ratings", () => {
     expect(caLawSplit(bundle, today)).toEqual({ law: c.law, notNamed: c.advice, ratingsOnly: 35 });
   });
+  it("the home page says who keeps California's 4 lists, and no other state gets that line", () => {
+    const s = statsFor(bundle, [["CA", "California"], ["OR", "Oregon"], ["AZ", "Arizona"]], today);
+    expect(s.CA).toMatchObject({ lists: 4, listsFrom: "3 from government, 1 from the California Invasive Plant Council" });
+    expect([s.OR.listsFrom, s.AZ.listsFrom]).toEqual([undefined, undefined]);
+  });
   it("marks exactly Cal-IPC's Watch rows, by the class in lists.json, and marking twice changes nothing", () => {
     expect([...calIpcClasses(lists).values()].filter((k) => k === "Watch")).toHaveLength(108);
     expect(bundle.entries.filter((e) => e.watch)).toHaveLength(108);

@@ -1,4 +1,4 @@
-# Judge Q&A: the 21 hardest questions about Bad Seed
+# Judge Q&A: the 22 hardest questions about Bad Seed
 
 **Numbers and line numbers checked on Dec 23, 2026** (branch `story-line-check`). The checks I ran by hand in questions 5 and 7 are from earlier that day, at commit 6a2e862. After the data fixes the site's answers were run again and are the same; the extension's weren't run again. If the data changes, check them again before using this page.
 

@@ -136,7 +136,7 @@ Counted again from the files on Dec 23, not copied from other docs.
 | 4 | "Checked Dec 23" on lists read Dec 20 | **Fixed.** Each state shows its own days; the footer says "Dec 20 to 23, 2026" |
 | 5 | "Every flag shows a date" wasn't true | **Fixed** on the site, extension and README. The write-up is fixed too (ck1 140) |
 | 6 | People notes in `docs/AUTOPLAN.md` | **Fixed** in the file. Older branches still hold them (list in the handoff) |
-| 7 | "Official lists" also covers lists from nonprofits and councils | Open, low |
+| 7 | "Official lists" also covers lists from nonprofits and councils | **Fixed** on the home page (ck2 220): it no longer says "official", and California's line says who keeps its 4 lists |
 | 8 | Old docs: old test counts, links to removed files, old screenshots | Open, low. The numbers in `docs/story/*` were recounted and fixed (ck1 140: 85 lists, 6,150 rows, 1,744 plants, 13 sale-ban states). `video/narration.json` was brought up to date in ck2 200; the video itself still needs a new render |
 | 9 | `/method` fixes today's date when it is built, and 10 Wisconsin rows end Jan 1, 2027 (41 other plants join the list that day and have to be added) | Open, low. Deploy again after that |
 | 10 | The repo is 54 MB, 44 MB of it screenshots | Open, low |

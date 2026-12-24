@@ -725,4 +725,5 @@ No headline number and no video line changed.
 |---|---|---|
 | Write-up line 23, Q&A 11 and 21, `CLAIMS.md`, `NUMBERS.md` | "the other 189 are only on advice lists" | "the other 189 are not named on a law list themselves": for 4 of them a law list names the species or whole genus, and the app shows that law list |
 | Write-up line 23, /method, Q&A 22 (new) | Nothing about whose advice it is | 35 of the 189 are there only because of the state agriculture department's own weed ratings, which it says "are not laws, but are policy guidelines" |
+| Home page, under the state picker | "457 plants on 4 official lists" | "457 plants on 4 lists (3 from government, 1 from the California Invasive Plant Council)". Other states just say how many lists |
 
