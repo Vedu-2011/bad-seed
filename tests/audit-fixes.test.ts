@@ -86,6 +86,41 @@ describe("wrong matches", () => {
     expect(rowOf("CA", "Eucalyptus cladocalyx")).toHaveLength(1);
   });
 
+  // USDA files each of these names under a second plant too. The name has to answer for the plant the lists print.
+  it.each([
+    ["Prosopis juliflora", "PRJU3", "PRVE"], ["Salvinia auriculata", "SAAU", "SAMI7"], ["Silene latifolia", "SILA21", "SIVU"],
+    ["Solanum nigrum", "SONI", "SOPT7"], ["Verbena bonariensis", "VEBO", "VEIN9"], ["Salix babylonica", "SABA", "SASE10"], ["Ipomoea triloba", "IPTR2", "IPBA2"],
+  ])("%s is %s, never %s", (name, right, wrong) => {
+    const states = new Set(bundle.entries.filter((e) => e.usda_symbol === right || e.usda_symbol === wrong).map((e) => e.state));
+    expect(states.size).toBeGreaterThan(0);
+    for (const st of [...states, "CA", "TX"]) expect(v(name, st).usda_symbol, st).toBe(right);
+    const rows = bundle.entries.filter((e) => e.listed_as?.startsWith(name));
+    expect(rows.length).toBeGreaterThan(0);
+    for (const e of rows) expect(e.usda_symbol, `${e.state} ${e.list_name}`).toBe(right);
+  });
+  it("sweet potato is not on a law list by way of a morning glory", () => {
+    for (const st of ["FL", "SC", "CA", "AZ"]) expect(v("Ipomoea batatas", st).rung, st).toBe("NL");
+    for (const st of ["FL", "SC"]) expect(v("Ipomoea triloba", st).rung, st).toBe("LAW");
+  });
+
+  // Oregon prints hairy whitetop as Lepidium pubescens. USDA files that name under upright pepperweed, but Oregon's own profile gives USDA symbol CAPU6.
+  it("Oregon's hairy whitetop is not upright pepperweed", () => {
+    expect(rowOf("OR", "Lepidium pubescens").map((e) => e.usda_symbol)).toEqual(["CAPU6"]);
+    for (const n of ["hairy whitetop", "Lepidium pubescens", "Cardaria pubescens", "Lepidium appelianum"]) {
+      for (const st of ["OR", "CA"]) expect(v(n, st), `${n} ${st}`).toMatchObject({ usda_symbol: "CAPU6", rung: "LAW" });
+    }
+    for (const n of ["Lepidium strictum", "upright pepperweed"]) expect(v(n, "OR"), n).toMatchObject({ usda_symbol: "LEST2", rung: "NL" });
+  });
+
+  // Iowa prints Crown Vetch next to Coronilla L., the group it used to be filed in.
+  it("Iowa's crown vetch is crown vetch", () => {
+    for (const n of ["crown vetch", "Crownvetch", "Securigera varia", "Coronilla varia", "Coronilla"]) expect(v(n, "IA"), n).toMatchObject({ usda_symbol: "SEVA4", rung: "ADV" });
+    expect(rowOf("IA", "Coronilla L.").map((e) => e.usda_symbol)).toEqual(["SEVA4"]);
+    // The old group name alone means crown vetch, as USDA calls it. A named kind keeps its own answer.
+    expect(v("Coronilla valentina", "IA")).toMatchObject({ usda_symbol: "COVA4", rung: "NL" });
+    for (const n of ["Coronilla glauca", "Coronilla Citrina"]) expect(v(n, "IA").rung, n).toBe("CT");
+  });
+
   it("Iowa's guide prints two names that don't belong together, so the native plants aren't flagged", () => {
     for (const n of ["Diervilla lonicera", "Euonymus occidentalis", "Senna lindheimeriana"]) expect(v(n, "IA").entries, n).toHaveLength(0);
   });

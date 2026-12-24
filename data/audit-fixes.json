@@ -48,6 +48,8 @@
   "names": {
     "SYNE2": {"drop": ["Eucalyptus cladocalyx", "sugargum"]},
     "PRVE": {"drop": ["Prosopis articulata", "Prosopis juliflora var. articulata"]},
+    "LEST2": {"drop": ["Lepidium pubescens", "Hairy whitetop"]},
+    "CAPU6": {"synonyms": ["Lepidium pubescens"]},
     "HIPI2": {"commons": ["kingdevil"]},
     "SOLAN": {"drop": ["nightshade"]},
     "x-undaria-pinnatifida": {"drop": ["wakame"]},
@@ -126,7 +128,9 @@
     {"state": "GA", "list_name": "Georgia Rule 40-12-4-.01 Noxious Weed Seeds", "symbol": "PRVE", "set": {"usda_symbol": "x-prosopis-articulata"}},
     {"state": "NC", "list_name": "North Carolina Plant Industry Noxious Weeds List", "symbol": "PRVE", "set": {"usda_symbol": "x-prosopis-articulata"}},
     {"state": "WV", "list_name": "West Virginia 61 CSR 14A Federal Noxious Weed List, Appendix A", "symbol": "PRVE", "set": {"usda_symbol": "x-prosopis-articulata"}},
-    {"state": "VT", "list_name": "Vermont Regulated Introduced Plant Species Quarantine List", "symbol": "PRVE", "set": {"usda_symbol": "x-prosopis-articulata"}}
+    {"state": "VT", "list_name": "Vermont Regulated Introduced Plant Species Quarantine List", "symbol": "PRVE", "set": {"usda_symbol": "x-prosopis-articulata"}},
+    {"state": "OR", "list_name": "Oregon Noxious Weed Policy and Classification", "symbol": "LEST2", "set": {"usda_symbol": "CAPU6"}, "why": "Oregon's own profile of hairy whitetop, Lepidium pubescens, gives USDA symbol CAPU6: https://www.oregon.gov/oda/Documents/Publications/Weeds/HairyWhitetopProfile.pdf"},
+    {"state": "IA", "list_name": "Iowa DNR Forest Invasive Species Guide", "symbol": "CORON", "set": {"usda_symbol": "SEVA4"}, "why": "The page prints Crown Vetch next to Coronilla L., the group it used to be filed in (USDA calls that whole group crownvetch). Crown vetch is Coronilla varia, now Securigera varia."}
   ],
   "drop": [
     {"state": "IA", "list_name": "Iowa DNR Forest Invasive Species Guide", "symbol": "DIERV", "why": "The page prints Bush Honeysuckle next to Diervilla, a native plant. Iowa's Lonicera row covers bush honeysuckle."},
