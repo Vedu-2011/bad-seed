@@ -3,31 +3,32 @@
   "dataset_sha256": "1dba77ad732e7df4ad4bfea6e4d318685d0e132df112a159c91574aecdba7667",
   "paste_box": {
     "total": 100,
-    "right": 64,
-    "wrong": 14,
-    "cant_tell": 22,
+    "right": 65,
+    "wrong": 17,
+    "cant_tell": 18,
     "expected_resolvable": 90,
     "correct_abstentions": 10,
-    "missed_resolvable": 12,
-    "precision": 0.8205128205128205,
-    "recall": 0.7111111111111111
+    "missed_resolvable": 8,
+    "precision": 0.7926829268292683,
+    "recall": 0.7222222222222222
   },
   "extension": {
     "total": 100,
-    "right": 59,
-    "wrong": 14,
-    "cant_tell": 27,
+    "right": 60,
+    "wrong": 17,
+    "cant_tell": 23,
     "expected_resolvable": 90,
     "correct_abstentions": 10,
-    "missed_resolvable": 17,
-    "precision": 0.8082191780821918,
-    "recall": 0.6555555555555556
+    "missed_resolvable": 13,
+    "precision": 0.7792207792207793,
+    "recall": 0.6666666666666666
   },
-  "reader_commit": "3deca695af6b39ad4ec7fcab7ec35e64cf84ab34",
+  "reader_commit": "ef2726fdcf91c48cf2c4aaa74f3d31d2d9c53975",
   "input_sha256": {
-    "public-data/live/bundle.json": "ad3fcc8e713d40458d9a257bf57aae18ae4d98d280e414e3611cb0ae7fdd5e84",
+    "public-data/live/bundle.json": "9d970340ea12a0b39b31276d40c8de2cddeebdda4dc7388b7b9416ebad18236c",
     "public-data/live/names_other.json": "9000defa656ead8f4dec50ca951c129922135838aee222d428f6ee3246a82e08",
+    "public-data/live/shop_names.json": "e0bd9eeebd1268c21bac85499f2a231b4c9ae4aa4257bd0d0727994f7bf1c4c6",
     "scripts/benchmark/score.py": "4561f47ad352775198b56deca777e8b9836c8386fab10592c235a0970ce7cd3d"
   },
-  "completed_at_utc": "2026-12-24T00:48:58.471Z"
+  "completed_at_utc": "2026-12-24T02:39:31.514Z"
 }

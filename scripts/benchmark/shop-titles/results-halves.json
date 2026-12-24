@@ -1,0 +1,154 @@
+{
+  "what": "One half of 100 real shop titles, scored before and after the shop-title step. The titles stay outside this repo.",
+  "set_sha256": "fc106d0ad611e8a115aedb54fd04aa92f3d0bd739c28b297e54b2260484a1891",
+  "split": "split.json (seeded, by genus, made before any tuning)",
+  "answers_written_by": "AI labels: two AI labelers who worked apart and a third AI that settled the rest. No botanist checked them.",
+  "note": "The reader was tuned on the tune half, so only the held_out half is a fair test.",
+  "tune": {
+    "scored_at_utc": "2026-12-24T02:41:15+00:00",
+    "before_commit": "470ea6be78be616e5b1535f5babf2ccde4b43b5b",
+    "after_commit": "ef2726fdcf91c48cf2c4aaa74f3d31d2d9c53975",
+    "titles": 50,
+    "titles_that_name_no_single_plant": 7,
+    "paste_box": {
+      "before": {
+        "right": 9,
+        "wrong": 1,
+        "cant_tell": 40,
+        "range_95": {
+          "right": [
+            0.0977,
+            0.308
+          ],
+          "wrong": [
+            0.0035,
+            0.105
+          ],
+          "cant_tell": [
+            0.6696,
+            0.8876
+          ]
+        },
+        "by_group": {
+          "any": {
+            "right": 1,
+            "wrong": 0,
+            "cant_tell": 24
+          },
+          "listed-search": {
+            "right": 8,
+            "wrong": 1,
+            "cant_tell": 16
+          }
+        }
+      },
+      "after": {
+        "right": 16,
+        "wrong": 1,
+        "cant_tell": 33,
+        "range_95": {
+          "right": [
+            0.2076,
+            0.4581
+          ],
+          "wrong": [
+            0.0035,
+            0.105
+          ],
+          "cant_tell": [
+            0.5215,
+            0.7756
+          ]
+        },
+        "by_group": {
+          "any": {
+            "right": 6,
+            "wrong": 0,
+            "cant_tell": 19
+          },
+          "listed-search": {
+            "right": 10,
+            "wrong": 1,
+            "cant_tell": 14
+          }
+        }
+      },
+      "title_by_title": {
+        "cant_tell to cant_tell": 33,
+        "cant_tell to right": 7,
+        "right to right": 9,
+        "wrong to wrong": 1
+      }
+    },
+    "extension": {
+      "before": {
+        "right": 8,
+        "wrong": 1,
+        "cant_tell": 41,
+        "range_95": {
+          "right": [
+            0.0834,
+            0.2851
+          ],
+          "wrong": [
+            0.0035,
+            0.105
+          ],
+          "cant_tell": [
+            0.692,
+            0.9023
+          ]
+        },
+        "by_group": {
+          "any": {
+            "right": 0,
+            "wrong": 0,
+            "cant_tell": 25
+          },
+          "listed-search": {
+            "right": 8,
+            "wrong": 1,
+            "cant_tell": 16
+          }
+        }
+      },
+      "after": {
+        "right": 14,
+        "wrong": 1,
+        "cant_tell": 35,
+        "range_95": {
+          "right": [
+            0.1747,
+            0.4167
+          ],
+          "wrong": [
+            0.0035,
+            0.105
+          ],
+          "cant_tell": [
+            0.5625,
+            0.809
+          ]
+        },
+        "by_group": {
+          "any": {
+            "right": 4,
+            "wrong": 0,
+            "cant_tell": 21
+          },
+          "listed-search": {
+            "right": 10,
+            "wrong": 1,
+            "cant_tell": 14
+          }
+        }
+      },
+      "title_by_title": {
+        "cant_tell to cant_tell": 35,
+        "cant_tell to right": 6,
+        "right to right": 8,
+        "wrong to wrong": 1
+      }
+    }
+  }
+}
