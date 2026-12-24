@@ -112,7 +112,7 @@ All code and all data processing were built during the event. First commit: Dec 
    and never logged in or ordered. 2,181 matched a USDA plant, and 112 of those were on a state's law list. My scripts read those
    product pages and kept a listing only if the page names the same species (74). For the 32 that left a listed state open, Claude
    also read that state's selling rule. The app, the audit page and this write-up name no shop. The
-   anonymized counts are in the repo (`public/data/audit-public.json`); the crawler and audit scripts live in my separate data folder.
+   anonymized counts (`public/data/audit-public.json`) and one row per page (`docs/impact/audit-listings.csv`) are in the repo; the crawler and audit scripts live in my separate data folder.
 6. **Tests.** More than 550 automated tests (Vitest), including tests for bugs the reviews found.
 
 **No AI runs in the app or the extension.** Code makes every match and every verdict. (The shop audit's name reader has an
@@ -211,7 +211,7 @@ for listings that leave open a state where selling that plant is banned.
 - Add the 41 plants that join Wisconsin's list on January 1, 2027. A Dec 23 check also found at least 135 list entries my first import had left out. Those are in now, but I still have to check the lists for plants my first read never saw.
 - Publish the extension on the Chrome Web Store so people don't need Developer mode.
 - Re-read the lists on a schedule; every flagged answer already shows the day I read its list.
-- Write up the shop audit, share the anonymized data, and send both to the scientists who gave me advice.
+- Write up the shop audit and send it, with the anonymized data, to the scientists who gave me advice.
 
 ## What experts told me, and what I changed
 **Dr. Cynthia Huebner, Research Botanist, USDA Forest Service (Northern Research Station).** I asked: after cutting down a tree of

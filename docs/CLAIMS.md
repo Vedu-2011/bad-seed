@@ -170,7 +170,7 @@ the app only says "banned" once the rule's exact line is in its data. `/audit` a
 | More than 550 automated tests | D48, D106, R26 | I ran all 35 test files on Dec 23, one file at a time: 553 passed. One file timed out on the busy Mac and passed when run again alone | PROVEN |
 | "including tests for bugs the reviews found" | D106 | The old wording said every review bug. Tests from the reviews: `tests/review-040.test.ts`, `review-050`, `review-060`, `review-070` | PROVEN |
 | Codex's review of the comma parser ran 9 rounds | D113, D151-152 | Git history: "codex review 050" round 2 to round 9 fixes (`4b41e9c`, `489dff1`, `fc44367`, `c296fc2`, `0996a3e`, `572b714`, `be2bfe6`, `679aa11`); `tests/cultivars-comma.test.ts:17` | PROVEN |
-| First commit Dec 20, 2026, 11:09 AM PT | D90 | `git log --reverse`: `5092d85`, 2026-12-20 11:09:46 -0800 | PROVEN |
+| First commit Dec 20, 2026, 11:09 AM PT | D90 | `git log --reverse`: 2026-12-20 11:09:46 -0800 | PROVEN |
 | Planning happened before Dec 20; all code and data work during the event | D89-90 | Planning docs are dated Dec 17 to 19 (`docs/PREP.md:1`, `docs/PLAN.md:1`); every commit on this branch is Dec 20 to 23. But a state list index was also ready before (`docs/prep/STATE-LISTS-VERIFIED.csv`), and D89 says so | PROVEN |
 | Claude Code wrote most of the code, in several parallel lanes | D112, D211-212 | README.md:147; the merge commits in `git log --merges` | PROVEN |
 | Codex did code reviews, some data scripts and tests | D112, D212 | README.md:148 says the same. The old wording left out the scripts and tests | PROVEN |

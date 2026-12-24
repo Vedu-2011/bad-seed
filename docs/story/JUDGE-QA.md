@@ -291,7 +291,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Say:** "Yes, all the code and all the data processing. Before December 20 I only did planning: picking the idea, reading state rules, and writing test cases and an index of the lists. My first commit is December 20 at 11:09 in the morning, and code was allowed from 8:15 that day."
 
 **Proof**
-- First commit: `5092d85`, Dec 20 2026, 11:09 AM PT (`git log --reverse`).
+- First commit: Dec 20 2026, 11:09 AM PT (`git log --reverse`).
 - The start time, and no code before it: `docs/RULES.md:4`, `docs/RULES.md:6`. The prep notes, which say no code existed yet: `docs/PREP.md:1`.
 - The write-up says the same: `docs/story/DEVPOST.md:98`, `docs/story/DEVPOST.md:99`.
 

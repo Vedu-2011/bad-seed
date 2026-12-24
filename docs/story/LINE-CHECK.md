@@ -91,7 +91,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
   - Now: Add Minnesota's separate list of prohibited water plants (its noxious weed list is already in), and Arizona's and Massachusetts's own lists (today they get the federal list only). Add the list entries a Dec 23 check found missing: at least 135, from 43 of the 85 lists. Today the app can miss those plants, or call one advice when a law list names it too.
 - Line 214 (row 213)
   - Before: Write up the shop audit with the scientists who helped, and share the anonymized data.
-  - Now: Write up the shop audit, share the anonymized data, and send both to the scientists who gave me advice.
+  - Now: Write up the shop audit and send it, with the anonymized data, to the scientists who gave me advice.
 
 ## What changed in the README
 
@@ -215,8 +215,8 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 87 | 94 | ## How I built it | Heading or label, no claim | kept |
 | 88 | 95 | **Technical Implementation: the hard part is turning a messy shop title like "Butterfly Bush #2 container" into one plant, then saying exactly what one state's lists say about it.** | Opinion; example title is in the demo shop | kept |
 | 89 | 98 | Research and planning (reading state rules, choosing the idea, writing test cases and the list index) happened before Dec 20. | `docs/PREP.md:1`, `docs/prep/STATE-LISTS.csv` | kept |
-| 90 | 99 | All code and all data processing were built during the event. | Git history: first commit 5092d85 | kept |
-| 91 | 99 | First commit: Dec 20, 2026, 11:09 AM PT. | `git log --reverse`, commit 5092d85 | kept |
+| 90 | 99 | All code and all data processing were built during the event. | Git history: first commit Dec 20 | kept |
+| 91 | 99 | First commit: Dec 20, 2026, 11:09 AM PT. | `git log --reverse` | kept |
 | 92 | 101 | **Lists.** | Heading or label, no claim | kept |
 | 93 | 101 | I collected 85 lists from state and federal sources: state noxious weed laws, state invasive-plant councils, and the federal noxious weed list. | `public-data/live/bundle.json`, distinct `list_name`; one line each in `README.md` | kept |
 | 94 | 102 | Each row keeps its source link, the date the list prints (if it prints one), the day I read it, and what it legally does (sale ban, allowed with rules, on a law list, or advice only). | `lib/schema.ts`; `tests/live.test.ts:67`, `tests/review-040.test.ts:59` | changed |
@@ -237,9 +237,9 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 109 | 112 | My scripts read those product pages and kept a listing only if the page names the same species (74). | `public/data/audit-public.json` (`page_confirms_species`). A script opened the pages, so "I opened" became "My scripts read" | changed |
 | 110 | 113 | For the 32 that left a listed state open, Claude also read that state's selling rule. | `public/data/audit-public.json` (`page_leaves_a_listed_state_open` 32); the reading notes are in the audit folder, outside this repo | kept |
 | 111 | 114 | The app, the audit page and this write-up name no shop. | Checked: no shop name in `public/data/audit-public.json` or this file; `tests/data-page.test.ts:145` | kept |
-| 112 | 114 | The anonymized counts are in the repo (`public/data/audit-public.json`); the crawler and audit scripts live in my separate data folder. | `public/data/audit-public.json`; the folder is outside this repo | kept |
+| 112 | 114 | The anonymized counts and one row per page (shop letter, plant, result) are in the repo; the crawler and audit scripts live in my separate data folder. | `public/data/audit-public.json`, `docs/impact/audit-listings.csv`; the folder is outside this repo | changed Dec 24 |
 | 113 | 116 | **Tests.** | Heading or label, no claim | kept |
-| 114 | 116 | More than 550 automated tests (Vitest), including tests for bugs the reviews found. | 983 passed in 45 files in the mb1 702 run (Dec 24); `tests/review-050.test.ts` has the review bugs | kept |
+| 114 | 116 | More than 550 automated tests (Vitest), including tests for bugs the reviews found. | 991 in 46 files in the ck8 800 run (Dec 24); `tests/review-050.test.ts` has the review bugs | kept |
 | 115 | 118 | **No AI runs in the app or the extension.** | Heading or label, no claim | kept |
 | 116 | 118 | Code makes every match and every verdict. | `lib/match.ts`, `lib/verdict.ts:30`; no model call in `app/`, `lib/` or `extension/` | kept |
 | 117 | 118 | (The shop audit's name reader has an optional Claude step; it was off for the 67-vs-12 test below.) | `public/benchmark/resolver-heldout.json` (`mode` is rules only); `scripts/benchmark/README.md` | kept |
@@ -338,7 +338,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 210 | 211 | A Dec 23 check also found at least 135 list entries my first import had left out. Those are in now, but I still have to check the lists for plants my first read never saw. | `docs/source-audit/dropped.json` (135 with `covered` false, from 43 of the lists), `data/audit-fixes.json`, `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | changed |
 | 211 | 212 | Publish the extension on the Chrome Web Store so people don't need Developer mode. | Plan; `docs/EXTENSION-STORE.md` | kept |
 | 212 | 213 | Re-read the lists on a schedule; every flagged answer already shows the day I read its list. | Plan; `tests/counts-and-dates.test.ts:52` | kept |
-| 213 | 214 | Write up the shop audit, share the anonymized data, and send both to the scientists who gave me advice. | Plan, now worded as one | changed |
+| 213 | 214 | Write up the shop audit and send it, with the anonymized data, to the scientists who gave me advice. | Plan, now worded as one | changed |
 | 214 | 216 | ## What experts told me, and what I changed | Heading or label, no claim | kept |
 | 215 | 217 | **Dr. Cynthia Huebner, Research Botanist, USDA Forest Service (Northern Research Station).** | `docs/experts/EXPERTS.md`; `docs/FEEDBACK.md`: quote permission YES | kept |
 | 216 | 217 | I asked: after cutting down a tree of heaven, where and when should a gardener plant the native swap? | `lib/experts.ts:31` | kept |
@@ -741,4 +741,4 @@ The headline (457) and the video lines didn't change. The lists name *Prosopis a
 | Write-up line 105 | 37 have no USDA page of their own | 38, with *Prosopis articulata* | `usda_symbol` starts with `x-` |
 | Write-up line 153, /method, the real titles | Plants and names were added after the test | Also says I made small fixes to the reader | `lib/clean.ts` (quantities like "x2") and `lib/shared-names.json` (bare names like "Barberry") changed after commit eac9168 |
 | Judge Q&A, the made-up titles | "I haven't changed its code since" | Names the two fixes, and that the scores came out the same | `public/benchmark/app-dev.json` and `app-heldout.json`, run again on reader commit f49d1ff (Dec 24, after the shared-name fix): 89 / 0 / 11, 64 / 14 / 22 and 59 / 14 / 27, as before |
-| Test totals | 845 in 41 files | 983 in 45 files (was 942 in 44 before the Dec 24 shared-name fix) | my own run |
+| Test totals | 845 in 41 files | 991 in 46 files (983 in 45 before the three Dec 24 branches were joined) | my own run |

@@ -26,7 +26,7 @@ export default function Audit() {
       </details>
       <details className={css.more}>
         <summary>What this does and doesn’t show</summary>
-        <ul className={css.list}><li>{AUDIT.howSure}</li><li>{AUDIT.biggestShop}</li>{AUDIT.limits.map((l) => <li key={l}>{wholeDates(l)}</li>)}</ul>
+        <ul className={css.list}><li>{AUDIT.howSure}</li><li>{AUDIT.biggestShop}</li><li>My scripts passed over lists that my data marks only as a sale ban. So 6 more matching listings were never read, and Utah, which bans selling Scotch broom, isn’t in the count. The 3 Scotch broom pages leave Utah open too, but they are already among the {AUDIT.found}.</li>{AUDIT.limits.map((l) => <li key={l}>{wholeDates(l)}</li>)}</ul>
       </details>
       <details className={css.more}>
         <summary>Why the checker says less than this</summary>

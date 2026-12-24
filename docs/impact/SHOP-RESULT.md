@@ -52,7 +52,7 @@ The audit script kept a list row only when my data marks it "on a law list". 535
 Florida, Maine, Mississippi, Montana, New Hampshire, New York, Ohio, Pennsylvania, Texas, Utah), and the script passed over them.
 - **6 matched listings were never checked** because their plant is on a sale-ban list only: moneywort (2 listings, New Hampshire), seaberry
   (2, Maine), European mountain ash (1, Maine) and Japanese privet (1, Pennsylvania), at 3 shops. Their pages are unread. They are not in the 112 or the 74.
-- **Among the 74 pages, the skipped states change nothing but Utah.** 55 of the 74 are plants with no row in those lists. Of the other 19, 4 block
+- **Among the 74 pages, the skipped states change nothing but Utah.** 54 of the 74 are plants with no row in those lists. Of the other 20, 5 block
   every such state, 1 gives no state list (already one of the 12 I could not tell), 11 are open only in New York, where the row says "Regulated"
   (may be sold with a label), and 3 are the Scotch broom pages, open in Utah.
 - **One page has two name checks that disagree.** A butterfly bush page at Shop A is "confirmed" in one file and "genus or hybrid only" in another.
@@ -110,12 +110,12 @@ about medical trials; I use it only for that one idea.
 3. The full count at these six shops. On 12 pages I could not tell, listings my matcher missed were never checked, and 6 listings on
    sale-ban-only lists were skipped.
 4. Anything about other days. One read, Dec 20 2026.
-5. A legal finding. "Ban in force" is my reading of each state's own page, not a lawyer's.
+5. A legal finding. "Ban in force" is how Claude read each state's own page for me, not a lawyer's opinion.
 6. How many people Bad Seed would help. Nobody has measured its users yet.
 
 ## Text for the write-up (plain, ready to paste)
-> **How sure is 6 of 74?** 6 is the lowest it can be, if I read each state's rule right. On 12 more pages I could not tell, so the real count is
-> from 6 to 18. 6 of 74 is 8.1%. With only 74 pages, the true share could be as low as 3.8% or as high as 16.6% (95% range), and that counts the
+> **How sure is 6 of 74?** 6 is the lowest it can be, if each state's rule was read right. On 12 more pages I could not tell, so the count
+> on these 74 pages is from 6 to 18. 6 of 74 is 8.1%. With only 74 pages, the true share could be as low as 3.8% or as high as 16.6% (95% range), and that counts the
 > 12 pages as "no". It also depends on the plant: all 3 Scotch broom pages were open, and only 2 of the 38 butterfly bush pages were. When I
 > group the pages by plant, the range is 0% to 25.7%. I picked the six shops myself, so this is not a rate for all online plant shops. I placed
 > no orders, and 5 of the 6 open pages were sold out that day.

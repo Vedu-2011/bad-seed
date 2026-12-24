@@ -21,6 +21,19 @@ Updated Wed Dec 23 2026 (ck1 job 500, on top of ck2 job 200). Nothing here has b
 `ck2-mobile`, `ck2-judge-bundle` and `shipped-reader` are now in next. Not in next: `ck8-store` (ck8), `ck3-research-3`
 and `ck3-titles-test` (ck3). The name reader has changed since `eac9168` (new plant names, ck7 030; quantities and bare names, ck8 710), so the real-title score describes the older one. If next gets any more code, run the gate again.
 
+## Gate, run for ck8 job 800 (branch join-dec24: fable-crackle, fable-impact and fable-science joined on next e50bbf0)
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| Extension build, typecheck, `next build` | PASS | The rebuilt extension files have the same content as the ones in the branch |
+| Tests | PASS, with one note | 991 tests, 46 files, run in pieces. 987 pass as written. 4 checks in `tests/shared-by-state.test.ts` try every shared name in every state, and went over their time limit (5 s and 120 s) on the busy Mac mini. The same 4 checks pass in a copy with a longer limit. No limit in the repo was changed. Run that file on a quiet computer before the release |
+| Page walk, 375 and 1440 | PASS | `e2e/walk.mjs`: every step worked, 0 problems, 0 console errors. Three slow page loads while the Mac was busy were gone when I ran it again |
+| Phone flows, 320 and 375 | PASS | `e2e/phone-flows.mjs`: 23 of 23 stops clean at both sizes |
+| Number recount, docs and served pages | PASS | 457, 268, 189, 76 and 6 of 74 didn't change. One line is flagged and is fine: "49 of 89" on `/method` is a count from a study I quote, not from my data |
+| Fresh Claude reviewer | DONE | No merge damage. Fixed: three counts in `docs/impact/SHOP-RESULT.md` were off by one, `/audit` now says which lists the audit passed over, and the write-up says Claude read the selling rules |
+
+Not run for this one: axe, the real extension in a headed browser, the real-title test, Codex review.
+
 ## Gate, run for ck8 job 720 (branch list-fixes-dec23: velvet mesquite, bare names, listed varieties, quantities)
 
 | Check | Result | Notes |
@@ -149,7 +162,7 @@ Counted again from the files on Dec 23, not copied from other docs.
 | Name test, set 1 (the shop audit's name reader, not the matcher in the app; see the ck6 140 handoff): 67 right, 15 wrong, 18 can't tell (rules, and with AI) | `public/benchmark/resolver-heldout.json`, `resolver-ai-heldout.json` (run earlier, not rerun after the job 130 name fixes) |
 | Name test, set 2: rules 88 / 0 / 12, with AI 89 / 0 / 11 | `resolver-frozen-sealed-v2.json`, `resolver-ai-sealed-v2.json` (same) |
 | /data: Minnesota 6 of 62 plants, 4 sellers; California 3 of 175, 2 sellers; Oregon 1 to 3 of 133; Washington 3 to 4 of 132 | `data/research/stats.json` |
-| 942 tests | the ck8 720 run |
+| 991 tests | the ck8 800 run |
 
 ## Findings from job 120
 

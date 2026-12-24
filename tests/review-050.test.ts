@@ -408,7 +408,7 @@ describe("P3 demo prices and the audit page", () => {
     expect(sum("of_those_in_stock")).toBe(1);
     expect(AUDIT.stock).toBe("5 of the 6 were sold out that day. I counted which states a page leaves open, not what was in stock.");
     // job 701: the count is a floor and the percent has a range, both read from docs/impact/shop-interval.json
-    expect(AUDIT.howSure).toBe("If I read each state’s rule right, the count on these pages is at least 6 and at most 18: on 12 more pages I could not tell. 6 of 74 is 8.1%. A count this small is shaky: a standard check gives 3.8% to 16.6%, and that counts those 12 pages as “no”. It also treats every page as separate, but pages for the same plant tend to match: all 3 Scotch broom pages were open, and only 2 of the 38 butterfly bush pages were. Grouping the pages by plant gives 0% to 25.7%. I picked the shops myself, so none of this is a rate for all online shops.");
+    expect(AUDIT.howSure).toBe("If each state’s rule was read right, the count on these pages is at least 6 and at most 18: on 12 more pages I could not tell. 6 of 74 is 8.1%. A count this small is shaky: a standard check gives 3.8% to 16.6%, and that counts those 12 pages as “no”. It also treats every page as separate, but pages for the same plant tend to match: all 3 Scotch broom pages were open, and only 2 of the 38 butterfly bush pages were. Grouping the pages by plant gives 0% to 25.7%. I picked the shops myself, so none of this is a rate for all online shops.");
     expect(AUDIT.openMeans).toBe("“Leave open” means the page names the states it won’t ship to, and that state is not one of them.");
   });
   const PUBLIC_AUDIT = `${process.env.HOME}/Hackathons/_data/cracklehacks/audit/out/audit-public.json`;
