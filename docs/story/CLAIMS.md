@@ -9,7 +9,7 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 
 | DEVPOST line | Claim | Source (file:line or key) | NUMBERS |
 |---|---|---|---|
-| 5 | 533 plants listed noxious or invasive in California | `public-data/live/bundle.json` via `statsFor("CA")` (lib/stats.ts): 533 plants on 4 lists (3 for California and the federal list) | 533 note |
+| 5 | 457 plants listed noxious or invasive in California | `public-data/live/bundle.json` via `statsFor("CA")` (lib/stats.ts): 457 plants on 4 lists (3 for California and the federal list), without 76 that are only on Cal-IPC's watch list; `scripts/california-count.mjs` | 457 note |
 | 5 | Online shoppers can still buy some of them | `data/research/stats.json`, California: `plants_counted` 3 of `listed_plants` 175, `sellers_counted` 2 of 19, read Dec 23, 2026 | — |
 | 13 | About 80% of the invasive plants Morey and others looked at could be bought online | CBS Minnesota, Apr 23 2025 (link in line 15); wording checked in `docs/story/OPENER-OPTIONS.md:18` | — |
 | 17-18, 134, 193 | 6 of 74 listings leave open a state where the sale ban is in force | `public/data/audit-public.json:8` (`page_confirms_species` 74) and `:12` (`open_and_sale_ban_in_force` 6) | N1 |
@@ -43,8 +43,8 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | 123, 183 | Codex review of the comma parser ran 9 rounds | `~/Hackathons/_coord/handoffs/2026-12-21-0046--cracklehacks--codex--050-round-9-review.md` (round 9 of the job-050 review) | — |
 | 20, 168, 195 | MN: 6 of 62 listed plants for sale with shipping to MN, 4 sellers; 4 prohibited or restricted, 2 specially regulated | `data/research/stats.json` → `states[MN]` (`plants_counted`, `listed_plants`, `sellers_counted`, `plants_counted_by_kind`). | N22 |
 | 20, 169, 195 | CA: 3 of 175, 2 sellers | same file → `states[CA]` | N23 |
-| 22-23 | The 533 split: 268 on a law list, 265 only on advice lists | recount script in `NUMBERS.md`, from `public-data/live/bundle.json` (CA and US rows by `legal_effect`) | 533 note |
-| 23-24 | The "some": joint-vetch, tree of heaven, Scotch broom, all on California's noxious weed list, all sold as seed | the three names in 3 CCR 4500 and in the bundle's CCR 4500 rows; `data/research/listings.csv` CA-001, CA-004, CA-018; seed: the saved pages, outside this repo | 533 note, N23 |
+| 22-23 | The 457 split: 268 on a law list, 189 only on advice lists; 76 watch-only plants left out | `scripts/california-count.mjs` and the recount script in `NUMBERS.md`, from `public-data/live/bundle.json` (CA and US rows by `legal_effect`) | 457 note |
+| 23-24 | The "some": joint-vetch, tree of heaven, Scotch broom, all on California's noxious weed list, all sold as seed | the three names in 3 CCR 4500 and in the bundle's CCR 4500 rows; `data/research/listings.csv` CA-001, CA-004, CA-018; seed: the saved pages, outside this repo | 457 note, N23 |
 | 143-144, 194 | Without the shop with the most matches: 3 of 38 (7.9%), at 2 of 5 shops; that shop gave 36 of the 74 and 3 of the 6 | `public/data/audit-by-shop.json` | N1b |
 | 18-19, 144, 194 | 5 of the 6 were sold out the day I read them | `public/data/audit-by-shop.json` → `of_those_in_stock` (adds up to 1) | N1c |
 | 155-157, 169 | 3 CCR 3060.3 bars selling plants on California's noxious weed list as nursery stock | the rule on Cornell LII and CDFA's page, both linked in the write-up, read Dec 23 2026 | N23 |
@@ -61,7 +61,7 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | DEVPOST line | Claim | Source |
 |---|---|---|
 | 35 | Tree of heaven in CA: "On California's noxious weed list" | `lib/copy.ts:10` (LAW label); walked on port 3056 Dec 23 (`docs/JUDGE-WALK.md`, Dec 23 entry) |
-| 37-38 | PA: "Banned from sale in Pennsylvania" + a quoted line from the state's agriculture department | `lib/copy.ts:9`; quoted line is the PA row's `sale_quote` (schema `lib/schema.ts:35`) in `public-data/live/bundle.json`, found word for word on the [department's page](https://www.pa.gov/agencies/pda/plants-land-water/plant-industry/noxious-weeds-and-controlled-plants/controlled-plant-noxious-weed-lists) Dec 23 2026; walked Dec 23 |
+| 37-38 | PA: "Banned from sale in Pennsylvania" + a quoted line from the state's agriculture department | `lib/copy.ts:9`; quoted line is the PA row's `sale_quote` (schema `lib/schema.ts:36`) in `public-data/live/bundle.json`, found word for word on the [department's page](https://www.pa.gov/agencies/pda/plants-land-water/plant-industry/noxious-weeds-and-controlled-plants/controlled-plant-noxious-weed-lists) Dec 23 2026; walked Dec 23 |
 | 74 | "On the invasive list (advice, not a law)", or "(a state rule may apply)" where Indiana's page cites one | `lib/copy.ts:13`, `lib/copy.ts:52-55`; 77 Indiana rows in the bundle |
 | 74, 75 | "Can't tell", with each possibility it finds | `lib/copy.ts:15`; Mystery Vine walked Dec 23 |
 | 230 | "Depends on the variety" | `lib/copy.ts:11` |
@@ -69,7 +69,7 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | 41, 81 | Report draft, never sent by the app | `lib/actions.ts` builds a `mailto:` draft; walked Dec 23 (To ipcinfo@cdfa.ca.gov = `lib/offices.ts:8`) |
 | 67 | RISCC's viewer lists the states and Canadian provinces that regulate a plant you pick, all at once; the Regulated Plants Database covers 13 countries and blocs; RISCC also links a sheet with the states' wording; Bad Seed's card shows a quoted sale line for 13 states and checks one state at a time | Both pages linked in line 67 and opened Dec 23 2026; the 13 countries and blocs is on the database's [method page](https://regulatedplants.unu.edu/method/). RISCC's [sheet](https://docs.google.com/spreadsheets/d/1XdmtsDxd4A3fURZixemEsAvCmYQ8_XM9d10WezWCWlg/edit), tab "Reg.Level Definitions", opened Dec 23; it has Pennsylvania's sentence. 13 states: distinct states with a `sale_quote` on a `sale_ban` row in `public-data/live/bundle.json` |
 | 118 | No AI runs in the app or the extension | `lib/match.ts`, `lib/verdict.ts` are pure code; no model calls in `app/` or `extension/` |
-| 233-235 | Clean result says a list check is not a guarantee; /method links HACCP | `lib/verdict.ts:67` (`NOT_A_GUARANTEE`), `app/method/page.tsx:135`, `lib/copy.ts:143` (`HACCP_URL`) |
+| 233-235 | Clean result says a list check is not a guarantee; /method links HACCP | `lib/verdict.ts:67` (`NOT_A_GUARANTEE`), `app/method/page.tsx:137`, `lib/copy.ts:146` (`HACCP_URL`) |
 
 ## People and quotes
 

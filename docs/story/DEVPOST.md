@@ -2,7 +2,7 @@
 
 **Name:** Bad Seed
 
-**Tagline (15 words):** 533 plants are listed noxious or invasive in California. Online shoppers can still buy some.
+**Tagline (15 words):** 457 plants are listed noxious or invasive in California. Online shoppers can still buy some.
 
 ---
 
@@ -19,8 +19,8 @@ name a regulated plant leave open a state where that state's sale ban is in forc
 them. I counted which states a page leaves open, not what was in stock.) Then I checked 19 online plant sellers against state lists:
 **6 of Minnesota's 62 listed plants, and 3 of California's 175, were for sale with shipping to the state that lists them.**
 
-(175 is California's noxious weed list only. The 533 in my tagline counts the plants on four lists: 268 are on a law list,
-California's own or the federal one, and the other 265 are only on advice lists. 76 of those 265 are only on Cal-IPC's watch list: high risk, but not invasive in California yet. The "some" in my tagline is those 3 plants: joint-vetch,
+(175 is California's noxious weed list only. The 457 in my tagline counts plants on four lists: 268 are on a law list,
+California's own or the federal one, and the other 189 are only on advice lists. I left out 76 plants that are only on a watch list: at high risk of becoming invasive, but not invasive in California now. The "some" in my tagline is those 3 plants: joint-vetch,
 tree of heaven and Scotch broom. All 3 are on California's noxious weed list, and all 3 were sold as seed.)
 
 **Reading a plant's name off a messy shop title is the hard part.** On 100 real shop titles, the app's paste box got **15 right, 1 wrong and
@@ -74,7 +74,7 @@ matches it to one scientific name, and checks your state's lists. Then it tells 
   advisory list gets "On the invasive list (advice, not a law)", or "(a state rule may apply)" where Indiana's page cites one. If it sees that a name fits more than one plant, it says "Can't tell"
   and shows each possibility it finds.
 - **The answer depends on your state.** On the demo shop, butterfly bush in California is "On California's
-  invasive list (advice, not a law)", but if you switch to Oregon it's "On Oregon's noxious weed list".
+  invasive plant watch list (advice, not a law)", but if you switch to Oregon it's "On Oregon's noxious weed list".
 - **Fix my cart.** One click swaps a flagged plant for one USDA lists as native to your state, when I have a swap for it (mostly
   common garden plants so far; most listed plants don't have one yet). If I don't, the paste-a-list page takes the plant out and says so, and the shop card doesn't show the button. It never
   suggests a plant that's on your state's lists. You can copy the new list, but Bad Seed never touches the shop's real cart.

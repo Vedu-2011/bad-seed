@@ -14,7 +14,7 @@ Made by Vedhanth Mellamputi for CrackleHacks 2026.
 
 ## What it does
 - Checks a plant name against 85 state and federal lists (48 states, Washington, D.C. and the federal noxious weed list).
-- Says what kind of list it is. "Banned from sale" appears only when I can quote the state's rule or its official page about it. A council list is called advice, not a law. For 77 plants on Indiana's list, the page also cites a state rule, so that list's line says "a state rule may apply".
+- Says what kind of list it is. "Banned from sale" appears only when I can quote the state's rule or its official page about it. A council list is called advice, not a law, and a plant that is only on California's watch list is called that, not invasive. For 77 plants on Indiana's list, the page also cites a state rule, so that list's line says "a state rule may apply".
 - Shows the list, its link, the date it prints (or “no date printed”) and the day I read it on every flagged answer.
 - Says "Can't tell" when it sees that a name could mean more than one plant.
 - Suggests native swaps, and drafts a report that you send yourself.

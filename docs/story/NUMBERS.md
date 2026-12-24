@@ -6,7 +6,7 @@ vitest probe on this commit (probe deleted, not committed). Audit and accuracy n
 `~/Hackathons/_data/cracklehacks/audit/FACTS.md` (ck3's registry, rechecked by its `test_facts.py`).
 Rule: if a file changes, change the write-up, never the other way round.
 
-## Recount of every number (Dec 23 2026, ck7 030, branch `data-fixes`; script from ck2 210)
+## Recount of every number (Dec 23 2026, ck7 040, branch `headline-watch`; script from ck2 210)
 This script counts each number again from the data, then finds it in `docs/story/`, `README.md`, `video/narration.json` and the pages
 the app serves, and compares. It exits 1 on a mismatch, or when a claim it knows is
 found nowhere. I planted 27 wrong numbers to test it and it caught all 27 (two earlier versions missed seven that reviewers planted).
@@ -35,7 +35,11 @@ key = lambda e: (e["state"], e["list_name"])
 lists = {key(e) for e in E}; places = {e["state"] for e in E} - {"US"}; states = len(places - {"DC"})
 eff = C.Counter(e["legal_effect"] for e in E)
 ban = sorted({e["state"] for e in E if e["legal_effect"] == "sale_ban" and e.get("sale_quote")})
-ca = [e for e in E if e["state"] in ("CA", "US")]; law = {e["usda_symbol"] for e in ca if e["legal_effect"] != "advisory"}; advice = {e["usda_symbol"] for e in ca} - law
+ca = [e for e in E if e["state"] in ("CA", "US")]; law = {e["usda_symbol"] for e in ca if e["legal_effect"] != "advisory"}
+cls = {r.get("source_entry") or r["scientific_name"]: r["list_class"] for r in J("public-data/live/lists.json") if r["state"] == "CA" and r["list_name"] == "Cal-IPC Inventory and Watch List"}
+isw = lambda e: e["state"] == "CA" and e["list_name"] == "Cal-IPC Inventory and Watch List" and cls[e["listed_as"]] == "Watch" # Cal-IPC's own class, not the app's mark
+head = {e["usda_symbol"] for e in ca if not isw(e)}; advice = head - law; watch = {e["usda_symbol"] for e in ca} - head
+marks = sum(bool(e.get("watch")) for e in E) if all(bool(e.get("watch")) == isw(e) for e in E) else "WRONG"
 mn = C.Counter(e["legal_effect"] for e in E if e["state"] == "MN")
 days = {d: len({key(e) for e in E if e["read_on"] == d}) for d in sorted({e["read_on"] for e in E})}
 score = lambda p: [J(p)[k] for k in ("right", "wrong", "cant_tell")]
@@ -52,7 +56,7 @@ tests = int(os.environ.get("TESTS", 0)); said = 550
 print("list rows", len(E), dict(eff)); print("plants on a list", len({e["usda_symbol"] for e in E}), "of", len(b["taxa"]), "in the file | lists", len(lists), "| by day read", days)
 print("states with a list", states, "+ DC", "DC" in places, "| sale ban with a quote", len(ban), " ".join(ban))
 print("sale-ban rows with no quote", sum(e["legal_effect"] == "sale_ban" and not e.get("sale_quote") for e in E), "| rows with no printed date", sum(e["as_of"] == "not printed" for e in E))
-print("California: plants", len({e["usda_symbol"] for e in ca}), "| on a law list", len(law), "| advice only", len(advice), "| lists", len({key(e) for e in ca}), "|| Minnesota", dict(mn))
+print("California: plants", len(head), "| on a law list", len(law), "| advice only", len(advice), "| only on the watch list, left out", len(watch), "| with them", len(head | watch), "| watch rows marked in the app", marks, "| lists", len({key(e) for e in ca}), "|| Minnesota", dict(mn))
 print("swap places", len(swaps), "| swap lists", sum(map(len, swaps.values())), "| offices", offices, "| paste limit", paste)
 print("name reader set 1", set1, "set 2", set2, "set 2 with AI", set2ai, "| exact names", base, "| app reader: paste box", app, "extension", ext, "real shop titles", real, "extension", realext, "missed", shop["app_reader"]["missed_resolvable"], "no plant", shop["titles_that_name_no_single_plant"], "practice", dev, "before Dec 23", old)
 print("audit", {k: c[k] for k in ("sellers_read", "listings_read", "matched_to_usda_plant", "on_a_state_law_list_by_resolver", "page_confirms_species", "page_blocks_every_listed_state", "open_and_sale_ban_in_force", "sale_ban_listings_by_shop_count")}, "| shops add up", sum(x["listings_read"] for x in a["shops"]) == c["listings_read"])
@@ -84,6 +88,7 @@ CLAIMS = [
  ("results table, paste box", rf"app's paste box, same{ROW}", cells(app)), ("results table, extension", rf"app's extension, same{ROW}", cells(ext)),
  ("app reader before Dec 23", rf"[Bb]efore (?:that|Dec 23) the paste box got {N} right and {N} wrong", trio(old[:2])), ("app reader, right when it answers, real or made-up", rf"right {N} times out of {N}", {trio((x[0], x[0] + x[1])) for x in (app, real)}),
  ("California split, law and advice only", rf"{N} are on a law list, .{{0,60}}?other {N} are only on advice", trio((len(law), len(advice)))),
+ ("California plants left out, watch list only", rf"(?:left out|don't count the|without the|less) {N} (?:plants )?that are only on", (str(len(watch)),)),
  ("biggest shop's share", rf"One shop gave {N} of the {N} listings and {N} of the {N} I found", trio((top["page_confirms_species"], c["page_confirms_species"], top["open_and_sale_ban_in_force"], c["open_and_sale_ban_in_force"]))),
  ("audit without the biggest shop", rf"Without (?:it|that shop),? it's {N} of {N} \((\d+\.\d)%\), at {N} of {N} shops", (str(r_hit), str(r_of), f"{100 * r_hit / r_of:.1f}", str(r_shops), str(len(rest)))), ("reader set 2, wrong out of answered", rf"set 2 the reader got {N} wrong out of {N}", (str(set2[1]), str(set2[0] + set2[1]))),
  ("audit shops, in the summary", rf"I checked {N} online plant shops", (str(c["sellers_read"]),)),
@@ -91,8 +96,8 @@ CLAIMS = [
  ("lists", rf"(?<!on )(?<!MN\.)\b(\d\d)\s+(?:state and federal |plant )?lists\b(?! \(|, checked|, 2026)(?!.{{0,3}}and 2026)", (n(len(lists)),)), ("states", rf"(?<!all )\b{N} states(?: and|,) (?:Washington, D\.C\.|D\.C\.|DC)", (str(states),)),
  ("sale-ban states", rf"\b{N} states(?: where I quote| with a quoted| so far\)| today|, each with the quoted)", None),
  ("sale-ban states, in a sentence", rf"(?:covers|that's|for only) {N} states(?! so far)", None),
- ("California plants", rf"\b{N}\s+plants\s+(?:are\s+)?(?:listed\s+noxious|on a noxious)", (str(len({e["usda_symbol"] for e in ca})),)),
- ("California plants, said short", rf"(?:gold|[Tt]he|with|next to the) \"?{N}\"?(?= on (?:it|the picture)| in my tagline| fades|: chip| must)", (str(len({e["usda_symbol"] for e in ca})),)),
+ ("California plants", rf"\b{N}\s+plants\s+(?:are\s+)?(?:listed\s+noxious|on a noxious)", (str(len(head)),)),
+ ("California plants, said short", rf"(?:gold|[Tt]he|with|next to the) \"?{N}\"?(?= on (?:it|the picture)| in my tagline| fades|: chip| must)", (str(len(head)),)),
  ("California lists", rf"\b{N} (?:plant|official) lists, checked", (str(len({key(e) for e in ca})),)),
  ("swap lists", rf"{N} plant-and-state", (n(sum(map(len, swaps.values()))),)),
  ("audit 6 of 74", rf"\b{N} of {N} listings (?:whose|leave|\(8|that name)", (str(c["open_and_sale_ban_in_force"]), str(c["page_confirms_species"]))),
@@ -116,7 +121,7 @@ text = {f: re.sub(r"(?m)^  - (?:Before|Now): .*$|^\| Tagline, write-up.*$|^\| Wr
 for p in ("/", "/method", "/extension", "/data", "/audit") if os.environ.get("BASE") else ():
     t = re.sub(r"<(script|style)[\s\S]*?</\1>|<!-- -->", "", urllib.request.urlopen(os.environ["BASE"] + p).read().decode())
     text["page " + p] = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"</?(?:strong|span|b|a|em)\b[^>]*>", "", t)))
-bad = 0; print()
+bad = marks == "WRONG"; print()
 for name, rx, want in CLAIMS:
     ok = want if isinstance(want, set) else {want or (str(len(ban)),)}; seen = C.Counter()
     for f, t in text.items():
@@ -222,15 +227,15 @@ mismatches: 0
 | N10 | **1,392** plants on the lists (was 1,345 before ck7 030; the write-up once said 1,744, which was every plant in the file. That is 1,794 now, and 402 of them are on no list, such as native swaps). **36** of the 1,392 have no USDA page of their own (`usda_symbol` starts with `x-`) | How I built it | `public-data/live/bundle.json` → distinct `entries[].usda_symbol` | 1,392. History of the old count, `taxa.length`: probe = 1714 (Dec 23, after the genus fix; FACTS F04 says 1707). ck1 080 moved 28 plants in from the name-only file: 1,742. With Minnesota's list: 1,744. After ck7 030: 1,794 |
 | N11 | **13** states where I quote a "banned from sale" line (was 12, 11; MN is new) (AR, CT, FL, ME, MN, MS, MT, NH, NY, OH, PA, TX, UT) | What it does | `public-data/live/bundle.json` | probe: states with an entry where `legal_effect == "sale_ban"` and `sale_quote` set (the `/method` formula) |
 | N12 | **3** states with a verified report email (CA, OR, WA) | What it does, Challenges, What's next | `lib/offices.ts` → `OFFICES` keys | read directly. Every other state: blank "To", draft links the list's source |
-| N13 | **48** states and D.C. with native-swap lists (was 45), **1,928** (was 1,768) plant-and-state swap lists | How I built it | `public-data/live/swaps_by_state.json` | probe: key count 45, sum of per-state plant counts 1768 (FACTS F06, F07). Rechecked Dec 23 after ash and elm came out: same counts. ck1 080 added 40 each for AR, CO, DC and KS. Most flagged plants have no swap: in California 13 of the 533 do; over all places about 8% of plant-and-place pairs (rough count, ck1 140; don't publish the percent) |
+| N13 | **48** states and D.C. with native-swap lists (was 45), **1,928** (was 1,768) plant-and-state swap lists | How I built it | `public-data/live/swaps_by_state.json` | probe: key count 45, sum of per-state plant counts 1768 (FACTS F06, F07). Rechecked Dec 23 after ash and elm came out: same counts. ck1 080 added 40 each for AR, CO, DC and KS. Most flagged plants have no swap: in California 11 of the 457 do; over all places about 8% of plant-and-place pairs (rough count, ck1 140; don't publish the percent) |
 | N14 | **50** plants pasted at once | What it does | `lib/check.ts` → `MAX_LINES` | FACTS F45 |
 | N15 | I checked the Terms of **10** shops: **4** forbid bots, **2** wouldn't load (so 8 were read) | Challenges | `~/Hackathons/_data/cracklehacks/private-prep/SELLER-TERMS.md` (moved out of the repo) | FACTS F40–F42 The notes name shops, so they can't be linked or put in this repo |
 | N16 | **More than 550** automated tests (832 counted Dec 23, ck7 030; was 738, 737, 719, 560, 559, 553, 445, 305, 225) · 161 in the Dec 22 video script · 122 in older drafts | How I built it, judge's map, video S10 | `tests/*.test.ts` | `npx vitest run` on next, Dec 23 2026 (ck1 070): 20 files, 200 passed. After ck1 080: 21 files, 225 tests. After ck1 100 (all branches together, Dec 23): 25 files, 305 tests. On next @ b1bd488 (ck6 085, Dec 23): 29 files, 445 tests. On next @ af8dcb0 (ck1 140, Dec 23): 35 files, 553 tests. On `ck2-judge-bundle` (ck2 200, Dec 23): 36 files, 559 tests. The words say "more than 550" so they stay true when more tests are added. `video/narration.json` says it too since ck2 200 |
 | N17 | **18 months** (Dr. Huebner's study) | The app's Fix my cart card (`lib/swap-notes.ts`); no longer in the write-up | `docs/experts/EXPERTS.md` | her exact words, quoted in context |
 | N18 | **61%** of **1,285** invasive plants still sold, **1,330** sellers (Beaury et al. 2021) | Inspiration | cited paper, link opened by ck6 research step (see RUBRIC.md "Citations") | from the paper's abstract; see the citation note for the exact sentence |
-| N19 | **Dec 20 to 23, 2026** lists checked (was Dec 20; 8 lists were added Dec 23). The site footer prints the newest day, Dec 23. California's 4 lists are all Dec 20, so the 533 at the start of the video keeps Dec 20 | What it does, video | `public-data/live/bundle.json` → `read_on` on each row: 2026-12-20 for 77 lists, 2026-12-23 for the other 8 and for 20 rows of Wisconsin's | the recount script above |
+| N19 | **Dec 20 to 23, 2026** lists checked (was Dec 20; 8 lists were added Dec 23). The site footer prints the newest day, Dec 23. California's 4 lists are all Dec 20, so the 457 at the start of the video keeps Dec 20 | What it does, video | `public-data/live/bundle.json` → `read_on` on each row: 2026-12-20 for 77 lists, 2026-12-23 for the other 8 and for 20 rows of Wisconsin's | the recount script above |
 | N21 | **2** places say "federal list only": Arizona and Massachusetts (was 8: AR, AZ, CO, DC, KS, KY, LA, MA) | /method coverage table, state picker | `data/state-lists.json` → `not_loaded`; `coverageFor()` in lib/stats.ts | Arizona's and Massachusetts's own sites turned away automated readers on Dec 23, so I skipped them instead of trusting old copies |
-| N20 | Demo-shop verdicts: PA tree of heaven = "Banned from sale in Pennsylvania"; CA Scotch broom = "On California's noxious weed list"; CA butterfly bush = "advice, not a law"; OR butterfly bush = "On Oregon's noxious weed list"; OR report To = info@oda.oregon.gov; Pacific ninebark = "Not on any list I check"; Mystery Vine = "Can't tell" | video shot list | `lib/demo-shop.ts` names, run through `verdictFor()` + `RUNG_LABEL` + `reportDraft()` on `bundle.json` | probe output, Dec 22 2026 |
+| N20 | Demo-shop verdicts: PA tree of heaven = "Banned from sale in Pennsylvania"; CA Scotch broom = "On California's noxious weed list"; CA butterfly bush = "On California's invasive plant watch list (advice, not a law)" (ck7 040; it said "invasive list" before); OR butterfly bush = "On Oregon's noxious weed list"; OR report To = info@oda.oregon.gov; Pacific ninebark = "Not on any list I check"; Mystery Vine = "Can't tell" | video shot list | `lib/demo-shop.ts` names, run through `verdictFor()` + `RUNG_LABEL` + `reportDraft()` on `bundle.json` | probe output, Dec 22 2026; the California butterfly bush words again Dec 23 (`tests/california-count.test.ts`) |
 
 ## Four-state listing research (N22–N26)
 Source: `data/research/stats.json`, on `next` since ck3-research-2 was merged. Every row here was checked against it again on Dec 23 2026
@@ -250,16 +255,29 @@ Lead with Minnesota and California. Oregon and Washington are always a range, wi
 - 81.7% precision / 74.4% recall: in the held-out JSON, but I only use the right / wrong / can't tell counts (N5).
 - 90 / 0 / 10 dev-set score: tuned on, not an accuracy claim (FACTS F17).
 - 5,981 raw list rows: differs from the app's 6,317; never mix them.
-- **76 of the 533 are only on Cal-IPC's watch list** (268 law, 189 other advice, 76 watch only; 457 without them). Counted Dec 23 by ck7 030 from the class column in Cal-IPC's
-  CSV (https://www.cal-ipc.org/paf-csv/). The app's data doesn't keep that column, so the recount script can't check it.
-- 533 plants in California (was 517 until the source audit's fixes, ck7 030, and 519 before that: punagrass and Himalayan knotweed were each counted twice, once as a genus and once
-  as a species; ck1 070 fixed it): MOVED to use (Dec 22). It now opens the tagline, matching gallery card 1. Source: `statsFor()` in lib/stats.ts on
-  public-data/live/bundle.json (as_of 2026-12-20) for CA = 533 distinct plants on 4 lists (California's lists + the federal list),
-  past-end-date and seed-law rows left out; probe run Dec 23 2026. Same number as the home page hero ("N plants are on a noxious or
-  invasive plant list in California"). Always say "in California": other states give other numbers.
-  The split (ck7 030, Dec 23): **268** are on a law list (174 on California's own, 111 on the federal one, 17 on both) and **265** are only on
-  advice lists. California's own list has 175 entries; the app ties it to 174 plants. One of the 265 is a seaweed
-  (*Undaria*, on Cal-IPC's list), and a few times a list names both a species and its subspecies, which count as two.
+- **533, the California count with watch-only plants in it.** It was the headline for part of Dec 23 (517 before the source audit's fixes, 519 before that).
+  Don't use it as a headline: 76 of the 533 are only on Cal-IPC's watch list. See "The 457" below.
+
+## The 457 (tagline, home page, video line 1)
+Count it: `node scripts/california-count.mjs` (test: `tests/california-count.test.ts`; the recount script above works it out a second way).
+
+| What | Plants |
+|---|---|
+| On any California or federal list | 533 |
+| On a law list (174 on California's own, 111 on the federal one, 17 on both) | **268** |
+| Only on advice lists, watch list not counted | **189** |
+| Only on Cal-IPC's watch list, so left out | **76** |
+| **Headline: 268 + 189** | **457** |
+
+- **Why watch-only plants are out.** Cal-IPC's [inventory page](https://www.cal-ipc.org/plants/inventory/) (read Dec 23, 2026): "“Watch” species are not currently
+  invasive in California." It rates them a high risk of becoming invasive. A plant on the watch list and on a law list still counts.
+- The class comes from Cal-IPC's CSV (https://www.cal-ipc.org/paf-csv/, read Dec 20), kept as `list_class` in `public-data/live/lists.json`. 108 rows are Watch; the
+  script marks them `"watch": true` in the app's data, and the app's words and counts use that mark.
+- The 457 are on 4 lists: California's three and the federal one. 373 are on California's own lists and 84 count only because of the federal list. Same number as the home page. Always say
+  "in California": other states give other numbers. Past-end-date and seed-law rows are left out. California's own law list has 175 entries; the app ties it to 174 plants.
+- One of the 189 is a seaweed (*Undaria*, on Cal-IPC's list), and a few times a list names both a species and its subspecies, which count as two.
+- 75 of the 76 cards say "watch list". The other is Japanese dodder: the law lists name dodders as a group, so its card says "Depends on the variety". It isn't counted by its own name.
+- Only California is split this way. Some other states' lists have watch plants too, and those still count in their states and say "invasive list". `/method` says so.
 - "Online shoppers can still buy some" (tagline and video line 2, Dec 23): 3 plants on California's noxious weed list (joint-vetch, tree of
   heaven, Scotch broom) for sale with shipping to California, from 2 of the 19 sellers I checked, Dec 23, 2026
-  (`data/research/stats.json`). All 3 are in the 533, all 3 are named in 3 CCR 4500, and all 3 were sold as seed. Keep the word "some". It doesn't say a sale is illegal.
+  (`data/research/stats.json`). All 3 are in the 457, all 3 are named in 3 CCR 4500, and all 3 were sold as seed. Keep the word "some". It doesn't say a sale is illegal.

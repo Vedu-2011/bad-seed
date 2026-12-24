@@ -2,7 +2,7 @@
 
 - Length: **2:30** (target line lengths, gaps and pads added up the way `video/plan.mjs` does it; `video/narration.json` still has the
   old 2:37 opening). Event asks about 2–3 min; job asks 2:00–2:45.
-- The video opens on the demo shop, live, with 533 on the picture (same number and words as the tagline). **By 0:03 the Bad Seed card
+- The video opens on the demo shop, live, with 457 on the picture (same number and words as the tagline). **By 0:03 the Bad Seed card
   flags tree of heaven in the same shot.** There is no number card before it any more. Retell test: by 0:30 a stranger can say
   "a Chrome extension that tells you if a plant on a shop page is banned or invasive in your state."
 - Voice: Vedhanth's own voice only (no AI voices, his standing rule, Dec 22 2026). Until he records, the video is
@@ -13,7 +13,7 @@
 - Clips: all nine were re-recorded Wed Dec 23 (ck6 085) from a local production build of `next` @ b1bd488, port 3057, at 1920x1080,
   because the demo shop pages, the cards and `/audit` had changed. The old set is in `clips/old-6e3fd8f/`. `s2-flag` has to be recorded once more, to fit the new lines. The final video has not
   been rendered again yet, so the last mp4 still shows old numbers. S1 (the number card) is gone, and
-  its 533 goes on top of the S2 clip.
+  its 457 goes on top of the S2 clip.
 - **Before the final render, `video/` needs the new opening and captions.** The exact steps are in RECORDING-SCRIPT.md, "For the planner".
 - Before the final render: S6 shows the page link `http://localhost:3057/...` in the report draft. Once the site is live, run
   `BASE=https://bad-seed.vercel.app node video/record.mjs s6-report` so it shows the real address.
@@ -28,9 +28,9 @@
 ## Script
 | Time | Picture (shot) | Voice (his lines grouped by scene; RECORDING-SCRIPT.md has the exact rows) | Rubric |
 |---|---|---|---|
-| 0:00–0:23 | **S2 live** (S1 is gone). Demo shop list with a gold "533" on it: "plants are listed noxious or invasive in California", source: 4 plant lists, checked Dec 20, 2026. Click "Tree of Heaven 5 Gal." (made-up shop); the page loads. **By 0:03 the Bad Seed card is up next to the 533**: chip "On California's noxious weed list", both list rows with their source. The 533 fades when line 3 starts (0:08). | "533 plants are listed noxious or invasive in California. Online shoppers can still buy some. Bad Seed, my Chrome extension, flagged one on this demo shop. It's tree of heaven. In California, it's on the noxious weed list, which is law. The card shows every list it's on, with the source." | Impact (hook) + Technical |
+| 0:00–0:23 | **S2 live** (S1 is gone). Demo shop list with a gold "457" on it: "plants are listed noxious or invasive in California", source: 4 plant lists, checked Dec 20, 2026. Click "Tree of Heaven 5 Gal." (made-up shop); the page loads. **By 0:03 the Bad Seed card is up next to the 457**: chip "On California's noxious weed list", both list rows with their source. The 457 fades when line 3 starts (0:08). | "457 plants are listed noxious or invasive in California. Online shoppers can still buy some. Bad Seed, my Chrome extension, flagged one on this demo shop. It's tree of heaven. In California, it's on the noxious weed list, which is law. The card shows every list it's on, with the source." | Impact (hook) + Technical |
 | 0:23–0:33 | **S3 live.** "Your state" → Pennsylvania. Chip "Banned from sale in Pennsylvania" + the quoted law line. | "Every state has its own rules. I switch to Pennsylvania, and the answer changes: banned from sale, with the state's own words." | Creativity |
-| 0:33–0:43 | **S4 live.** "Butterfly Bush #2 container", California: "On California's invasive list (advice, not a law)". | "It only says banned when I have a line to quote. In California, butterfly bush is on an advice list, not a law, so that's what it says." | Honesty |
+| 0:33–0:43 | **S4 live.** "Butterfly Bush #2 container", California: "On California's invasive plant watch list (advice, not a law)". | "It only says banned when I have a line to quote. In California, butterfly bush is on an advice list, not a law, so that's what it says." | Honesty |
 | 0:43–1:05 | **S5 live.** Tree of heaven, California → Fix my cart: 5 USDA-native swaps, then Dr. Huebner's note and quote in the card. | "One click fixes my cart. It suggests plants that USDA lists as native to my state, and never one that's on my state's lists. For tree of heaven, Doctor Cynthia Huebner, a USDA Forest Service botanist, told me what to do with the cut wood before planting. Her advice is right in the card." | Impact + experts |
 | 1:05–1:16 | **S6 live.** Report this listing → draft to the California Department of Food and Agriculture office; hover "Open in my email app" (not clicked). | "It also drafts a report to the state's plant office, with the list row and the page link. I check it and send it myself. The app never sends anything." | Impact (action) |
 | 1:16–1:23 | **S7 live.** "Mystery Vine 2 Gal." → "Can't tell". | "When it can't match a name to exactly one plant, it says can't tell, instead of guessing." | Honesty |
@@ -45,8 +45,8 @@ No shop names on screen: only the app's made-up "Demo Garden Shop"; /audit names
 ## Claims check (first run on port 3056, next @ 6e3fd8f; the clips were looked at again Dec 23 on port 3057, next @ b1bd488)
 | Claim | Checked against | OK? |
 |---|---|---|
-| 533 plants, California, 4 lists, Dec 20, 2026 | `statsFor()` on bundle.json for CA, rerun Dec 23 (ck7 030, after the source fixes; it was 517); NUMBERS.md "533" note | OK |
-| Online shoppers can still buy some of them | `data/research/stats.json`, California: 3 listed plants (joint-vetch, tree of heaven, Scotch broom) for sale with shipping to California, from 2 of 19 sellers, read Dec 23, 2026. All 3 are in the 533, all 3 are on California's noxious weed list, and all 3 were sold as seed | OK, say "some" |
+| 457 plants, California, 4 lists, Dec 20, 2026 | `statsFor()` on bundle.json for CA, rerun Dec 23 (ck7 040, watch-only plants left out; it was 517, then 533 with the 76 watch-list plants); NUMBERS.md "457" note | OK |
+| Online shoppers can still buy some of them | `data/research/stats.json`, California: 3 listed plants (joint-vetch, tree of heaven, Scotch broom) for sale with shipping to California, from 2 of 19 sellers, read Dec 23, 2026. All 3 are in the 457, all 3 are on California's noxious weed list, and all 3 were sold as seed | OK, say "some" |
 | CA tree of heaven = "On California's noxious weed list", CDFA CCR 4500 + Cal-IPC rows | card text read by Playwright | OK |
 | PA = "Banned from sale in Pennsylvania", quoted "cannot be sold, transported, planted, or otherwise propagated in Pennsylvania." | card text read by Playwright | OK |
 | CA butterfly bush = advice, not a law | card text (NUMBERS N20) | OK |

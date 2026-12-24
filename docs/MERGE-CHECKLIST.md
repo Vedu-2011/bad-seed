@@ -88,7 +88,7 @@ Not run this time: Codex review (saved for the final merge), a real phone, real 
 
 The live site already has 85 lists and `/data`, and it says 517. These are new since main:
 
-- The source audit's 14 fixes (ck7 030): 169 list rows added, two dropped, and wrong matches like cantaloupe fixed. California goes from 517 to **533**.
+- The source audit's 14 fixes (ck7 030): 169 list rows added, two dropped, and wrong matches like cantaloupe fixed. California goes from 517 to 533, and to **457** without the 76 plants that are only on a watch list (ck7 040).
   So line 1 of the video, the tagline, the thumbnail and gallery card 1 change too.
 
 - Phones and tablets: every link and button takes a tap over 44 px (all pages but `/method`), and the menu, card and lists fit at 320 px.
@@ -104,7 +104,7 @@ Counted again from the files on Dec 23, not copied from other docs.
 
 | Number | Source |
 | --- | --- |
-| 533 California plants on 4 lists | `public-data/live/bundle.json`: different plants on rows for CA plus the federal list. Home shows the same |
+| 457 California plants on 4 lists | `scripts/california-count.mjs`: different plants on rows for CA plus the federal list, without the 76 that are only on a watch list. Home shows the same |
 | 85 lists, 48 states and D.C., 6,317 rows, 1,392 plants on a list (1,794 in the file) | same file |
 | 77 lists read Dec 20, 8 read Dec 23 (and 20 Wisconsin rows) | same file, `read_on` on every row. 2,320 rows come from lists that print no date |
 | 13 states with a quoted line that stops sales | same file; `/method` prints the same |
@@ -174,7 +174,7 @@ site needs step 5. The Mac mini is not logged in to Vercel.
    ```
    I did not run this deploy myself. `.vercelignore` does not skip `extension/bundle.json`, so it should upload. If the Vercel log
    says it can't find `bundle.json`, the build stops and the old site stays up.
-6. Check https://bad-seed.vercel.app: home says 533, a wrong address shows "Nothing is planted here", and `/data`, `/method`, `/audit`, `/extension` and `/demo-shop`
+6. Check https://bad-seed.vercel.app: home says 457, a wrong address shows "Nothing is planted here", and `/data`, `/method`, `/audit`, `/extension` and `/demo-shop`
    open, and the extension zip downloads.
 7. Release MAIN LOCK.
 
