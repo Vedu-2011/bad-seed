@@ -147,17 +147,17 @@ export default function Method() {
       {EXPERTS.map((x) => <ExpertBlock key={x.id} x={x} />)}
 
       <h2 id="evidence">What studies say about invasive plants for sale</h2>
-      <p>I didn't run these studies. I opened each one on {formatAsOf(EVIDENCE_OPENED)} and wrote one line on what it found and one on what it doesn't show.</p>
+      <p>I didn't run these studies. Claude opened each one for me on {formatAsOf(EVIDENCE_OPENED)} and wrote one line on what it found and one on what it doesn't show.</p>
       {EVIDENCE.map((e) => (
         <section key={e.id} className={s.expert} aria-labelledby={`evidence-${e.id}`}>
           <h3 id={`evidence-${e.id}`}>{e.who}</h3>
-          <p className={s.who}>{e.where}. I read: {e.read}.</p>
+          <p className={s.who}>{e.where}. What was read: {e.read}.</p>
           <p>{e.shows}</p>
           <p><strong>What it doesn't show:</strong> {e.notShown}</p>
           <p><a className={s.tap} href={e.url} target="_blank" rel="noreferrer">Open the source</a></p>
         </section>
       ))}
-      <p><strong>Why the listing is the place to check.</strong> Many listed plants are still for sale, and the rules change at each state line. Minnesota says most online sellers of species that could be invasive there are out of state. The shop page is where you pick the plant. Some shop pages say which states they won't ship to: {AUDIT.withStateList} of the {AUDIT.of} I read for <a href="/audit">my shop check</a> did. Those were six shops I picked, so don't read that as normal: the first study found shipping limits on only 16% of the nursery offers it found on Google, and a warning that the plant is a problem on 4%. Bad Seed reads the plant's name there and checks it against your state's lists.</p>
+      <p><strong>Why the listing is the place to check.</strong> Many listed plants are still for sale, and the rules change at each state line. Minnesota says most online sellers of species that could be invasive there are out of state. The shop page is where you pick the plant. Some shop pages say which states they won't ship to: {AUDIT.withStateList} of the {AUDIT.of} I read for <a href="/audit">my shop check</a> did. Those were six shops I picked, so don't read that as normal: the first study found shipping limits on only 16% of the nursery offers it found on Google, and a warning that the plant is a problem on 4%. That study includes plants no state regulates, so the counts aren't like for like. Bad Seed reads the plant's name there and checks it against your state's lists.</p>
       <p><strong>What nobody has shown yet.</strong> None of these tested a warning on an online shop page, and I haven't measured whether Bad Seed changes what anyone buys. None shows that a sale caused an invasion. Four of the eight studies come from one research group, so they aren't four separate checks. The Québec study, from another group, only partly backs the idea that wider sales help a plant grow wild.</p>
 
       <h2 id="sources">Sources</h2>

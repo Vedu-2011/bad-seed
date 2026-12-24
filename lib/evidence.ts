@@ -1,6 +1,6 @@
 /**
  * What published studies and agencies say about invasive plants for sale, shown on /method.
- * I opened every link on Dec 24, 2026. `read` says how much of the source I read, and `notShown` says what the source does not show.
+ * Every link was opened on Dec 24, 2026. `read` says how much of the source was read, and `notShown` says what the source does not show.
  * The exact words I checked each line against are in docs/biodiscovery/ECOLOGY-EVIDENCE.md.
  */
 export type Evidence = { id: string; who: string; where: string; url: string; shows: string; notShown: string; read: string };
@@ -33,15 +33,15 @@ export const EVIDENCE: readonly Evidence[] = [
     url: "https://doi.org/10.1111/ele.14494",
     shows: "Among non-native garden plants sold in the US in the past, those sold in more places were more likely to establish, which means keep a wild population going on their own. That sales history was a poor guide to which ones became invasive.",
     notShown: "That selling a plant makes it invasive, or anything about today's online shops. It is about plants sold in the past.",
-    read: "abstract only; I found no free full copy",
+    read: "abstract only; no free full copy was found",
   },
   {
     id: "establishment-quebec",
     who: "Lavoie, Joly, Bergeron, Guay and Groeneveld, 2016",
     where: "Ecology and Evolution",
     url: "https://doi.org/10.1002/ece3.2471",
-    shows: "This one tests that finding in Québec, with 684 garden plants from ten nursery catalogs printed between 1817 and 1894. Plants in more catalogs were more likely to grow wild, but once the authors accounted for related plants acting alike, only how well a plant handles cold still counted. The number of catalogs did not help tell which plants became invasive.",
-    notShown: "The rest of North America, or shops today. Its models explain only about a quarter of the differences between plants, and the authors say using them to predict a new plant would be risky.",
+    shows: "This earlier study asked a similar question in Québec, with 684 garden plants from ten nursery catalogs printed between 1817 and 1894. Plants in more catalogs were more likely to grow wild, but once the authors accounted for related plants acting alike, only cold still counted: plants that take more cold, and suit a narrower range of climate zones, were more likely to grow wild. The number of catalogs did not help tell which plants became invasive.",
+    notShown: "The rest of North America, or shops today. Its models explain only about a quarter of the differences between plants, and the authors say using their model of which plants grow wild to predict a new plant would be risky.",
     read: "the full paper",
   },
   {
@@ -60,7 +60,7 @@ export const EVIDENCE: readonly Evidence[] = [
     url: "https://doi.org/10.1111/cobi.12579",
     shows: "A daily watch of 10 big online auction sites found more than 500 recognized invasive plant species on offer around the world.",
     notShown: "A count for the US, or anything about US state lists. It counts what was offered, not who bought it or where it was planted.",
-    read: "abstract only; I found no free full copy",
+    read: "abstract only; no free full copy was found",
   },
   {
     id: "online-trade-china",
@@ -69,7 +69,7 @@ export const EVIDENCE: readonly Evidence[] = [
     url: "https://doi.org/10.1002/eap.2811",
     shows: "On China's largest online wholesale site, non-native garden plants that already grow wild there were 3.7 to 5.2 times more likely to be for sale than those that don't. Among the ones that grow wild, the invasive ones were on offer less often (22%) than the rest (31%).",
     notShown: "US shops or US lists, or that online sales made the plants spread. The authors say online trade is too recent to explain most of them. It is one website, checked in 2019.",
-    read: "the full paper (the University of Konstanz's copy)",
+    read: "the main text (the University of Konstanz's copy)",
   },
   {
     id: "labels",
