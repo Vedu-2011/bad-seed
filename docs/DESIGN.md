@@ -1,5 +1,11 @@
 # DESIGN — Bad Seed
 
+## Home page, "the middle" pilot (Dec 24 2026, branch `pilot-middle`, waiting for Vedhanth's yes) — wins over everything below if he picks it
+Between live (too much motion) and winner-pattern (too plain). One 12-column grid, five type sizes, color fields with crimped seams, the real
+card uncropped on a shop page, and one motion: the list check (a marker runs down the sample garden and each answer lands in turn).
+No Lenis, three.js, parallax, pinned scroll, glow or blur. Full plan, section by section: `docs/design/PILOT-MIDDLE.md`.
+Shots: `docs/design/pilot-middle/after/`.
+
 ## Home page, winner pattern (Dec 24 2026, branch `winner-pattern`, waiting for Vedhanth's yes) — this section wins over everything below
 Vedhanth, Dec 24: too many effects on every site. The rules are in `_coord/design/OVERNIGHT-WINNER-PATTERN.md`.
 **First screen:** the menu, the two-tone headline (number in gold, computed from the data), one sentence, one gold button, the real card's picture.

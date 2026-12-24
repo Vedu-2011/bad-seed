@@ -32,7 +32,7 @@ Display face: Bricolage Grotesque, condensed (font-stretch 75–80%). Text face:
 The crimped seed-packet edge (Bad Seed's motif) is the seam between fields.
 
 **Depth.** Two shadow levels only: `--lift-1` (resting card) and `--lift-2` (hover, or a card lying across a seam).
-One card crosses a seam on purpose: the Scotch broom record sits half in the cream section and half in the packets section.
+(After review 2 no card crosses a seam: the record card and the overlaps were cut. See "Changes after the judge reviews" below.)
 
 **One focal point per screen.** Each section has exactly one big thing: the number, the checked list, the paragraph,
 the packets, the card pair, the form.
@@ -78,36 +78,31 @@ Proves: you paste a list and get an answer for every plant, in list words. The p
 
 ### 3. How it decides: law or advice (cream)
 Proves: it does not just say "bad". It names the list and says if the list is law or advice. Comes after "try it" because now you have
-seen an answer and want to know why to trust it.
+seen an answer and want to know why to trust it. One statement, centered (the only centered section, so the page is not all text-left/card-right).
 ```
-| 1 … 9 (M paragraph with law / advice marks) | 10 11 12 |
-|                                             |          |
-| ┌ record card, columns 1–12 ─────────────────────────┐ |
-| │ plate (1–5)  │ Scotch broom is one of the 457. (M) │ |
-| │              │ reason · source link · checked date │ |
-└─┴──────────────┴─────────────────────────────────────┴─┘  ← card hangs over the seam into section 4
+|            373   +   84   =   457   (numbers L-to-XL, words XS under each)      |
+|      Some of those lists are [law.] Some are [advice.] I tell you which. …        |
+|        California's lists checked <date> · How I got this · Pick your state      |
 ```
+- Phone: one line per term (number left, words right), + and = under the numbers.
 
 ### 4. The real lists: eight pretty plants (deep green)
 Proves: real, familiar plants are on these lists. The answers are worked out by the checker.
 ```
 | packet | packet | packet | packet |   4 across = 3 columns each
-| packet | packet | packet | packet |   phone: 2 across = 6 columns each
+| packet | packet | packet | packet |   phone: one short row each (drawing 112px left, name + list right)
 credit line (XS)
 ```
 - Each packet is a link to that plant's full check: it lifts on hover and presses on click.
 
-### 5. Where you shop, and what to plant instead (leaf green)
-Proves: it works on a real shop page (the extension), and it hands you a next step (native swaps).
+### 5. What to plant instead, and the extension (leaf green)
+Proves: it hands you a next step (native swaps), and it works on a real shop page (the extension).
 ```
-| 1 … 5 text            | 6 | 7 … 12  live card (same CSS as the extension) |
-| Shopping instead of   |   | ┌ card ───────────┐                           |
-| pasting? (L)          |   | │ ▲ noxious weed  │──┐                        |
-| sentence · 2 buttons  |   | └─────────────────┘  │ gold swap card overlaps|
-| Then plant a native   |   |        ┌─────────────┴─────┐ the card's corner  |
-| one. sentence         |   |        │ ~~Scotch broom~~  │                    |
-|                       |   |        │ Deerbrush …       │                    |
+| 1 … 5  Then plant a native one. (L)   | 6 | 7 … 12  gold swap card        |
+|        sentence                        |   |   ~~Scotch broom~~ Deerbrush … |
+| ┌ dark bar, 1 … 12: Shopping instead of pasting? sentence · [Get the extension] [Try the demo shop] ┐ |
 ```
+- The second copy of the extension card was cut (review 2): the hero already shows the real one.
 
 ### 6. Check your whole list (gold, closes the page)
 Proves: you can do it now, for any state. Ends on the action.
@@ -124,10 +119,21 @@ Proves: you can do it now, for any state. Ends on the action.
    Only opacity and transform.
 2. **Hover and press:** every button lifts its color and presses to 0.97. Every packet and link-card lifts 4px with `--lift-2` and presses to 0.98.
    Text links get a thicker underline in the field's accent.
-3. **Depth:** the hero card lies over the plate. The record card crosses the seam. The swap card overlaps the result card.
+3. **Depth:** the hero card lies over the shop page and its plate (desktop). Cards rest on `--lift-1`/`--lift-2`; nothing else overlaps.
 4. **One signature motion:** the list check in section 2.
 
 **Not used:** Lenis, pinned or scrubbed scroll, parallax, three.js, particles, glow, blur, sideways galleries, fade-up on every section.
 
+## Changes after the judge reviews (fresh Claude reviewer each time, same prompt)
+- Review 1 (6/6/7): hero card unreadable → the full card is shown near its real size (56% of the stage on desktop; on phones the shop
+  shrinks to its header bar and the card fills the width). Shouty paragraph → the sum 373 + 84 = 457 as numbers. Swap card covering the
+  result card → no overlaps. 457 touching the menu on phones → fixed a specificity bug (`.home > section` beat the section paddings).
+- Review 2 (6/7/7): two different extension cards → one. Record card repeating the hero → cut (its date and links stay as one line).
+  Phone packets 3 screens long → short rows. Zigzag on every card → only on section seams and the sample garden receipt.
+- Review 3 (6/7/7): sum section half empty → centered single statement. Section 5 two equal ideas → native swap leads, extension is a bar.
+- Review 4 (6/7/7): the target of 8 was not reached. What is left needs a call by Vedhanth (see the handoff): cropping the hero card
+  (the job asks for it uncropped), a form on the first screen (the job asks for one button), moving the full paste box up (the e2e demo
+  walks use the one-plant box), and the "76 left out" sentence (data wording).
+
 ## What changed from live and from winner-pattern
-Filled in at the end, in the handoff.
+In the handoff: `_coord/handoffs/2026-12-24-*--cracklehacks--claude--pilot-middle.md`.
