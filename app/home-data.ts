@@ -15,9 +15,9 @@ const PREVIEW_FIRST = "Scotch broom";
 const flagged = (v: Verdict) => v.rung === "BAN" || v.rung === "LAW";
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** Plants I have an old drawing of. Law or advice on each packet comes from a real check, never from here. */
+/** Plants I have an old drawing of. The first one leads the packets. Law or advice on each packet comes from a real check, never from here. */
 const PLATES = [
-  ["Scotch broom", "scotch-broom"], ["Foxglove", "foxglove"], ["Giant reed", "giant-reed"], ["Yellow flag iris", "yellow-flag-iris"],
+  ["Foxglove", "foxglove"], ["Scotch broom", "scotch-broom"], ["Giant reed", "giant-reed"], ["Yellow flag iris", "yellow-flag-iris"],
   ["English ivy", "english-ivy"], ["Gorse", "gorse"], ["English holly", "english-holly"], ["Fennel", "fennel"],
 ] as const;
 
@@ -51,7 +51,7 @@ export function homeData() {
   const { plant, v } = demoPlant(b, index);
   const packets = PLATES.map(([name, file]) => ({ name, file, v: verdictFor(name, HOME_STATE, b, index) }))
     .filter((p) => flagged(p.v) || p.v.rung === "ADV")
-    .map((p) => ({ name: p.name, file: p.file, law: flagged(p.v), words: flagged(p.v) ? "Law: noxious weed list" : p.v.top?.watch ? `Advice: ${adviceList(p.v.top)}` : "Advice: invasive plant list", href: resultHref(p.name) }));
+    .map((p) => ({ name: p.name, file: p.file, law: flagged(p.v), reason: p.v.reason, words: flagged(p.v) ? "Law: noxious weed list" : p.v.top?.watch ? `Advice: ${adviceList(p.v.top)}` : "Advice: invasive plant list", href: resultHref(p.name) }));
   /** The sample button's answers: the normal check of the sample garden, in the result page's own words. */
   const sample = checkList(SAMPLE_GARDEN, HOME_STATE).items.map(({ v: a }) => ({ name: cap(a.input_text), words: chipWords(a, today), icon: RUNG_ICON[a.rung], tone: toneOf(a) }));
   return {

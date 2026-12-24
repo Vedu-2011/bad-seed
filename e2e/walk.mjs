@@ -32,14 +32,14 @@ for (const [view, opt] of Object.entries(VIEWS)) { if (only && only !== view) co
   const see = (l) => l.waitFor({ state: "visible", timeout: 6000 }); const url = (r) => p.waitForURL(r, { timeout: 6000, waitUntil: "load" });
   const nav = async (path, text) => { await p.evaluate(() => scrollTo(0, 0)); await tap(p.locator(`header a[href="${path}"]`)); };
 
-  await go("home", () => p.goto(BASE + "/", { waitUntil: "load" }), () => see(p.getByRole("button", { name: "Check this plant" })));
+  await go("home", () => p.goto(BASE + "/", { waitUntil: "load" }), () => see(p.getByRole("button", { name: "Check my plants" })));
   const intro = Date.now(); await p.waitForFunction((v) => document.querySelector(".hm-num")?.textContent === v, n(X.ca.plants), { timeout: 8000 }).catch(() => bad.push("home: NUMBER headline never settles on " + X.ca.plants)); steps.push({ name: "headline settled", ms: Date.now() - intro, ok: true }); await p.screenshot({ path: `${out}/${view}-01-home-settled.png` });
   for (const t of [`${n(X.own)} are on California's own lists`, `${n(X.federalOnly)} more count because of the federal list`]) await has("home", t);
   await go("sample-garden", () => tap(p.getByRole("link", { name: "Try a sample garden" })), async () => { await see(p.locator(".hm-answers li").last()); await see(p.locator(".hm-answers").getByText("On California's noxious weed list")); await see(p.locator(".hm-answers").getByText("advice, not a law")); });
   await go("sample-sources", () => tap(p.getByRole("link", { name: "See the sources and what to plant instead" })), async () => { await url(/\/result/); await see(p.getByText("On California's noxious weed list").first()); });
-  await go("home-again", () => p.goto(BASE + "/", { waitUntil: "load" }), () => see(p.getByRole("button", { name: "Check this plant" })));
-  await go("type-plant", async () => { const f = p.locator(".hm-one input[name=list]"); await tap(f); await f.fill(""); await p.keyboard.type("Tree of heaven", { delay: 45 }); }, async () => {}, false);
-  await go("check-plant", () => tap(p.getByRole("button", { name: "Check this plant" })), async () => { await url(/\/result/); await see(p.getByText("On California's noxious weed list").first()); });
+  await go("home-again", () => p.goto(BASE + "/", { waitUntil: "load" }), () => see(p.getByRole("button", { name: "Check my plants" })));
+  await go("type-plant", async () => { const f = p.locator("#check textarea[name=list]"); await tap(f); await f.fill(""); await p.keyboard.type("Tree of heaven", { delay: 45 }); }, async () => {}, false);
+  await go("check-plant", () => tap(p.getByRole("button", { name: "Check my plants" })), async () => { await url(/\/result/); await see(p.getByText("On California's noxious weed list").first()); });
   await go("fix-my-cart", () => tap(p.getByRole("button", { name: "Fix my cart" })), () => see(p.getByRole("region", { name: "Your new list" })));
   await go("copy-new-list", () => tap(p.getByRole("button", { name: "Copy new list" })), () => see(p.getByText("Copied.").first()), false);
   await go("report-draft", async () => { const s = p.locator("summary", { hasText: "Report this listing" }).first(); await s.scrollIntoViewIfNeeded(); await tap(s); }, () => see(p.getByRole("button", { name: "Copy draft" }).first()));

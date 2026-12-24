@@ -63,8 +63,9 @@ async function phone(b, w) {
   const tap = async (l) => { await l.scrollIntoViewIfNeeded(); await l.tap(); }; const see = (l) => l.waitFor({ state: "visible" }); const open = (u) => () => p.goto(BASE + u, { waitUntil: "load" });
   const card = p.locator("#bad-seed-card"), btn = (name, root = p) => root.getByRole("button", { name, exact: true }).first();
 
-  await stop("home", open("/"), () => see(btn("Check this plant")));
-  await stop("answer", async () => { const f = p.locator(".hm-one input[name=list]"); await f.tap(); await f.fill("Tree of heaven"); await tap(btn("Check this plant")); await p.waitForURL(/\/result/, { waitUntil: "load" }); }, () => see(p.getByText("On California's noxious weed list").first()));
+  await stop("home", open("/"), () => see(btn("Check my plants")));
+  if (w < 600) await stop("see-all-packets", async () => { const seen = () => p.locator(".hm-packet:visible").count(); if (await seen() !== 4) throw new Error(`${await seen()} packets before the tap, not 4`); await tap(btn("See all 8")); if (await seen() !== 8) throw new Error(`${await seen()} packets after the tap, not 8`); }, () => see(p.getByRole("link", { name: /Fennel/ })));
+  await stop("answer", async () => { const f = p.locator("#check textarea[name=list]"); await f.tap(); await f.fill("Tree of heaven"); await tap(btn("Check my plants")); await p.waitForURL(/\/result/, { waitUntil: "load" }); }, () => see(p.getByText("On California's noxious weed list").first()));
   await stop("fix-my-cart", () => tap(btn("Fix my cart")), () => see(p.getByRole("region", { name: "Your new list" })));
   await stop("report-draft", () => tap(p.locator("summary", { hasText: "Report this listing" }).first()), () => see(btn("Copy draft")));
   await tabs("answer with the report open");

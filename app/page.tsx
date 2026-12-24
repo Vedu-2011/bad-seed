@@ -1,6 +1,7 @@
 import { CheckForm } from "@/components/design/Hero";
 import { HeroTry } from "@/components/design/HeroTry";
 import { ListCheck } from "@/components/design/ListCheck";
+import { PacketShelf } from "@/components/design/PacketShelf";
 import { DEMO_PLANTS, SAMPLE_PRICE } from "@/lib/demo-shop";
 import { SAMPLE_GARDEN, homeData, sampleGardenHref } from "./home-data";
 import shot from "@/public/clips/card-shot.json";
@@ -11,8 +12,9 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const TRY_ID = "try";
 
 /*
- * Home page, "the middle" (docs/design/PILOT-MIDDLE.md): one 12-column grid (.g) down the whole page, five type sizes, color fields that
- * take turns. Plain <a> links on purpose: a full page load clears the demo card.
+ * Home page, "the middle" (docs/design/PILOT-MIDDLE.md): one 12-column grid (.g) down the whole page, five type sizes, four color fields.
+ * Each section answers the question the one before it leaves: how many? -> is mine one? -> who says so? -> which ones? -> what instead? -> your turn.
+ * Plain <a> links on purpose: a full page load clears the demo card.
  */
 export default function Home() {
   const h = homeData();
@@ -38,77 +40,78 @@ export default function Home() {
             <p className="hm-go" data-in style={{ "--in": 3 } as React.CSSProperties}><HeroTry href={sampleGardenHref} target={TRY_ID} /></p>
           </div>
           <figure className="hm-shot" data-in style={{ "--in": 4 } as React.CSSProperties}>
-            <div className="hm-stage" style={{ "--card-r": shot.full.radius, "--card-w": shot.full.width / 2 } as React.CSSProperties}>
+            <div className="hm-stage" style={{ "--card-r": shot.full.radius, "--card-w": shot.top.width / shot.scale } as React.CSSProperties}>
               <div className="hm-shop" aria-hidden="true">
                 <p className="hm-shop-bar">Demo Garden Shop <span>made up, not a real store</span></p>
-                <img src={shopPlant.img} alt="" width={600} height={800} fetchPriority="high" />
                 <p className="hm-shop-item"><span>{shopPlant.name}</span> <span>{shopPlant.price} ({SAMPLE_PRICE})</span></p>
+                <img src={`/clips/plates-clean/${shopPlant.slug}.webp`} alt="" width={900} height={1473} fetchPriority="high" />
               </div>
-              <img className="hm-card-shot" src="/clips/card-full.webp" alt={`The Bad Seed card on a shop page. It says: ${h.demo.plant}. ${h.demo.headline}. ${h.demo.reason}`} width={shot.full.width} height={shot.full.height} fetchPriority="high" />
+              <img className="hm-card-shot" src="/clips/card-top.webp" alt={`The top of the Bad Seed card on a shop page. It says: ${h.demo.plant}. ${h.demo.headline}. ${h.demo.reason}`} width={shot.top.width} height={shot.top.height} fetchPriority="high" />
             </div>
             <figcaption>My Chrome extension on a made-up shop page. Drawing: Otto Wilhelm Thomé, 1885.</figcaption>
           </figure>
         </div>
       </section>
 
-      {/* 2. Try it: the sample garden, checked line by line, and one plant of your own */}
-      <section className="hm-try" id={TRY_ID} aria-labelledby="try-h">
+      {/* 2. The one tool: paste a list on the left, and what comes back, line by line, on the right */}
+      <section className="hm-try" id="check" aria-labelledby="try-h">
         <div className="g">
           <div className="hm-try-text">
             <h2 id="try-h">Paste a list. Every plant gets an answer.</h2>
             <p className="hm-lead">If a plant is on a list, I name the list and say if it is law or advice.</p>
-            <form className="hm-one" action="/result" method="get">
-              <label htmlFor="one-plant">Got a plant in mind?</label>
-              <div>
-                <input type="hidden" name="state" value={h.state} />
-                <input id="one-plant" name="list" defaultValue={h.demo.plant} required spellCheck={false} autoComplete="off" />
-                <button type="submit">Check this plant</button>
-              </div>
-            </form>
           </div>
-          <ListCheck answers={h.sample} stateName={h.stateName} href={sampleGardenHref} />
+          <div className="hm-tool">
+            <CheckForm stats={h.stats} defaultState={h.state} defaultList={SAMPLE_GARDEN} isSample={h.isSample} />
+            <div className="hm-answers" id={TRY_ID}>
+              <ListCheck answers={h.sample} stateName={h.stateName} href={sampleGardenHref} />
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* 3. How it decides: where the number comes from, and law or advice */}
+      {/* 3. Who says so: where the number comes from, and law or advice */}
       <section className="hm-say" aria-labelledby="say-h">
         <div className="g">
-          <h2 id="say-h" className="sr-only">Where the {n} comes from</h2>
-          {/* the same words as before, split so the sum reads at a glance: own lists + federal list = the headline number */}
-          <p className="hm-math">
-            <span className="hm-term"><strong>{h.own}</strong> are on {h.stateName}&apos;s own lists.</span>
-            <span className="hm-op" aria-hidden="true">+</span>
-            <span className="hm-term"><strong>{h.federalOnly}</strong> more count because of the federal list.</span>
-            <span className="hm-op" aria-hidden="true">=</span>
-            <span className="hm-term is-total"><strong>{n}</strong> in all.</span>
-          </p>
-          <p className="hm-big">
-            Some of those lists are <span className="hm-mark is-law">law.</span> Some are <span className="hm-mark is-advice">advice.</span>{` I tell you which. I left out ${h.watchOnly} plants that are only named on a watch list.`}
-          </p>
-          <p className="hm-proof">{h.stateName}&apos;s lists checked {h.checkedOn}{h.isSample ? " (SAMPLE data)" : ""}. <a href="/method#sources">How I got this</a> <a href="#check">Not in {h.stateName}? Pick your state</a></p>
+          <div className="hm-sum">
+            <h2 id="say-h">Where the {n} comes from</h2>
+            {/* the same words as before, set as a sum: own lists + federal list = the headline number */}
+            <p className="hm-math">
+              <span className="hm-term"><strong>{h.own}</strong> are on {h.stateName}&apos;s own lists.</span>
+              <span className="hm-term is-plus"><strong>{h.federalOnly}</strong> more count because of the federal list.</span>
+              <span className="hm-term is-total"><strong>{n}</strong> in all.</span>
+            </p>
+          </div>
+          <div className="hm-kinds">
+            <p className="hm-big">
+              Some of those lists are <span className="hm-mark is-law">law.</span> Some are <span className="hm-mark is-advice">advice.</span> I tell you which.
+            </p>
+            <p className="hm-proof">{h.stateName}&apos;s lists checked {h.checkedOn}{h.isSample ? " (SAMPLE data)" : ""}. <a href="/method#sources">How I got this</a> <a href="#check">Not in {h.stateName}? Pick your state</a></p>
+            <p className="hm-left-out">I left out {h.watchOnly} plants that are only named on a watch list.</p>
+          </div>
         </div>
       </section>
 
-      {/* 4. Real answers, as seed packets */}
+      {/* 4. Which ones: real answers, as seed packets. One leads, the rest sit around it */}
       <section className="hm-row" aria-labelledby="row-h">
         <div className="g">
           <h2 id="row-h">{COUNT_WORDS[h.packets.length]} pretty plants. Every one is on a list.</h2>
-          <ul className="hm-packets">
-            {h.packets.map((p) => (
-              <li key={p.file}>
+          <PacketShelf total={h.packets.length}>
+            {h.packets.map((p, i) => (
+              <li key={p.file} className={i === 0 ? "is-lead" : undefined}>
                 <a className="hm-packet" href={p.href}>
-                  <img src={`/clips/plates/${p.file}.webp`} srcSet={`/clips/plates-small/${p.file}.webp 400w, /clips/plates/${p.file}.webp 600w`} sizes="(min-width:900px) 23vw, 46vw" alt="" width={600} height={800} loading="lazy" />
+                  <img src={`/clips/plates-clean/${p.file}.webp`} srcSet={`/clips/plates-clean/${p.file}-s.webp 440w, /clips/plates-clean/${p.file}.webp 900w`} sizes={i === 0 ? "(min-width:900px) 46vw, 92vw" : "(min-width:900px) 23vw, (min-width:600px) 46vw, 120px"} alt="" width={900} height={1480} loading="lazy" />
                   <span className="hm-packet-name">{p.name}</span>
+                  {i === 0 && <span className="hm-packet-story">{p.reason}</span>}
                   <span className={`hm-packet-says ${p.law ? "is-law" : "is-advice"}`}>{p.words}</span>
                 </a>
               </li>
             ))}
-          </ul>
+          </PacketShelf>
           <p className="hm-credit">Plant drawings: Otto Wilhelm Thomé, 1885, public domain.</p>
         </div>
       </section>
 
-      {/* 5. What to plant instead, and the extension for when you shop */}
+      {/* 5. What to plant instead */}
       <section className="hm-act" aria-labelledby="act-h">
         <div className="g">
           <div className="hm-native">
@@ -116,30 +119,29 @@ export default function Home() {
             <p className="hm-lead">Paste your list and I swap each plant I flag for one USDA lists as native to your state, when I have one.</p>
           </div>
           <div className="hm-swap">
-            <p><s>{h.demo.plant}</s></p>
+            <p className="hm-swap-out"><s>{h.demo.plant}</s></p>
             <ul>{h.demo.swaps.map((s) => <li key={s.symbol}><a href={s.url} target="_blank" rel="noreferrer">{cap(s.common)}</a></li>)}</ul>
             <p className="hm-swap-note">Native to {h.stateName}, from USDA PLANTS</p>
-          </div>
-          <div className="hm-ext">
-            <div>
-              <h3>Shopping instead of pasting?</h3>
-              <p>Open a plant page at a shop and click the icon. You get the same answer on the page you are looking at.</p>
-            </div>
-            <p className="hm-act-go">
-              <a className="btn" href="/extension">Get the extension</a>
-              <a className="btn alt" href="/demo-shop">Try the demo shop</a>
-            </p>
           </div>
         </div>
       </section>
 
-      {/* 6. The whole list, any state */}
-      <section className="hm-close" id="check" aria-labelledby="close-h">
+      {/* 6. Your turn: the list up the page, or the extension at the shop */}
+      <section className="hm-close" aria-labelledby="close-h">
         <div className="g">
-          <h2 id="close-h">Check before you plant.</h2>
-          <div className="hm-close-form">
-            <CheckForm stats={h.stats} defaultState={h.state} defaultList={SAMPLE_GARDEN} isSample={h.isSample} />
+          <div className="hm-close-list">
+            <h2 id="close-h">Check before you plant.</h2>
+            <p className="hm-act-go"><a className="btn" href="#check">Check my list</a></p>
           </div>
+          <div className="hm-ext">
+            <h3>Shopping instead of pasting?</h3>
+            <p>Open a plant page at a shop and click the icon. You get the same answer on the page you are looking at.</p>
+            <p className="hm-act-go">
+              <a className="btn alt" href="/extension">Get the extension</a>
+              <a className="btn alt" href="/demo-shop">Try the demo shop</a>
+            </p>
+          </div>
+          <p className="hm-dates">The date below covers every state I check, not only {h.stateName}.</p>
         </div>
       </section>
     </div>

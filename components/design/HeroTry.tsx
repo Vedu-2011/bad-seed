@@ -5,13 +5,13 @@ import { RUN_CHECK_EVENT } from "./ListCheck";
 interface Props {
   /** The same garden on the full check page. The button is a plain link to it until this script runs. */
   href: string;
-  /** id of the section that checks the sample garden on this page */
+  /** id of the sample garden's answers on this page */
   target: string;
 }
 
 /**
  * The first screen's one button. Without scripts it opens the full check with the sample garden filled in.
- * With scripts it scrolls down to the sample garden and runs the check there, so the answer shows up right away.
+ * With scripts it scrolls down to the sample garden's answers and runs the check there, so the answer shows up right away.
  */
 export function HeroTry({ href, target }: Props) {
   const tap = (e: MouseEvent<HTMLAnchorElement>) => {
@@ -20,7 +20,7 @@ export function HeroTry({ href, target }: Props) {
     if (!el) return;
     e.preventDefault();
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+    el.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
     window.dispatchEvent(new Event(RUN_CHECK_EVENT));
   };
   return <a className="btn" href={href} onClick={tap}>Try a sample garden</a>;

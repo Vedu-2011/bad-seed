@@ -1,5 +1,6 @@
 // The home page's first screen: one claim, one sentence, one sample to try, one real picture of the card.
 import { readFileSync } from "node:fs";
+import sharp from "sharp";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -41,7 +42,7 @@ describe("first screen", () => {
 
   it("leaves the forms for one scroll down", () => {
     expect(hero).not.toContain("<form");
-    expect(page.slice(page.indexOf('<section class="hm-try"'))).toContain("Check this plant");
+    expect(page.slice(page.indexOf('<section class="hm-try"'))).toContain("Check my plants");
   });
 });
 
@@ -103,7 +104,7 @@ describe("the answers the sample button shows on the page", () => {
     `);
   });
   it("are on the page with no script, right under the first screen, every row with its answer", () => {
-    expect(hero).toContain("card-full.webp");
+    expect(hero).toContain("card-top.webp");
     const tryIt = page.slice(page.indexOf('<section class="hm-try"'), page.indexOf('<section class="hm-say"'));
     expect(tryIt).toContain('data-run="done"');
     for (const a of h.sample) { expect(words(tryIt)).toContain(a.name); expect(words(tryIt)).toContain(a.words); }
@@ -112,7 +113,7 @@ describe("the answers the sample button shows on the page", () => {
 });
 
 describe("the packets", () => {
-  it("each have a small drawing for phones", () => { for (const k of h.packets) expect(readFileSync(`public/clips/plates-small/${k.file}.webp`).length).toBeGreaterThan(5000); });
+  it("each have a small drawing for phones", () => { for (const k of h.packets) expect(readFileSync(`public/clips/plates-clean/${k.file}-s.webp`).length).toBeGreaterThan(5000); });
 });
 
 describe("nothing moves on scroll (Vedhanth, Dec 24: too many effects, then: keep some effects)", () => {
@@ -148,9 +149,45 @@ describe("the card picture", () => {
     entries.forEach((e, i) => expect(sources[i]).toMatch(new RegExp(`Source: ${esc(e.list_name)}, ${esc(dateWords(e))}$`)));
   });
 
-  it("has the size the page says, and the whole card is in it", () => {
-    const b = readFileSync("public/clips/card-full.webp");
-    expect(webpSize(b)).toEqual({ width: shot.full.width, height: shot.full.height });
-    expect(hero).toContain(`width="${shot.full.width}" height="${shot.full.height}"`);
+  it("has the size the page says, and is the top of the whole card at the same width, cut under the reason", () => {
+    const top = webpSize(readFileSync("public/clips/card-top.webp")), full = webpSize(readFileSync("public/clips/card-full.webp"));
+    expect(top).toEqual(shot.top);
+    expect(full).toEqual({ width: shot.full.width, height: shot.full.height });
+    expect(top.width).toBe(full.width);
+    expect(top.height).toBeLessThan(full.height);
+    expect(hero).toContain(`width="${shot.top.width}" height="${shot.top.height}"`);
+  });
+
+  it("is really those pixels of the whole card, not a redrawn one", async () => {
+    const raw = (file: string) => sharp(`public/clips/${file}`).extract({ left: 0, top: 0, width: shot.top.width, height: shot.top.height }).greyscale().raw().toBuffer();
+    const [a, b] = await Promise.all([raw("card-top.webp"), raw("card-full.webp")]);
+    const off = a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length;
+    expect(off).toBeLessThan(2); // out of 255: only the webp squeeze differs
+  });
+});
+
+describe("one tool, once", () => {
+  it("has one form on the page, in the second section, and the last section links up to it", () => {
+    expect(page.match(/<form/g)).toHaveLength(1);
+    const tool = page.slice(page.indexOf('<section class="hm-try" id="check"'), page.indexOf('<section class="hm-say"'));
+    expect(tool).toContain('id="check-form"');
+    expect(page.slice(page.indexOf('<section class="hm-close"'))).toContain('href="#check"');
+  });
+  it("keeps the watch-list note word for word, with the sources, away from the headline number", () => {
+    const say = words(page.slice(page.indexOf('<section class="hm-say"'), page.indexOf('<section class="hm-row"')));
+    expect(say).toContain(`${h.stateName}'s lists checked ${h.checkedOn}`);
+    expect(say.indexOf(`I left out ${h.watchOnly} plants that are only named on a watch list.`)).toBeGreaterThan(say.indexOf("How I got this"));
+  });
+  it("shows every packet without scripts, and the lead packet's line is the checker's own", () => {
+    expect(page.match(/class="hm-packet"/g)).toHaveLength(h.packets.length);
+    expect(words(page)).toContain(h.packets[0].reason);
+    expect(page).toContain(`See all ${h.packets.length}`);
+  });
+  it("has at most three background changes and one crimped seam", () => {
+    const css = readFileSync("app/home.css", "utf8");
+    expect(css.match(/conic-gradient/g)).toHaveLength(1);
+    const order = [...page.matchAll(/<section class="(hm-[a-z]+)"/g)].map((m) => css.match(new RegExp(`\\.${m[1]} \\{ background:var\\((--[a-z]+)\\)`))?.[1]);
+    expect(order).not.toContain(undefined);
+    expect(order.filter((c, i) => i > 0 && c !== order[i - 1]).length).toBeLessThanOrEqual(3);
   });
 });
