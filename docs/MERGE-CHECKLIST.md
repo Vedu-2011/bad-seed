@@ -100,7 +100,7 @@ Counted again from the files on Dec 23, not copied from other docs.
 | Name test, set 1 (the shop audit's name reader, not the matcher in the app; see the ck6 140 handoff): 67 right, 15 wrong, 18 can't tell (rules, and with AI) | `public/benchmark/resolver-heldout.json`, `resolver-ai-heldout.json` (run earlier, not rerun after the job 130 name fixes) |
 | Name test, set 2: rules 88 / 0 / 12, with AI 89 / 0 / 11 | `resolver-frozen-sealed-v2.json`, `resolver-ai-sealed-v2.json` (same) |
 | /data: Minnesota 6 of 62 plants, 4 sellers; California 3 of 175, 2 sellers; Oregon 1 to 3 of 133; Washington 3 to 4 of 132 | `data/research/stats.json` |
-| 830 tests | the ck8 050 run |
+| 831 tests | the ck8 050 run |
 
 ## Findings from job 120
 

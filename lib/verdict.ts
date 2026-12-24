@@ -79,7 +79,9 @@ function reasonFor(rung: Rung, name: string, state: string, top: ListEntry | nul
     case "VAR": return `${top!.state === "US" ? "The federal" : `${st}'s`} noxious weed list names only some kinds of ${name}, so ${EXEMPTIONS_MAY_APPLY}.`;
     case "REG": return `${st} allows it with rules.`;
     case "ADV":
-      if (citesRule(top!)) return `${st}'s invasive list names it. The list is advice, but the same page says a state rule covers this plant.`;
+      if (citesRule(top!)) return top!.variety_only
+        ? `${st}'s invasive list names only some kinds of ${name}. The list is advice, but the same page says a state rule covers at least one of them.`
+        : `${st}'s invasive list names it. The list is advice, but the same page says a state rule covers this plant.`;
       return top!.variety_only ? `${st}'s invasive list names only some kinds of ${name}. That is advice, not a law.` : `${st}'s invasive list names it. That is advice, not a law.`;
     case "NL": return loaded
       ? `${name} is not on any list I have for ${st}. ${NOT_A_GUARANTEE}`
@@ -177,7 +179,8 @@ function allRowsForPlant(symbol: string, name: string, state: string, bundle: Da
     .map((e): ListEntry => ({
       ...e, variety_only: true,
       limits: [...(e.limits ?? []), `This row names ${rel.nameOf.get(e.usda_symbol)}, one kind of ${name}.`],
-    }));
+    }))
+    .sort((a, b) => Number(citesRule(b)) - Number(citesRule(a))); // so a broad name never reads "not a law" when a rule covers one of its kinds
   return [...rows, ...fromGenus, ...kids].sort((a, b) => ORDER.indexOf(rungOfEntry(a)) - ORDER.indexOf(rungOfEntry(b)) || (a.state === "US" ? 1 : 0) - (b.state === "US" ? 1 : 0));
 }
 

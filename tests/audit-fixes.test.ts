@@ -162,6 +162,16 @@ describe("second read of the new rows", () => {
     expect(tree.reason).toBe("Indiana's invasive list names it. The list is advice, but the same page says a state rule covers this plant.");
     expect(v("Lespedeza bicolor", "IN").reason).toMatch(/That is advice, not a law/);
   });
+
+  it("a broad name in Indiana says a rule covers at least one kind, not the whole group", () => {
+    // Privet and cattail: the first listed kind cites no rule, but another one does.
+    for (const [name, genus] of [["honeysuckle", "Lonicera"], ["Lonicera", "Lonicera"], ["privet", "Ligustrum"], ["cattail", "Typha"]]) {
+      const x = v(name, "IN");
+      expect(x.reason, name).toBe(`Indiana's invasive list names only some kinds of ${genus}. The list is advice, but the same page says a state rule covers at least one of them.`);
+      expect(entryWords(x.top!), name).toBe("On Indiana's invasive list (a state rule may apply)");
+    }
+    expect(v("Lonicera sempervirens", "IN").rung).toBe("NL");
+  });
 });
 
 it("the extension carries no zod (a value import from lib/schema.ts adds 460 KB of it)", () => {
