@@ -21,7 +21,7 @@ const rungOf = (symbol: string, state: string): string => {
 // A shared name used to offer the same 4 plants in every state, so the one a state lists could be left out (release check, Dec 23).
 describe("a name several plants share offers the plants this state lists first", () => {
   it.each([
-    ["Spurge", "UT", "Euphorbia myrsinites: on Utah's noxious weed list"],
+    ["Spurge", "UT", "Euphorbia myrsinites: banned from sale in Utah"],
     ["Spurge", "FL", "Euphorbia heterophylla"],
     ["Spurge", "SC", "Euphorbia heterophylla"],
     ["Spurge", "KS", "Euphorbia esula var. uralensis"],
@@ -117,17 +117,22 @@ describe("one spelling of a shared name never gives a clean answer where the oth
     if (rung !== "CT") expect(answer(name, state).name).toBe("Tamarix ramosissima");
   });
 
-  it("no common name says not on any list where the same name spelled with a space is listed", () => {
+  // Going the other way would undo answers people rely on: "burning bush" is Euonymus alatus, and the one-word "burningbush" is kochia.
+  it.each([["Burning bush", "CA", "Euonymus alatus", "NL"], ["Eastern burning bush", "CA", "Euonymus atropurpureus", "NL"], ["Saltcedar (Tamarix ramosissima)", "SC", "Tamarix ramosissima", "NL"]])("%s in %s is still %s", (name, state, plant, rung) => {
+    expect([answer(name, state).name, answer(name, state).rung]).toEqual([plant, rung]);
+  });
+
+  it("no one-word common name says not on any list where the same name written as two words is listed", () => {
     const squeeze = (k: string) => k.replace(/ /g, "");
     const shared = new Map<string, string[]>();
     for (const [key, hits] of index.byKey) {
-      if (hits.length < 2) continue;
+      if (hits.length < 2 || !key.includes(" ")) continue;
       const m = matchName(key, index);
       if (!m.usda_symbol && m.candidates?.length) shared.set(squeeze(key), m.candidates);
     }
     const wrong: string[] = [];
     for (const [key] of index.byKey) {
-      const twins = shared.get(squeeze(key));
+      const twins = key.includes(" ") ? undefined : shared.get(key);
       if (!twins) continue;
       const m = matchName(key, index);
       if (!m.usda_symbol || index.sciKeys.has(key)) continue;

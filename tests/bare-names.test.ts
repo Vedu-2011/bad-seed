@@ -30,7 +30,8 @@ describe("a bare name USDA gives to a rare hybrid is never a clean answer", () =
   });
 
   it("says at least, because the card offers only a few of the plants that share a name", () => {
-    expect(answer("Barberry", "NY").reason).toContain("That name fits at least 4 plants, so I won't guess.");
+    expect(answer("Primrose willow", "NY").reason).toContain("That name fits several plants, so I won't guess.");
+    expect(answer("Alder", "NY").reason).toContain("That name fits at least 2 plants, so I won't guess.");
   });
 
   // The bare names added on Dec 23. A mistyped symbol would be dropped quietly, so every symbol must be a real one.

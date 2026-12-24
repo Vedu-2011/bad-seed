@@ -137,6 +137,37 @@ function lookup(key: string, index: NameIndex): { hit: Hit | null; many: boolean
   return { hit: sp, many: !sp, candidates: sp ? [] : hits.map((h) => h.taxon.usda_symbol) };
 }
 
+const twinCache = new WeakMap<NameIndex, Map<string, string[]>>();
+const squeeze = (key: string): string => key.replace(/ /g, "");
+/** Every spaced name that fits several plants, with its spaces taken out ("salt cedar" → "saltcedar"), and the plants it fits. */
+function sharedSqueezed(index: NameIndex): Map<string, string[]> {
+  const hit = twinCache.get(index);
+  if (hit) return hit;
+  const out = new Map<string, string[]>();
+  for (const [key, hits] of index.byKey) {
+    if (hits.length < 2 || !key.includes(" ")) continue;
+    const { many, candidates } = lookup(key, index);
+    if (many) out.set(squeeze(key), [...new Set([...(out.get(squeeze(key)) ?? []), ...candidates])]);
+  }
+  twinCache.set(index, out);
+  return out;
+}
+
+/**
+ * The other plants that go by the one-word common name the person typed, once it is written as two words: USDA gives "saltcedar" to
+ * one plant, but lists print "salt cedar" for three more. Empty when the text has no such name, or when it also gives the plant's
+ * scientific name ("Saltcedar (Tamarix ramosissima)"), because then the person has said which plant they mean.
+ * It only goes one way on purpose: a two-word name that reads as one plant ("burning bush") keeps its answer.
+ */
+export function spacedTwins(taxon: Taxon, input: string, index: NameIndex): string[] {
+  const typed = ` ${normalizeKey(input)} `;
+  const has = (name: string): boolean => { const key = normalizeKey(name); return !!key && typed.includes(` ${key} `); };
+  if ([taxon.accepted_name, ...taxon.synonyms].some(has)) return [];
+  const shared = sharedSqueezed(index);
+  const names = taxon.common_names.filter(has).map(normalizeKey).filter((key) => !key.includes(" ") && !index.sciKeys.has(key));
+  return [...new Set(names.flatMap((key) => shared.get(key) ?? []))].filter((s) => s !== taxon.usda_symbol);
+}
+
 const MAX_SUGGEST_DISTANCE = 2;
 /** Edit distance, stopping early once it passes `max`. */
 function distance(a: string, b: string, max: number): number {
