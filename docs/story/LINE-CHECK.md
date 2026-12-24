@@ -239,7 +239,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 111 | 114 | The app, the audit page and this write-up name no shop. | Checked: no shop name in `public/data/audit-public.json` or this file; `tests/data-page.test.ts:145` | kept |
 | 112 | 114 | The anonymized counts are in the repo (`public/data/audit-public.json`); the crawler and audit scripts live in my separate data folder. | `public/data/audit-public.json`; the folder is outside this repo | kept |
 | 113 | 116 | **Tests.** | Heading or label, no claim | kept |
-| 114 | 116 | More than 550 automated tests (Vitest), including tests for bugs the reviews found. | 830 passed in 40 files in the ck7 030 run; `tests/review-050.test.ts` has the review bugs | kept |
+| 114 | 116 | More than 550 automated tests (Vitest), including tests for bugs the reviews found. | 832 passed in 40 files in the ck7 030 run; `tests/review-050.test.ts` has the review bugs | kept |
 | 115 | 118 | **No AI runs in the app or the extension.** | Heading or label, no claim | kept |
 | 116 | 118 | Code makes every match and every verdict. | `lib/match.ts`, `lib/verdict.ts:30`; no model call in `app/`, `lib/` or `extension/` | kept |
 | 117 | 118 | (The shop audit's name reader has an optional Claude step; it was off for the 67-vs-12 test below.) | `public/benchmark/resolver-heldout.json` (`mode` is rules only); `scripts/benchmark/README.md` | kept |
@@ -489,7 +489,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 55 | In each set, 10 titles don't name one plant, so “Can't tell” is the right answer for those. | `tests/app-reader-score.test.ts:22` | kept |
 | 56 | On the rest it means I missed the plant. | `public/benchmark/app-heldout.json` | kept |
 | 57 | I would rather say “Can't tell” than give you the wrong plant. | Opinion | kept |
-| 58 | I ran this on Dec 23, 2026 (commit 38f0aee). | `public/benchmark/app-heldout.json`, run date and commit in the file | kept |
+| 58 | I ran this on Dec 23, 2026 (commit 3deca69). | `public/benchmark/app-heldout.json`, run date and commit in the file | kept |
 | 59 | I have not run the paste box or the extension on set 2, the sealed set below, so they have no clean score on made-up titles. | `scripts/benchmark/README.md`. Set 2 is still untouched; "on made-up titles" added because the real titles are a clean score | changed |
 | 60 | The scores as JSON: | Heading or label, no claim | kept |
 | 61 | practice titles | Link to the file | kept |
@@ -672,7 +672,7 @@ the numbers of their day.
 | Write-up line 211, README line 22, /method | At least 135 entries are missing | They're in; 41 Wisconsin plants that start January 1, 2027 are not |
 | /method | 2,348 rows with no printed date | 2,320 |
 | Write-up lines 27, 130, 131 and 152, /method | The app's reader on set 1: 64 / 12 / 24, extension 59 / 12 / 29 | 64 / 14 / 22 and 59 / 14 / 27, scored again on the new names |
-| Tests | 738 in 39 files | 830 in 40 files |
+| Tests | 738 in 39 files | 832 in 40 files |
 
 New sentences:
 

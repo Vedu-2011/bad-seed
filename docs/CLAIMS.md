@@ -27,7 +27,7 @@ The times in the judge's map moved.
 sentence by sentence; every line is in `docs/story/LINE-CHECK.md`.
 
 **Update, Dec 23 (job ck7 030):** the source audit's fixes are in the data, so these counts moved: 517 to 533, 6,150 rows to 6,317, 1,345 plants to 1,392,
-738 tests to 830. The live site shows the old numbers until the next deploy.
+738 tests to 832. The live site shows the old numbers until the next deploy.
 
 ## Fix these first
 1. **The live site is older than `next`.** Checked again Dec 23 (job ck8 020): the home page says 517, and `/data` and the write-up's three
