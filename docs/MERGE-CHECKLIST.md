@@ -19,7 +19,19 @@ Updated Wed Dec 23 2026 (ck1 job 500, on top of ck2 job 200). Nothing here has b
 - **Merging still needs Vedhanth to say "merge".**
 
 `ck2-mobile`, `ck2-judge-bundle` and `shipped-reader` are now in next. Not in next: `ck8-store` (ck8), `ck3-research-3`
-and `ck3-titles-test` (ck3). The name reader has changed since `eac9168` (new plant names, ck7 030), so the real-title score describes the older one. If next gets any more code, run the gate again.
+and `ck3-titles-test` (ck3). The name reader has changed since `eac9168` (new plant names, ck7 030; quantities and bare names, ck8 710), so the real-title score describes the older one. If next gets any more code, run the gate again.
+
+## Gate, run for ck8 job 720 (branch list-fixes-dec23: velvet mesquite, bare names, listed varieties, quantities)
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| Extension build, typecheck, `next build` | PASS | Run in a fresh copy with its own `npm ci`. `public/bad-seed-content.js` came out the same as the one in the branch |
+| Tests | PASS | 937 of 937 tests, 44 files, run in pieces |
+| Page walk, 375 and 1440 | PASS | `e2e/walk.mjs`: every step worked, 0 problems, 0 console errors |
+| Cards, 375 and 1440 | PASS | Velvet mesquite (CA, AZ, PA), butterfly bush (CA, OR), Barberry, Alder and Spurge (NY). No console errors, no sideways scroll |
+| Number recount, docs and served pages | PASS | 0 mismatches. 457, 268, 189 and 76 didn't change. 1,392 plants is now 1,390 |
+
+Not run for this one: axe, the real extension in a headed browser, the real-title test, Codex review.
 
 ## Gate, run for ck2 job 220 (branch advice-wording: words about the 189, sugargum's name)
 
@@ -136,7 +148,7 @@ Counted again from the files on Dec 23, not copied from other docs.
 | Name test, set 1 (the shop audit's name reader, not the matcher in the app; see the ck6 140 handoff): 67 right, 15 wrong, 18 can't tell (rules, and with AI) | `public/benchmark/resolver-heldout.json`, `resolver-ai-heldout.json` (run earlier, not rerun after the job 130 name fixes) |
 | Name test, set 2: rules 88 / 0 / 12, with AI 89 / 0 / 11 | `resolver-frozen-sealed-v2.json`, `resolver-ai-sealed-v2.json` (same) |
 | /data: Minnesota 6 of 62 plants, 4 sellers; California 3 of 175, 2 sellers; Oregon 1 to 3 of 133; Washington 3 to 4 of 132 | `data/research/stats.json` |
-| 845 tests | the ck2 220 run |
+| 937 tests | the ck8 720 run |
 
 ## Findings from job 120
 
