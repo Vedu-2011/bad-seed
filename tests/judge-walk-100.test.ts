@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
-import { hashId } from "../lib/motion/hash";
 
 // Breaks found in the ck2 100 judge walk (Dec 23, 2026). The walk itself is in e2e/.
 const read = (f: string) => fs.readFileSync(f, "utf8");
@@ -43,12 +42,12 @@ describe("install steps a judge can follow", () => {
 });
 
 describe("small things a judge can hit", () => {
-  it("a broken #part in the address does not stop the page", () => {
-    expect(hashId("#%")).toBe("%");
-    expect(hashId("#caf%C3%A9")).toBe("café");
-    expect(read("lib/motion/home.ts")).toContain("getElementById(hashId(location.hash))");
+  // The page's own scroll script is gone (Dec 24), so the browser handles #parts by itself and a broken one cannot stop anything.
+  it("the menu's and the button's #check has a place to land, and no script reads the address", () => {
+    expect(read("app/page.tsx")).toContain('id="check"');
+    for (const f of ["app/page.tsx", "components/design/Hero.tsx", "components/design/HeroTry.tsx"]) expect(read(f)).not.toContain("location.hash");
   });
-  it("the closing heading is read as one sentence, not letter by letter", () => expect(read("lib/motion/home.ts")).toContain('SplitText.create(close, { type: "chars,words", aria: "auto" })'));
+  it("the closing heading is one plain sentence", () => expect(read("app/page.tsx")).toContain('<h2 id="close-h">Check before you plant.</h2>'));
   it("the menu has its own size under 360 px (e2e/walk.mjs measures that it fits)", () => expect(read("app/globals.css")).toMatch(/@media \(max-width:359px\) \{ \.top \{/));
 });
 

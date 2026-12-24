@@ -32,7 +32,7 @@ export function CheckForm({ stats, defaultState, defaultList, isSample }: Props)
         <textarea id="list" name="list" defaultValue={defaultList} required rows={4} spellCheck={false} />
       </div>
       <div className="packet-act">
-        <button type="submit" id="check-btn" data-magnetic>Check my plants</button>
+        <button type="submit" id="check-btn">Check my plants</button>
         <p className="note">I match names. I don't read photos.</p>
       </div>
     </form>

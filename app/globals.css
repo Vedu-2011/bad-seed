@@ -50,7 +50,7 @@ button, .btn, .pill { display:inline-flex; align-items:center; justify-content:c
 button:active, .btn:active, .pill:active { transform:scale(.97); }
 button:disabled { opacity:.5; cursor:default; }
 button.alt, .btn.alt { background:var(--field-3); color:var(--paper); }
-nav a.pill { padding:0 18px; min-height:44px; margin-left:6px; border-radius:999px; font-size:16px; color:var(--ink); }
+nav a.pill { padding:0 18px; min-height:44px; margin-left:6px; border-radius:999px; font-size:16px; background:var(--field-3); color:var(--paper); }
 nav a.pill:hover { background:var(--paper); color:var(--ink); text-decoration:none; }
 @media (hover:hover) and (pointer:fine) { button:hover, .btn:hover { background:var(--paper); color:var(--ink); } button.alt:hover, .btn.alt:hover { background:var(--field-4); color:var(--paper); } }
 

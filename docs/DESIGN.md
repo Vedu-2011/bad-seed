@@ -1,6 +1,20 @@
 # DESIGN — Bad Seed
 
-## Home page, round 5 (Dec 23 2026, branch `redesign-hero`) — this section wins over the older notes below
+## Home page, winner pattern (Dec 24 2026, branch `winner-pattern`, waiting for Vedhanth's yes) — this section wins over everything below
+Vedhanth, Dec 24: too many effects on every site. The rules are in `_coord/design/OVERNIGHT-WINNER-PATTERN.md`.
+**First screen:** the menu, the two-tone headline (number in gold, computed from the data), one sentence, one gold button, the real card's picture.
+"Try a sample garden" swaps the picture for the sample garden's four real answers (`homeData().sample`, made at build time by the same
+`checkList` the full page uses). Without scripts the button is a plain link to the full check. The gold button is the only gold one on that screen.
+**One scroll down, all still:** one plant of your own; what the number means plus one real record; the extension card and the native swap;
+eight packets in a plain grid; the full list form (`#check`).
+**The one thing that moves:** the four answers arrive one by one (180 ms fade each). Off for reduced motion.
+**Gone:** three.js pod and seed, GSAP, Lenis, the gold sheet, the pinned scene, the sideways packet row, the sliding word, glows, blur, big shadows,
+the menu that hid on scroll. The old code is in git history (last commit with it: `10ba0c5` on `first-screen`). `public/clips/pod.webp` stays because
+`docs/gallery/make3.mjs` uses it. `seed.webp` is no longer used by any page.
+Files: `app/page.tsx`, `app/home.css`, `app/home-data.ts`, `components/design/HeroTry.tsx`. `tests/first-screen.test.ts` keeps the effects out.
+The plate sources, card picture and check scripts listed in the next section still hold. Its timelines, 3D and motion rules do not.
+
+## Home page, round 5 (Dec 23 2026, branch `redesign-hero`), replaced by the section above
 **First screen (Dec 23, branch `first-screen`, waiting for Vedhanth's yes):** the menu, the two-tone headline (number in gold, computed from
 the data), one sentence that says what the app does and for whom, one button ("Try a sample garden", which opens the normal check with
 `SAMPLE_GARDEN` filled in), and a real screenshot of the extension's card with one line under it. Nothing else.

@@ -7,6 +7,7 @@ import Home from "@/app/page";
 import { SAMPLE_GARDEN, homeData, sampleGardenHref } from "@/app/home-data";
 import { checkList } from "@/lib/check";
 import { dateWords } from "@/lib/copy";
+import { chipWords, todayISO } from "@/lib/dates";
 import shot from "@/public/clips/card-shot.json";
 
 
@@ -65,6 +66,55 @@ describe("sample garden", () => {
         "Scotch broom": "LAW",
       }
     `);
+  });
+});
+
+describe("the answers the sample button shows on the page", () => {
+  it("are the full check's own answers, in its order and its words", () => {
+    const { items } = checkList(SAMPLE_GARDEN, h.state);
+    expect(h.sample.map((a) => a.words)).toEqual(items.map((i) => chipWords(i.v, todayISO())));
+    expect(h.sample).toMatchInlineSnapshot(`
+      [
+        {
+          "icon": "▲",
+          "name": "Scotch broom",
+          "tone": "bad",
+          "words": "On California's noxious weed list",
+        },
+        {
+          "icon": "◆",
+          "name": "Butterfly bush",
+          "tone": "info",
+          "words": "On California's invasive plant watch list (advice, not a law)",
+        },
+        {
+          "icon": "○",
+          "name": "California poppy",
+          "tone": "ok",
+          "words": "Not on any list I check for California",
+        },
+        {
+          "icon": "○",
+          "name": "Burning bush",
+          "tone": "ok",
+          "words": "Not on any list I check for California",
+        },
+      ]
+    `);
+  });
+  it("swap in for the picture: the picture is there first, and the link works with no script", () => {
+    expect(hero).toContain("card-wide.webp");
+    expect(hero).not.toContain("hm-answers");
+  });
+});
+
+describe("nothing moves on scroll (Vedhanth, Dec 24: too many effects)", () => {
+  const css = readFileSync("app/home.css", "utf8"), pkg = JSON.parse(readFileSync("package.json", "utf8"));
+  it("has no animation or 3D library", () => { for (const lib of ["gsap", "lenis", "three"]) expect({ ...pkg.dependencies, ...pkg.devDependencies }).not.toHaveProperty(lib); });
+  it("has no glow, blur, pinned scene or sideways gallery, and one short fade", () => {
+    expect(css).not.toMatch(/radial-gradient|blur\(|text-shadow|backdrop-filter|position:(fixed|sticky)|overflow-x:(auto|scroll)|scroll-snap/);
+    expect(css.match(/@keyframes/g)).toHaveLength(1);
+    expect(css).toMatch(/animation:hm-in \.18s/);
   });
 });
 
