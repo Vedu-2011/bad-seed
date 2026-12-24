@@ -27,11 +27,11 @@ Release steps and undo for this one are in [RELEASE-RC.md](RELEASE-RC.md). Use t
 | Check | Result | Notes |
 | --- | --- | --- |
 | Extension build, typecheck, `next build` | PASS | |
-| Tests | PASS | 1,058 of 1,058 tests, 47 files, on the MacBook. The 2 checks that ran out of time in the job 800 table below now take 0.07 s (limit 5 s) and 4.4 s (limit 120 s). No limit was raised and no case was dropped |
+| Tests | PASS | 1,099 of 1,099 tests, 47 files, on the MacBook. The 2 checks that ran out of time in the job 800 table below now take 0.07 s (limit 5 s) and 4.4 s (limit 120 s). No limit was raised and no case was dropped |
 | Page walk, phone and laptop | PASS | 0 problems, 0 console errors |
 | Phone flows, 320 to 820 | PASS | Every stop clean at all six sizes |
 | Extension from the zip, headless Chromium | PASS | 8 demo listings and the popup |
-| Fresh Claude reviewer | REVIEWER_LINE | |
+| Fresh Claude reviewer | DONE | Found a run of dashes that could hang the page, and names that lost their answer with shop words after them. Fixed, with tests |
 
 Not run for this one: the new times on the Mac mini, axe, the extension's real toolbar button in a headed browser, the real-title test, Codex review.
 

@@ -31,6 +31,8 @@ From this job:
 | A web link, HTML tags, a plural | no plant found | says what to type, or reads the plant name |
 | Spanish or Chinese | no plant found | asks for the full English or Latin name |
 
+The extension changes too: "3 Indigo bush" is no longer read as 3 inches of "digo bush".
+
 Kept on purpose: "kudzoo" still says "Can't tell". It is two letters away from kudzu, and I only fix one.
 
 ## What is not in it
@@ -49,14 +51,14 @@ I tested those joins on Dec 24 without saving them. Any join means running the g
 | Check | Result |
 | --- | --- |
 | Extension build, typecheck, `next build` | PASS |
-| Tests | 1,058 of 1,058 PASS, 47 files (`tests/extension/pages.test.ts` ran on its own). No limit raised, no case dropped |
+| Tests | 1,099 of 1,099 PASS, 47 files (`tests/extension/pages.test.ts` ran on its own). No limit raised, no case dropped |
 | "a variety is left out only when…" (limit 5 s) | 1.5 s before, 0.07 s now, same MacBook. It took 7 to 13 s on the Mac mini |
 | "never adds a whole genus…" (limit 120 s) | 34.4 s before, 4.4 s now, same MacBook. It took 142 to 154 s on the Mac mini |
 | Judge walk (`walk.mjs`), phone and laptop | PASS, 0 problems, 0 console errors |
 | Phone flows, 320, 360, 375, 390, 414 and 820 | PASS, every stop clean |
 | Extension from the zip, headless Playwright Chromium | PASS, 8 demo listings and the popup |
 | Odd things pasted in a real page at 375 | PASS |
-| Fresh Claude reviewer | REVIEWER_LINE |
+| Fresh Claude reviewer | DONE. It found a line of 24 dashes that kept the server busy for 2 seconds (more dashes, longer), and names that lost their answer when "Zone 5", "x 2 - $19.98" or "?" came after them. All fixed, with tests. ROUND2 |
 
 Not run: the new times on the Mac mini, axe, the extension's real toolbar button in a headed browser, a real phone, the real-title test, Codex review.
 
