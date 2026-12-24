@@ -1,0 +1,56 @@
+# Science sentence check: BioDiscovery write-up and /method
+
+Job 700 (lane fx4), Dec 24 2026. I re-opened the source for every scientific sentence that day and compared the words.
+The write-up lives outside git in `~/Hackathons/_data/biodiscovery/` (`devpost.md`, `writeup-science.md`). Copies from before this job
+sit beside them as `*.before-700`. The old text of write-up section 1 is also saved here: `devpost-section1-old.txt`.
+
+## Changed (old → new)
+
+| # | Where | Old | New | Why |
+|---|---|---|---|---|
+| 1 | /method, Native swaps | USDA doesn't publish sun or soil needs, so I don't claim a swap fits your yard. | I don't check sun, soil or water needs, so I don't claim a swap fits your yard. | Wrong. USDA PLANTS does publish them for some plants: its characteristics data for deerbrush (CEIN3) has 81 fields, with Shade Tolerance, soil texture, pH and Drought Tolerance. The true reason is that the app doesn't read them |
+| 2 | devpost.md §1; writeup-science.md §1 | [21 km] is the median distance people travel to buy landscaping plants [S4] | devpost: the sentence is gone; the table row says "about half (49) were sold by a nursery within 21 km of a place where that plant was already recorded as invading". science file: "In the paper, 21 km is the median distance between a retail nursery and the towns of the customers who reviewed it; the university's news story calls it the distance people go to buy landscaping plants" | The paper measures reviewer-to-nursery distance. Only the news story uses the looser wording |
+| 3 | devpost.md §1; writeup-science.md §1 | They concluded that horticulture "could be seeding invasions" for 73 of the 89 species | The quote stays, followed by: "That means at least one nursery sold the plant inside the area where models say it could invade. It is a risk, not a proven cause." The science file also adds that the authors do not aim to show a causal link | The number is about modeled suitable range. The paper says "our intent is not to establish a causal link between a horticultural sale and a species's invasion" |
+| 4 | devpost.md §1; writeup-science.md §2 | **The mechanism is propagule pressure:** … | Ecologists call [it] propagule pressure. It "has been proposed as a primary driver of biological invasions" [S5]. (science file: "The proposed mechanism is…") | The source says "has been proposed", not that it is settled |
+| 5 | devpost.md §1; writeup-science.md §2 | One shop can put the same plant into thousands of yards. / A plant shop is a way to release a plant into thousands of yards. | Removed | No source for "thousands of yards" |
+| 6 | devpost.md §1 | So selling a plant helps it take hold. Whether it then becomes invasive depends on other things | wider sale predicted which plants established … But which of them became invasive may depend more on other things | The study is a statistical link in historic records, and its own words are "may better predict" |
+| 7 | writeup-science.md §2 | Selling a plant makes it easier for the plant to **establish**. Whether it then becomes **invasive** depends on | Plants sold in more places were more likely to **establish**. Whether one then becomes **invasive** may depend more on | Same as 6 |
+| 8 | devpost.md §1; writeup-science.md §1 | Many were brought in on purpose. | Removed | No source was cited for it. (Lehan et al. 2013 would support it, but I only opened its abstract and it adds nothing the next sentence doesn't say) |
+| 9 | devpost.md §6 and §8; writeup-science.md header | For S1, S3, S5 and S16 I read the abstracts | For S1, S5, S16, S24 and S25 I read the abstracts… I read S3 (full text) and S26 through an AI page-reading tool | True account of what was read today |
+| 10 | devpost.md §1 | three bullets (S1, S3, S3) | a table of eight sources, each with "what it found" and "what it does not show", then "Why the listing is the place to check" and "What nobody has shown" | Job step 1 |
+
+New on /method: the section "What studies say about invasive plants for sale" (`lib/evidence.ts`), eight sources, each with what it
+doesn't show, and the two closing paragraphs. Checked words: `ECOLOGY-EVIDENCE.md`.
+
+## Checked and kept (source re-opened Dec 24 2026, words match)
+
+| Sentence | Source | Result |
+|---|---|---|
+| Invasive species: "a non-native organism whose introduction causes or is likely to cause" harm…, "with regard to a particular ecosystem" | Executive Order 13751, Federal Register Dec 8 2016, section 2 (govinfo) | match |
+| "The sale of ornamental nonnative plants is a primary pathway of invasive plant introduction into the US" | Beaury, Patrick & Bradley 2021, abstract | match |
+| 1,285 / 61% / 50% of state-regulated / 20% of federal noxious weeds; vendors in all lower 48 states; "likely a symptom of disjointed state regulations" | same abstract | match |
+| 1,330 nurseries, garden centers and online retailers; "Nearly all states had at least one of their regulated plants sold in a neighboring state"; "major inconsistencies" | UMass Amherst news story, 2021 | match (a news story, labeled as one) |
+| 672 nurseries, 89 invasive plants, half within 21 km, 73 of 89, 25 of 89 | Beaury et al. 2023, abstract | match |
+| "a strong predictor of establishment, but only marginally significant and a poor predictor of invasive success"; eight locations; "like plant traits and local scale processes" | Fertakos & Bradley 2024, abstract | match |
+| 16.8% average overlap between neighboring states | Beaury, Fusco, Allen & Bradley 2021, abstract | match |
+| About 80% of the invasive plants Morey's group looked at could be bought online | CBS Minnesota, April 2025 | match (a news story; I did not find the study itself, and the write-up says it is a news story) |
+| Black locust: native to the Appalachian and Ozark ranges, now in all 48 states | NC State Extension | match |
+| Orchardgrass sits on New Jersey's restricted weed seed list | NJ Department of Agriculture | match |
+| Oregon allows only approved seedless butterfly bush cultivars | Oregon Department of Agriculture | match |
+| Washington: quarantined, except accepted sterile cultivars (less than 2% viable seed) | Washington State Noxious Weed Control Board | match |
+| Cal-IPC and CDFA quotes on /method and in the write-up ("are not laws, but are policy guidelines"; "A-rated pests are prohibited from entering the state"; watch-list plants "are not currently invasive in California") | Cal-IPC About and Inventory pages; CDFA | match |
+| RISCC viewer shows which states regulate a plant | RISCC viewer page | match |
+| Chance of 9 or more of 16 plants by luck is about 1 in 1,000; 8+ of 15 = 0.003; 2+ of 7 = 0.40; strict count 7+ of 16 = about 1 in 95; ratios 2.8× and 2.9× | recomputed today (hypergeometric, 710 plants, 137 or 121 listed) | match |
+
+## Seen, not changed (outside this job)
+
+- Gallery card `10-biology.png` (uploaded set) says "Sales help a plant take hold." Same overreach as row 6. A truer line of the same
+  length: "Plants sold in more places were more likely to take hold." I did not touch gallery images.
+- `docs/story/DEVPOST.md` (the CrackleHacks write-up) uses only the 61% of 1,285 and 1,330 lines, which match.
+
+## What stays weak
+
+- Five of the six papers were read as abstracts only.
+- Two sources (BioScience full text, USDA APHIS) were read through an AI page-reading tool because the sites refused a plain download.
+- Four of the eight sources come from one research group.
+- No source tests a warning on a shop listing. Whether Bad Seed changes a purchase is not measured.

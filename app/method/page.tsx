@@ -8,6 +8,7 @@ import { CULTIVAR_LINE } from "@/lib/cultivars";
 import { todayISO } from "@/lib/dates";
 import { caLawSplit, coverageFor, splitFor } from "@/lib/stats";
 import { EXPERTS, type ExpertNote } from "@/lib/experts";
+import { EVIDENCE, EVIDENCE_OPENED } from "@/lib/evidence";
 import { PreloadFonts } from "@/components/design/PreloadFonts";
 import s from "./method.module.css";
 
@@ -144,6 +145,20 @@ export default function Method() {
       <p>I emailed people who study invasive plants and asked them to check my thinking. These are their points and what I changed because of them. Where I haven't built it yet, I say so. They don't endorse Bad Seed, and any mistakes are mine.</p>
       {EXPERTS.map((x) => <ExpertBlock key={x.id} x={x} />)}
 
+      <h2 id="evidence">What studies say about invasive plants for sale</h2>
+      <p>I didn't run these studies. I opened each one on {formatAsOf(EVIDENCE_OPENED)} and wrote one line on what it found and one on what it doesn't show.</p>
+      {EVIDENCE.map((e) => (
+        <section key={e.id} className={s.expert} aria-labelledby={`evidence-${e.id}`}>
+          <h3 id={`evidence-${e.id}`}>{e.who}</h3>
+          <p className={s.who}>{e.where}. I read: {e.read}.</p>
+          <p>{e.shows}</p>
+          <p><strong>What it doesn't show:</strong> {e.notShown}</p>
+          <p><a className={s.tap} href={e.url} target="_blank" rel="noreferrer">Open the source</a></p>
+        </section>
+      ))}
+      <p><strong>Why the listing is the place to check.</strong> Listed plants are easy to buy, the rules change at each state line, and many online sellers are in another state. The shop page is where the buyer and the plant meet, and it doesn't say what the buyer's state lists. Bad Seed reads the plant's name there and checks it against your state's lists.</p>
+      <p><strong>What nobody has shown yet.</strong> None of these tested a warning on an online shop page, and I haven't measured whether Bad Seed changes what anyone buys. None shows that a sale caused an invasion. The first four come from one research group, so they aren't four separate checks.</p>
+
       <h2 id="sources">Sources</h2>
       <p>{b.entries.length.toLocaleString("en-US")} list rows from {lists} lists: the federal noxious weed list (7 CFR 360.200) and lists for {countStates(states).replace(/\.$/, "")}. Each row comes from the law, a state page, or the page of the council or group that keeps the list. It keeps its link, the date the list prints, and the day I read it. {undated.toLocaleString("en-US")} rows come from lists that print no date, so those say “no date printed” and the day I read them. Every answer that a list flags shows its row with that link and those dates. “Not on any list” and “Can't tell” answers have no row to show. Lists checked {readWords(b.entries, b.as_of)}. On Dec 23, 2026 Claude compared what I first read from the lists with the app's rows and found at least 135 entries, from 43 of the lists, that had never made it in. They are in now. In the lists I loaded, two things can still be missing: the 41 plants that join Wisconsin's list on January 1, 2027, and any plant my first read of a list skipped. So the app can still miss a listed plant, or say it is only on an advice list when a law list names it too.</p>
       <p><a href="/data">See the plant listing data</a>: listed plants I found for sale online in Minnesota, California, Oregon and Washington, with the files to download.</p>
@@ -166,7 +181,7 @@ export default function Method() {
       )}
 
       <h2>Native swaps</h2>
-      <p>Swaps come from USDA PLANTS: I only suggest a plant USDA lists as native to your state, and never one that is on your state's lists. USDA doesn't publish sun or soil needs, so I don't claim a swap fits your yard.</p>
+      <p>Swaps come from USDA PLANTS: I only suggest a plant USDA lists as native to your state, and never one that is on your state's lists. I don't check sun, soil or water needs, so I don't claim a swap fits your yard.</p>
 
       <h2>Limits</h2>
       <p>Lists change, and I may be behind. This is not legal advice. Check the linked source before you act.</p>

@@ -624,7 +624,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 190 | Wyoming: noxious weed list (no verified direct roster) | `public-data/live/bundle.json` (`missing_lists`) | kept |
 | 191 | Native swaps | Heading or label, no claim | kept |
 | 192 | Swaps come from USDA PLANTS: I only suggest a plant USDA lists as native to your state, and never one that is on your state's lists. | `lib/actions.ts:26`; `tests/review-070.test.ts:50` | kept |
-| 193 | USDA doesn't publish sun or soil needs, so I don't claim a swap fits your yard. | `lib/actions.ts:26`; `tests/review-070.test.ts:50` | kept |
+| 193 | I don't check sun, soil or water needs, so I don't claim a swap fits your yard. | `lib/actions.ts:26` (swaps use only native state and the lists); `components/verdict/VerdictCard.tsx:59` | changed Dec 24 (job 700): the old line said "USDA doesn't publish sun or soil needs". USDA PLANTS does publish them for some plants (its Characteristics tab, e.g. deerbrush, CEIN3, has Shade Tolerance and soil texture), so the old line was wrong |
 | 194 | Limits | Heading or label, no claim | kept |
 | 195 | Lists change, and I may be behind. | Advice, no claim | kept |
 | 196 | This is not legal advice. | Advice, no claim | kept |
