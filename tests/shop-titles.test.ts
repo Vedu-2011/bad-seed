@@ -85,6 +85,29 @@ describe("a title that could be another plant, or no plant, stays Can't tell", (
     expect(onSite(title).usda_symbol).toBeNull();
     expect(onPage(title)?.usda_symbol ?? null).toBeNull();
   });
+  // Found by the second review: crop words that shops also use for other plants, goods named after a plant, and a second plant after a comma.
+  it.each([
+    "Cleveland Pear Tree", "Capital Pear Tree", "Bradfrod Pear Tree", "Issai Kiwi Vine", "Kiwi Berry Vine", "Heritage Raspberry Bush", "Raspberry Bush",
+    "Corn Plant", "Mass Cane Corn Plant", "Candy Corn Vine", "Popcorn Plant", "Texas Scarlet Quince Shrub", "Autumn Brilliance Serviceberry Tree", "Purple Hull Pea Seeds",
+    "Pea Shrub", "Michihili Cabbage Seeds", "Belgian Endive Seeds", "Perpetual Spinach Seeds", "Evergreen Onion Seeds", "Alexandria Strawberry Seeds", "Thomas Walnut Tree",
+    "Vietnamese Cilantro Plant", "String Bean Plant", "Dragon's Blood Tree", "Cracker Jack Seeds", "Jack Frost Plant", "Ponderosa Tree Seeds", "Sweetheart Tree", "Mercury Seeds",
+    "Bunny Hop Plant", "Blind Date Seeds", "Tromboncino Zucchini Seeds", "Vana Tulsi Basil Seeds", "Peggy Clarke Apricot Tree", "Serpent Cucumber Seeds",
+    "Tomato Plant Clips", "Tomato Plant Grow Light", "Avocado Tree Growing Vase", "Potato Plant Grow Bags", "Cotton Seed Meal", "Neem Tree Leaves", "Peach Tree Leaf Curl Fungicide",
+    "Apple Tree Swing", "Tomato Seed Packet Tin",
+  ])("%s, in the paste box and on a shop page", (title) => {
+    expect(onSite(title).usda_symbol).toBeNull();
+    expect(onPage(title)?.usda_symbol ?? null).toBeNull();
+  });
+  // A colour or a place in front of a listed plant's name. The old answer was right, and a looser name must not hide it.
+  it.each([
+    ["White Pampas Grass", "Cortaderia selloana"], ["Purple Nut Grass", "Cyperus rotundus"], ["Red Natal Grass", "Melinis repens"], ["White Arum Lily", "Zantedeschia aethiopica"],
+    ["Pink Baby's Breath", "Gypsophila paniculata"], ["Red Strawberry Guava", "Psidium cattleianum"], ["White Crown Vetch", "Securigera varia"], ["White Morning Glory", "Ipomoea purpurea"],
+    ["Dwarf Japanese Knotweed", "Polygonum cuspidatum"],
+  ])("%s is still %s", (title, name) => {
+    expect(matchName(title, before).proposed_name).toBe(name);
+    expect(onSite(title).proposed_name).toBe(name);
+    expect(onPage(title)?.proposed_name).toBe(name);
+  });
   // The paste box knows these plants. The extension doesn't, and must not find another plant inside the name.
   it.each([["Shadow Beni Seeds", "Sesamum orientale"], ["Cotton's Milkvetch Seeds", "Gossypium hirsutum"], ["Mountain Sweet Cicely Seeds", "Ceanothus americanus"]])("%s is not %s", (title, not) => {
     expect(onSite(title).proposed_name).not.toBe(not);
@@ -94,6 +117,12 @@ describe("a title that could be another plant, or no plant, stays Can't tell", (
     expect(onSite("Pygmy Date Palm").proposed_name).toBe("Phoenix roebelenii");
     expect(onSite("Coral Honeysuckle Vine").proposed_name).toBe("Lonicera sempervirens"); // was Lonicera japonica, which is on lists
     expect(onPage("Coral Honeysuckle Vine")?.proposed_name).toBe("Lonicera sempervirens");
+    // A native, not the listed black bindweed ("wild buckwheat"). The extension doesn't have it, but knows it is another plant.
+    expect(matchName("Snow Wild Buckwheat", before).proposed_name).toBe("Polygonum convolvulus");
+    expect(onSite("Snow Wild Buckwheat").proposed_name).toBe("Eriogonum niveum");
+    expect(onPage("Snow Wild Buckwheat")?.usda_symbol ?? null).toBeNull();
+    // GRIN's name for a kind of the listed species, under another spelling: the listed answer stays.
+    expect(onSite("Chinese Strawberry Guava").proposed_name).toBe("Psidium cattleianum");
   });
 
   it("never reads New Zealand spinach as spinach", () => {
@@ -103,15 +132,11 @@ describe("a title that could be another plant, or no plant, stays Can't tell", (
 });
 
 describe("the step only fills gaps", () => {
-  it("gives every name of a listed plant the same answer as before, unless two plants share the name", () => {
+  it("gives every name of a listed plant the same answer as before", () => {
     const listed = new Set(bundle.entries.map((e) => e.usda_symbol));
     const names = [...new Set(bundle.taxa.filter((t) => listed.has(t.usda_symbol)).flatMap((t) => [t.accepted_name, ...t.common_names]))];
     expect(names.length).toBeGreaterThan(1000);
-    const changed = names.filter((n) => { const was = matchName(n, before).usda_symbol; return was && was !== onSite(n).usda_symbol; });
-    // The old reader took "giant" for a variety in "giant plumeless thistle", which USDA PLANTS calls two species. Only a name shared like that may change, and only to Can't tell.
-    const owners = (n: string) => new Set([...bundle.taxa.map((t) => [t.usda_symbol, t.common_names] as const), ...other.map((o) => [o[0], o[3]] as const)].filter(([, cs]) => cs.some((c) => c.toLowerCase().replace(/[ -]/g, "") === n.toLowerCase().replace(/[ -]/g, ""))).map(([sym]) => sym));
-    expect(changed.filter((n) => owners(n).size < 2 || onSite(n).usda_symbol)).toEqual([]);
-    expect(changed.length).toBeLessThan(5);
+    expect(names.filter((n) => { const was = matchName(n, before).usda_symbol; return was && was !== onSite(n).usda_symbol; })).toEqual([]);
   });
 
   it("keeps a name that fits more than one plant open", () => {
@@ -130,6 +155,7 @@ describe("“plant seeds, variety” is one item in the paste box", () => {
     expect(items("Tomato Seeds, Okra Seeds")).toHaveLength(2);
     expect(items("Tomato Seeds, English Ivy")).toHaveLength(2);
     expect(items("Lettuce Seeds, Porcelain Vine")).toHaveLength(2);
+    expect(items("Beet Seeds, Lamb's Ear")).toHaveLength(2);
     expect(items("Tomato Seeds, Purple Loostrife")).toHaveLength(2); // a misspelled plant is still a plant
     expect(items("Tomato seeds, kudzu, English ivy")).toHaveLength(3);
   });

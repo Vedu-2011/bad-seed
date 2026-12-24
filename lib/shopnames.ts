@@ -9,9 +9,10 @@ import type { Taxon } from "./schema";
 import { isShopWord, meansOtherBefore, NOT_PLANT_WORD, SEPARATOR, titlePieces } from "./title";
 
 export type ShopNames = { ask: string[]; sure: string[]; crops: string[]; plants: [string, string, string[], string[]][] };
-/** What a name means: one plant (and whether it is a food crop's own name), or null when it is too loose to answer. */
-type Meaning = { symbol: string | null; crop?: boolean };
-/** The extension's small copy: the plants it can answer with, each with its names (a crop's own names after them), and names that only stop a wrong answer. */
+/** What a name means: one plant (and whether it is a food crop's own name), or null when it is too loose to answer.
+ * `elsewhere`: the extension only knows it is one plant, and which one it isn't. */
+export type Meaning = { symbol: string | null; crop?: boolean; elsewhere?: true };
+/** The extension's small copy: the plants it can answer with, each with its names (a crop's own names after them), and names that only stop a wrong answer ("!" after one: see `elsewhere`). */
 export type ShopTable = { plants: [symbol: string, accepted: string, names: string, ...cropNames: string[]][]; stop: string };
 /** Names are looked up without spaces: "switch grass" and "switchgrass" are one name. */
 export interface ShopIndex { look: (key: string) => Meaning | undefined }
@@ -77,7 +78,7 @@ export function shopTable(plants: Plant[], shop: ShopNames, nameOf: (sym: string
 }
 
 export function shopIndexFromTable(table: ShopTable): ShopIndex {
-  const known = new Map<string, Meaning>(table.stop.split("|").map((key) => [key, { symbol: null }]));
+  const known = new Map<string, Meaning>(table.stop.split("|").map((key) => (key.endsWith("!") ? [key.slice(0, -1), { symbol: null, elsewhere: true }] : [key, { symbol: null }])));
   for (const [symbol, , names, crop] of table.plants) {
     if (names) for (const key of names.split("|")) known.set(key, { symbol });
     if (crop) for (const key of crop.split("|")) known.set(key, { symbol, crop: true });
@@ -90,11 +91,13 @@ const MORE_SELLING = new Set(("raw coated uncoated treated untreated organic hei
   + "corm corms tuber tubers rhizome rhizomes root roots bare bareroot potted grafted dwarf semi semidwarf annual evergreen fresh variety cultivar lb lbs pound pounds oz ounce ounces acre bag packet packets "
   + "seed seeds bulb bulbs tree trees shrub shrubs vine vines plant plants plugs form multi stem live large small medium for of the a an and by").split(" "));
 /** The title sells something that isn't the plant, or more than one kind of plant. */
-const OTHER_GOODS = /\b(?:fertilizers?|feeders?|feed|food|kits?|treatments?|care|sprays?|soils?|mulch|bark|books?|signs?|hats?|traps?|repellents?|mycorrhizal|cages?|stakes?|trellis(?:es)?|gloves?|shirts?|labels|markers?|oils?|extract|soap|candles?|tea bags?|powder|dried|wreaths?|bouquets?|prints?|posters?|stickers?|ornaments?|pruners?|tools?|protection|control|insurance|gift|guide|mix|mixes|mixed|mixture|blends?|collections?|assortments?|assorted|combo|sampler|bundle|duo|trio|varieties|companion|inoculant|killer|resistant to|flavou?red|scented|colou?red|shaped|print|wood|lumber|chips|firewood|weathervane|statue|nectar|protectors?|plates?|planters?|seeders?|rollers?|ramps?|birdhouses?|plastic|artificial|faux|fake|lifelike|realistic|trays?|(?<!ground )covers?(?! crop)|supports?|(?:peanut|apple|almond) butter|(?:butterfly|bee|bird|bat|green) ?houses?)\b/i;
+const OTHER_GOODS = /\b(?:fertilizers?|feeders?|feed|food|kits?|treatments?|care|sprays?|soils?|mulch|bark|books?|signs?|hats?|traps?|repellents?|mycorrhizal|cages?|stakes?|trellis(?:es)?|gloves?|shirts?|labels|markers?|oils?|extract|soap|candles?|tea bags?|powder|dried|wreaths?|bouquets?|prints?|posters?|stickers?|ornaments?|pruners?|tools?|protection|control|insurance|gift|guide|mix|mixes|mixed|mixture|blends?|collections?|assortments?|assorted|combo|sampler|bundle|duo|trio|varieties|companion|inoculant|killer|resistant to|flavou?red|scented|colou?red|shaped|print|wood|lumber|chips|firewood|weathervane|statue|nectar|jars?|sprouting|sprouter|attractant|toasted|roasted|hulled|shelled|edible|snacks?|beads?|necklace|bracelet|plush|plushies?|(?:seed|plant|tree) (?:starter|pot|stand)s?|earrings?|meal|protectors?|plates?|planters?|seeders?|rollers?|ramps?|birdhouses?|plastic|artificial|faux|fake|lifelike|realistic|trays?|(?<!ground )covers?(?! crop)|supports?|(?:peanut|apple|almond) butter|(?:butterfly|bee|bird|bat|green) ?houses?)\b/i;
 /** Marks a title as the plant itself: after one of these the rest is a variety. */
 const SOLD_AS = /^(?:seeds?|bulbs?|corms?|tubers?|plants?|trees?|shrubs?|vines?|plugs?)$/i;
+/** What a variety can follow without another word: "Okra Seeds, Red Burgundy". */
+const SOLD_IN_PACKS = /^(?:seeds|bulbs|corms|tubers|plugs)$/i;
 /** Words that mark another kind of plant in front of a name, never just a variety. */
-const OTHER_KIND = /^(?:brazilian|egyptian|okinawa|longevity|malabar|ceylon|chaya|pregnant|exploding|persian|native|wild|false|mock|american|western|eastern|northern|southern|north|south|african|asian|asiatic|chinese|japanese|korean|indian|european|english|french|spanish|mexican|australian|siberian|russian|canadian|california|texas|florida|mountain|swamp|prairie|desert|beach|sea|water|marsh|bog|rock|tropical|ornamental|flowering|creeping|climbing|trailing|weeping|perennial|bush|tree|ground|vine|sweet|hot|bitter|sour|hardy|cape|common|giant|dwarf|sand|river|coastal|coast|island|hybrid)$/i;
+const OTHER_KIND = /^(?:brazilian|egyptian|okinawa|longevity|malabar|ceylon|chaya|pregnant|exploding|persian|native|wild|false|mock|american|western|eastern|northern|southern|north|south|african|asian|asiatic|chinese|japanese|korean|indian|european|english|french|spanish|mexican|australian|siberian|russian|canadian|california|texas|florida|mountain|swamp|prairie|desert|beach|sea|water|marsh|bog|rock|tropical|ornamental|flowering|creeping|climbing|trailing|weeping|perennial|perpetual|evergreen|aztec|vietnamese|thai|ethiopian|belgian|bush|tree|ground|vine|sweet|hot|bitter|sour|hardy|cape|common|giant|dwarf|sand|river|coastal|coast|island|hybrid)$/i;
 const MAX_VARIETY = 4;
 const GOODS_END = /^(?:plant|tree|vine|bush|shrub|flower|weed|hedge|seed|bulb)s?$/;
 const ENDS_LIKE_GOODS = /^(?:plant|tree|vine|bush|shrub|flower|weed)s?$/;
@@ -105,8 +108,6 @@ const COLOR = /^(?:red|white|pink|blue|purple|yellow|gold|golden|orange|black|si
 const MAX_ENDINGS = 6;
 /** Any name is loose when this many plants of the same genus have names that end in it ("live oak", "fountain grass"). */
 const MAX_COUSINS = 4;
-/** The same for a food crop's own one-word name. Nearly all the others are wild foods no shop sells under the plain word. */
-const MAX_CROP_COUSINS = 8;
 /** A word is a kind of plant when names of this many plants of one genus end in it. */
 const MIN_KIND = 10;
 /** "Little Giant Arborvitae" is not a giant arborvitae: with a word in front, these may belong to the variety. */
@@ -143,7 +144,9 @@ function meaningOf(key: string, index: ShopData): Meaning | undefined {
   const isGenus = (sym: string) => !nameOf(sym).includes(" ");
   const speciesOf = (sym: string) => nameOf(sym).replace("×", "").split(" ").slice(0, 2).join(" ");
   const others = (word: string) => [...new Set([...(index.endings.get(word) ?? [])].filter((sym) => !isGenus(sym)).map(speciesOf))].filter((n) => n !== mine);
-  // One word that GRIN gives to one food crop ("tomato", "okra") means the crop, even when the genus or a wild cousin in USDA PLANTS has the name too.
+  // One word answers only from the list checked by hand: "pear", "pea" and "jack" are one plant in the data and several in the shops.
+  // From that list, a word GRIN gives to one food crop ("tomato", "okra") means the crop, even when the genus or a wild cousin in USDA PLANTS has the name too.
+  if (words.length === 1 && !index.sure.has(key)) return { symbol: null };
   const own = words.length === 1 ? [...(index.grin.get(key) ?? [])].filter((sym) => !isGenus(sym)) : [];
   const crop = own.some((sym) => index.crops.has(sym)) && new Set(own.map(speciesOf)).size === 1;
   const kinds = all.filter((sym) => !isGenus(sym) && (!crop || speciesOf(sym) === speciesOf(own[0])));
@@ -151,9 +154,7 @@ function meaningOf(key: string, index: ShopData): Meaning | undefined {
   if (!base) return { symbol: null };
   const mine = speciesOf(base);
   const cousins = others(key).filter((n) => n.split(" ")[0] === mine.split(" ")[0]);
-  // Its cousins only count when they are food too: a "horsenettle tomato" is never what a seed shop calls a tomato.
-  const food = (word: string) => new Set([...(index.endings.get(word) ?? [])].filter((sym) => index.crops.has(sym)).map(speciesOf));
-  if (crop && !index.genera.has(key) && cousins.filter((n) => food(key).has(n)).length <= MAX_CROP_COUSINS) return { symbol: base, crop };
+  if (crop) return { symbol: base, crop };
   if (all.some(isGenus)) return { symbol: null };
   // A genus name in English ("vernonia", "zoysiagrass") is any plant of that genus, whichever one a list gives it to.
   if (words.length === 1 && index.genera.has(key) || index.genera.has(key.replace(/grass$/, ""))) return { symbol: null };
@@ -188,7 +189,7 @@ export function readShopTitle(input: string, quoted: string, index: ShopIndex, i
   const variety: string[] = quoted ? [quoted] : [];
   let soldAs = false;
   for (const piece of titlePieces(input)) {
-    let words = piece.map((w) => w.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, "")).filter(Boolean);
+    const words = piece.map((w) => w.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, ""));
     const mark = words.findIndex((w) => SOLD_AS.test(w));
     // Every plant name in the piece, longest first, so "sweet potato vine" is never a potato.
     const names: { at: number; end: number; symbol: string | null; crop?: boolean }[] = [];
@@ -218,13 +219,16 @@ export function readShopTitle(input: string, quoted: string, index: ShopIndex, i
     if (front.length > MAX_VARIETY || tail.length > MAX_VARIETY || front.concat(tail).some(isLatinWord)) return null;
     // The word right before the name, shop word or not: "perennial peanut" and "tree tomato" are other plants than a peanut and a tomato.
     if (n.at > 0 && (OTHER_KIND.test(words[n.at - 1]) || MAY_BE_VARIETY.test(normalizeKey(words[n.at])) && n.end - n.at > 1 && !isShopWord(words[n.at - 1]))) return null;
-    // Words after the name are a variety when the title says seeds, bulbs or tree right after the name, or for a crop at the very end ("Tomato Big Red F1 Seed").
-    const soldRightAfter = mark >= n.end && back.slice(0, mark - n.end).every(filler);
+    // Words after the name are a variety when it says "seeds" or "bulbs" right after the name ("Okra Seeds, Red Burgundy"), or for a crop when that comes
+    // at the very end ("Tomato Big Red F1 Seed"). In "Tomato Plant Clips" and "Cotton Seed Meal" they are what is really sold.
+    const sold = words.findIndex((w, i) => i >= n.end && SOLD_AS.test(w));
+    const soldFirst = sold >= 0 && SOLD_IN_PACKS.test(words[sold]) && back.slice(0, sold - n.end).every(filler);
+    const soldLast = sold >= 0 && !!n.crop && !front.length && words.slice(sold).every(filler);
     // "Spinach Seeds, New Zealand" is New Zealand spinach, another plant: words that make another plant's name with this one are never a variety.
     const own = words.slice(n.at, n.end).join(" ");
     if (tail.some((_, i) => tail.slice(i).some((__, k) => { const m = meaning(`${tail.slice(i, i + k + 1).join(" ")} ${own}`, index); return !!m && m.symbol !== n.symbol; }))) return null;
     if (tail.length && (OTHER_KIND.test(tail[0]) || tail.some((w) => /^(?:russian|siberian|african)$/i.test(w)))) return null;
-    if (tail.length && !soldRightAfter && !(n.crop && !front.length && SOLD_AS.test(words[words.length - 1]))) return null;
+    if (tail.length && !soldFirst && !soldLast) return null;
     soldAs ||= mark >= 0;
     found.add(n.symbol!);
     variety.push(...[front.join(" "), tail.join(" ")].filter(Boolean));
