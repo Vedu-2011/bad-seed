@@ -19,7 +19,19 @@ Updated Wed Dec 23 2026 (ck1 job 500, on top of ck2 job 200). Nothing here has b
 - **Merging still needs Vedhanth to say "merge".**
 
 `ck2-mobile`, `ck2-judge-bundle` and `shipped-reader` are now in next. Not in next: `ck8-store` (ck8), `ck3-research-3`
-and `ck3-titles-test` (ck3). If next gets any more code, run the gate again.
+and `ck3-titles-test` (ck3). The name reader has changed since `eac9168` (new plant names, ck7 030), so the real-title score describes the older one. If next gets any more code, run the gate again.
+
+## Gate, run for ck8 job 050 (branch story-merge, ck7 030 plus the line-checked text)
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| Extension build, typecheck, `next build` | PASS | The built extension files are the same as ck7 030's |
+| Tests | PASS on rerun | 832 tests, 40 files, each file run on its own: 831 passed and 1 failed in the full run. The one that failed is a speed test in `extension/pages` (1.04 s, limit 1 s) while the Mac was very busy. Run alone, that file missed the limit once more by 0.04 s, then passed 36 of 36 four times (0.3 to 0.7 s as the Mac calmed down). Two other reruns were cut off when the test compiler was stopped from outside. No test or limit was changed. After the last wording fix, only the 10 test files that read pages or docs were run again: 240 of 240 |
+| Smoke, 375 and 1440 | PASS | `/`, `/method`, `/audit` |
+| Number recount, docs and served pages | PASS | 0 mismatches |
+| Fresh Claude reviewer on the merged text | DONE | 3 findings: 2 fixed. The third is left: for a trade name I don't know, 15 plant rows say "allowed, with rules" instead of "Depends on the variety" |
+
+Not run for this one: axe, the real extension in a headed browser, the real-title test, Codex review.
 
 ## Gate, run for ck7 job 030 (branch data-fixes)
 

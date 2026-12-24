@@ -187,7 +187,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 59 | 72 | **The words follow the kind of list.** | `lib/copy.ts:9` | kept |
 | 60 | 72 | It says "Banned from sale" only when I have a quoted line that bars or limits sales, from the state's rule or an official page about it, and it shows that line (13 states so far). | `tests/live.test.ts:63`; 13 states: recount in `docs/story/NUMBERS.md` | kept |
 | 61 | 73 | A state noxious weed list that's law gets "On the noxious weed list". | `lib/copy.ts:10` | kept |
-| 62 | 73 | A council or advisory list gets "On the invasive list (advice, not a law)". | `lib/copy.ts:13` | kept |
+| 62 | 73-74 | A council or advisory list gets "On the invasive list (advice, not a law)", or "(a state rule may apply)" where Indiana's page cites one. | `lib/copy.ts:13`, `lib/copy.ts:52-55` | changed |
 | 63 | 74 | If it sees that a name fits more than one plant, it says "Can't tell" and shows each possibility it finds. | `lib/verdict.ts:284-293`. Some loose names still read as one plant (`docs/story/JUDGE-QA.md`, question 5) | changed |
 | 64 | 76 | **Same plant, different state, different answer.** | Heading or label, no claim | kept |
 | 65 | 76 | Butterfly bush on the demo shop: in California it's "On California's invasive list (advice, not a law)". | `tests/live.test.ts:32`; walked in a browser Dec 23, `docs/JUDGE-WALK.md:82` | kept |
