@@ -70,7 +70,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. How it decides: where the number comes from, law or advice, and one real record */}
+      {/* 3. How it decides: where the number comes from, and law or advice */}
       <section className="hm-say" aria-labelledby="say-h">
         <div className="g">
           <h2 id="say-h" className="sr-only">Where the {n} comes from</h2>
@@ -85,13 +85,7 @@ export default function Home() {
           <p className="hm-big">
             Some of those lists are <span className="hm-mark is-law">law.</span> Some are <span className="hm-mark is-advice">advice.</span>{` I tell you which. I left out ${h.watchOnly} plants that are only named on a watch list.`}
           </p>
-          <article className="hm-record">
-            <h3>{h.demo.plant} is one of the {n}.</h3>
-            <p>{h.demo.reason}</p>
-            {h.demo.source && <p><a href={h.demo.source.source_url} target="_blank" rel="noreferrer">{h.demo.source.list_name}</a></p>}
-            <p>I checked it {h.checkedOn}{h.isSample ? " (SAMPLE data)" : ""}. <a href="/method#sources">How I got this</a></p>
-            <p><a href="#check">Not in {h.stateName}? Pick your state</a></p>
-          </article>
+          <p className="hm-proof">{h.stateName}&apos;s lists checked {h.checkedOn}{h.isSample ? " (SAMPLE data)" : ""}. <a href="/method#sources">How I got this</a> <a href="#check">Not in {h.stateName}? Pick your state</a></p>
         </div>
       </section>
 
@@ -114,25 +108,27 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. Where you shop, and what to plant instead */}
+      {/* 5. What to plant instead, and the extension for when you shop */}
       <section className="hm-act" aria-labelledby="act-h">
         <div className="g">
-          <div className="hm-act-text">
-            <h2 id="act-h">Shopping instead of pasting?</h2>
-            <p className="hm-lead">Open a plant page at a shop and click the icon. You get the same answer on the page you are looking at.</p>
+          <div className="hm-native">
+            <h2 id="act-h">Then plant a native one.</h2>
+            <p className="hm-lead">Paste your list and I swap each plant I flag for one USDA lists as native to your state, when I have one.</p>
+          </div>
+          <div className="hm-swap">
+            <p><s>{h.demo.plant}</s></p>
+            <ul>{h.demo.swaps.map((s) => <li key={s.symbol}><a href={s.url} target="_blank" rel="noreferrer">{cap(s.common)}</a></li>)}</ul>
+            <p className="hm-swap-note">Native to {h.stateName}, from USDA PLANTS</p>
+          </div>
+          <div className="hm-ext">
+            <div>
+              <h3>Shopping instead of pasting?</h3>
+              <p>Open a plant page at a shop and click the icon. You get the same answer on the page you are looking at.</p>
+            </div>
             <p className="hm-act-go">
               <a className="btn" href="/extension">Get the extension</a>
               <a className="btn alt" href="/demo-shop">Try the demo shop</a>
             </p>
-          </div>
-          <div className="hm-native">
-            <h3>Then plant a native one.</h3>
-            <p className="hm-lead">Paste your list and I swap each plant I flag for one USDA lists as native to your state, when I have one.</p>
-            <div className="hm-swap">
-              <p><s>{h.demo.plant}</s></p>
-              <ul>{h.demo.swaps.map((s) => <li key={s.symbol}><a href={s.url} target="_blank" rel="noreferrer">{cap(s.common)}</a></li>)}</ul>
-              <p className="hm-swap-note">Native to {h.stateName}, from USDA PLANTS</p>
-            </div>
           </div>
         </div>
       </section>
