@@ -12,6 +12,7 @@ eight packets in a plain grid; the full list form (`#check`).
 the menu that hid on scroll. The old code is in git history (last commit with it: `10ba0c5` on `first-screen`). `public/clips/pod.webp` stays because
 `docs/gallery/make3.mjs` uses it. `seed.webp` is no longer used by any page.
 Files: `app/page.tsx`, `app/home.css`, `app/home-data.ts`, `components/design/HeroTry.tsx`. `tests/first-screen.test.ts` keeps the effects out.
+`public/clips/plates-small/` holds 400 px copies of the packet drawings for phones (sharp, webp quality 74).
 The plate sources, card picture and check scripts listed in the next section still hold. Its timelines, 3D and motion rules do not.
 
 ## Home page, round 5 (Dec 23 2026, branch `redesign-hero`), replaced by the section above

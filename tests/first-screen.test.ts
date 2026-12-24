@@ -108,6 +108,10 @@ describe("the answers the sample button shows on the page", () => {
   });
 });
 
+describe("the packets", () => {
+  it("each have a small drawing for phones", () => { for (const k of h.packets) expect(readFileSync(`public/clips/plates-small/${k.file}.webp`).length).toBeGreaterThan(5000); });
+});
+
 describe("nothing moves on scroll (Vedhanth, Dec 24: too many effects)", () => {
   const css = readFileSync("app/home.css", "utf8"), pkg = JSON.parse(readFileSync("package.json", "utf8"));
   it("has no animation or 3D library", () => { for (const lib of ["gsap", "lenis", "three"]) expect({ ...pkg.dependencies, ...pkg.devDependencies }).not.toHaveProperty(lib); });

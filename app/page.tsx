@@ -107,7 +107,7 @@ export default function Home() {
           {h.packets.map((p) => (
             <li key={p.file}>
               <a className="hm-packet" href={p.href}>
-                <img src={`/clips/plates/${p.file}.webp`} alt="" width={600} height={800} loading="lazy" />
+                <img src={`/clips/plates/${p.file}.webp`} srcSet={`/clips/plates-small/${p.file}.webp 400w, /clips/plates/${p.file}.webp 600w`} sizes="(min-width:900px) 23vw, 46vw" alt="" width={600} height={800} loading="lazy" />
                 <span className="hm-packet-name">{p.name}</span>
                 <span className={`hm-packet-says ${p.law ? "is-law" : "is-advice"}`}>{p.words}</span>
               </a>
