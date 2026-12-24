@@ -4,30 +4,30 @@
   "paste_box": {
     "total": 100,
     "right": 64,
-    "wrong": 12,
-    "cant_tell": 24,
+    "wrong": 14,
+    "cant_tell": 22,
     "expected_resolvable": 90,
     "correct_abstentions": 10,
-    "missed_resolvable": 14,
-    "precision": 0.8421052631578947,
+    "missed_resolvable": 12,
+    "precision": 0.8205128205128205,
     "recall": 0.7111111111111111
   },
   "extension": {
     "total": 100,
     "right": 59,
-    "wrong": 12,
-    "cant_tell": 29,
+    "wrong": 14,
+    "cant_tell": 27,
     "expected_resolvable": 90,
     "correct_abstentions": 10,
-    "missed_resolvable": 19,
-    "precision": 0.8309859154929577,
+    "missed_resolvable": 17,
+    "precision": 0.8082191780821918,
     "recall": 0.6555555555555556
   },
-  "reader_commit": "eac916854437f9407692ca22475930406c365175",
+  "reader_commit": "db864498c580816625be6d9aa6ecf8de9695d2fe",
   "input_sha256": {
-    "public-data/live/bundle.json": "290923b7975e0f34b66eee4a6a6cf9f0068c81cb4b48fb2b6efece6215912d39",
-    "public-data/live/names_other.json": "5f834cfc4bdb4aad84e5acaa6296e7c4a07d51e03234f90584df81331b1d35a3",
+    "public-data/live/bundle.json": "1343a509b3212e25cec7d6d66ad11fe38858d46dab8b276cb30e0e9b13111d11",
+    "public-data/live/names_other.json": "1957d22e60507bfab363690f29afe52cbe9c56ff8cfb5036d57285a914af3a75",
     "scripts/benchmark/score.py": "4561f47ad352775198b56deca777e8b9836c8386fab10592c235a0970ce7cd3d"
   },
-  "completed_at_utc": "2026-12-23T20:34:52.226Z"
+  "completed_at_utc": "2026-12-24T00:10:36.870Z"
 }

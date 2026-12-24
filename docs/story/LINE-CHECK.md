@@ -145,7 +145,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 18 | 24 | All 3 are on California's noxious weed list, and all 3 were sold as seed.) | 3 CCR 4500 rows in the bundle; seed: the saved pages, outside this repo | kept |
 | 19 | 26 | **Reading a plant's name off a messy shop title is the hard part.** | Opinion, backed by the next rows | kept |
 | 20 | 26 | On 100 real shop titles, the app's paste box got **15 right, 1 wrong and 84 "Can't tell"** (one run; an AI wrote the answer key). | `public/benchmark/shop-titles.json` (`app_reader`); AI answer key: `scripts/benchmark/shop-titles/README.md` | kept |
-| 21 | 27 | On 100 made-up titles it got **64 right, 12 wrong and 24 "Can't tell"**. | `public/benchmark/app-heldout.json` (`paste_box`) | kept |
+| 21 | 27 | On 100 made-up titles it got **64 right, 14 wrong and 22 "Can't tell"**. | `public/benchmark/app-heldout.json` (`paste_box`) | kept |
 | 22 | 27 | My shop audit's reader, a separate program, got 67 right, 15 wrong and 18 "Can't tell" on those, and plain exact-name matching got 12 right. | `public/benchmark/resolver-heldout.json`; `scripts/benchmark/baseline-set1.json` | kept |
 | 23 | 28 | (More under Results.) | Pointer to Results | kept |
 | 24 | 30 | ![The Bad Seed card on the made-up demo shop: tree of heaven is "Banned from sale in Pennsylvania", with the state's own words](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/080/2-card-pennsylvania.jpg) | Screenshot `docs/screenshots/080/2-card-pennsylvania.jpg` | kept |
@@ -250,8 +250,8 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 123 | 126 | \| Test \| Right \| Wrong \| Can't tell \| | Heading or label, no claim | kept |
 | 124 | 128 | \| The app's paste box, 100 real shop titles (sealed until one run, AI-written answers) \| **15** (9 to 23) \| 1 (0 to 5) \| 84 \| | `public/benchmark/shop-titles.json`; ranges `scripts/benchmark/ranges.py` | kept |
 | 125 | 129 | \| Shop audit's name reader, set 1: 100 made-up shop titles it never saw (first run, AI off) \| **67** (57 to 75) \| 15 (9 to 23) \| 18 \| | `public/benchmark/resolver-heldout.json`; ranges `scripts/benchmark/ranges.py` | kept |
-| 126 | 130 | \| The app's paste box, same 100 made-up titles (not a clean test, see below) \| **64** (54 to 73) \| 12 (7 to 20) \| 24 \| | `public/benchmark/app-heldout.json`; ranges `scripts/benchmark/ranges.py` | kept |
-| 127 | 131 | \| The app's extension, same 100 made-up titles (not a clean test either) \| 59 (49 to 68) \| 12 (7 to 20) \| 29 \| | `public/benchmark/app-heldout.json` (`extension`); ranges `scripts/benchmark/ranges.py` | kept |
+| 126 | 130 | \| The app's paste box, same 100 made-up titles (not a clean test, see below) \| **64** (54 to 73) \| 14 (9 to 22) \| 22 \| | `public/benchmark/app-heldout.json`; ranges `scripts/benchmark/ranges.py` | kept |
+| 127 | 131 | \| The app's extension, same 100 made-up titles (not a clean test either) \| 59 (49 to 68) \| 14 (9 to 22) \| 27 \| | `public/benchmark/app-heldout.json` (`extension`); ranges `scripts/benchmark/ranges.py` | kept |
 | 128 | 132 | \| Plain exact-name matching, same 100 titles \| 12 (7 to 20) \| 0 (0 to 4) \| 88 \| | `scripts/benchmark/baseline-set1.json`; ranges `scripts/benchmark/ranges.py` | kept |
 | 129 | 133 | \| Shop audit's name reader, set 2: 100 sealed titles nobody looked at while I built it (rules only) \| **88** (80 to 93) \| 0 (0 to 4) \| 12 \| | `public/benchmark/resolver-frozen-sealed-v2.json`; ranges `scripts/benchmark/ranges.py` | kept |
 | 130 | 134 | \| Shop audit (6 shops, read Dec 20 2026) \| 6 of 74 listings (8.1%, range 3.8% to 16.6%) that name a regulated plant leave open a state where its sale ban is in force today (Italian arum, butterfly bush, Scotch broom; CA, OR, WA), at 3 of 6 shops \| \| \| | `public/data/audit-public.json` | kept |
@@ -277,7 +277,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 150 | 150 | Half the titles were picked because the shop's text names a listed plant. | `scripts/benchmark/shop-titles/README.md` | kept |
 | 151 | 151 | It read 13 of those 50, but only 2 of the other 50, which were ordinary listings. | `public/benchmark/shop-titles.json` (`by_group`) | kept |
 | 152 | 151 | The 64 on set 1 isn't a clean score, because I had already seen the audit reader's mistakes on those titles. | `scripts/benchmark/README.md` | kept |
-| 153 | 152 | Before Dec 23 the paste box got 27 right and 9 wrong on them, so it names many more plants now, and 3 more of its answers are wrong. | `scripts/benchmark/results-app-set1.json`; `public/benchmark/app-heldout.json` | kept |
+| 153 | 152 | Before Dec 23 the paste box got 27 right and 9 wrong on them, so it names many more plants now, and 5 more of its answers are wrong. | `scripts/benchmark/results-app-set1.json`; `public/benchmark/app-heldout.json` | kept |
 | 154 | 153 | I tuned on a third set of made-up titles, so I don't count that score. | `public/benchmark/app-dev.json`; `scripts/benchmark/README.md` | kept |
 | 155 | 155 | For the audit, Claude read the selling rule of each state a listing left open, from official pages. | Audit reading notes, outside this repo; California's rule is linked in the next row | kept |
 | 156 | 155 | California's is [3 CCR 3060.3](https://www.law.cornell.edu/regulations/california/3-CCR-3060.3): a plant on its noxious weed list "may not be produced, held or offered for sale as nursery stock" (the state's own summary [says the same in other words](https://pi.cdfa.ca.gov/pqm/manual/htm/107.htm)). | Both linked pages, opened Dec 23. CDFA's page is a summary in other words, so the line now says so | changed |
@@ -482,12 +482,12 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 50 | Paste box \| 89 \| 0 \| 11 \| | `public/benchmark/app-dev.json` | kept |
 | 51 | Extension \| 89 \| 0 \| 11 \| | `public/benchmark/app-dev.json` | kept |
 | 52 | Set 1I had already seen the audit reader's mistakes on it, so this is not a clean test \| | `scripts/benchmark/README.md` | kept |
-| 53 | Paste box \| 64 \| 12 \| 24 \| | `public/benchmark/app-heldout.json` | kept |
-| 54 | Extension \| 59 \| 12 \| 29 \| | `public/benchmark/app-heldout.json` | kept |
+| 53 | Paste box \| 64 \| 14 \| 22 \| | `public/benchmark/app-heldout.json` | kept |
+| 54 | Extension \| 59 \| 14 \| 27 \| | `public/benchmark/app-heldout.json` | kept |
 | 55 | In each set, 10 titles don't name one plant, so “Can't tell” is the right answer for those. | `tests/app-reader-score.test.ts:22` | kept |
 | 56 | On the rest it means I missed the plant. | `public/benchmark/app-heldout.json` | kept |
 | 57 | I would rather say “Can't tell” than give you the wrong plant. | Opinion | kept |
-| 58 | I ran this on Dec 23, 2026 (commit eac9168). | `public/benchmark/app-heldout.json`, run date and commit in the file | kept |
+| 58 | I ran this on Dec 23, 2026 (commit db86449). | `public/benchmark/app-heldout.json`, run date and commit in the file | kept |
 | 59 | I have not run the paste box or the extension on set 2, the sealed set below, so they have no clean score on made-up titles. | `scripts/benchmark/README.md`. Set 2 is still untouched; "on made-up titles" added because the real titles are a clean score | changed |
 | 60 | The scores as JSON: | Heading or label, no claim | kept |
 | 61 | practice titles | Link to the file | kept |
@@ -669,6 +669,14 @@ the numbers of their day.
 | Write-up line 105 | Every plant is matched to a USDA symbol | Almost every one; 36 have no USDA page of their own |
 | Write-up line 211, README line 22, /method | At least 135 entries are missing | They're in; 41 Wisconsin plants that start January 1, 2027 are not |
 | /method | 2,348 rows with no printed date | 2,320 |
+| Write-up lines 27, 130, 131 and 152, /method | The app's reader on set 1: 64 / 12 / 24, extension 59 / 12 / 29 | 64 / 14 / 22 and 59 / 14 / 27, scored again on the new names |
 | Tests | 738 in 39 files | 825 in 40 files |
+
+New sentences:
+
+| Where | Sentence | What proves it |
+|---|---|---|
+| Write-up line 153, /method | All 14 wrong answers are the right plant under an older Latin name (Japanese knotweed, Brazilian peppertree, water hyacinth) | I compared the answered name with the key's name on each of the 14; the newer name is a synonym of the same plant in `public-data/live/bundle.json` |
+| Write-up line 153, /method | Plants and names were added after the real-title test, and it hasn't been run again | `public/benchmark/shop-titles.json` names commit eac9168; the names changed in db86449 |
 
 Not moved: 85 lists, 48 states and Washington, D.C., 13 states with a quoted sale ban, the shop audit (6 of 74, 3 of 38) and the seller study.

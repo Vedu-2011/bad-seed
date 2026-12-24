@@ -34,7 +34,7 @@ sentence by sentence; every line is in `docs/story/LINE-CHECK.md`.
    pictures open. Three files that only `next` has are still a 404 there: `/benchmark/shop-titles.json`, `/benchmark/app-heldout.json` and
    `/data/audit-by-shop.json`. So the live `/method` doesn't show the app reader's scores yet, and the write-up says it does. Merge, then
    deploy, then check again.
-2. **"67 vs 12" isn't the app's score.** The 67 is the shop audit's reader. The app's own reader gets 64 right, 12 wrong and 24 can't tell
+2. **"67 vs 12" isn't the app's score.** The 67 is the shop audit's reader. The app's own reader gets 64 right, 14 wrong and 22 can't tell
    on the same titles (`public/benchmark/app-heldout.json`, Dec 23; before that day's rewrite it got 27, 9 and 64), and 15, 1 and 84 on 100 real
    shop titles (`public/benchmark/shop-titles.json`). The 12 now has its result file (`scripts/benchmark/baseline-set1.json`).
 
@@ -110,7 +110,7 @@ sentence by sentence; every line is in `docs/story/LINE-CHECK.md`.
 | Plant by plant, the range for set 1's 67 is about 49 to 83 | Under the results table | `scripts/benchmark/ranges-audit-set1.json` (18 plants, 5 titles each, plus 10 titles with no plant) | PROVEN |
 | The 100 titles are made up, and it was the first run | D20, D118, R19 | `scripts/benchmark/README.md`; `app/method/page.tsx:81`. Note: `/method` calls set 1 "partly disclosed" | PROVEN |
 | Tuned on a third set, not counted | D124-125 | `scripts/benchmark/README.md` (`dev.csv`); `app/method/page.tsx:79` | PROVEN |
-| Which reader each test scored: the audit's, or the paste box and extension | D123-124, R19 | `app/method/page.tsx` ("How often I read the name right"); `scripts/benchmark/README.md`. The app's own reader gets 89 / 0 / 11 on the tuning set (`public/benchmark/app-dev.json`) and 64 / 12 / 24 on set 1 (`public/benchmark/app-heldout.json`, Dec 23). On 100 real shop titles it gets 15 / 1 / 84 (`public/benchmark/shop-titles.json`). The write-up's results table shows the last two | PROVEN |
+| Which reader each test scored: the audit's, or the paste box and extension | D123-124, R19 | `app/method/page.tsx` ("How often I read the name right"); `scripts/benchmark/README.md`. The app's own reader gets 89 / 0 / 11 on the tuning set (`public/benchmark/app-dev.json`) and 64 / 14 / 22 on set 1 (`public/benchmark/app-heldout.json`, Dec 23). On 100 real shop titles it gets 15 / 1 / 84 (`public/benchmark/shop-titles.json`). The write-up's results table shows the last two | PROVEN |
 | "A shop-audit name reader tested on titles it never saw (67 vs 12)" | D48 | `public/benchmark/resolver-heldout.json:4-7` and `scripts/benchmark/baseline-set1.json`. The write-up now says whose reader it is | PROVEN |
 | The audit's reader has an optional Claude step, off for this test | D108-109 | `public/benchmark/resolver-heldout.json` (`ai_enabled` false, `mode` code_only) | PROVEN |
 

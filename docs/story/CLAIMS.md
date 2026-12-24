@@ -23,8 +23,8 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | 133, 197 | sealed set 2: 88 right, 0 wrong, 12 can't tell | `public/benchmark/resolver-frozen-sealed-v2.json:4-7` | — |
 | 26-27, 55, 128, 148, 198-199 | the app's own reader on 100 real shop titles: paste box 15 right, 1 wrong, 84 can't tell; extension 14, 1, 85 (147) | `public/benchmark/shop-titles.json` (`app_reader`, `extension_reader`), one run on reader commit eac9168 | N29 |
 | 148-151 | 11 titles name no plant, 73 missed, right 15 of 16; AI answers; half picked because the shop's text names a listed plant (it read 13 of those 50 and 2 of the other 50); 8 shops | `public/benchmark/shop-titles.json` (`titles_that_name_no_single_plant`, `missed_resolvable`, `by_group`), `scripts/benchmark/shop-titles/README.md` | N29 |
-| 27, 130 | the app's own reader on the same 100 set 1 titles: paste box 64 right, 12 wrong, 24 can't tell | `public/benchmark/app-heldout.json` (`paste_box`), made by `scripts/score-app-reader.mjs` on reader commit eac9168; the set 1 titles aren't in the repo | N27 |
-| 131 | the extension on the same titles: 59 right, 12 wrong, 29 can't tell | `public/benchmark/app-heldout.json` (`extension`) | N27 |
+| 27, 130 | the app's own reader on the same 100 set 1 titles: paste box 64 right, 14 wrong, 22 can't tell | `public/benchmark/app-heldout.json` (`paste_box`), made by `scripts/score-app-reader.mjs` on reader commit db86449; the set 1 titles aren't in the repo | N27 |
+| 131 | the extension on the same titles: 59 right, 14 wrong, 27 can't tell | `public/benchmark/app-heldout.json` (`extension`) | N27 |
 | 152-153 | before Dec 23 the paste box got 27 right and 9 wrong | `scripts/benchmark/results-app-set1.json` | N27 |
 | 85, 103 | 6,317 list rows | `public-data/live/bundle.json` → `entries.length` (recount: 6317) | N7 |
 | 55, 86, 101 | 85 lists | `public-data/live/bundle.json` → distinct lists (recount: 85) | N8 |

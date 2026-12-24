@@ -24,7 +24,7 @@ California's own or the federal one, and the other 265 are only on advice lists.
 tree of heaven and Scotch broom. All 3 are on California's noxious weed list, and all 3 were sold as seed.)
 
 **Reading a plant's name off a messy shop title is the hard part.** On 100 real shop titles, the app's paste box got **15 right, 1 wrong and
-84 "Can't tell"** (one run; an AI wrote the answer key). On 100 made-up titles it got **64 right, 12 wrong and 24 "Can't tell"**. My shop audit's reader,
+84 "Can't tell"** (one run; an AI wrote the answer key). On 100 made-up titles it got **64 right, 14 wrong and 22 "Can't tell"**. My shop audit's reader,
 a separate program, got 67 right, 15 wrong and 18 "Can't tell" on those, and plain exact-name matching got 12 right. (More under Results.)
 
 ![The Bad Seed card on the made-up demo shop: tree of heaven is "Banned from sale in Pennsylvania", with the state's own words](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/080/2-card-pennsylvania.jpg)
@@ -127,8 +127,8 @@ tests and reviewed my changes; its review of the comma parser alone ran 9 rounds
 |---|---|---|---|
 | The app's paste box, 100 real shop titles (sealed until one run, AI-written answers) | **15** (9 to 23) | 1 (0 to 5) | 84 |
 | Shop audit's name reader, set 1: 100 made-up shop titles it never saw (first run, AI off) | **67** (57 to 75) | 15 (9 to 23) | 18 |
-| The app's paste box, same 100 made-up titles (not a clean test, see below) | **64** (54 to 73) | 12 (7 to 20) | 24 |
-| The app's extension, same 100 made-up titles (not a clean test either) | 59 (49 to 68) | 12 (7 to 20) | 29 |
+| The app's paste box, same 100 made-up titles (not a clean test, see below) | **64** (54 to 73) | 14 (9 to 22) | 22 |
+| The app's extension, same 100 made-up titles (not a clean test either) | 59 (49 to 68) | 14 (9 to 22) | 27 |
 | Plain exact-name matching, same 100 titles | 12 (7 to 20) | 0 (0 to 4) | 88 |
 | Shop audit's name reader, set 2: 100 sealed titles nobody looked at while I built it (rules only) | **88** (80 to 93) | 0 (0 to 4) | 12 |
 | Shop audit (6 shops, read Dec 20 2026) | 6 of 74 listings (8.1%, range 3.8% to 16.6%) that name a regulated plant leave open a state where its sale ban is in force today (Italian arum, butterfly bush, Scotch broom; CA, OR, WA), at 3 of 6 shops | | |
@@ -149,8 +149,8 @@ real titles from 8 shops. The paste box got **15 right, 1 wrong and 84 "Can't te
 "Can't tell" was the right answer for 11 of them. The paste box gave up on the other 73, and that's its biggest weakness. When it did name a
 plant, it was right 15 times out of 16. AI wrote the answers and no botanist checked them. Half the titles were picked because the shop's text
 names a listed plant. It read 13 of those 50, but only 2 of the other 50, which were ordinary listings. The 64 on set 1 isn't a clean score,
-because I had already seen the audit reader's mistakes on those titles. Before Dec 23 the paste box got 27 right and 9 wrong on them, so it names many more plants now, and 3 more of its answers are
-wrong. I tuned on a third set of made-up titles, so I don't count that score.
+because I had already seen the audit reader's mistakes on those titles. Before Dec 23 the paste box got 27 right and 9 wrong on them, so it names many more plants now, and 5 more of its answers are
+wrong. All 14 wrong ones are the right plant under an older Latin name (Japanese knotweed, Brazilian peppertree and water hyacinth). My answer key uses the newer name, so I count them as wrong. After the test on real titles I added missing plants and names to the app, and I haven't run that test again. I tuned on a third set of made-up titles, so I don't count that score.
 
 For the audit, Claude read the selling rule of each state a listing left open, from official pages. California's is
 [3 CCR 3060.3](https://www.law.cornell.edu/regulations/california/3-CCR-3060.3): a plant on its noxious weed list "may not be

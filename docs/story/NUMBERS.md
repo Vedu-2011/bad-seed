@@ -132,72 +132,72 @@ print("\nmismatches:", bad); sys.exit(bad > 0)
 ```
 
 ```text
-list rows 6150 {'on_law_list': 2421, 'advisory': 3123, 'sale_ban': 591, 'regulated': 15}
-plants on a list 1345 of 1744 in the file | lists 85 | by day read {'2026-12-20': 77, '2026-12-23': 8}
+list rows 6317 {'on_law_list': 2496, 'advisory': 3210, 'sale_ban': 596, 'regulated': 15}
+plants on a list 1392 of 1794 in the file | lists 85 | by day read {'2026-12-20': 77, '2026-12-23': 9}
 states with a list 48 + DC True | sale ban with a quote 13 AR CT FL ME MN MS MT NH NY OH PA TX UT
-sale-ban rows with no quote 0 | rows with no printed date 2348
-California: plants 517 | on a law list 265 | advice only 252 | lists 4 || Minnesota {'advisory': 311, 'sale_ban': 56, 'regulated': 6}
+sale-ban rows with no quote 0 | rows with no printed date 2320
+California: plants 533 | on a law list 268 | advice only 265 | lists 4 || Minnesota {'advisory': 324, 'sale_ban': 56, 'regulated': 6}
 swap places 49 | swap lists 1928 | offices ['CA', 'OR', 'WA'] | paste limit 50
-name reader set 1 [67, 15, 18] set 2 [88, 0, 12] set 2 with AI [89, 0, 11] | exact names [12, 0, 88] | app reader: paste box [64, 12, 24] extension [59, 12, 29] real shop titles [15, 1, 84] extension [14, 1, 85] missed 73 no plant 11 practice [89, 0, 11] before Dec 23 [27, 9, 64]
+name reader set 1 [67, 15, 18] set 2 [88, 0, 12] set 2 with AI [89, 0, 11] | exact names [12, 0, 88] | app reader: paste box [64, 14, 22] extension [59, 14, 27] real shop titles [15, 1, 84] extension [14, 1, 85] missed 73 no plant 11 practice [89, 0, 11] before Dec 23 [27, 9, 64]
 audit {'sellers_read': 6, 'listings_read': 15465, 'matched_to_usda_plant': 2181, 'on_a_state_law_list_by_resolver': 112, 'page_confirms_species': 74, 'page_blocks_every_listed_state': 32, 'open_and_sale_ban_in_force': 6, 'sale_ban_listings_by_shop_count': 3} | shops add up True
 audit without the biggest shop 3 of 38 7.9% at 2 of 5 shops | the biggest one 36 listings, 3 found
 research MN 6 of 62 sellers 4 low None | strict 2 loose 14
 research CA 3 of 175 sellers 2 low None | strict 1 loose 8
 research OR 3 of 133 sellers 2 low 1 | strict 1 loose 16
 research WA 4 of 132 sellers 4 low 3 | strict 3 loose 14
-research sellers 19 skipped 87 rows 500 | tests in this run 738
+research sellers 19 skipped 87 rows 500 | tests in this run 825
 audit finds sold out when read 5
 
 ok        results table, reader set 1: 67 / 57 / 75 / 15 / 9 / 23 / 18 in 1 places (DEVPOST.md)
 ok        results table, exact names: 12 / 7 / 20 / 0 / 0 / 4 / 88 in 1 places (DEVPOST.md)
 ok        results table, reader set 2: 88 / 80 / 93 / 0 / 0 / 4 / 12 in 1 places (DEVPOST.md)
-ok        audit rate and its range: 8.1 / 3.8 / 16.6 in 1 places (DEVPOST.md)
+ok        audit rate and its range: 8.1 / 3.8 / 16.6 in 2 places (DEVPOST.md, LINE-CHECK.md)
 ok        seller table, Minnesota: 6 / 62 / 4 in 1 places (DEVPOST.md)
 ok        seller table, California: 3 / 175 / 2 in 1 places (DEVPOST.md)
 ok        seller table, Oregon: 1 / 3 / 133 / 1 / 2 in 1 places (DEVPOST.md)
 ok        seller table, Washington: 3 / 4 / 132 / 3 / 4 in 1 places (DEVPOST.md)
-ok        app reader on real titles: 15 / 1 / 84 in 2 places (DEVPOST.md)
-ok        app reader on real titles, short: 15 / 1 in 1 places (DEVPOST.md)
+ok        app reader on real titles: 15 / 1 / 84 in 4 places (DEVPOST.md, LINE-CHECK.md)
+ok        app reader on real titles, short: 15 / 1 in 1 places (LINE-CHECK.md)
 ok        results table, real titles: 15 / 9 / 23 / 1 / 0 / 5 / 84 in 1 places (DEVPOST.md)
 ok        titles with no plant, and missed: 11 / 73 in 1 places (DEVPOST.md)
-ok        results table, paste box: 64 / 54 / 73 / 12 / 7 / 20 / 24 in 1 places (DEVPOST.md)
-ok        results table, extension: 59 / 49 / 68 / 12 / 7 / 20 / 29 in 1 places (DEVPOST.md)
-ok        app reader before Dec 23: 27 / 9 in 3 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md)
-ok        app reader, right when it answers, real or made-up: 2 allowed in 2 places (DEVPOST.md, JUDGE-QA.md)
-ok        517 split, law and advice only: 265 / 252 in 1 places (DEVPOST.md)
-ok        biggest shop's share: 36 / 74 / 3 / 6 in 2 places (DEVPOST.md, page /audit)
-ok        audit without the biggest shop: 3 / 38 / 7.9 / 2 / 5 in 2 places (DEVPOST.md, page /audit)
-ok        reader set 2, wrong out of answered: 0 / 88 in 1 places (DEVPOST.md)
-ok        audit shops, in the summary: 6 in 1 places (DEVPOST.md)
-ok        list rows: 6,150 in 4 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, page /method)
-ok        rows and plants: 6,150 / 1,345 in 1 places (DEVPOST.md)
-ok        lists: 85 in 14 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, README.md, video/narration.json, page /method)
-ok        states: 48 in 14 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, VIDEO.md, README.md, video/narration.json, page /method, page /extension)
-ok        sale-ban states: 13 in 3 places (DEVPOST.md, RUBRIC.md)
-ok        sale-ban states, in a sentence: 13 in 3 places (DEVPOST.md, JUDGE-QA.md, page /method)
-ok        California plants: 517 in 7 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /)
-ok        California plants, said short: 517 in 8 places (DEVPOST.md, RECORDING-SCRIPT.md, VIDEO.md)
+ok        results table, paste box: 64 / 54 / 73 / 14 / 9 / 22 / 22 in 1 places (DEVPOST.md)
+ok        results table, extension: 59 / 49 / 68 / 14 / 9 / 22 / 27 in 1 places (DEVPOST.md)
+ok        app reader before Dec 23: 27 / 9 in 4 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md)
+ok        app reader, right when it answers, real or made-up: 2 allowed in 3 places (DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md)
+ok        California split, law and advice only: 268 / 265 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        biggest shop's share: 36 / 74 / 3 / 6 in 3 places (DEVPOST.md, LINE-CHECK.md, page /audit)
+ok        audit without the biggest shop: 3 / 38 / 7.9 / 2 / 5 in 3 places (DEVPOST.md, LINE-CHECK.md, page /audit)
+ok        reader set 2, wrong out of answered: 0 / 88 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        audit shops, in the summary: 6 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        list rows: 6,317 in 6 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, page /method)
+ok        rows and plants: 6,317 / 1,392 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        lists: 85 in 21 places (CLAIMS.md, DEVPOST.md, LINE-CHECK.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, README.md, video/narration.json, page /method)
+ok        states: 48 in 21 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, README.md, video/narration.json, page /method, page /extension)
+ok        sale-ban states: 13 in 4 places (DEVPOST.md, LINE-CHECK.md, RUBRIC.md)
+ok        sale-ban states, in a sentence: 13 in 5 places (DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, page /method)
+ok        California plants: 533 in 8 places (CLAIMS.md, DEVPOST.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /)
+ok        California plants, said short: 533 in 9 places (DEVPOST.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md)
 ok        California lists: 4 in 3 places (RECORDING-SCRIPT.md, VIDEO.md, page /)
-ok        swap lists: 1,928 in 2 places (CLAIMS.md, DEVPOST.md)
-ok        audit 6 of 74: 6 / 74 in 10 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /audit)
-ok        any count of a total: 20 allowed in 57 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, video/narration.json, page /data, page /audit)
-ok        right and wrong: 9 allowed in 32 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
-ok        right: 9 allowed in 40 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
+ok        swap lists: 1,928 in 4 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md)
+ok        audit 6 of 74: 6 / 74 in 13 places (CLAIMS.md, DEVPOST.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /audit)
+ok        any count of a total: 20 allowed in 79 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, video/narration.json, page /data, page /audit)
+ok        right and wrong: 9 allowed in 48 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
+ok        right: 9 allowed in 60 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
 ok        three scores with slashes: 8 allowed in 8 places (CLAIMS.md, RUBRIC.md, VIDEO.md)
-ok        audit shops: 2 allowed in 6 places (CLAIMS.md, DEVPOST.md, page /audit)
-ok        audit finds sold out: 5 / 6 in 6 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, page /audit)
-ok        audit listings read: 15,465 in 1 places (DEVPOST.md)
-ok        audit matched: 2,181 / 112 in 1 places (DEVPOST.md)
-ok        right, wrong and can't tell: 8 allowed in 26 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
-ok        reader set 1 vs exact names: 67 / 12 in 1 places (DEVPOST.md)
-ok        exact names: 12 in 5 places (DEVPOST.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json)
-ok        research sellers: 19 in 7 places (DEVPOST.md, JUDGE-QA.md, page /data)
-ok        research skipped: 87 in 2 places (DEVPOST.md, page /data)
-ok        research MN if stricter, looser: 2 / 14 in 1 places (DEVPOST.md)
-ok        report emails: 3 in 1 places (DEVPOST.md)
-ok        report emails, next: 3 in 1 places (DEVPOST.md)
-ok        paste limit: 50 in 4 places (CLAIMS.md, DEVPOST.md, README.md)
-ok        tests: 550 in 9 places (CLAIMS.md, DEVPOST.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, video/narration.json)
+ok        audit shops: 2 allowed in 8 places (CLAIMS.md, DEVPOST.md, LINE-CHECK.md, page /audit)
+ok        audit finds sold out: 5 / 6 in 11 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, page /audit)
+ok        audit listings read: 15,465 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        audit matched: 2,181 / 112 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        right, wrong and can't tell: 8 allowed in 39 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
+ok        reader set 1 vs exact names: 67 / 12 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        exact names: 12 in 6 places (DEVPOST.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json)
+ok        research sellers: 19 in 9 places (DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, page /data)
+ok        research skipped: 87 in 3 places (DEVPOST.md, LINE-CHECK.md, page /data)
+ok        research MN if stricter, looser: 2 / 14 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        report emails: 3 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        report emails, next: 3 in 2 places (DEVPOST.md, LINE-CHECK.md)
+ok        paste limit: 50 in 7 places (CLAIMS.md, DEVPOST.md, LINE-CHECK.md, README.md)
+ok        tests: 550 in 11 places (CLAIMS.md, DEVPOST.md, LINE-CHECK.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, video/narration.json)
 ok        tests, exact: 550 in 4 places (RECORDING-SCRIPT.md, VIDEO.md, video/narration.json)
 
 mismatches: 0
@@ -214,8 +214,8 @@ mismatches: 0
 | N5 | **67 right, 15 wrong, 18 can't tell, of 100** (held-out) | tagline area, results table, video 1:23 | `public/benchmark/resolver-heldout.json` → `right`, `wrong`, `cant_tell`, `total` | read directly (FACTS F10–F13). `ai_enabled: false`, one run 2026-12-20. This is set 1. `/method` and JUDGE-WALK.md also show set 2, the sealed one: **88 / 0 / 12** with rules only and **89 / 0 / 11** with the AI step (`resolver-frozen-sealed-v2.json`, `resolver-ai-sealed-v2.json`). Always say which set |
 | N6 | exact-name baseline **12 right, 0 wrong, 88 can't tell** | results table, video 1:36 | `scripts/benchmark/baseline-set1.json` | FACTS F14–F16. Not shown on the live site yet; the write-up says where it comes from |
 | N28 | 95% ranges: 67 (57 to 75), 15 (9 to 23), 12 (7 to 20), 0 (0 to 4), 88 (80 to 93), and 6 of 74 = 8.1% (3.8% to 16.6%); plant by plant, 67 is about 49 to 83 | results table and under it | N1, N5, N6 counts; `scripts/benchmark/ranges.py`; `scripts/benchmark/ranges-audit-set1.json` | Wilson, z = 1.96; plant by plant = redraw whole plants. The six shops are not a random sample |
-| N29 | The app's own reader on 100 real shop titles: paste box **15 right, 1 wrong, 84 can't tell**, extension 14 / 1 / 85 (title only) | opener, results table and under it, JUDGE-QA, RUBRIC | `public/benchmark/shop-titles.json` (ck3 500), one run on reader commit eac9168, Dec 23 2026 | AI wrote the answers. 8 shops, one night. 50 titles were picked because the shop's text names a listed plant (13 / 1 / 36), 50 were any plant (2 / 0 / 48) |
-| N27 | The app's own reader on the same 100 set 1 titles: paste box **64 right, 12 wrong, 24 can't tell**, extension 59 / 12 / 29 | opener, results table and under it, RUBRIC, JUDGE-QA | `public/benchmark/app-heldout.json`, made by `scripts/score-app-reader.mjs` on reader commit eac9168 (the set 1 titles aren't in this repo) | run Dec 23 2026 by ck1 500; ck2 210 ran both again and got the same. Before that day's rewrite the paste box got 27 / 9 / 64 (`scripts/benchmark/results-app-set1.json`), so wrong names went up by 3. Not a clean test: the audit reader's mistakes on set 1 had been seen. Never mix it with N5 |
+| N29 | The app's own reader on 100 real shop titles: paste box **15 right, 1 wrong, 84 can't tell**, extension 14 / 1 / 85 (title only) | opener, results table and under it, JUDGE-QA, RUBRIC | `public/benchmark/shop-titles.json` (ck3 500), one run on reader commit eac9168, Dec 23 2026, before ck7 030 added plants and names; not run again | AI wrote the answers. 8 shops, one night. 50 titles were picked because the shop's text names a listed plant (13 / 1 / 36), 50 were any plant (2 / 0 / 48) |
+| N27 | The app's own reader on the same 100 set 1 titles: paste box **64 right, 14 wrong, 22 can't tell**, extension 59 / 14 / 27 | opener, results table and under it, RUBRIC, JUDGE-QA | `public/benchmark/app-heldout.json`, made by `scripts/score-app-reader.mjs` on reader commit db86449 (the set 1 titles aren't in this repo) | run Dec 23 2026 by ck7 030 on the new names. Before them it was 64 right, 12 wrong and 24 can't tell on eac9168. The 2 that moved are water hyacinth: the app now knows the newer Latin name and answers with the older one. All 14 wrong answers are the right plant under an older Latin name (Japanese knotweed 5, Brazilian peppertree 5, water hyacinth 4). Before that day's rewrite the paste box got 27 / 9 / 64 (`scripts/benchmark/results-app-set1.json`), so wrong names went up by 5. Not a clean test: the audit reader's mistakes on set 1 had been seen. Never mix it with N5 |
 | N7 | **6,317** list rows (was 6,150, 6,088, 5,823) | What it does, How I built it | `public-data/live/bundle.json` → `entries.length` | probe: `loadBundle().entries.length` = 5823 (Dec 23, after the genus fix; FACTS F05 says 5822, from before it). `/method` prints the same. ck1 080 (Dec 23) added 265 rows from 7 official lists: 6,088. ck1 130 added Minnesota's noxious weed list, 62 rows: 6,150. ck7 030 added 169 from the source audit and dropped 2: 6,317 |
 | N8 | **85** lists (was 84, 77) | What it does, How I built it | `public-data/live/bundle.json` | probe: distinct `state|list_name` = 77 (the `/method` formula). FACTS F03 counts 77 list_ids in the raw file too. ck1 080 added two for AR and one each for CO, DC, KS, KY and LA: 84. ck1 130 added Minnesota's: 85. 27 are advice only, 58 are law or federal |
 | N9 | **48** states and Washington, D.C. + the federal list (was 43 states) | tagline area, What it does | `public-data/live/bundle.json` via `loadStates()` | Before ck1 080: `loadStates().length` was 43 (the number `/extension` prints and ext:build logs). `offeredStates()` was 45 because KY and LA have seed-law rows only; DEVPOST.md then said 45 states held the 77 lists and 43 could flag a plant (ck1 070). After ck1 080: `loadStates()` and `offeredStates()` are both 49 = 48 states + D.C. Never write "49 states" |
