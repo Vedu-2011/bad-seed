@@ -59,15 +59,259 @@
   },
   {
    "names": [
-    "lupine",
-    "lupines",
-    "lupin",
-    "lupins"
+    "alder"
    ],
    "symbols": [
+    "ALFA4",
+    "ALGL2"
+   ]
+  },
+  {
+   "names": [
+    "barberry"
+   ],
+   "symbols": [
+    "BEOT",
+    "BETH",
+    "BEVU",
+    "BEDA"
+   ]
+  },
+  {
+   "names": [
+    "bedstraw"
+   ],
+   "symbols": [
+    "GAPO3",
+    "GAMO",
+    "GAVE"
+   ]
+  },
+  {
+   "names": [
+    "beggarticks"
+   ],
+   "symbols": [
+    "BIMU",
+    "BIPI"
+   ]
+  },
+  {
+   "names": [
+    "blackberry"
+   ],
+   "symbols": [
+    "RUPA8",
+    "RUFR80",
+    "RUAR9",
+    "RUBI"
+   ]
+  },
+  {
+   "names": [
+    "bluegrass"
+   ],
+   "symbols": [
+    "PONE18",
+    "POCO",
+    "POBU",
+    "POPR"
+   ]
+  },
+  {
+   "names": [
+    "catchfly"
+   ],
+   "symbols": [
+    "SIHA9",
+    "SIDI4"
+   ]
+  },
+  {
+   "names": [
+    "daisy"
+   ],
+   "symbols": [
+    "LESU49",
+    "LEVU"
+   ]
+  },
+  {
+   "names": [
+    "eyebright"
+   ],
+   "symbols": [
+    "EUAE3",
+    "EUNE3"
+   ]
+  },
+  {
+   "names": [
+    "floatingheart"
+   ],
+   "symbols": [
+    "NYHU",
+    "NYPE"
+   ]
+  },
+  {
+   "names": [
+    "gum"
+   ],
+   "symbols": [
+    "EUMO5",
+    "EUCA2"
+   ]
+  },
+  {
+   "names": [
+    "halberd fern"
+   ],
+   "symbols": [
+    "TEAM",
+    "TEIN"
+   ]
+  },
+  {
+   "names": [
+    "hyacinthoides"
+   ],
+   "symbols": [
+    "HYMA4",
+    "HYHI5"
+   ]
+  },
+  {
+   "names": [
+    "lettuce"
+   ],
+   "symbols": [
+    "LAMO4",
+    "LASA"
+   ]
+  },
+  {
+   "names": [
+    "lily"
+   ],
+   "symbols": [
+    "LIPS",
+    "LILA8"
+   ]
+  },
+  {
+   "names": [
+    "lupine"
+   ],
+   "symbols": [
+    "LUCY2",
     "LUPO2",
     "LUAR",
     "LUPE3"
+   ]
+  },
+  {
+   "names": [
+    "marshweed"
+   ],
+   "symbols": [
+    "LILU3",
+    "LISE3"
+   ]
+  },
+  {
+   "names": [
+    "mountain ash"
+   ],
+   "symbols": [
+    "SOTH",
+    "SOAU"
+   ]
+  },
+  {
+   "names": [
+    "naupaka"
+   ],
+   "symbols": [
+    "SCCE3",
+    "SCSET"
+   ]
+  },
+  {
+   "names": [
+    "passionflower"
+   ],
+   "symbols": [
+    "PABE10",
+    "PATA6",
+    "PABI6"
+   ]
+  },
+  {
+   "names": [
+    "poppy"
+   ],
+   "symbols": [
+    "PAST11",
+    "PANUA"
+   ]
+  },
+  {
+   "names": [
+    "primrose willow"
+   ],
+   "symbols": [
+    "LULA5",
+    "LUGRH",
+    "LUGR9",
+    "LUPE6"
+   ]
+  },
+  {
+   "names": [
+    "saltbush"
+   ],
+   "symbols": [
+    "ATOD",
+    "ATAM3"
+   ]
+  },
+  {
+   "names": [
+    "spiderwort"
+   ],
+   "symbols": [
+    "TRAN15",
+    "TRFL"
+   ]
+  },
+  {
+   "names": [
+    "spurge"
+   ],
+   "symbols": [
+    "EUGA7",
+    "EUES",
+    "EUCY2",
+    "EUTE10"
+   ]
+  },
+  {
+   "names": [
+    "tobacco"
+   ],
+   "symbols": [
+    "NISA",
+    "NIGL"
+   ]
+  },
+  {
+   "names": [
+    "yellowcress"
+   ],
+   "symbols": [
+    "NAST4",
+    "NAMI2"
    ]
   }
  ],
