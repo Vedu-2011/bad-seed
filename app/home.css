@@ -180,7 +180,8 @@ html:has(.hm-dialog[open]) { overflow:hidden; }
 .hm-packet-says { padding:14px var(--s3); font:700 clamp(16px,1.3vw,19px)/1.2 var(--display); font-stretch:92%; }
 .hm-packet .is-law { background:var(--flag); }
 .hm-packet .is-advice { background:var(--advice); }
-.hm-packet-says::before { display:inline-block; margin-right:.45em; content:"▲"; font-size:.8em; }
+.hm-packet-says { display:flex; align-items:baseline; gap:.45em; }
+.hm-packet-says::before { flex:none; content:"▲"; font-size:.8em; }
 .hm-packet-says.is-advice::before { content:"◆"; }
 .hm-credit { margin:0; font-size:var(--t-xs); color:rgb(241 235 210 / .9); }
 @media (max-width:899px) {
@@ -226,13 +227,8 @@ html:has(.hm-dialog[open]) { overflow:hidden; }
 .hm-swap-note { margin:var(--s3) 0 0; font-size:var(--t-xs); }
 /* the old plate ends at the leaves, so the drawing runs off the screen's own edge there */
 @media (max-width:899px) {
-  .home > .hm-act { padding-bottom:var(--pad); }
-  .hm-act .g { row-gap:0; }
-  .hm-native { display:contents; }
-  .hm-native > * { grid-column:1 / -1; }
-  /* right under its own name */
-  .hm-azalea { order:1; justify-self:end; width:min(78%,440px); margin:var(--s2) calc(-1 * var(--side) - 24px) 0 0; }
-  .hm-swap ~ * { order:2; }
+  /* the swap and the other choices stay together; the flower closes the section and runs off the edge */
+  .hm-azalea { grid-row:2; justify-self:end; width:min(100%,520px); margin-right:calc(-1 * var(--side)); }
 }
 @media (min-width:900px) {
   /* the azalea grows from the bottom edge and up into the green above */
