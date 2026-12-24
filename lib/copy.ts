@@ -10,7 +10,7 @@ export const RUNG_LABEL: Record<Rung, (state: string, top?: ListEntry | null) =>
   LAW: (s, top) => (top?.state === "US" ? "On the federal noxious weed list" : top && phaseInFor(top) ? `On ${stateName(s)}'s invasive plant list` : `On ${stateName(s)}'s noxious weed list`),
   VAR: () => "Depends on the variety",
   REG: (s) => `Allowed in ${stateName(s)}, with rules`,
-  ADV: (s) => `On ${stateName(s)}'s invasive list (advice, not a law)`,
+  ADV: (s, top) => `On ${stateName(s)}'s invasive list (${top && citesRule(top) ? RULE_MAY_APPLY : "advice, not a law"})`,
   NL: (s) => `Not on any list I check for ${stateName(s)}`,
   CT: () => "Can't tell",
 };
@@ -49,6 +49,11 @@ export const phaseInFor = (e: ListEntry): PhaseIn | null => (PHASE_IN[e.state]?.
 const SEED_ONLY = /weed seed in seed sold for planting/i;
 export const isSeedOnly = (e: ListEntry): boolean => (e.limits ?? []).some((l) => SEED_ONLY.test(l));
 
+/** An advice list whose own page cites a state rule for the plant (Indiana, data/audit-fixes.json cites_rule). I haven't read those rules, so it isn't "not a law" and isn't called a law either. */
+const CITES_RULE = /^The same page says: “[^”]*\bI(?:A)?C \d/;
+export const citesRule = (e: ListEntry): boolean => (e.limits ?? []).some((l) => CITES_RULE.test(l));
+const RULE_MAY_APPLY = "a state rule may apply";
+
 export const EXEMPTIONS_MAY_APPLY = "exemptions may apply";
 
 /** Words for one list row, used in the detail lines under a verdict and in the report draft. Scoped rows never read as a flat ban. */
@@ -59,7 +64,7 @@ export function entryWords(e: ListEntry): string {
   if (phase) return `On ${st}'s invasive plant list; ${phase.words}${e.variety_only ? `; some varieties are exempt` : ""}`;
   const effect = effectOf(e);
   if (effect === "regulated") return `Allowed in ${st}, with rules`;
-  if (effect === "advisory") return `On ${st}'s invasive list (advice, not a law)`;
+  if (effect === "advisory") return `On ${st}'s invasive list (${citesRule(e) ? RULE_MAY_APPLY : "advice, not a law"})`;
   const list = e.state === "US" ? "On the federal noxious weed list" : `On ${st}'s noxious weed list`;
   if (e.variety_only) return `${list} for some varieties only; ${EXEMPTIONS_MAY_APPLY}`;
   if (effect === "sale_ban") return `Banned from sale in ${st}`;

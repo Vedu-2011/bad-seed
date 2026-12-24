@@ -16,7 +16,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { rekey } from "./rekey.mjs";
-import { applyAuditFixes, AUDIT_FIXES } from "./audit-fixes.mjs";
+import { applyAuditFixes, AUDIT_FIXES, fixNamesOther } from "./audit-fixes.mjs";
 import { addStateLists, groupsIn, keepSwaps, STATE_LISTS } from "./add-state-lists.mjs";
 
 const ROOT = process.env.DATA_ROOT ?? path.join(os.homedir(), "Hackathons/_data/cracklehacks");
@@ -142,7 +142,7 @@ const bundle = {
   swaps: [],
   missing_lists: { ...Object.fromEntries(states.filter((s) => missing[s]).map((s) => [s, missing[s]])), ...STATE_LISTS.still_missing, ...AUDIT_FIXES.missing_lists },
 };
-const namesOther = other.filter((t) => !coreSyms.has(t.usda_symbol)).map((t) => [t.usda_symbol, t.accepted_name, t.synonyms, t.common_names]);
+const namesOther = fixNamesOther(other.filter((t) => !coreSyms.has(t.usda_symbol)).map((t) => [t.usda_symbol, t.accepted_name, t.synonyms, t.common_names]));
 
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, "bundle.json"), JSON.stringify(bundle));

@@ -4,7 +4,7 @@ import data from "../data/audit-fixes.json";
 import { loadBundle, loadIndex } from "../lib/data";
 import { compactBundle, expandBundle } from "../lib/ext-bundle";
 import { hasUsdaPage, reportDraft, rowQuoteUrl } from "../lib/actions";
-import { isSeedOnly, missingWords } from "../lib/copy";
+import { entryWords, isSeedOnly, missingWords } from "../lib/copy";
 import { verdictFor } from "../lib/verdict";
 import type { Rung } from "../lib/schema";
 
@@ -130,6 +130,37 @@ describe("sources", () => {
   it("Idaho's list has its date", () => expect(new Set(bundle.entries.filter((e) => e.state === "ID" && e.list_name.startsWith("Idaho IDAPA")).map((e) => e.as_of))).toEqual(new Set(["2022-03-15"])));
   it("Washington's four cordgrasses say the page doesn't name them", () => {
     for (const s of ["SPAN5", "SPDE2", "SPPA"]) expect(bundle.entries.find((e) => e.state === "WA" && e.usda_symbol === s && e.legal_effect === "advisory")!.limits!.join(" ")).toMatch(/four species/);
+  });
+});
+
+describe("second read of the new rows", () => {
+  it("a name several plants share never picks one of them", () => {
+    for (const [name, st] of [["ginseng", "PA"], ["nightshade", "MI"], ["photinia", "PA"], ["Christmas berry", "PA"], ["wakame", "CA"], ["kingdevil", "OR"], ["king-devil", "OR"]]) expect(v(name, st).rung, name).toBe("CT");
+    expect(v("Undaria pinnatifida", "CA").rung).not.toBe("CT");
+    expect(v("Oriental photinia", "PA").usda_symbol).toBe("PHVI81");
+  });
+  it("monarch fern's name doesn't answer for the musk fern", () => {
+    expect(v("Phymatosorus scolopendria", "FL").usda_symbol).not.toBe("PHGR61");
+    expect(v("Phymatosorus grossus", "FL").rung).toBe("ADV");
+  });
+  it("Minnesota's nonnative water lilies leave the native ones out", () => {
+    expect(v("Nymphaea odorata", "MN").rung).toBe("NL");
+    expect(v("Nymphaea", "MN").rung).toBe("ADV");
+  });
+  it("Nebraska's giant knotweed row covers cultivars and hybrids, as the rule prints it", () => {
+    expect(rowOf("NE", "Fallopia sachalinenis")[0].limits).toEqual(["The list says: Includes all cultivars and hybrids."]);
+  });
+  it("Indiana plants whose page cites a state rule are never called just advice", () => {
+    const cited = bundle.entries.filter((e) => e.state === "IN" && (e.limits ?? []).some((l) => l.startsWith("The same page says:")));
+    expect(cited.length).toBe(77);
+    for (const e of cited) {
+      expect(e.limits!.join(" "), e.usda_symbol).toMatch(/\bI(?:A)?C \d/);
+      expect(entryWords(e)).toBe("On Indiana's invasive list (a state rule may apply)");
+    }
+    const tree = v("tree of heaven", "IN");
+    expect(tree.result).not.toMatch(/not a law/);
+    expect(tree.reason).toBe("Indiana's invasive list names it. The list is advice, but the same page says a state rule covers this plant.");
+    expect(v("Lespedeza bicolor", "IN").reason).toMatch(/That is advice, not a law/);
   });
 });
 

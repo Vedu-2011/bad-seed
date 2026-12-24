@@ -56,10 +56,24 @@ export function applyAuditFixes(taxa, entries, extra, data = AUDIT_FIXES) {
   });
   const same = (e) => `${e.state}|${e.list_name}|${e.usda_symbol}|${e.listed_as}`;
   const have = new Set(rows.map(same));
+  const byKey = new Map(added.map((e) => [same(e), e]));
+  rows = rows.map((e) => byKey.get(same(e)) ?? e); // a row this file added before takes the file's current fields
   rows = [...rows, ...added.filter((e) => !have.has(same(e)))];
   for (const s of data.set_all) rows = rows.map((e) => (inList(e, s) && (!s.with_quote || e.sale_quote) ? withFields(e, s.set) : e));
+  // A council's page that cites a state rule for a plant: keep its words on the row, so the app never calls that plant "just advice" (lib/copy.ts citesRule).
+  for (const c of data.cites_rule ?? []) {
+    for (const [symbol, says] of Object.entries(c.rows)) {
+      const hits = rows.filter((e) => inList(e, c) && e.usda_symbol === symbol);
+      if (hits.length !== 1) throw new Error(`audit-fixes: ${c.state} ${c.list_name} has ${hits.length} rows for ${symbol}`);
+      const line = `The same page says: “${says}”. I haven't read that rule myself, so check it before you buy or sell.`;
+      rows = rows.map((e) => (e === hits[0] && !(e.limits ?? []).includes(line) ? { ...e, limits: [...(e.limits ?? []), line] } : e));
+    }
+  }
   return { taxa: fixTaxa(taxa, extra, data), entries: rows, added: added.filter((e) => !have.has(same(e))) };
 }
+
+/** names_other.json rows, less a common name so broad that it would pick one obscure plant ("nightshade"). */
+export const fixNamesOther = (rows, data = AUDIT_FIXES) => rows.map(([sym, name, syns, commons]) => [sym, name, syns, commons.filter((c) => !(data.names_other_drop?.[sym] ?? []).includes(c))]);
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const root = process.env.DATA_ROOT ?? path.join(os.homedir(), "Hackathons/_data/cracklehacks");
@@ -82,7 +96,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const core = new Set(taxa.map((t) => t.usda_symbol));
   const sorted = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
   fs.writeFileSync(live("bundle.json"), JSON.stringify({ ...bundle, taxa, entries, missing_lists: sorted({ ...bundle.missing_lists, ...AUDIT_FIXES.missing_lists }) }));
-  fs.writeFileSync(live("names_other.json"), JSON.stringify(read(live("names_other.json")).filter(([s]) => !core.has(s))));
+  fs.writeFileSync(live("names_other.json"), JSON.stringify(fixNamesOther(read(live("names_other.json")).filter(([s]) => !core.has(s)))));
   fs.writeFileSync(live("swaps_by_state.json"), JSON.stringify(sorted(swaps)));
   console.log(`${added.length} rows added; now ${taxa.length} plants, ${entries.length} rows, ${listed.size} listed`);
 }
