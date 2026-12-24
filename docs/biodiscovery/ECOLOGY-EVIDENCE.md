@@ -9,7 +9,7 @@ separate passes that agreed. That tool returns short pieces of the page, so for 
 
 ## The short version
 
-1. **Listed plants are easy to buy.** 61% of 1,285 invasive plant species were still for sale in the US (source 1), and more than 500
+1. **Many listed plants are still for sale.** 61% of 1,285 invasive plant species were still for sale in the US (source 1), and more than 500
    were on online auction sites worldwide (source 5).
 2. **Plants are sold close to where they already invade.** About half of 89 invasive plants were sold by a nursery within 21 km of a
    recorded invasion (source 2).
@@ -17,7 +17,7 @@ separate passes that agreed. That tool returns short pieces of the page, so for 
 4. **The rules stop at the state line.** States regulate 0 to 162 plants each and neighbors share 16.8% on average (source 4). Inside the US, a federal permit is needed only for plants on the federal list (source 7). Minnesota says most online sellers of species that could be invasive there are out of state (source 8).
 5. **A label changed what people would pay in one experiment.** They were willing to pay $1.01 to $1.66 less on average for a plant labeled invasive (source 6).
 
-So the listing is where the buyer picks the plant, often from a seller in another state. Some shop pages say which states they won't ship to; I didn't find a study that checked how often. Bad Seed reads the plant name on the listing and checks it against the buyer's own state lists.
+So the listing is where the buyer picks the plant, often from a seller in another state. Some shop pages say which states they won't ship to: 64 of the 74 I read for my shop check did (`public/data/audit-public.json`: 74 pages, 10 with no state list). I didn't find a study that checked this. Bad Seed reads the plant name on the listing and checks it against the buyer's own state lists.
 
 ## What none of these show
 

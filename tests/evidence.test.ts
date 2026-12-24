@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
+import { AUDIT } from "../lib/audit";
 import { EVIDENCE, EVIDENCE_OPENED } from "../lib/evidence";
 
 const doc = fs.readFileSync("docs/biodiscovery/ECOLOGY-EVIDENCE.md", "utf8").replace(/\s+/g, " ");
@@ -30,6 +31,12 @@ describe("the studies on /method", () => {
     expect(page).toContain('id="evidence"');
     expect(page).toContain("None of these tested a warning on an online shop page");
     expect(page).toContain("None shows that a sale caused an invasion");
+  });
+  it("the count of pages with a state list is the audit's own count, in the page and in the notes", () => {
+    expect(AUDIT.withStateList).toBe(64);
+    expect(page).toContain("{AUDIT.withStateList} of the {AUDIT.of} I read for");
+    expect(doc).toContain(`${AUDIT.withStateList} of the ${AUDIT.of} I read for my shop check did`);
+    expect(page).not.toContain("Listed plants are easy to buy");
   });
   it("no line says a sale causes an invasion", () => {
     for (const e of EVIDENCE) expect(e.shows).not.toMatch(/\bcauses?\b|\bleads? to\b|\bproves?\b/i);

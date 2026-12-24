@@ -102,7 +102,7 @@ about medical trials; I use it only for that one idea.
 1. On Dec 20 2026, at 3 of the 6 shops I read, at least one product page left open a state where selling that plant is banned.
 2. Sellers already block a lot of it: 32 of 74 pages (43%) block every state whose law list names the plant.
 3. 21 of 74 pages are open in a state whose law list names the plant but where selling it is still legal. The shop's state list does not stop
-   those, so a warning can help there. I did not test checkout.
+   those, so a warning could help there. Nobody has tested that, and I did not test checkout.
 
 ## What it cannot say
 1. A rate for all online plant shops. I picked six.
