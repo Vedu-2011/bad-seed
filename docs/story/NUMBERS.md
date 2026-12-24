@@ -18,7 +18,7 @@ Run it from the repo root after any change to the data or the write-ups. `TESTS`
 ```sh
 sed -n '/^```python$/,/^```$/p' docs/story/NUMBERS.md | sed '1d;$d' > /tmp/recount.py
 npx next start -p 3061 &   # after npm run build
-BASE=http://localhost:3061 TESTS=825 python3 /tmp/recount.py
+BASE=http://localhost:3061 TESTS=830 python3 /tmp/recount.py
 ```
 
 ```python
@@ -145,7 +145,7 @@ research MN 6 of 62 sellers 4 low None | strict 2 loose 14
 research CA 3 of 175 sellers 2 low None | strict 1 loose 8
 research OR 3 of 133 sellers 2 low 1 | strict 1 loose 16
 research WA 4 of 132 sellers 4 low 3 | strict 3 loose 14
-research sellers 19 skipped 87 rows 500 | tests in this run 825
+research sellers 19 skipped 87 rows 500 | tests in this run 830
 audit finds sold out when read 5
 
 ok        results table, reader set 1: 67 / 57 / 75 / 15 / 9 / 23 / 18 in 1 places (DEVPOST.md)
@@ -225,7 +225,7 @@ mismatches: 0
 | N13 | **48** states and D.C. with native-swap lists (was 45), **1,928** (was 1,768) plant-and-state swap lists | How I built it | `public-data/live/swaps_by_state.json` | probe: key count 45, sum of per-state plant counts 1768 (FACTS F06, F07). Rechecked Dec 23 after ash and elm came out: same counts. ck1 080 added 40 each for AR, CO, DC and KS. Most flagged plants have no swap: in California 13 of the 533 do; over all places about 8% of plant-and-place pairs (rough count, ck1 140; don't publish the percent) |
 | N14 | **50** plants pasted at once | What it does | `lib/check.ts` → `MAX_LINES` | FACTS F45 |
 | N15 | I checked the Terms of **10** shops: **4** forbid bots, **2** wouldn't load (so 8 were read) | Challenges | `~/Hackathons/_data/cracklehacks/private-prep/SELLER-TERMS.md` (moved out of the repo) | FACTS F40–F42 The notes name shops, so they can't be linked or put in this repo |
-| N16 | **More than 550** automated tests (825 counted Dec 23, ck7 030; was 738, 737, 719, 560, 559, 553, 445, 305, 225) · 161 in the Dec 22 video script · 122 in older drafts | How I built it, judge's map, video S10 | `tests/*.test.ts` | `npx vitest run` on next, Dec 23 2026 (ck1 070): 20 files, 200 passed. After ck1 080: 21 files, 225 tests. After ck1 100 (all branches together, Dec 23): 25 files, 305 tests. On next @ b1bd488 (ck6 085, Dec 23): 29 files, 445 tests. On next @ af8dcb0 (ck1 140, Dec 23): 35 files, 553 tests. On `ck2-judge-bundle` (ck2 200, Dec 23): 36 files, 559 tests. The words say "more than 550" so they stay true when more tests are added. `video/narration.json` says it too since ck2 200 |
+| N16 | **More than 550** automated tests (830 counted Dec 23, ck7 030; was 738, 737, 719, 560, 559, 553, 445, 305, 225) · 161 in the Dec 22 video script · 122 in older drafts | How I built it, judge's map, video S10 | `tests/*.test.ts` | `npx vitest run` on next, Dec 23 2026 (ck1 070): 20 files, 200 passed. After ck1 080: 21 files, 225 tests. After ck1 100 (all branches together, Dec 23): 25 files, 305 tests. On next @ b1bd488 (ck6 085, Dec 23): 29 files, 445 tests. On next @ af8dcb0 (ck1 140, Dec 23): 35 files, 553 tests. On `ck2-judge-bundle` (ck2 200, Dec 23): 36 files, 559 tests. The words say "more than 550" so they stay true when more tests are added. `video/narration.json` says it too since ck2 200 |
 | N17 | **18 months** (Dr. Huebner's study) | The app's Fix my cart card (`lib/swap-notes.ts`); no longer in the write-up | `docs/experts/EXPERTS.md` | her exact words, quoted in context |
 | N18 | **61%** of **1,285** invasive plants still sold, **1,330** sellers (Beaury et al. 2021) | Inspiration | cited paper, link opened by ck6 research step (see RUBRIC.md "Citations") | from the paper's abstract; see the citation note for the exact sentence |
 | N19 | **Dec 20 to 23, 2026** lists checked (was Dec 20; 8 lists were added Dec 23). The site footer prints the newest day, Dec 23. California's 4 lists are all Dec 20, so the 533 at the start of the video keeps Dec 20 | What it does, video | `public-data/live/bundle.json` → `read_on` on each row: 2026-12-20 for 77 lists, 2026-12-23 for the other 8 and for 20 rows of Wisconsin's | the recount script above |

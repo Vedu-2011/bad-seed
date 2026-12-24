@@ -21,6 +21,18 @@ Updated Wed Dec 23 2026 (ck1 job 500, on top of ck2 job 200). Nothing here has b
 `ck2-mobile`, `ck2-judge-bundle` and `shipped-reader` are now in next. Not in next: `ck8-store` (ck8), `ck3-research-3`
 and `ck3-titles-test` (ck3). If next gets any more code, run the gate again.
 
+## Gate, run for ck7 job 030 (branch data-fixes)
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| Extension build, typecheck, `next build` | PASS | |
+| Tests | PASS | 830 of 830 tests, 40 files. The Mac was very busy (load over 100), so 20 files had to run again alone: the test compiler was stopped in all 20, and in `extension/pages` two speed tests also went over their limit. All passed. No test or limit was changed |
+| Smoke, 375 and 1440 | PASS | `/`, `/audit`, `/data`, `/method`, `/extension`, one plant page |
+| Number recount, docs and served pages | PASS | 0 mismatches |
+| Fresh Claude reviewer on every data change | DONE | Nine findings, all fixed after the review |
+
+Not run for this one: axe, the real extension in a headed browser, the real-title test, Codex review.
+
 ## Gate, run for ck2 job 210 (on top of ae71e17)
 
 | Check | Result | Notes |
@@ -88,7 +100,7 @@ Counted again from the files on Dec 23, not copied from other docs.
 | Name test, set 1 (the shop audit's name reader, not the matcher in the app; see the ck6 140 handoff): 67 right, 15 wrong, 18 can't tell (rules, and with AI) | `public/benchmark/resolver-heldout.json`, `resolver-ai-heldout.json` (run earlier, not rerun after the job 130 name fixes) |
 | Name test, set 2: rules 88 / 0 / 12, with AI 89 / 0 / 11 | `resolver-frozen-sealed-v2.json`, `resolver-ai-sealed-v2.json` (same) |
 | /data: Minnesota 6 of 62 plants, 4 sellers; California 3 of 175, 2 sellers; Oregon 1 to 3 of 133; Washington 3 to 4 of 132 | `data/research/stats.json` |
-| 825 tests | the ck7 030 run |
+| 830 tests | the ck7 030 run |
 
 ## Findings from job 120
 
