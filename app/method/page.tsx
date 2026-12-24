@@ -92,6 +92,15 @@ export default function Method() {
         <li><strong>Named exemptions</strong>: if a list exempts a variety by name, like Pennsylvania's ‘Fine Line’ buckthorn, and your listing names it, that row doesn't count.</li>
       </ul>
 
+      <h2 id="count">Where the {split.own + split.federalOnly} comes from</h2>
+      <p>The home page counts the plants on a noxious or invasive plant list in California:</p>
+      <div className={s.count}>
+        <p><strong>{split.own}</strong> <span>are on California's own lists.</span></p>
+        <p><strong>+ {split.federalOnly}</strong> <span>more count because of the federal list.</span></p>
+        <p className={s.total}><strong>{split.own + split.federalOnly}</strong> <span>in all.</span></p>
+      </div>
+      <p>I left out {split.watchOnly} plants that are only named on a watch list. <a href="/#my-list">Not in California? Pick your state</a>.</p>
+
       <h2 id="accuracy">How often I read the name right</h2>
       <p>Two programs read plant names here. One is in the paste box and the extension, the parts you use. The other did my shop audit. I tested both on made-up shop titles, {appSet1.paste_box.total} in each set. I also tested the paste box and the extension on {real.app_reader.total} real ones.</p>
 

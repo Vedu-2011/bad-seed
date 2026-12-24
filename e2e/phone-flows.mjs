@@ -13,7 +13,7 @@ const measure = () => {
   const W = document.documentElement.clientWidth /* not innerWidth: a phone browser widens that to fit content that is too wide */, o = { sideways: document.documentElement.scrollWidth - W, off: [], cut: [], small: [], overlap: [], finger: [], invisible: [] };
   const seen = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 1 && r.height > 1 && c.visibility !== "hidden" && c.clip === "auto" && e.checkVisibility({ opacityProperty: false }) && !e.closest('[aria-hidden="true"]'); };
   const name = (e) => `${e.tagName.toLowerCase()} "${(e.textContent.trim() || e.name || e.id || "").replace(/\s+/g, " ").slice(0, 42)}"`;
-  const where = (e) => (e.closest("#bad-seed-card") ? "card" : e.closest("header.top") ? "menu" : e.closest("footer") ? "footer" : "page");
+  const where = (e) => (e.closest("#bad-seed-card") ? "card" : e.closest("header.top,header.hm-top") ? "menu" : e.closest("footer") ? "footer" : "page");
   for (const e of document.querySelectorAll("body *")) {
     if (["SCRIPT", "STYLE", "OPTION"].includes(e.tagName) || !seen(e)) continue;
     if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
@@ -56,15 +56,18 @@ async function phone(b, w) {
   // Tab from the top must go down the page, and every stop must show a ring.
   async function tabs(name) {
     await p.evaluate(() => { scrollTo(0, 0); const s = document.createElement("i"); s.tabIndex = -1; document.body.prepend(s); s.focus({ preventScroll: true }); }); const stops = [];
-    for (let i = 0; i < 90; i++) { await p.keyboard.press("Tab"); const s = await p.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return null; const r = e.getBoundingClientRect(), c = getComputedStyle(e); const card = e.closest("#bad-seed-card"); return { id: (e.textContent || e.name || "").trim().slice(0, 30), y: Math.round(card ? r.top + card.scrollTop : r.top + scrollY), zone: card ? 2 : e.closest("header.top") ? 0 : 1, sticky: !!card && e.matches("#bad-seed-size, #bad-seed-size + button"), ring: c.outlineStyle !== "none" && parseFloat(c.outlineWidth) >= 1 }; }); if (!s) break; if (stops.length > 1 && s.id === stops[0].id && s.zone === stops[0].zone && s.y === stops[0].y) break; stops.push(s); }
+    for (let i = 0; i < 90; i++) { await p.keyboard.press("Tab"); const s = await p.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return null; const r = e.getBoundingClientRect(), c = getComputedStyle(e); const card = e.closest("#bad-seed-card"); return { id: (e.textContent || e.name || "").trim().slice(0, 30), y: Math.round(card ? r.top + card.scrollTop : r.top + scrollY), zone: card ? 2 : e.closest("header.top,header.hm-top") ? 0 : 1, sticky: !!card && e.matches("#bad-seed-size, #bad-seed-size + button"), ring: c.outlineStyle !== "none" && parseFloat(c.outlineWidth) >= 1 }; }); if (!s) break; if (stops.length > 1 && s.id === stops[0].id && s.zone === stops[0].zone && s.y === stops[0].y) break; stops.push(s); }
     const problems = []; stops.forEach((s, i) => { const q = stops[i - 1]; if (q && (s.zone < q.zone || (s.zone === q.zone && s.zone && !s.sticky && !q.sticky && s.y < q.y - 14))) problems.push(`TAB jumps up: "${q.id}" then "${s.id}"`); if (!s.ring) problems.push(`NO RING "${s.id}"`); });
     if (stops.length < 5) problems.push(`TAB only reached ${stops.length} stops`); results.push({ w, name: `tab order: ${name}`, problems, stops: stops.length });
   }
   const tap = async (l) => { await l.scrollIntoViewIfNeeded(); await l.tap(); }; const see = (l) => l.waitFor({ state: "visible" }); const open = (u) => () => p.goto(BASE + u, { waitUntil: "load" });
   const card = p.locator("#bad-seed-card"), btn = (name, root = p) => root.getByRole("button", { name, exact: true }).first();
 
-  await stop("home", open("/"), () => see(btn("Check this plant")));
-  await stop("answer", async () => { const f = p.locator(".hm-one input[name=list]"); await f.tap(); await f.fill("Tree of heaven"); await tap(btn("Check this plant")); await p.waitForURL(/\/result/, { waitUntil: "load" }); }, () => see(p.getByText("On California's noxious weed list").first()));
+  await stop("home", open("/"), () => see(p.getByRole("link", { name: "Try a sample garden" })));
+  await tabs("home page");
+  await stop("sample-garden", () => tap(p.getByRole("link", { name: "Try a sample garden" })), () => see(p.locator("#sample .hm-rows li").last()));
+  await stop("own-list", () => tap(p.getByRole("link", { name: "Check my own list" })), () => see(btn("Check my plants")));
+  await stop("answer", async () => { const f = p.locator("#my-list textarea[name=list]"); await f.tap(); await f.fill("Tree of heaven"); await tap(btn("Check my plants")); await p.waitForURL(/\/result/, { waitUntil: "load" }); }, () => see(p.getByText("On California's noxious weed list").first()));
   await stop("fix-my-cart", () => tap(btn("Fix my cart")), () => see(p.getByRole("region", { name: "Your new list" })));
   await stop("report-draft", () => tap(p.locator("summary", { hasText: "Report this listing" }).first()), () => see(btn("Copy draft")));
   await tabs("answer with the report open");

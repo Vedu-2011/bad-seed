@@ -175,7 +175,7 @@ the app only says "banned" once the rule's exact line is in its data. `/audit` a
 | Claude Code wrote most of the code, in several parallel lanes | D112, D211-212 | README.md:147; the merge commits in `git log --merges` | PROVEN |
 | Codex did code reviews, some data scripts and tests | D112, D212 | README.md:148 says the same. The old wording left out the scripts and tests | PROVEN |
 | I designed the app, chose the rules and checked the results | D111 | README.md:147 says the same. It's a personal statement, so no file can prove it. Fine to keep | NO PROOF |
-| Built with: Next.js 16, React 19, Zod, esbuild, Vitest, three.js, GSAP, Lenis, Manifest V3 | D209-210 | `package.json:14-29`; `extension/manifest.json:2` | PROVEN |
+| Built with: Next.js 16, React 19, Zod, esbuild, Vitest, Manifest V3 | D209-210 | `package.json:14-29`; `extension/manifest.json:2` | PROVEN |
 | Python for data and audit scripts | D210 | README.md:145; `scripts/benchmark/score.py`. The audit scripts are outside this repo (D105 says so) | PROVEN |
 | Site, demo shop, method, audit, zip and code links open | D27, D35, D39, D48-50, D215-221 | All answered 200 on Dec 23, `/data` too (job ck8 020). The live build is `main` at `af8dcb0`, older than `next` | PROVEN |
 | The write-up's three pictures load | D23, D83, D127 | They link to `main`. All three answered 200 on Dec 23 (job ck8 020) | PROVEN |

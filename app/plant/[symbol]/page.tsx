@@ -36,7 +36,7 @@ export default async function Plant({ params }: { params: Promise<{ symbol: stri
         : <p>{entries.length === 1 ? "1 list names it" : `${entries.length} list rows name it`}, in {states.size === 1 ? "1 place" : `${states.size} places`} (the federal list counts as one).</p>}
       <p>Lists that name a whole group, like a genus, show on your check, not here.</p>
       <ul className={`${s.rows} ${s.onField}`}>{entries.map((e, i) => <EntryRow e={e} key={i} />)}</ul>
-      <p><Link className={s.tap} href="/">Check a list</Link></p>
+      <p><a className={s.tap} href="/#my-list">Check a list</a></p>
     </>
   );
 }

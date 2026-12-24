@@ -1,6 +1,25 @@
 # DESIGN — Bad Seed
 
-## Home page, round 5 (Dec 23 2026, branch `redesign-hero`) — this section wins over the older notes below
+## Home page, round 6 (Dec 24 2026, branch `look-draft`) — this section wins over everything below
+Vedhanth approved a static draft of this page on Dec 24. The page is that draft with real answers in it, section by section:
+hero (shop card with the red stamp) → sample garden or paste box (`#check`) → law or advice (`#lists`) → native swap → extension bar → footer.
+
+| What | Where |
+|---|---|
+| Page, styles, data for it | `app/page.tsx`, `app/home.css` (everything under `.home`), `app/home-data.ts` |
+| The two buttons, and the paste box | `components/design/CheckActions.tsx`, `components/design/Hero.tsx` |
+| Menu and footer of every other page | `components/design/SiteFrame.tsx` (home has its own) |
+| Compare the page with the draft | `scripts/draft-shots.mjs`, then `scripts/draft-diff.py` |
+
+- Colors: green `#123a28`, cream `#f6efdc`, gold `#f2c230`, law red `#d03d25`. The draft's red was `#d9442b`; white words on it were 4.4 to 1, now 4.8 to 1.
+- Fonts: Anton for headlines, Hanken Grotesk for the rest, both served from `public/design/fonts/`. The other pages keep Bricolage Grotesque.
+- One panel, two faces: `#my-list` in the address shows the paste box, anything else shows the sample answers. It is CSS (`:target`), so Back works and so does a browser without JavaScript.
+- No number, answer, list name, date or swap is typed in the page. `app/home-data.ts` runs the real check. No drawing of a real swap = no swap section.
+- Motion: the stamp pops in once and the sample rows come in one after another. Nothing follows the scroll. Reduced motion shows both at rest.
+
+## Home page, round 5 (Dec 23 2026, branch `redesign-hero`) — no longer on the site
+The plate and picture sources below still hold. The files it names are still in the repo but nothing loads them.
+
 **First screen:** the menu, one two-tone headline that fills the width (number in gold, computed from the data), a 3D seed pod with
 one cracked seed, and a one-line plant input. Nothing else.
 **Then, on scroll:** (1) what the number means, words filling in, plus one real record; (2) one pinned scene with the app's three steps:

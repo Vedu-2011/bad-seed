@@ -357,7 +357,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 229 | 238 | Dr. Bethany Bradley (University of Massachusetts Amherst) told me to also check the states next door. | `docs/experts/EXPERTS.md`: permission YES; `lib/experts.ts:65` | kept |
 | 230 | 239 | `/method` says plainly that neither is built yet. | `tests/experts.test.ts:47` | kept |
 | 231 | 241 | ## Built with | Heading or label, no claim | kept |
-| 232 | 242 | TypeScript · Next.js 16 · React 19 · Zod · Chrome Extension (Manifest V3) · esbuild · Vitest · three.js, GSAP and Lenis (home page motion) · Python (data and audit scripts) · Vercel · USDA PLANTS Database · 7 CFR 360.200 federal noxious weed list · state noxious weed laws and state invasive-plant council lists for 48 states and Washington, D.C. (each one linked in the README) · Claude Code (built most of the code from my plans) · OpenAI Codex (code reviews, some data scripts and tests) | `package.json`; `README.md`; `public-data/live/bundle.json` | kept |
+| 232 | 242 | TypeScript · Next.js 16 · React 19 · Zod · Chrome Extension (Manifest V3) · esbuild · Vitest · Python (data and audit scripts) · Vercel · USDA PLANTS Database · 7 CFR 360.200 federal noxious weed list · state noxious weed laws and state invasive-plant council lists for 48 states and Washington, D.C. (each one linked in the README) · Claude Code (built most of the code from my plans) · OpenAI Codex (code reviews, some data scripts and tests) | `package.json`; `README.md`; `public-data/live/bundle.json` | kept |
 | 233 | 247 | ## Links | Heading or label, no claim | kept |
 | 234 | 248 | Site: https://bad-seed.vercel.app | Link; site opened Dec 23 | kept |
 | 235 | 249 | Demo shop (made up, not a real store): https://bad-seed.vercel.app/demo-shop | Link; site opened Dec 23 | kept |
@@ -425,7 +425,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 139 | 151 | ## License | Heading or label, no claim | kept |
 | 140 | 152 | The code is under the [MIT License](LICENSE). | `LICENSE` | kept |
 | 141 | 152 | The listing data in `data/research/` is under [CC BY 4.0](data/research/LICENSE-DATA.md). | `data/research/LICENSE-DATA.md` | kept |
-| 142 | 153 | Not mine: the fonts Bricolage Grotesque and Hanken Grotesk (SIL Open Font License, texts in `public/design/fonts/`), the old plant pictures (public domain, sources in `docs/DESIGN.md`), plant names from the USDA PLANTS database, and the words of the official lists. | Font licences in `public/design/fonts`; sources named in the line | kept |
+| 142 | 153 | Not mine: the fonts Anton, Bricolage Grotesque and Hanken Grotesk (SIL Open Font License, texts in `public/design/fonts/`), the old plant pictures (public domain, sources in `docs/DESIGN.md`), plant names from the USDA PLANTS database, and the words of the official lists. | Font licences in `public/design/fonts`; sources named in the line | kept |
 
 ## /method, line by line
 

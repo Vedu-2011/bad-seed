@@ -1,152 +1,133 @@
+import type { Metadata } from "next";
+import { preload } from "react-dom";
 import { CheckForm } from "@/components/design/Hero";
-import { SeedCard, SeedCardStyles } from "@/components/design/SeedCard";
-import { HomeMotion, INTRO_WAIT_SCRIPT } from "@/components/motion/HomeMotion";
-import { PodStage } from "@/components/motion/PodStage";
-import { DEMO_PLANTS, SAMPLE_PRICE } from "@/lib/demo-shop";
-import { homeData } from "./home-data";
+import { OwnListLink, SampleLink } from "@/components/design/CheckActions";
+import { SAMPLE_PRICE } from "@/lib/demo-shop";
+import { SAMPLE_GARDEN, homeData, resultHref } from "./home-data";
 import "./home.css";
 
-const SAMPLE_LIST = "Burning bush\nButterfly bush 3 Gal.\nCalifornia poppy\nScotch broom";
-const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+export const metadata: Metadata = {
+  title: "Bad Seed — catch the bad plant before you buy it",
+  description: "Paste your plant list, or open a shop's plant page, and see which ones are on your state's noxious or invasive lists.",
+};
 
-/* Plain <a> links on this page on purpose: a full page load clears the demo card and the scroll scenes. */
+const Arrow = () => <span aria-hidden="true">→</span>;
+
+/* Plain <a> links on this page on purpose: a full page load clears the demo card, and :target needs a real address change. */
 export default function Home() {
+  for (const f of ["anton-latin", "hanken-latin"]) preload(`/design/fonts/${f}.woff2`, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   const h = homeData();
-  const n = h.total.toLocaleString("en-US");
-  const shopPlant = DEMO_PLANTS.find((p) => p.name.toLowerCase().startsWith(h.demo.plant.toLowerCase())) ?? DEMO_PLANTS[0];
+  const { demo, swap } = h;
   return (
-    <div className="bleed home">
-      <script dangerouslySetInnerHTML={{ __html: INTRO_WAIT_SCRIPT }} />
-      <div className="hm-sheet" aria-hidden="true"><span>Bad Seed</span></div>
-
-      {/* 1. The headline, and one way in */}
-      <section className="hm-hero" aria-labelledby="hero-claim">
-        <h1 id="hero-claim">
-          <span className="sr-only">{n} plants are on a noxious or invasive plant list in {h.stateName}.</span>
-          <span className="hm-num" aria-hidden="true" data-count={h.total}>{n}</span>
-          <span className="hm-lines-wide" aria-hidden="true">
-            <span data-line>plants are on a noxious or</span>
-            <span data-line>invasive plant list in {h.stateName}.</span>
-          </span>
-          <span className="hm-lines-phone" aria-hidden="true">
-            <span data-line>plants are on a</span>
-            <span data-line>noxious or invasive</span>
-            <span data-line>plant list in</span>
-            <span data-line>{h.stateName}.</span>
-          </span>
-        </h1>
-        <div className="hm-pod" data-pod-slot="hero" aria-hidden="true">
-          <img className="hm-pod-still" src="/clips/pod.webp" alt="" width={1500} height={780} fetchPriority="high" />
+    <div className="home">
+      <header className="hm-top">
+        <div className="hm-w">
+          <nav aria-label="Main">
+            <a className="hm-logo" href="/"><i aria-hidden="true" />Bad Seed</a>
+            <div className="hm-links"><a href="#check">Check a list</a><a href="#lists">How it decides</a><a href="/extension">Get the extension</a></div>
+          </nav>
         </div>
-        <form className="hm-one" action="/result" method="get">
-          <input type="hidden" name="state" value={h.state} />
-          <input name="list" aria-label={`A plant to check in ${h.stateName}`} defaultValue={h.demo.plant} required spellCheck={false} autoComplete="off" />
-          <button type="submit" data-magnetic>Check this plant</button>
-        </form>
-      </section>
+      </header>
 
-      {/* 2. What the number means, and one real record */}
-      <section className="hm-say" aria-label="What the number means">
-        <p className="hm-big" data-fill="paper">
-          {/* one string on purpose: split text nodes let a phone break the line inside "California's" */}
-          {`${h.own} are on ${h.stateName}'s own lists. ${h.federalOnly} more count because of the federal list. Some of those lists are `}
-          <span className="hm-mark is-law">law.</span> Some are <span className="hm-mark is-advice">advice.</span>{` I tell you which. I left out ${h.watchOnly} plants that are only named on a watch list.`}
-        </p>
-        <div className="hm-proof">
-          <div className="hm-seed" data-seed-slot aria-hidden="true">
-            <img className="hm-seed-still" src="/clips/seed.webp" alt="" width={420} height={420} loading="lazy" />
-          </div>
-          <article className="hm-record" data-tilt>
-            {h.demo.plate && <img src={`/clips/plates/${h.demo.plate}.webp`} alt={`Drawing of ${h.demo.plant} with its flowers and seed pods`} width={600} height={800} loading="lazy" />}
+      <main>
+        <section className="bleed hm-hero" aria-labelledby="hero-h">
+          <div className="hm-w hm-hgrid">
             <div>
-              <h2>{h.demo.plant} is one of the {n}.</h2>
-              <p>{h.demo.reason}</p>
-              {h.demo.source && <p><a href={h.demo.source.source_url} target="_blank" rel="noreferrer">{h.demo.source.list_name}</a></p>}
-              <p>I checked it {h.checkedOn}{h.isSample ? " (SAMPLE data)" : ""}. <a href="/method#sources">How I got this</a></p>
-              <p><a href="#check">Not in {h.stateName}? Pick your state</a></p>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      {/* 3. What the app does, in three steps */}
-      <section className="hm-act" data-pin aria-labelledby="onshop-h">
-        <SeedCardStyles />
-        <h2 id="onshop-h" className="sr-only">Shopping instead of pasting?</h2>
-        <ol className="hm-steps">
-          <li data-step>
-            <div className="hm-step-text">
-              <h3>Shopping instead of pasting?</h3>
-              <p>Open a plant page at a shop and click the icon.</p>
-            </div>
-            <div className="hm-panel hm-shop" data-panel>
-              <p className="hm-shop-name">Demo Garden Shop <span>made up, not a real store</span></p>
-              {h.demo.plate && <img src={`/clips/plates/${h.demo.plate}.webp`} alt="" width={600} height={800} loading="lazy" />}
-              <div>
-                <p className="hm-shop-plant">{shopPlant.name}</p>
-                <p>{shopPlant.price} ({SAMPLE_PRICE})</p>
+              <h1 id="hero-h">Catch the <em>bad plant</em> before you buy it.</h1>
+              <p className="hm-lede">Paste your plant list, or open a shop's plant page, and see which ones are on your state's noxious or invasive lists.</p>
+              <p className="hm-fact"><b>{h.total.toLocaleString("en-US")}</b> plants are on a noxious or invasive plant list in {h.stateName}.</p>
+              <div className="hm-btns">
+                <SampleLink className="hm-btn">Try a sample garden <Arrow /></SampleLink>
+                <a className="hm-tl" href="/extension">Get the Chrome extension</a>
               </div>
             </div>
-          </li>
-          <li data-step>
-            <div className="hm-step-text">
-              <h3>The answer shows up on the page.</h3>
-              <p>A card like this names the list and says if it is law or advice.</p>
+            <div>
+              <div className="hm-stage">
+                <div className="hm-shop">
+                  <p className="hm-bar"><span>Demo Garden Shop</span><span>made-up store</span></p>
+                  <img src={demo.img} alt={`Botanical drawing of ${demo.plant}`} width={600} height={800} fetchPriority="high" />
+                  <div className="hm-buy"><b>{demo.name}</b><small>{demo.price} · {SAMPLE_PRICE}</small><span className="hm-add" aria-hidden="true">Add to cart</span></div>
+                </div>
+                <div className="hm-stamp">
+                  <p className="hm-from"><i aria-hidden="true" />Bad Seed</p>
+                  <p className="hm-name">{demo.plant}</p>
+                  <p className="hm-chip"><span aria-hidden="true">{demo.icon}</span> {demo.headline}</p>
+                  {demo.source && <p className="hm-src">Source: {demo.source.name} · read {demo.source.readOn}</p>}
+                </div>
+              </div>
+              <p className="hm-cap">My Chrome extension on a <a href={`/demo-shop/${demo.slug}`}>made-up shop page</a>. Drawing: {demo.credit.replace(" (public domain)", "")}.</p>
             </div>
-            <div className="hm-panel hm-card" data-panel>
-              <SeedCard kind={h.demo.kind} plant={h.demo.plant} headline={h.demo.headline} reason={h.demo.reason} notes={h.demo.notes} sample={h.isSample} />
-            </div>
-          </li>
-          <li data-step>
-            <div className="hm-step-text">
-              <h3>Then plant a native one.</h3>
-              <p>Paste your list and I swap each plant I flag for one USDA lists as native to your state, when I have one.</p>
-            </div>
-            <div className="hm-panel hm-swap" data-panel>
-              <p><s>{h.demo.plant}</s></p>
-              <ul>{h.demo.swaps.map((s) => <li key={s.symbol}><a href={s.url} target="_blank" rel="noreferrer">{cap(s.common)}</a></li>)}</ul>
-              <p className="hm-swap-note">Native to {h.stateName}, from USDA PLANTS</p>
-            </div>
-          </li>
-        </ol>
-        <p className="row hm-act-go">
-          <a className="btn" href="/extension" data-magnetic>Get the extension</a>
-          <a className="btn alt" href="/demo-shop">Try the demo shop</a>
-        </p>
-        <div className="hm-pod hm-pod-pin" data-pod-slot="pin" aria-hidden="true">
-          <img className="hm-pod-still" src="/clips/pod.webp" alt="" width={1500} height={780} loading="lazy" />
-        </div>
-      </section>
+          </div>
+        </section>
 
-      {/* 4. Real answers, as seed packets */}
-      <section className="hm-row" data-row aria-labelledby="row-h">
-        <h2 id="row-h" data-fill="field">{COUNT_WORDS[h.packets.length]} pretty plants. Every one is on a list.</h2>
-        <div className="hm-row-view" data-row-view>
-          <ul className="hm-row-track" data-row-track>
-            {h.packets.map((p) => (
-              <li key={p.file}>
-                <a className="hm-packet" href={p.href} data-tilt>
-                  <img src={`/clips/plates/${p.file}.webp`} alt="" width={600} height={800} loading="lazy" />
-                  <span className="hm-packet-name">{p.name}</span>
-                  <span className={`hm-packet-says ${p.law ? "is-law" : "is-advice"}`}>{p.words}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p className="hm-credit">Plant drawings: Otto Wilhelm Thomé, 1885, public domain.</p>
-      </section>
+        <section className="bleed hm-sec" id="check" aria-labelledby="check-h">
+          <div className="hm-w hm-two">
+            <div>
+              <p className="hm-eyebrow">Try it</p>
+              <h2 id="check-h">Paste a list. Every plant gets an answer.</h2>
+              <p className="hm-sub">Each plant gets one of three answers: on a law list, on an advice list, or not listed. Every answer names its source.</p>
+              <div className="hm-btns"><OwnListLink className="hm-btn is-dark">Check my own list <Arrow /></OwnListLink></div>
+            </div>
+            <div className="hm-tool">
+              <div id="sample">
+                <ul className="hm-rows" aria-label={`A sample garden, checked in ${h.stateName}`}>
+                  {h.sample.map((r) => (
+                    <li key={r.name}><div><b>{r.name}</b><small>{r.why}</small></div><span className={`hm-v is-${r.tone}`}>{r.says}</span></li>
+                  ))}
+                </ul>
+                <p className="hm-full"><a href={resultHref(SAMPLE_GARDEN)}>See the full answers <Arrow /></a></p>
+              </div>
+              <div id="my-list"><CheckForm stats={h.stats} defaultState={h.state} isSample={h.isSample} /></div>
+            </div>
+          </div>
+        </section>
 
-      {/* 5. The whole list */}
-      <section className="hm-close" id="check" aria-labelledby="close-h">
-        <span className="hm-word" data-bgword aria-hidden="true">plant</span>
-        <h2 id="close-h" data-close>Check before you plant.</h2>
-        <CheckForm stats={h.stats} defaultState={h.state} defaultList={SAMPLE_LIST} isSample={h.isSample} />
-      </section>
+        <section className="bleed hm-sec hm-band" id="lists" aria-labelledby="lists-h">
+          <div className="hm-w">
+            <div className="hm-two hm-lead">
+              <div><p className="hm-eyebrow">How it decides</p><h2 id="lists-h">Law or advice? It tells you which.</h2></div>
+              <p className="hm-sub">Every answer shows the exact list, how the plant is written there, and the day I read it.</p>
+            </div>
+            <div className="hm-cards">
+              <div className="hm-c">
+                <div className="hm-t"><h3>Noxious weed lists</h3><span className="hm-v is-law">Law</span></div>
+                <p>State and federal lists with legal effect.{h.lawList && ` In ${h.stateName}: ${h.lawList.name}.`}</p>
+                {h.lawList && <a href={h.lawList.url} target="_blank" rel="noreferrer">See the list<span className="sr-only">: {h.lawList.name}</span> <Arrow /></a>}
+              </div>
+              <div className="hm-c">
+                <div className="hm-t"><h3>Invasive plant lists</h3><span className="hm-v is-adv">Advice</span></div>
+                <p>Expert lists that warn, without a legal ban.{h.adviceList && ` In ${h.stateName}: the ${h.adviceList.name}.`}</p>
+                {h.adviceList && <a href={h.adviceList.url} target="_blank" rel="noreferrer">See the list<span className="sr-only">: {h.adviceList.name}</span> <Arrow /></a>}
+              </div>
+            </div>
+          </div>
+        </section>
 
-      <PodStage />
-      <HomeMotion />
+        {swap && (
+          <section className="bleed hm-sec" aria-labelledby="swap-h">
+            <div className="hm-w hm-two">
+              <div><p className="hm-eyebrow">Then</p><h2 id="swap-h">Plant a native one instead.</h2><p className="hm-sub">When it has one, it suggests a native plant for your state to grow instead.</p></div>
+              <div className="hm-swap">
+                <div className="hm-plant"><img src={demo.img} alt={`${demo.plant} drawing`} width={600} height={800} loading="lazy" /><div><b>{demo.plant}</b><small>{demo.headline}</small></div></div>
+                <div className="hm-arrow"><Arrow /><span className="sr-only">Plant this instead:</span></div>
+                <div className="hm-plant"><img src={swap.img} alt={`${swap.name} drawing`} width={600} height={800} loading="lazy" /><div><b>{swap.name}</b><small>Native to {h.stateName}</small></div></div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        <section className="bleed hm-sec hm-extsec" id="ext" aria-labelledby="ext-h">
+          <div className="hm-w">
+            <div className="hm-ext">
+              <div><h2 id="ext-h">Shopping, not pasting?</h2><p>The Chrome extension reads the plant name on a shop's product page and checks it while you browse. When it can't read the name, it says so. Free.</p></div>
+              <a className="hm-btn is-dark" href="/extension">Get the extension <Arrow /></a>
+            </div>
+            <p className="hm-note">A list match is not legal advice. Lists checked {h.checkedOn}{h.isSample && " (SAMPLE data)"}.</p>
+          </div>
+        </section>
+      </main>
+
+      <footer className="hm-foot"><div className="hm-w">Bad Seed · built by Vedhanth for CrackleHacks · <a href="/method">Method</a> · <a href="/method#sources">Sources</a> · <a href="/audit">Shop audit</a></div></footer>
     </div>
   );
 }
