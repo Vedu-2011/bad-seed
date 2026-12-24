@@ -20,6 +20,19 @@ One run on December 23, 2026, on reader commit `eac9168`. Ranges are 95%.
 - It did better on the `listed-search` titles (13 right, 1 wrong, 36 "Can't tell") than on `any` (2, 0, 48).
 - On my made-up practice titles the same reader got 89 of 100. Real shop titles are much harder for it, so 89 is not what to expect from a shop.
 
+## 50 titles to work on, 50 locked away
+I wrote this part before I changed any code on this branch (December 24, 2026).
+
+- The 100 titles and their answers are in a private folder outside this repo (`titles-test`). `set.csv` has them, and its hash is in `split.json`.
+- `split.py` cut them into two halves of 50 with a fixed seed (20261223). Titles whose plants share a genus are in the same half, and each half has 25 of each
+  group. The halves were saved on December 23, before anyone read a title for this work. I use the same halves again. A new random cut would
+  put titles I already worked on into the locked half.
+- I only read the `tune` half. The `held_out` half stays shut until the reader is finished. Then `score_half.py` scores it one time, next to the reader
+  this branch started from (`001220f`), and I publish what it says.
+- **This is the second time the locked half is scored.** An earlier try at the same change was scored on it on December 23 and never merged: the paste box went
+  from 6 right and 0 wrong to 14 right and 2 wrong. Nobody read the titles, but I know what kind the 2 mistakes were: one named the wrong
+  subspecies or variety of the right species, and one named the wrong species of the right genus. So this is a weaker test than titles nobody has scored.
+
 ## The titles
 - They come from product lists that 8 U.S. shops publish. I saved those lists on December 23, 2026, for the shop research, after reading each
   shop's robots.txt and Terms. I didn't load any page again for this test.
