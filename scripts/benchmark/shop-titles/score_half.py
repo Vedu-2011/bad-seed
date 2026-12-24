@@ -16,7 +16,7 @@ from baseline import key  # noqa: E402
 from score import Case, parse_predictions, score  # noqa: E402
 
 READER = ["lib", "public-data", "scripts/benchmark/app-names.mjs", "scripts/ext-names.mjs"]
-OUT = HERE / "results-halves.json"
+OUT = REPO / "public/benchmark/shop-titles-halves.json"
 
 
 def wilson(k, n, z=1.959963984540054):

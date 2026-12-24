@@ -48,6 +48,7 @@ To load the extension from source, run `npm run ext:build`, open `chrome://exten
 
 ## Sources
 - Plant names, synonyms and native ranges: [USDA PLANTS Database](https://plants.usda.gov)
+- Everyday names of crops and garden plants, for reading shop titles only: [USDA GRIN Taxonomy](https://www.ars-grin.gov/), release of Nov 23, 2026
 - Advice from experts, and what I did with it: [docs/FEEDBACK.md](docs/FEEDBACK.md)
 - The 85 lists, one line each. The date I use for each list is in `public-data/live/bundle.json`.
 
@@ -151,4 +152,4 @@ OpenAI Codex wrote some of the data scripts and tests and reviewed changes. No A
 ## License
 The code is under the [MIT License](LICENSE). The listing data in `data/research/` is under [CC BY 4.0](data/research/LICENSE-DATA.md).
 Not mine: the fonts Bricolage Grotesque and Hanken Grotesk (SIL Open Font License, texts in `public/design/fonts/`), the old plant pictures (public
-domain, sources in `docs/DESIGN.md`), plant names from the USDA PLANTS database, and the words of the official lists.
+domain, sources in `docs/DESIGN.md`), plant names from the USDA PLANTS and GRIN Taxonomy databases, and the words of the official lists.

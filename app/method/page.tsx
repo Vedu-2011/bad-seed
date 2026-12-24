@@ -38,6 +38,12 @@ const loadAppScore = (file: string) => AppScore.parse(JSON.parse(fs.readFileSync
 const RealTotals = z.object({ total: z.number(), right: z.number(), wrong: z.number(), cant_tell: z.number(), missed_resolvable: z.number() });
 const RealTitles = z.object({ app_reader: RealTotals, extension_reader: RealTotals, titles_that_name_no_single_plant: z.number() });
 const REAL_FILE = "/benchmark/shop-titles.json";
+/** Those titles in two random halves, before and after the shop-title step (scripts/benchmark/shop-titles/score_half.py). Only the held-out half is shown. */
+const Counts = z.object({ right: z.number(), wrong: z.number(), cant_tell: z.number() });
+const BeforeAfter = z.object({ before: Counts, after: Counts.extend({ range_95: z.object({ cant_tell: z.tuple([z.number(), z.number()]) }) }) });
+const Halves = z.object({ held_out: z.object({ titles: z.number(), titles_that_name_no_single_plant: z.number(), paste_box: BeforeAfter, extension: BeforeAfter }) });
+const HALVES_FILE = "/benchmark/shop-titles-halves.json";
+const loadHeldOut = () => Halves.parse(JSON.parse(fs.readFileSync(path.join(process.cwd(), "public", HALVES_FILE), "utf8"))).held_out;
 const REAL_PLAN_URL = "https://github.com/Vedu-2011/bad-seed/blob/main/scripts/benchmark/shop-titles/README.md";
 const loadRealTitles = () => RealTitles.parse(JSON.parse(fs.readFileSync(path.join(process.cwd(), "public", REAL_FILE), "utf8")));
 const count = (n: number, one: string, many: string) => `${n === 0 ? "no" : n === 1 ? "one" : n} ${n === 1 ? one : many}`;
@@ -62,6 +68,7 @@ export default function Method() {
   const sealedAi = loadBenchmark(BENCHMARK_FILES.sealedAi);
   const [appDev, appSet1] = [loadAppScore(APP_FILES.dev), loadAppScore(APP_FILES.set1)];
   const real = loadRealTitles();
+  const half = loadHeldOut();
   const [onSet1, onSet2] = [aiEffect(bench, v1Ai), aiEffect(sealedRules, sealedAi)];
   const missing = Object.entries(b.missing_lists ?? {}).sort(([a], [c]) => stateName(a).localeCompare(stateName(c)));
   const coverage = coverageFor(b, todayISO());
@@ -72,7 +79,7 @@ export default function Method() {
     <>
       <PreloadFonts />
       <h1>How I decide</h1>
-      <p>I match each plant name to one plant, using the USDA PLANTS name list. A few plants on the lists have no USDA page, so I use the list's own name for those. My code makes the match and picks the words. AI never decides a verdict. If I see that a name fits more than one plant, or I can't find it, I say “Can't tell” instead of guessing.</p>
+      <p>I match each plant name to one plant, using the USDA PLANTS name list. A few plants on the lists have no USDA page, so I use the list's own name for those. To read shop titles, I also use everyday names like “tomato” from USDA's <a href="https://www.ars-grin.gov/" target="_blank" rel="noreferrer">GRIN plant names</a>. My code makes the match and picks the words. AI never decides a verdict. If I see that a name fits more than one plant, or I can't find it, I say “Can't tell” instead of guessing.</p>
 
       <h2>The words I use</h2>
       <ul>
@@ -96,7 +103,20 @@ export default function Method() {
       <p>Two programs read plant names here. One is in the paste box and the extension, the parts you use. The other did my shop audit. I tested both on made-up shop titles, {appSet1.paste_box.total} in each set. I also tested the paste box and the extension on {real.app_reader.total} real ones.</p>
 
       <h3>The paste box and the extension</h3>
-      <p><strong>Real titles:</strong> I ran both once on {real.app_reader.total} titles from real plant and seed shops, after I stopped changing the reader. The paste box got <strong>{real.app_reader.right} right, {real.app_reader.wrong} wrong</strong>, and said “Can't tell” on {real.app_reader.cant_tell}. The extension got {real.extension_reader.right} right, {real.extension_reader.wrong} wrong and {real.extension_reader.cant_tell} “Can't tell” from the title alone. “Can't tell” was the right answer for {real.titles_that_name_no_single_plant} of them. On {real.app_reader.missed_resolvable} the paste box missed the plant, so real titles are much harder for it than my made-up ones. AI wrote the answers, and no botanist checked them. Half the titles were picked because the shop's text names a listed plant. I have added missing plants and names to the app since then, and I haven't run this test again.</p>
+      <p><strong>Real titles, first test:</strong> I ran both once on {real.app_reader.total} titles from real plant and seed shops, after I stopped changing the reader. The paste box got <strong>{real.app_reader.right} right, {real.app_reader.wrong} wrong</strong>, and said “Can't tell” on {real.app_reader.cant_tell}. The extension got {real.extension_reader.right} right, {real.extension_reader.wrong} wrong and {real.extension_reader.cant_tell} “Can't tell” from the title alone. “Can't tell” was the right answer for {real.titles_that_name_no_single_plant} of them. On {real.app_reader.missed_resolvable} the paste box missed the plant, so real titles are much harder for it than my made-up ones. AI wrote the answers, and no botanist checked them. Half the titles were picked because the shop's text names a listed plant.</p>
+      <p><strong>Real titles, after I changed the reader:</strong> it gave up too often, so I split those titles into two random halves. I worked on one half and taught the reader more everyday plant names. I didn't look at the other half until I was done, and then I ran it once. These are the scores on that half, {half.titles} titles:</p>
+      <table className={s.scores}>
+        <thead><tr><th scope="col">Reader</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">Can't tell</th></tr></thead>
+        {([["Paste box", half.paste_box], ["Extension", half.extension]] as const).map(([name, r]) => (
+          <tbody key={name}>
+            <tr><th scope="rowgroup" colSpan={4}>{name}</th></tr>
+            {([["Before", r.before], ["After", r.after]] as const).map(([when, t]) => (
+              <tr key={when}><th scope="row">{when}</th><td>{t.right}</td><td>{t.wrong}</td><td>{t.cant_tell}</td></tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+      <p>{half.titles_that_name_no_single_plant} of the {half.titles} don't name one plant, so “Can't tell” is right for those. {half.titles} titles is a small test: the paste box's real “Can't tell” rate could be anywhere from {Math.round(half.paste_box.after.range_95.cant_tell[0] * 100)}% to {Math.round(half.paste_box.after.range_95.cant_tell[1] * 100)}%. The answers are the same AI-written ones.</p>
       <p><strong>Made-up titles:</strong></p>
       <table className={s.scores}>
         <thead><tr><th scope="col">Titles</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">Can't tell</th></tr></thead>
@@ -113,7 +133,8 @@ export default function Method() {
       <ul className={s.links}>
         <li><a href={APP_FILES.dev}>practice titles</a></li>
         <li><a href={APP_FILES.set1}>set 1, paste box and extension</a></li>
-        <li><a href={REAL_FILE}>real titles, paste box and extension</a></li>
+        <li><a href={REAL_FILE}>real titles, first test</a></li>
+        <li><a href={HALVES_FILE}>real titles, before and after, both halves</a></li>
         <li><a href={REAL_PLAN_URL} target="_blank" rel="noreferrer">how I ran the real titles, with the limits</a></li>
       </ul>
 
