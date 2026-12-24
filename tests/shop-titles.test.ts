@@ -180,6 +180,39 @@ describe("the crops that may stand next to a word I don't know", () => {
   });
 });
 
+describe("a name that only looks like a plant that is on no list", () => {
+  // Two sources, two spellings: GRIN writes Psidium cattleyanum and Calamagrostis epigejos, the lists write P. cattleianum and C. epigeios.
+  it("never comes from a second spelling of a listed plant's Latin name", () => {
+    for (const title of ["Cherry Guava Tree", "Yellow Cherry Guava", "Cattley Guava Tree", "Bush Grass Plug", "Hawaiian Tree Hibiscus", "Tropical Kudzu Seeds"]) {
+      expect(onSite(title).proposed_name ?? "", title).not.toMatch(/cattleyanum|epigejos|tiliaceus var\.|Neustanthus/);
+      expect(onPage(title)?.proposed_name ?? "", title).not.toMatch(/cattleyanum|epigejos|tiliaceus var\.|Neustanthus/);
+    }
+  });
+
+  it("holds for every plant in the names file that USDA doesn't have", () => {
+    const listed = new Set(bundle.entries.map((e) => e.usda_symbol));
+    const two = (n: string) => n.toLowerCase().replace(/×/g, "").replace(/\s+/g, " ").trim().split(" ").slice(0, 2).join(" ");
+    const known = new Set([...bundle.taxa.filter((t) => listed.has(t.usda_symbol)).flatMap((t) => [t.accepted_name, ...t.synonyms]), ...bundle.entries.flatMap((e) => (e.listed_as ? [e.listed_as] : []))].map(two));
+    expect(shop.plants.filter(([sym, name]) => sym.startsWith("GRIN-") && name.includes(" ") && known.has(two(name))).map((p) => p[1])).toEqual([]);
+  });
+
+  // A word that describes plus the name of a whole group is not one plant. Shops write these about any plant of the group.
+  it.each([
+    "Perennial Grass Seed", "Variegated Philodendron", "Lucky Bean Plant", "Variegated Grass", "Sacred Datura Seeds", "Variegated Fig Tree", "Panache Variegated Fig",
+    "Common Clover Seed", "Umbrella Palm", "Common Trumpet Vine", "Lemon Guava Tree", "Wild Kale Seeds", "Dwarf Euonymus", "Wild Rose Seeds", "Yellow Raspberry Plant",
+    "Common Sage Plant", "Yellow Onion Seeds", "Red Rose Bush", "Purple Magnolia Tree", "Blue Iris Bulbs", "Tree Wisteria", "Purple Tree Wisteria", "Autumn Gold", "Bedding Grass", "Sweet Broom Shrub",
+  ])("%s stays Can't tell", (title) => {
+    expect(onSite(title).usda_symbol).toBeNull();
+    expect(onPage(title)?.usda_symbol ?? null).toBeNull();
+  });
+
+  it("still knows the fixed names, and a clover under its longer name is never another clover", () => {
+    expect(onSite("Weeping Fig Tree").proposed_name).toBe("Ficus benjamina");
+    expect(onSite("Lucky Bamboo Plant").proposed_name).toMatch(/^Dracaena/);
+    expect(["Trifolium repens", null]).toContain(onSite("Wild White Clover").proposed_name ?? null);
+  });
+});
+
 describe("the step only fills gaps", () => {
   it("gives every name of a listed plant the same answer as before", () => {
     const listed = new Set(bundle.entries.map((e) => e.usda_symbol));

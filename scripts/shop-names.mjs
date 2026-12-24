@@ -40,14 +40,39 @@ function symbolOf(id, name) {
 // Species a list row prints. A plant USDA doesn't have can't be joined to its row, so its names never answer: they go in "ask".
 const latin = (n) => n.toLowerCase().replace(/[^a-z ]+/g, " ").replace(/ x /g, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 2).join(" ");
 const onARow = new Set(live("bundle.json").entries.flatMap((e) => (e.listed_as ? [latin(e.listed_as)] : [])));
+// The two sources often spell one plant two ways (Psidium cattleyanum, P. cattleianum), so a plant with any Latin name within two letters of a listed one's, or
+// with the same first two words, counts as listed too.
+const onList = new Set(live("bundle.json").entries.map((e) => e.usda_symbol));
+const listedLatin = new Map(); // genus → species words
+for (const n of [...onARow, ...usda.filter(([sym]) => onList.has(sym)).flatMap(([, name, synonyms]) => [name, ...synonyms].map(latin))]) {
+  const [genus, word] = n.split(" ");
+  if (word) listedLatin.set(genus, (listedLatin.get(genus) ?? new Set()).add(word));
+}
+function letters(a, b) { // how many letters to change, add or drop to get from a to b
+  let row = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
+}
+const nearListed = (id, name) => [name, ...(oldNames.get(id) ?? [])].some((n) => {
+  const [genus, word = ""] = latin(n).split(" ");
+  return [...(listedLatin.get(genus) ?? [])].some((w) => w === word || (Math.min(w.length, word.length) > 4 && letters(w, word) <= 2));
+});
+// "Red rose", "yellow onion", "perennial grass": a word that describes, then the name of a whole group of plants. Shops write these about any plant of the group, so they
+// never answer from GRIN. The fixed names that do mean one plant are listed here by hand. (USDA's own names are read before this file and are not touched.)
+const DESCRIBES = "perennial annual variegated common wild giant dwarf sacred lucky white red blue purple yellow pink black golden silver orange green tall sweet hardy garden true ornamental climbing weeping miniature mini large small creeping trailing winter summer spring fall autumn bush tree striped spotted hybrid evergreen flowering double native tropical desert water umbrella lace velvet lemon".split(" ");
+const GROUPS = "agave aloe apple aster azalea bamboo banana barberry basil bean begonia bellflower blackberry bush cabbage cactus camellia carnation cedar cherry clover columbine coneflower creeper crocus currant daffodil daisy datura elm euonymus fern fescue fig flower fuchsia garlic geranium gourd grape grass guava heath heather hellebore hibiscus holly honeysuckle hosta hyacinth hydrangea iris ivy jasmine kale lantana larkspur lavender lettuce lilac lily lobelia lotus lupin lupine magnolia mallow maple marigold millet mint mustard oak olive onion orchid palm pansy pea pear peony pepper petunia philodendron phlox pine pink plant plum poplar poppy primrose privet pumpkin raspberry reed rhododendron rose rush sage salvia sedge sedum shrub spinach squash strawberry sunflower thistle thyme tree trumpetvine tulip verbena vine violet weed wheat willow wisteria yam yucca".split(" ");
+const FIXED = ["autumn fern", "autumn olive", "autumn sage", "black cherry", "black currant", "black maple", "black mustard", "black oak", "black pepper", "black poplar", "black willow", "blue honeysuckle", "climbing fig", "climbing hydrangea", "common barberry", "common bean", "common fig", "common garlic", "common guava", "common jasmine", "common lantana", "common lavender", "common onion", "common pea", "common poppy", "common privet", "common reed", "common thyme", "creeping fig", "creeping thistle", "desert rose", "desert willow", "flowering kale", "garden pansy", "garden petunia", "garden phlox", "garden privet", "garden strawberry", "garden tulip", "giant coneflower", "green bean", "green pea", "hardy begonia", "hardy orchid", "hybrid hellebore", "lemon basil", "lemon geranium", "lemon verbena", "lucky bamboo", "orange jasmine", "ornamental kale", "perennial pea", "perennial phlox", "purple coneflower", "purple willow", "red cabbage", "red clover", "red maple", "red oak", "red pine", "red raspberry", "red yucca", "sacred bamboo", "sacred basil", "sacred fig", "sacred lotus", "silver maple", "striped maple", "summer phlox", "sweet cherry", "sweet fern", "sweet pea", "sweet violet", "tall verbena", "trailing lantana", "trailing lobelia", "tree lilac", "tropical sage", "true lavender", "umbrella magnolia", "velvet bean", "velvet grass", "water hyacinth", "water lettuce", "water mint", "water oak", "water poppy", "water spinach", "weeping fig", "weeping lantana", "weeping willow", "white cabbage", "white clover", "white mustard", "white oak", "white pine", "white poplar", "white willow", "wild columbine", "wild daffodil", "wild lupine", "winter creeper", "winter heath", "winter honeysuckle", "winter jasmine", "yellow poplar", "yellow water iris"];
 // Names shops give to another plant than GRIN or USDA does, to a whole genus, or to things that are not plants. Checked by hand; they never answer.
-const LOOSE = ["american boxwood", "armenian cucumber", "asparagus fern", "autumn cherry", "bittersweet", "blue bottle", "butter daisy", "butterfly fern", "butterfly orchid tree", "california lilac", "candy corn", "carosello cucumber", "chinese bamboo", "chinese strawberry guava", "coffee bean tree", "common milk thistle", "coral bells", "corn plant", "corn vine", "cow parsnip", "dragon's blood tree", "devil's apple", "dwarf cattail", "dwarf japanese knotweed", "egyptian wheat", "elephant ear", "elephant ears", "elephant's ear", "elephant's ears", "emerald fern", "feather grass", "flag", "flag iris", "grape vine", "horse tomato", "hybrid rugosa rose", "japanese lilac", "japanese plum", "jelly cucumber", "lace fern", "love apple", "miracle berry", "money tree", "mother-in-law", "orange", "pea shrub", "peanut butter fruit", "peanut butter tree", "persimmon", "persimmon tree", "peruvian tomato", "popcorn plant", "potato bush", "potato vine", "privet hedge", "purple-flower morning-glory", "ramp", "ramps", "rape", "rapeseed", "raspberry bush", "rhubarb chard", "rose bush", "rose bushes", "salmon raspberry", "serpent cucumber", "shamrock", "silver dollar", "silver dollar eucalyptus", "silver dollar plant", "silver dollar tree", "snake cucumber", "snake grass", "snake plant", "snow plant", "soapberry", "soapberry tree", "squash", "star cucumber", "string bean plant", "summer squash", "timber bamboo", "tomato tree", "turk's turban", "water bamboo", "wild calla-lily", "wild peach", "white turmeric", "winter pea", "winter squash"];
+const LOOSE = ["american boxwood", "armenian cucumber", "asparagus fern", "autumn cherry", "autumn gold", "bedding grass", "bittersweet", "blue bottle", "butter daisy", "butterfly fern", "butterfly orchid tree", "california lilac", "candy corn", "carosello cucumber", "chinese bamboo", "chinese strawberry guava", "coffee bean tree", "common milk thistle", "coral bells", "corn plant", "corn vine", "cow parsnip", "dragon's blood tree", "devil's apple", "dwarf cattail", "dwarf japanese knotweed", "egyptian wheat", "elephant ear", "elephant ears", "elephant's ear", "elephant's ears", "emerald fern", "feather grass", "flag", "flag iris", "grape vine", "horse tomato", "hybrid rugosa rose", "japanese lilac", "japanese plum", "jelly cucumber", "lace fern", "love apple", "miracle berry", "money tree", "mother-in-law", "orange", "pea shrub", "peanut butter fruit", "peanut butter tree", "persimmon", "persimmon tree", "peruvian tomato", "popcorn plant", "potato bush", "potato vine", "privet hedge", "purple-flower morning-glory", "ramp", "ramps", "rape", "rapeseed", "raspberry bush", "rhubarb chard", "rose bush", "rose bushes", "salmon raspberry", "serpent cucumber", "shamrock", "silver dollar", "silver dollar eucalyptus", "silver dollar plant", "silver dollar tree", "snake cucumber", "snake grass", "snake plant", "snow plant", "soapberry", "soapberry tree", "squash", "star cucumber", "string bean plant", "summer squash", "sweet broom", "timber bamboo", "tomato tree", "turk's turban", "water bamboo", "wild calla-lily", "wild peach", "white turmeric", "winter pea", "winter squash"];
 // Everyday names that need no second word: every shop means this one plant by them, whatever variety stands next to it. Checked by hand (see meaningOf in
 // lib/shopnames.ts). Left out on purpose: pear, kiwi, pea, cabbage, onion, raspberry, strawberry, quince, walnut and the like, which are sold as several species.
 const SURE = ["alfalfa", "apple", "arugula", "avocado", "beet", "beetroot", "breadfruit", "broccoli", "cardoon", "castor bean", "catnip", "cauliflower", "celeriac", "celery", "chokecherry", "corn", "cowpea", "cucumber", "dumb cane", "edamame", "eggplant", "goldenseal", "horseradish", "jackfruit", "jimsonweed", "kiwano", "kohlrabi", "leek", "lemon balm", "lentil", "lettuce", "loquat", "lychee", "mango", "nectarine", "okra", "oleander", "orchardgrass", "papaya", "peach", "peanut", "pecan", "pineapple", "pomegranate", "potato", "safflower", "sapodilla", "soursop", "soybean", "spearmint", "spinach", "strawflower", "sunchoke", "switchgrass", "tomato", "turmeric", "watermelon", "windmill palm"];
 const ask = new Set(LOOSE);
 // Plants GRIN says are grown as food. A list that has one of them means the wild plant, so a plant on a list never counts as a crop here.
-const listed = new Set(live("bundle.json").entries.map((e) => e.usda_symbol));
 const food = new Set(rows("taxonomy_use.txt").filter((r) => r.economic_usage_code === "FOOD").map((r) => species.get(r.taxonomy_species_id)?.current_taxonomy_species_id));
 const crops = new Set();
 const unsure = []; // [name, species]
@@ -55,14 +80,15 @@ const plants = new Map(); // symbol → [symbol, accepted name, [], names]
 let skipped = 0;
 for (const r of rows("taxonomy_common_name.txt")) {
   if (r.language_description !== "English" || !/[a-z]/i.test(r.name)) continue;
-  let sym, name;
+  let sym, name, id;
   if (r.taxonomy_species_id !== NONE) {
     const s = species.get(r.taxonomy_species_id);
     const now = species.get(s?.current_taxonomy_species_id) ?? s;
     if (!now || /\bspp?\.$/.test(now.name)) { skipped++; continue; }
     name = now.name.replace(/ x (?=[a-z])/g, " ×");
-    sym = symbolOf(now.taxonomy_species_id, now.name);
-    if (sym && food.has(now.taxonomy_species_id) && !listed.has(sym) && !onARow.has(latin(name))) crops.add(sym);
+    id = now.taxonomy_species_id;
+    sym = symbolOf(id, now.name);
+    if (sym && food.has(now.taxonomy_species_id) && !onList.has(sym) && !onARow.has(latin(name))) crops.add(sym);
   } else {
     const g = genera.get(r.taxonomy_genus_id);
     name = (genera.get(g?.current_taxonomy_genus_id) ?? g)?.genus_name;
@@ -70,7 +96,7 @@ for (const r of rows("taxonomy_common_name.txt")) {
     sym = accepted.get(key(name)) ?? `GRIN-G${r.taxonomy_genus_id}`;
   }
   // One name for several USDA plants, or a plant that may be on a list under another name: no answer.
-  if (!sym || (sym.startsWith("GRIN-") && name.includes(" ") && onARow.has(latin(name)))) { unsure.push([r.name.trim().toLowerCase(), latin(name)]); continue; }
+  if (!sym || (sym.startsWith("GRIN-") && name.includes(" ") && nearListed(id, name))) { unsure.push([r.name.trim().toLowerCase(), latin(name)]); continue; }
   if (!plants.has(sym)) plants.set(sym, [sym, name, [], []]);
   const names = plants.get(sym)[3];
   if (!names.some((n) => key(n) === key(r.name))) names.push(r.name.trim());
@@ -78,6 +104,11 @@ for (const r of rows("taxonomy_common_name.txt")) {
 // A name of a subspecies USDA doesn't keep apart ("melon") still answers when GRIN gives it to the species too, and USDA has the species.
 const speciesNames = new Set([...plants.values()].filter(([sym, name]) => !sym.startsWith("GRIN-") && name.split(" ").length === 2).flatMap(([, name, , names]) => names.map((n) => `${n.toLowerCase()}|${latin(name)}`)));
 for (const [name, kind] of unsure) if (!speciesNames.has(`${name}|${kind}`)) ask.add(name);
+const plain = (n) => n.toLowerCase().replace(/[^a-z ]+/g, " ").replace(/\s+/g, " ").trim().split(" ");
+for (const [, , , names] of plants.values()) for (const n of names) {
+  const w = plain(n);
+  if (w.length > 1 && w.slice(0, -1).every((x) => DESCRIBES.includes(x)) && GROUPS.includes(w.at(-1)) && !FIXED.includes(w.join(" "))) ask.add(n.toLowerCase());
+}
 const out = [...plants.values()].map((p) => [p[0], p[1], p[2], p[3].sort()]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
 fs.writeFileSync("public-data/live/shop_names.json", `{"source": "USDA, Agricultural Research Service, GRIN Taxonomy, release of Nov 23, 2026",\n"ask": ${JSON.stringify([...ask].sort())},\n"sure": ${JSON.stringify(SURE)},\n"crops": ${JSON.stringify([...crops].sort())},\n"plants": [\n${out.map((p) => JSON.stringify(p)).join(",\n")}\n]}\n`);
 const extra = out.filter(([s]) => s.startsWith("GRIN-")).length;
