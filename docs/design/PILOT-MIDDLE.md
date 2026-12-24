@@ -1,5 +1,24 @@
 # Bad Seed home page — "the middle" pilot (Dec 24 2026, branch `pilot-middle`)
 
+## Round 2 (job 310, Dec 24 2026): this part wins over the round 1 plan below
+Judge scores, composition/polish/clarity: round 1 ended 6/7/7. Round 2: 7/7/7, 7/7/7, final 7/7/7. The target of 8 was not reached.
+
+| # | Section | Field | Why it comes here |
+|---|---|---|---|
+| 1 | Hero: 457, one sentence, one button. The real card, cut under its verdict, on the made-up shop page; the drawing shows on phones too | deep green | the claim and the proof on one screen |
+| 2 | The tool, `#check`: state, paste box, sample answers, with a native swap under each flagged plant. The only form on the page | cream, after the page's one zigzag seam | you can use it right away |
+| 3 | "Some are law. Some are advice." Two real examples (Giant reed, English ivy), then 373 + 84 = 457, sources, the 76 note in small type | cream (no change) | you saw both kinds of answer, now what they mean |
+| 4 | Eight packets: Foxglove leads, larger, with its one-line reason; seven around it. Phones show 4 and "See all 8". The shop audit line links to /audit | leaf green | real plants people buy |
+| 5 | A native swap: Scotch broom struck out, Western azalea in front, five natives as links | leaf green (no change) | what to do about it |
+| 6 | "Check before you plant." Link up to the tool, link to the extension, the all-states dates line | deep green | the action |
+
+- Three background changes and one seam in total.
+- Both dates are unchanged. "Dec 20, 2026" says it covers California's lists. "Dec 20 to 23, 2026" says it covers every state.
+- What the final reviewer still wants, and which rule each one runs into: see the round 2 handoff.
+- Shots and the 10 s video: `_coord/out/pilot-middle/round2/` (kept out of the repo, 7 MB).
+
+# Round 1 plan (job 300). The grid, type sizes, depth and polish rules still hold; the section list does not.
+
 Job: `_coord/queue/.../300-bad-seed-pilot-the-middle.md`. Rules: `_coord/design/DESIGN-GUIDE.md` section 0 "THE MIDDLE".
 Two failed ends:
 - **live (bad-seed.vercel.app):** three.js pod, Lenis, pinned scene, sideways row. Too much motion.
