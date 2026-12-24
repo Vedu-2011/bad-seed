@@ -180,7 +180,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 **Proof**
 - The split is in the write-up: `docs/story/DEVPOST.md:22`. The count comes from the bundle: distinct plants with a CA or US row (`docs/story/NUMBERS.md`, the recount's "California" line).
-- 76 more plants are only on a watch list, and I don't count them: question 21.
+- 76 more plants are only named on a watch list, and I don't count them: question 21.
 - The words the card uses: `lib/copy.ts:10` (law list), `lib/copy.ts:13` (advice, not a law).
 - The "some" in my tagline is 3 plants on California's own noxious weed list, all sold as seed (`docs/story/DEVPOST.md:23`).
 
@@ -311,12 +311,13 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ## 21. Why don't you count the plants on California's watch list?
 
-**Say:** "Because the group that keeps the list, Cal-IPC, says watch plants 'are not currently invasive in California.' It thinks they're at high risk of becoming invasive. 76 plants are only on that watch list, so I left them out of my 457. The app still shows them. For butterfly bush, the card says it's on California's invasive plant watch list, and that's advice, not a law."
+**Say:** "Because the group that keeps the list, Cal-IPC, says watch plants 'are not currently invasive in California.' It thinks they're at high risk of becoming invasive. 76 plants are only named on that watch list, so I left them out of my 457. The app still shows them. For butterfly bush, the card says it's on California's invasive plant watch list, and that's advice, not a law."
 
 **Proof**
 - Cal-IPC's words: https://www.cal-ipc.org/plants/inventory/ (read Dec 23, 2026). The class of each plant (High, Moderate, Limited or Watch) is in its CSV, read Dec 20, and in `public-data/live/lists.json` as `list_class`.
 - The count: `node scripts/california-count.mjs` prints 533 on any list, 268 on a law list, 189 only on advice lists, 76 only on the watch list. `tests/california-count.test.ts` checks it against the number the site shows.
 - A watch plant that is also on a law list still counts. The law list is the reason.
+- One of the 76, Japanese dodder, isn't named on a law list, but the law lists name dodders as a group. So its card says "Depends on the variety", and the group is already in the 457.
 
 **Weak spots, say them if asked**
 - Some other states' lists have watch plants too. I haven't split those out yet, so their cards still say "invasive list", and `/method` says so.

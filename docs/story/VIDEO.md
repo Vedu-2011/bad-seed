@@ -11,7 +11,7 @@
 - Source of truth for the words: `docs/story/RECORDING-SCRIPT.md`, one line per row. The table below groups the same lines by scene.
   `video/narration.json` (`say`, `cap` = burned-in caption, `sec` = target length) has to be changed to match it.
 - Clips: all nine were re-recorded Wed Dec 23 (ck6 085) from a local production build of `next` @ b1bd488, port 3057, at 1920x1080,
-  because the demo shop pages, the cards and `/audit` had changed. The old set is in `clips/old-6e3fd8f/`. `s2-flag` has to be recorded once more, to fit the new lines. The final video has not
+  because the demo shop pages, the cards and `/audit` had changed. The old set is in `clips/old-6e3fd8f/`. `s2-flag` has to be recorded once more, to fit the new lines, and `s4-advice` too, because the butterfly bush card now says "watch list" (ck7 040). The final video has not
   been rendered again yet, so the last mp4 still shows old numbers. S1 (the number card) is gone, and
   its 457 goes on top of the S2 clip.
 - **Before the final render, `video/` needs the new opening and captions.** The exact steps are in RECORDING-SCRIPT.md, "For the planner".

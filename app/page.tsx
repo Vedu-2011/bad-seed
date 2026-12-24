@@ -50,8 +50,8 @@ export default function Home() {
       <section className="hm-say" aria-label="What the number means">
         <p className="hm-big" data-fill="paper">
           {/* one string on purpose: split text nodes let a phone break the line inside "California's" */}
-          {`${h.own} are on ${h.stateName}'s own lists. ${h.federalOnly} more are only on the federal list. Some of those lists are `}
-          <span className="hm-mark is-law">law.</span> Some are <span className="hm-mark is-advice">advice.</span>{` I tell you which. I left out ${h.watchOnly} plants that are only on a watch list.`}
+          {`${h.own} are on ${h.stateName}'s own lists. ${h.federalOnly} more count because of the federal list. Some of those lists are `}
+          <span className="hm-mark is-law">law.</span> Some are <span className="hm-mark is-advice">advice.</span>{` I tell you which. I left out ${h.watchOnly} plants that are only named on a watch list.`}
         </p>
         <div className="hm-proof">
           <div className="hm-seed" data-seed-slot aria-hidden="true">

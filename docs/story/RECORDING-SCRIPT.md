@@ -58,7 +58,8 @@ before a render.**
    cursor moves too early: it would sit on the advice row while he says "which is law". In `video/record.mjs`, `s2-flag`, change the
    three waits to about `sleep(4300)`, `sleep(5500)` and `sleep(3800)`, so the cursor reaches the red chip at about 0:08, the first
    list row at about 0:15 and the second at about 0:19. Start the cursor on the Tree of Heaven picture, so the 457 panel doesn't hide it.
-   Then, with the app running (`npx next start -p 3056`): `node video/record.mjs s2-flag`.
+   Then, with the app running (`npx next start -p 3056`): `node video/record.mjs s2-flag`. Record the butterfly bush clip again too, because its
+   card now says "On California's invasive plant watch list (advice, not a law)": `node video/record.mjs s4-advice`.
 3. `video/compose.py`: drop `s1-number` from `CARD_WINDOWS` (the other two windows stay). Putting a picture on top of a recorded clip is
    new code there, and `video/captions.mjs` needs a new kind of image for it. The picture: gold "457", under it "plants are listed noxious
    or invasive in California", and a small source line, "4 plant lists, checked Dec 20, 2026". It shows from 0:00.3 until line 3

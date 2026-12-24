@@ -17,7 +17,7 @@ Run it from the repo root after any change to the data or the write-ups. `TESTS`
 
 ```sh
 sed -n '/^```python$/,/^```$/p' docs/story/NUMBERS.md | sed '1d;$d' > /tmp/recount.py
-npx next start -p 3061 &   # after npm run build
+npx next start -p 3065 &   # after npm run build
 BASE=http://localhost:3065 TESTS=840 python3 /tmp/recount.py
 ```
 
@@ -88,7 +88,7 @@ CLAIMS = [
  ("results table, paste box", rf"app's paste box, same{ROW}", cells(app)), ("results table, extension", rf"app's extension, same{ROW}", cells(ext)),
  ("app reader before Dec 23", rf"[Bb]efore (?:that|Dec 23) the paste box got {N} right and {N} wrong", trio(old[:2])), ("app reader, right when it answers, real or made-up", rf"right {N} times out of {N}", {trio((x[0], x[0] + x[1])) for x in (app, real)}),
  ("California split, law and advice only", rf"{N} are on a law list, .{{0,60}}?other {N} are only on advice", trio((len(law), len(advice)))),
- ("California plants left out, watch list only", rf"(?:left out|don't count the|without the|less) {N} (?:plants )?that are only on", (str(len(watch)),)),
+ ("California plants left out, watch list only", rf"(?:left out|don't count the|without the|less) {N} (?:plants )?that are only (?:on|named on|named there)", (str(len(watch)),)),
  ("biggest shop's share", rf"One shop gave {N} of the {N} listings and {N} of the {N} I found", trio((top["page_confirms_species"], c["page_confirms_species"], top["open_and_sale_ban_in_force"], c["open_and_sale_ban_in_force"]))),
  ("audit without the biggest shop", rf"Without (?:it|that shop),? it's {N} of {N} \((\d+\.\d)%\), at {N} of {N} shops", (str(r_hit), str(r_of), f"{100 * r_hit / r_of:.1f}", str(r_shops), str(len(rest)))), ("reader set 2, wrong out of answered", rf"set 2 the reader got {N} wrong out of {N}", (str(set2[1]), str(set2[0] + set2[1]))),
  ("audit shops, in the summary", rf"I checked {N} online plant shops", (str(c["sellers_read"]),)),

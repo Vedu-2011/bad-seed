@@ -21,6 +21,18 @@ Updated Wed Dec 23 2026 (ck1 job 500, on top of ck2 job 200). Nothing here has b
 `ck2-mobile`, `ck2-judge-bundle` and `shipped-reader` are now in next. Not in next: `ck8-store` (ck8), `ck3-research-3`
 and `ck3-titles-test` (ck3). The name reader has changed since `eac9168` (new plant names, ck7 030), so the real-title score describes the older one. If next gets any more code, run the gate again.
 
+## Gate, run for ck7 job 040 (branch headline-watch: 457 without watch-only plants)
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| Extension build, typecheck, `next build` | PASS | |
+| Tests | PASS | 840 of 840 tests, 41 files, run in 14 pieces. Something on the Mac mini keeps stopping the test compiler (esbuild) in the middle of a run, so a piece ran again if that happened. No test failed, and no test or limit was changed |
+| Smoke, 375 and 1440 | PASS | `/`, `/method`, `/audit`, `/demo-shop`, and the butterfly bush card in California |
+| Number recount, docs and served pages | PASS | 0 mismatches |
+| Fresh Claude reviewer on every number | DONE | Counted 533, 268, 189, 76 and 457 with its own script. 6 findings, all fixed: wording, one more clip to record, a port, a source note, two generated files |
+
+Not run for this one: axe, the real extension in a headed browser, the real-title test, Codex review.
+
 ## Gate, run for ck8 job 050 (branch story-merge, ck7 030 plus the line-checked text)
 
 | Check | Result | Notes |

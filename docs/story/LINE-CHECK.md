@@ -141,7 +141,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 14 | 19 | Then I checked 19 online plant sellers against state lists: **6 of Minnesota's 62 listed plants, and 3 of California's 175, were for sale with shipping to the state that lists them.** | `data/research/stats.json`: Minnesota 6 of 62, California 3 of 175, 19 sellers | kept |
 | 15 | 22 | (175 is California's noxious weed list only. | `data/research/stats.json`, California `listed_plants`; `data/research/CODEBOOK.md` line 146 | kept |
 | 16 | 22 | The 457 in my tagline counts plants on four lists: 268 are on a law list, California's own or the federal one, and the other 189 are only on advice lists. | `scripts/california-count.mjs`, split by `legal_effect` and the Cal-IPC class, recount in `docs/story/NUMBERS.md`. The California entries my source check found missing are in now | changed |
-| 16b | 23 | I left out 76 plants that are only on a watch list: at high risk of becoming invasive, but not invasive in California now. | Class "Watch" in [Cal-IPC's CSV](https://www.cal-ipc.org/paf-csv/), read Dec 20; Cal-IPC's [inventory page](https://www.cal-ipc.org/plants/inventory/) says Watch species "are not currently invasive in California" | new |
+| 16b | 23 | I left out 76 plants that are only named on a watch list: at high risk of becoming invasive, but not invasive in California now. | Class "Watch" in [Cal-IPC's CSV](https://www.cal-ipc.org/paf-csv/), read Dec 20; Cal-IPC's [inventory page](https://www.cal-ipc.org/plants/inventory/) says Watch species "are not currently invasive in California" | new |
 | 17 | 23 | The "some" in my tagline is those 3 plants: joint-vetch, tree of heaven and Scotch broom. | `data/research/listings.csv` CA-001, CA-004, CA-018 | kept |
 | 18 | 24 | All 3 are on California's noxious weed list, and all 3 were sold as seed.) | 3 CCR 4500 rows in the bundle; seed: the saved pages, outside this repo | kept |
 | 19 | 26 | **Reading a plant's name off a messy shop title is the hard part.** | Opinion, backed by the next rows | kept |
@@ -709,6 +709,7 @@ Cal-IPC says its watch plants "are not currently invasive in California", so the
 |---|---|---|
 | Tagline, write-up lines 5 and 22, video line 1, home page | 533 (268 on a law list, 265 advice only) | 457 (268 and 189), and 76 watch-only plants left out |
 | Write-up line 77, the demo shop's butterfly bush card in California | "On California's invasive list (advice, not a law)" | "On California's invasive plant watch list (advice, not a law)" |
+| Home page | "84 more are only on the federal list"; "Scotch broom is one of them" | "84 more count because of the federal list" (2 of the 84 are on the watch list too); "Scotch broom is one of the 457" |
 | README line 17 | A council list is called advice, not a law | The same, and a plant that is only on California's watch list is called that |
 | /method | No line about the watch list | One line on what it means and that 76 plants aren't counted; the coverage note says so too |
 | Q&A | 20 questions | 21: why watch-list plants aren't counted |
