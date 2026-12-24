@@ -289,8 +289,8 @@ function readName(input: string, index: NameIndex, opts: ReadOptions): NameMatch
   const named = newer ? plainMatch(newer, index).match : null;
   if (named?.usda_symbol) return { ...named, input_text: input };
   // "Canary date palm" is a plant of its own, not a "Canary" variety of the date palm.
-  const whole = index.shop && opts.shop !== false && plain.match?.variety_text ? wholeName(trimShopWords(input.trim().split(/\s+/)), index.shop) : undefined;
-  if (whole && isAnother(whole, plain.match!, index)) return shopTitle(input, index) ?? notFound(input);
+  const typed = input.trim().split(/\s+/);
+  if (opts.shop !== false && plain.match?.variety_text && anotherPlant([typed, trimShopWords(typed)], plain.match, index)) return shopTitle(input, index) ?? notFound(input);
   const title = titleMatch(input, index) ?? typoMatch(input, index);
   if (title) return { ...title, input_text: input };
   // Part of the title is something I can't read ("Snake plant - English ivy"): it may be a second plant, so the other part doesn't decide.
@@ -308,7 +308,10 @@ function readName(input: string, index: NameIndex, opts: ReadOptions): NameMatch
 
 /** True when a whole name is surely not the plant that was read in it. Two kinds of one species are not two plants. */
 const isAnother = (whole: Meaning, was: NameMatch, index: NameIndex): boolean =>
-  !!whole.elsewhere || (!!whole.symbol && twoWords(index.bySymbol.get(whole.symbol)?.accepted_name ?? "") !== twoWords(was.proposed_name));
+  whole.elsewhere ? !whole.kin?.some((sym) => twoWords(index.bySymbol.get(sym)?.accepted_name ?? "") === twoWords(was.proposed_name)) : (!!whole.symbol && twoWords(index.bySymbol.get(whole.symbol)?.accepted_name ?? "") !== twoWords(was.proposed_name));
+/** The same for words read as "variety + name", with and without the shop words at their ends ("Climbing Umbrella Plant"). */
+const anotherPlant = (texts: string[][], was: NameMatch, index: NameIndex): boolean =>
+  texts.some((words) => { const whole = index.shop && wholeName(words, index.shop); return !!whole && isAnother(whole, was, index); });
 const twoWords = (name: string) => name.replace("×", "").split(" ").slice(0, 2).join(" ");
 
 /** The last step: an everyday name from USDA's GRIN with a variety and shop words around it (shopnames.ts). */
@@ -386,6 +389,8 @@ function readStretch(words: string[], index: NameIndex): Read | null {
   // "Hedera helix with spider plant": a second plant, but the "plant" was just trimmed off.
   if (SOME_PLANT.test(words.join(" "))) return null;
   const { match, candidates } = plainMatch(text, index);
+  // "Annual White Clover Seed" is no "Annual" variety of white clover.
+  if (match?.variety_text && anotherPlant([words, text.split(/\s+/)], match, index)) return null;
   if (match) return { match, sure: key.includes(" ") || index.sureNames.has(key) };
   return candidates.length ? { match: severalPlants(text, candidates), sure: false } : null;
 }
@@ -723,11 +728,12 @@ export function extensionNames(bundle: Pick<DataBundle, "taxa" | "entries">, oth
   const full = buildShopIndex(plants, shop, (sym) => nameOf.get(sym) ?? "");
   const owners = new Map<string, Set<string>>();
   for (const [sym, name, synonyms, commons] of [...other, ...shop.plants]) for (const n of [name, ...synonyms, ...commons]) owners.set(n, (owners.get(n) ?? new Set()).add(sym));
+  for (const n of shop.ask) owners.set(n, new Set([...(owners.get(n) ?? []), ...(shop.same?.[n] ?? [])]));
   // "Seeds" too: "Shadow beni" alone is no plant to it, but "Shadow Beni Seeds" would be sesame ("beni").
   const misread = [...owners].filter(([n, own]) => [n, `${n} Seeds`].some((title) => { const as = matchName(title, small, { suggest: false }).usda_symbol; return as && !own.has(as) && ![...own].some((sym) => species(sym) === species(as)); })).map(([n]) => {
     const key = normalizeKey(n).replace(/ /g, "");
-    const one = full.look(key)?.symbol;
-    return one ? `${key}!` : key;
+    const whole = full.look(key);
+    return whole?.symbol || whole?.elsewhere ? `${key}!` : key;
   });
   return { name_only, shop_names: { ...shop_names, stop: [...new Set([shop_names.stop, ...misread])].join("|") } };
 }

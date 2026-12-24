@@ -206,10 +206,44 @@ describe("a name that only looks like a plant that is on no list", () => {
     expect(onPage(title)?.usda_symbol ?? null).toBeNull();
   });
 
+  // USDA files GRIN's Cynodon incompletus and Polygonum cuspidatum var. compactum under the listed plant, so the listed answer stays.
+  it("keeps the listed plant when USDA counts the name as that plant", () => {
+    expect(onSite("Bradley Bermuda Grass").proposed_name).toBe("Cynodon dactylon");
+    expect(onSite("Dwarf Japanese Knotweed").proposed_name).toBe("Polygonum cuspidatum");
+  });
+
+  // A name that never answers is still a whole name: it is not a variety called "Annual" of the listed white clover.
+  it.each([
+    ["Annual White Clover", "Trifolium repens"], ["Creeping Velvet Grass", "Holcus lanatus"], ["Tall Yellow Sweet-Clover", "Melilotus officinalis"],
+    ["Climbing Umbrella-Plant", "Cyperus involucratus"], ["Climbing Umbrella Plant", "Cyperus involucratus"], ["Late Yellow Daylily", "Hemerocallis lilioasphodelus"],
+    ["Prostrate Dallis Grass", "Paspalum dilatatum"], ["Gippsland Blue Gum", "Eucalyptus globulus"],
+    ["Spotted Golden Thistle", "Scolymus hispanicus"], ["Rosy Trumpet-Tree", "Cecropia obtusifolia"], ["Tall-White Violet", "Viola renifolia"],
+    ["Common White Violet", "Viola renifolia"], ["Wild White Violet", "Viola renifolia"], ["Wild Orange Lily", "Lilium bulbiferum"], ["Tall Bush-Pea", "Lathyrus brachycalyx"],
+  ])("%s is never %s", (title, wrong) => {
+    for (const t of [title, `${title} Seeds`, `${title} Seed, 1 lb`, `${title} Plant`, `${title} - Live Plant`]) {
+      expect(onSite(t).proposed_name ?? "", t).not.toContain(wrong);
+      expect(onPage(t)?.proposed_name ?? "", t).not.toContain(wrong);
+    }
+  });
+
+  it("holds for every name that never answers, with shop words around it", () => {
+    const squash = (n: string) => n.toLowerCase().replace(/[^a-z]/g, "");
+    const two = (n: string) => n.replace("×", "").split(" ").slice(0, 2).join(" ");
+    const quick = { suggest: false }; // "Did you mean …?" is slow over so many titles and never changes an answer
+    const owners = new Map<string, Set<string>>();
+    const put = (name: string, sym: string) => owners.set(squash(name), (owners.get(squash(name)) ?? new Set()).add(two(site.bySymbol.get(sym)?.accepted_name ?? sym)));
+    for (const [sym, , , names] of [...shop.plants, ...other]) for (const n of names) put(n, sym);
+    for (const t of bundle.taxa) for (const n of t.common_names) put(n, t.usda_symbol);
+    for (const [n, syms] of Object.entries(shop.same ?? {})) for (const sym of syms) put(n, sym);
+    const wrong = shop.ask.flatMap((n) => [n, `${n} Seeds`, `${n} Plant`, `${n} Seed, 1 lb`].filter((t) => [matchName(t, site, quick), matchName(readPage({ jsonLd: [], ogTitle: t, h1: t }, ext)?.name ?? "", ext, quick)].some((m) => m?.usda_symbol && !owners.get(squash(n))?.has(two(m.proposed_name)))));
+    // USDA PLANTS itself has a plant called "elephant ear plant" and one called "mother-in-law plant".
+    expect(wrong).toEqual(["elephant ear Plant", "mother-in-law Plant"]);
+  }, 60_000);
+
   it("still knows the fixed names, and a clover under its longer name is never another clover", () => {
     expect(onSite("Weeping Fig Tree").proposed_name).toBe("Ficus benjamina");
     expect(onSite("Lucky Bamboo Plant").proposed_name).toMatch(/^Dracaena/);
-    expect(["Trifolium repens", null]).toContain(onSite("Wild White Clover").proposed_name ?? null);
+    expect(["Trifolium repens", null]).toContain(onSite("Wild White Clover").proposed_name || null);
   });
 });
 

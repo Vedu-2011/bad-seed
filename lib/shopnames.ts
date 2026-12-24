@@ -8,15 +8,17 @@ import { normalizeKey } from "./clean";
 import type { Taxon } from "./schema";
 import { isShopWord, meansOtherBefore, NOT_PLANT_WORD, SEPARATOR, titlePieces } from "./title";
 
-export type ShopNames = { ask: string[]; sure: string[]; crops: string[]; plants: [string, string, string[], string[]][] };
+/** `same`: names in `ask` that are a listed plant under another Latin spelling, with that plant. */
+export type ShopNames = { ask: string[]; same?: Record<string, string[]>; sure: string[]; crops: string[]; plants: [string, string, string[], string[]][] };
 /** What a name means: one plant (and whether it is a food crop's own name), or null when it is too loose to answer.
- * `elsewhere`: the extension only knows it is one plant, and which one it isn't. */
-export type Meaning = { symbol: string | null; crop?: boolean; elsewhere?: true };
+ * `elsewhere`: the whole name is a plant's own, but not one to answer with: a name in `ask`, or in the extension a plant it doesn't know.
+ * `kin`: the plants the data gives that name to, so reading one of them is no mistake. */
+export type Meaning = { symbol: string | null; crop?: boolean; elsewhere?: true; kin?: string[] };
 /** The extension's small copy: the plants it can answer with, each with its names (a crop's own names after them), and names that only stop a wrong answer ("!" after one: see `elsewhere`). */
 export type ShopTable = { plants: [symbol: string, accepted: string, names: string, ...cropNames: string[]][]; stop: string };
 /** Names are looked up without spaces: "switch grass" and "switchgrass" are one name. */
 export interface ShopIndex { look: (key: string) => Meaning | undefined }
-interface ShopData { names: Map<string, Set<string>>; spelled: Map<string, string[]>; oneWord: Set<string>; ask: Set<string>; sure: Set<string>; endings: Map<string, Set<string>>; genera: Set<string>; crops: Set<string>; grin: Map<string, Set<string>>; nameOf: (sym: string) => string }
+interface ShopData { names: Map<string, Set<string>>; spelled: Map<string, string[]>; oneWord: Set<string>; ask: Set<string>; same: Map<string, string[]>; sure: Set<string>; endings: Map<string, Set<string>>; genera: Set<string>; crops: Set<string>; grin: Map<string, Set<string>>; nameOf: (sym: string) => string }
 
 const squash = (text: string) => normalizeKey(text).replace(/ /g, "");
 type Plant = Pick<Taxon, "usda_symbol" | "accepted_name" | "common_names">;
@@ -40,7 +42,7 @@ function shopData(plants: Plant[], shop: ShopNames, nameOf: ShopData["nameOf"]):
   for (const p of plants) add(p.usda_symbol, p.common_names);
   for (const [sym, accepted, , commons] of shop.plants) { add(sym, commons); for (const c of commons) put(grin, squash(c), sym); if (accepted.includes(" ")) name(accepted, sym); }
   const genera = new Set([...plants.map((p) => p.accepted_name), ...shop.plants.map((p) => p[1])].map((n) => normalizeKey(n).split(" ")[0]));
-  return { names, spelled, oneWord, ask: new Set(shop.ask.map(squash)), sure: new Set(shop.sure.map(squash)), endings, genera, crops: new Set(shop.crops), grin, nameOf };
+  return { names, spelled, oneWord, ask: new Set(shop.ask.map(squash)), same: new Map(Object.entries(shop.same ?? {}).map(([n, syms]) => [squash(n), syms])), sure: new Set(shop.sure.map(squash)), endings, genera, crops: new Set(shop.crops), grin, nameOf };
 }
 
 export function buildShopIndex(plants: Plant[], shop: ShopNames, nameOf: (sym: string) => string): ShopIndex {
@@ -169,7 +171,7 @@ const sameGenus = (symbols: Set<string> | undefined, nameOf: (sym: string) => st
 
 /** The plant a name means, if it means one. A species and its own varieties count as the species, as in match.ts. */
 function meaningOf(key: string, index: ShopData): Meaning | undefined {
-  if (index.ask.has(key)) return { symbol: null };
+  if (index.ask.has(key)) return { symbol: null, elsewhere: true, kin: [...(index.names.get(key) ?? []), ...(index.same.get(key) ?? [])] };
   // "Amaranth" alone may be nobody's full name, but names like "red amaranth" say it is a kind of plant.
   if (!index.names.has(key)) return !NOT_PLANT_WORD.test(key) && sameGenus(index.endings.get(key), index.nameOf) >= MIN_KIND ? { symbol: null } : undefined;
   const { nameOf } = index;

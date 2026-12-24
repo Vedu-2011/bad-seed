@@ -43,10 +43,12 @@ const onARow = new Set(live("bundle.json").entries.flatMap((e) => (e.listed_as ?
 // The two sources often spell one plant two ways (Psidium cattleyanum, P. cattleianum), so a plant with any Latin name within two letters of a listed one's, or
 // with the same first two words, counts as listed too.
 const onList = new Set(live("bundle.json").entries.map((e) => e.usda_symbol));
-const listedLatin = new Map(); // genus → species words
-for (const n of [...onARow, ...usda.filter(([sym]) => onList.has(sym)).flatMap(([, name, synonyms]) => [name, ...synonyms].map(latin))]) {
+const listedLatin = new Map(); // genus → species word → the listed plants with that name
+for (const [n, sym] of [...live("bundle.json").entries.flatMap((e) => (e.listed_as ? [[latin(e.listed_as), e.usda_symbol]] : [])), ...usda.filter(([sym]) => onList.has(sym)).flatMap(([sym, name, synonyms]) => [name, ...synonyms].map((s) => [latin(s), sym]))]) {
   const [genus, word] = n.split(" ");
-  if (word) listedLatin.set(genus, (listedLatin.get(genus) ?? new Set()).add(word));
+  if (!word) continue;
+  const words = listedLatin.get(genus) ?? new Map();
+  listedLatin.set(genus, words.set(word, (words.get(word) ?? new Set()).add(sym)));
 }
 function letters(a, b) { // how many letters to change, add or drop to get from a to b
   let row = [...Array(b.length + 1).keys()];
@@ -57,10 +59,15 @@ function letters(a, b) { // how many letters to change, add or drop to get from 
   }
   return row[b.length];
 }
-const nearListed = (id, name) => [name, ...(oldNames.get(id) ?? [])].some((n) => {
+const listedLike = (n) => {
   const [genus, word = ""] = latin(n).split(" ");
-  return [...(listedLatin.get(genus) ?? [])].some((w) => w === word || (Math.min(w.length, word.length) > 4 && letters(w, word) <= 2));
-});
+  return [...(listedLatin.get(genus) ?? [])].flatMap(([w, syms]) => (w === word || (Math.min(w.length, word.length) > 4 && letters(w, word) <= 2) ? [...syms] : []));
+};
+// The listed plants USDA PLANTS files one of these exact Latin names under.
+const whole = (n) => n.toLowerCase().replace(/[^a-z ]+/g, " ").replace(/\s+/g, " ").trim();
+const listedAs = new Map(usda.filter(([sym]) => onList.has(sym)).flatMap(([sym, name, synonyms]) => [name, ...synonyms].map((n) => [whole(n), sym])));
+const filedUnder = (id, name) => [name, ...(oldNames.get(id) ?? [])].flatMap((n) => listedAs.get(whole(n)) ?? []);
+const nearListed = (id, name) => [name, ...(oldNames.get(id) ?? [])].some((n) => listedLike(n).length > 0);
 // "Red rose", "yellow onion", "perennial grass": a word that describes, then the name of a whole group of plants. Shops write these about any plant of the group, so they
 // never answer from GRIN. The fixed names that do mean one plant are listed here by hand. (USDA's own names are read before this file and are not touched.)
 const DESCRIBES = "perennial annual variegated common wild giant dwarf sacred lucky white red blue purple yellow pink black golden silver orange green tall sweet hardy garden true ornamental climbing weeping miniature mini large small creeping trailing winter summer spring fall autumn bush tree striped spotted hybrid evergreen flowering double native tropical desert water umbrella lace velvet lemon".split(" ");
@@ -75,7 +82,7 @@ const ask = new Set(LOOSE);
 // Plants GRIN says are grown as food. A list that has one of them means the wild plant, so a plant on a list never counts as a crop here.
 const food = new Set(rows("taxonomy_use.txt").filter((r) => r.economic_usage_code === "FOOD").map((r) => species.get(r.taxonomy_species_id)?.current_taxonomy_species_id));
 const crops = new Set();
-const unsure = []; // [name, species]
+const unsure = []; // [name, species, the listed plants it is, by its Latin name today or by USDA PLANTS]
 const plants = new Map(); // symbol → [symbol, accepted name, [], names]
 let skipped = 0;
 for (const r of rows("taxonomy_common_name.txt")) {
@@ -96,7 +103,7 @@ for (const r of rows("taxonomy_common_name.txt")) {
     sym = accepted.get(key(name)) ?? `GRIN-G${r.taxonomy_genus_id}`;
   }
   // One name for several USDA plants, or a plant that may be on a list under another name: no answer.
-  if (!sym || (sym.startsWith("GRIN-") && name.includes(" ") && nearListed(id, name))) { unsure.push([r.name.trim().toLowerCase(), latin(name)]); continue; }
+  if (!sym || (sym.startsWith("GRIN-") && name.includes(" ") && nearListed(id, name))) { unsure.push([r.name.trim().toLowerCase(), latin(name), [...listedLike(name), ...filedUnder(id, name)]]); continue; }
   if (!plants.has(sym)) plants.set(sym, [sym, name, [], []]);
   const names = plants.get(sym)[3];
   if (!names.some((n) => key(n) === key(r.name))) names.push(r.name.trim());
@@ -104,12 +111,17 @@ for (const r of rows("taxonomy_common_name.txt")) {
 // A name of a subspecies USDA doesn't keep apart ("melon") still answers when GRIN gives it to the species too, and USDA has the species.
 const speciesNames = new Set([...plants.values()].filter(([sym, name]) => !sym.startsWith("GRIN-") && name.split(" ").length === 2).flatMap(([, name, , names]) => names.map((n) => `${n.toLowerCase()}|${latin(name)}`)));
 for (const [name, kind] of unsure) if (!speciesNames.has(`${name}|${kind}`)) ask.add(name);
+// "Red strawberry guava" is the listed strawberry guava, so it doesn't stop that answer. "Bradley bermuda grass" is another plant than the listed bermuda grass, and does.
+const same = new Map();
+for (const [name, , listed] of unsure) if (ask.has(name)) same.set(name, same.has(name) ? same.get(name).filter((s) => listed.includes(s)) : [...new Set(listed)]);
+// By hand: GRIN's dwarf Japanese knotweed is Reynoutria compacta, which USDA files under the listed knotweed as Polygonum cuspidatum var. compactum.
+same.set("dwarf japanese knotweed", [usda.find(([, name]) => name === "Polygonum cuspidatum")[0]]);
 const plain = (n) => n.toLowerCase().replace(/[^a-z ]+/g, " ").replace(/\s+/g, " ").trim().split(" ");
 for (const [, , , names] of plants.values()) for (const n of names) {
   const w = plain(n);
   if (w.length > 1 && w.slice(0, -1).every((x) => DESCRIBES.includes(x)) && GROUPS.includes(w.at(-1)) && !FIXED.includes(w.join(" "))) ask.add(n.toLowerCase());
 }
 const out = [...plants.values()].map((p) => [p[0], p[1], p[2], p[3].sort()]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
-fs.writeFileSync("public-data/live/shop_names.json", `{"source": "USDA, Agricultural Research Service, GRIN Taxonomy, release of Nov 23, 2026",\n"ask": ${JSON.stringify([...ask].sort())},\n"sure": ${JSON.stringify(SURE)},\n"crops": ${JSON.stringify([...crops].sort())},\n"plants": [\n${out.map((p) => JSON.stringify(p)).join(",\n")}\n]}\n`);
+fs.writeFileSync("public-data/live/shop_names.json", `{"source": "USDA, Agricultural Research Service, GRIN Taxonomy, release of Nov 23, 2026",\n"ask": ${JSON.stringify([...ask].sort())},\n"same": ${JSON.stringify(Object.fromEntries([...same].filter(([, syms]) => syms.length).sort(([a], [b]) => (a < b ? -1 : 1))))},\n"sure": ${JSON.stringify(SURE)},\n"crops": ${JSON.stringify([...crops].sort())},\n"plants": [\n${out.map((p) => JSON.stringify(p)).join(",\n")}\n]}\n`);
 const extra = out.filter(([s]) => s.startsWith("GRIN-")).length;
 console.log(`${out.length} plants (${extra} not in USDA PLANTS), ${out.reduce((n, p) => n + p[3].length, 0)} names, ${ask.size} names that never answer, ${crops.size} food crops, ${skipped} rows skipped`);
