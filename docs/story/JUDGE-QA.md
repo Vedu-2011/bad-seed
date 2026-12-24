@@ -175,7 +175,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ## 11. You say 533 plants are listed in California. Are 533 plants banned there?
 
-**Say:** "No. 533 is how many plants are on at least one of four lists: California's own weed law list, the federal one, and two kinds of advice. 268 are on a law list. The other 265 are only on advice lists, which aren't laws. That's why I say 'listed noxious or invasive' and not 'banned', and the card tells you which kind of list it is."
+**Say:** "No. 533 is how many plants are on at least one of four lists: California's own weed law list, the federal one, and two kinds of advice. 268 are on a law list. The other 265 are only on advice lists, which aren't laws, and 76 of those are only on a watch list, for plants that aren't invasive in California yet. That's why I say 'listed noxious or invasive' and not 'banned', and the card tells you which kind of list it is."
 
 **Proof**
 - The split is in the write-up: `docs/story/DEVPOST.md:22`. The count comes from the bundle: distinct plants with a CA or US row (`docs/story/NUMBERS.md`, the recount's "California" line).

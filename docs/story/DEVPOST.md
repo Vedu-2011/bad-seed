@@ -20,7 +20,7 @@ them. I counted which states a page leaves open, not what was in stock.) Then I 
 **6 of Minnesota's 62 listed plants, and 3 of California's 175, were for sale with shipping to the state that lists them.**
 
 (175 is California's noxious weed list only. The 533 in my tagline counts the plants on four lists: 268 are on a law list,
-California's own or the federal one, and the other 265 are only on advice lists. The "some" in my tagline is those 3 plants: joint-vetch,
+California's own or the federal one, and the other 265 are only on advice lists. 76 of those 265 are only on Cal-IPC's watch list: high risk, but not invasive in California yet. The "some" in my tagline is those 3 plants: joint-vetch,
 tree of heaven and Scotch broom. All 3 are on California's noxious weed list, and all 3 were sold as seed.)
 
 **Reading a plant's name off a messy shop title is the hard part.** On 100 real shop titles, the app's paste box got **15 right, 1 wrong and
