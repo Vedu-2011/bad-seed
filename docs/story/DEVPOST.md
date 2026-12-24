@@ -100,9 +100,9 @@ All code and all data processing were built during the event. First commit: Dec 
 
 1. **Lists.** I collected 85 lists from state and federal sources: state noxious weed laws, state invasive-plant councils, and the
    federal noxious weed list. Each row keeps its source link, the date the list prints (if it prints one), the day I read it, and
-   what it legally does (sale ban, allowed with rules, on a law list, or advice only). That's 6,317 rows covering 1,392 plants.
+   what it legally does (sale ban, allowed with rules, on a law list, or advice only). That's 6,317 rows covering 1,390 plants.
 2. **Names.** Almost every plant in the app is matched to its [USDA PLANTS database](https://plants.usda.gov) symbol, with synonyms and common
-   names. (37 have no USDA page of their own, so I use the list's name.) The name reader strips sizes, pot numbers and prices, handles
+   names. (38 have no USDA page of their own, so I use the list's name.) The name reader strips sizes, pot numbers and prices, handles
    "Barberry, Japanese" style names, and says "Can't tell" when it sees that a name fits more than one plant.
 3. **Verdicts.** One pure function decides the verdict for (plant, state). The website and the extension run the same code: the
    extension bundles the data at build time, so checks happen on your computer.
@@ -150,7 +150,7 @@ real titles from 8 shops. The paste box got **15 right, 1 wrong and 84 "Can't te
 plant, it was right 15 times out of 16. AI wrote the answers and no botanist checked them. Half the titles were picked because the shop's text
 names a listed plant. It read 13 of those 50, but only 2 of the other 50, which were ordinary listings. The 64 on set 1 isn't a clean score,
 because I had already seen the audit reader's mistakes on those titles. Before Dec 23 the paste box got 27 right and 9 wrong on them, so it names many more plants now, and 5 more of its answers are
-wrong. All 14 wrong ones are the right plant under an older Latin name (Japanese knotweed, Brazilian peppertree and water hyacinth). My answer key uses the newer name, so I count them as wrong. After the test on real titles I added missing plants and names to the app, and I haven't run that test again. I tuned on a third set of made-up titles, so I don't count that score.
+wrong. All 14 wrong ones are the right plant under an older Latin name (Japanese knotweed, Brazilian peppertree and water hyacinth). My answer key uses the newer name, so I count them as wrong. After the test on real titles I added missing plants and names to the app and made small fixes to the reader, and I haven't run that test again. I tuned on a third set of made-up titles, so I don't count that score.
 
 For the audit, Claude read the selling rule of each state a listing left open, from official pages. California's is
 [3 CCR 3060.3](https://www.law.cornell.edu/regulations/california/3-CCR-3060.3): a plant on its noxious weed list "may not be

@@ -31,7 +31,7 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | 86, 109, 244 | 48 states and Washington, D.C. | `public-data/live/bundle.json` (probe: `loadStates()` = 49 places, no AZ or MA); /extension prints the same words | N9 |
 | 86, 210 | Arizona and Massachusetts get the federal list only | `/method` coverage table; probe: AZ and MA not in `loadStates()` | N21 |
 | 87-88 | Lists checked Dec 20 to 23, 2026 | `public-data/live/bundle.json` → `read_on` = 2026-12-20 for 77 lists, 2026-12-23 for the other 8 | N19 |
-| 103 | 1,392 plants on the lists | `public-data/live/bundle.json` → distinct `entries[].usda_symbol` (recount: 1392) | N10 |
+| 103 | 1,390 plants on the lists | `public-data/live/bundle.json` → distinct `entries[].usda_symbol` (recount: 1390) | N10 |
 | 73, 182 | "Banned from sale" for 13 states | recount: states with a sale_ban row that carries a quoted line = AR, CT, FL, ME, MN, MS, MT, NH, NY, OH, PA, TX, UT; label rule `lib/copy.ts:9` | N11 |
 | 83, 187, 209 | Office email filled in for 3 states (CA, OR, WA) | `lib/offices.ts:8-10` | N12 |
 | 109 | 1,928 plant-and-state swap lists | native-swap data in `public-data/live/` (probe: 49 keys, sum 1928) | N13 |
@@ -54,7 +54,7 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | 19, 163, 176 | 19 sellers read, 87 skipped | same file → `sellers_checked`, sum of `sellers_skipped` | N26 |
 | 210 | Minnesota's noxious weed list is in the checker; its separate water-plant list isn't | `public-data/live/bundle.json`: MN has 324 advisory rows plus 62 rows from the noxious weed list (56 sale ban, 6 regulated); `missing_lists.MN` names the water-plant rule | — |
 | 211 | A Dec 23 check found at least 135 list entries the first import had left out, and they're in now; 41 Wisconsin plants that start Jan 1 2027 aren't | `docs/source-audit/dropped.json` (135 with `covered` false), `data/audit-fixes.json` (the added rows), `tests/audit-fixes.test.ts`; `missing_lists.WI` in the bundle | — |
-| 103, 105 | 37 plants have no USDA page and keep the list's name | plants in `public-data/live/bundle.json` whose `usda_symbol` starts with `x-` (37, all on a list) | N10 |
+| 103, 105 | 38 plants have no USDA page and keep the list's name | plants in `public-data/live/bundle.json` whose `usda_symbol` starts with `x-` (38, all on a list) | N10 |
 
 ## Word claims
 

@@ -220,7 +220,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 92 | 101 | **Lists.** | Heading or label, no claim | kept |
 | 93 | 101 | I collected 85 lists from state and federal sources: state noxious weed laws, state invasive-plant councils, and the federal noxious weed list. | `public-data/live/bundle.json`, distinct `list_name`; one line each in `README.md` | kept |
 | 94 | 102 | Each row keeps its source link, the date the list prints (if it prints one), the day I read it, and what it legally does (sale ban, allowed with rules, on a law list, or advice only). | `lib/schema.ts`; `tests/live.test.ts:67`, `tests/review-040.test.ts:59` | changed |
-| 95 | 103 | That's 6,317 rows covering 1,392 plants. | `public-data/live/bundle.json` (`entries` 6,317, distinct `usda_symbol` 1,392). It said 1,744, which also counts plants on no list | changed |
+| 95 | 103 | That's 6,317 rows covering 1,390 plants. | `public-data/live/bundle.json` (`entries` 6,317, distinct `usda_symbol` 1,390). It said 1,744, which also counts plants on no list | changed |
 | 96 | 104 | **Names.** | Heading or label, no claim | kept |
 | 97 | 104 | Every plant in the app is matched to the [USDA PLANTS database](https://plants.usda.gov) symbol, with its synonyms and common names. | `public-data/live/bundle.json` (`taxa`), `lib/match.ts`. Entries I could not match were left out, so "in the app" was added | changed |
 | 98 | 105 | The name reader strips sizes, pot numbers and prices, handles "Barberry, Japanese" style names, and says "Can't tell" when it sees that a name fits more than one plant. | `tests/verdict.test.ts:34`, `tests/review-050.test.ts:18`, `lib/verdict.ts:288-297` | changed |
@@ -230,7 +230,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 102 | 109 | **Native swaps.** | Heading or label, no claim | kept |
 | 103 | 109 | From USDA PLANTS native ranges: 48 states and Washington, D.C., 1,928 plant-and-state swap lists. | `public-data/live/swaps_by_state.json`, recount in `docs/story/NUMBERS.md` | kept |
 | 104 | 109 | A swap is never on that state's lists. | `tests/review-070.test.ts:50` | kept |
-| 105 | 110 | More than half of the swap lists are for a plant that state doesn't flag, and most flagged plants don't have a swap yet. | Run through `verdictFor`, 848 of the 1,928 lists are for a plant flagged in that state; 40 plants have a swap somewhere, of 1,392 listed plants: `public-data/live/swaps_by_state.json` | changed |
+| 105 | 110 | More than half of the swap lists are for a plant that state doesn't flag, and most flagged plants don't have a swap yet. | Run through `verdictFor`, 848 of the 1,928 lists are for a plant flagged in that state; 40 plants have a swap somewhere, of 1,390 listed plants: `public-data/live/swaps_by_state.json` | changed |
 | 106 | 111 | **Shop audit.** | Heading or label, no claim | kept |
 | 107 | 111 | A polite crawler (robots.txt obeyed, one request every 2 seconds, no logins, no orders) read 15,465 listings at 6 shops on Dec 20, 2026. | `public/data/audit-public.json` (`listings_read` and line 26) | kept |
 | 108 | 112 | 2,181 matched a USDA plant, and 112 of those were on a state's law list. | `public/data/audit-public.json` (`matched_to_usda_plant`, `on_a_state_law_list_by_resolver`) | kept |
