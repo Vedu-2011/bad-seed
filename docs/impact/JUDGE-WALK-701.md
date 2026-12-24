@@ -36,3 +36,11 @@ Links: 35 inside links found on these pages; every one opened (no dead end). 29 
 - `/method` and the ecology section belong to another job (fable-science). I did not edit them. I read them only as link targets.
 - No layout, color, spacing or motion was changed. The three fixes are words only.
 - Still true for a judge: the extension must be installed by hand from a zip (4 steps); the demo shop is the no-install path and the extension page says so.
+
+## After the fixes (Dec 24, 10:51 AM PT, build of commit f9d978c plus nothing else)
+
+Same walk, same script (`node scripts/impact/judge-walk.mjs <out folder>`), new build: 12 pages at 375 and 1440, all 200 except the made-up address (404, on purpose),
+35 inside links, none dead. `/audit` shows the new "Leave open" sentence under the headline at both sizes. The "how sure" line is the first line inside
+"What this does and doesn't show", which is a fold that was already there and starts closed, so a judge sees it only after one tap. I left the fold alone (no layout change).
+The Oregon result now says "(the link to it was broken)". No page text contains "roster" or "not fetched".
+Pictures: `docs/screenshots/701/` (audit page, before and after, both sizes).
