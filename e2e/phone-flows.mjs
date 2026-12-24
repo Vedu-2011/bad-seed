@@ -18,7 +18,7 @@ const measure = () => {
     if (["SCRIPT", "STYLE", "OPTION"].includes(e.tagName) || !seen(e)) continue;
     if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
     const r = e.getBoundingClientRect(), c = getComputedStyle(e);
-    if ((r.right > W + 1 || r.left < -1) && !e.closest("[data-row-view],[data-bgword]")) o.off.push(`${name(e)} ${Math.round(r.left)}..${Math.round(r.right)}`);
+    if (r.right > W + 1 || r.left < -1) o.off.push(`${name(e)} ${Math.round(r.left)}..${Math.round(r.right)}`);
     if ((["hidden", "clip"].includes(c.overflowX) && e.scrollWidth > e.clientWidth + 1) || (["hidden", "clip"].includes(c.overflowY) && e.scrollHeight > e.clientHeight + 2)) o.cut.push(name(e));
   }
   const taps = [...document.querySelectorAll("a[href],button,summary,select,textarea,input:not([type=hidden])")].filter(seen);

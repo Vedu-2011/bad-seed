@@ -35,6 +35,16 @@ const visit = async (w, h, url, reduced) => {
   await ctx.close();
 };
 await Promise.all([[375, 812], [1440, 900]].flatMap(([w, h]) => [visit(w, h, "/", true), ...PAGES.map((p) => visit(w, h, p, false))]));
+// The sample answers must never cover the headline or be cut off by the first screen, on any common window.
+for (const [w, h] of [[375, 667], [844, 390], [932, 430], [768, 1024], [900, 700], [1024, 700], [1280, 640], [1280, 720], [1280, 800], [1366, 768], [1440, 780], [1440, 900], [1536, 730], [1920, 1080]]) {
+  const p = await browser.newPage({ viewport: { width: w, height: h } }); await p.goto(base, { waitUntil: "load" }); await p.evaluate(() => document.fonts.ready);
+  const hits = () => p.evaluate(() => { const box = (e) => e.getBoundingClientRect(), shot = box(document.querySelector(".hm-shot")), hero = box(document.querySelector(".hm-hero"));
+    const over = [...document.querySelectorAll(".hm-num,.hm-hero [data-line],.hm-ask p,.hm-ask .btn")].filter((e) => { const r = box(e); return r.width && r.left < shot.right && r.right > shot.left && r.top < shot.bottom && r.bottom > shot.top; }).map((e) => e.textContent.slice(0, 30));
+    return [...over, ...(shot.bottom > hero.bottom ? ["cut off at the bottom"] : [])]; });
+  const before = await hits(); await p.locator(".hm-ask .btn").click(); await p.locator(".hm-answers li").last().waitFor(); const after = await hits(); scans++;
+  if (before.length || after.length) { bad++; console.log("FAIL", `${w}x${h}`, "picture over:", before, "answers over:", after); }
+  await p.close();
+}
 await browser.close();
 console.log(`${scans} scans, ${bad} problems`);
 process.exit(bad ? 1 : 0);
