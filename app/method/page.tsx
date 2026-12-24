@@ -6,7 +6,7 @@ import { z } from "zod";
 import { HACCP_URL, ISCC_URL, formatAsOf, readWords } from "@/lib/copy";
 import { CULTIVAR_LINE } from "@/lib/cultivars";
 import { todayISO } from "@/lib/dates";
-import { coverageFor } from "@/lib/stats";
+import { caLawSplit, coverageFor, splitFor } from "@/lib/stats";
 import { EXPERTS, type ExpertNote } from "@/lib/experts";
 import { PreloadFonts } from "@/components/design/PreloadFonts";
 import s from "./method.module.css";
@@ -34,6 +34,12 @@ const Totals = z.object({ total: z.number(), expected_resolvable: z.number(), ri
 const AppScore = z.object({ paste_box: Totals, extension: Totals, reader_commit: z.string(), completed_at_utc: z.string() });
 const APP_FILES = { dev: "/benchmark/app-dev.json", set1: "/benchmark/app-heldout.json" } as const;
 const loadAppScore = (file: string) => AppScore.parse(JSON.parse(fs.readFileSync(path.join(process.cwd(), "public", file), "utf8")));
+/** One run on real shop titles, scored by scripts/benchmark/shop-titles (its README has the plan and the limits). */
+const RealTotals = z.object({ total: z.number(), right: z.number(), wrong: z.number(), cant_tell: z.number(), missed_resolvable: z.number() });
+const RealTitles = z.object({ app_reader: RealTotals, extension_reader: RealTotals, titles_that_name_no_single_plant: z.number() });
+const REAL_FILE = "/benchmark/shop-titles.json";
+const REAL_PLAN_URL = "https://github.com/Vedu-2011/bad-seed/blob/main/scripts/benchmark/shop-titles/README.md";
+const loadRealTitles = () => RealTitles.parse(JSON.parse(fs.readFileSync(path.join(process.cwd(), "public", REAL_FILE), "utf8")));
 const count = (n: number, one: string, many: string) => `${n === 0 ? "no" : n === 1 ? "one" : n} ${n === 1 ? one : many}`;
 /** What the AI step changed on a set, read from the two score files. */
 function aiEffect(rules: Score, ai: Score) {
@@ -55,36 +61,43 @@ export default function Method() {
   const sealedRules = loadBenchmark(BENCHMARK_FILES.sealedRules);
   const sealedAi = loadBenchmark(BENCHMARK_FILES.sealedAi);
   const [appDev, appSet1] = [loadAppScore(APP_FILES.dev), loadAppScore(APP_FILES.set1)];
+  const real = loadRealTitles();
   const [onSet1, onSet2] = [aiEffect(bench, v1Ai), aiEffect(sealedRules, sealedAi)];
   const missing = Object.entries(b.missing_lists ?? {}).sort(([a], [c]) => stateName(a).localeCompare(stateName(c)));
   const coverage = coverageFor(b, todayISO());
+  const split = splitFor(b, "CA", todayISO());
+  const caSplit = caLawSplit(b, todayISO());
   const federalOnly = coverage.filter((c) => c.law + c.advice === 0);
   return (
     <>
       <PreloadFonts />
       <h1>How I decide</h1>
-      <p>I match each plant name to one plant in the USDA PLANTS name list. My code makes the match and picks the words. AI never decides a verdict. If a name could be more than one plant, or I can't find it, I say “Can't tell” instead of guessing.</p>
+      <p>I match each plant name to one plant, using the USDA PLANTS name list. A few plants on the lists have no USDA page, so I use the list's own name for those. My code makes the match and picks the words. AI never decides a verdict. If I see that a name fits more than one plant, or I can't find it, I say “Can't tell” instead of guessing.</p>
 
       <h2>The words I use</h2>
       <ul>
         <li><strong>Banned from sale</strong>: only when I have a quoted line that bars or limits sales, from the state's rule or an official page about it, and I show that line. Right now that's {saleBan.size} {saleBan.size === 1 ? "state" : "states"}: {[...saleBan].map(stateName).sort().join(", ") || "none"}.</li>
-        <li><strong>On the noxious weed list</strong>: a state or federal list that is law. Being on one doesn't always mean a shop can't sell it, so I don't say “banned” unless the law says so.</li>
+        <li><strong>On the noxious weed list</strong>: a state or federal list that is law. Being on one doesn't always mean a shop can't sell it, so I don't say “banned” without a quoted line.</li>
         <li><strong>Depends on the variety</strong>: the list names only some kinds, like certain cultivars. I show which ones.</li>
-        <li><strong>On the invasive list (advice, not a law)</strong>: a council or advisory list. It's good advice, but it is not a law.</li>
-        <li><strong>Not on any list I check</strong>: none of my lists name it. That doesn't make it native or harmless.</li>
+        <li><strong>On the invasive list (advice, not a law)</strong>: a council or advisory list. It's good advice, but it is not a law. Indiana's page also says when a state rule covers a plant. I haven't read those rules myself, so the card tells you to check.</li>
+        <li><strong>California's number</strong>: of the {caSplit.law + caSplit.noLine} plants I count there, {caSplit.law} are on a law list, the state's own or the federal one. The other {caSplit.noLine} have no line of their own on a law list. Sometimes a law list has a line for a plant's species or whole genus instead, and then I show that law list. {caSplit.ratingsOnly} of the {caSplit.noLine} are there only because of the state agriculture department's own weed ratings. “Advice” is a soft word for a state agency's rating, but the department says its ratings “<a href="https://www.cdfa.ca.gov/plant/ipc/encycloweedia/winfo_weedratings.html" target="_blank" rel="noreferrer">are not laws, but are policy guidelines</a>.” It also says A-rated pests “are prohibited from entering the state.”</li>
+        <li><strong>On California's invasive plant watch list (advice, not a law)</strong>: Cal-IPC keeps California's invasive plant list and a watch list with it. It says watch plants “are not currently invasive in California” but are at high risk of becoming invasive. I still show them, but I don't count the {split.watchOnly} plants that are only named there in the number on my home page. Some other states' lists have watch plants too. I haven't split those out yet, so they still say “invasive list”.</li>
+        <li><strong>Not on any list I check</strong>: none of the list rows I loaded name it. My lists aren't complete (see <a href="#sources">Sources</a>), and it doesn't mean the plant is native or harmless.</li>
         <li><strong>I only have the federal list</strong>: the federal list doesn't name it, and I don't have your state's own lists yet. So I can't say more than that.</li>
         <li><strong>Can't tell</strong>: I couldn't match the name to exactly one plant. If the name fits a few plants, I say what each one is in your state and let you pick.</li>
-        <li><strong>Dates</strong>: when a list says a plant comes off it on a date, like Wisconsin's updated list, I show the date instead of a plain yes or no.</li>
+        <li><strong>Dates</strong>: when a list says a plant comes off it on a date, like Wisconsin's updated list, I show the date next to the answer.</li>
         <li><strong>New Jersey</strong>: its new law (P.L. 2025, c.290) phases in sale and growing limits, with exceptions. I haven't matched the start dates to the law yet, so I only say a plant is on New Jersey's invasive plant list and link the <a href="https://www.nj.gov/agriculture/divisions/pi/prog/InvasivePlants.shtml" target="_blank" rel="noreferrer">state's page</a>. I don't offer a report for these.</li>
         <li><strong>Seed laws</strong>: some states list a plant only as a weed seed in seed sold for planting. That's about seed purity, so it never flags a live plant. I mention it in the answer.</li>
-        <li><strong>Named varieties</strong>: {CULTIVAR_LINE} I keep a short list of official cultivar assessments for that. None of the ones I have shows a cultivar is sterile and easy to tell apart, so right now a variety I know, or one your listing puts in quotes, gets its plant's answer. If a trade name is new to me, I check the plant type in the title instead, and say “Depends on the variety” when a list names that plant.</li>
+        <li><strong>Named varieties</strong>: {CULTIVAR_LINE} Some law lists leave varieties out without naming them, like Wisconsin's burning bush. If your listing names a variety one of those lists may leave out, I say “Depends on the variety”. I keep a short list of official cultivar assessments. None of the ones I have shows a cultivar is sterile and easy to tell apart, so right now a variety I know, or one your listing puts in quotes, gets its plant's answer, unless the list leaves it out. If a trade name is new to me, I check the plant type in the title instead, and say “Depends on the variety” when a law list names that plant.</li>
         <li><strong>Named exemptions</strong>: if a list exempts a variety by name, like Pennsylvania's ‘Fine Line’ buckthorn, and your listing names it, that row doesn't count.</li>
       </ul>
 
       <h2 id="accuracy">How often I read the name right</h2>
-      <p>Two programs read plant names here. One is in the paste box and the extension, the parts you use. The other did my shop audit. I tested both on made-up shop titles, {appSet1.paste_box.total} in each set.</p>
+      <p>Two programs read plant names here. One is in the paste box and the extension, the parts you use. The other did my shop audit. I tested both on made-up shop titles, {appSet1.paste_box.total} in each set. I also tested the paste box and the extension on {real.app_reader.total} real ones.</p>
 
       <h3>The paste box and the extension</h3>
+      <p><strong>Real titles:</strong> I ran both once on {real.app_reader.total} titles from real plant and seed shops, after I stopped changing the reader. The paste box got <strong>{real.app_reader.right} right, {real.app_reader.wrong} wrong</strong>, and said “Can't tell” on {real.app_reader.cant_tell}. The extension got {real.extension_reader.right} right, {real.extension_reader.wrong} wrong and {real.extension_reader.cant_tell} “Can't tell” from the title alone. “Can't tell” was the right answer for {real.titles_that_name_no_single_plant} of them. On {real.app_reader.missed_resolvable} the paste box missed the plant, so real titles are much harder for it than my made-up ones. AI wrote the answers, and no botanist checked them. Half the titles were picked because the shop's text names a listed plant. Since then I have added missing plants and names to the app and made small fixes to the reader, and I haven't run this test again.</p>
+      <p><strong>Made-up titles:</strong></p>
       <table className={s.scores}>
         <thead><tr><th scope="col">Titles</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">Can't tell</th></tr></thead>
         {([["Practice titles", "I tuned on these, so this is not a fair test", appDev], ["Set 1", "I had already seen the audit reader's mistakes on it, so this is not a clean test", appSet1]] as const).map(([name, note, score]) => (
@@ -96,10 +109,12 @@ export default function Method() {
           </tbody>
         ))}
       </table>
-      <p>In each set, {appSet1.paste_box.total - appSet1.paste_box.expected_resolvable} titles don't name one plant, so “Can't tell” is the right answer for those. On the rest it means I missed the plant. I would rather say “Can't tell” than give you the wrong plant. I ran this on {formatAsOf(appSet1.completed_at_utc.slice(0, 10))} (commit {appSet1.reader_commit.slice(0, 7)}). I have not run the paste box or the extension on set 2, the sealed set below, so they have no clean score yet. The scores as JSON:</p>
+      <p>In each set, {appSet1.paste_box.total - appSet1.paste_box.expected_resolvable} titles don't name one plant, so “Can't tell” is the right answer for those. On the rest it means I missed the plant. All {appSet1.paste_box.wrong} wrong answers on set 1 are the right plant under an older Latin name, like Japanese knotweed. My answer key uses the newer name, so I count them as wrong. I would rather say “Can't tell” than give you the wrong plant. I ran this on {formatAsOf(todayISO(new Date(appSet1.completed_at_utc)))} (commit {appSet1.reader_commit.slice(0, 7)}). I have not run the paste box or the extension on set 2, the sealed set below, so they have no clean score on made-up titles. The scores as JSON:</p>
       <ul className={s.links}>
         <li><a href={APP_FILES.dev}>practice titles</a></li>
         <li><a href={APP_FILES.set1}>set 1, paste box and extension</a></li>
+        <li><a href={REAL_FILE}>real titles, paste box and extension</a></li>
+        <li><a href={REAL_PLAN_URL} target="_blank" rel="noreferrer">how I ran the real titles, with the limits</a></li>
       </ul>
 
       <h3>The shop audit's reader</h3>
@@ -109,8 +124,8 @@ export default function Method() {
         <li><strong>Set 2 (sealed, the clean test):</strong> nobody looked at it while I built the reader. Rules only: <strong>{sealedRules.right} right, {sealedRules.wrong} wrong</strong>, “Can't tell” on {sealedRules.cant_tell}. With the AI step: <strong>{sealedAi.right} right, {sealedAi.wrong} wrong</strong>, “Can't tell” on {sealedAi.cant_tell}.</li>
       </ul>
       <p>So the AI step got {count(onSet2.right, "more name", "more names")} right on the clean set and {count(onSet1.right, "more name", "more names")} right on the other, and it added {count(onSet1.wrong + onSet2.wrong, "wrong answer", "wrong answers")}. Many of the {bench.wrong} wrong answers on set 1 are plants the USDA list files under a different name than the shop used (for example Japanese knotweed), and no AI step is allowed to fix that.</p>
-      <p>The AI step is small on purpose. It runs only when my rules say “Can't tell”, and it can only <em>suggest</em> a scientific name. My code accepts the suggestion only if it matches a name or synonym on the USDA list exactly, and a suggestion that names only a species, when the USDA list has named varieties of it, stays “Can't tell”. Anything else stays “Can't tell”. The AI only suggests which plant a title names. It never decides a verdict, a list or a law. With no key, an error or a timeout, the reader gives the rules-only answer, and the paste box and the extension don't use it at all.</p>
-      <p>Each score is one run. Set 1 rules-only ran on {formatAsOf(bench.completed_at_utc.slice(0, 10))} (commit {bench.resolver_commit.slice(0, 7)}); the other three ran with the final reader (commit {sealedAi.resolver_commit.slice(0, 7)}). Only the AI step changed between those two commits, so the rules-only and AI numbers compare like for like. None of these tests, for either program, measures real shop pages or whether each state's answer is right. The scores as JSON:</p>
+      <p>The AI step is small on purpose. It runs only when my rules find no match for a name, and it can only <em>suggest</em> a scientific name. My code accepts the suggestion only if it matches a name or synonym on the USDA list exactly, and a suggestion that names only a species, when the USDA list has named varieties of it, stays “Can't tell”. Anything else stays “Can't tell”. The AI only suggests which plant a title names. It never decides a verdict, a list or a law. With no key, an error or a timeout, the reader gives the rules-only answer, and the paste box and the extension don't use it at all.</p>
+      <p>Each score is one run. Set 1 rules-only ran on {formatAsOf(bench.completed_at_utc.slice(0, 10))} (commit {bench.resolver_commit.slice(0, 7)}); the other three ran with the final reader (commit {sealedAi.resolver_commit.slice(0, 7)}). Only the AI step changed between those two commits, so the rules-only and AI numbers compare like for like. None of these tests, for either program, reads a whole shop page or checks whether each state's answer is right. The scores as JSON:</p>
       <ul className={s.links}>
         <li><a href={BENCHMARK_FILES.v1Rules}>set 1, rules only</a></li>
         <li><a href={BENCHMARK_FILES.v1Ai}>set 1, with AI</a></li>
@@ -130,15 +145,15 @@ export default function Method() {
       {EXPERTS.map((x) => <ExpertBlock key={x.id} x={x} />)}
 
       <h2 id="sources">Sources</h2>
-      <p>{b.entries.length.toLocaleString("en-US")} list rows from {lists} lists: the federal noxious weed list (7 CFR 360.200) and lists for {countStates(states).replace(/\.$/, "")}. Each row was read from the state's own page or law and keeps its link, the date the list prints, and the day I read it. {undated.toLocaleString("en-US")} rows come from lists that print no date, so those say “no date printed” and the day I read them. Every answer that a list flags shows its row with that link and those dates. “Not on any list” and “Can't tell” answers have no row to show. Lists checked {readWords(b.entries, b.as_of)}.</p>
+      <p>{b.entries.length.toLocaleString("en-US")} list rows from {lists} lists: the federal noxious weed list (7 CFR 360.200) and lists for {countStates(states).replace(/\.$/, "")}. Each row comes from the law, a state page, or the page of the council or group that keeps the list. It keeps its link, the date the list prints, and the day I read it. {undated.toLocaleString("en-US")} rows come from lists that print no date, so those say “no date printed” and the day I read them. Every answer that a list flags shows its row with that link and those dates. “Not on any list” and “Can't tell” answers have no row to show. Lists checked {readWords(b.entries, b.as_of)}. On Dec 23, 2026 Claude compared what I first read from the lists with the app's rows and found at least 135 entries, from 43 of the lists, that had never made it in. They are in now. In the lists I loaded, two things can still be missing: the 41 plants that join Wisconsin's list on January 1, 2027, and any plant my first read of a list skipped. So the app can still miss a listed plant, or say it is only on an advice list when a law list names it too.</p>
       <p><a href="/data">See the plant listing data</a>: listed plants I found for sale online in Minnesota, California, Oregon and Washington, with the files to download.</p>
 
       <h2 id="coverage">What I check in each state</h2>
-      <p>I check the federal list everywhere. {federalOnly.length === 0 ? "Every state has a list of its own too." : `${federalOnly.map((c) => c.name).join(" and ")} ${federalOnly.length === 1 ? "gets" : "get"} the federal list only, because I haven't loaded ${federalOnly.length === 1 ? "its" : "their"} own lists yet.`} Seed laws aren't counted here.</p>
+      <p>I check the federal list everywhere. {federalOnly.length === 0 ? "Every state has a list of its own too." : `${federalOnly.map((c) => c.name).join(" and ")} ${federalOnly.length === 1 ? "gets" : "get"} the federal list only, because I couldn't read ${federalOnly.length === 1 ? "its" : "their"} current official lists.`} Seed laws aren't counted here, and neither are plants that are only on California's watch list.</p>
       <details className={s.coverage}>
         <summary>See all {countStates(coverage.map((c) => c.code))}</summary>
         <table>
-          <thead><tr><th scope="col">State</th><th scope="col">Law lists</th><th scope="col">Advice lists</th><th scope="col">Plants flagged</th></tr></thead>
+          <thead><tr><th scope="col">State</th><th scope="col">Law lists</th><th scope="col">Advice lists</th><th scope="col">Plants listed</th></tr></thead>
           <tbody>{coverage.map((c) => (
             <tr key={c.code}><th scope="row">{c.name}{c.law + c.advice === 0 && <small>federal list only</small>}</th><td>{c.law}</td><td>{c.advice}</td><td>{c.plants}</td></tr>
           ))}</tbody>

@@ -11,7 +11,7 @@ record of a named nursery fined for shipping one. So all candidates are research
 Opener: Amy Morey, a research associate at the Minnesota Invasive Terrestrial Plants and Pest Center, wanted to see how easy it
 is to buy invasive plants online and have them shipped to Minnesota. About 80% of the invasive plants she and other researchers
 looked at could be bought online, including many that are regulated in Minnesota.
-- Source: CBS Minnesota (WCCO), John Lauritsen, April 23 2025. https://www.cbsnews.com/minnesota/news/dangers-buying-invasive-plants-online
+- Source: CBS Minnesota (WCCO), John Lauritsen, April 24 2025. https://www.cbsnews.com/minnesota/news/dangers-buying-invasive-plants-online
 - Exact lines:
   - "Amy Morey, a research associate with the Minnesota Invasive Terrestrial Plants and Pest Center, decided to conduct a study of her own."
   - "She wanted to see how easy it would be to buy invasive plants and seeds on the internet and have them shipped to Minnesota."

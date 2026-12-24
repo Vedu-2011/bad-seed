@@ -10,7 +10,7 @@
       video/compose.py cuts them apart by these times (CARD_WINDOWS there) and holds the last
       frame when his voice makes a scene longer. Card times follow plan.json (s1, s8, s11).
       The bottom 220 px stay empty: compose.py burns the captions there.
-      Every number here is from docs/story/NUMBERS.md (517, 67/15/18, 12/0/88, Dec 20 2026).
+      Every number here is from docs/story/NUMBERS.md (457, 67/15/18, 12/0/88, Dec 20 2026).
     -->
     <style>
       @font-face { font-family: "Bricolage Grotesque"; src: url("assets/fonts/bricolage-latin.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; }
@@ -76,7 +76,7 @@
 
       <section id="number" class="card clip" data-start="0" data-duration="10.5" data-track-index="0">
         <div class="in">
-          <div id="big">517</div>
+          <div id="big">457</div>
           <div id="bigline">plants are listed noxious or invasive in California.</div>
           <div id="bigsrc">Source: 4 plant lists (3 for California and the federal list), checked Dec 20, 2026.</div>
         </div>
@@ -149,7 +149,7 @@
       const count = { v: 0 };
       const big = document.getElementById("big");
       tl.set(big, { opacity: 1 }, 0);
-      tl.to(count, { v: 517, duration: 1.2, ease: "power2.out", onUpdate: () => { big.textContent = Math.round(count.v); } }, 0.15);
+      tl.to(count, { v: 457, duration: 1.2, ease: "power2.out", onUpdate: () => { big.textContent = Math.round(count.v); } }, 0.15);
       tl.fromTo("#bigline", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease }, 0.8);
       tl.fromTo("#bigsrc", { opacity: 0 }, { opacity: 1, duration: 0.5, ease }, 1.4);
       tl.fromTo("#listing", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.55, ease }, 5.5);

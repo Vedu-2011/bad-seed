@@ -1,13 +1,16 @@
 /** Strip sizes, pot sizes, prices and pack counts from a shop line. Pure, shared by the site and the extension. */
 const NOISE: RegExp[] = [
   /\$\s?\d[\d,]*(\.\d+)?/g,
-  /\b\d+(\.\d+)?\s?(gal(lon)?s?\.?|qt\.?|quarts?|oz\.?|ft\.?|feet|foot|inch(es)?|in\.?|cm|"|')/gi,
+  /\b\d+(\.\d+)?\s?(gal(lon)?s?\.?|qt(?!y)\.?|quarts?|oz\.?|ft\.?|feet|foot|inch(es)?|in\.?|cm|"|')/gi,
   /#\s?\d+\s*(container|pot)?/gi,
   /\bpack of \d+\b/gi,
   /\b(in an? )?(pots?|containers?)\b/gi,
   /\b\d+\s?[- ]?(pack|pk|count|ct|plants?)\b/gi,
   /\b(qty|quantity)\s*:?\s*\d+\b/gi,
   /^\s*\d+\s*[x×]\s+/i,
+  /\s\(?[x×]\s?\d+\)?\s*$/i, // "Kudzu x2", "Kudzu x 2", "Kudzu (x2)"
+  /\b\d+\s?(?:pcs?|pieces?|units?|qty)\b\.?/gi, // "2 pcs", "1 qty"
+  /\bqty\)?\s*$/i, // "Callery pear, qty"
   /\bU\.?S\.? plant patent (?:no\.? ?)?#?\d[\d,]*/gi,
   /\b(?:US)?PP(?:\s?#?\d[\d,]*|AF)\b/gi, // plant patent numbers: PP28,641, PPAF
   /\bCPBR(?:AF)?\b/g,

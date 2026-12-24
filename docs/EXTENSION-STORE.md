@@ -17,7 +17,7 @@ On a phone, use `/demo-shop`: the same card runs there with nothing to install.
 ## What was checked (`e2e/zip-install.mjs`)
 
 - The zip downloaded from `/extension`, unzipped and loaded with no changes: switched on, no errors, no warnings, and the popup opens.
-- Seven listings, six of the seven kinds of answer: a noxious weed list (Scotch broom, CA; butterfly bush, OR), advice (butterfly bush, CA), banned from sale (tree of heaven, PA), depends on the variety (English ivy, WA), on no list (Pacific ninebark, CA) and can't tell (Mystery Vine, CA).
+- Seven listings, six of the seven kinds of answer: a noxious weed list (Scotch broom, CA; butterfly bush, OR), advice (butterfly bush, CA: the watch list), banned from sale (tree of heaven, PA), depends on the variety (English ivy, WA), on no list (Pacific ninebark, CA) and can't tell (Mystery Vine, CA).
 - Not checked: "Allowed, with rules". No plant in the demo shop gives it.
 - A script can't press Chrome's toolbar button, and that press is what lets the extension read the page. So the answers were checked on a copy whose only change is permission for the demo shop's address, with the shop's own copy of the script blocked, so every card came from the extension. The press itself still needs one try by hand.
 
@@ -28,7 +28,7 @@ In `~/Hackathons/_data/cracklehacks/extension-store/` (not in git). Every card i
 | File | Size | Shows |
 |---|---|---|
 | `1-check-the-page.png` | 1280x800 | The card on a Scotch broom listing |
-| `2-your-state-decides.png` | 1280x800 | Butterfly bush in California (advice) and Oregon (law) |
+| `2-your-state-decides.png` | 1280x800 | Butterfly bush in California (advice) and Oregon (law). Take it again: the California card now says "On California's invasive plant watch list" |
 | `3-swap-it.png` | 1280x800 | "Fix my cart" with native plants |
 | `4-report-it.png` | 1280x800 | The report draft |
 | `5-says-cant-tell.png` | 1280x800 | "Can't tell" |

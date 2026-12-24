@@ -29,11 +29,13 @@ export const ListEntry = z.object({
   listed_as: z.string().optional(), // the line as printed on the list
   limits: z.array(z.string()).optional(), // region, variety, material, dates
   variety_only: z.boolean().optional(), // only some varieties are listed
+  watch: z.boolean().optional(), // only on a "watch" part of an advice list: not invasive there now (scripts/california-count.mjs marks Cal-IPC's)
   genus_wide: z.boolean().optional(), // the list covers the whole genus though the printed line doesn't say "spp."
   one_kind: z.string().optional(), // the row names this one hybrid, which USDA has no symbol for, so it sits on the genus
   not_for: z.array(z.string()).optional(), // on a whole-genus row: species it doesn't reach (garden onion under "wild onion (Allium spp.)")
   sale_quote: z.string().optional(), // the law's own words, required for sale_ban
   sale_quote_where: z.string().optional(),
+  sale_quote_url: z.string().url().optional(), // the page the quote is on, when it isn't the list's own page
 }).refine((e) => e.legal_effect !== "sale_ban" || !!e.sale_quote, { message: "sale_ban needs a quoted line" });
 export type ListEntry = z.infer<typeof ListEntry>;
 

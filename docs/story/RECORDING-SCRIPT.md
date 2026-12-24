@@ -6,16 +6,16 @@ faster or slower is fine: `video/compose.py` stretches the picture to fit your r
 
 | # | Starts at | Target (s) | Say this | On screen |
 |---|---|---|---|---|
-| 1 | 0:00.6 | 4.6 | 517 plants are listed noxious or invasive in California. | The demo shop, live from the first frame, with a gold 517 on it. I click Tree of Heaven 5 Gal. **By 0:03 the Bad Seed card flags it, next to the 517** |
-| 2 | 0:05.5 | 2.5 | Online shoppers can still buy some. | Same shot: the 517, and the red chip "On California's noxious weed list" |
-| 3 | 0:08.3 | 4.0 | Bad Seed, my Chrome extension, flagged one on this demo shop. | The 517 fades out; the cursor goes to the Bad Seed card |
+| 1 | 0:00.6 | 4.6 | 457 plants are listed noxious or invasive in California. | The demo shop, live from the first frame, with a gold 457 on it. I click Tree of Heaven 5 Gal. **By 0:03 the Bad Seed card flags it, next to the 457** |
+| 2 | 0:05.5 | 2.5 | Online shoppers can still buy some. | Same shot: the 457, and the red chip "On California's noxious weed list" |
+| 3 | 0:08.3 | 4.0 | Bad Seed, my Chrome extension, flagged one on this demo shop. | The 457 fades out; the cursor goes to the Bad Seed card |
 | 4 | 0:12.6 | 1.5 | It's tree of heaven. | The plant's name at the top of the card |
 | 5 | 0:14.4 | 3.9 | In California, it's on the noxious weed list, which is law. | Red chip, then the first list row |
 | 6 | 0:18.6 | 4.1 | The card shows every list it's on, with the source. | The two list rows, each with its source |
 | 7 | 0:23.6 | 1.9 | Every state has its own rules. | Same page, cursor goes to "Your state" |
 | 8 | 0:25.8 | 6.3 | I switch to Pennsylvania, and the answer changes: banned from sale, with the state's own words. | Switch to Pennsylvania: "Banned from sale" + the quoted law |
 | 9 | 0:34.0 | 2.6 | It only says banned when I have a line to quote. | Butterfly bush page, card appears |
-| 10 | 0:36.9 | 5.5 | In California, butterfly bush is on an advice list, not a law, so that's what it says. | Yellow chip: "advice, not a law" |
+| 10 | 0:36.9 | 5.5 | In California, butterfly bush is on an advice list, not a law, so that's what it says. | Yellow chip: "On California's invasive plant watch list (advice, not a law)" |
 | 11 | 0:43.7 | 1.6 | One click fixes my cart. | Tree of heaven, I click Fix my cart |
 | 12 | 0:45.7 | 6.6 | It suggests plants that USDA lists as native to my state, and never one that's on my state's lists. | 5 native swaps (USDA, California) |
 | 13 | 0:52.6 | 8.6 | For tree of heaven, Doctor Cynthia Huebner, a USDA Forest Service botanist, told me what to do with the cut wood before planting. | Card scrolls to Dr. Huebner's note |
@@ -37,7 +37,7 @@ faster or slower is fine: `video/compose.py` stretches the picture to fit your r
 | 29 | 2:21.7 | 3.3 | Bad Seed. Know what you're planting before you buy it. | End card: Bad Seed + "Know what you're planting before you buy it" |
 | 30 | 2:25.3 | 3.0 | Try the demo shop at bad seed dot vercel dot app. | End card: bad-seed.vercel.app + GitHub link |
 
-How to say a few words: "517" = "five hundred seventeen". "USDA" = "U-S-D-A". "Huebner" = "HEEB-ner".
+How to say a few words: "457" = "four hundred fifty-seven". "USDA" = "U-S-D-A". "Huebner" = "HEEB-ner".
 Line 30: say "bad seed dot vercel dot app".
 
 ## Recording tips
@@ -57,15 +57,16 @@ before a render.**
 2. Record `s2-flag` again. In the clip we have, the card is up at about 2.8 seconds, which is right, but it is 19.7 seconds long and the
    cursor moves too early: it would sit on the advice row while he says "which is law". In `video/record.mjs`, `s2-flag`, change the
    three waits to about `sleep(4300)`, `sleep(5500)` and `sleep(3800)`, so the cursor reaches the red chip at about 0:08, the first
-   list row at about 0:15 and the second at about 0:19. Start the cursor on the Tree of Heaven picture, so the 517 panel doesn't hide it.
-   Then, with the app running (`npx next start -p 3056`): `node video/record.mjs s2-flag`.
+   list row at about 0:15 and the second at about 0:19. Start the cursor on the Tree of Heaven picture, so the 457 panel doesn't hide it.
+   Then, with the app running (`npx next start -p 3056`): `node video/record.mjs s2-flag`. Record the butterfly bush clip again too, because its
+   card now says "On California's invasive plant watch list (advice, not a law)": `node video/record.mjs s4-advice`.
 3. `video/compose.py`: drop `s1-number` from `CARD_WINDOWS` (the other two windows stay). Putting a picture on top of a recorded clip is
-   new code there, and `video/captions.mjs` needs a new kind of image for it. The picture: gold "517", under it "plants are listed noxious
+   new code there, and `video/captions.mjs` needs a new kind of image for it. The picture: gold "457", under it "plants are listed noxious
    or invasive in California", and a small source line, "4 plant lists, checked Dec 20, 2026". It shows from 0:00.3 until line 3
    starts. Use the start of line 3, not a fixed 0:08, so it still fits his real voice.
 4. Where it goes (1920x1080): a dark green panel at about x 820 to 1180, y 470 to 830. There it covers only plant pictures. It stays
    clear of the Tree of Heaven link (x 1200 and up), the Bad Seed card (x 1356 and up) and the captions (y 890 and down).
-5. After the render, look at the frame at 0:06. The red chip and the 517 must both be in it. At 0:02, check that the first caption
+5. After the render, look at the frame at 0:06. The red chip and the 457 must both be in it. At 0:02, check that the first caption
    doesn't cover the Tree of Heaven link.
 
 Line 26 says "more than 550" so it stays true when more tests are merged. The exact count is N16 in NUMBERS.md.

@@ -1,0 +1,489 @@
+{
+  "about": "Fixes from docs/SOURCE-AUDIT-FIXES.md (Dec 23, 2026), each read off the list's own page. scripts/audit-fixes.mjs applies them. taxa: plants USDA's checklist has but my name files didn't (USDA symbol), or that has no USDA page of its own (id starts with x-). names: names taken off or put on a plant. change: rows moved to another plant or corrected (null = remove the field). drop: rows removed. add: rows the list prints that never reached the app.",
+  "drop_taxa_why": "CORON is the whole group Coronilla, with crown vetch's common name on it. Its one row (Iowa) is crown vetch's now. Left in, it answers 'not listed' for the bare group name.",
+  "drop_taxa": ["CORON"],
+  "taxa": [
+    {"id": "CIREU", "accepted_name": "Citrus reticulata subsp. unshiu", "synonyms": ["Citrus reticulata var. unshu"], "common_names": ["Unshu orange", "satsuma orange", "Unshu Oranges and Satsuma orange"]},
+    {"id": "SOLAN", "accepted_name": "Solanum", "synonyms": [], "common_names": []},
+    {"id": "MIGI2", "accepted_name": "Miscanthus ×giganteus", "synonyms": ["Miscanthus xgiganteus"], "common_names": ["Giant miscanthus"]},
+    {"id": "PHYLL6", "accepted_name": "Phyllostachys", "synonyms": [], "common_names": ["Running bamboo"]},
+    {"id": "CAVI23", "accepted_name": "Callistemon viminalis", "synonyms": ["Melaleuca viminalis"], "common_names": ["weeping bottlebrush"]},
+    {"id": "x-cucumis-melo-var-dudaim", "accepted_name": "Cucumis melo var. dudaim", "synonyms": [], "common_names": ["dudaim melon"]},
+    {"id": "x-phalaris-arundinacea-var-picta", "accepted_name": "Phalaris arundinacea var. picta", "synonyms": ["Phalaroides arundinacea var. picta"], "common_names": ["ribbon grass", "ribbongrass", "Variegated ribbon grass"]},
+    {"id": "x-volutaria-tubuliflora", "accepted_name": "Volutaria tubuliflora", "synonyms": ["Amberboa atlantica", "Volutaria lippii subsp. tubuliflora"], "common_names": ["desert knapweed", "Mediterranean knapweed"]},
+    {"id": "x-egeria-najas", "accepted_name": "Egeria najas", "synonyms": [], "common_names": []},
+    {"id": "x-mercurialis-ambigua", "accepted_name": "Mercurialis ambigua", "synonyms": [], "common_names": ["Spanish mercury"]},
+    {"id": "x-carrichtera-annua", "accepted_name": "Carrichtera annua", "synonyms": ["Vella annua"], "common_names": ["Ward's weed"]},
+    {"id": "x-chrysanthemoides-monilifera", "accepted_name": "Chrysanthemoides monilifera", "synonyms": [], "common_names": ["bitoubush"]},
+    {"id": "x-chrysanthemoides-monilifera-subsp-monilifera", "accepted_name": "Chrysanthemoides monilifera subsp. monilifera", "synonyms": ["Osteospermum moniliferum"], "common_names": ["boneseed"]},
+    {"id": "x-gymnocoronis-spilanthoides", "accepted_name": "Gymnocoronis spilanthoides", "synonyms": [], "common_names": ["Senegal tea plant"]},
+    {"id": "x-limonium-duriusculum", "accepted_name": "Limonium duriusculum", "synonyms": [], "common_names": ["European sea lavender", "European sea-lavender"]},
+    {"id": "x-salsola-gobicola", "accepted_name": "Salsola gobicola", "synonyms": [], "common_names": []},
+    {"id": "x-fumaria-muralis", "accepted_name": "Fumaria muralis", "synonyms": [], "common_names": ["wall fumitory"]},
+    {"id": "x-arctotheca-prostrata", "accepted_name": "Arctotheca prostrata", "synonyms": [], "common_names": []},
+    {"id": "x-aristea-ecklonii", "accepted_name": "Aristea ecklonii", "synonyms": [], "common_names": ["blue corn lily"]},
+    {"id": "x-lythrum-junceum", "accepted_name": "Lythrum junceum", "synonyms": [], "common_names": ["rose loosestrife"]},
+    {"id": "x-salsola-ryanii", "accepted_name": "Salsola ryanii", "synonyms": [], "common_names": ["Ryan's Russian thistle"]},
+    {"id": "x-senecio-angulatus", "accepted_name": "Senecio angulatus", "synonyms": [], "common_names": ["creeping groundsel", "climbing groundsel"]},
+    {"id": "x-undaria-pinnatifida", "accepted_name": "Undaria pinnatifida", "synonyms": [], "common_names": ["Japanese kelp"]},
+    {"id": "x-cecropia-palmata", "accepted_name": "Cecropia palmata", "synonyms": [], "common_names": []},
+    {"id": "x-heteropterys-brachiata", "accepted_name": "Heteropterys brachiata", "synonyms": [], "common_names": ["Beechey's withe"]},
+    {"id": "x-sida-planicaulis", "accepted_name": "Sida planicaulis", "synonyms": [], "common_names": ["flatstem sida", "mata-pasto"]},
+    {"id": "x-dryopteris-erythrosora", "accepted_name": "Dryopteris erythrosora", "synonyms": [], "common_names": ["autumn fern"]},
+    {"id": "x-carduus-cinereus", "accepted_name": "Carduus cinereus", "synonyms": [], "common_names": ["Turkish thistle"]},
+    {"id": "x-athyrium-niponicum", "accepted_name": "Athyrium niponicum", "synonyms": [], "common_names": ["Japanese painted fern"]},
+    {"id": "x-morus-australis", "accepted_name": "Morus australis", "synonyms": [], "common_names": []},
+    {"id": "x-persicaria-filiformis", "accepted_name": "Persicaria filiformis", "synonyms": [], "common_names": ["Asian jumpseed"]},
+    {"id": "x-pyrus-betulifolia", "accepted_name": "Pyrus betulifolia", "synonyms": [], "common_names": ["Birch-leaf pear"]},
+    {"id": "x-toona-sinensis", "accepted_name": "Toona sinensis", "synonyms": [], "common_names": ["Toon tree", "Chinese mahogany"]},
+    {"id": "x-prymnesium-parvum", "accepted_name": "Prymnesium parvum", "synonyms": [], "common_names": ["golden algae"]},
+    {"id": "x-sphacelaria-fluviatilis", "accepted_name": "Sphacelaria fluviatilis", "synonyms": [], "common_names": []},
+    {"id": "x-typha-laxmannii", "accepted_name": "Typha laxmannii", "synonyms": [], "common_names": ["graceful cattail"]},
+    {"id": "x-alectra-vogelii", "accepted_name": "Alectra vogelii", "synonyms": [], "common_names": ["yellow witchweed"]},
+    {"id": "x-campanula-cervicaria", "accepted_name": "Campanula cervicaria", "synonyms": [], "common_names": ["bristly bellflower"]},
+    {"id": "x-celastrus-loeseneri", "accepted_name": "Celastrus loeseneri", "synonyms": ["Celastrus rosthornianus"], "common_names": ["Asian loeseneri bittersweet"]},
+    {"id": "x-ternstroemia-gymnanthera", "accepted_name": "Ternstroemia gymnanthera", "synonyms": [], "common_names": []},
+    {"id": "x-orobanche-cumana", "accepted_name": "Orobanche cumana", "synonyms": [], "common_names": ["sunflower broomrape"]},
+    {"id": "x-eucalyptus-cladocalyx", "accepted_name": "Eucalyptus cladocalyx", "synonyms": [], "common_names": ["sugargum", "sugar gum"]},
+    {"id": "x-prosopis-articulata", "accepted_name": "Prosopis articulata", "synonyms": ["Prosopis juliflora var. articulata"], "common_names": []}
+  ],
+  "names": {
+    "SYNE2": {"drop": ["Eucalyptus cladocalyx", "sugargum"]},
+    "PRVE": {"drop": ["Prosopis articulata", "Prosopis juliflora var. articulata"]},
+    "LEST2": {"drop": ["Lepidium pubescens", "Hairy whitetop"]},
+    "CAPU6": {"synonyms": ["Lepidium pubescens"]},
+    "HIPI2": {"commons": ["kingdevil"]},
+    "SOLAN": {"drop": ["nightshade"]},
+    "x-undaria-pinnatifida": {"drop": ["wakame"]},
+    "CUME": {"drop": ["Cucumis melo var. dudaim", "dudaim melon"]},
+    "CIRE3": {"drop": ["Unshu Oranges and Satsuma orange"]},
+    "PHAR3": {"drop": ["Phalaris arundinacea var. picta", "Phalaroides arundinacea var. picta", "Ribbongrass", "Variegated ribbon grass", "ribbon grass or gardener’s garters and other ornamental variegated varieties and cultivars"]},
+    "OPHI": {"drop": ["Wavyleaf Basketgrass"]},
+    "AMBR7": {"synonyms": ["Ampelopsis glandulosa"]},
+    "COKO2": {"synonyms": ["Benthamidia japonica"]},
+    "PEAL": {"synonyms": ["Cenchrus purpurascens"]},
+    "PHVI81": {"drop": ["photinia", "Christmas berry"], "synonyms": ["Pourthiaea villosa"], "commons": ["Asian photinia"]},
+    "OXCU2": {"synonyms": ["Cyperus blepharoleptos"]},
+    "PHGR61": {"drop": ["Phymatosorus scolopendria"], "synonyms": ["Microsorum grossum"], "commons": ["wart fern"]},
+    "DIOP": {"synonyms": ["Dioscorea polystachya"]},
+    "ELPE6": {"drop": ["ginseng"], "synonyms": ["Eleutherococcus sieboldianus"], "commons": ["five-leaf aralia"]},
+    "INBR": {"synonyms": ["Pentanema britannicum"]},
+    "CICA": {"synonyms": ["Camphora officinarum"]},
+    "PANI3": {"synonyms": ["Paspalum lepton"]},
+    "EICR": {"synonyms": ["Pontederia crassipes"]},
+    "RUAC3": {"synonyms": ["Acetosa acetosella"]},
+    "MIPE8": {"synonyms": ["Noccaea perfoliata"], "commons": ["perfoliate pennycress"]},
+    "HIAU": {"synonyms": ["Pilosella aurantiaca"]},
+    "HICA10": {"synonyms": ["Pilosella caespitosa"]},
+    "HIPI": {"synonyms": ["Pilosella officinarum"]},
+    "EUFO5": {"synonyms": ["Euonymus hederaceus"]},
+    "CACH42": {"synonyms": ["Lepidium chalepense"]},
+    "LYCH3": {"synonyms": ["Silene chalcedonica"]},
+    "CEMO6": {"synonyms": ["Centaurea ×gerstlaueri"]},
+    "POCU6": {"synonyms": ["Reynoutria japonica"]},
+    "PICH4": {"commons": ["Chinese pistachio"]}
+  },
+  "change": [
+    {"state": "CA", "list_name": "CDFA CCR 4500 Noxious Weeds", "symbol": "CUME", "set": {"usda_symbol": "x-cucumis-melo-var-dudaim"}},
+    {"state": "SC", "list_name": "South Carolina State Plant Pest List — Plants", "symbol": "CIRE3", "set": {"usda_symbol": "CIREU"}},
+    {"state": "OR", "list_name": "Oregon Noxious Weed Policy and Classification", "symbol": "PHAR3", "set": {"usda_symbol": "x-phalaris-arundinacea-var-picta"}},
+    {"state": "WI", "list_name": "Wisconsin NR 40 Invasive Plant List", "symbol": "PHAR3", "set": {"usda_symbol": "x-phalaris-arundinacea-var-picta"}},
+    {"state": "OH", "list_name": "Ohio Invasive Plants Council Plant Assessment Results", "symbol": "PHAU7", "set": {"usda_symbol": "PHAUA7", "listed_as": "Phragmites australis subsp. australis"}},
+    {"state": "PA", "list_name": "PISC Invasive Plant List 2021", "symbol": "PHAU7", "set": {"usda_symbol": "PHAUA7"}},
+    {"state": "MN", "list_name": "Minnesota Invasive Species Advisory Council Ratings", "symbol": "PHAU7", "set": {"usda_symbol": "PHAUA7"}},
+    {"state": "CA", "list_name": "CDFA Weed Pest Ratings", "symbol": "PHAU7", "set": {"limits": ["Only this kind is listed: subspecies altissimus"], "variety_only": true}},
+    {"state": "VA", "list_name": "Virginia 2VAC5-317-20 Noxious Weeds", "symbol": "OPHI", "set": {"usda_symbol": "OPHIU2"}},
+    {"state": "WV", "list_name": "West Virginia 61 CSR 14A Federal Noxious Weed List, Appendix A", "symbol": "MIPE2", "set": {"limits": ["Only this kind is listed: Mimosa pigra var. pigra"], "variety_only": true}},
+    {"state": "WV", "list_name": "West Virginia 61 CSR 14A Federal Noxious Weed List, Appendix A", "symbol": "PRRE2", "set": {"limits": ["Only this kind is listed: Prosopis reptans var. reptans"], "variety_only": true}},
+    {"state": "MD", "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern", "symbol": "VIPL", "set": {"limits": ["Only this kind is listed: Viburnum plicatum var. tomentosum"], "variety_only": true}},
+    {"state": "MD", "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern", "symbol": "AGCA5", "set": {"limits": ["The list says: except turf"]}},
+    {"state": "MD", "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern", "symbol": "AGGI2", "set": {"limits": ["The list says: except turf"]}},
+    {"state": "MD", "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern", "symbol": "POTR2", "set": {"limits": ["The list says: except turf"]}},
+    {"state": "MD", "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern", "symbol": "AGST2", "set": {"limits": ["The list says: except turf varieties"]}},
+    {"state": "MD", "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern", "symbol": "CYDAD", "set": {"limits": ["The list says: except turf varieties"]}},
+    {"state": "MD", "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern", "symbol": "SCAR7", "set": {"limits": ["The list says: except turf varieties"]}},
+    {"state": "MD", "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern", "symbol": "CYPER", "set": {"limits": ["The list says: exotics only"]}},
+    {"state": "MD", "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern", "symbol": "DIGIT2", "set": {"limits": ["The list says: exotics only"]}},
+    {"state": "MD", "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern", "symbol": "SETAR", "set": {"limits": ["The list says: exotics only"]}},
+    {"state": "MN", "list_name": "Minnesota Invasive Species Advisory Council Ratings", "symbol": "NYMPH", "set": {"limits": ["The list says: nonnative"], "not_for": ["Nymphaea odorata", "Nymphaea leibergii"]}},
+    {"state": "SC", "list_name": "South Carolina State Plant Pest List — Plants", "symbol": "OROBA", "set": {"limits": ["Not listed: Orobanche bulbosa, Orobanche californica, Orobanche cooperi, Orobanche corymbosa, Orobanche dugesii, Orobanche fasciculata and 7 more"]}},
+    {"state": "IA", "list_name": "Iowa DNR Forest Invasive Species Guide", "symbol": "EUOC8", "set": {"usda_symbol": "EUAL13", "limits": ["The page prints “Winged Burning Bush” next to another plant’s scientific name, Euonymus occidentalis. Its link goes to Euonymus alatus."]}},
+    {"state": "MT", "list_name": "Montana Invasive Species to Watch", "symbol": "TAMAR2", "set": {"listed_as": "Saltcedar", "genus_wide": true}},
+    {"state": "MT", "list_name": "Montana Invasive Species to Watch", "symbol": "BUUM", "set": {"listed_as": "Flowering rush"}},
+    {"state": "MT", "list_name": "Montana Invasive Species to Watch", "symbol": "CHJU", "set": {"listed_as": "Rush skeletonweed"}},
+    {"state": "MT", "list_name": "Montana Invasive Species to Watch", "symbol": "VEDU", "set": {"listed_as": "Ventenata"}},
+    {"state": "WA", "list_name": "Washington Invasive Species Council Priority Species", "symbol": "CEMA9", "set": {"listed_as": "bighead knapweed"}},
+    {"state": "WA", "list_name": "Washington Invasive Species Council Priority Species", "symbol": "CENI2", "set": {"listed_as": "black knapweed"}},
+    {"state": "WA", "list_name": "Washington Invasive Species Council Priority Species", "symbol": "CEJA", "set": {"listed_as": "brown knapweed"}},
+    {"state": "WA", "list_name": "Washington Invasive Species Council Priority Species", "symbol": "CEDI3", "set": {"listed_as": "diffuse knapweed"}},
+    {"state": "WA", "list_name": "Washington Invasive Species Council Priority Species", "symbol": "ACRE3", "set": {"listed_as": "Russian knapweed"}},
+    {"state": "WA", "list_name": "Washington Invasive Species Council Priority Species", "symbol": "CEST8", "set": {"listed_as": "spotted knapweed"}},
+    {"state": "WA", "list_name": "Washington Invasive Species Council Priority Species", "symbol": "CENI3", "set": {"listed_as": "vochin knapweed"}},
+    {"state": "WA", "list_name": "Washington Invasive Species Council Priority Species", "symbol": "SPAN5", "set": {"limits": ["The page says “There are four species present in Washington; all are listed as Class A noxious weeds.” It doesn’t name this one. The state’s noxious weed list does."]}},
+    {"state": "WA", "list_name": "Washington Invasive Species Council Priority Species", "symbol": "SPDE2", "set": {"limits": ["The page says “There are four species present in Washington; all are listed as Class A noxious weeds.” It doesn’t name this one. The state’s noxious weed list does."]}},
+    {"state": "WA", "list_name": "Washington Invasive Species Council Priority Species", "symbol": "SPPA", "set": {"limits": ["The page says “There are four species present in Washington; all are listed as Class A noxious weeds.” It doesn’t name this one. The state’s noxious weed list does."]}},
+    {"state": "WI", "list_name": "Wisconsin NR 40 Invasive Plant List", "symbol": "MYSP2", "set": {"limits": []}},
+    {"state": "IN", "list_name": "Indiana Invasive Species Council Official Invasive Plant List", "symbol": "MISCA", "set": {"usda_symbol": "MIGI2", "limits": [], "one_kind": null, "variety_only": null}},
+    {"state": "CA", "list_name": "Cal-IPC Inventory and Watch List", "symbol": "SYNE2", "set": {"usda_symbol": "x-eucalyptus-cladocalyx"}},
+    {"state": "US", "list_name": "7 CFR § 360.200 — Designation of noxious weeds", "symbol": "PRVE", "set": {"usda_symbol": "x-prosopis-articulata"}},
+    {"state": "PA", "list_name": "Pennsylvania Controlled Plant and Noxious Weed Lists", "symbol": "PRVE", "set": {"usda_symbol": "x-prosopis-articulata"}},
+    {"state": "GA", "list_name": "Georgia Rule 40-12-4-.01 Noxious Weed Seeds", "symbol": "PRVE", "set": {"usda_symbol": "x-prosopis-articulata"}},
+    {"state": "NC", "list_name": "North Carolina Plant Industry Noxious Weeds List", "symbol": "PRVE", "set": {"usda_symbol": "x-prosopis-articulata"}},
+    {"state": "WV", "list_name": "West Virginia 61 CSR 14A Federal Noxious Weed List, Appendix A", "symbol": "PRVE", "set": {"usda_symbol": "x-prosopis-articulata"}},
+    {"state": "VT", "list_name": "Vermont Regulated Introduced Plant Species Quarantine List", "symbol": "PRVE", "set": {"usda_symbol": "x-prosopis-articulata"}},
+    {"state": "OR", "list_name": "Oregon Noxious Weed Policy and Classification", "symbol": "LEST2", "set": {"usda_symbol": "CAPU6"}, "why": "Oregon's own profile of hairy whitetop, Lepidium pubescens, gives USDA symbol CAPU6: https://www.oregon.gov/oda/Documents/Publications/Weeds/HairyWhitetopProfile.pdf"},
+    {"state": "IA", "list_name": "Iowa DNR Forest Invasive Species Guide", "symbol": "CORON", "set": {"usda_symbol": "SEVA4"}, "why": "The page prints Crown Vetch next to Coronilla L., the group it used to be filed in (USDA calls that whole group crownvetch). Crown vetch is Coronilla varia, now Securigera varia."}
+  ],
+  "drop": [
+    {"state": "IA", "list_name": "Iowa DNR Forest Invasive Species Guide", "symbol": "DIERV", "why": "The page prints Bush Honeysuckle next to Diervilla, a native plant. Iowa's Lonicera row covers bush honeysuckle."},
+    {"state": "IA", "list_name": "Iowa DNR Forest Invasive Species Guide", "symbol": "SELI4", "why": "The page prints Velvet Leaf next to Senna lindheimeriana, another plant. Velvetleaf (Abutilon theophrasti) has its own row on Iowa's weed law list."}
+  ],
+  "set_all": [
+    {"state": "ID", "list_name": "Idaho IDAPA 02.06.09 § 220 Noxious Weed Designations", "set": {"as_of": "2022-03-15"}},
+    {"state": "TX", "with_quote": true, "set": {"sale_quote_url": "https://www.law.cornell.edu/regulations/texas/4-Tex-Admin-Code-SS-19-300"}}
+  ],
+  "names_other_drop": {"SOUM2": ["nightshade"]},
+  "cites_rule": [
+    {"state": "IN", "list_name": "Indiana Invasive Species Council Official Invasive Plant List", "rows": {
+      "ACJA": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "AIAL": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "ALGL2": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "ALPE4": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "ARHI3": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "ARVU": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "AZPI": "Federal noxious weed, prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "BETH": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "BUUM": "Prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "CAAC": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "CANU4": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "CATA5": "Federal noxious weed, prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "CEOR7": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "CEST8": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "CIAR4": "Noxious weed per IC 15-3-4.6; detrimental plant per IC 15-3-4",
+      "CIVU": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "COAR4": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "COMA2": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "CYLO11": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "CYRO8": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "DIFU2": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "DILA4": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "DIOP": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "EGDE": "Prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "EIAZ2": "Prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "ELUM": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "EUES": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "EUFO5": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "FRAL4": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "HEMA3": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "HUJA": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "HYMO6": "Prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "HYPO3": "Prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "HYVE3": "Prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "IPAQ": "Prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "IRPS": "Prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "LAMA15": "Federal noxious weed, prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "LECU": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "LELA2": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "LIOB": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "LISE3": "Prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "LOBE": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "LOJA": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "LOMA6": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "LOMO2": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "LOTA": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "LYSA2": "Prohibited invasive aquatic plant per 312 IAC 18-3-13",
+      "MIVI": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "MOAL": "Prohibited invasive aquatic plant per 312 IAC 18-3-25",
+      "MOHA2": "Federal noxious weed, prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "MOVA": "Federal noxious weed, prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "MYAQ2": "Prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "MYSP2": "Prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "NAMI": "Prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "NYPE": "Prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "OTAL": "Prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "PHAM2": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "PHAR3": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "PHAU7": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "POBO10": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "POCR3": "Prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "POCU6": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "POPE10": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "POSA4": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "PUMO": "Pest species per 312 IAC 18-3-16",
+      "RHCA3": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "ROMU": "Prohibited species per IC 14-24-12 and 312 IAC 18-3-13",
+      "SAAU": "Federal noxious weed, prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "SABI9": "Federal noxious weed, prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "SAHE7": "Federal noxious weed, prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "SAMO5": "Federal noxious weed, prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "SASA7": "Federal noxious weed, prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "SEVA4": "Prohibited Invasive Terrestrial Plants [312 IAC 18-3-25]",
+      "SOHA": "Noxious weed per IC 15-3-4.6; detrimental plant per IC 15-3-4 and IC 15-3-5",
+      "SPER": "Federal noxious weed, prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "TRNA": "Prohibited invasive aquatic plant per 312 IAC 18-2-23",
+      "TYAN": "Prohibited invasive aquatic plant per 312 IAC 18-2-23"
+    }}
+  ],
+  "missing_lists": {
+    "WI": [{"kind": "noxious", "status": "Partly loaded", "note": "41 plants that start on January 1, 2027 aren't in my data yet, like Norway maple and Callery pear."}]
+  },
+  "add": [
+    {"state": "AK", "list_name": "Alaska Center for Conservation Science Non-Native Plant Species List", "rows": [
+      {"symbol": "LYCH3", "listed_as": "Silene chalcedonica (L.) E. H. L. Krause"}
+    ]},
+    {"state": "AK", "list_name": "Alaska 11 AAC 34.020 Prohibited & Restricted Noxious Weeds", "rows": [
+      {"symbol": "CAPU6", "listed_as": "Whitetops and its varieties (Cardaria", "limits": ["Listed only as a weed seed in seed sold for planting"]}
+    ]},
+    {"state": "CA", "list_name": "CDFA CCR 4500 Noxious Weeds", "rows": [
+      {"symbol": "x-volutaria-tubuliflora", "listed_as": "Volutaria tubuliflora [on CCR 4500 list under earlier identification as V. canariensis ]"},
+      {"symbol": "ACNO7", "listed_as": "Acaena novae-zelandieae"},
+      {"symbol": "x-egeria-najas", "listed_as": "Egeria najas"},
+      {"symbol": "x-mercurialis-ambigua", "listed_as": "Mercurialis ambigua"}
+    ]},
+    {"state": "CA", "list_name": "CDFA Weed Pest Ratings", "rows": [
+      {"symbol": "x-carrichtera-annua", "listed_as": "Carrichtera annua"},
+      {"symbol": "x-chrysanthemoides-monilifera", "listed_as": "Chrysanthemoides monilifera"},
+      {"symbol": "x-gymnocoronis-spilanthoides", "listed_as": "Gymnocoronis spilanthoides"},
+      {"symbol": "x-limonium-duriusculum", "listed_as": "Limonium duriusculum"},
+      {"symbol": "x-salsola-gobicola", "listed_as": "Salsola gobicola"},
+      {"symbol": "x-fumaria-muralis", "listed_as": "Fumaria muralis"}
+    ]},
+    {"state": "CA", "list_name": "Cal-IPC Inventory and Watch List", "rows": [
+      {"symbol": "x-arctotheca-prostrata", "listed_as": "Arctotheca prostrata"},
+      {"symbol": "x-aristea-ecklonii", "listed_as": "Aristea ecklonii"},
+      {"symbol": "x-carrichtera-annua", "listed_as": "Carrichtera annua"},
+      {"symbol": "x-chrysanthemoides-monilifera-subsp-monilifera", "listed_as": "Chrysanthemoides monilifera ssp. monilifera"},
+      {"symbol": "x-limonium-duriusculum", "listed_as": "Limonium duriusculum"},
+      {"symbol": "x-lythrum-junceum", "listed_as": "Lythrum junceum"},
+      {"symbol": "x-salsola-ryanii", "listed_as": "Salsola ryanii"},
+      {"symbol": "x-senecio-angulatus", "listed_as": "Senecio angulatus"},
+      {"symbol": "x-undaria-pinnatifida", "listed_as": "Undaria pinnatifida"},
+      {"symbol": "x-volutaria-tubuliflora", "listed_as": "Volutaria tubuliflora"}
+    ]},
+    {"state": "DE", "list_name": "Delaware Invasive Species Council 2023 Assessment", "rows": [
+      {"symbol": "AMBR7", "listed_as": "Ampelopsis glandulosa"},
+      {"symbol": "COKO2", "listed_as": "Benthamidia japonica"},
+      {"symbol": "PEAL", "listed_as": "Cenchrus purpurascens"},
+      {"symbol": "PHVI81", "listed_as": "Pourthiaea villosa"}
+    ]},
+    {"state": "FL", "list_name": "Florida Invasive Species Council Plant List", "rows": [
+      {"symbol": "OXCU2", "listed_as": "Cyperus blepharoleptos", "limits": ["Regions named on the list: N, C, S"]},
+      {"symbol": "PHGR61", "listed_as": "Microsorum grossum", "limits": ["Regions named on the list: S"]},
+      {"symbol": "x-cecropia-palmata", "listed_as": "Cecropia palmata", "limits": ["Regions named on the list: S"]},
+      {"symbol": "x-heteropterys-brachiata", "listed_as": "Heteropterys brachiata", "limits": ["Regions named on the list: S"]},
+      {"symbol": "CAVI23", "listed_as": "Melaleuca viminalis", "limits": ["Regions named on the list: C, S"]},
+      {"symbol": "x-sida-planicaulis", "listed_as": "Sida planicaulis", "limits": ["Regions named on the list: C, S"]}
+    ]},
+    {"state": "GA", "list_name": "Georgia Invasive Species Council Plant List", "rows": [
+      {"symbol": "x-dryopteris-erythrosora", "listed_as": "Dryopteris erythrosora"},
+      {"symbol": "DIOP", "listed_as": "Dioscorea polystachya"}
+    ]},
+    {"state": "GA", "list_name": "Georgia Rule 40-12-4-.01 Noxious Weed Seeds", "rows": [
+      {"symbol": "PANI3", "listed_as": "Brunswickgrass (Paspalum lepton)", "limits": ["Listed only as a weed seed in seed sold for planting"]},
+      {"symbol": "CNBE", "listed_as": "Thistle, Blessed(Centaura benedicta)", "limits": ["Listed only as a weed seed in seed sold for planting"]},
+      {"symbol": "SIAR4", "listed_as": "Mustard, Wild and Turnips (Brassica spp. and/or Sinapisarvensis L. subsp. Arvensis) except for Winter Rape, Brassica napus var. biennis, and Rape, B. rapa var. ropa", "limits": ["Listed only as a weed seed in seed sold for planting"]}
+    ]},
+    {"state": "HI", "list_name": "Hawaii HAR 4-68 Noxious Weeds for Eradication or Control", "rows": [
+      {"symbol": "PATA6", "listed_as": "Passiflora mollissima", "limits": ["Islands named on the list: Maui, Molokai, Lanai, Oahu, Kauai"]}
+    ]},
+    {"state": "ID", "list_name": "Idaho IDAPA 02.06.09 § 220 Noxious Weed Designations", "rows": [
+      {"symbol": "CEVI", "listed_as": "Centaurea triumfetti"},
+      {"symbol": "x-carduus-cinereus", "listed_as": "Carduus cinereus"}
+    ]},
+    {"state": "IN", "list_name": "Indiana Invasive Species Council Official Invasive Plant List", "rows": [
+      {"symbol": "SCAR7", "listed_as": "Schenodorus arundinacea"},
+      {"symbol": "DIOP", "listed_as": "Dioscorea polystachya (oppositifolia)"},
+      {"symbol": "POCU6", "listed_as": "Rynoutria japonica"},
+      {"symbol": "POBO10", "listed_as": "Reynoutria. x Bohemica"}
+    ]},
+    {"state": "MD", "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern", "rows": [
+      {"symbol": "x-athyrium-niponicum", "listed_as": "Athyrium niponicum"},
+      {"symbol": "PEAL", "listed_as": "Cenchrus purpurascens"},
+      {"symbol": "DIOP", "listed_as": "Dioscorea polystachya"},
+      {"symbol": "ELPE6", "listed_as": "Eleutherococcus sieboldianus"},
+      {"symbol": "x-morus-australis", "listed_as": "Morus australis"},
+      {"symbol": "INBR", "listed_as": "Pentanema britannicum"},
+      {"symbol": "x-persicaria-filiformis", "listed_as": "Persicaria filiformis"},
+      {"symbol": "PHVI81", "listed_as": "Pourthiaea villosa"},
+      {"symbol": "x-pyrus-betulifolia", "listed_as": "Pyrus betulifolia"},
+      {"symbol": "x-toona-sinensis", "listed_as": "Toona sinensis"}
+    ]},
+    {"state": "ME", "list_name": "Maine CMR 01-001 Chapter 273 Invasive Plant Do Not Sell List", "rows": [
+      {"symbol": "AMBR7", "listed_as": "Ampelopsis glandulosa", "limits": ["The list says: Includes cultivars, varieties and hybrids. Variances may be granted under the rule."]}
+    ]},
+    {"state": "MI", "list_name": "Michigan Seed Law Noxious Weeds", "rows": [
+      {"symbol": "IPOMO", "listed_as": "Ipomea species", "limits": ["The list says: Seeds as contaminants in seed offered for sale", "Listed only as a weed seed in seed sold for planting"], "genus_wide": true},
+      {"symbol": "NATR3", "listed_as": "Nasella trichoma", "limits": ["The list says: Seeds as contaminants in seed offered for sale", "Listed only as a weed seed in seed sold for planting"]},
+      {"symbol": "SEFA", "listed_as": "Seteria faberii", "limits": ["The list says: Weed seeds in seed lots only", "Listed only as a weed seed in seed sold for planting"]},
+      {"symbol": "SOLAN", "listed_as": "Solanum species: including all of the following species and any other species with indistinguishable seed", "limits": ["The list says: Weed seeds in seed lots only", "Listed only as a weed seed in seed sold for planting"], "variety_only": true}
+    ]},
+    {"state": "MN", "list_name": "Minnesota Invasive Species Advisory Council Ratings", "rows": [
+      {"symbol": "x-prymnesium-parvum", "listed_as": "Prymnesium parvum"},
+      {"symbol": "SAAU", "listed_as": "Salvinia complex of species, Salvinia auriculta, S. biloba, S. herzogii"},
+      {"symbol": "SABI9", "listed_as": "Salvinia complex of species, Salvinia auriculta, S. biloba, S. herzogii"},
+      {"symbol": "SAHE7", "listed_as": "Salvinia complex of species, Salvinia auriculta, S. biloba, S. herzogii"},
+      {"symbol": "x-sphacelaria-fluviatilis", "listed_as": "Sphacelaria fluviatilis"},
+      {"symbol": "x-typha-laxmannii", "listed_as": "Typha laxmannii"},
+      {"symbol": "x-alectra-vogelii", "listed_as": "Alectra vogelii"},
+      {"symbol": "x-campanula-cervicaria", "listed_as": "Campanula cervicaria"},
+      {"symbol": "x-celastrus-loeseneri", "listed_as": "Celastrus loeseneri (Celastrus rosthornianus)"},
+      {"symbol": "LIJA", "listed_as": "Ligustrum japonica"},
+      {"symbol": "LOHE6", "listed_as": "Lonicera x heckrottii"},
+      {"symbol": "LOMI5", "listed_as": "Lonicera x minutiflora"},
+      {"symbol": "MIGI2", "listed_as": "Miscanthis x giganteus"}
+    ]},
+    {"state": "MT", "list_name": "Montana Noxious Weed List", "rows": [
+      {"symbol": "HIPR3", "listed_as": "H. praealturm"},
+      {"symbol": "HIFL3", "listed_as": "H. floridundum"}
+    ]},
+    {"state": "NC", "list_name": "North Carolina Native Plant Society Invasive Plants List", "rows": [
+      {"symbol": "ULPA", "listed_as": "Ulmus parviflora"},
+      {"symbol": "CICA", "listed_as": "Camphora officinarum"},
+      {"symbol": "PICH4", "listed_as": "Pistacia sinensis"},
+      {"symbol": "LIOB", "listed_as": "Ligustrum obtusifolium var. suave", "limits": ["Only this kind is listed: variety suave", "The list says: Includes cultivars."], "variety_only": true}
+    ]},
+    {"state": "ND", "list_name": "North Dakota Noxious Weed List", "rows": [
+      {"symbol": "TAMAR2", "listed_as": "Tamarisk spp."}
+    ]},
+    {"state": "NE", "list_name": "25 NAC 10 § 001 Designation and Publication of Noxious Weeds", "rows": [
+      {"symbol": "LYVI3", "listed_as": "L.virgatum", "limits": ["The list says: Includes all cultivars and hybrids."]},
+      {"symbol": "POSA4", "listed_as": "Fallopia sachalinenis", "limits": ["The list says: Includes all cultivars and hybrids."]}
+    ]},
+    {"state": "NE", "list_name": "Nebraska Invasive Species Council Terrestrial Invasive Plant Species List", "rows": [
+      {"symbol": "CESTM", "listed_as": "Centaurea stoebe/ maculosa"}
+    ]},
+    {"state": "NH", "list_name": "New Hampshire Agr 3802.01 Prohibited Plant Species", "rows": [
+      {"symbol": "POBO10", "listed_as": "Reynoutria ×bohemica Chrtek & Chrtková"}
+    ]},
+    {"state": "NJ", "list_name": "New Jersey Noxious Weed Seed Regulations", "rows": [
+      {"symbol": "SCAR7", "listed_as": "Tall fescue - Festuca arundinaceae", "limits": ["The list says: Lawn and turf seed", "Listed only as a weed seed in seed sold for planting"]}
+    ]},
+    {"state": "NJ", "list_name": "New Jersey Prohibited Invasive Plant List", "rows": [
+      {"symbol": "AMBR7", "listed_as": "Ampelopsis glandulosa brevipedunculata subspecies", "limits": ["The list says: Propagation restrictions begin January 1, 2027. Sale restrictions begin January 1, 2030, subject to conditional-use permits.", "Growing it for sale is banned from 2027-01-01", "Selling it is banned from 2030-01-01"]},
+      {"symbol": "PHYLL6", "listed_as": "Phyllostachys species", "limits": ["The list says: Propagation restrictions begin January 1, 2027. Sale restrictions begin January 1, 2030, subject to conditional-use permits.", "Growing it for sale is banned from 2027-01-01", "Selling it is banned from 2030-01-01"], "genus_wide": true}
+    ]},
+    {"state": "NM", "list_name": "New Mexico Noxious Weed List", "rows": [
+      {"symbol": "ALMA12", "listed_as": "Alhagi psuedalhagi"}
+    ]},
+    {"state": "NM", "list_name": "New Mexico Noxious Weed Watch List", "rows": [
+      {"symbol": "PECI", "listed_as": "Pennisetum ciliaris"}
+    ]},
+    {"state": "NV", "list_name": "Nevada Noxious Weed List by Category", "rows": [
+      {"symbol": "x-volutaria-tubuliflora", "listed_as": "Volutaria tubuliflora"}
+    ]},
+    {"state": "NY", "list_name": "6 NYCRR Part 575 Prohibited and Regulated Invasive Species", "legal_effect": "sale_ban", "rows": [
+      {"symbol": "MYHE2", "listed_as": "Myriophyllum heterophyllum x M. laxum, Broadleaf Water-milfoil Hybrid", "limits": ["This row names the hybrid of Myriophyllum heterophyllum and Myriophyllum laxum."], "variety_only": true}
+    ]},
+    {"state": "OH", "list_name": "Ohio Administrative Code 901:5-37-01 Prohibited noxious weeds", "rows": [
+      {"symbol": "POPE10", "listed_as": "Persicaria perfoliate"}
+    ]},
+    {"state": "OR", "list_name": "Oregon Noxious Weed Policy and Classification", "rows": [
+      {"symbol": "HIFL3", "listed_as": "Hieracium floribundum"},
+      {"symbol": "x-carduus-cinereus", "listed_as": "Carduus cinereus"},
+      {"symbol": "CACH42", "listed_as": "Lepidium chalepensis"}
+    ]},
+    {"state": "PA", "list_name": "PISC Invasive Plant List 2021", "rows": [
+      {"symbol": "POBO10", "listed_as": "Fallopia X bohemica"},
+      {"symbol": "AMBR7", "listed_as": "Ampelopsis glandulosa"},
+      {"symbol": "DIOP", "listed_as": "Dioscorea polystacha"}
+    ]},
+    {"state": "PA", "list_name": "Pennsylvania Controlled Plant and Noxious Weed Lists", "rows": [
+      {"symbol": "LYSA2", "listed_as": "Purple Loosestrife - Exotic Lythrum species, including Lythrum salicaria L. (commonly known as purple loosestrife), the Lythrum salicaria complex and Lythrum virgatum L. (commonly known as European wand loosestrife), their cultivars and any combination thereof."},
+      {"symbol": "LYVI3", "listed_as": "Purple Loosestrife - Exotic Lythrum species, including Lythrum salicaria L. (commonly known as purple loosestrife), the Lythrum salicaria complex and Lythrum virgatum L. (commonly known as European wand loosestrife), their cultivars and any combination thereof."}
+    ]},
+    {"state": "RI", "list_name": "Rhode Island Invasive Species Council Invasive Plants in Rhode Island 2020", "rows": [
+      {"symbol": "PHYLL6", "listed_as": "Phylostachys sp.", "genus_wide": true}
+    ]},
+    {"state": "SC", "list_name": "South Carolina Invasive Pest Council Invasive Exotic Plant List", "rows": [
+      {"symbol": "HYVE3", "listed_as": "Hydrilla verticillata ssp. peregrina", "limits": ["Only this kind is listed: subspecies peregrina"], "variety_only": true},
+      {"symbol": "EICR", "listed_as": "Oshuna crassipes"},
+      {"symbol": "x-dryopteris-erythrosora", "listed_as": "Dryopteris erythrosora"},
+      {"symbol": "OXCU2", "listed_as": "Cyperus blepharoleptos"},
+      {"symbol": "DIOP", "listed_as": "Dioscorea polystachya"},
+      {"symbol": "CICA", "listed_as": "Camphora officinarum"},
+      {"symbol": "x-ternstroemia-gymnanthera", "listed_as": "Ternstroemia gymnanthera"},
+      {"symbol": "AMBR7", "listed_as": "Ampelopsis glandulosa"}
+    ]},
+    {"state": "SC", "list_name": "South Carolina State Plant Pest List — Plants", "rows": [
+      {"symbol": "INBR", "listed_as": "Indula brittanica"},
+      {"symbol": "SEPUP3", "listed_as": "Setaria pallide-fusca"}
+    ]},
+    {"state": "TN", "list_name": "Tennessee Invasive Plant Council Invasive Plants List", "rows": [
+      {"symbol": "DIOP", "listed_as": "Dioscorea polystachya Turez."},
+      {"symbol": "EUFO5", "listed_as": "Euonymus hederaceus Champ. & Benth."}
+    ]},
+    {"state": "VA", "list_name": "Virginia 2VAC5-317-20 Noxious Weeds", "rows": [
+      {"symbol": "DIOP", "listed_as": "Dioscorea polystachya"}
+    ]},
+    {"state": "VA", "list_name": "Virginia DCR Invasive Plant Species List", "rows": [
+      {"symbol": "AMBR7", "listed_as": "Ampelopsis glandulosa"},
+      {"symbol": "DIOP", "listed_as": "Dioscorea polystachya"},
+      {"symbol": "EICR", "listed_as": "Oshuna crassipes"},
+      {"symbol": "RUAC3", "listed_as": "Acetosa acetosella"},
+      {"symbol": "PEAL", "listed_as": "Cenchrus purpurascens"}
+    ]},
+    {"state": "WA", "list_name": "Washington Invasive Species Council Priority Species", "rows": [
+      {"symbol": "CEMO6", "listed_as": "meadow knapweed", "source_url": "https://invasivespecies.wa.gov/priorityspecies/knapweeds/"}
+    ]},
+    {"state": "WA", "list_name": "Washington State Noxious Weed List", "rows": [
+      {"symbol": "x-carduus-cinereus", "listed_as": "Carduus cinereus"},
+      {"symbol": "x-orobanche-cumana", "listed_as": "Orobanche cumana"},
+      {"symbol": "CEMO6", "listed_as": "Centaurea × gerstlaueri"},
+      {"symbol": "HIERA", "listed_as": "Hieracium, subgenus Hieracium", "limits": ["The list says: All nonnative species and hybrids of the wall subgenus"], "variety_only": true, "not_for": ["Hieracium cynoglossoides", "Hieracium longiberbe", "Hieracium umbellatum", "Hieracium gracile", "Hieracium albertinum", "Hieracium albiflorum", "Hieracium scouleri"]},
+      {"symbol": "HIERA", "listed_as": "Hieracium, subgenus Pilosella", "limits": ["The list says: All nonnative species and hybrids of the meadow subgenus"], "variety_only": true, "not_for": ["Hieracium cynoglossoides", "Hieracium longiberbe", "Hieracium umbellatum", "Hieracium gracile", "Hieracium albertinum", "Hieracium albiflorum", "Hieracium scouleri"]},
+      {"symbol": "HILA8", "listed_as": "Hieracium, subgenus Hieracium", "limits": ["The list says: All nonnative species and hybrids of the wall subgenus"]},
+      {"symbol": "HIPI", "listed_as": "Hieracium, subgenus Pilosella", "limits": ["The list says: All nonnative species and hybrids of the meadow subgenus"]},
+      {"symbol": "HICA10", "listed_as": "Hieracium, subgenus Pilosella", "limits": ["The list says: All nonnative species and hybrids of the meadow subgenus"]},
+      {"symbol": "HIFL3", "listed_as": "Hieracium, subgenus Pilosella", "limits": ["The list says: All nonnative species and hybrids of the meadow subgenus"]},
+      {"symbol": "HIGL3", "listed_as": "Hieracium, subgenus Pilosella", "limits": ["The list says: All nonnative species and hybrids of the meadow subgenus"]},
+      {"symbol": "HIPI2", "listed_as": "Hieracium, subgenus Pilosella", "limits": ["The list says: All nonnative species and hybrids of the meadow subgenus"]},
+      {"symbol": "HIPR3", "listed_as": "Hieracium, subgenus Pilosella", "limits": ["The list says: All nonnative species and hybrids of the meadow subgenus"]},
+      {"symbol": "TYPHA", "listed_as": "Typha species", "limits": ["The list says: Nonnative cattail species and hybrids only (this does not include the native common cattail, Typha latifolia)"], "variety_only": true, "not_for": ["Typha latifolia"]},
+      {"symbol": "TYAN", "listed_as": "Typha species", "limits": ["The list says: Nonnative cattail species and hybrids only (this does not include the native common cattail, Typha latifolia)"]},
+      {"symbol": "TYGL", "listed_as": "Typha species", "limits": ["The list says: Nonnative cattail species and hybrids only (this does not include the native common cattail, Typha latifolia)"]},
+      {"symbol": "TYDO", "listed_as": "Typha species", "limits": ["The list says: Nonnative cattail species and hybrids only (this does not include the native common cattail, Typha latifolia)"]},
+      {"symbol": "x-typha-laxmannii", "listed_as": "Typha species", "limits": ["The list says: Nonnative cattail species and hybrids only (this does not include the native common cattail, Typha latifolia)"]},
+      {"symbol": "HEHI12", "listed_as": "Hedera helix ‘Baltica’, ‘Pittsburgh’, and ‘Star’, and H. hibernica ‘Hibernica’", "limits": ["Only these varieties are listed: Hibernica"], "variety_only": true}
+    ]},
+    {"state": "WV", "list_name": "WVDNR Priority Invasive Plants", "rows": [
+      {"symbol": "DIOP", "listed_as": "Dioscorea polystachya"},
+      {"symbol": "RUAC3", "listed_as": "Acetosa acetosella"},
+      {"symbol": "PEAL", "listed_as": "Cenchrus purpurascens*"},
+      {"symbol": "MIPE8", "listed_as": "Noccaea perfoliata"},
+      {"symbol": "HIAU", "listed_as": "Pilosella aurantiaca"},
+      {"symbol": "HICA10", "listed_as": "Pilosella caespitosa"},
+      {"symbol": "HIPI", "listed_as": "Pilosella officinarum"}
+    ]},
+    {"state": "WV", "list_name": "West Virginia 61 CSR 14A Declaration of Noxious Weeds", "rows": [
+      {"symbol": "CACR2", "listed_as": "C. crispus (L.)"},
+      {"symbol": "CANU4", "listed_as": "C. nutans (L.)"},
+      {"symbol": "POCU6", "listed_as": "P. cuspidatum"},
+      {"symbol": "LOMO2", "listed_as": "L. Morrowii"}
+    ]},
+    {"state": "WV", "list_name": "West Virginia 61 CSR 14A Federal Noxious Weed List, Appendix A", "rows": [
+      {"symbol": "SEPUP3", "listed_as": "Setaria pallide-fusca (Schumacher) Stapf & Hubbard (cattail grass)"}
+    ]},
+    {"state": "WI", "list_name": "Wisconsin NR 40 Invasive Plant List", "rows": [
+      {"symbol": "ANSY", "listed_as": "Anthriscus sylvestris (Wild chervil)", "limits": ["The list says: restricted in Adams, Barron, Chippewa, Crawford, Columbia, Dane, Dodge, Dunn, Fond du Lac, Grant, Green, Green Lake, Iowa, Jefferson, Juneau, Kenosha, La Crosse, Lafayette, Marquette, Milwaukee, Monroe, Ozaukee, Polk, Racine, Richland, Rock, Sauk, Sheboygan, Taylor, Vernon, Walworth, Waukesha, and Washington counties; prohibited elsewhere"], "source_url": "https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40/04", "as_of": "2015-05-01", "read_on": "2026-12-23"},
+      {"symbol": "x-celastrus-loeseneri", "listed_as": "Celastrus loeseneri (Asian loeseneri bittersweet)", "limits": ["Comes off the list 2027-01-01"], "source_url": "https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40/04", "as_of": "2015-05-01", "read_on": "2026-12-23"},
+      {"symbol": "DIOP", "listed_as": "Dioscorea batatas or Dioscorea polystacha (Chinese yam)", "source_url": "https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40/04", "as_of": "2015-05-01", "read_on": "2026-12-23"},
+      {"symbol": "EPHI", "listed_as": "Epilobium hirsutum (Hairy willow herb)", "limits": ["The list says: restricted in Brown, Calumet, Door, Kenosha, Kewaunee, and Manitowoc counties; prohibited elsewhere"], "source_url": "https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40/04", "as_of": "2015-05-01", "read_on": "2026-12-23"},
+      {"symbol": "POBO10", "listed_as": "Fallopia x bohemicum or F. x bohemica or Polygonum x bohemicum (Bohemian knotweed)", "source_url": "https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40/04", "as_of": "2015-05-01", "read_on": "2026-12-23"},
+      {"symbol": "POSA4", "listed_as": "Fallopia sachalinensis or Polygonum sachalinense (Giant knotweed)", "source_url": "https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40/04", "as_of": "2015-05-01", "read_on": "2026-12-23"},
+      {"symbol": "GLMA3", "listed_as": "Glyceria maxima (Tall or reed mannagrass)", "limits": ["The list says: restricted in Brown, Calumet, Columbia, Dane, Dodge, Door, Fond du Lac, Green, Jefferson, Kenosha, Kewaunee, Manitowoc, Milwaukee, Outagamie, Ozaukee, Racine, Rock, Sheboygan, Walworth, Washington, Waukesha, and Winnebago counties; prohibited elsewhere"], "source_url": "https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40/04", "as_of": "2015-05-01", "read_on": "2026-12-23"},
+      {"symbol": "HUJA", "listed_as": "Humulus japonicus (Japanese hops)", "limits": ["The list says: restricted in Buffalo, Crawford, Dane, Grant, Green, Iowa, Jackson, La Crosse, Lafayette, Monroe, Pepin, Richland, Sauk, Trempealeau, and Vernon counties; prohibited elsewhere"], "source_url": "https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40/04", "as_of": "2015-05-01", "read_on": "2026-12-23"},
+      {"symbol": "LEAR11", "listed_as": "Leymus arenarius or Elymus arenarius (Lyme grass or sand ryegrass)", "limits": ["The list says: restricted in Door, Kenosha, Kewaunee, Manitowoc, Milwaukee, Ozaukee, Racine, and Sheboygan counties; prohibited elsewhere"], "source_url": "https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40/04", "as_of": "2015-05-01", "read_on": "2026-12-23"},
+      {"symbol": "LIDA", "listed_as": "Linaria dalmatica (Dalmatian toadflax)", "limits": ["The list says: restricted in Juneau and Bayfield counties; prohibited elsewhere"], "source_url": "https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40/04", "as_of": "2015-05-01", "read_on": "2026-12-23"},
+      {"symbol": "LOMA6", "listed_as": "Lonicera maackii (Amur honeysuckle)", "limits": ["The list says: restricted in Adams, Brown, Buffalo, Calumet, Columbia, Crawford, Dane, Dodge, Fond du Lac, Grant, Green, Green Lake, Iowa, Jefferson, Juneau, Kenosha, Kewaunee, La Crosse, Lafayette, Manitowoc, Marquette, Milwaukee, Monroe, Outagamie, Ozaukee, Racine, Richland, Rock, Sauk, Sheboygan, Vernon, Walworth, Washington, Waukesha, Waupaca, Waushara, and Winnebago counties; prohibited elsewhere"], "source_url": "https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40/04", "as_of": "2015-05-01", "read_on": "2026-12-23"},
+      {"symbol": "PHAM2", "listed_as": "Phellodendron amurense (Amur cork tree)", "limits": ["The list says: except male cultivars and seedling rootstock"], "source_url": "https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40/04", "as_of": "2015-05-01", "read_on": "2026-12-23"},
+      {"symbol": "RAFI", "listed_as": "Ranunculus ficaria (Lesser celandine)", "source_url": "https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40/04", "as_of": "2015-05-01", "read_on": "2026-12-23"},
+      {"symbol": "SOHA", "listed_as": "Sorghum halepense (Johnsongrass)", "source_url": "https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40/04", "as_of": "2015-05-01", "read_on": "2026-12-23"},
+      {"symbol": "TOJA", "listed_as": "Torilis japonica (Japanese hedgeparsley)", "limits": ["The list says: restricted in Adams, Brown, Calumet, Columbia, Crawford, Dane, Dodge, Door, Fond du Lac, Grant, Green, Green Lake, Iowa, Jefferson, Juneau, Kenosha, Kewaunee, La Crosse, Lafayette, Langlade, Manitowoc, Marathon, Marinette, Marquette, Menominee, Milwaukee, Monroe, Oconto, Outagamie, Ozaukee, Portage, Racine, Richland, Rock, Sauk, Shawano, Sheboygan, Vernon, Walworth, Washington, Waukesha, Waupaca, Waushara, and Winnebago counties; prohibited elsewhere"], "source_url": "https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40/04", "as_of": "2015-05-01", "read_on": "2026-12-23"},
+      {"symbol": "x-typha-laxmannii", "listed_as": "Typha laxmannii (Graceful cattail)", "source_url": "https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40/04", "as_of": "2015-05-01", "read_on": "2026-12-23"},
+      {"symbol": "CYLO11", "listed_as": "Vincetoxicum nigrum or Cynanchum louiseae (Black swallow-wort)", "limits": ["The list says: restricted in Columbia, Crawford, Dane, Grant, Green, Iowa, Jefferson, Juneau, Kenosha, La Crosse, Lafayette, Milwaukee, Monroe, Racine, Richland, Rock, Sauk, Vernon, Walworth, and Waukesha counties; prohibited elsewhere"], "source_url": "https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40/04", "as_of": "2015-05-01", "read_on": "2026-12-23"},
+      {"symbol": "BETH", "listed_as": "Berberis thunbergii (Japanese barberry)", "limits": ["The list says: This restriction only applies to the parent type, the variety atropurpurea, the hybrid of B. thunbergii x B. koreana, and the following cultivars: Sparkle, Anderson, Lustre Green, Erecta, Bailgreen, Jade Carousel, Angel Wings, Painter's Palette, Inermis, Thornless, Pow Wow, Golden Ring, Kelleriis, Kobold, JN Variegated, Stardust, Antares, Marshall Upright, Crimson Velvet, Bailtwo, Burgundy Carousel, Red Rocket, Monomb, Cherry Bomb, Bailone, Ruby Carousel, JN Redleaf, Rose Glow, Silver Mile, Tara, Bailsel, Golden Carousel"], "source_url": "https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40/05", "as_of": "2015-05-01", "read_on": "2026-12-23"},
+      {"symbol": "LYNU", "listed_as": "Lysimachia nummelaria (Moneywort)", "limits": ["These varieties are not listed: Aurea", "The list says: except the cultivar Aurea and yellow and gold leaf forms"], "source_url": "https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40/05", "as_of": "2015-05-01", "read_on": "2026-12-23"},
+      {"symbol": "FRAL4", "listed_as": "Rhamnus frangula or Frangula alnus (Glossy buckthorn)", "limits": ["These varieties are not listed: Asplenifolia, Fineline, Ron Williams", "The list says: including the Columnaris (tall hedge) cultivar but excluding the cultivars Asplenifolia and Fineline (Ron Williams)"], "source_url": "https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40/05", "as_of": "2015-05-01", "read_on": "2026-12-23"}
+    ]}
+  ]
+}

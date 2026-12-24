@@ -1,0 +1,1462 @@
+[
+ {
+  "state": "AK",
+  "list_name": "Alaska Center for Conservation Science Non-Native Plant Species List",
+  "legal_effect": "advisory",
+  "scientific_name": "Silene chalcedonica (L.) E. H. L. Krause",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "AK",
+  "list_name": "Alaska Center for Conservation Science Non-Native Plant Species List",
+  "legal_effect": "advisory",
+  "scientific_name": "Melilotus officinalis (L.) Lam.",
+  "source_entry": null,
+  "app_says": "ADV",
+  "plant_code": "MEOF",
+  "covered": true
+ },
+ {
+  "state": "CA",
+  "list_name": "CDFA CCR 4500 Noxious Weeds",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Volutaria tubuliflora",
+  "source_entry": "Volutaria tubuliflora [on CCR 4500 list under earlier identification as V. canariensis ]",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "CA",
+  "list_name": "CDFA CCR 4500 Noxious Weeds",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Acaena novae-zelandieae",
+  "source_entry": "Acaena novae-zelandieae",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "CA",
+  "list_name": "CDFA CCR 4500 Noxious Weeds",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Egeria najas",
+  "source_entry": "Egeria najas",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "CA",
+  "list_name": "CDFA CCR 4500 Noxious Weeds",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Mercurialis ambigua",
+  "source_entry": "Mercurialis ambigua",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "CA",
+  "list_name": "CDFA Weed Pest Ratings",
+  "legal_effect": "advisory",
+  "scientific_name": "Carrichtera annua",
+  "source_entry": "Carrichtera annua",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "CA",
+  "list_name": "CDFA Weed Pest Ratings",
+  "legal_effect": "advisory",
+  "scientific_name": "Chrysanthemoides monilifera",
+  "source_entry": "Chrysanthemoides monilifera",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "CA",
+  "list_name": "CDFA Weed Pest Ratings",
+  "legal_effect": "advisory",
+  "scientific_name": "Gymnocoronis spilanthoides",
+  "source_entry": "Gymnocoronis spilanthoides",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "CA",
+  "list_name": "CDFA Weed Pest Ratings",
+  "legal_effect": "advisory",
+  "scientific_name": "Limonium duriusculum",
+  "source_entry": "Limonium duriusculum",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "CA",
+  "list_name": "CDFA Weed Pest Ratings",
+  "legal_effect": "advisory",
+  "scientific_name": "Salsola gobicola",
+  "source_entry": "Salsola gobicola",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "CA",
+  "list_name": "CDFA Weed Pest Ratings",
+  "legal_effect": "advisory",
+  "scientific_name": "Fumaria muralis",
+  "source_entry": "Fumaria muralis",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "CA",
+  "list_name": "Cal-IPC Inventory and Watch List",
+  "legal_effect": "advisory",
+  "scientific_name": "Arctotheca prostrata",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "CA",
+  "list_name": "Cal-IPC Inventory and Watch List",
+  "legal_effect": "advisory",
+  "scientific_name": "Aristea ecklonii",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "CA",
+  "list_name": "Cal-IPC Inventory and Watch List",
+  "legal_effect": "advisory",
+  "scientific_name": "Carrichtera annua",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "CA",
+  "list_name": "Cal-IPC Inventory and Watch List",
+  "legal_effect": "advisory",
+  "scientific_name": "Chrysanthemoides monilifera ssp. monilifera",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "CA",
+  "list_name": "Cal-IPC Inventory and Watch List",
+  "legal_effect": "advisory",
+  "scientific_name": "Limonium duriusculum",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "CA",
+  "list_name": "Cal-IPC Inventory and Watch List",
+  "legal_effect": "advisory",
+  "scientific_name": "Lythrum junceum",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "CA",
+  "list_name": "Cal-IPC Inventory and Watch List",
+  "legal_effect": "advisory",
+  "scientific_name": "Salsola ryanii",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "CA",
+  "list_name": "Cal-IPC Inventory and Watch List",
+  "legal_effect": "advisory",
+  "scientific_name": "Senecio angulatus",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "CA",
+  "list_name": "Cal-IPC Inventory and Watch List",
+  "legal_effect": "advisory",
+  "scientific_name": "Undaria pinnatifida",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "CA",
+  "list_name": "Cal-IPC Inventory and Watch List",
+  "legal_effect": "advisory",
+  "scientific_name": "Volutaria tubuliflora",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "DE",
+  "list_name": "Delaware Invasive Species Council 2023 Assessment",
+  "legal_effect": "advisory",
+  "scientific_name": "Ampelopsis glandulosa",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "DE",
+  "list_name": "Delaware Invasive Species Council 2023 Assessment",
+  "legal_effect": "advisory",
+  "scientific_name": "Benthamidia japonica",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "DE",
+  "list_name": "Delaware Invasive Species Council 2023 Assessment",
+  "legal_effect": "advisory",
+  "scientific_name": "Cenchrus purpurascens",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "DE",
+  "list_name": "Delaware Invasive Species Council 2023 Assessment",
+  "legal_effect": "advisory",
+  "scientific_name": "Pourthiaea villosa",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "FL",
+  "list_name": "Florida Invasive Species Council Plant List",
+  "legal_effect": "advisory",
+  "scientific_name": "Cyperus blepharoleptos",
+  "source_entry": "Cyperus blepharoleptos",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "FL",
+  "list_name": "Florida Invasive Species Council Plant List",
+  "legal_effect": "advisory",
+  "scientific_name": "Microsorum grossum",
+  "source_entry": "Microsorum grossum",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "FL",
+  "list_name": "Florida Invasive Species Council Plant List",
+  "legal_effect": "advisory",
+  "scientific_name": "Cecropia palmata",
+  "source_entry": "Cecropia palmata",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "FL",
+  "list_name": "Florida Invasive Species Council Plant List",
+  "legal_effect": "advisory",
+  "scientific_name": "Heteropterys brachiata",
+  "source_entry": "Heteropterys brachiata",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "FL",
+  "list_name": "Florida Invasive Species Council Plant List",
+  "legal_effect": "advisory",
+  "scientific_name": "Melaleuca viminalis",
+  "source_entry": "Melaleuca viminalis",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "FL",
+  "list_name": "Florida Invasive Species Council Plant List",
+  "legal_effect": "advisory",
+  "scientific_name": "Sida planicaulis",
+  "source_entry": "Sida planicaulis",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "GA",
+  "list_name": "Georgia Invasive Species Council Plant List",
+  "legal_effect": "advisory",
+  "scientific_name": "Dryopteris erythrosora",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "GA",
+  "list_name": "Georgia Invasive Species Council Plant List",
+  "legal_effect": "advisory",
+  "scientific_name": "Dioscorea polystachya",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "GA",
+  "list_name": "Georgia Rule 40-12-4-.01 Noxious Weed Seeds",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Paspalum lepton",
+  "source_entry": "Brunswickgrass (Paspalum lepton)",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "GA",
+  "list_name": "Georgia Rule 40-12-4-.01 Noxious Weed Seeds",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Centaura benedicta",
+  "source_entry": "Thistle, Blessed(Centaura benedicta)",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "GA",
+  "list_name": "Georgia Rule 40-12-4-.01 Noxious Weed Seeds",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Oryza rufipogon",
+  "source_entry": null,
+  "app_says": "LAW",
+  "plant_code": "ORRU",
+  "covered": true
+ },
+ {
+  "state": "HI",
+  "list_name": "Hawaii HAR 4-68 Noxious Weeds for Eradication or Control",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Passiflora mollissima",
+  "source_entry": null,
+  "app_says": "NL",
+  "plant_code": "PATA6",
+  "covered": false
+ },
+ {
+  "state": "ID",
+  "list_name": "Idaho IDAPA 02.06.09 § 220 Noxious Weed Designations",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Centaurea triumfetti",
+  "source_entry": "Centaurea triumfetti",
+  "app_says": "NL",
+  "plant_code": "CEVIS2",
+  "covered": false
+ },
+ {
+  "state": "ID",
+  "list_name": "Idaho IDAPA 02.06.09 § 220 Noxious Weed Designations",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Carduus cinereus",
+  "source_entry": "Carduus cinereus",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "IN",
+  "list_name": "Indiana Invasive Species Council Official Invasive Plant List",
+  "legal_effect": "advisory",
+  "scientific_name": "Melilotus officinalis",
+  "source_entry": null,
+  "app_says": "ADV",
+  "plant_code": "MEOF",
+  "covered": true
+ },
+ {
+  "state": "IN",
+  "list_name": "Indiana Invasive Species Council Official Invasive Plant List",
+  "legal_effect": "advisory",
+  "scientific_name": "Schenodorus arundinacea",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "IN",
+  "list_name": "Indiana Invasive Species Council Official Invasive Plant List",
+  "legal_effect": "advisory",
+  "scientific_name": "Dioscorea polystachya (oppositifolia)",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "IN",
+  "list_name": "Indiana Invasive Species Council Official Invasive Plant List",
+  "legal_effect": "advisory",
+  "scientific_name": "Rynoutria japonica",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "IN",
+  "list_name": "Indiana Invasive Species Council Official Invasive Plant List",
+  "legal_effect": "advisory",
+  "scientific_name": "Reynoutria. x Bohemica",
+  "source_entry": null,
+  "app_says": "NL",
+  "plant_code": "POBO10",
+  "covered": false
+ },
+ {
+  "state": "MD",
+  "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern",
+  "legal_effect": "advisory",
+  "scientific_name": "Athyrium niponicum",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MD",
+  "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern",
+  "legal_effect": "advisory",
+  "scientific_name": "Cenchrus purpurascens",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MD",
+  "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern",
+  "legal_effect": "advisory",
+  "scientific_name": "Dioscorea polystachya",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MD",
+  "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern",
+  "legal_effect": "advisory",
+  "scientific_name": "Eleutherococcus sieboldianus",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MD",
+  "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern",
+  "legal_effect": "advisory",
+  "scientific_name": "Morus australis",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MD",
+  "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern",
+  "legal_effect": "advisory",
+  "scientific_name": "Pentanema britannicum",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MD",
+  "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern",
+  "legal_effect": "advisory",
+  "scientific_name": "Persicaria filiformis",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MD",
+  "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern",
+  "legal_effect": "advisory",
+  "scientific_name": "Pourthiaea villosa",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MD",
+  "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern",
+  "legal_effect": "advisory",
+  "scientific_name": "Pyrus betulifolia",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MD",
+  "list_name": "Maryland Invasive Species Council Terrestrial Plants of Concern",
+  "legal_effect": "advisory",
+  "scientific_name": "Toona sinensis",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "ME",
+  "list_name": "Maine CMR 01-001 Chapter 273 Invasive Plant Do Not Sell List",
+  "legal_effect": "sale_ban",
+  "scientific_name": "Ampelopsis glandulosa",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MI",
+  "list_name": "Michigan Seed Law Noxious Weeds",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Ipomea species",
+  "source_entry": "Ipomea species ............................................................................................................morning glory",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MI",
+  "list_name": "Michigan Seed Law Noxious Weeds",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Nasella trichoma",
+  "source_entry": "Nasella trichoma ......................................................................................................serrated tussock",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MI",
+  "list_name": "Michigan Seed Law Noxious Weeds",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Seteria faberii",
+  "source_entry": "Seteria faberii................................................................................................................. giant foxtail",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MI",
+  "list_name": "Michigan Seed Law Noxious Weeds",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Solanum species",
+  "source_entry": "Solanum species: including all of the following species and any other species with indistinguishable seed: ................................................................ ...................... nightshade complex",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MN",
+  "list_name": "Minnesota Invasive Species Advisory Council Ratings",
+  "legal_effect": "advisory",
+  "scientific_name": "Prymnesium parvum",
+  "source_entry": "Prymnesium parvum",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MN",
+  "list_name": "Minnesota Invasive Species Advisory Council Ratings",
+  "legal_effect": "advisory",
+  "scientific_name": "Salvinia complex of species, Salvinia auriculta, S. biloba, S. herzogii",
+  "source_entry": "Salvinia complex of species, Salvinia auriculta, S. biloba, S. herzogii",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MN",
+  "list_name": "Minnesota Invasive Species Advisory Council Ratings",
+  "legal_effect": "advisory",
+  "scientific_name": "Sphacelaria fluviatilis",
+  "source_entry": "Sphacelaria fluviatilis",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MN",
+  "list_name": "Minnesota Invasive Species Advisory Council Ratings",
+  "legal_effect": "advisory",
+  "scientific_name": "Typha laxmannii",
+  "source_entry": "Typha laxmannii",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MN",
+  "list_name": "Minnesota Invasive Species Advisory Council Ratings",
+  "legal_effect": "advisory",
+  "scientific_name": "Alectra vogelii",
+  "source_entry": "Alectra vogelii",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MN",
+  "list_name": "Minnesota Invasive Species Advisory Council Ratings",
+  "legal_effect": "advisory",
+  "scientific_name": "Campanula cervicaria",
+  "source_entry": "Campanula cervicaria",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MN",
+  "list_name": "Minnesota Invasive Species Advisory Council Ratings",
+  "legal_effect": "advisory",
+  "scientific_name": "Celastrus loeseneri",
+  "source_entry": "Celastrus loeseneri (Celastrus rosthornianus)",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MN",
+  "list_name": "Minnesota Invasive Species Advisory Council Ratings",
+  "legal_effect": "advisory",
+  "scientific_name": "Ligustrum japonica",
+  "source_entry": "Ligustrum japonica",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MN",
+  "list_name": "Minnesota Invasive Species Advisory Council Ratings",
+  "legal_effect": "advisory",
+  "scientific_name": "Lonicera x heckrottii",
+  "source_entry": "Lonicera x heckrottii",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MN",
+  "list_name": "Minnesota Invasive Species Advisory Council Ratings",
+  "legal_effect": "advisory",
+  "scientific_name": "Lonicera x minutiflora",
+  "source_entry": "Lonicera x minutiflora",
+  "app_says": "NL",
+  "plant_code": "LOMI5",
+  "covered": false
+ },
+ {
+  "state": "MN",
+  "list_name": "Minnesota Invasive Species Advisory Council Ratings",
+  "legal_effect": "advisory",
+  "scientific_name": "Melilotus officinalis",
+  "source_entry": "Melilotus officinalis",
+  "app_says": "ADV",
+  "plant_code": "MEOF",
+  "covered": true
+ },
+ {
+  "state": "MN",
+  "list_name": "Minnesota Invasive Species Advisory Council Ratings",
+  "legal_effect": "advisory",
+  "scientific_name": "Miscanthis x giganteus",
+  "source_entry": "Miscanthis x giganteus",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MT",
+  "list_name": "Montana Noxious Weed List",
+  "legal_effect": "on_law_list",
+  "scientific_name": "H. praealturm",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "MT",
+  "list_name": "Montana Noxious Weed List",
+  "legal_effect": "on_law_list",
+  "scientific_name": "H. floridundum",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "NC",
+  "list_name": "North Carolina Native Plant Society Invasive Plants List",
+  "legal_effect": "advisory",
+  "scientific_name": "Fallopia japonica",
+  "source_entry": null,
+  "app_says": "ADV",
+  "plant_code": "POCU6",
+  "covered": true
+ },
+ {
+  "state": "NC",
+  "list_name": "North Carolina Native Plant Society Invasive Plants List",
+  "legal_effect": "advisory",
+  "scientific_name": "Ulmus parviflora",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "NC",
+  "list_name": "North Carolina Native Plant Society Invasive Plants List",
+  "legal_effect": "advisory",
+  "scientific_name": "Melilotus officinalis",
+  "source_entry": null,
+  "app_says": "ADV",
+  "plant_code": "MEOF",
+  "covered": true
+ },
+ {
+  "state": "NC",
+  "list_name": "North Carolina Native Plant Society Invasive Plants List",
+  "legal_effect": "advisory",
+  "scientific_name": "Camphora officinarum",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "NC",
+  "list_name": "North Carolina Native Plant Society Invasive Plants List",
+  "legal_effect": "advisory",
+  "scientific_name": "Ligustrum obtusifolium var. suave",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "NC",
+  "list_name": "North Carolina Native Plant Society Invasive Plants List",
+  "legal_effect": "advisory",
+  "scientific_name": "Pistacia sinensis",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "ND",
+  "list_name": "North Dakota Noxious Weed List",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Tamarisk spp.",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "NE",
+  "list_name": "25 NAC 10 § 001 Designation and Publication of Noxious Weeds",
+  "legal_effect": "on_law_list",
+  "scientific_name": "L.virgatum",
+  "source_entry": null,
+  "app_says": "NL",
+  "plant_code": "LYVI3",
+  "covered": false
+ },
+ {
+  "state": "NE",
+  "list_name": "25 NAC 10 § 001 Designation and Publication of Noxious Weeds",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Fallopia sachalinenis",
+  "source_entry": null,
+  "app_says": "ADV",
+  "plant_code": "POSA4",
+  "covered": false
+ },
+ {
+  "state": "NE",
+  "list_name": "Nebraska Invasive Species Council Terrestrial Invasive Plant Species List",
+  "legal_effect": "advisory",
+  "scientific_name": "Centaurea stoebe/ maculosa",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "NH",
+  "list_name": "New Hampshire Agr 3802.01 Prohibited Plant Species",
+  "legal_effect": "sale_ban",
+  "scientific_name": "Reynoutria �bohemica Chrtek & Chrtkov�",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "NJ",
+  "list_name": "New Jersey Noxious Weed Seed Regulations",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Festuca arundinaceae",
+  "source_entry": "Tall fescue - Festuca arundinaceae",
+  "app_says": "NL",
+  "plant_code": "SCAR7",
+  "covered": false
+ },
+ {
+  "state": "NJ",
+  "list_name": "New Jersey Prohibited Invasive Plant List",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Ampelopsis glandulosa brevipedunculatasubspecies",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "NJ",
+  "list_name": "New Jersey Prohibited Invasive Plant List",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Phyllostachys species",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "NM",
+  "list_name": "New Mexico Noxious Weed List",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Alhagi psuedalhagi",
+  "source_entry": null,
+  "app_says": "NL",
+  "plant_code": "ALMA12",
+  "covered": false
+ },
+ {
+  "state": "NM",
+  "list_name": "New Mexico Noxious Weed Watch List",
+  "legal_effect": "advisory",
+  "scientific_name": "Pennisetum ciliaris",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "NV",
+  "list_name": "Nevada Noxious Weed List by Category",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Volutaria tubuliflora",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "NY",
+  "list_name": "6 NYCRR Part 575 Prohibited and Regulated Invasive Species",
+  "legal_effect": "sale_ban",
+  "scientific_name": "Myriophyllum heterophyllum x M. laxum",
+  "source_entry": "Myriophyllum heterophyllum x M. laxum, Broadleaf Water-milfoil Hybrid",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "OH",
+  "list_name": "Ohio Administrative Code 901:5-37-01 Prohibited noxious weeds",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Persicaria perfoliate",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "OH",
+  "list_name": "Ohio Invasive Plants Council Plant Assessment Results",
+  "legal_effect": "advisory",
+  "scientific_name": "Melilotus alba",
+  "source_entry": null,
+  "app_says": "ADV",
+  "plant_code": "MEOF",
+  "covered": true
+ },
+ {
+  "state": "OR",
+  "list_name": "Oregon Noxious Weed Policy and Classification",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Hieracium floribundum",
+  "source_entry": "Hieracium floribundum",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "OR",
+  "list_name": "Oregon Noxious Weed Policy and Classification",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Carduus cinereus",
+  "source_entry": "Carduus cinereus",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "OR",
+  "list_name": "Oregon Noxious Weed Policy and Classification",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Lepidium chalepensis",
+  "source_entry": "Lepidium chalepensis",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "PA",
+  "list_name": "PISC Invasive Plant List 2021",
+  "legal_effect": "advisory",
+  "scientific_name": "Fallopia X bohemica",
+  "source_entry": "Fallopia X bohemica",
+  "app_says": "BAN",
+  "plant_code": "POBO10",
+  "covered": false
+ },
+ {
+  "state": "PA",
+  "list_name": "PISC Invasive Plant List 2021",
+  "legal_effect": "advisory",
+  "scientific_name": "Berberis thunbergii (Seedless Varieties)",
+  "source_entry": "Berberis thunbergii (Seedless Varieties)",
+  "app_says": "VAR",
+  "plant_code": "BETH",
+  "covered": true
+ },
+ {
+  "state": "PA",
+  "list_name": "PISC Invasive Plant List 2021",
+  "legal_effect": "advisory",
+  "scientific_name": "Amaranthus tuberculatus",
+  "source_entry": "Amaranthus tuberculatus Tall Waterhemp",
+  "app_says": "BAN",
+  "plant_code": "AMTU",
+  "covered": true
+ },
+ {
+  "state": "PA",
+  "list_name": "PISC Invasive Plant List 2021",
+  "legal_effect": "advisory",
+  "scientific_name": "Ampelopsis glandulosa",
+  "source_entry": "Ampelopsis glandulosa",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "PA",
+  "list_name": "PISC Invasive Plant List 2021",
+  "legal_effect": "advisory",
+  "scientific_name": "Dioscorea polystacha",
+  "source_entry": "Dioscorea polystacha",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "PA",
+  "list_name": "Pennsylvania Controlled Plant and Noxious Weed Lists",
+  "legal_effect": "sale_ban",
+  "scientific_name": "Amaranthus tuberculatus",
+  "source_entry": "Tall waterhemp - Amaranthus tuberculatus",
+  "app_says": "BAN",
+  "plant_code": "AMTU",
+  "covered": true
+ },
+ {
+  "state": "PA",
+  "list_name": "Pennsylvania Controlled Plant and Noxious Weed Lists",
+  "legal_effect": "sale_ban",
+  "scientific_name": "Exotic Lythrum species, including Lythrum salicaria L.",
+  "source_entry": "Purple Loosestrife - Exotic Lythrum species, including Lythrum salicaria L. (commonly known as purple loosestrife), the Lythrum salicaria complex and Lythrum virgatum L. (commonly known as European wand loosestrife), their cultivars and any combination thereof.",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "RI",
+  "list_name": "Rhode Island Invasive Species Council Invasive Plants in Rhode Island 2020",
+  "legal_effect": "advisory",
+  "scientific_name": "Phylostachys",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "SC",
+  "list_name": "South Carolina Invasive Pest Council Invasive Exotic Plant List",
+  "legal_effect": "advisory",
+  "scientific_name": "Hydrilla verticillata ssp. peregrina",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "SC",
+  "list_name": "South Carolina Invasive Pest Council Invasive Exotic Plant List",
+  "legal_effect": "advisory",
+  "scientific_name": "Oshuna crassipes",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "SC",
+  "list_name": "South Carolina Invasive Pest Council Invasive Exotic Plant List",
+  "legal_effect": "advisory",
+  "scientific_name": "Dryopteris erythrosora",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "SC",
+  "list_name": "South Carolina Invasive Pest Council Invasive Exotic Plant List",
+  "legal_effect": "advisory",
+  "scientific_name": "Cyperus blepharoleptos",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "SC",
+  "list_name": "South Carolina Invasive Pest Council Invasive Exotic Plant List",
+  "legal_effect": "advisory",
+  "scientific_name": "Dioscorea polystachya",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "SC",
+  "list_name": "South Carolina Invasive Pest Council Invasive Exotic Plant List",
+  "legal_effect": "advisory",
+  "scientific_name": "Camphora officinarum",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "SC",
+  "list_name": "South Carolina Invasive Pest Council Invasive Exotic Plant List",
+  "legal_effect": "advisory",
+  "scientific_name": "Ternstroemia gymnanthera",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "SC",
+  "list_name": "South Carolina Invasive Pest Council Invasive Exotic Plant List",
+  "legal_effect": "advisory",
+  "scientific_name": "Ampelopsis glandulosa",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "SC",
+  "list_name": "South Carolina State Plant Pest List — Plants",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Indula brittanica",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "SC",
+  "list_name": "South Carolina State Plant Pest List — Plants",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Setaria pallide-fusca",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "TN",
+  "list_name": "Tennessee Invasive Plant Council Invasive Plants List",
+  "legal_effect": "advisory",
+  "scientific_name": "Dioscorea polystachya Turez.",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "TN",
+  "list_name": "Tennessee Invasive Plant Council Invasive Plants List",
+  "legal_effect": "advisory",
+  "scientific_name": "Euonymus hederaceus Champ. & Benth.",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "VA",
+  "list_name": "Virginia 2VAC5-317-20 Noxious Weeds",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Dioscorea polystachya",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "VA",
+  "list_name": "Virginia DCR Invasive Plant Species List",
+  "legal_effect": "advisory",
+  "scientific_name": "Ampelopsis glandulosa",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "VA",
+  "list_name": "Virginia DCR Invasive Plant Species List",
+  "legal_effect": "advisory",
+  "scientific_name": "Dioscorea polystachya",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "VA",
+  "list_name": "Virginia DCR Invasive Plant Species List",
+  "legal_effect": "advisory",
+  "scientific_name": "Oshuna crassipes",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "VA",
+  "list_name": "Virginia DCR Invasive Plant Species List",
+  "legal_effect": "advisory",
+  "scientific_name": "Acetosa acetosella",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "VA",
+  "list_name": "Virginia DCR Invasive Plant Species List",
+  "legal_effect": "advisory",
+  "scientific_name": "Cenchrus purpurascens",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "VA",
+  "list_name": "Virginia DCR Invasive Plant Species List",
+  "legal_effect": "advisory",
+  "scientific_name": "Trapa natans",
+  "source_entry": null,
+  "app_says": "LAW",
+  "plant_code": "TRNA",
+  "covered": true
+ },
+ {
+  "state": "WA",
+  "list_name": "Washington Invasive Species Council Priority Species",
+  "legal_effect": "advisory",
+  "scientific_name": "Centaurea × gerstlaueri",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "WA",
+  "list_name": "Washington State Noxious Weed List",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Carduus cinereus",
+  "source_entry": "Carduus cinereus",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "WA",
+  "list_name": "Washington State Noxious Weed List",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Orobanche cumana",
+  "source_entry": "Orobanche cumana",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "WA",
+  "list_name": "Washington State Noxious Weed List",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Centaurea × gerstlaueri",
+  "source_entry": "Centaurea × gerstlaueri",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "WA",
+  "list_name": "Washington State Noxious Weed List",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Hieracium, subgenus Hieracium",
+  "source_entry": "Hieracium, subgenus Hieracium",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "WA",
+  "list_name": "Washington State Noxious Weed List",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Hieracium, subgenus Pilosella",
+  "source_entry": "Hieracium, subgenus Pilosella",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "WA",
+  "list_name": "Washington State Noxious Weed List",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Typha species",
+  "source_entry": "Typha species",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "WI",
+  "list_name": "Wisconsin NR 40 Invasive Plant List",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Celastrus loeseneri",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "WI",
+  "list_name": "Wisconsin NR 40 Invasive Plant List",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Dioscorea polystachya",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "WI",
+  "list_name": "Wisconsin NR 40 Invasive Plant List",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Typha laxmannii",
+  "source_entry": null,
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "WV",
+  "list_name": "WVDNR Priority Invasive Plants",
+  "legal_effect": "advisory",
+  "scientific_name": "Dioscorea polystachya",
+  "source_entry": "Dioscorea polystachya",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "WV",
+  "list_name": "WVDNR Priority Invasive Plants",
+  "legal_effect": "advisory",
+  "scientific_name": "Acetosa acetosella",
+  "source_entry": "Acetosa acetosella",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "WV",
+  "list_name": "WVDNR Priority Invasive Plants",
+  "legal_effect": "advisory",
+  "scientific_name": "Cenchrus purpurascens",
+  "source_entry": "Cenchrus purpurascens*",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "WV",
+  "list_name": "WVDNR Priority Invasive Plants",
+  "legal_effect": "advisory",
+  "scientific_name": "Noccaea perfoliata",
+  "source_entry": "Noccaea perfoliata",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "WV",
+  "list_name": "WVDNR Priority Invasive Plants",
+  "legal_effect": "advisory",
+  "scientific_name": "Pilosella aurantiaca",
+  "source_entry": "Pilosella aurantiaca",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "WV",
+  "list_name": "WVDNR Priority Invasive Plants",
+  "legal_effect": "advisory",
+  "scientific_name": "Pilosella caespitosa",
+  "source_entry": "Pilosella caespitosa",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "WV",
+  "list_name": "WVDNR Priority Invasive Plants",
+  "legal_effect": "advisory",
+  "scientific_name": "Pilosella officinarum",
+  "source_entry": "Pilosella officinarum",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ },
+ {
+  "state": "WV",
+  "list_name": "West Virginia 61 CSR 14A Declaration of Noxious Weeds",
+  "legal_effect": "on_law_list",
+  "scientific_name": "C. crispus (L.)",
+  "source_entry": null,
+  "app_says": "NL",
+  "plant_code": "CACR2",
+  "covered": false
+ },
+ {
+  "state": "WV",
+  "list_name": "West Virginia 61 CSR 14A Declaration of Noxious Weeds",
+  "legal_effect": "on_law_list",
+  "scientific_name": "C. nutans (L.)",
+  "source_entry": null,
+  "app_says": "ADV",
+  "plant_code": "CANU4",
+  "covered": false
+ },
+ {
+  "state": "WV",
+  "list_name": "West Virginia 61 CSR 14A Declaration of Noxious Weeds",
+  "legal_effect": "on_law_list",
+  "scientific_name": "P. cuspidatum",
+  "source_entry": null,
+  "app_says": "ADV",
+  "plant_code": "POCU6",
+  "covered": false
+ },
+ {
+  "state": "WV",
+  "list_name": "West Virginia 61 CSR 14A Declaration of Noxious Weeds",
+  "legal_effect": "on_law_list",
+  "scientific_name": "L. Morrowii",
+  "source_entry": null,
+  "app_says": "ADV",
+  "plant_code": "LOMO2",
+  "covered": false
+ },
+ {
+  "state": "WV",
+  "list_name": "West Virginia 61 CSR 14A Federal Noxious Weed List, Appendix A",
+  "legal_effect": "on_law_list",
+  "scientific_name": "Setaria pallide-fusca",
+  "source_entry": "Setaria pallide-fusca (Schumacher) Stapf & Hubbard (cattail grass)",
+  "app_says": "CT",
+  "plant_code": null,
+  "covered": false
+ }
+]
