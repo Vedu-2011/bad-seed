@@ -66,7 +66,7 @@ export function applyAuditFixes(taxa, entries, extra, data = AUDIT_FIXES) {
       const hits = rows.filter((e) => inList(e, c) && e.usda_symbol === symbol);
       if (hits.length !== 1) throw new Error(`audit-fixes: ${c.state} ${c.list_name} has ${hits.length} rows for ${symbol}`);
       const line = `The same page says: “${says}”. I haven't read that rule myself, so check it before you buy or sell.`;
-      rows = rows.map((e) => (e === hits[0] && !(e.limits ?? []).includes(line) ? { ...e, limits: [...(e.limits ?? []), line] } : e));
+      rows = rows.map((e) => (e === hits[0] ? { ...e, limits: [...(e.limits ?? []).filter((l) => !l.startsWith("The same page says: ")), line] } : e)); // a corrected quote replaces the old one
     }
   }
   return { taxa: fixTaxa(taxa, extra, data), entries: rows, added: added.filter((e) => !have.has(same(e))) };

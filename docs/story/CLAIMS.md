@@ -23,7 +23,7 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | 133, 197 | sealed set 2: 88 right, 0 wrong, 12 can't tell | `public/benchmark/resolver-frozen-sealed-v2.json:4-7` | — |
 | 26-27, 55, 128, 148, 198-199 | the app's own reader on 100 real shop titles: paste box 15 right, 1 wrong, 84 can't tell; extension 14, 1, 85 (147) | `public/benchmark/shop-titles.json` (`app_reader`, `extension_reader`), one run on reader commit eac9168 | N29 |
 | 148-151 | 11 titles name no plant, 73 missed, right 15 of 16; AI answers; half picked because the shop's text names a listed plant (it read 13 of those 50 and 2 of the other 50); 8 shops | `public/benchmark/shop-titles.json` (`titles_that_name_no_single_plant`, `missed_resolvable`, `by_group`), `scripts/benchmark/shop-titles/README.md` | N29 |
-| 27, 130 | the app's own reader on the same 100 set 1 titles: paste box 64 right, 14 wrong, 22 can't tell | `public/benchmark/app-heldout.json` (`paste_box`), made by `scripts/score-app-reader.mjs` on reader commit 38f0aee; the set 1 titles aren't in the repo | N27 |
+| 27, 130 | the app's own reader on the same 100 set 1 titles: paste box 64 right, 14 wrong, 22 can't tell | `public/benchmark/app-heldout.json` (`paste_box`), made by `scripts/score-app-reader.mjs` on reader commit 3deca69; the set 1 titles aren't in the repo | N27 |
 | 131 | the extension on the same titles: 59 right, 14 wrong, 27 can't tell | `public/benchmark/app-heldout.json` (`extension`) | N27 |
 | 152-153 | before Dec 23 the paste box got 27 right and 9 wrong | `scripts/benchmark/results-app-set1.json` | N27 |
 | 85, 103 | 6,317 list rows | `public-data/live/bundle.json` → `entries.length` (recount: 6317) | N7 |
@@ -37,7 +37,7 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | 109 | 1,928 plant-and-state swap lists | native-swap data in `public-data/live/` (probe: 49 keys, sum 1928) | N13 |
 | 84 | up to 50 plants at once | `lib/check.ts:11` (`MAX_LINES = 50`) | N14 |
 | 185 | Terms of 10 shops checked: 4 forbid bots, 2 wouldn't load | `~/Hackathons/_data/cracklehacks/private-prep/SELLER-TERMS.md` (moved out of the repo) | N15 |
-| 55, 116 | More than 550 automated tests | `npx vitest run` on `story-merge`, Dec 23 2026 (ck8 050): 40 files, 831 tests | N16 |
+| 55, 116 | More than 550 automated tests | `npx vitest run` on `data-fixes`, Dec 23 2026 (ck7 030): 40 files, 832 tests | N16 |
 | 61-63 | 61% of 1,285 invasive plants still sold, at 1,330 sellers | Beaury, Patrick & Bradley 2021 (doi link, line 62) + ESA press release (line 63) | N18 |
 | 99 | First commit Dec 20, 2026, 11:09 AM PT | `git log --reverse` first commit on the repo | — |
 | 123, 183 | Codex review of the comma parser ran 9 rounds | `~/Hackathons/_coord/handoffs/2026-12-21-0046--cracklehacks--codex--050-round-9-review.md` (round 9 of the job-050 review) | — |
