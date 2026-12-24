@@ -26,7 +26,7 @@ and `ck3-titles-test` (ck3). The name reader has changed since `eac9168` (new pl
 | Check | Result | Notes |
 | --- | --- | --- |
 | Extension build, typecheck, `next build` | PASS | The rebuilt extension files have the same content as the ones in the branch |
-| Tests | PASS, with one note | 991 tests, 46 files, run in pieces. 987 pass as written. 4 checks in `tests/shared-by-state.test.ts` try every shared name in every state, and went over their time limit (5 s and 120 s) on the busy Mac mini. The same 4 checks pass in a copy with a longer limit. No limit in the repo was changed. Run that file on a quiet computer before the release |
+| Tests | 989 PASS, 2 over the time limit | 991 tests, 46 files, run in pieces. The 2 are in `tests/shared-by-state.test.ts` ("a variety is left out only when…", limit 5 s, and "never adds a whole genus…", limit 120 s). They try every shared name in every state and took 7 to 13 s and 142 to 154 s on the busy Mac mini, on two runs. Both pass in a copy with a longer limit, so the answers are right and only the clock fails. No limit in the repo was changed. A full `vitest run` will show red until that file runs on a quiet computer or gets a longer limit |
 | Page walk, 375 and 1440 | PASS | `e2e/walk.mjs`: every step worked, 0 problems, 0 console errors. Three slow page loads while the Mac was busy were gone when I ran it again |
 | Phone flows, 320 and 375 | PASS | `e2e/phone-flows.mjs`: 23 of 23 stops clean at both sizes |
 | Number recount, docs and served pages | PASS | 457, 268, 189, 76 and 6 of 74 didn't change. One line is flagged and is fine: "49 of 89" on `/method` is a count from a study I quote, not from my data |
