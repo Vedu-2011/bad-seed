@@ -1,16 +1,20 @@
 # DESIGN — Bad Seed
 
 ## Home page, "the middle" pilot (Dec 24 2026, branch `pilot-middle`, waiting for Vedhanth's yes) — wins over everything below if he picks it
-Between live (too much motion) and winner-pattern (too plain). One 12-column grid, five type sizes, three background changes, one zigzag
-seam, and one motion: the list check (a marker runs down the sample garden and each answer lands in turn).
-No Lenis, three.js, parallax, pinned scroll, glow or blur. Full plan, section by section: `docs/design/PILOT-MIDDLE.md` (round 2 at the top).
-**Order:** 457 and the real card → the one tool (`#check`) → law or advice, with the sum → eight packets and the shop audit line → a native swap → close.
-**Hero card:** `public/clips/card-top.webp` (and `card-top-s.webp` for laptops): the real extension card, cut just under the red verdict by
-`scripts/card-shot.mjs`. Never retyped. `tests/first-screen.test.ts` checks where the cut is.
-**Drawings:** `public/clips/plates-clean/` holds display copies without the brown scan edges, made by `scripts/clean-plates.py`.
+Between live (too much motion) and winner-pattern (too plain). One 12-column grid, five type sizes, a hero and four sections, and one motion:
+the list check (each answer lands in turn). No Lenis, three.js, parallax, pinned scroll, glow or blur.
+Full plan, section by section: `docs/design/PILOT-MIDDLE.md` (round 3 at the top).
+**Order and fields:** hero (deep green) → the one tool, `#check` (cream) → law or advice (leaf green) → a native swap (sage, the only light green
+band) → 6 of 74 and the close (deep green). No two neighbors share a color.
+**Headline:** the promise "Know before you plant.", with 457 right under it. The number is computed from the data.
+**Hero product:** a made-up shop page (it says "Demo shop" and "sample price") with a three-line answer sheet: name, verdict, source.
+The lines come from the data. Clicking opens the whole card in a `<dialog>` (`HeroCard`).
+**Drawings:** `public/clips/plates-cut/` holds cut-outs with no paper behind them, made by `scripts/cut-plates.py`.
 The originals in `public/clips/plates/` are untouched. western-azalea = Wikimedia Commons `File:Flore_des_serres_v14_105a.jpg`
-(Flore des Serres, vol. 14, Louis van Houtte, public domain); the page credits it under the drawing.
-**Audit line:** "6 of 74 listings" is read from `AUDIT`, never typed in.
+(Flore des Serres, vol. 14, Louis van Houtte, public domain); the page credits it.
+**Audit line:** "6 of 74" and its sentence are read from `AUDIT`, never typed in.
+**The sum and the 76 note** live at `/method#count`. The page links there from the source chip.
+**Not used any more:** `components/design/PacketShelf.tsx` (kept, nothing imports it).
 
 ## Home page, winner pattern (Dec 24 2026, branch `winner-pattern`, waiting for Vedhanth's yes) — this section wins over everything below
 Vedhanth, Dec 24: too many effects on every site. The rules are in `_coord/design/OVERNIGHT-WINNER-PATTERN.md`.

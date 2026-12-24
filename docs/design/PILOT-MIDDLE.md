@@ -1,6 +1,23 @@
 # Bad Seed home page — "the middle" pilot (Dec 24 2026, branch `pilot-middle`)
 
-## Round 2 (job 310, Dec 24 2026): this part wins over the round 1 plan below
+## Round 3 (job 320, Dec 24 2026): this part wins over rounds 1 and 2 below
+Judge scores, composition/polish/clarity: round 2 ended 7/7/7. Round 3: 8/7/7, 8/7/7, 8/7/8, last 8/7.5/7.5. Composition reached the
+target of 8. Polish did not (7.5). Two small phone fixes came after the last score and were not scored again.
+
+| # | Section | Field | Why it comes here |
+|---|---|---|---|
+| 1 | Hero: "Know before you plant.", then 457 and its sentence. The made-up shop page with Scotch broom, and a three-line answer sheet that opens the whole card | deep green | the promise, the number and the product on one screen |
+| 2 | The one tool, `#check`: state, paste box, sample answers that arrive one by one | cream | you can use it right away |
+| 3 | "Some of those lists are law. Some are advice. I tell you which." One paragraph, three packets (Foxglove, Giant reed, Yellow flag iris), one source chip | leaf green | what the two kinds of answer mean |
+| 4 | "Then plant a native one." Butterfly bush struck out, Western azalea, four more natives | sage, the one light band | what to do about it |
+| 5 | 74 seeds, "6 of 74", the link to the audit, then "Check before you plant." with one button and two links | deep green | the proof, then the action |
+
+- Scotch broom shows once. The sum (373 + 84 = 457) and the 76 note moved to `/method#count`, word for word.
+- The answer sheet reads its three lines from the data. The full card is a real `<dialog>`: Escape and the close button both work.
+- On phones and tablets the azalea comes last in its section, so the swap and the other four choices stay together.
+- Shots, the 10.5 s video and the judge crops: `_coord/out/pilot-middle/round3/` (kept out of the repo).
+
+## Round 2 (job 310, Dec 24 2026): replaced by round 3 above
 Judge scores, composition/polish/clarity: round 1 ended 6/7/7. Round 2: 7/7/7, 7/7/7, final 7/7/7. The target of 8 was not reached.
 
 | # | Section | Field | Why it comes here |
