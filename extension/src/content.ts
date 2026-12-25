@@ -14,7 +14,7 @@ import { offeredStates, pickerStates, stateName } from "../../lib/states";
 import type { Verdict } from "../../lib/schema";
 import { swapNoteFor } from "../../lib/swap-notes";
 import { askServer, NO_READ, offWords } from "../../lib/ai-reader/client";
-import { MAX_TITLE_CHARS } from "../../lib/ai-reader/ask";
+import { tidyTitle } from "../../lib/ai-reader/ask";
 import type { Answer } from "../../lib/ai-reader/read";
 import { dataWith, verdictForAi, type AiPlant } from "../../lib/ai-reader/verdict";
 import { ASK_FOR_READ } from "./ai-message";
@@ -27,6 +27,9 @@ const pageIndex = indexFor(bundle);
 const PICKER = pickerStates(offeredStates(bundle.entries, (e) => !isSeedOnly(e)));
 const STATES = PICKER.map(([s]) => s);
 const CARD_ID = "bad-seed-card";
+const MAX_HEADING = 2_000;
+/** The AI button must have been in plain sight this long before a press counts. */
+const SEEN_MS = 300;
 
 // Bad Seed's own colors (docs/DESIGN.md): paper, ink and field green; orange only for a plant a law lists (a light tint when it depends
 // on the variety or has conditions), soft yellow only for advice.
@@ -72,7 +75,7 @@ function signals() {
   return {
     jsonLd: Array.from(document.querySelectorAll('script[type="application/ld+json"]')).map((n) => n.textContent ?? ""),
     ogTitle: document.querySelector('meta[property="og:title"]')?.getAttribute("content") ?? null,
-    h1: document.querySelector("h1")?.textContent ?? null,
+    h1: document.querySelector("h1")?.textContent?.slice(0, MAX_HEADING) ?? null, // a page with a giant heading can't freeze the reader
     labelled: labelledName(document.body),
   };
 }
@@ -205,18 +208,36 @@ async function askAi(title: string): Promise<Answer | null> {
   try { return (await runtime.sendMessage({ type: ASK_FOR_READ, title })) ?? null; } catch { return null; }
 }
 
+/**
+ * A shop page can fade the card out or put something over it, so that a press meant for the shop lands on my button. Chrome itself says if the
+ * button is really on show. Returns a check to run at the press.
+ */
+function watchSight(btn: HTMLElement): (press: Event) => boolean {
+  if (!chromeApi()?.storage?.local) return () => true; // my own demo page
+  let since = Number.POSITIVE_INFINITY;
+  const settings = { threshold: 1, trackVisibility: true, delay: 100 } as IntersectionObserverInit;
+  new IntersectionObserver((seen) => {
+    const visible = (seen.at(-1) as IntersectionObserverEntry & { isVisible?: boolean }).isVisible === true;
+    since = visible ? Math.min(since, performance.now()) : Number.POSITIVE_INFINITY;
+  }, settings).observe(btn);
+  return (press) => press.isTrusted && performance.now() - since >= SEEN_MS;
+}
+
 /** The button that lets AI try a title I couldn't read. If AI can't be used, the card stays as it is and says why. */
 function aiPanel(listing: string, onPlant: (plant: AiPlant) => void): HTMLElement {
   const panel = el("div", "", "margin-top:8px;padding:10px;border-radius:8px;background:#E6DDBC;font-size:14px");
-  panel.append(el("div", "If you press this, the plant's title on this page goes to my server and then to Anthropic, the company that makes the AI. Nothing else goes. AI only suggests the name. The law lists decide."));
+  const title = tidyTitle(listing);
+  panel.append(el("div", "If you press this, the plant's title on this page goes to my server and then to Anthropic, the company that makes the AI. Nothing else goes. AI only suggests the name. The law lists decide."), el("div", `The title: “${title}”`, "margin-top:6px;font-weight:700"));
   const btn = el("button", "Let AI read the title", BTN) as HTMLButtonElement;
   btn.setAttribute("type", "button");
   const status = el("div", "", "margin-top:6px");
   status.setAttribute("role", "status");
-  btn.addEventListener("click", async () => {
+  const inSight = watchSight(btn);
+  btn.addEventListener("click", async (press) => {
+    if (!inSight(press)) { status.textContent = "Something on this page is covering this card, so I sent nothing. Close it or scroll, then press again."; return; }
     btn.disabled = true;
     status.textContent = "Reading…";
-    const answer = await askAi(listing.slice(0, MAX_TITLE_CHARS)), read = answer?.reads[0];
+    const answer = await askAi(title), read = answer?.reads[0];
     if (read?.status === "plant") { onPlant(read.plant); return; }
     status.textContent = answer && !answer.off ? NO_READ : offWords(answer?.off ?? null);
     btn.disabled = false;

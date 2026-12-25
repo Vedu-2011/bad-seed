@@ -17,20 +17,29 @@ export const answerKey = (title: string): string => `answer:${createHash("sha256
 
 export const allOff = (titles: number, off: Off): Answer => ({ reads: Array.from({ length: titles }, () => ({ status: "not_read" as const })), off });
 
+const parsed = (text: string): unknown => { try { return JSON.parse(text) as unknown; } catch { return null; } };
+
 export async function readTitles(titles: string[], t: Tools): Promise<Answer> {
   const at = t.now();
-  const stop = await countVisitor(t.store, t.address, titles.length, at, t.newSalt);
-  if (stop) return allOff(titles.length, stop);
-  const money = { hold: (m: number) => holdSpend(t.store, m, at), settle: (h: number, u: number) => settleSpend(t.store, h, u, at) };
+  const counted = await countVisitor(t.store, t.address, titles.length, at, t.newSalt);
+  if (counted.stop) return allOff(titles.length, counted.stop);
+  const { payer } = counted, money = { hold: (m: number) => holdSpend(t.store, m, at, payer), settle: (h: number, u: number) => settleSpend(t.store, h, u, at, payer) };
   const one = async (title: string): Promise<{ read: TitleRead; off: Off | null }> => {
     const key = answerKey(title);
-    let reply: unknown = null;
-    try { const saved = await t.store.get(key); reply = saved === null ? null : (JSON.parse(saved) as unknown); } catch { return { read: { status: "not_read" }, off: "store" }; }
-    if (reply === null) {
+    const usable = (reply: unknown): boolean => decide(reply, title, t.index).why !== "bad_reply";
+    let saved: string | null;
+    try { saved = await t.store.get(key); } catch { return { read: { status: "not_read" }, off: "store" }; }
+    let reply = saved === null ? null : parsed(saved);
+    if (!usable(reply)) {
       const asked = await askTitle(title, t.ask, money);
-      if (!asked.ok) return { read: { status: "not_read" }, off: asked.why === "limit" ? "site_limit" : asked.why };
+      if (!asked.ok) return { read: { status: "not_read" }, off: asked.why };
       reply = asked.reply;
-      if (decide(reply, title, t.index).why !== "bad_reply") try { await t.store.set(key, JSON.stringify(reply), KEEP_ANSWERS); } catch { /* it will be asked again */ }
+      // The first answer saved for a title is the one everyone gets, so a slow second answer can't swap it. Only a broken one is written over.
+      if (usable(reply)) try {
+        const text = JSON.stringify(reply);
+        if (saved === null) reply = parsed(await t.store.first(key, text, KEEP_ANSWERS)) ?? reply;
+        else await t.store.set(key, text, KEEP_ANSWERS);
+      } catch { /* it will be asked again */ }
     }
     // The saved reply goes through the same checks every time, so a new plant list counts at once.
     const { taxon } = decide(reply, title, t.index);

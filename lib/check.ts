@@ -1,7 +1,7 @@
 /** Server side: check a pasted list for one state and build everything the result page shows. */
 import { loadBundle, loadIndex, loadSwaps, loadStates } from "./data";
 import { listItems, type ListItem, type NameCheck } from "./clean";
-import { needsAi, type Reads } from "./ai-reader/lines";
+import { splitByRead, type Reads } from "./ai-reader/lines";
 import { verdictForAi } from "./ai-reader/verdict";
 import { verdictFor, verdictForReadings, rowsFor } from "./verdict";
 import { nameCheckFor } from "./match";
@@ -29,14 +29,16 @@ export function federalOnlyNotice(st: string, hasSeedLaw: boolean): string {
 /** One line of the answer: the item, its place in the pasted list, and the plant the AI read when my own reader couldn't. */
 interface CheckedItem extends ListItem { at: number; line: number; ai?: Taxon }
 
-/** Every item of the paste. A line the AI read as one plant is one item; a line my own reader understood is never changed by `reads`. */
+/** Every item of the paste. The parts of a line only the AI could read become one item; a part my own reader understood is never changed by `reads`. */
 function itemsWithReads(text: string, nameCheck: NameCheck, reads: Reads): CheckedItem[] {
   const index = loadIndex();
   let at = 0;
   return text.split(/\r?\n/).flatMap((l, line): CheckedItem[] => {
     const items = listItems(l, Number.POSITIVE_INFINITY, nameCheck).map((i) => ({ ...i, at: at++, line }));
-    const ai = items.length && reads.has(line) ? index.bySymbol.get(reads.get(line)!) : undefined;
-    return ai && needsAi(l, index, nameCheck) ? [{ text: l.trim(), at: items[0].at, line, ai }] : items;
+    const ai = reads.has(line) ? index.bySymbol.get(reads.get(line)!) : undefined, split = ai && splitByRead(l, items, ai, index);
+    if (!split) return items;
+    const text = split.read.length ? split.unread.map((i) => i.text).join(", ") : l.trim();
+    return [...split.read, { text, at: split.unread[0].at, line, ai }].sort((a, b) => a.at - b.at);
   });
 }
 

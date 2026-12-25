@@ -58,7 +58,8 @@ describe("what the page says is what the code does", () => {
     for (const key of ["host_permissions", "content_scripts", "background", "optional_permissions", "externally_connectable"]) expect(manifest).not.toHaveProperty(key);
     expect(uses(/storage\.local\.set\([^)]*|store\.set\([^)]*/g).map((u) => u.replace(/^.*?: /, ""))).toEqual(expect.arrayContaining(["storage.local.set({ state: select.value }"]));
     // The other store is my server's: it keeps the AI's answers, and the page says so.
-    expect(uses(/(?:storage\.local|store)\.set\((?!\{ state\b)[^)]*/g)).toEqual(["lib/ai-reader/read.ts: store.set(key, JSON.stringify(reply"]);
+    expect(uses(/(?:storage\.local|store)\.set\((?!\{ state\b)[^)]*/g)).toEqual(["lib/ai-reader/read.ts: store.set(key, text, KEEP_ANSWERS"]);
+    expect(uses(/store\.first\([^,)]*/g).sort()).toEqual(["lib/ai-reader/limits.ts: store.first(`salt:${day}`", "lib/ai-reader/read.ts: store.first(key"]);
     expect(said).toContain("It saves one thing in Chrome on your computer: the state you picked.");
   });
   it("the card is on the shop's page, so the page never says the shop can't read it", () => {

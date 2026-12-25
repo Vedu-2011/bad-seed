@@ -8,11 +8,13 @@ model call and before any title was drawn. `RUNS.md` has the order.
 - The rule reader that is live today goes first. If it names one plant, that answer stands and the AI is never asked.
 - If it can't tell (also when the paste box asks about a title or splits it), Claude Haiku gets the title and nothing else.
 - In the paste box that means: some part of the title was left without a plant, or the box asked. If it split a title into parts and knew a plant for
-  every part, the site doesn't offer the AI, so the score doesn't use it either (`needsAi` in `lib/ai-reader/lines.ts`; added before the first model call).
+  every part, the site doesn't offer the AI, so the score doesn't use it either. The AI only fills the parts left over: a part the rules read keeps its answer, and if
+  that is another plant, the title counts as "Can't tell" (`pasteNames` in `lib/ai-reader/lines.ts`; both added before the first model call).
 - Model `claude-haiku-5-5`, thinking on (its default), one request a title, no second try for a poor answer. A crash or a busy server is tried again.
 - The prompt and the answer format are in `lib/ai-reader/ask.ts`. The AI gives names, the words it read them from, and whether it is sure.
 - `lib/ai-reader/decide.ts` checks each answer in code. A name counts only if it is in the USDA list the app uses, it means one plant, and the title
-  holds the words. Anything else is "Can't tell". The AI is never asked if a plant is banned. The law lists decide that.
+  holds the words. Those words must also hold a name-word of that plant or its genus, and not just "red" or "tree" (`name-words.ts`, added after a
+  break-in test and before the first model call). Anything else is "Can't tell". The AI is never asked if a plant is banned. The law lists decide that.
 
 ## Tuning
 - The fresh 200 (with its 30 goods) is now the dev set. I may change the prompt, effort, thinking and the code checks by its counts, 10 rounds at most.

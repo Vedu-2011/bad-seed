@@ -4,7 +4,7 @@ import { AI_MAX_TOKENS } from "../lib/ai-reader/ask";
 import { answerRequest } from "../lib/ai-reader/answer";
 import { worstCost, type Ask, type Reply } from "../lib/ai-reader/call";
 import { askParams } from "../lib/ai-reader/ask";
-import { countVisitor, dayOf, holdSpend, SITE_MICROS_A_DAY, SITE_TITLES_A_DAY, VISITOR_TITLES_A_DAY, type Store } from "../lib/ai-reader/limits";
+import { CONNECTION_TITLES_A_DAY, countVisitor, dayOf, SITE_MICROS_A_DAY, SITE_TITLES_A_DAY, VISITOR_TITLES_A_DAY, type Store } from "../lib/ai-reader/limits";
 import { answerKey } from "../lib/ai-reader/read";
 import { memoryStore, redisStore, storeFor } from "../lib/ai-reader/store";
 import { networkOf } from "../lib/ai-reader/visitor";
@@ -58,6 +58,22 @@ describe("a normal question", () => {
     const store = memoryStore(() => AT);
     await store.set(answerKey("Blue oak tree"), JSON.stringify(maple), 60);
     expect((await site({ store }).send({ titles: ["Blue oak tree"] })).body.reads).toEqual([{ status: "cant_tell" }]);
+  });
+  test("a slow second answer can't swap the first saved one", async () => {
+    const store = memoryStore(() => AT), unclear = { sells: "unclear", names: [], sure: false };
+    let free = () => {};
+    const slow = site({ store, ask: vi.fn<Ask>(async () => { await new Promise<void>((ok) => { free = ok; }); return says(unclear); }) }).send({ titles: ["Red maple"] });
+    await new Promise((ok) => setTimeout(ok, 5));
+    await site({ store }).send({ titles: ["Red maple"] });
+    free();
+    expect((await slow).body.reads[0].status).toBe("plant");
+    expect((await site({ store, ask: vi.fn<Ask>() }).send({ titles: ["Red maple"] })).body.reads[0].status).toBe("plant");
+  });
+  test.each(["", "{", "[]"])("broken saved text (%j) is asked again and written over", async (text) => {
+    const { send, ask, store } = site();
+    await store!.set(answerKey("Red maple"), text, 60);
+    for (let i = 0; i < 2; i++) expect((await send({ titles: ["Red maple"] })).body.reads[0].status).toBe("plant");
+    expect(ask).toHaveBeenCalledTimes(1);
   });
   test("the title is never in the store or the log", async () => {
     const seen: string[] = [], inner = memoryStore(() => AT);
@@ -116,11 +132,11 @@ describe("limits", () => {
   test("many at once can't pass the visitor limit", async () => {
     const store = memoryStore(() => AT);
     const got = await Promise.all(Array.from({ length: 150 }, () => countVisitor(store, "10.0.0.1", 1, AT, () => SALT)));
-    expect(got.filter((g) => g === null)).toHaveLength(VISITOR_TITLES_A_DAY);
+    expect(got.filter((g) => g.stop === null)).toHaveLength(VISITOR_TITLES_A_DAY);
   });
   test("the money stops at the daily amount before a call is made", async () => {
     const store = memoryStore(() => AT), { send, ask } = site({ store });
-    expect(await holdSpend(store, SITE_MICROS_A_DAY - 10, AT)).toBeNull();
+    expect(await store.addUpTo(`micros:${dayOf(AT)}`, SITE_MICROS_A_DAY - 10, SITE_MICROS_A_DAY, 60)).toBe(true);
     expect((await send({ titles: ["Red maple"] })).body).toEqual({ reads: [{ status: "not_read" }], off: "site_limit" });
     expect(ask).not.toHaveBeenCalled();
   });
@@ -148,6 +164,36 @@ describe("limits", () => {
     expect((await send({ titles: ["Red maple"] })).body.off).toBe("off");
     expect(ask).not.toHaveBeenCalled();
   });
+  test("one IPv6 connection with many networks can't use up the site's day", async () => {
+    const store = memoryStore(() => AT);
+    let ok = 0;
+    for (let net = 0; net < 16; net++) for (let i = 0; i < 10; i++) if ((await countVisitor(store, `2001:db8:1:${net.toString(16)}::1`, 10, AT, () => SALT)).stop === null) ok += 10;
+    expect(ok).toBe(CONNECTION_TITLES_A_DAY);
+    expect((await countVisitor(store, "2001:db8:2:1::1", 10, AT, () => SALT)).stop).toBeNull();
+  });
+  test("failing calls from one visitor stop at that visitor's share of the money, and others can go on", async () => {
+    const store = memoryStore(() => AT), ask = vi.fn<Ask>(async () => { throw new Error("timeout"); }), { send } = site({ store, ask, env: { VERCEL: "1" } });
+    let last = "";
+    for (let i = 0; i < VISITOR_TITLES_A_DAY; i++) last = (await send({ titles: [`Red maple ${i}`] }, { ...own, "x-real-ip": "10.0.0.1" })).body.off ?? "";
+    expect(last).toBe("visitor_limit");
+    expect(Number(await store.get(`micros:${dayOf(AT)}`))).toBeLessThanOrEqual(SITE_MICROS_A_DAY / 10);
+    expect((await send({ titles: ["Red maple"] }, { ...own, "x-real-ip": "10.0.0.2" })).body.off).toBe("ai_down");
+  });
+  test("a call that was turned away costs nothing; one with odd counts keeps its hold", async () => {
+    const day = `micros:${dayOf(AT)}`, busy = memoryStore(() => AT);
+    await site({ store: busy, ask: vi.fn<Ask>(async () => { throw Object.assign(new Error("busy"), { status: 529 }); }) }).send({ titles: ["Red maple"] });
+    expect(await busy.get(day)).toBe("0");
+    for (const odd of [undefined, { ...usage, input_tokens: null }, { ...usage, output_tokens: 0 }]) {
+      const store = memoryStore(() => AT), got = await site({ store, ask: vi.fn<Ask>(async () => says(maple, { usage: odd as Reply["usage"] })) }).send({ titles: ["Red maple"] });
+      expect(got.status).toBe(200);
+      expect(Number(await store.get(day))).toBe(worstCost(askParams("Red maple")));
+    }
+  });
+  test("other ways to write an address don't give a second count", () => {
+    expect(networkOf("::ffff:0a00:0001")).toBe("10.0.0.1");
+    expect(networkOf("10.0.0.1:443")).toBe(networkOf("anything else"));
+    expect(networkOf("fe80::1%en0")).toBe(networkOf("fe80::2"));
+  });
   test("one IPv6 home is one visitor", () => {
     expect(networkOf("2001:db8:1:2:3:4:5:6")).toBe(networkOf("2001:DB8:1:2::9"));
     expect(networkOf("2001:db8:1:3::9")).not.toBe(networkOf("2001:db8:1:2::9"));
@@ -169,6 +215,7 @@ describe("the shared store", () => {
     expect(await fake(1).addUpTo("a", 1, 2, 3)).toBe(true);
     expect(await fake(0).addUpTo("a", 1, 2, 3)).toBe(false);
     await expect(fake("1").addUpTo("a", 1, 2, 3)).rejects.toThrow();
+    await expect(redisStore("https://store.test", "t", (async () => Response.json({ result: 1, error: "no" })) as typeof fetch).addUpTo("a", 1, 2, 3)).rejects.toThrow();
     await expect(fake(null, false).get("a")).rejects.toThrow();
     await expect(fake(null).first("a", "b", 3)).rejects.toThrow();
     expect(await fake(null).get("a")).toBeNull();

@@ -1,9 +1,10 @@
-/** Code checks everything the AI said. A name counts only if the USDA list has it, it means one plant, and the title really holds the words the AI read. */
+/** Code checks everything the AI said. A name counts only if the USDA list has it, it means one plant, and the words the AI read it from are in the title and hold a name of that plant. */
 import { z } from "zod";
 import type { NameIndex } from "../match";
 import type { Taxon } from "../schema";
 import { normalizeKey } from "../clean";
 import { MAX_NAMES, tidyTitle } from "./ask";
+import { holdsNameOf } from "./name-words";
 
 const Reply = z.strictObject({
   sells: z.enum(["one_plant", "several_plants", "not_a_plant", "unclear"]),
@@ -11,7 +12,7 @@ const Reply = z.strictObject({
   sure: z.boolean(),
 });
 
-export type Why = "read" | "bad_reply" | "not_one_plant" | "not_sure" | "words_not_in_title" | "not_in_usda_list" | "more_than_one_plant";
+export type Why = "read" | "bad_reply" | "not_one_plant" | "not_sure" | "words_not_in_title" | "not_in_usda_list" | "more_than_one_plant" | "words_not_its_name";
 export interface Decision { taxon: Taxon | null; why: Why }
 
 const letters = (s: string): string => ` ${s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
@@ -37,5 +38,6 @@ export function decide(raw: unknown, title: string, index: NameIndex): Decision 
   const plants = names.map((n) => usdaPlant(n.scientific_name, index));
   if (plants.some((p) => !p)) return no("not_in_usda_list");
   if (new Set(plants.map((p) => p!.usda_symbol)).size > 1) return no("more_than_one_plant");
+  if (!names.some((n) => holdsNameOf(n.words, plants[0]!, index))) return no("words_not_its_name");
   return { taxon: plants[0], why: "read" };
 }

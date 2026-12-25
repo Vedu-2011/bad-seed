@@ -8,12 +8,12 @@ fs.mkdirSync(out, { recursive: true });
 let fails = 0; const ok = (c, m) => { console.log(c ? "ok  " : "FAIL", m); if (!c) fails++; };
 const flat = (t) => t.replace(/\s+/g, " ").replace(/’/g, "'");
 const run = Date.now().toString(36).replace(/\d/g, "q"); // new words each run, so no saved answer is used
-const IVY = `Zorbly ${run} Evergreen Climber`, NONE = `Quuxly ${run} Garden Wonder`, DOWN = `Brokenly ${run} Patio Star`;
+const IVY = `Zorbly ${run} Heddera Climber`, NONE = `Quuxly ${run} Garden Wonder`, DOWN = `Brokenly ${run} Patio Star`;
 const asked = [];
-const reply = (title) => title.startsWith("Zorbly") ? { sells: "one_plant", names: [{ scientific_name: "Hedera helix", words: "Evergreen Climber" }], sure: true } : { sells: "one_plant", names: [], sure: false };
+const reply = (title) => title.startsWith("Zorbly") ? { sells: "one_plant", names: [{ scientific_name: "Hedera helix", words: "Heddera" }], sure: true } : { sells: "one_plant", names: [], sure: false };
 const fake = http.createServer((req, res) => {
   if (req.method === "GET") { // a shop page that allows no outside requests at all
-    const h1 = decodeURIComponent(new URL(req.url, FAKE).searchParams.get("t") ?? "");
+    const h1 = new URL(req.url, FAKE).searchParams.get("t") ?? "";
     res.writeHead(200, { "content-type": "text/html", "content-security-policy": "default-src 'none'; connect-src 'none'" }); res.end(`<!doctype html><title>shop</title><main><h1>${h1}</h1></main>`); return;
   }
   let body = ""; req.on("data", (d) => { body += d; }); req.on("end", () => {
@@ -53,13 +53,17 @@ const worker = ctx.serviceWorkers()[0] ?? await ctx.waitForEvent("serviceworker"
 const pop = await ctx.newPage(); await pop.goto(`chrome-extension://${id}/popup.html`); ok(/sent only if you press/.test(await pop.locator(".privacy").innerText()), "the popup says when the title is sent");
 const page = await ctx.newPage();
 const inCard = (what, arg = null) => pop.evaluate(async ([w, a]) => { const [t] = await chrome.tabs.query({ active: true, currentWindow: true }); const [r] = await chrome.scripting.executeScript({ target: { tabId: t.id }, args: [w, a], func: (w2, x) => {
-  const c = chrome.dom.openOrClosedShadowRoot(document.getElementById("bad-seed-card")).firstElementChild; if (w2 === "text") return c.innerText; if (w2 === "pick") { const s = c.querySelector("select"); s.value = x; s.dispatchEvent(new Event("change")); return true; } const y = [...c.querySelectorAll("button")].find((q) => q.textContent === x); y?.click(); return !!y; } }); return r.result; }, [what, arg]);
+  const c = chrome.dom.openOrClosedShadowRoot(document.getElementById("bad-seed-card")).firstElementChild; if (w2 === "text") return c.innerText; if (w2 === "spot") { const y = [...c.querySelectorAll("button")].find((q) => q.textContent === x); if (!y) return null; y.scrollIntoView({ block: "center" }); const b = y.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; } if (w2 === "pick") { const s = c.querySelector("select"); s.value = x; s.dispatchEvent(new Event("change")); return true; } const y = [...c.querySelectorAll("button")].find((q) => q.textContent === x); y?.click(); return !!y; } }); return r.result; }, [what, arg]);
+const press = async (label) => { const spot = await inCard("spot", label); if (!spot) return false; await page.waitForTimeout(900); await page.mouse.click(...spot); return true; }; // a real mouse press, after the button has been in sight for a moment
 const cardFor = async (title) => { await page.goto(`http://localhost:3059/?t=${encodeURIComponent(title)}`); await pop.locator("#state").selectOption("OR"); await page.bringToFront(); await pop.evaluate(() => document.getElementById("check").click()); await page.locator("#bad-seed-card").waitFor({ state: "attached" }); };
 const until = async (re) => { for (let i = 0; i < 40; i++) { const t = flat(await inCard("text")); if (re.test(t)) return t; await page.waitForTimeout(250); } return flat(await inCard("text")); };
 const before = asked.length;
 await cardFor(IVY); await page.waitForTimeout(500); ok(/Can't tell/.test(flat(await inCard("text"))) && asked.length === before, "the card says can't tell and sends nothing by itself"); await page.screenshot({ path: `${out}/ext-1-ask.png` });
-ok(await inCard("click", "Let AI read the title"), "the card has the AI button"); let t = await until(/as: Hedera helix/); ok(/AI read .* as: Hedera helix/.test(t) && /Oregon/.test(t), `the card shows the read and the law answer: ${t.slice(0, 160)}`); await page.screenshot({ path: `${out}/ext-2-read.png` });
+ok(await inCard("click", "Let AI read the title"), "the card has the AI button"); await page.waitForTimeout(400); ok(asked.length === before, "a press made by a script sends nothing");
+await press("Let AI read the title"); let t = await until(/as: Hedera helix/); ok(/AI read .* as: Hedera helix/.test(t) && /Oregon/.test(t), `the card shows the read and the law answer: ${t.slice(0, 160)}`); await page.screenshot({ path: `${out}/ext-2-read.png` });
 await inCard("pick", "WA"); t = await until(/Washington's|in Washington/); ok(/as: Hedera helix/.test(t), "another state keeps the read");
-await cardFor(DOWN); await inCard("click", "Let AI read the title"); t = await until(/didn't answer/); ok(/my own name reader/.test(t), "a broken AI is said out loud in the card");
+await cardFor(DOWN); await press("Let AI read the title"); t = await until(/didn't answer/); ok(/my own name reader/.test(t), "a broken AI is said out loud in the card");
 await cardFor("English Ivy"); ok(!(await inCard("click", "Let AI read the title")), "no AI button on a title I can read");
+const sent = asked.length; await cardFor(NONE); await page.evaluate(() => { const d = document.createElement("div"); d.textContent = "Press here to win"; d.style.cssText = "position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:#fff"; document.documentElement.append(d); }); // on top of my card, and presses fall through it
+await press("Let AI read the title"); t = await until(/covering this card/); ok(/sent nothing/.test(t) && asked.length === sent, "a covered card sends nothing and says so");
 await ctx.close(); fake.close(); console.log(fails ? `${fails} FAILED` : "ALL OK"); process.exit(fails ? 1 : 0);

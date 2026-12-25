@@ -17,7 +17,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/result", useRouter: () 
 afterEach(() => vi.unstubAllEnvs());
 
 const index = loadIndex(), check = nameCheckFor(index);
-const ODD = "Zorbly Quux Wonder Thing", ivy = index.bySymbol.get("HEHE")!;
+const ODD = "Zorbly Heddera Wonder Thing", ivy = index.bySymbol.get("HEHE")!;
 const words = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ");
 const result = async (query: Record<string, string>) => renderToStaticMarkup(await ResultPage({ searchParams: Promise.resolve(query) }));
 
@@ -52,6 +52,16 @@ describe("a line the AI read", () => {
     expect(by(new Map([[1, "ACRU"]])).items).toEqual(plain.items);
     expect(by(new Map([[0, "NOPE99"]])).items).toEqual(plain.items);
     expect(by(new Map([[40, "HEHE"]])).items).toEqual(plain.items);
+  });
+  test("a part of the line I read myself keeps its answer, whatever the address says", () => {
+    const line = `English ivy, ${ODD}`, plain = checkList(line, "OR", check).items;
+    expect(plain[0].v.rung).not.toBe("NL");
+    const got = checkList(line, "OR", check, new Map([[0, "HEHE"]])).items;
+    expect(got[0]).toEqual(plain[0]);
+    expect(got.slice(1).every((i) => i.ai)).toBe(true);
+  });
+  test("an address can't put a plant on a line that holds no name of it", () => {
+    expect(by(new Map([[0, "ABCO"]])).items).toEqual(by(new Map()).items);
   });
   test("the extension gives a plant it doesn't carry the not-listed answer", () => {
     const small = { ...loadBundle(), name_only: [] }, plant = { symbol: "ZZAA", name: "Fakea rubra" };

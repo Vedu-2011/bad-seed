@@ -23,7 +23,7 @@ export function redisStore(url: string, token: string, ask: typeof fetch = fetch
       body: JSON.stringify(command), signal: AbortSignal.timeout(WAIT_MS), cache: "no-store", redirect: "error",
     });
     const body: unknown = await res.json();
-    if (!res.ok || typeof body !== "object" || !body || !("result" in body)) throw new Error("store");
+    if (!res.ok || typeof body !== "object" || !body || !("result" in body) || "error" in body) throw new Error("store");
     return body.result;
   };
   const text = (v: unknown): string => { if (typeof v !== "string") throw new Error("store"); return v; };

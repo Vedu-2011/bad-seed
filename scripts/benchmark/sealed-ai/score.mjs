@@ -42,9 +42,9 @@ for (const [k, run] of Object.entries(code)) readers[k] = (await run(titles)).an
 const aiSaved = await askAll(rows, app.askParams, "sealed-ai.jsonl", "sealed ai reader");
 const opus = await askAll(rows, plainParams("claude-opus-5-6"), "sealed-plain-opus.jsonl", "sealed plain opus");
 const haiku = await askAll(rows, plainParams("claude-haiku-5-5"), "sealed-plain-haiku.jsonl", "sealed plain haiku");
-const ai = aiSaved.map((s, i) => app.decide(app.readReply(s.message), titles[i], app.index).taxon?.accepted_name ?? null);
-const pasteAsks = titles.map(app.pasteAsks);
-const behind = (k) => readers[k].map((a, i) => a ?? (k !== "live_paste" || pasteAsks[i] ? ai[i] : null)); // the site only offers the AI for lines it couldn't read
+const plants = aiSaved.map((s, i) => app.decide(app.readReply(s.message), titles[i], app.index).taxon), ai = plants.map((p) => p?.accepted_name ?? null);
+const pasteNames = titles.map((t, i) => app.pasteNames(t, plants[i]));
+const behind = (k) => readers[k].map((a, i) => a ?? (k !== "live_paste" || pasteNames[i] ? ai[i] : null)); // the site only lets the AI fill the parts of a line it couldn't read
 Object.assign(readers, {
   ai_paste: behind("live_paste"), ai_extension: behind("live_extension"), ai_behind_title_reading_paste: behind("title_reading_paste"), ai_behind_title_reading_extension: behind("title_reading_extension"),
   plain_opus: opus.map((s) => plainAnswer(s.message)), plain_haiku: haiku.map((s) => plainAnswer(s.message)),
