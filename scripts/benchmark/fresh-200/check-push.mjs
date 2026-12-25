@@ -8,7 +8,7 @@ import { DATA, PRIVATE, plain, site, PhraseFinder } from "./pool.mjs";
 const readJson = (f) => JSON.parse(fs.readFileSync(path.join(DATA, f), "utf8"));
 const squash = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
 const MIN_NAME = 5, MIN_TITLE_WORDS = 4, MIN_SLUG_DASHES = 3, MIN_SEALED_WORDS = 2;
-const MY_FILES = /(?:^|\/)(?:set\.json|salt\.txt|pool(?:-\d+)?\.json|plain-claude[^/]*\.jsonl|answers-[^/]*\.json|after-[^/]*\.json(?:\.part)?|AFTER-STARTED\.json)$/;
+const MY_FILES = /(?:^|\/)(?:set\.json|app-verdict\.json|salt\.txt|pool(?:-\d+)?\.json|plain-claude[^/]*\.jsonl|answers-[^/]*\.json|after-[^/]*\.json(?:\.part)?|AFTER-STARTED\.json)$/;
 const pool = readJson("titles-test/pool.json");
 const audit = fs.readFileSync(path.join(DATA, "audit/out/listings_raw.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
 const hosts = [...pool, ...audit].map((r) => site(r.url).split("/")[0]);

@@ -9,7 +9,7 @@ import { pathToFileURL } from "node:url";
 import { rowHash } from "./draw.mjs";
 import { HERE, NAMES_COMMIT, REPO, git, loadNames, sha256, speciesOf } from "./names.mjs";
 import { DATA, PRIVATE, PhraseFinder, parseCsv, plain, repoTexts } from "./pool.mjs";
-import { MARKS, appReaders, table } from "./score.mjs";
+import { APP_VERDICT_SHA256, MARKS, appReaders, table, withAppVerdict } from "./score.mjs";
 
 export const PINNED = ["names.mjs", "pool.mjs", "draw.mjs", "key.mjs", "score.mjs", "score_after.mjs", "page-asks.mjs"];
 const READER_PATHS = ["lib", "extension", "public-data", "scripts", "package.json", "package-lock.json", ":(exclude)scripts/benchmark/fresh-200"];
@@ -45,11 +45,11 @@ export function missSorter(names, readerNames) {
 }
 
 /** Everything that can fail is checked here, before the run is marked as started. */
-async function prepare({ manifest, pinned, folder, out, reader, resume, trialTitles = unsealedTitles }) {
+async function prepare({ manifest, pinned, folder, out, reader, resume, trialTitles = unsealedTitles, verdictHash = APP_VERDICT_SHA256 }) {
   if (fs.existsSync(out)) throw new Error("The finished reader was already scored");
   const set = fs.readFileSync(path.join(folder, "set.json")), salt = fs.readFileSync(path.join(folder, "salt.txt"), "utf8");
   if (sha256(set) !== manifest.private_files_sha256["set.json"]) throw new Error("set.json is not the file that was sealed");
-  const rows = JSON.parse(set);
+  const rows = withAppVerdict(JSON.parse(set), folder, verdictHash);
   if (rows.length !== manifest.rows.length || rows.some((r, i) => r.id !== manifest.rows[i].id || rowHash(r, salt) !== manifest.rows[i].title_answer_group_hmac_sha256)) throw new Error("A title or answer is not the one that was sealed");
   const now = pins(), changed = PINNED.filter((f) => now[f] !== pinned[f]);
   if (changed.length) throw new Error(`Changed after it was pinned: ${changed.join(", ")}`);

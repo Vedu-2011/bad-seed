@@ -4,7 +4,7 @@ import { PROMPT, body, readReply } from "./ask-claude.mjs";
 import { groupMaker, keyMaker } from "./key.mjs";
 import { SEED, rowHash, takeTurns } from "./draw.mjs";
 import { loadNames, mark, normal } from "./names.mjs";
-import { byShop, table, verdictList, wilson } from "./score.mjs";
+import { byShop, table, wilson } from "./score.mjs";
 import { PhraseFinder, plain } from "./pool.mjs";
 
 const names = loadNames(), { keyFor } = keyMaker(names), groupOf = groupMaker(names);
@@ -87,12 +87,6 @@ test("every row adds up, and a genus or an unknown name is counted on its own", 
   assert.deepEqual([genus.wrong, genus.of_wrong], [4, { genus_only: 3, not_in_the_usda_list: 1 }]);
 });
 
-test("a plant that is only on lists of weed seeds is not on a list by the app's own verdict", () => {
-  const onList = verdictList(names);
-  assert.equal(groupMaker(names)("Agrostis clavata"), "listed");
-  assert.equal(onList("Agrostis clavata"), false);
-  assert.equal(onList("Pyrus calleryana"), true);
-});
 
 test("the Wilson range matches the worked example, and one shop gives no spread", () => {
   assert.deepEqual(wilson(50, 100), [0.4038, 0.5962]);

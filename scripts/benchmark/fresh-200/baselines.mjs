@@ -5,7 +5,7 @@ import path from "node:path";
 import { rowHash } from "./draw.mjs";
 import { HERE, NAMES_COMMIT, REPO, git, loadNames, sha256 } from "./names.mjs";
 import { PRIVATE } from "./pool.mjs";
-import { appReaders, namesFrom, runReader, table } from "./score.mjs";
+import { appReaders, namesFrom, runReader, table, withAppVerdict } from "./score.mjs";
 import { EFFORT, MODEL, PROMPT, readLines } from "./ask-claude.mjs";
 
 const LISTS_SHA256 = "20dbc7bed95085390c3f6f72fa0a6c841ec0f130749400b18e3adcad9fe27e0d"; // the names file baseline.py was scored with before
@@ -17,7 +17,7 @@ if (git(["status", "--porcelain", "--", HERE])) throw new Error("Commit this fol
 if (git(["diff", "--name-only", NAMES_COMMIT, "--", ...READER_PATHS])) throw new Error("The reader here is not the one on main");
 if (sha256(fs.readFileSync(lists)) !== LISTS_SHA256) throw new Error("Not the baseline's names file");
 const manifest = JSON.parse(fs.readFileSync(path.join(HERE, "manifest.json"), "utf8")), set = fs.readFileSync(path.join(PRIVATE, "set.json"));
-const rows = JSON.parse(set), salt = fs.readFileSync(path.join(PRIVATE, "salt.txt"), "utf8"), names = loadNames();
+const rows = withAppVerdict(JSON.parse(set), PRIVATE), salt = fs.readFileSync(path.join(PRIVATE, "salt.txt"), "utf8"), names = loadNames();
 if (sha256(set) !== manifest.private_files_sha256["set.json"] || rows.some((r, i) => rowHash(r, salt) !== manifest.rows[i].title_answer_group_hmac_sha256)) throw new Error("The sealed titles changed");
 
 const titles = rows.map((r) => r.title), app = appReaders(REPO), claude = new Map(readLines(path.join(PRIVATE, "plain-claude.jsonl")).map((r) => [r.id, r]));

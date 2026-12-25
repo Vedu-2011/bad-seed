@@ -2,8 +2,7 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { groupMaker } from "./key.mjs";
-import { HERE, mark, readAnswer } from "./names.mjs";
+import { HERE, mark, readAnswer, sha256 } from "./names.mjs";
 
 export const MARKS = ["right", "variety", "wrong", "cant_tell"];
 const Z = 1.959963984540054, ROUNDS = 10_000, TRIES = 6, READER_TIMEOUT_MS = 600_000;
@@ -53,12 +52,13 @@ function count(rows, marks, answers, names) {
   };
 }
 
-const SEED_ONLY = /weed seed in seed sold for planting/i; // as in lib/copy.ts
-/** Is the plant on a list that isn't only about weed seeds in seed for sale? The app shows no verdict for a plant that is only on those. */
-export function verdictList(names) {
-  const entries = names.bundle.entries.filter((e) => !(e.limits ?? []).some((l) => SEED_ONLY.test(l)));
-  const groupOf = groupMaker({ ...names, bundle: { ...names.bundle, entries } });
-  return (key) => groupOf(key) !== "not_listed"; // "unclear" means a row with exceptions, and the app shows a verdict for those too
+/** app-verdict.mjs made this file: does the app call the plant listed in any state? */
+export const APP_VERDICT_SHA256 = "e64e847edf241bf1e2304b779d911216a3f261661391542457e6c8b1d82404a9";
+export function withAppVerdict(rows, folder, hash = APP_VERDICT_SHA256) {
+  const text = fs.readFileSync(path.join(folder, "app-verdict.json"), "utf8");
+  if (sha256(text) !== hash) throw new Error("app-verdict.json is not the file that was saved");
+  const listed = JSON.parse(text);
+  return rows.map((r) => ({ ...r, app_lists: listed[r.id] ?? null }));
 }
 
 /** The groups of the set, each with its counts. In "goods" the right answer is "Can't tell". The two "app_verdict" groups were added after the draw and the first scores. */
@@ -66,13 +66,13 @@ export const GROUPS = {
   plants: (r) => r.group !== "goods", listed: (r) => r.group === "listed", not_listed: (r) => r.group === "not_listed", goods: (r) => r.group === "goods",
   plants_never_run_by_my_readers: (r) => r.group !== "goods" && !r.seen_by_builders,
   plants_without_the_scientific_name_in_the_title: (r) => r.group !== "goods" && !r.latin_in_title,
-  app_verdict_listed: (r, onList) => r.key !== null && onList(r.key), app_verdict_not_listed: (r, onList) => r.key !== null && !onList(r.key),
+  app_verdict_listed: (r) => r.app_lists === true, app_verdict_not_listed: (r) => r.app_lists === false,
 };
 export function table(rows, answers, names) {
   if (rows.length !== answers.length) throw new Error("A title has no answer");
-  const marks = rows.map((r, i) => mark(answers[i], r.key, names)), onList = verdictList(names);
+  const marks = rows.map((r, i) => mark(answers[i], r.key, names));
   const result = Object.fromEntries(Object.entries(GROUPS).map(([g, keep]) => {
-    const ids = rows.flatMap((r, i) => (keep(r, onList) ? [i] : []));
+    const ids = rows.flatMap((r, i) => (keep(r) ? [i] : []));
     return [g, count(ids.map((i) => rows[i]), ids.map((i) => marks[i]), ids.map((i) => answers[i]), names)];
   }));
   for (const [g, c] of Object.entries(result)) if (MARKS.reduce((sum, m) => sum + c[m], 0) !== c.total) throw new Error(`${g} doesn't add up`);

@@ -53,7 +53,8 @@ the crash first. The result lists every try with its reader commit. It writes `p
 ## Changed after the draw and the first scores
 A fresh reviewer read this code on Dec 25. No title, answer, group or mark changed. These did:
 - 18 of the 100 "listed" titles are plants that are only on lists of weed seeds in seed for sale. The app shows no verdict for those. The rule above
-  still puts them in "listed", so I left the groups alone and added a second split that follows the app: `app_verdict_listed` and `app_verdict_not_listed`.
+  still puts them in "listed", so I left the groups alone and added a second split that follows the app: `app_verdict_listed` (82) and `app_verdict_not_listed` (118).
+  `app-verdict.mjs` asks the app's own verdict code, in every state.
 - The count of wrong answers that are a genus alone missed answers like "Heuchera 'Palace Purple'". Plain Claude's went from 1 to 4.
 - `score_after.mjs` and `check-push.mjs` got stricter.
 
@@ -71,5 +72,5 @@ A fresh reviewer read this code on Dec 25. No title, answer, group or mark chang
 - `ask-claude.mjs`: plain Claude Opus 5.6, one request per title with one plain question, medium effort. The prompt was pushed before the first request
 - `score.mjs`: runs and marks a reader · `baselines.mjs`: the baselines and the live reader, once · `score_after.mjs`: the finished reader, once · `speed.mjs`: how long the reader takes
 - `exact_same_names.py` and `page-asks.mjs`: from my last shop-title test, unchanged. The first is exact matching on the app's names, the second sees when the paste box asks or splits
-- `check-overlap.mjs`: proves no sealed title was used before
+- `app-verdict.mjs`: which sealed plants the app calls listed, added later · `check-overlap.mjs`: proves no sealed title was used before
 - `check-push.mjs`: looks for shop names, links and titles in what I'm about to push · `fresh-200.test.mjs`: `node --test scripts/benchmark/fresh-200/*.test.mjs`

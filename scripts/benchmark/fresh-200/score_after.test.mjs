@@ -16,7 +16,9 @@ function standIn() {
   const rows = parseCsv(fs.readFileSync(path.join(HERE, "../dev.csv"), "utf8")).map((r, i) => ({ id: `d${i}`, title: r.input, key: r.accepted_name || null, group: r.accepted_name ? "listed" : "goods", shop: `s${i % 4}`, seen_by_builders: true, latin_in_title: false }));
   const set = JSON.stringify(rows);
   fs.writeFileSync(path.join(folder, "set.json"), set); fs.writeFileSync(path.join(folder, "salt.txt"), SALT);
-  return { rows, options: { folder, out: path.join(folder, "after.json"), reader: REPO, trialTitles: () => ["Lawn rake"], pinned: pins(), manifest: { names, private_files_sha256: { "set.json": sha256(set) }, rows: rows.map((r) => ({ id: r.id, title_answer_group_hmac_sha256: rowHash(r, SALT) })) } } };
+  const verdicts = JSON.stringify(Object.fromEntries(rows.filter((r) => r.key).map((r, i) => [r.id, i % 2 === 0])));
+  fs.writeFileSync(path.join(folder, "app-verdict.json"), verdicts);
+  return { rows, options: { folder, out: path.join(folder, "after.json"), reader: REPO, verdictHash: sha256(verdicts), trialTitles: () => ["Lawn rake"], pinned: pins(), manifest: { names, private_files_sha256: { "set.json": sha256(set) }, rows: rows.map((r) => ({ id: r.id, title_answer_group_hmac_sha256: rowHash(r, SALT) })) } } };
 }
 
 test("scores a stand-in once, adds up, and refuses a second run", async () => {
@@ -25,6 +27,7 @@ test("scores a stand-in once, adds up, and refuses a second run", async () => {
   assert.equal(fs.existsSync(options.out), false);
   const report = await run(options);
   assert.equal(report.readers.paste_box.plants.total + report.readers.paste_box.goods.total, rows.length);
+  assert.deepEqual([report.readers.paste_box.app_verdict_listed.total, report.readers.paste_box.app_verdict_not_listed.total], [45, 45]);
   const { right } = report.readers.paste_box.plants;
   assert.ok(right >= 80); // 89 of 90 for the reader on main when this was written
   const misses = Object.values(report.readers.paste_box.misses).flatMap(Object.values).reduce((a, b) => a + b, 0);
@@ -57,6 +60,7 @@ test("stops when a title, an answer, the code or the names changed, before the r
   await assert.rejects(run({ ...options, manifest: { ...manifest, private_files_sha256: { "set.json": "0" } } }), /not the file that was sealed/);
   await assert.rejects(run({ ...options, manifest: { ...manifest, rows: badRow } }), /not the one that was sealed/);
   await assert.rejects(run({ ...options, manifest: { ...manifest, names: { ...names, "bundle.json": "0" } } }), /not the sealed one/);
+  await assert.rejects(run({ ...options, verdictHash: "0" }), /app-verdict.json is not the file/);
   await assert.rejects(run({ ...options, pinned: { ...options.pinned, "score.mjs": "0" } }), /Changed after it was pinned: score.mjs/);
   await assert.rejects(run({ ...options, resume: true }), /no stopped run/);
   fs.writeFileSync(path.join(options.folder, "set.json"), JSON.stringify([{ ...rows[0], key: "Acer rubrum" }, ...rows.slice(1)]));
