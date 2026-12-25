@@ -176,7 +176,7 @@ same titles to plain Claude (Claude Opus 5.6) with one simple question. Each one
 | The app's paste box | **39** (29 to 51) | 0 | 1 (0 to 6) | 160 |
 | The app's extension, given only the title | **29** (21 to 40) | 0 | 1 (0 to 6) | 170 |
 | My newer paste box, not on the site yet | **68** (56 to 82) | 1 | 0 (0 to 4) | 131 |
-| My newer extension, not out yet, given only the title | **51** (39 to 65) | 1 | 0 (0 to 4) | 148 |
+| My newer extension, not out yet, given only the title | **51** (40 to 64) | 1 | 0 (0 to 4) | 148 |
 
 So the app still misses most real titles, and Claude is much better at reading them. The app's paste box only gave 1 wrong answer and Claude gave
 12, but that's partly because the paste box answered just 40 of the 200. I also tried 30 things that aren't plants. The app said "Can't
