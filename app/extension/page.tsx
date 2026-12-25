@@ -1,9 +1,14 @@
+import { pageMeta } from "@/lib/site";
 import { PreloadFonts } from "@/components/design/PreloadFonts";
 import Link from "next/link";
 import { loadStates } from "@/lib/data";
 import { countStates } from "@/lib/states";
 
-export const metadata = { title: "Get the Bad Seed extension" };
+export const metadata = pageMeta({
+  path: "/extension",
+  title: "Get the Bad Seed extension",
+  description: "A Chrome extension that reads the plant page you are on and shows which lists in your state name that plant, with the source.",
+});
 
 export default function Extension() {
   const states = countStates(loadStates());

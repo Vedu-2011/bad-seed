@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/site";
 import Link from "next/link";
 import { loadStates } from "@/lib/data";
 import { checkList } from "@/lib/check";
@@ -13,7 +14,10 @@ import { PreloadFonts } from "@/components/design/PreloadFonts";
 import s from "@/components/verdict/verdict.module.css";
 
 // The list is in the address, so a shared link should not end up in a search engine.
-export const metadata = { title: "Your plant check — Bad Seed", robots: { index: false } };
+export const metadata = {
+  ...pageMeta({ path: "/result", title: "Your plant check — Bad Seed", description: "Each plant you pasted, checked against your state's noxious and invasive plant lists, with the source for every match." }),
+  robots: { index: false },
+};
 
 export default async function Result({ searchParams }: { searchParams: Promise<{ state?: string; list?: string; pasted?: string }> }) {
   const sp = await searchParams;

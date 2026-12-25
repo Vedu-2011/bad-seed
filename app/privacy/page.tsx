@@ -1,10 +1,12 @@
+import { pageMeta } from "@/lib/site";
 import { PreloadFonts } from "@/components/design/PreloadFonts";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = pageMeta({
+  path: "/privacy",
   title: "Privacy — Bad Seed",
   description: "What the Bad Seed site and extension read, where it goes, and what stays on your computer.",
-};
+});
 
 const ISSUES = "https://github.com/Vedu-2011/bad-seed/issues";
 const HOST_NOTICE = "https://vercel.com/legal/privacy-notice";
