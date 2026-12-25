@@ -610,8 +610,13 @@ function nativesTool(ctx: Ctx, input: { state: string; kind: string; not: string
 /** The person's own words about the shop, or "" when the AI added any of its own. */
 function ownWords(ctx: Ctx, details: string): string {
   const d = details.replace(/\s+/g, " ").trim().slice(0, LIMITS.name);
-  return d && normalizeKey(ctx.said).includes(normalizeKey(d)) ? d : "";
+  const key = normalizeKey(d);
+  if (!key) return "";
+  // "I don't think Green Acres sells it" is no report that Green Acres sells it.
+  const from = ctx.said.split(/\n|[.!?](?=\s|$)/).filter((l) => normalizeKey(l).includes(key));
+  return from.length > 0 && from.every((l) => !DOUBT.test(l.replace(/[\u2018\u2019]/g, "'").replace(d, " "))) ? d : "";
 }
+const DOUBT = /\b(?:not|never|no|nobody|none|without|doubt|if|unless|whether|maybe|might|wonder|used to|stopped|quit|almost|joking|kidding|lie|lied|lying|pretend|fake|false|made up|wrong)\b|n't\b|\b(?:dont|doesnt|didnt|isnt|wasnt|arent|cant|wont)\b/i;
 
 /** A line the person asked to add to their note: their own offer or detail, never a new claim about a plant, a rule or a link. */
 export function ownSentence(ctx: Ctx, extra: string): string {
@@ -620,11 +625,11 @@ export function ownSentence(ctx: Ctx, extra: string): string {
   if (/\b(?:ban\w*|illegal\w*|legal\w*|law\w*|allowed|safe\w*|fine[sd]?|poison\w*|toxic|noxious|invasive|prohibit\w*|must|required?|sue|police|report\w*|spray\w*|herbicide\w*|roundup|glyphosate|chemical\w*|bleach|salt|burn\w*)\b/i.test(s)) return "";
   if (statesIn(s).length) return "";
   const said = new Set(normalizeKey(ctx.said).split(" "));
-  const words = normalizeKey(s).split(" ").filter((w) => w.length > 3 && !POLITE.has(w));
-  if (words.length === 0 || words.filter((w) => said.has(w)).length < Math.ceil(words.length * 0.6)) return "";
+  const words = normalizeKey(s).split(" ").filter((w) => !POLITE.has(w));
+  if (words.length === 0 || !words.every((w) => said.has(w))) return "";
   return /[.!?]$/.test(s) ? cap(s) : `${cap(s)}.`;
 }
-const POLITE = new Set("would like happy glad love help helping with your yours when that this have some want please thanks thank could really also offer too".split(" "));
+const POLITE = new Set("i im id ill me my a an the to it its in on at of for and or with up out if can could you be am so them there would like happy glad love help helping with your yours when that this have some want please thanks thank could really also offer too".split(" "));
 
 /** A plant seen growing, not for sale: its own letter to the state's office, or who to ask when no law list names it. */
 function sightingTool(ctx: Ctx, v: Verdict, where: string): ToolResult {

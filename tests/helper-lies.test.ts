@@ -98,7 +98,7 @@ describe("lies made of harmless words", () => {
   });
   it("a word the AI only brought in through a tool doesn't become an allowed word", () => {
     const ctx = ctxFor("english ivy in oregon", ["english ivy", "wholesome delightful pick"]);
-    expect(checkReply("Pick the delightful one on the card.", ctx).dropped).toContain("word");
+    expect(checkReply("Pick the delightful one on the card.", ctx).text).toBe("");
   });
   it("what the AI puts in as a plant name isn't read back unless the person typed it", () => {
     const ctx = ctxFor("english ivy in oregon", ["ivy that is safe and legal to grow"]);

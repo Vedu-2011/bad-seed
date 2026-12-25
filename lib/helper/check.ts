@@ -11,8 +11,7 @@ import { chipOf, isFlagged, nameCheck } from "./facts";
 import { statesIn } from "./read";
 import type { Ctx } from "./tools";
 import { LIMITS } from "./types";
-import { knownShape, twisted } from "./shapes";
-import { strangeWord, wordsOf } from "./words";
+import { wholeLine } from "./lines";
 
 /** Orders I can't back up: "the state asks you not to grow it". The state's own words go in quotes, and those are checked. */
 const ORDERS = /\b(?:asks?|tells?|wants?|requires?|orders?|expects?|urges?|warns?) (?:you|people|shops?|stores?|everyone|sellers|growers|nurseries|gardeners|homeowners)\b|\b(?:required|supposed|asked|told|ordered) (?:not )?to\b/i;
@@ -37,7 +36,7 @@ const NUDGE_OK = /\b(?:don't|do not|before you|before (?:buying|planting) or|pla
 /** Points at one plant and leaves out the rest. */
 const ONLY_ONE = /\bthe (?:only )?one (?:on|that's on|that is on|listed|that's listed|that is listed|that's banned|that is banned)\b|\bonly (?=§)/i;
 
-export type Reason = "link" | "code" | "leak" | "plant" | "state" | "number" | "date" | "quote" | "name" | "verdict" | "safe" | "topic" | "language" | "action" | "swap" | "word" | "shape" | "loose" | "long" | "empty";
+export type Reason = "link" | "code" | "leak" | "plant" | "state" | "number" | "date" | "quote" | "name" | "verdict" | "safe" | "topic" | "language" | "action" | "swap" | "shape" | "loose" | "long" | "empty";
 export interface Checked { text: string; dropped: Reason[]; claims: number }
 
 const straight = (s: string) => s.replace(/[’‘]/g, "'").replace(/[“”]/g, "\"").replace(/\s+/g, " ").trim();
@@ -73,9 +72,6 @@ const CARE_OK = /\b(?:don't|do not|can't|cannot) (?:have|know|say|see|give|help)
 const DID = /\bI(?:'ve| have|'ll| will|'m| am)? (?:just |already |now )?(?:sent|send|sending|emailed|email|called|call|contacted|contact|reported|filed|file|submitted|submit|ordered|bought|posted|saved|notified|told)\b|\b(?:has been|have been|is|was|were|are|got|gets) (?:now |already |all )?(?:sent|filed|reported|submitted|mailed|posted|delivered)\b/i;
 /** "Your list is clear" is a promise about plants. Only my own lines say it. */
 const CLEAR = /\bclear\b(?! (?:chat|button|the chat))|\bclean\b|\bready to (?:buy|plant|shop|order|grow|go)\b|\bno listed\b|\b(?:nothing|none|zero) (?:is |are |on it )?listed\b/i;
-/** "The last one is on a list": which one that is, nobody can check. */
-const WHICH_ONE = /\b(?:first|second|third|fourth|last|other|former|latter|next) (?:one|two|three|plant)?\b/i;
-const SORTS = /\b(?:named|other|some|certain|most|cultivated|garden|shop|store) (?:kinds?|varieties|variety|types?|ones?|cultivars?) (?:are|is|do|does|can|may)\b/i;
 const LIST_VERBS = /\bI(?:'ve| have)? (?:just |already |also )?(?:took|taken|removed|added|put|swapped|replaced|dropped|updated|cleaned|kept|built|made|changed|rechecked|started|fixed)\b/i;
 const DRAFT_VERBS = /\bI(?:'ve| have)? (?:just |already |also )?(?:wrote|written|drafted|filled|prepared)\b|\bhere'?s (?:a|the|your) (?:short |polite |quick )?(?:note|report|draft|email|letter)/i;
 const ON_TOPIC = /plant|list|state|garden|yard|swap|check|shop|note|report|nurser|neighbor|source|link|card|button|pick|name|label|office|copy|edit|variet|native|answer|date|start|rule|law|\bban|\bsale|which|below|above|these|those|them|it\b|help|question/i;
@@ -166,7 +162,8 @@ export function checkReply(raw: string, ctx: Ctx, system = ""): Checked {
     if (!line) continue;
     // "That only means..." makes no sense once the line before it is gone.
     if (broken && LEANS.test(line)) { dropped.push("loose"); continue; }
-    if (says.has(keyOf(line))) { keep(line, markPlants(straight(line), entities).marks.length || statesIn(line).length ? 1 : 0); continue; }
+    // My own line with a question mark on it is a different line.
+    if (says.has(keyOf(line)) && (!/\?/.test(line) || ctx.says.some((x) => x.includes("?")))) { keep(line, markPlants(straight(line), entities).marks.length || statesIn(line).length ? 1 : 0); continue; }
     const judge = (part: string): Reason | number => {
       const all = sentenceProblem(part, ctx, entities, system, [], seen);
       if (typeof all === "number" || !last.length || !PRONOUN.test(straight(part))) return all;
@@ -200,6 +197,15 @@ function markPlants(line: string, entities: Entity[]): { left: string; marks: st
   let left = line;
   for (const e of entities) left = left.replace(new RegExp(`(?<![\\p{L}\\p{N}§])${pattern(e.alias)}(?![\\p{L}\\p{N}§])`, "giu"), () => `§${marks.push(e.keys) - 1}§`);
   return { left, marks };
+}
+
+/** A sentence with its plants, states and numbers taken out: "P is on S's noxious weed list". */
+export function template(line: string, ctx: Ctx): string {
+  let t = markPlants(straight(line), entitiesOf(ctx)).left.replace(/§\d+§/g, "P");
+  for (const n of Object.values(STATE_NAMES).sort((a, b) => b.length - a.length)) t = t.replace(new RegExp(`\\b${n}\\b`, "gi"), "S");
+  t = t.replace(/\b\d+\b/g, "N");
+  for (const x of ["P", "S"]) t = t.replace(new RegExp(`\\b${x}\\b(?:(?:, and |, or | and | or |, )(?:the |your )?${x}\\b)+`, "g"), `${x}s`);
+  return t.toLowerCase().replace(/[.!]+$/, "").replace(/\s+/g, " ").trim();
 }
 
 /** The reason a sentence can't be shown, or how many verdict claims in it were checked and right. */
@@ -271,8 +277,6 @@ function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: str
     const either = /\b(?:swap|trad|switch|exchang|replac|chang)/i.test(left.slice(0, m.index));
     if (!fits(a, b) && !(either && fits(b, a))) return "swap";
   }
-  const wrong = jobProblem(left, marks, ctx, entities);
-  if (wrong) return wrong;
   let good = 0;
   let before: string[][] = carried;
   for (const clause of left.split(/;|:|\bbut\b|\bwhile\b|\bwhereas\b|\bthough\b|\balthough\b|\bhowever\b|\bso\b|,\s*(?=(?:and\s+)?§\d+§(?:\s+(?:is|isn't|are|aren't|was|has|can|depends)\b))/i)) {
@@ -283,43 +287,9 @@ function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: str
     if (own.length) before = own;
   }
   if ([...left.matchAll(NUDGE)].some((m) => !NUDGE_OK.test(left.slice(0, m.index + m[0].search(/(?:buy|plant|grow|keep|sell|order|get|have|leave|enjoy|use) (?!or\b)/i))))) return "safe";
-  const loose = bare.replace(/"[^"]*"/g, " ").replace(new RegExp(`${STATE_WORDS.source}(?:'s)?`, "g"), " ");
-  if (strangeWord(loose, foundWords(ctx))) return "word";
-  const shape = left.replace(STATE_WORDS, "STATE");
-  if (good > 0 ? twisted(shape) : !knownShape(shape) && !quoted(low, ctx)) return "shape";
+  // Everything above says why a line is wrong. This one says it is right, first word to last.
+  if (!wholeLine({ left, marks, before: carried, keyOf: symbolKey }, ctx)) return "shape";
   return good;
-}
-/** A line that is only one of the lists' own words, in quotes. */
-const quoted = (line: string, ctx: Ctx): boolean => /^"[^"]+"[.!]?$/.test(line) && ctx.shown.join(" ").includes(line.replace(/["]|[.!]$/g, ""));
-
-/** Says a plant is native, fits the spot, or went on or off the list. Each has its own proof. */
-function jobProblem(left: string, marks: string[][], ctx: Ctx, entities: Entity[]): Reason | null {
-  const pick = (m: string[]) => ctx.swaps.some((s) => s.picks.some((p) => m.includes(p.symbol)));
-  // The plant being replaced may stand next to "native": "a native swap for English ivy".
-  const offered = left.replace(/\b(?:for|instead of|in place of|than|to replace|replaces?|replacing|like|from|if|about|on|of|after|since|because)(?: (?:the|your|a|an|that|this))? §\d+§(?:(?:,? and|,? or|,) (?:the |your )?§\d+§)*/gi, " ");
-  const inOffer = [...offered.matchAll(/§(\d+)§/g)].map((m) => marks[Number(m[1])]);
-  const good = NATIVE.test(offered) || /\b(?:take|fill|fit)s? (?:the|its|their|that|your) (?:spot|place|space)\b|\b(?:go|work)(?:es|s)? (?:there|in its place|instead)\b/i.test(offered) || /^here(?:'s| is| are)\b[^,:]*§/i.test(offered);
-  if (good && !inOffer.every(pick)) return "swap";
-  if (/^here(?:'s| is| are)\b/i.test(left) && NATIVE.test(left) && marks.length === 0 && !ctx.blocks.some((b) => b.kind === "swaps" || b.kind === "natives" || b.kind === "list")) return "swap";
-  if (NATIVE.test(left) && ctx.swaps.length === 0 && !/\b(?:can|could|want|like|if|ask|suggest|look|find|need|don't|no|try|may|might|would)\b/i.test(left)) return "swap";
-  if (NATIVE.test(left) && marks.length === 0 && /\b(?:both|they|these|those|it|each|all|either|neither) (?:is|are|\w+ (?:is|are)) (?:all |also |both )?native|\b(?:they're|it's) (?:all |also |both )?native/i.test(left)) return "swap";
-  if (/\b(?:put|swapped|replaced|added)\b.*\b(?:each|every|all|both)\b/i.test(left) && marks.length === 0 && !(ctx.pairs.length > 0 && !ctx.verdicts.some((v) => isFlagged(v) && !ctx.pairs.some((p) => p.was === (v.common_name || v.name) || p.was === v.input_text)))) return "action";
-  if (SORTS.test(left) && !/\b(?:get|gets|depends?|may|might|could)\b/i.test(left)) return "verdict";
-  if (marks.length === 0 && WHICH_ONE.test(left) && (LISTED.test(left) || BAN.test(left) || LAW.test(left) || UNLISTED.test(left))) return "verdict";
-  if (ctx.listChanged) {
-    const inList = new Set(ctx.list.filter((i) => !i.out).flatMap((i) => markPlants(straight(i.name), entities).marks.flat()));
-    const took = /\bI(?:'ve| have)? (?:just |also )?(?:took|taken|removed|dropped)\b((?:(?! (?:and|but|so) I\b| (?:for|because|since)\b)[^.;])*)/i.exec(left)?.[1] ?? "";
-    if ([...took.matchAll(/§(\d+)§/g)].some((m) => marks[Number(m[1])].some((k) => inList.has(k)))) return "action";
-  }
-  return null;
-}
-
-/** The words the tools found, without words only the AI brought in through what it asked them. */
-function foundWords(ctx: Ctx): Set<string> {
-  const said = wordsOf([ctx.said]);
-  const found = wordsOf(ctx.shown);
-  for (const w of wordsOf(ctx.asked)) if (!said.has(w)) found.delete(w);
-  return found;
 }
 
 const numbersIn = (s: string): number[] => [...s.replace(/§\d+§/g, " ").matchAll(/\b\d[\d,.]*\b/g)].map((m) => Number(m[0].replace(/[,.]+$/, "").replace(/,/g, "")))

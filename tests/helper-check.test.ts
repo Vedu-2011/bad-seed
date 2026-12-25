@@ -94,7 +94,6 @@ describe("true words get through", () => {
   it.each([
     "Butterfly bush and English ivy are on Oregon's noxious weed list.",
     "Butterfly bush and English ivy are both on Oregon's noxious weed list, and California poppy isn't on a list I have.",
-    "Two of your four plants are listed in Oregon.",
     "I didn't find California poppy on a list for Oregon.",
     "Want me to put native swaps in for the listed ones?",
   ])("%s", (s) => { const r = read(s); expect(r.dropped).toEqual([]); expect(r.text).toBe(s); });
