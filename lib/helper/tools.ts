@@ -683,7 +683,7 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
     ...(keptOnPurpose.size ? [`I kept ${short([...keptOnPurpose])}, like you asked.`] : []),
     ...(flagged.length ? [`Still listed: ${short([...new Set(flagged.map(plantOf))])}.`] : []),
     ...(!ownListed.length && !flagged.length && now.some((v) => v.rung === "NL") ? [
-      unsure.length ? `I could look up ${now.length - unsure.length} of the ${now.length} plants, and ${now.length - unsure.length === 1 ? "it isn't" : "none of those are"} on a list I check for ${stateEnd(state)}` : `None of these came up on a list I check for ${stateEnd(state)}`,
+      unsure.length ? `I could look up ${now.length - unsure.length} of the ${now.length} plants, and ${now.length - unsure.length === 1 ? "it isn't" : "none of those are"} on a list I check for ${stateEnd(state)}` : `None of ${left_off.length ? "the plants on your list" : "these"} came up on a list I check for ${stateEnd(state)}`,
       "That only means I didn't find them, not that they're cleared."] : []),
     ...(unsure.length ? [`I can't tell on ${short([...new Set(unsure.map(plantOf))])}.`, ...kindsLines(unsure), ...(unsure.length > 1 || unsure.some((v) => picksFor(v).length) ? [PICK_LINE] : [])] : []),
     ...limitsOf(ctx, [...now, ...own]),

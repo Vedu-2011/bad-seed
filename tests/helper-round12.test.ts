@@ -288,6 +288,12 @@ describe("what the reviewer of these fixes caught", () => {
     expect(names(r)).toEqual(["butterfly bush", "lavender", "salal"]);
     expect(r.text).not.toMatch(SHORT_OF);
   });
+  it("doesn't say none of these are listed right after naming one that is", async () => {
+    const r = await run("I want to plant vine maple and english ivy", [change({ add: ["vine maple"] })], {}, [], "I added vine maple.");
+    expect(r.text).toMatch(/left English ivy off your list/i);
+    expect(r.text).not.toMatch(/None of these/);
+    expect(r.text).toMatch(/None of the plants on your list came up on a list I check for Oregon\. That only means/);
+  });
   it("still says so, by name, when they did want it", async () => {
     const r = await run("add salal and scotch broom", [change({ add: ["salal"] })], OREGON, [], "I added salal.");
     expect(r.text).toMatch(/left scotch broom off your list/i);
