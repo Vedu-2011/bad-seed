@@ -209,8 +209,8 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Say:** "Because the app only says 'banned' when it has the quoted line loaded, and for California it doesn't yet. So it says 'On California's noxious weed list', which is true but weaker. In the audit, the state's selling rule was read for each open listing. California's bars selling its noxious weeds as nursery stock, and those Scotch brooms were sold as plants. What I couldn't settle is whether that rule covers seed."
 
 **Proof**
-- California's rule is 3 CCR 3060.3, quoted and linked in `docs/story/DEVPOST.md:192`. The seed question is in `docs/story/DEVPOST.md:203`.
-- Claude read the selling rules for the audit, from official pages (`docs/story/DEVPOST.md:191`). `data/research/CODEBOOK.md:146` says the rule wasn't checked there. That line is about the separate four-state data.
+- California's rule is 3 CCR 3060.3, quoted and linked in `docs/story/DEVPOST.md:199`. The seed question is in `docs/story/DEVPOST.md:210`.
+- Claude read the selling rules for the audit, from official pages (`docs/story/DEVPOST.md:198`). `data/research/CODEBOOK.md:146` says the rule wasn't checked there. That line is about the separate four-state data.
 - Test: "Scotch broom: on the CA, OR and WA noxious lists, never 'banned from sale' (no quoted sale line)", `tests/live.test.ts:38`.
 - The rule that needs a quote: `lib/schema.ts:39`, `lib/copy.ts:92`.
 
@@ -279,7 +279,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 - One you can try: type saltcedar and pick North Dakota. Before the fix the app said "Not on any list". Now it says "On North Dakota's noxious weed list".
 - The bundle's rows carry `source_url`, `as_of` and `read_on`. 2,320 of the rows have no printed date, and the card says "no date printed" for those (`lib/copy.ts:100`).
 - The card prints each source with its date: `extension/src/content.ts:258`.
-- Re-reading on a schedule is still a plan: `docs/story/DEVPOST.md:254`.
+- Re-reading on a schedule is still a plan: `docs/story/DEVPOST.md:261`.
 - Arizona and Massachusetts: their own sites turned my reader away, so I left their state lists out instead of using a copy I couldn't check (`data/state-lists.json:523`, `data/state-lists.json:535`).
 
 **If they push:** A review already caught one big gap, in Minnesota. That's question 7.
