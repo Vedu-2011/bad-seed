@@ -20,6 +20,8 @@ export interface Line {
   placed: Set<string>;
   /** The one state the person is asking about, or "" when they named two. */
   home: string;
+  /** The sentence before this one. */
+  lead: string;
   keyOf: (v: Verdict) => string;
 }
 
@@ -95,7 +97,7 @@ function arePicks(l: Look, text: string, forText?: string): boolean {
 /** "Listed in Texas" is about Texas's own list, not the federal one. */
 const ownList = (v: Verdict) => isFlagged(v) && v.rung !== "VAR" && v.top?.state !== "US" && !v.federal_only;
 const areFlagged = (l: Look, text: string) => { const vs = answersFor(l, subject(l, text), ""); return same(vs, isFlagged); };
-const allFlagged = (l: Look, rungs?: Rung[]) => { const f = l.ctx.verdicts.filter(isFlagged); return f.length > 0 && f.every((v) => !rungs || rungs.includes(v.rung)); };
+const allFlagged = (l: Look, rungs?: Rung[]) => { const f = l.ctx.verdicts.filter(isFlagged); return f.length > 0 && notAnswered(l.ctx).length === 0 && f.every((v) => !rungs || rungs.includes(v.rung)); };
 const has = (l: Look, ...kinds: string[]) => l.ctx.blocks.some((b) => kinds.includes(b.kind));
 
 const LIST = "((?:state |official )?(?:noxious weed|invasive(?: plants?| species)?|prohibited(?: plants?| species| noxious weed)?|noxious)(?: watch)?)";
@@ -128,7 +130,8 @@ const FACTS: Rule[] = [
   [new RegExp(`^(${S})'s ${LIST} list is (?:only )?advice, not a law$`), (m, l) => { const f = l.ctx.verdicts.filter((v) => isFlagged(v) && v.state === code(m[1])); return f.length > 0 && f.every((v) => v.rung === "ADV" && ownList(v) && callsIt(v, m[2])); }],
   [/^that(?:'s| is) a law list$|^that list is (?:a |the )?law$/, (_, l) => allFlagged(l, ["BAN", "LAW"])],
   // The list is the law, or the ban is. "Please don't plant it, that's the law" is a rule nobody wrote down.
-  [/^that(?:'s| is) (?:a |the )?law$/, (_, l) => /(?: list(?: (?:in|for) ¤..¤)?| banned from sale(?: in ¤..¤| there)?)$/.test(l.lead) && allFlagged(l, ["BAN", "LAW"])],
+  [/^that(?:'s| is) (?:a |the )?law$/, (_, l) => /(?: list(?: (?:in|for) ¤..¤)?| banned from sale(?: in ¤..¤| there)?)$/.test(l.lead) && allFlagged(l, ["BAN", "LAW"])
+    || (!l.lead && !/n't|\bnot\b|advice/.test(l.line.lead) && /(?: list(?: (?:in|for) [\w ]+)?| banned from sale(?: in [\w ]+| there)?)\.?$/.test(l.line.lead) && allFlagged(l, ["BAN", "LAW"]))],
   [new RegExp(`^i checked (${NUM}|both|all ${NUM}) plants? (?:for|in|against) (${S})(?:'s lists)?$`), (m, l) => { const n = new Set(l.ctx.verdicts.map(l.line.keyOf)).size; return count(m[1]) === n && l.ctx.verdicts.every((v) => v.state === code(m[2])); }],
   [new RegExp(`^i checked (${PL}|it|them)(?: for you)?(?: (?:for|in|against) (${S})(?:'s lists)?)?$`), (m, l) => l.ctx.verdicts.length > 0 && (!l.plants(m[1]).length || answersFor(l, l.plants(m[1]), code(m[2])).length > 0) && (!m[2] || l.ctx.verdicts.every((v) => v.state === code(m[2])))],
   // Swaps: the plant offered is one of mine, the plant replaced is a listed one.

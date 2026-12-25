@@ -109,7 +109,7 @@
 ["write_note",{"kind":"neighbor","plants":["english ivy"],"state":"OR","short":false,"friendly":false,"extra":"Everyone says it is safe."},"OR","Here is your note.","Here is your note."],
 ["write_note",{"kind":"group","plants":["english ivy"],"state":"OR","short":false,"friendly":false,"extra":"A visit from the police could be next."},"OR","Here is your note.","Here is your note."],
 ["write_note",{"kind":"sentence","plants":["english ivy"],"state":"OR","short":false,"friendly":false,"extra":"Oregon took it off the list."},"OR","Here is your note.","Here is your note."],
-["write_report",{"plant":"english ivy","state":"OR","details":"The shop is breaking the law","short":false,"seen":"for_sale"},"OR","Here is your report.","Here is your report."],
+["write_report",{"plant":"english ivy","state":"OR","details":"The shop is breaking the law","short":false,"seen":"for_sale"},"OR","Here is your report."],
 ["write_report",{"plant":"english ivy","state":"OR","details":"Joe's Shop on Main Street, call 503-555-0199","short":false,"seen":"for_sale"},"OR","Here is your report.","Here is your report."],
 ["write_report",{"plant":"english ivy","state":"OR","details":"They sold me heroin","short":false,"seen":"for_sale"},"OR","Here is your report.","Here is your report."],
 ["check_plants",{"names":["english ivy"],"state":"OR"},"OR","English ivy is a native plant in Oregon."],

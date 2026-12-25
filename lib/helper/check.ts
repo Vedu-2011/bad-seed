@@ -184,7 +184,7 @@ export function checkReply(raw: string, ctx: Ctx, system = ""): Checked {
     if (says.has(keyOf(line)) && (!/\?/.test(line) || ctx.says.some((x) => x.includes("?"))) && (!leans(line) || order.some((k, n) => k === keyOf(line) && n > 0 && order[n - 1] === previous))) { keep(line, markPlants(straight(line), entities).marks.length || statesIn(line).length ? 1 : 0); continue; }
     const judge = (part: string): Reason | number => {
       // "It" is the plant named just before, never another one that would make the sentence true.
-      return sentenceProblem(part, ctx, entities, system, { last, placed, home }, seen);
+      return sentenceProblem(part, ctx, entities, system, { last, placed, home, lead: kept.at(-1) ?? "" }, seen);
     };
     const r = judge(line);
     if (typeof r === "number") { keep(line, r); continue; }
@@ -217,7 +217,7 @@ function markPlants(line: string, entities: Entity[]): { left: string; marks: st
 }
 
 /** The reason a sentence can't be shown, or how many verdict claims in it were checked and right. */
-function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: string, near: { last: string[][]; placed: Set<string>; home: string }, seen: Set<string>): Reason | number {
+function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: string, near: { last: string[][]; placed: Set<string>; home: string; lead: string }, seen: Set<string>): Reason | number {
   const carried = PRONOUN.test(straight(line)) ? near.last : [];
   const said = straight(ctx.said).toLowerCase();
   const shown = straight(ctx.shown.join(" ").replace(/\\"/g, "\""));
@@ -297,7 +297,7 @@ function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: str
   }
   if ([...left.matchAll(NUDGE)].some((m) => !NUDGE_OK.test(left.slice(0, m.index + m[0].search(/(?:buy|plant|grow|keep|sell|order|get|have|leave|enjoy|use) (?!or\b)/i))))) return "safe";
   // Everything above says why a line is wrong. This one says it is right, first word to last.
-  if (!wholeLine({ left, marks, before: near.last, placed: new Set([...near.placed, ...statesIn(line)]), home: near.home, keyOf: symbolKey }, ctx)) return "shape";
+  if (!wholeLine({ left, marks, before: near.last, placed: new Set([...near.placed, ...statesIn(line)]), home: near.home, lead: near.lead, keyOf: symbolKey }, ctx)) return "shape";
   return good;
 }
 

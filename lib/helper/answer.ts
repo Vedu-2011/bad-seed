@@ -2,17 +2,17 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { todayISO } from "@/lib/dates";
 import { STATE_NAMES, stateName } from "@/lib/states";
-import { listItems } from "@/lib/clean";
+import { listItems, normalizeKey } from "@/lib/clean";
 import { AiOff, callAI, MODELS, type Client, type Code, type Gate, type Model, type Params } from "./ai";
 import { checkReply, sentences, type Reason } from "./check";
 import type { Verdict } from "@/lib/schema";
-import { chipOf, isFlagged, nameCheck, verdictOf } from "./facts";
+import { chipOf, isFlagged, nameCheck, verdictOf, verdictsOf } from "./facts";
 import { siteInfo } from "./info";
 import { chatMessage, SYSTEM } from "./prompt";
-import { isForeign, onlyAState, statesIn } from "./read";
+import { isForeign, onlyAState, plantsIn, statesIn } from "./read";
 import { answerByRules, listBefore } from "./rules";
 import { DEMO_PLANTS } from "@/lib/demo-shop";
-import { BUY_LINE, LOOKS_LINE, mustSay, notAnswered, NATIVES_LINE, newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, runTool, TOOLS, WHY_LINE, sentenceFor, type Ctx } from "./tools";
+import { BUY_LINE, LOOKS_LINE, mustSay, notAnswered, NATIVES_LINE, setAside, newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, runTool, TOOLS, WHY_LINE, sentenceFor, type Ctx } from "./tools";
 import { LIMITS, type HelpReply, type HelpRequest, type ListItem, type Turn } from "./types";
 
 export interface Deps {
@@ -115,8 +115,22 @@ const straight = (s: string) => s.replace(/[\u2018\u2019]/g, "'");
 const LEANS = /^(?:it|its|it's|they|they're|them|both|neither|that|that's|this|these|those)\b/i;
 /** "3 of them are listed" covers the ones it didn't name. */
 const COUNTED = /\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten|others?|rest)\b[^.]*\b(?:lists?|listed|banned)\b/i;
-const EVERY = /\b(?:all|both|every|each)\b[^.]*\b(?:lists?|listed|banned)\b/i;
+const EVERY = /\b(?:all|both|every|each)\b(?! (?:state|one|place)\b)[^.]*\b(?:lists?|listed|banned)\b/i;
 const NOT_THERE = /(?:n['’]t|\b(?:not|none|neither|no))\b[^.]*\b(?:lists?|listed|find|found|came up)\b/i;
+/** Listed plants from the last message, in the states named there, that this answer never says are listed. */
+function owed(ctx: Ctx, text: string): Verdict[] {
+  const lines = sentences(text), clears = lines.some((l) => /n['’]t on (?:any|a) list/i.test(l));
+  // A changed list, a draft or a swap card answers something else.
+  if (!clears && (ctx.did.length > 0 || ctx.blocks.some((b) => ["draft", "list", "swaps", "natives"].includes(b.kind)))) return [];
+  const m = ctx.said.split("\n").at(-1) ?? "", check = nameCheck(), aside = setAside(ctx);
+  const named = statesIn(m, check), places = named.length ? named : ctx.state ? [ctx.state] : [];
+  const pairs = places.slice(0, 3).flatMap((st) => verdictsOf(plantsIn(m, check), st)).filter((v) => v.usda_symbol && isFlagged(v) && !aside(v));
+  const listed = lines.filter((l) => !NOT_THERE.test(l));
+  const it = pairs.length === 1 && listed.some((l) => /\b(?:it|this one|that one|this plant)\b.*(?:\blists?\b|\blisted\b|\bbanned\b|\bvariety\b|\ballowed\b)/i.test(l));
+  const checked = (v: Verdict) => ctx.verdicts.some((o) => o.usda_symbol === v.usda_symbol && o.state === v.state);
+  const counted = listed.some((l) => COUNTED.test(l) || EVERY.test(l));
+  return pairs.filter((v) => !((it || counted) && checked(v)) && !listed.some((l) => [v.common_name, v.name, v.input_text].some((n) => n && l.toLowerCase().includes(n.toLowerCase())) && (places.length < 2 || l.includes(stateName(v.state)) || (counted && checked(v))))).slice(0, 3);
+}
 /** The code's own plain answer when the AI's words didn't hold up, or the checked words plus the lines that must never be left out. */
 function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
   // "That one's outside my garden" doesn't belong next to an answer.
@@ -126,7 +140,9 @@ function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
   const bad = r.dropped.filter((d) => d !== "long");
   const facts = ctx.verdicts.length > 0 || ctx.groups.length > 0;
   // They named a plant and the answer is about another one that isn't listed. Theirs gets its own line.
-  const unasked = ctx.verdicts.some((v) => v.rung === "NL") ? notAnswered(ctx).slice(0, 2).map(sentenceFor) : [];
+  const busy = ctx.did.length > 0 || ctx.blocks.some((b) => ["draft", "list", "swaps", "natives"].includes(b.kind));
+  const skipped = [...(ctx.verdicts.some((v) => v.rung === "NL") || (facts && !busy) ? notAnswered(ctx).slice(0, 2) : []), ...owed(ctx, r.text)];
+  let unasked = [...new Set(skipped.map(sentenceFor))];
   if (!r.text || (bad.length > 0 && (r.claims === 0 || !facts))) return { text: firstWords([...unasked, ...ctx.says]), codes: r.dropped };
   // Swaps were asked for, and none of them is left in the words.
   if (bad.length > 0 && ctx.blocks.some((b) => b.kind === "swaps" || b.kind === "natives") && !ctx.swaps.some((s) => s.picks.some((p) => r.text.toLowerCase().includes(p.common.toLowerCase())))) return { text: firstWords([...unasked, ...ctx.says]), codes: r.dropped };
@@ -153,8 +169,14 @@ function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
   // Its first "it" was about the AI's own line before, not about what I changed.
   if (did.length) while (said.length && LEANS.test(straight(said[0]))) said.shift();
   const sums = ctx.says.filter((l) => /^(?:\d+ (?:is|are) listed|Still listed): /.test(l));
+  // The swap that went in is on a list itself, and the words don't say so.
+  const stillOn = ctx.did.length > 0 && sums.length > 0 && !passed && flagged.some((v) => !said.some((l) => inLine(v, l) && /\b(?:lists?|listed|banned)\b/i.test(l))) && ctx.list.some((i) => !i.out && flagged.some((v) => v.input_text === i.name)) ? sums.filter((l) => l.startsWith("Still listed")) : [];
+  // "Isn't on any list" never stands alone.
+  if (ctx.verdicts.length === 0 && said.some((l) => /n['’]t on (?:any|a) list/i.test(l)) && !/\bonly means\b|\bcleared\b/i.test(r.text)) said.splice(said.findLastIndex((l) => NOT_THERE.test(l)) + 1, 0, NOT_FOUND_LINE);
   // The lines that must show get their room first.
-  const extra = [...new Set([...missed, ...(passed && !missed.length ? (sums.length ? sums : flagged.filter((v) => !named(v)).slice(0, 3).map(sentenceFor)) : []), ...unasked, ...more, ...must])];
+  const summed = [...missed, ...(passed ? sums : [])].join(" ").toLowerCase();
+  unasked = [...new Set(skipped.filter((v) => !(passed && !missed.length && sums.length > 0) || !summed.includes((v.common_name || v.name).toLowerCase())).map(sentenceFor))];
+  const extra = [...new Set([...missed, ...(passed && !missed.length ? (sums.length ? sums : flagged.filter((v) => !named(v)).slice(0, 3).map(sentenceFor)) : []), ...stillOn, ...unasked, ...more, ...must])];
   const room = LIMITS.words - [...did, ...extra].join(" ").split(/\s+/).length;
   const own: string[] = [];
   for (const s of said) { if (extra.includes(s)) continue; if ([...own, s].join(" ").split(/\s+/).length > room) break; own.push(s); }

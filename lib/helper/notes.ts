@@ -42,7 +42,7 @@ export function shortReport(v: Verdict, where: string): string {
 }
 
 const KIND_LINE = "I'm not trying to cause any trouble. I just thought you'd want to know.";
-export function writeNote(kind: NoteKind, plants: Verdict[], swapsOf: (v: Verdict) => SwapPick[], short = false, friendly = false, extra = ""): Note | null {
+export function writeNote(kind: NoteKind, plants: Verdict[], swapsOf: (v: Verdict) => SwapPick[], short = false, friendly = false, extra = "", saw = true): Note | null {
   const ok = plants.filter(canBeInNote);
   if (ok.length === 0) return null;
   const names = list(ok.map(plantName));
@@ -60,11 +60,11 @@ export function writeNote(kind: NoteKind, plants: Verdict[], swapsOf: (v: Verdic
     const why = ok.map((v) => `${cap(plantName(v))}: ${entryWords(v.top!)} (${v.top!.list_name}, ${v.top!.source_url}).`);
     const ask = kind === "group" ? "Would you think about choosing something else the next time you plant?" : kind === "nursery" ? `Would you think about not selling ${them}? Please check me on this.` : "No pressure. I thought you might want to know.";
     const native = swaps.length ? ` ${cap(swapWords)} ${swaps.length === 1 ? "is" : "are"} native to ${st}.` : "";
-    return { subject, body: [kind === "neighbor" ? "Hi neighbor," : "Hello,", "", `I looked up ${names} for ${st}.`, ...why, "", ...(friendly ? [KIND_LINE, ""] : []), ...(extra ? [extra, ""] : []), `${ask}${native}`, "", "Thank you for reading this.", "", "(your name)"].join("\n") };
+    return { subject, body: [kind === "neighbor" ? "Hi neighbor," : "Hello,", "", `I looked up ${names} for ${st}.`, ...why, "", ...(friendly ? [KIND_LINE, ""] : []), ...(extra ? [extra, ""] : []), `${ask}${native}`, "", "Thank you.", "", "(your name)"].join("\n") };
   }
   const body = kind === "nursery"
-    ? ["Hello,", "", `I saw ${names} for sale at your shop and looked ${them} up for ${st}. Here is what I found:`, ...facts, "",
-      `Would you think about not selling ${them}?${swaps.length ? ` ${cap(swapWords)} ${swaps.length === 1 ? "is" : "are"} native to ${st} and could take the spot.` : ""}`, "",
+    ? ["Hello,", "", saw ? `I saw ${names} for sale at your shop and looked ${them} up for ${st}. Here is what I found:` : `I looked up ${names} for ${st}. Here is what I found:`, ...facts, "",
+      `${saw ? "Would you" : `If you sell ${them}, would you`} think about not selling ${them}?${swaps.length ? ` ${cap(swapWords)} ${swaps.length === 1 ? "is" : "are"} native to ${st} and could take the spot.` : ""}`, "",
       "I may have the plant or the rule wrong, so please check the source. Thank you for reading this.", "", "(your name)"]
     : kind === "group" ? ["Hello,", "", `I looked up ${names} for ${st}. Here is what I found:`, ...facts, "",
       `Would you think about choosing something else the next time you plant?${swaps.length ? ` ${cap(swapWords)} ${swaps.length === 1 ? "is" : "are"} native to ${st}.` : ""}`, "",

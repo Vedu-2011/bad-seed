@@ -187,6 +187,8 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   if (!known && /\bmulch\b|\bhome depot\b|\blowe'?s\b|\bcoupon/.test(m)) return void topic("prices_and_shops");
   if (!known && /\b(?:find|have|know|has) my plant\b/.test(m)) return void topic("which_plant");
   if (message.includes("\n") && listItems(lines, 3, check).length > 1) return void list({ add: plants });
+  // "Put red maple back on my list"
+  if (hasList && plants.length && /\b(?:put|add)\b.*\bback (?:on|onto|in|to)(?: my| the)? list\b/.test(m)) return void list({ add: plants });
   if (/^\s*i mean\b/.test(m) && plants.length) {
     // They picked from the buttons: put it in place of the loose name on the list, or just check it.
     const loose = ctx.list.find((i) => !i.out && !verdictOf(i.name, state || "CA").usda_symbol && plants.some((p) => sharesWord(p, i.name) && normalizeKey(p) !== normalizeKey(i.name)));

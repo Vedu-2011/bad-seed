@@ -44,7 +44,7 @@ export function siteInfo(topic: Topic, state: string): Info {
       };
     case "word_meanings":
       return {
-        say: ["A noxious weed list is a state or federal list that is law.", "Being on one doesn't always mean a shop can't sell the plant.", "“Banned from sale” means I have the state's own words limiting sales, and I show them.", "An invasive list is advice from a council or agency, not a law."],
+        say: ["A noxious weed list is a state or federal list that is law.", "Being on a noxious weed list doesn't always mean a shop can't sell the plant.", "“Banned from sale” means I have the state's own words limiting sales, and I show them.", "An invasive list is advice from a council or agency, not a law."],
         links: [{ label: "The words I use", href: "/method" }],
       };
     case "accuracy": {
@@ -86,7 +86,7 @@ export function siteInfo(topic: Topic, state: string): Info {
       };
     case "data_reuse":
       return {
-        say: ["You don't pay anything.", "The data files on my data page are free to use if you give credit (CC BY 4.0).", "For one plant, the card links to the list itself, so you can name that as your source too."],
+        say: ["Bad Seed costs you nothing to use.", "The data files on my data page are free to use if you give credit (CC BY 4.0).", "For one plant, the card links to the list itself, so you can name that as your source too."],
         links: [{ label: "The data files", href: "/data" }],
       };
     case "state_office": {
@@ -102,7 +102,7 @@ export function siteInfo(topic: Topic, state: string): Info {
       };
     case "federal_only":
       return {
-        say: ["It means the federal list is the only one I have there.", "The state can have its own list that I don't have yet, so a plant I didn't find could still be on it.", ...(federalOnly().length ? [`That's true for ${federalOnly().map(stateName).join(", ").replace(/, ([^,]*)$/, " and $1")}.`] : [])],
+        say: ["“Federal list only” means the federal list is the only one I have for that state.", "The state can have its own list that I don't have yet, so a plant I didn't find could still be on it.", ...(federalOnly().length ? [`I only have the federal list for ${federalOnly().map(stateName).join(", ").replace(/, ([^,]*)$/, " and $1")}.`] : [])],
         links: [{ label: "What I check in each state", href: "/method#coverage" }],
       };
     case "extension":
@@ -112,12 +112,12 @@ export function siteInfo(topic: Topic, state: string): Info {
       };
     case "extension_reads":
       return {
-        say: ["No. The extension reads only the page you have open, and only when you press “Check this page”.", "It works on your computer and sends nothing anywhere.", "It saves one thing: the state you picked."],
+        say: ["The extension reads only the page you have open, and only when you press “Check this page”.", "The extension works on your computer and sends nothing anywhere.", "The extension saves one thing: the state you picked."],
         links: [{ label: "The privacy page", href: "/privacy" }],
       };
     case "extension_safe":
       return {
-        say: ["Developer mode is how Chrome loads an extension that isn't in its store, and mine isn't there yet.", "It lets you load any unzipped extension, so only load ones you trust.", "Mine reads the page you have open when you press the button, and sends nothing.", "You can turn Developer mode off when you're done with it."],
+        say: ["Developer mode is how Chrome loads an extension that isn't in its store, and mine isn't there yet.", "It lets you load any unzipped extension, so only load ones you trust.", "My extension reads the page you have open when you press the button, and sends nothing.", "You can turn Developer mode off when you're done with it."],
         links: [{ label: "The 4 steps", href: "/extension" }, { label: "The privacy page", href: "/privacy" }],
       };
     case "extension_phone":
@@ -127,7 +127,7 @@ export function siteInfo(topic: Topic, state: string): Info {
       };
     case "demo_shop":
       return {
-        say: ["The demo shop isn't a real store. I made it up, prices too, so you can try the extension's card without installing anything.", `It shows ${DEMO_PLANTS.length} plants, and one of them has a made-up name.`, "Nothing there is for sale."],
+        say: ["The demo shop isn't a real store. I made up the shop, prices too, so you can try the extension's card without installing anything.", `It shows ${DEMO_PLANTS.length} plants, and one of them has a made-up name.`, "Nothing in the demo shop is for sale."],
         links: [{ label: "Open the demo shop", href: "/demo-shop" }, { label: "Get the extension", href: "/extension" }],
       };
     case "what_is_this":
