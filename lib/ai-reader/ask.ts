@@ -4,7 +4,7 @@
  * The sealed test (scripts/benchmark/sealed-ai) scores this exact file, so changing it after the freeze makes that score out of date.
  */
 export const AI_MODEL = "claude-haiku-5-5";
-export const AI_EFFORT = "medium";
+export const AI_EFFORT = "medium" as const;
 export const AI_MAX_TOKENS = 3000;
 export const MAX_TITLE_CHARS = 300;
 export const MAX_NAMES = 4;

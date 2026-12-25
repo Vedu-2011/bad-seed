@@ -1,0 +1,27 @@
+import { randomBytes } from "node:crypto";
+import Anthropic from "@anthropic-ai/sdk";
+import { answerRequest } from "@/lib/ai-reader/answer";
+import type { Ask } from "@/lib/ai-reader/call";
+import { storeFor } from "@/lib/ai-reader/store";
+import { aiOn } from "@/lib/ai-reader/surfaces";
+import { loadIndex } from "@/lib/data";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 30;
+
+function askWith(apiKey: string): Ask {
+  const sdk = new Anthropic({ apiKey, maxRetries: 0 });
+  return (params, options) => sdk.messages.create(params, options);
+}
+
+export function POST(req: Request): Promise<Response> {
+  return answerRequest(req, {
+    on: (aiOn("paste") || aiOn("extension")) && process.env.AI_READER !== "off",
+    env: process.env,
+    log: (code) => { process.stdout.write(`read-title ${code}\n`); },
+    tools: () => {
+      const key = (process.env.ANTHROPIC_API_KEY ?? "").trim(), store = storeFor(process.env);
+      return key && store ? { ask: askWith(key), store, index: loadIndex(), now: Date.now, newSalt: () => randomBytes(32).toString("hex") } : null;
+    },
+  });
+}
