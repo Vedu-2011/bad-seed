@@ -1,9 +1,9 @@
 {
  "set": "200 real shop titles that name a plant and 30 things that are not plants, drawn Dec 25 2026 and kept outside this repo",
  "rules": "scripts/benchmark/fresh-200/README.md",
- "scored_at_utc": "2026-12-25T15:40:05.586Z",
+ "scored_at_utc": "2026-12-25T15:41:07.382Z",
  "live_reader_commit": "ac0a3e6fb75eec33c6a751e44324b34be2996c40",
- "scored_at_commit": "74f4b9dbd569b5fa436b341cf0471d8f739e4eda",
+ "scored_at_commit": "7b84814a23b2229ef5bd95a239a2a6382a9f3ad7",
  "set_sha256": "9c46521f7d6876e9153f6fd62cd8c9c1d3e671167bf5039eaaa27f2f7b6a53b8",
  "answers_written_by": "Code only, from the scientific name each shop prints in its own text. No AI and no botanist checked them.",
  "goods_note": "In goods the right answer is cant_tell.",
@@ -301,8 +301,8 @@
     "right": 0,
     "variety": 0,
     "wrong": 0,
-    "cant_tell": 89,
-    "total": 89,
+    "cant_tell": 82,
+    "total": 82,
     "of_wrong": {
      "genus_only": 0,
      "not_in_the_usda_list": 0
@@ -310,18 +310,18 @@
     "range_95_by_title": {
      "right": [
       0,
-      0.0414
+      0.0448
      ],
      "variety": [
       0,
-      0.0414
+      0.0448
      ],
      "wrong": [
       0,
-      0.0414
+      0.0448
      ],
      "cant_tell": [
-      0.9586,
+      0.9552,
       1
      ]
     },
@@ -348,8 +348,8 @@
     "right": 0,
     "variety": 0,
     "wrong": 0,
-    "cant_tell": 111,
-    "total": 111,
+    "cant_tell": 118,
+    "total": 118,
     "of_wrong": {
      "genus_only": 0,
      "not_in_the_usda_list": 0
@@ -357,18 +357,18 @@
     "range_95_by_title": {
      "right": [
       0,
-      0.0335
+      0.0315
      ],
      "variety": [
       0,
-      0.0335
+      0.0315
      ],
      "wrong": [
       0,
-      0.0335
+      0.0315
      ],
      "cant_tell": [
-      0.9665,
+      0.9685,
       1
      ]
     },
@@ -679,34 +679,34 @@
     "right": 1,
     "variety": 0,
     "wrong": 0,
-    "cant_tell": 88,
-    "total": 89,
+    "cant_tell": 81,
+    "total": 82,
     "of_wrong": {
      "genus_only": 0,
      "not_in_the_usda_list": 0
     },
     "range_95_by_title": {
      "right": [
-      0.002,
-      0.0609
+      0.0022,
+      0.0659
      ],
      "variety": [
       0,
-      0.0414
+      0.0448
      ],
      "wrong": [
       0,
-      0.0414
+      0.0448
      ],
      "cant_tell": [
-      0.9391,
-      0.998
+      0.9341,
+      0.9978
      ]
     },
     "range_95_by_shop": {
      "right": [
       0,
-      0.0556
+      0.0566
      ],
      "variety": [
       0,
@@ -717,7 +717,7 @@
       0
      ],
      "cant_tell": [
-      0.9444,
+      0.9434,
       1
      ]
     }
@@ -726,28 +726,28 @@
     "right": 1,
     "variety": 0,
     "wrong": 0,
-    "cant_tell": 110,
-    "total": 111,
+    "cant_tell": 117,
+    "total": 118,
     "of_wrong": {
      "genus_only": 0,
      "not_in_the_usda_list": 0
     },
     "range_95_by_title": {
      "right": [
-      0.0016,
-      0.0493
+      0.0015,
+      0.0464
      ],
      "variety": [
       0,
-      0.0335
+      0.0315
      ],
      "wrong": [
       0,
-      0.0335
+      0.0315
      ],
      "cant_tell": [
-      0.9507,
-      0.9984
+      0.9536,
+      0.9985
      ]
     },
     "range_95_by_shop": {
@@ -1057,34 +1057,34 @@
     "right": 20,
     "variety": 0,
     "wrong": 0,
-    "cant_tell": 69,
-    "total": 89,
+    "cant_tell": 62,
+    "total": 82,
     "of_wrong": {
      "genus_only": 0,
      "not_in_the_usda_list": 0
     },
     "range_95_by_title": {
      "right": [
-      0.1504,
-      0.3218
+      0.1638,
+      0.3469
      ],
      "variety": [
       0,
-      0.0414
+      0.0448
      ],
      "wrong": [
       0,
-      0.0414
+      0.0448
      ],
      "cant_tell": [
-      0.6782,
-      0.8496
+      0.6531,
+      0.8362
      ]
     },
     "range_95_by_shop": {
      "right": [
-      0.102,
-      0.4651
+      0.1207,
+      0.4688
      ],
      "variety": [
       0,
@@ -1095,8 +1095,8 @@
       0
      ],
      "cant_tell": [
-      0.5362,
-      0.898
+      0.5313,
+      0.8793
      ]
     }
    },
@@ -1104,34 +1104,34 @@
     "right": 19,
     "variety": 0,
     "wrong": 1,
-    "cant_tell": 91,
-    "total": 111,
+    "cant_tell": 98,
+    "total": 118,
     "of_wrong": {
      "genus_only": 0,
      "not_in_the_usda_list": 0
     },
     "range_95_by_title": {
      "right": [
-      0.1124,
-      0.2519
+      0.1056,
+      0.2378
      ],
      "variety": [
       0,
-      0.0335
+      0.0315
      ],
      "wrong": [
-      0.0016,
-      0.0493
+      0.0015,
+      0.0464
      ],
      "cant_tell": [
-      0.738,
-      0.8802
+      0.7527,
+      0.8875
      ]
     },
     "range_95_by_shop": {
      "right": [
-      0.0431,
-      0.3654
+      0.0385,
+      0.3608
      ],
      "variety": [
       0,
@@ -1139,11 +1139,11 @@
      ],
      "wrong": [
       0,
-      0.0297
+      0.0291
      ],
      "cant_tell": [
-      0.6289,
-      0.9426
+      0.6311,
+      0.9494
      ]
     }
    },
@@ -1437,34 +1437,34 @@
     "right": 20,
     "variety": 0,
     "wrong": 0,
-    "cant_tell": 69,
-    "total": 89,
+    "cant_tell": 62,
+    "total": 82,
     "of_wrong": {
      "genus_only": 0,
      "not_in_the_usda_list": 0
     },
     "range_95_by_title": {
      "right": [
-      0.1504,
-      0.3218
+      0.1638,
+      0.3469
      ],
      "variety": [
       0,
-      0.0414
+      0.0448
      ],
      "wrong": [
       0,
-      0.0414
+      0.0448
      ],
      "cant_tell": [
-      0.6782,
-      0.8496
+      0.6531,
+      0.8362
      ]
     },
     "range_95_by_shop": {
      "right": [
-      0.102,
-      0.4651
+      0.1207,
+      0.4688
      ],
      "variety": [
       0,
@@ -1475,8 +1475,8 @@
       0
      ],
      "cant_tell": [
-      0.5362,
-      0.898
+      0.5313,
+      0.8793
      ]
     }
    },
@@ -1484,34 +1484,34 @@
     "right": 9,
     "variety": 0,
     "wrong": 1,
-    "cant_tell": 101,
-    "total": 111,
+    "cant_tell": 108,
+    "total": 118,
     "of_wrong": {
      "genus_only": 0,
      "not_in_the_usda_list": 0
     },
     "range_95_by_title": {
      "right": [
-      0.0432,
-      0.1469
+      0.0406,
+      0.1386
      ],
      "variety": [
       0,
-      0.0335
+      0.0315
      ],
      "wrong": [
-      0.0016,
-      0.0493
+      0.0015,
+      0.0464
      ],
      "cant_tell": [
-      0.8421,
-      0.9503
+      0.851,
+      0.9533
      ]
     },
     "range_95_by_shop": {
      "right": [
-      0.0211,
-      0.1731
+      0.0208,
+      0.17
      ],
      "variety": [
       0,
@@ -1519,11 +1519,11 @@
      ],
      "wrong": [
       0,
-      0.0297
+      0.0291
      ],
      "cant_tell": [
-      0.82,
-      0.9655
+      0.8218,
+      0.9679
      ]
     }
    }
@@ -1812,96 +1812,96 @@
     }
    },
    "app_verdict_listed": {
-    "right": 83,
+    "right": 76,
     "variety": 2,
     "wrong": 3,
     "cant_tell": 1,
-    "total": 89,
+    "total": 82,
     "of_wrong": {
      "genus_only": 0,
      "not_in_the_usda_list": 1
     },
     "range_95_by_title": {
      "right": [
-      0.8606,
-      0.9687
+      0.8494,
+      0.966
      ],
      "variety": [
-      0.0062,
-      0.0783
+      0.0067,
+      0.0846
      ],
      "wrong": [
-      0.0115,
-      0.0945
+      0.0125,
+      0.1021
      ],
      "cant_tell": [
-      0.002,
-      0.0609
+      0.0022,
+      0.0659
      ]
     },
     "range_95_by_shop": {
      "right": [
-      0.88,
-      0.978
+      0.8718,
+      0.9773
      ],
      "variety": [
       0,
-      0.0577
+      0.0723
      ],
      "wrong": [
       0,
-      0.0893
+      0.0897
      ],
      "cant_tell": [
       0,
-      0.0556
+      0.0566
      ]
     }
    },
    "app_verdict_not_listed": {
-    "right": 88,
+    "right": 95,
     "variety": 3,
     "wrong": 9,
     "cant_tell": 11,
-    "total": 111,
+    "total": 118,
     "of_wrong": {
      "genus_only": 4,
      "not_in_the_usda_list": 3
     },
     "range_95_by_title": {
      "right": [
-      0.7082,
-      0.8578
+      0.7245,
+      0.8665
      ],
      "variety": [
-      0.0092,
-      0.0765
+      0.0087,
+      0.0721
      ],
      "wrong": [
-      0.0432,
-      0.1469
+      0.0406,
+      0.1386
      ],
      "cant_tell": [
-      0.0562,
-      0.1688
+      0.0529,
+      0.1592
      ]
     },
     "range_95_by_shop": {
      "right": [
-      0.7266,
+      0.7619,
       0.8762
      ],
      "variety": [
       0,
-      0.0547
+      0.0484
      ],
      "wrong": [
-      0.0481,
-      0.1171
+      0.0435,
+      0.117
      ],
      "cant_tell": [
       0.04,
-      0.1538
+      0.1343
      ]
     }
    }
