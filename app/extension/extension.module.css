@@ -5,3 +5,4 @@
 .steps li { counter-increment:step; position:relative; min-height:36px; padding:5px 0 0 54px; }
 .steps li::before { content:counter(step); position:absolute; left:0; top:0; width:36px; height:36px; border-radius:50%; background:var(--field-2); color:var(--gold); font:18px/36px var(--display); text-align:center; }
 .tryIt { padding-block:56px 0; margin:0; max-width:none; }
+.steps code { overflow-wrap:anywhere; }
