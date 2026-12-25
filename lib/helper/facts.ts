@@ -45,7 +45,8 @@ export const verdictOf = (name: string, state: string): Verdict => verdictsOf([n
 /** Native swaps for one plant, the same ones the result page offers. */
 export function swapPicks(v: Verdict): SwapPick[] {
   const listed = new Set(rowsFor(loadBundle(), v.state).map((e) => e.usda_symbol));
-  return swapsFor(v, loadSwaps()[v.state], loadIndex().bySymbol, listed);
+  // A plant I pick is never on a law, sale-ban or advice list there, whatever the swap data says.
+  return swapsFor(v, loadSwaps()[v.state], loadIndex().bySymbol, listed).filter((s) => !isFlagged(verdictOf(s.name, v.state)));
 }
 
 const MAX_PICKS = 5;

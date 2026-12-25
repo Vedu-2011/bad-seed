@@ -75,8 +75,12 @@ describe("two changes to a list in one answer", () => {
     expect(r.list.map((i) => i.name)).toEqual(["lavender"]);
     expect(r.text).not.toMatch(/I added/);
   });
-  it("a listed plant that went in is called listed", async () => {
-    expect((await run("swap the english ivy on my list for something native", [change({ swap: [{ from: "english ivy", to: "kudzu" }] })], "I put in kudzu for english ivy.", list("english ivy"))).text).toMatch(/Still listed: kudzu/i);
+  it("a listed plant never goes in for something native, and one they ask for is called listed", async () => {
+    const swap = [change({ swap: [{ from: "english ivy", to: "kudzu" }] })];
+    const mine = await run("swap the english ivy on my list for something native", swap, "I put in kudzu for english ivy.", list("english ivy"));
+    expect(mine.text).not.toMatch(/kudzu/i);
+    expect(mine.list.map((i) => i.name).join()).not.toMatch(/kudzu/i);
+    expect((await run("swap the english ivy on my list for kudzu", swap, "I put in kudzu for english ivy.", list("english ivy"))).text).toMatch(/Still listed: kudzu/i);
   });
   it("put it back works with the AI off", async () => {
     const [r] = await chatByRules(["put red maple back on my list"], { state: "OR", ...list("lavender") });

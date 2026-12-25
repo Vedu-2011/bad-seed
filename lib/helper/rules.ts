@@ -121,7 +121,7 @@ function nthPlant(text: string, all: string[]): string[] {
 /** Every plant the person named in this chat, oldest first. */
 const allPlants = (turns: Turn[]): string[] => [...new Set(turns.flatMap((t) => (t.role === "you" ? looseplants(t.text, nameCheck()) : [])))];
 /** A line of a pasted list that is only a heading, like "my list for rhode island" or "shipping to connecticut". */
-function isHeading(line: string): boolean {
+export function isHeading(line: string): boolean {
   const gone = new Set(statesIn(line).flatMap((c) => [c.toLowerCase(), ...stateName(c).toLowerCase().split(" ")]));
   return normalizeKey(line).split(" ").every((w) => PLAIN.has(w) || gone.has(w));
 }
@@ -187,6 +187,8 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   if (called) return void runTool(ctx, "check_plants", { names: plants, state });
   if (!known && !ctx.askedSeen && /\bmulch\b|\bhome depot\b|\blowe'?s\b|\bcoupon/.test(m)) return void topic("prices_and_shops");
   if (!known && /\b(?:find|have|know|has) my plant\b/.test(m)) return void topic("which_plant");
+  // They typed their plants again, so that is their list now. A pasted list is only checked, unless they ask for more.
+  if (ctx.plan.list.length) return void list({ add: ctx.plan.list, swap: ctx.plan.swaps, replace_listed: !message.includes("\n") || ctx.plan.fix });
   if (message.includes("\n") && listItems(lines, 3, check).length > 1) return void list({ add: plants });
   // "Put red maple back on my list"
   if (hasList && plants.length && /\b(?:put|add)\b.*\bback (?:on|onto|in|to)(?: my| the)? list\b/.test(m)) return void list({ add: plants });
@@ -292,9 +294,17 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
     return void topic(topicHit);
   }
   if (/\b(?:swap|replac|instead|fix|clean|alternativ|substitut|bad ones|switch|something (?:\w+ )?for (?:the|that|it)\b)/.test(m)) {
-    if (hasList && states.length && !plants.length) return void list({});
-    if (hasList && plants.length && !onList(ctx, plants[0])) return void runTool(ctx, "swaps", { plant: plants[0], state });
-    if (hasList) return void (plants.length ? list({ swap: [{ from: plants[0], to: plants[1] ?? "" }] }) : list({ replace_listed: true }));
+    const trades = ctx.plan.swaps, put = trades.filter((s) => s.to);
+    if (hasList && states.length && !plants.length) return void list({ replace_listed: ctx.plan.fix });
+    // Only a plant they named to put in goes in. Any other plants they named are the ones to swap.
+    if (hasList && put.length) return void list({ swap: trades });
+    if (!hasList && put.length) return void list({ add: trades.map((s) => s.from), swap: trades });
+    if (hasList && plants.length > 1 && /\binstead of\b/.test(m) && !trades.length) return void runTool(ctx, "check_plants", { names: plants, state });
+    if (hasList && plants.length) {
+      const mine = plants.filter((p) => onList(ctx, p)), bad = ctx.plan.fix ? mine.filter((p) => isFlagged(verdictOf(p, state || "CA"))) : [];
+      return void (mine.length ? list({ swap: (bad.length ? bad : mine).map((from) => ({ from, to: "" })) }) : runTool(ctx, "swaps", { plant: plants[0], state }));
+    }
+    if (hasList) return void list({ replace_listed: true });
     if (states.length && !plants.length && about.length && /\b(?:what|how) about\b/.test(m)) return void runTool(ctx, "check_plants", { names: about, state });
     if (plants.length > 1) return void list({ add: plants, replace_listed: true });
     if (about.length) return void runTool(ctx, "swaps", { plant: about[0], state });

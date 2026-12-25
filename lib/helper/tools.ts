@@ -14,6 +14,7 @@ import { swapNoteFor } from "@/lib/swap-notes";
 import { loadIndex } from "@/lib/data";
 import { isForeign, isSpanish, namedState, plantsIn, statesIn, typos } from "./read";
 import { baseOf, cap, chipOf, cousinsOf, gapsFor, kindsOf, nativesIn, noteOf, oneKindOnly, plantsListedIn, isFlagged, nameCheck, picksFor, rowOf, statesFor, swapPicks, verdictOf, verdictsOf, type NativeKind, type StateGroup } from "./facts";
+import type { Plan } from "./plan";
 import { REMOVAL_LINE, siteInfo, TOPICS, type Topic } from "./info";
 import { canBeInNote, NOTE_KINDS, shortReport, writeNote, writeSighting, type NoteKind } from "./notes";
 import { ASKED_SEEN, asksIt, DOUBT, forMe, isNeighbor, saidLines, TOOK_BACK, whereSeen } from "./seen";
@@ -28,6 +29,10 @@ export interface Ctx {
   said: string;
   /** I just asked if they saw it for sale or growing. */
   askedSeen?: boolean;
+  /** What their last message asks for: a trade they named, or their whole list typed again. */
+  plan: Plan;
+  /** The list typed again already took the place of the old one in this answer. */
+  replanned?: boolean;
   /** The plants of their last earlier message that named two or more: a list that was only checked is still their list. */
   earlier: string[];
   page: string;
@@ -69,9 +74,9 @@ export interface Ctx {
   nudged: boolean;
 }
 
-export function newCtx(o: { state: string; allowed: Iterable<string>; said: string; askedSeen?: boolean; earlier?: string[]; page: string; list: ListItem[]; listState?: string }): Ctx {
+export function newCtx(o: { state: string; allowed: Iterable<string>; said: string; askedSeen?: boolean; earlier?: string[]; plan?: Plan; page: string; list: ListItem[]; listState?: string }): Ctx {
   return {
-    ...o, earlier: o.earlier ?? [], listState: o.listState ?? "", allowed: new Set([...o.allowed, ...(o.state ? [o.state] : [])]), listChanged: false, verdicts: [], groups: [], swaps: [], pairs: [], counts: new Set(),
+    ...o, plan: o.plan ?? { swaps: [], list: [], fix: false }, earlier: o.earlier ?? [], listState: o.listState ?? "", allowed: new Set([...o.allowed, ...(o.state ? [o.state] : [])]), listChanged: false, verdicts: [], groups: [], swaps: [], pairs: [], counts: new Set(),
     says: [], did: [], blocks: [], shown: [], topics: [], needState: false, drafted: false, draftKind: "", drafts: [], readState: "", untranslated: [], nudged: false,
   };
 }
@@ -250,6 +255,8 @@ export function cousinLine(v: Verdict): string {
   return `${names.length === 1 ? `${ANOTHER} ${names[0]}, is` : `${OTHERS} ${listed(names)}, are`} on a list there.`;
 }
 /** The same for several loose names, with the ones that have nothing listed put in one line. */
+/** Says a plant the person wants to put in is listed, or that kinds of it are. */
+const listedLine = (v: Verdict): string => (v.rung === "REG" && !oneKindOnly(v) ? `${cap(plantOf(v))} is on a list I check for ${stateName(v.state)}, and it's allowed there only with rules.` : v.rung === "VAR" || !isFlagged(v) ? `Some kinds of ${plantOf(v)} are on a list I check for ${stateEnd(v.state)}` : sentenceFor(v));
 function kindsLines(unsure: Verdict[]): string[] {
   const none = unsure.filter((v) => kindsOf(v)?.listed.length === 0);
   const some = unsure.filter((v) => !none.includes(v)).map(kindsLine).filter(Boolean).slice(0, 2);
@@ -422,12 +429,20 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   const state = pickState(ctx, input.state);
   if (!state) return askState(ctx);
   if (input.clear && ctx.list.length > 0 && !WIPES.test(lastLine(ctx)) && !isForeign(lastLine(ctx))) input = { ...input, clear: false };
+  // They typed their plants again: that is the list now, and the old one is let go.
+  const fresh = ctx.plan.list.length > 0 && !ctx.replanned;
+  const old = fresh ? ctx.list : [];
+  if (fresh) {
+    ctx.replanned = true;
+    ctx.list = [];
+    input = { ...input, clear: false, remove: [], add: input.add.length >= ctx.plan.list.length ? input.add : ctx.plan.list };
+  }
   const moved = ctx.list.length > 0 && !!ctx.listState && ctx.listState !== state;
   const hadSwaps = ctx.list.some((i) => i.was || i.out);
   ctx.state = state;
   ctx.listState = state;
   // A new state has its own lists and its own natives, so start again from the plants the person typed.
-  const asked = !input.clear && ctx.list.length === 0 && (input.remove.length > 0 || input.swap.length > 0 || input.replace_listed) ? ctx.earlier.slice(0, LIMITS.listLines) : [];
+  const asked = !fresh && !input.clear && ctx.list.length === 0 && (input.remove.length > 0 || input.swap.length > 0 || input.replace_listed) ? ctx.earlier.slice(0, LIMITS.listLines) : [];
   let items: ListItem[] = input.clear ? [] : asked.length ? asked.map((name) => ({ name })) : moved ? ctx.list.map((i) => ({ name: i.was ?? i.name })) : ctx.list.map((i) => ({ ...i }));
   const symbolOf = (n: string) => verdictsOf([n], state)[0]?.usda_symbol ?? null;
   const inside = (name: string, n: string) => { const b = normalizeKey(n); return b !== "" && ` ${normalizeKey(name)} `.includes(` ${b} `); };
@@ -464,6 +479,7 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   if (never) input = { ...input, add: never === "all" ? [] : cleanNames(input.add).flatMap((l) => listItems(l, LIMITS.listLines, nameCheck()).map((i) => i.text)).filter((n) => !never.some((o) => same(o, n) || inside(n, o) || inside(o, n))) };
   for (const line of cleanNames(input.add)) for (const { text: read } of listItems(line, LIMITS.listLines, nameCheck())) {
     const one = sameName(read, state);
+    if (ctx.replanned && items.some((i) => i.was && same(i.was, one))) continue;
     if (items.some((i) => !i.out && (asked.length ? same(i.name, one) : normalizeKey(i.name) === normalizeKey(one)))) continue;
     items = [...items.filter((i) => !(i.out && normalizeKey(i.name) === normalizeKey(one))), { name: one.slice(0, LIMITS.name) }];
     added.push(one);
@@ -479,18 +495,33 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
     return all.find((s) => !have.has(s.symbol)) ?? null;
   };
   const noSwap: string[] = [];
+  /** Listed plants the person told me to put in. */
+  const theirs: { name: string; was: string }[] = [];
   for (const { from, to } of input.swap.slice(0, LIMITS.listLines)) {
     const at = items.indexOf(linesFor(from).filter((i) => !i.out)[0]);
     if (at < 0) { missed.push(from); continue; }
     const own = items[at].was ?? items[at].name;
     const typed = to.replace(/\s+/g, " ").trim().slice(0, LIMITS.name);
-    const pick = typed ? null : freshSwap(own, items[at].name);
-    if (!typed && !pick) { noSwap.push(own); continue; }
-    items[at] = { name: typed || swapLabel(pick!), was: own };
+    const v = typed ? verdictsOf([typed], state)[0] : undefined;
+    const listedThere = !!v && (isFlagged(v) || (kindsOf(v)?.listed.length ?? 0) > 0);
+    // A plant goes in when the person named it, or when I can tell it isn't listed. A listed one they named is their plant, not my fix.
+    if (typed && (v?.rung === "NL" || ctx.plan.swaps.some((s) => s.to !== "" && same(s.to, typed)))) {
+      if (items.some((i, n) => n !== at && !i.out && same(i.name, typed))) { gone.push(own); items = items.filter((_, n) => n !== at); continue; }
+      if (listedThere) { theirs.push({ name: typed, was: own }); items[at] = { name: typed }; }
+      else items[at] = { name: typed, was: own };
+      continue;
+    }
+    const pick = freshSwap(own, items[at].name);
+    if (!pick) { noSwap.push(own); continue; }
+    items[at] = { name: swapLabel(pick), was: own };
   }
   const takenOut: string[] = [];
-  if (input.replace_listed || (moved && hadSwaps)) {
+  {
+    const all = input.replace_listed || (moved && hadSwaps);
     for (let at = 0; at < items.length; at++) {
+      // A swap that is on a list itself never stays, whoever made it.
+      if (!all && !items[at].was) continue;
+      if (theirs.some((t) => t.name === items[at].name)) continue;
       const v = verdictsOf([items[at].name], state)[0];
       if (items[at].out || !v || !isFlagged(v)) continue;
       if (mustKeep(items[at])) { keptOnPurpose.add(items[at].name); continue; }
@@ -513,9 +544,9 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   const now = kept.map((i) => verdictsOf([i.name], state)[0]!);
   // The person's own plants that were swapped or taken out are part of the answer too, so the cards can say why.
   const own = items.filter((i) => i.was || i.out).flatMap((i) => verdictsOf([i.was ?? i.name], state).slice(0, 1));
-  const ownListed = own.filter(isFlagged);
+  const ownListed = [...new Map(own.filter(isFlagged).map((v) => [v.usda_symbol ?? plantOf(v), v])).values()];
   remember(ctx, [...now, ...own]);
-  const flagged = now.filter(isFlagged);
+  const flagged = [...new Map(now.filter(isFlagged).map((v) => [v.usda_symbol ?? plantOf(v), v])).values()];
   const unsure = now.filter((v) => v.rung === "CT");
   const swapped = kept.filter((i) => i.was);
   for (const n of [kept.length, items.length, swapped.length, flagged.length, unsure.length, now.length - unsure.length, takenOut.length, gone.length, added.length, ownListed.length, ownListed.length + flagged.length]) ctx.counts.add(n);
@@ -534,7 +565,10 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   const short = (all: string[]) => (all.length > 5 ? `${listed(all.slice(0, 4))} and ${all.length - 4} more` : listed(all));
   const byWords = [...new Map(ownListed.map((v) => [chipOf(v).words, ownListed.filter((o) => chipOf(o).words === chipOf(v).words)])).values()];
   const wentIn = swapped.length && moves.swapped ? [`I put in ${short(swapped.map((i) => `${i.name.replace(/ \([^)]*\)$/, "")} for ${i.was}`))}.`] : [];
+  const dropped = old.filter((i) => !items.some((n) => [n.name, n.was ?? n.name].some((x) => same(x, i.was ?? i.name) || same(x, i.name))));
   const cameOut = [
+    ...(dropped.length ? ["I started your list over with the plants you just typed."] : []),
+    ...theirs.flatMap((t) => [listedLine(verdictsOf([t.name], state)[0]!), `I put it in for ${t.was} because you asked, but that doesn't fix your list.`]),
     ...(left.length ? [`I took out ${short(left)}.`] : []),
     ...wentIn,
     ...(outNow.length ? [`I took out ${short(outNow)} because I have no native swap for ${outNow.length === 1 ? "it" : "them"}.`] : []),
@@ -549,11 +583,11 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
       ? byWords.map((g) => (g.length === 1 ? sentenceFor(g[0]) : `${cap(listed(g.map(plantOf)))} are ${chipOf(g[0]).words.charAt(0).toLowerCase()}${chipOf(g[0]).words.slice(1)}.`)) : []),
     ...cameOut,
     ...(keptOnPurpose.size ? [`I kept ${short([...keptOnPurpose])}, like you asked.`] : []),
-    ...(flagged.length ? [`Still listed: ${short(flagged.map(plantOf))}.`] : []),
+    ...(flagged.length ? [`Still listed: ${short([...new Set(flagged.map(plantOf))])}.`] : []),
     ...(!ownListed.length && !flagged.length && now.some((v) => v.rung === "NL") ? [
       unsure.length ? `I could look up ${now.length - unsure.length} of the ${now.length} plants, and ${now.length - unsure.length === 1 ? "it isn't" : "none of those are"} on a list I check for ${stateEnd(state)}` : `None of these came up on a list I check for ${stateEnd(state)}`,
       "That only means I didn't find them, not that they're cleared."] : []),
-    ...(unsure.length ? [`I can't tell on ${short(unsure.map(plantOf))}.`, ...kindsLines(unsure), ...(unsure.length > 1 || unsure.some((v) => picksFor(v).length) ? [PICK_LINE] : [])] : []),
+    ...(unsure.length ? [`I can't tell on ${short([...new Set(unsure.map(plantOf))])}.`, ...kindsLines(unsure), ...(unsure.length > 1 || unsure.some((v) => picksFor(v).length) ? [PICK_LINE] : [])] : []),
     ...limitsOf(ctx, [...now, ...own]),
     ...(missed.length ? [`I didn't see ${short(missed)} on your list.`] : []),
     ...(noSwap.length ? [`I don't have another native swap for ${short(noSwap)}.`] : []),

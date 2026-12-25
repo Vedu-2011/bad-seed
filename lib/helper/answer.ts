@@ -10,6 +10,7 @@ import { chipOf, isFlagged, nameCheck, verdictOf, verdictsOf } from "./facts";
 import { siteInfo } from "./info";
 import { chatMessage, SYSTEM } from "./prompt";
 import { isForeign, onlyAState, plantsIn, statesIn } from "./read";
+import { planOf } from "./plan";
 import { answerByRules, listBefore } from "./rules";
 import { DEMO_PLANTS } from "@/lib/demo-shop";
 import { BUY_LINE, LOOKS_LINE, mustSay, notAnswered, NATIVES_LINE, setAside, newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, runTool, TOOLS, WHY_LINE, sentenceFor, type Ctx } from "./tools";
@@ -218,11 +219,14 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
 
   const spoken = [...past.filter((t) => t.role === "you").map((t) => t.text), message];
   const here = only ? [only] : statesIn(message, check);
+  const list = req.list.length ? req.list : page.list, earlier = req.list.length ? [] : listBefore(spoken.slice(0, -1));
+  const plan = planOf(message, list.length ? list.flatMap((i) => [i.name, i.was ?? i.name]) : earlier);
   const start = () => newCtx({
+    plan,
     state: here.length === 1 ? here[0] : req.state || page.state,
     allowed: [...(req.state ? [req.state] : []), ...(page.state ? [page.state] : []), ...spoken.flatMap((t) => statesIn(t, check))],
-    said: spoken.join("\n"), askedSeen: past.at(-1)?.role === "me" && /for sale, or growing somewhere\?|how you saw it/.test(past.at(-1)!.text), earlier: req.list.length ? [] : listBefore(spoken.slice(0, -1)), page: page.words,
-    list: req.list.length ? req.list : page.list, listState: req.list.length ? req.listState : page.state,
+    said: spoken.join("\n"), askedSeen: past.at(-1)?.role === "me" && /for sale, or growing somewhere\?|how you saw it/.test(past.at(-1)!.text), earlier, page: page.words,
+    list, listState: req.list.length ? req.listState : page.state,
   });
   const byRules = (code?: Code) => {
     const ctx = start();
