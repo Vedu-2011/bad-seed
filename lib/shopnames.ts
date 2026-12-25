@@ -11,10 +11,11 @@ import { isShopWord, meansOtherBefore, NOT_PLANT_WORD, SEPARATOR, titlePieces } 
 /** Names USDA PLANTS gives to one plant and shops use for others too (scripts/shared-shop-names.mjs). `shared`: each name with the plants it can be.
  * `loose`: a word that describes and a whole group ("climbing rose"). Neither ever answers alone.
  * `crosses`: a plant that is a parent of garden hybrids, with those hybrids. Shops sell the hybrids under the parent's name ("Armstrong Red Maple").
+ * `family`: one plant's name that also ends many cousins' names ("live oak"), so it answers alone and never with a word in front.
  * `also`: a name that keeps its answer, its plant, and the plants on some list that share it, for the states that list those. */
-export type Contested = { crosses?: [plant: string, hybrids: string[]][]; also?: [name: string, own: string, others: string[]][]; shared?: [name: string, symbols: string[]][]; loose?: string[] };
-/** `same`: names in `ask` that are a listed plant under another Latin spelling, with that plant. */
-export type ShopNames = Contested & { ask: string[]; same?: Record<string, string[]>; sure: string[]; crops: string[]; plants: [string, string, string[], string[]][] };
+export type Contested = { crosses?: [plant: string, hybrids: string[]][]; also?: [name: string, own: string, others: string[]][]; shared?: [name: string, symbols: string[]][]; loose?: string[]; family?: string[] };
+/** `same`: names in `ask` that are a listed plant under another Latin spelling, with that plant. `single`: one-word names that mean one plant, whatever the data adds. */
+export type ShopNames = Contested & { ask: string[]; same?: Record<string, string[]>; sure: string[]; single?: Record<string, string>; crops: string[]; plants: [string, string, string[], string[]][] };
 /** What a name means: one plant (and whether it is a food crop's own name), or null when it is too loose to answer.
  * `elsewhere`: the whole name is a plant's own, but not one to answer with: a name in `ask`, or in the extension a plant it doesn't know.
  * `kin`: the plants the data gives that name to, so reading one of them is no mistake. */
@@ -24,7 +25,7 @@ export type Meaning = { symbol: string | null; crop?: boolean; elsewhere?: true;
 export type ShopTable = Contested & { others?: [symbol: string, accepted: string][]; plants: [symbol: string, accepted: string, names: string, ...cropNames: string[]][]; stop: string };
 /** Names are looked up without spaces: "switch grass" and "switchgrass" are one name. */
 export interface ShopIndex { look: (key: string) => Meaning | undefined }
-interface ShopData { names: Map<string, Set<string>>; spelled: Map<string, string[]>; oneWord: Set<string>; ask: Set<string>; same: Map<string, string[]>; sure: Set<string>; endings: Map<string, Set<string>>; genera: Set<string>; crops: Set<string>; grin: Map<string, Set<string>>; nameOf: (sym: string) => string }
+interface ShopData { names: Map<string, Set<string>>; spelled: Map<string, string[]>; oneWord: Set<string>; ask: Set<string>; same: Map<string, string[]>; sure: Set<string>; single: Map<string, string>; endings: Map<string, Set<string>>; genera: Set<string>; crops: Set<string>; grin: Map<string, Set<string>>; nameOf: (sym: string) => string }
 
 const squash = (text: string) => normalizeKey(text).replace(/ /g, "");
 type Plant = Pick<Taxon, "usda_symbol" | "accepted_name" | "common_names">;
@@ -47,8 +48,10 @@ function shopData(plants: Plant[], shop: ShopNames, nameOf: ShopData["nameOf"]):
   const add = (sym: string, commons: string[]) => { for (const c of commons) { const w = name(c, sym); for (let i = 1; i < w.length; i++) put(endings, w.slice(i).join(""), sym); } };
   for (const p of plants) add(p.usda_symbol, p.common_names);
   for (const [sym, accepted, , commons] of shop.plants) { add(sym, commons); for (const c of commons) put(grin, squash(c), sym); if (accepted.includes(" ")) name(accepted, sym); }
+  // "Golden alexander" and "golden alexanders" are one name, whichever plant the data gives each to.
+  for (const [key, syms] of names) { const one = key.endsWith("s") && (spelled.get(key)?.length ?? 0) > 1 && names.get(key.slice(0, -1)); if (one) for (const sym of [...syms, ...one]) { syms.add(sym); one.add(sym); } }
   const genera = new Set([...plants.map((p) => p.accepted_name), ...shop.plants.map((p) => p[1])].map((n) => normalizeKey(n).split(" ")[0]));
-  return { names, spelled, oneWord, ask: new Set([...shop.ask, ...(shop.loose ?? [])].map(squash)), same: new Map(Object.entries(shop.same ?? {}).map(([n, syms]) => [squash(n), syms])), sure: new Set(shop.sure.map(squash)), endings, genera, crops: new Set(shop.crops), grin, nameOf };
+  return { names, spelled, oneWord, ask: new Set([...shop.ask, ...(shop.loose ?? [])].map(squash)), same: new Map(Object.entries(shop.same ?? {}).map(([n, syms]) => [squash(n), syms])), sure: new Set(shop.sure.map(squash)), single: new Map(Object.entries(shop.single ?? {}).filter(([word]) => !shop.shared?.some(([name]) => name === word))), endings, genera, crops: new Set(shop.crops), grin, nameOf };
 }
 
 export function buildShopIndex(plants: Plant[], shop: ShopNames, nameOf: (sym: string) => string): ShopIndex {
@@ -101,6 +104,10 @@ const MORE_SELLING = new Set(("raw coated uncoated treated untreated organic hei
   + "seed seeds bulb bulbs tree trees shrub shrubs vine vines plant plants plugs form multi stem live large small medium for of the a an and by").split(" "));
 /** The title sells something that isn't the plant, or more than one kind of plant. */
 const OTHER_GOODS = /\b(?:fertilizers?|feeders?|feed|food|kits?|treatments?|care|sprays?|soils?|mulch|bark|books?|signs?|hats?|traps?|repellents?|mycorrhizal|cages?|stakes?|trellis(?:es)?|gloves?|shirts?|labels|markers?|oils?|extract|soap|candles?|tea bags?|powder|dried|wreaths?|bouquets?|prints?|posters?|stickers?|ornaments?|pruners?|tools?|protection|control|insurance|gift|guide|mix|mixes|mixed|mixture|blends?|collections?|assortments?|assorted|combo|sampler|bundle|duo|trio|varieties|companion|inoculant|killer|resistant to|flavou?red|scented|colou?red|shaped|print|wood|lumber|chips|firewood|weathervane|statue|nectar|jars?|sprouting|sprouter|attractant|toasted|roasted|ceramic|crochet(?:ed)?|knitted|wooden|(?<!heavy )metal|felt|preserved|holders?|silk(?! (?:tree|floss|tassel|vine|oak))|hulled|shelled|edible|snacks?|beads?|necklace|bracelet|plush|plushies?|(?:seed|plant|tree) (?:starter|pot|stand)s?|earrings?|meal|protectors?|plates?|planters?|seeders?|rollers?|ramps?|birdhouses?|plastic|artificial|faux|fake|lifelike|realistic|trays?|(?<!ground )covers?(?! crop)|supports?|(?:peanut|apple|almond) butter|(?:lettuce|tomato|beet|okra|corn|cowpea|soybean|eggplant) tree|peach vine|watermelon berry|cauliflower mushroom|(?:butterfly|bee|bird|bat|green) ?houses?)\b/i;
+/** "Tomato Seeds, Tree" is a tree tomato, another plant. */
+const KIND_AFTER_SEEDS = /\bseeds?\s*[,|–—-]\s*(?:tree|vine|bush)\s*$/i;
+/** True for a title that sells something else than the plant it names. */
+export const isOtherThing = (title: string): boolean => OTHER_GOODS.test(title) || KIND_AFTER_SEEDS.test(title);
 /** Marks a title as the plant itself: after one of these the rest is a variety. */
 const SOLD_AS = /^(?:seeds?|bulbs?|corms?|tubers?|plants?|trees?|shrubs?|vines?|plugs?)$/i;
 /** What a variety can follow without another word: "Okra Seeds, Red Burgundy". */
@@ -113,16 +120,22 @@ const OTHER_KIND = /^(?:brazilian|egyptian|okinawa|longevity|malabar|ceylon|chay
  * eggplant, safflower, cucumber, lettuce, okra, celery, potato and leek answer only when no other word is left. tests/shop-titles.test.ts checks this against the lists.
  * These may have a word in front ("Cherokee Purple Tomato") or after …
  */
-export const FRONT_OK = /^(?:alfalfa|avocado|beet|cauliflower|kohlrabi|lychee|nectarine|orchardgrass|peach|pomegranate|soybean|switchgrass|tomato|watermelon)(?:es|s)?$/;
+export const FRONT_OK = /^(?:alfalfa|avocado|beet|calendula|cauliflower|chickpea|cilantro|cryptomeria|dill|ginkgo|kerria|kohlrabi|lychee|nandina|nectarine|orchardgrass|peach|platycodon|pomegranate|popcorn|rutabaga|shallot|soybean|stokesia|switchgrass|tomato|watermelon|zucchini)(?:es|s)?$/;
 /** … and these only after ("Edamame Lassen Seed"). */
 export const BACK_OK = /^(?:broccoli|corn|cowpea|edamame)s?$/;
+/**
+ * These share the name with a listed weed ("wild snapdragon", "blueweed sunflower"), so a variety in front counts only on a seed packet ("Autumn Beauty Sunflower Seeds"),
+ * where nobody sells the weed, and never next to a word from the weeds' own names. Perennial sunflowers sold as plants stay open too.
+ */
+export const PACKET_ONLY = /^(?:snapdragon|sunflower)s?$/;
+const WEED_WORDS = /\b(?:dalmatian?|toad ?flax|linear ?leaf|lesser|corn|small|field|narrow ?leaf|lavender|roving|spur(?:red)?|baby|summer|violet|twining|vining|blue ?weed|blue|swamp|marsh|bog|woodland|saw ?tooth|maximill?ian|willow ?leaf|thin ?leaf|hairy|downy|ashy|silver ?leaf|cucumber ?leaf|dune|serpentine|pale|stiff|showy|few ?leaf|ox ?eye|tithonia|jerusalem)\b/i;
 /** Words that make it another plant wherever they stand: the ones above, less those that varieties are often called ("Tomato Giant Italian"). */
 const OFTEN_VARIETY = /^(?:american|giant|dwarf|sweet|bush|hot|hybrid|common|english|french|spanish|california|texas|florida|island|mountain|north|south|northern|southern|eastern|western|perpetual)$/i;
 const OTHER_CROP = new RegExp("\\b(?:kang ?kong|ong ?choy|rau muong|hollow|floating|floater|floaters|pond|nile|aquatic|aquarium|pok+ak|pea eggplant|makh?ue?a|sundakkai|takokak|terung|turkey ?berry|susumber|gully bean|soda|sticky|litchi|porcupine|cannibals?|"
   + "devils?|sodoms?|everglades|currant|kangaroo|thorny|husk|horned|burr?|star|cucamelon|mouse ?melon|gherkin|achocha|sour|squirting|citron|tsamma|egusi|opium|miners?|lambs?|prickly|osage|broom|guinea|kaff?ir|"
   + "chicken|scarlet eggplant|gboma|garden egg|luffa|loofah|silk|ridged?|ground ?nut|bambara|tulsi|basil|poison|java|flamingo|distaff|wooll?y|tindora|ivy gourd|"
   + "tamarillo|naranjilla|lulo|tomatillo|pepino|galapagos|kutjera|hairy|dragon'?s? ?eye|longan|rambutan|pulasan|kei|quandong|jilo|hmong|caigua|metki|rabe|raab|mouse|cempedak|amazon|orinoco|akudjura|outback|tucker|spoon|everglade|morelle|balbis|fire and ice|vila vila|toma verde|aunt molly'?s|fiji|borodina|tzimbalo|poha|wolf peach|"
-  + "sessantina|cime di rapa|teosinte|jerusalem|hegari|shattercane|zombi|savi'?s|sandita|hedge|siamese|winter|tuberous|snail|calvary|spotted|"
+  + "sessantina|cime di rapa|teosinte|tromb(?:oncino|etta)|rampicante|jerusalem|hegari|shattercane|zombi|savi'?s|sandita|hedge|siamese|winter|tuberous|snail|calvary|spotted|"
   + "david'?s?|menzies|otaheite|santol|nut|passion|vine|little brother|aussie|guarana|chinini|aguacatillo|midgen|socotran?)\\b", "i");
 /** Apples sell under the variety's name first. These are well-known ones, so "Honeycrisp Apple Tree" can answer and "Osage Apple Tree" can't. */
 const APPLES = new RegExp("^(?:honeycrisp|(?:royal )?gala|(?:red )?fuji|granny smith|(?:red )?mcintosh|(?:red|golden|yellow) delicious|jonagold|jonathan|(?:stayman )?winesap|arkansas black|gravenstein|pink lady|empire|cortland|liberty|"
@@ -130,11 +143,11 @@ const APPLES = new RegExp("^(?:honeycrisp|(?:royal )?gala|(?:red )?fuji|granny s
   + "state fair|snowsweet|idared|gold ?rush|pristine|baldwin|roxbury russet|yellow transparent|lodi|scarlet sentinel|northpole|akane|cripps pink|ambrosia|cameo|jazz|envy|fameuse|spartan)$", "i");
 const plainWords = (text: string) => text.replace(/[™®*"“”‘]/g, "").replace(/[’']s\b/g, "s").replace(/[’']/g, "").trim();
 /** May these words be a variety of the crop with this one-word name? */
-function isVarietyOf(crop: string, front: string[], after: string[]): boolean {
+function isVarietyOf(crop: string, front: string[], after: string[], packet: boolean): boolean {
   const all = [...front, ...after].map(plainWords);
   if (!all.length) return true;
   if (/^apples?$/.test(crop)) return all.every((v) => APPLES.test(v));
-  if (front.length ? !FRONT_OK.test(crop) : !FRONT_OK.test(crop) && !BACK_OK.test(crop)) return false;
+  if (PACKET_ONLY.test(crop) ? !packet || all.some((v) => WEED_WORDS.test(v)) : !FRONT_OK.test(crop) && (front.length > 0 || !BACK_OK.test(crop))) return false;
   if (all.some((v) => OTHER_CROP.test(v))) return false;
   // "Prairie Fire" and "Cheyenne Sky" are switchgrasses. "Torpedo Switchgrass" is not one: readShopTitle checks for other grasses.
   if (/^switchgrass(?:es)?$/.test(crop)) return true;
@@ -145,7 +158,7 @@ const GOODS_END = /^(?:plant|tree|vine|bush|shrub|flower|weed|hedge|seed|bulb)s?
 const ENDS_LIKE_GOODS = /^(?:plant|tree|vine|bush|shrub|flower|weed)s?$/;
 /** Fruit names that are also colours and flavours: "Celosia Twisted Strawberry" is not a strawberry. */
 const FLAVOR = /^(?:apple|apricot|avocado|banana|blackberry|blueberry|cherry|chestnut|chocolate|cinnamon|coffee|cranberry|coconut|currant|ginger|grape|grapefruit|honey|lemon|lime|mango|melon|mint|nectarine|olive|papaya|peach|pear|pineapple|plum|pomegranate|pumpkin|raspberry|saffron|strawberry|tangerine|vanilla|watermelon)s?$/;
-const COLOR = /^(?:red|white|pink|blue|purple|yellow|gold|golden|orange|black|silver|green|scarlet|crimson|lavender|violet)$/;
+export const COLOR = /^(?:red|white|pink|blue|purple|yellow|gold|golden|orange|black|silver|green|scarlet|crimson|lavender|violet)$/;
 /** A one-word name is loose when this many plants of other kinds have names that end in it ("cherry", "orange"). */
 const MAX_ENDINGS = 6;
 /** Any name is loose when this many plants of the same genus have names that end in it ("live oak", "fountain grass"). */
@@ -177,6 +190,8 @@ const sameGenus = (symbols: Set<string> | undefined, nameOf: (sym: string) => st
 
 /** The plant a name means, if it means one. A species and its own varieties count as the species, as in match.ts. */
 function meaningOf(key: string, index: ShopData): Meaning | undefined {
+  const single = index.single.get(key);
+  if (single && !index.ask.has(key)) return { symbol: single, crop: true };
   if (index.ask.has(key)) return { symbol: null, elsewhere: true, kin: [...(index.names.get(key) ?? []), ...(index.same.get(key) ?? [])] };
   // "Amaranth" alone may be nobody's full name, but names like "red amaranth" say it is a kind of plant.
   if (!index.names.has(key)) return !NOT_PLANT_WORD.test(key) && sameGenus(index.endings.get(key), index.nameOf) >= MIN_KIND ? { symbol: null } : undefined;
@@ -226,7 +241,7 @@ export const fitsShortLatin = (title: string, accepted: string): boolean => {
 };
 
 export function readShopTitle(input: string, quoted: string, index: ShopIndex, isLatinWord: (word: string) => boolean): ShopRead | null {
-  if (OTHER_GOODS.test(input) || /\bor\b/i.test(input) || meansOtherBefore(input) || SEPARATOR.test(input) && /[&+]|\band\b/i.test(input)) return null;
+  if (isOtherThing(input) || /\bor\b/i.test(input) || meansOtherBefore(input) || SEPARATOR.test(input) && /[&+]|\band\b/i.test(input)) return null;
   const found = new Set<string>();
   const variety: string[] = quoted ? [quoted] : [];
   const [fronts, afters]: string[][] = [[], [...variety]];
@@ -246,8 +261,6 @@ export function readShopTitle(input: string, quoted: string, index: ShopIndex, i
     if (!names.length) {
       // After "… Seeds" the next piece is the variety; before that it could be a second plant.
       const left = rest(words);
-      // "Tomato Seeds, Tree" is a tree tomato.
-      if (soldAs && words.length === 1 && /^(?:tree|vine|bush)$/i.test(words[0])) return null;
       if (!left.length) continue;
       if (!soldAs || left.length > MAX_VARIETY || left.some(isLatinWord)) return null;
       variety.push(left.join(" "));
@@ -282,7 +295,7 @@ export function readShopTitle(input: string, quoted: string, index: ShopIndex, i
     afters.push(...[tail.join(" ")].filter(Boolean));
     variety.push(...[front.join(" "), tail.join(" ")].filter(Boolean));
   }
-  if (oneWord && !isVarietyOf(oneWord, fronts, afters) || longer && [...fronts, ...afters].some((v) => OTHER_CROP.test(plainWords(v)))) return null;
+  if (oneWord && !isVarietyOf(oneWord, fronts, afters, /\bseeds?\b/i.test(input)) || longer && [...fronts, ...afters].some((v) => OTHER_CROP.test(plainWords(v)))) return null;
   // "Spinach Seeds, New Zealand" is New Zealand spinach, another plant: words that make another plant's name with this one are never a variety.
   const symbol = [...found][0];
   const makesOther = (text: string) => { const m = meaning(text, index); return !!m && m.symbol !== symbol; };

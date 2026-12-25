@@ -76,7 +76,7 @@ const FIXED = ["autumn fern", "autumn olive", "autumn sage", "black cherry", "bl
 const LOOSE = ["american boxwood", "armenian cucumber", "asparagus fern", "autumn cherry", "autumn gold", "bedding grass", "bittersweet", "blue bottle", "butter daisy", "butterfly fern", "butterfly orchid tree", "california lilac", "candy corn", "carosello cucumber", "chinese bamboo", "chinese strawberry guava", "coffee bean tree", "common milk thistle", "common yellow day-lily", "coral bells", "corn plant", "corn vine", "cow parsnip", "dragon's blood tree", "devil's apple", "dwarf cattail", "dwarf japanese knotweed", "egyptian wheat", "elephant ear", "elephant ears", "elephant's ear", "elephant's ears", "emerald fern", "feather grass", "flag", "flag iris", "grape vine", "horse tomato", "hybrid rugosa rose", "japanese lilac", "japanese plum", "jelly cucumber", "lace fern", "love apple", "miracle berry", "money tree", "mother-in-law", "orange", "pea shrub", "peanut butter fruit", "peanut butter tree", "persimmon", "persimmon tree", "peruvian tomato", "popcorn plant", "potato bush", "potato vine", "privet hedge", "purple-flower morning-glory", "ramp", "ramps", "rape", "rapeseed", "raspberry bush", "rhubarb chard", "rose bush", "rose bushes", "salmon raspberry", "serpent cucumber", "shamrock", "silver dollar", "silver dollar eucalyptus", "silver dollar plant", "silver dollar tree", "snake cucumber", "snake grass", "snake plant", "snow plant", "soapberry", "soapberry tree", "squash", "star cucumber", "string bean plant", "summer squash", "sweet broom", "timber bamboo", "tomato tree", "turk's turban", "water bamboo", "wild calla-lily", "wild peach", "white turmeric", "winter pea", "winter squash"];
 // Everyday names that need no second word: every shop means this one plant by them, whatever variety stands next to it. Checked by hand (see meaningOf in
 // lib/shopnames.ts). Left out on purpose: pear, kiwi, pea, cabbage, onion, raspberry, strawberry, quince, walnut and the like, which are sold as several species.
-const SURE = ["alfalfa", "apple", "arugula", "avocado", "beet", "beetroot", "breadfruit", "broccoli", "cardoon", "castor bean", "catnip", "cauliflower", "celeriac", "celery", "chokecherry", "corn", "cowpea", "cucumber", "dumb cane", "edamame", "eggplant", "goldenseal", "horseradish", "jackfruit", "jimsonweed", "kiwano", "kohlrabi", "leek", "lemon balm", "lentil", "lettuce", "loquat", "lychee", "mango", "nectarine", "okra", "oleander", "orchardgrass", "papaya", "peach", "peanut", "pecan", "pineapple", "pomegranate", "potato", "safflower", "sapodilla", "soursop", "soybean", "spearmint", "spinach", "strawflower", "sunchoke", "switchgrass", "tomato", "turmeric", "watermelon", "windmill palm"];
+const SURE = ["calendula", "chickpea", "cilantro", "dill", "garlic", "melon", "neem", "olive", "parsley", "popcorn", "rutabaga", "shallot", "snapdragon", "sunflower", "zucchini", "alfalfa", "apple", "arugula", "avocado", "beet", "beetroot", "breadfruit", "broccoli", "cardoon", "castor bean", "catnip", "cauliflower", "celeriac", "celery", "chokecherry", "corn", "cowpea", "cucumber", "dumb cane", "edamame", "eggplant", "goldenseal", "horseradish", "jackfruit", "jimsonweed", "kiwano", "kohlrabi", "leek", "lemon balm", "lentil", "lettuce", "loquat", "lychee", "mango", "nectarine", "okra", "oleander", "orchardgrass", "papaya", "peach", "peanut", "pecan", "pineapple", "pomegranate", "potato", "safflower", "sapodilla", "soursop", "soybean", "spearmint", "spinach", "strawflower", "sunchoke", "switchgrass", "tomato", "turmeric", "watermelon", "windmill palm"];
 const ask = new Set(LOOSE);
 // Plants GRIN says are grown as food. A list that has one of them means the wild plant, so a plant on a list never counts as a crop here.
 const food = new Set(rows("taxonomy_use.txt").filter((r) => r.economic_usage_code === "FOOD").map((r) => species.get(r.taxonomy_species_id)?.current_taxonomy_species_id));
@@ -120,7 +120,29 @@ for (const [, , , names] of plants.values()) for (const n of names) {
   const w = plain(n);
   if (w.length > 1 && w.slice(0, -1).every((x) => DESCRIBES.includes(x)) && GROUPS.includes(w.at(-1)) && !FIXED.includes(w.join(" "))) ask.add(n.toLowerCase());
 }
+// `single`: one-word names that mean one species although the data gives the word to a genus or to wild cousins too.
+// First, a word from SURE that GRIN gives to one species and which is not in `crops`, being on a list or no food ("sunflower", "olive", "snapdragon"). Second, the name of a genus that has one
+// species in GRIN and in USDA PLANTS, when either of them also gives it as the English name ("nandina", "ginkgo"). NOT_GENUS: words with another meaning, checked by hand.
+const NOT_GENUS = ["angostura", "calla", "calypso", "cocos", "laser", "melissa", "nephthytis", "panda", "quassia"];
+const two = (n) => n.replace(/×/g, " ").replace(/ x /g, " ").trim().split(/\s+/).slice(0, 2).join(" ");
+const ofGenus = new Map();
+const addKind = (n) => { const t = two(n), g = t.split(" ")[0].toLowerCase(); if (t.includes(" ") && !/ spp?\.?$/.test(t)) ofGenus.set(g, (ofGenus.get(g) ?? new Set()).add(t)); };
+for (const r of species.values()) if (r.current_taxonomy_species_id === r.taxonomy_species_id) addKind(r.name);
+const inGrin = new Set(ofGenus.keys()); // "Michelia" is an old genus to GRIN, and shops write it on several magnolias
+for (const [, name] of usda) addKind(name);
+const english = new Set([...rows("taxonomy_common_name.txt").filter((r) => r.language_description === "English").map((r) => r.name.toLowerCase()), ...live("bundle.json").taxa.flatMap((t) => t.common_names), ...live("names_other.json").flatMap((n) => n[3] ?? [])].map((n) => n.toLowerCase()));
+const single = {};
+const bySpecies = new Map([...plants.values()].map(([sym, name]) => [name, sym]));
+for (const word of SURE) {
+  const kinds = new Set([...plants.values()].filter(([, name, , names]) => name.includes(" ") && names.some((n) => n.toLowerCase() === word)).map(([, name]) => two(name)));
+  const sym = kinds.size === 1 ? bySpecies.get([...kinds][0]) ?? accepted.get(key([...kinds][0])) : undefined;
+  if (sym && !crops.has(sym)) single[word] = sym;
+}
+for (const [genus, kinds] of ofGenus) {
+  const sym = kinds.size === 1 && inGrin.has(genus) && english.has(genus) && !NOT_GENUS.includes(genus) ? accepted.get(key([...kinds][0])) ?? bySpecies.get([...kinds][0]) : undefined;
+  if (sym) single[genus] = sym;
+}
 const out = [...plants.values()].map((p) => [p[0], p[1], p[2], p[3].sort()]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
-fs.writeFileSync("public-data/live/shop_names.json", `{"source": "USDA, Agricultural Research Service, GRIN Taxonomy, release of Nov 23, 2026",\n"ask": ${JSON.stringify([...ask].sort())},\n"same": ${JSON.stringify(Object.fromEntries([...same].filter(([, syms]) => syms.length).sort(([a], [b]) => (a < b ? -1 : 1))))},\n"sure": ${JSON.stringify(SURE)},\n"crops": ${JSON.stringify([...crops].sort())},\n"plants": [\n${out.map((p) => JSON.stringify(p)).join(",\n")}\n]}\n`);
+fs.writeFileSync("public-data/live/shop_names.json", `{"source": "USDA, Agricultural Research Service, GRIN Taxonomy, release of Nov 23, 2026",\n"ask": ${JSON.stringify([...ask].sort())},\n"same": ${JSON.stringify(Object.fromEntries([...same].filter(([, syms]) => syms.length).sort(([a], [b]) => (a < b ? -1 : 1))))},\n"sure": ${JSON.stringify(SURE)},\n"single": ${JSON.stringify(Object.fromEntries(Object.entries(single).sort(([a], [b]) => (a < b ? -1 : 1))))},\n"crops": ${JSON.stringify([...crops].sort())},\n"plants": [\n${out.map((p) => JSON.stringify(p)).join(",\n")}\n]}\n`);
 const extra = out.filter(([s]) => s.startsWith("GRIN-")).length;
 console.log(`${out.length} plants (${extra} not in USDA PLANTS), ${out.reduce((n, p) => n + p[3].length, 0)} names, ${ask.size} names that never answer, ${crops.size} food crops, ${skipped} rows skipped`);

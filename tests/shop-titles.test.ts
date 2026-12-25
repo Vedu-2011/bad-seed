@@ -262,8 +262,13 @@ describe("a name that only looks like a plant that is on no list", () => {
     for (const m of [onSite(title), onPage(title)]) if (m?.usda_symbol) expect(m.proposed_name).toMatch(plant ?? /^no plant$/);
   });
 
-  it("the extension knows a listed plant's own name as well as the site does", () => {
-    for (const read of [onSite, onPage]) expect(read("Creeping Water-Primrose Live Plant")?.proposed_name).toMatch(/^Ludwigia grandiflora/);
+  it("doesn't pick when USDA and GRIN give one name to two water primroses", () => {
+    const title = "Creeping Water-Primrose Live Plant";
+    expect(onSite(title).candidates).toEqual(expect.arrayContaining(["LUGRH", "LUPE5"]));
+    expect(onSite(title).usda_symbol).toBeNull();
+    // The extension carries fewer names, so it may show only one of the two. It still leaves the title open.
+    expect(onPage(title)?.usda_symbol).toBeNull();
+    expect(onPage(title)?.candidates).toContain("LUGRH");
   });
 
   // USDA's yellow daylily is H. lilioasphodelus and GRIN's "common yellow day-lily" is H. fulva. Different states list them.
@@ -300,7 +305,8 @@ describe("the step only fills gaps", () => {
     const changed = names.flatMap((n) => { const was = matchName(n, before).usda_symbol; const now = onSite(n); return was && was !== now.usda_symbol ? [{ n, was, now }] : []; });
     // USDA's GRIN gives these names to another plant too ("morning glory"), so I name the plants and don't pick one.
     expect(changed.filter(({ was, now }) => now.usda_symbol || !now.candidates?.includes(was)).map(({ n }) => n)).toEqual([]);
-    expect(changed.length).toBeLessThan(100);
+    // Names of listed plants that a garden plant, a native plant or a close relative also has stay open too ("sweet pea", "goat's rue"). Read by hand on Dec 24.
+    expect(changed.length).toBeLessThan(130);
   });
 
   it("keeps a name that fits more than one plant open", () => {

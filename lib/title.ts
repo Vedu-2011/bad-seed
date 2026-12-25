@@ -104,3 +104,11 @@ export function slipsOf(word: string): Set<string> {
 
 /** Common names end in these too, but so does "with purple flowers": parts of a plant, colors and loose words. */
 export const NOT_PLANT_WORD = /^(?:(?:flower|blossom|bloom|plume|root|fruit|leaf|eye|edge|berry|star|thorn|heart|cone|bell|trumpet|button|ear|tail|foot|head|tongue|beard|seed|pod|spike|tree|bush|shrub|vine|weed|plant|cultivar)s?|leaves|berries|varieties|variety|red|gold|white|orange|pink|purple|blue|silver|yellow|green|black|beauty|glory|spring|breath|lace|clock|ladder|glass|pipe|moss|bark|cream|lime|not)$/;
+
+const TREATED = String.raw`(?:un)?(?:coated|hulled|treated|certified)|raw|organic`;
+const SEED_TREATED = new RegExp(String.raw`(\bseeds?)\s*[-–—,(]*\s*(?:${TREATED})(?:\s*(?:-|–|&|,|and)?\s*(?:${TREATED}))*\)?\s*$`, "i");
+const WILDFLOWER_SEED = /\s+(?:native )?wildflower(?= seeds?\s*$)/i;
+/** "Tall Fescue Grass Seed" says grass twice. "Guinea Grass Seed" doesn't: there it is part of the name. */
+const GRASS_TWICE = /(\b(?:fescue|wild ?rye|bluestem|timothy|[a-z]{3,}grass))\s+(?:native )?grass(?= seeds?\s*$)/i;
+/** A seed packet's title without how the seed was treated and without "Wildflower" or a second "Grass": "Tall Fescue Grass Seed - Coated" → "Tall Fescue Seed". */
+export const plainPacket = (text: string): string => text.replace(SEED_TREATED, "$1").replace(WILDFLOWER_SEED, "").replace(GRASS_TWICE, "$1");

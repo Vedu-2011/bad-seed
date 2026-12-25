@@ -1,5 +1,5 @@
 import type { DataBundle, ListEntry, NameMatch, NoteLink, Rung, Taxon, Verdict, VerdictResult } from "./schema";
-import { matchName, indexFor, printsKind, sharedNameKin, spacedTwins, type NameIndex } from "./match";
+import { ASK_NAME, matchName, indexFor, printsKind, sharedNameKin, spacedTwins, type NameIndex } from "./match";
 import { adviceList, citesRule, effectOf, formatAsOf, isSeedOnly, phaseInFor, rungWords, EXEMPTIONS_MAY_APPLY } from "./copy";
 import { normalizeKey, type TwoReadings } from "./clean";
 import { dateSentence, stillListed, todayISO } from "./dates";
@@ -17,12 +17,15 @@ const entryLabel = (e: ListEntry) => (e.state === "US" ? "The federal noxious we
 
 const ORDER: Rung[] = ["BAN", "LAW", "VAR", "REG", "ADV", "NL", "CT"];
 
+/** Iowa lists the wild sunflower and says "Wild strain only", so a packet of garden sunflower seeds is not on that list for sure. */
+const WILD_ONLY = /\bwild strain only\b/i;
+
 /** The rung one row gives on its own. */
 export function rungOfEntry(e: ListEntry): Rung {
   const effect = effectOf(e);
   if (effect === "advisory") return "ADV";
   if (effect === "regulated") return "REG";
-  if (e.variety_only) return "VAR";
+  if (e.variety_only || (e.limits ?? []).some((l) => WILD_ONLY.test(l))) return "VAR";
   return effect === "sale_ban" ? "BAN" : "LAW";
 }
 
@@ -263,7 +266,7 @@ const candidatesFor = (symbols: string[], state: string, bundle: DataBundle, ind
 
 /** The sentence for a name several plants share. `total` is how many plants the name fits, shown or not. */
 function sharedNameReason(shown: Candidate[], more: number, total: number, state: string): string {
-  if (shown.length === 1 && !more) return `Shops use that name for more than one plant, so I won't guess. One of them is ${shown[0].name}: ${shown[0].words}. Which scientific name is on the tag or the page? Type that one to check it.`;
+  if (shown.length === 1 && !more) return `Shops use that name for more than one plant, so I won't guess. One of them is ${shown[0].name}: ${shown[0].words}. ${ASK_NAME}`;
   const count = shown.length === MAX_CANDIDATES && total > MAX_CANDIDATES ? "several" : `at least ${shown.length}`;
   const rest = more ? ` ${more} more ${more === 1 ? "plant with that name is" : "plants with that name are"} on a list I check for ${stateName(state)}.` : "";
   return `That name fits ${count} plants, so I won't guess. ${shown.map((c) => `${c.name}: ${c.words}.`).join(" ")}${rest} Type the scientific name to check one.`;
@@ -325,7 +328,7 @@ function verdictParts(match: NameMatch, state: string, bundle: DataBundle, index
     const kin = match.candidates?.length && index ? sharedNameKin(match.candidates, match.input_text, index) : [];
     const { shown: candidates, more, total } = match.candidates?.length ? candidatesByState(match.candidates, state, bundle, index, today, kin) : NO_CANDIDATES;
     const near = match.near ? candidatesFor([match.near], state, bundle, index, today)[0] : undefined;
-    const reason = near ? `${match.confidence_note} The shorter name means ${near.name}: ${near.words}.` : candidates.length
+    const reason = near ? `${match.confidence_note} The shorter name means ${near.name}: ${near.words}. ${ASK_NAME}` : candidates.length
       ? sharedNameReason(candidates, more, total, state)
       : match.confidence_note;
     return {

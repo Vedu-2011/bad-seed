@@ -1,5 +1,6 @@
 import { cleanPlantName, normalizeKey } from "./clean";
 import { matchName, namesKind, type NameIndex } from "./match";
+import { isOtherThing } from "./shopnames";
 
 export interface PageSignals {
   jsonLd: string[]; ogTitle: string | null; h1: string | null;
@@ -94,7 +95,8 @@ export function readPage(s: PageSignals, index: NameIndex): PageRead | null {
   const extra = label && symbol ? backsUp(title, label, index.bySymbol.get(symbol)?.common_names ?? []) : null;
   if (!label || extra === null) {
     const last = matchName(asWritten.name, index, { suggest: false });
-    return last.usda_symbol && latin.some((t) => epithet(t) !== epithet(last.proposed_name)) ? { ...asWritten, disagree: true } : asWritten;
+    // The tidied name has lost its shop words, so "Tomato Plant Pot" has to be caught in the title itself.
+    return last.usda_symbol && (isOtherThing(title) || latin.some((t) => epithet(t) !== epithet(last.proposed_name))) ? { ...asWritten, disagree: true } : asWritten;
   }
   return extra ? { name: `${label} '${extra}'`, from: "both" } : { name: label, from: "label" };
 }

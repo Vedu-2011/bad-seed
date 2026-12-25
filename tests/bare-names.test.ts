@@ -45,7 +45,8 @@ describe("a bare name USDA gives to a rare hybrid is never a clean answer", () =
     for (const state of ["NY", "OR", "MN"]) expect(answer(name, state).rung).toBe("CT");
   });
 
-  it.each([["Japanese barberry", "NY", "BAN"], ["Barberry, Japanese", "NY", "BAN"], ["Yellow bush lupine", "OR", "LAW"], ["Bigleaf lupine", "MN", "ADV"], ["Sundial lupine", "MN", "NL"], ["Shasta daisy", "WA", "CT"], ["Red alder", "OR", "NL"]])("%s in %s keeps its own answer", (name, state, rung) => {
+  // Shasta daisy was "CT" while my data had no plant with that name. GRIN has it (Leucanthemum ×superbum), and Washington lists only the oxeye daisy.
+  it.each([["Japanese barberry", "NY", "BAN"], ["Barberry, Japanese", "NY", "BAN"], ["Yellow bush lupine", "OR", "LAW"], ["Bigleaf lupine", "MN", "ADV"], ["Sundial lupine", "MN", "NL"], ["Shasta daisy", "WA", "NL"], ["Red alder", "OR", "NL"]])("%s in %s keeps its own answer", (name, state, rung) => {
     expect(answer(name, state).rung).toBe(rung);
   });
 });
