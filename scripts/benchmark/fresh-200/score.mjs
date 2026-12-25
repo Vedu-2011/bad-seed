@@ -2,7 +2,8 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { HERE, mark, normal, readAnswer } from "./names.mjs";
+import { groupMaker } from "./key.mjs";
+import { HERE, mark, readAnswer } from "./names.mjs";
 
 export const MARKS = ["right", "variety", "wrong", "cant_tell"];
 const Z = 1.959963984540054, ROUNDS = 10_000, TRIES = 6, READER_TIMEOUT_MS = 600_000;
@@ -39,33 +40,48 @@ export function byShop(items) {
   return [share(draws[Math.floor(ROUNDS * 0.025)]), share(draws[Math.floor(ROUNDS * 0.975)])];
 }
 
-const isGenusOnly = (answer) => normal(answer).split(" ").filter((w) => !["sp", "spp", "species", "l"].includes(w)).length < 2;
+const NOT_A_SPECIES = ["sp", "spp", "species", "l", "hybrid", "hybrids", "cultivar", "cultivars"];
+const isGenusOnly = (answer, names) => readAnswer(answer, names).species.split(" ").filter((w) => !NOT_A_SPECIES.includes(w)).length < 2;
 
 function count(rows, marks, answers, names) {
   const at = MARKS.map((m) => [m, marks.filter((x) => x === m).length]), n = rows.length, wrong = answers.filter((a, i) => marks[i] === "wrong");
   return {
     ...Object.fromEntries(at), total: n,
-    of_wrong: { genus_only: wrong.filter(isGenusOnly).length, not_in_the_usda_list: wrong.filter((a) => !isGenusOnly(a) && readAnswer(a, names).accepted.length === 0).length },
+    of_wrong: { genus_only: wrong.filter((a) => isGenusOnly(a, names)).length, not_in_the_usda_list: wrong.filter((a) => !isGenusOnly(a, names) && readAnswer(a, names).accepted.length === 0).length },
     range_95_by_title: Object.fromEntries(at.map(([m, k]) => [m, wilson(k, n)])),
     range_95_by_shop: Object.fromEntries(MARKS.map((m) => [m, byShop(rows.map((r, i) => ({ shop: r.shop, hit: marks[i] === m })))])),
   };
 }
 
-/** The groups of the set, each with its counts. In "goods" the right answer is "Can't tell". */
+const SEED_ONLY = /weed seed in seed sold for planting/i; // as in lib/copy.ts
+/** Is the plant on a list that isn't only about weed seeds in seed for sale? The app shows no verdict for a plant that is only on those. */
+export function verdictList(names) {
+  const entries = names.bundle.entries.filter((e) => !(e.limits ?? []).some((l) => SEED_ONLY.test(l)));
+  const groupOf = groupMaker({ ...names, bundle: { ...names.bundle, entries } });
+  return (key) => groupOf(key) === "listed";
+}
+
+/** The groups of the set, each with its counts. In "goods" the right answer is "Can't tell". The two "app_verdict" groups were added after the draw and the first scores. */
 export const GROUPS = {
   plants: (r) => r.group !== "goods", listed: (r) => r.group === "listed", not_listed: (r) => r.group === "not_listed", goods: (r) => r.group === "goods",
   plants_never_run_by_my_readers: (r) => r.group !== "goods" && !r.seen_by_builders,
   plants_without_the_scientific_name_in_the_title: (r) => r.group !== "goods" && !r.latin_in_title,
+  app_verdict_listed: (r, onList) => r.key !== null && onList(r.key), app_verdict_not_listed: (r, onList) => r.key !== null && !onList(r.key),
 };
 export function table(rows, answers, names) {
   if (rows.length !== answers.length) throw new Error("A title has no answer");
-  const marks = rows.map((r, i) => mark(answers[i], r.key, names));
+  const marks = rows.map((r, i) => mark(answers[i], r.key, names)), onList = verdictList(names);
   const result = Object.fromEntries(Object.entries(GROUPS).map(([g, keep]) => {
-    const ids = rows.flatMap((r, i) => (keep(r) ? [i] : []));
+    const ids = rows.flatMap((r, i) => (keep(r, onList) ? [i] : []));
     return [g, count(ids.map((i) => rows[i]), ids.map((i) => marks[i]), ids.map((i) => answers[i]), names)];
   }));
   for (const [g, c] of Object.entries(result)) if (MARKS.reduce((sum, m) => sum + c[m], 0) !== c.total) throw new Error(`${g} doesn't add up`);
   return { marks, result };
+}
+
+/** Null when a line isn't JSON. Node's own error would print the line, and the line can hold a title. */
+function readLines(lines) {
+  try { return lines.map((l) => JSON.parse(l)); } catch { return null; }
 }
 
 /** Runs one reader over all titles from the repo folder `cwd`. Only a crash or a missing answer is tried again, never a poor one. */
@@ -81,8 +97,9 @@ export async function runReader([command, ...args], titles, cwd) {
       child.stdin.end(titles.map((t) => `${t}\n`).join(""));
     });
     const lines = out.split("\n").filter(Boolean);
-    if (code === 0 && lines.length === titles.length) return lines.map((l) => JSON.parse(l));
-    why = `exit ${code}, ${lines.length} answers`;
+    const answers = code === 0 && lines.length === titles.length ? readLines(lines) : null;
+    if (answers) return answers;
+    why = `exit ${code}, ${lines.length} lines for ${titles.length} titles`;
   }
   throw new Error(`${path.basename(args.find((a) => /\.(mjs|py)$/.test(a)) ?? command)} gave no usable answers: ${why}. If this checkout has no node_modules, run npm ci there first`);
 }

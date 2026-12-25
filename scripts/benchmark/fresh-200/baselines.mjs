@@ -38,6 +38,8 @@ fs.writeFileSync(OUT, JSON.stringify({
   set: "200 real shop titles that name a plant and 30 things that are not plants, drawn Dec 25 2026 and kept outside this repo", rules: "scripts/benchmark/fresh-200/README.md",
   scored_at_utc: new Date().toISOString(), live_reader_commit: NAMES_COMMIT, scored_at_commit: git(["rev-parse", "HEAD"]), set_sha256: sha256(set),
   answers_written_by: "Code only, from the scientific name each shop prints in its own text. No AI and no botanist checked them.",
-  goods_note: "In goods the right answer is cant_tell.", plain_claude: { model: MODEL, effort: EFFORT, prompt: PROMPT }, readers: scored,
+  goods_note: "In goods the right answer is cant_tell.",
+  changed_later: "Scored again the same day from the same saved answers, after a code review. New: the two app_verdict groups. Fixed: of_wrong now counts a genus with a variety name in quotes as genus_only. No right, other variety, wrong or can't tell count changed.",
+  plain_claude: { model: MODEL, effort: EFFORT, prompt: PROMPT }, readers: scored,
 }, null, 1) + "\n");
 for (const [name, r] of Object.entries(scored)) for (const g of ["plants", "listed", "not_listed", "plants_never_run_by_my_readers", "goods"]) console.log(name, g, JSON.stringify([r[g].right, r[g].variety, r[g].wrong, r[g].cant_tell, r[g].total]), JSON.stringify(r[g].of_wrong));

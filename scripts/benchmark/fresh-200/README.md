@@ -33,25 +33,34 @@ A one-time test of plant-name readers on real shop titles nobody has used before
 - **Other variety**: the right species but another variety. It has its own column.
 - **Wrong**: any other plant name, a genus alone, or a name the USDA list doesn't have. Those last two are also counted on their own.
 - **Can't tell**: no answer, or a title the paste box asks about or splits into several plants.
-- Every count has a 95% range two ways: title by title (Wilson), and by redrawing whole shops 10,000 times. With 8 shops the second one is rough.
+- Every count has a 95% range two ways: title by title (Wilson), and by redrawing whole shops 10,000 times. With 8 shops the second one is rough, and at 0 right it says 0 to 0%, which looks surer than it is.
 - Each reader sees the title only and runs once.
 
 ## Scoring the finished reader
 Run once, from this folder's repo, after the reader is finished and committed (its checkout needs `npm ci` first):
 ```bash
-node scripts/benchmark/fresh-200/score_after.mjs --reader READER_CHECKOUT --check   # every check, and a trial on dev.csv
+node scripts/benchmark/fresh-200/score_after.mjs --reader READER_CHECKOUT --check   # every check, and a trial on titles that are not sealed
 node scripts/benchmark/fresh-200/score_after.mjs --reader READER_CHECKOUT           # the one run
 ```
-It stops if a title, an answer, this code (`pins.json`) or the USDA names changed, and it refuses a second run. If it stops partway, `--resume`
-finishes it on the same reader commit. It writes `public/benchmark/fresh-200-after.json` with the counts, and code sorts each miss:
+It stops if a title, an answer, this code (`pins.json`) or the USDA names changed, and it refuses the old reader, a flag it doesn't know, and a
+second run. If it stops before it gives a score, `--resume` finishes it. Nobody has seen a score or a title then, so the reader may get a fix for
+the crash first. The result lists every try with its reader commit. It writes `public/benchmark/fresh-200-after.json` with the counts, and code sorts each miss:
 - the plant isn't in the app's names
 - the title has the plant's own clear name, with other words around it (often a variety name)
 - the title has only an everyday name that several plants share
 - other, which a person reads after the score is saved
 
+## Changed after the draw and the first scores
+A fresh reviewer read this code on Dec 25. No title, answer, group or mark changed. These did:
+- 18 of the 100 "listed" titles are plants that are only on lists of weed seeds in seed for sale. The app shows no verdict for those. The rule above
+  still puts them in "listed", so I left the groups alone and added a second split that follows the app: `app_verdict_listed` and `app_verdict_not_listed`.
+- The count of wrong answers that are a genus alone missed answers like "Heuchera 'Palace Purple'". Plain Claude's went from 1 to 4.
+- `score_after.mjs` and `check-push.mjs` got stricter.
+
 ## Limits
 - Only titles whose shop prints a scientific name can be here, so this isn't every plant title a shopper meets.
-- A shop can print the wrong name, and then the key is wrong too.
+- A shop can print the wrong name, and then the key is wrong too. A text that names only a neighbor ("plant it near Acer rubrum") would also give a wrong key.
+- A title that prints a scientific name the USDA list doesn't have is kept. Only a name the list has can take a listing out.
 - The titles come from 8 shops, and titles from one shop are alike.
 - The USDA list is behind on some new Latin names. A reader that answers with one of those is marked wrong here, so those answers are counted on their own.
 - Taking out titles that build logs printed may also take out some hard ones.
