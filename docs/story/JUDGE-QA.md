@@ -147,7 +147,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Say:** "It's for someone buying a plant online who doesn't know their state's rules, and it's free for them. Nobody pays for it today, and I haven't tested a price. My best guess at a payer is a plant seller, who has to know which states to block: in my audit, 32 of 74 listings were blocked everywhere my law lists had the plant, and 32 left at least one state open. That's a guess, and asking a few sellers is how I'd check it."
 
 **Proof**
-- The need: researchers found 61% of 1,285 invasive plants still for sale in the U.S., at 1,330 sellers (`docs/story/DEVPOST.md`, "Inspiration", with links to the study and the press release).
+- The need: researchers found 61% of 1,285 invasive plants still for sale in the U.S., at 1,330 sellers (/method, with a link to the study; the write-up doesn't use this number any more).
 - Why buyers need help: an ecologist told Bridge Michigan that looking up state law before buying is "a lot to ask of a consumer" (same section).
 - Sellers already do some of this: `public/data/audit-public.json`, `counts`, from 6 shops: 32 of 74 listings blocked everywhere (`page_blocks_every_listed_state`), 32 with a listed state open (`page_leaves_a_listed_state_open`), 10 with no state list on the page. "Open" does not mean the sale is banned: a sale ban was in force for 6 of them. It used the lists I had that day, so a missing list can hide an open state.
 - There is no evidence of paying users, a price or a pilot anywhere in this repo. Don't suggest there is.
@@ -166,7 +166,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 - Places missing one list: `missing_lists` in the bundle, 23 entries (AL, AR, CO, CT, DC, HI, ID, IN, KS, KY, LA, ME, MN, MS, NM, NV, OK, OR, RI, TN, UT, WI, WY). For 8 of them it's the weed-law list. When a result there is clean or only advice, the card says which list is missing (`extension/src/content.ts:263`).
 - 23 is what the app marks, not every gap: IL, MI, ND, NH, NJ, NY, SD, TX have no advice list loaded, and the app doesn't mark them. WI and WY have none either, and they're marked only for the weed-law list.
 - The 41 Wisconsin plants: `missing_lists.WI` in the bundle, and the card says so for Wisconsin. The 135 entries I had missed are in now: question 18.
-- Lists on a schedule: `docs/story/DEVPOST.md`, "What's next". No botanist: `data/research/methods-note.md:59`.
+- Lists on a schedule: not built. The write-up says I still have to read them again (`docs/story/DEVPOST.md`, "Honest limits"). No botanist: `data/research/methods-note.md:59`.
 - "Can't tell" on 84 of 100 real shop titles, and no error rate on whole shop pages: question 2.
 - Report emails: 3 states so far (`lib/offices.ts:7`). Everywhere else you add the address.
 - Two ideas from experts aren't built: treating knotweeds as one group, and checking the states next door (`docs/story/DEVPOST.md`, "Not in the app yet").
@@ -179,12 +179,12 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Say:** "No. 457 is how many plants are listed noxious or invasive on at least one of four lists. 268 are on a law list: California's own or the federal one. The other 189 have no line of their own on a law list. They're on a council's invasive plant list or the state's own weed ratings, and neither of those is a law. That's why I say 'listed noxious or invasive' and not 'banned', and the card tells you which kind of list it is."
 
 **Proof**
-- The split is in the write-up: `docs/story/DEVPOST.md:24`. The count comes from the bundle: distinct plants with a CA or US row (`docs/story/NUMBERS.md`, the recount's "California" line).
+- The split is in the write-up: `docs/story/DEVPOST.md`, "The problem". The count comes from the bundle: distinct plants with a CA or US row (`docs/story/NUMBERS.md`, the recount's "California" line).
 - For 4 of the 189, a law list has a line for the species or the whole genus, so the card shows that law list: Scotch thistle, spotted knapweed, Dalmatian toadflax (as subspecies *dalmatica*) and Egyptian broomrape. `tests/california-count.test.ts` lists them.
 - 35 of the 189 are there only because of the state's own weed ratings: question 22.
 - 76 more plants are only named on a watch list, and I don't count them: question 21.
 - The words the card uses: `lib/copy.ts:10` (law list), `lib/copy.ts:13` (advice, not a law).
-- The "some" in my tagline is 3 plants on California's own noxious weed list, all sold as seed (`docs/story/DEVPOST.md:25`).
+- The "some" in my tagline is 3 plants on California's own noxious weed list, all sold as seed (`docs/story/DEVPOST.md`, the last row of the results table; /data names the three).
 
 **Don't say:** "457 plants are banned in California."
 
@@ -196,7 +196,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 **Proof**
 - The counts: `public/data/audit-public.json`, `counts.open_and_sale_ban_in_force` 6, `counts.page_confirms_species` 74, `counts.sellers_read` 6.
-- Shop by shop: `public/data/audit-by-shop.json`. The limits are written out in `docs/story/DEVPOST.md:156`.
+- Shop by shop: `public/data/audit-by-shop.json`. The limits are written out on /audit and in short in `docs/story/DEVPOST.md`, "Honest limits".
 - The plants were Italian arum, butterfly bush and Scotch broom. The states were California, Oregon and Washington (same audit file, `headline_sentences`).
 - 22 more listings were open only where the plant is listed but its sale isn't banned today (18 are in New Jersey, where a ban starts in 2030), or where that variety is exempt. 4 more I couldn't settle. I don't count any of those (`counts.open_and_sale_not_banned_or_exempt`, `counts.open_but_cant_tell`).
 
@@ -209,8 +209,8 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Say:** "Because the app only says 'banned' when it has the quoted line loaded, and for California it doesn't yet. So it says 'On California's noxious weed list', which is true but weaker. In the audit, the state's selling rule was read for each open listing. California's bars selling its noxious weeds as nursery stock, and those Scotch brooms were sold as plants. What I couldn't settle is whether that rule covers seed."
 
 **Proof**
-- California's rule is 3 CCR 3060.3, quoted and linked in `docs/story/DEVPOST.md:199`. The seed question is in `docs/story/DEVPOST.md:210`.
-- Claude read the selling rules for the audit, from official pages (`docs/story/DEVPOST.md:198`). `data/research/CODEBOOK.md:146` says the rule wasn't checked there. That line is about the separate four-state data.
+- California's rule is 3 CCR 3060.3, linked on /data. The seed question is there too, and in the last row of the results table in `docs/story/DEVPOST.md`.
+- Claude read the selling rules for the audit, from official pages (`docs/story/DEVPOST.md`, "How I built it", Shop audit). `data/research/CODEBOOK.md:146` says the rule wasn't checked there. That line is about the separate four-state data.
 - Test: "Scotch broom: on the CA, OR and WA noxious lists, never 'banned from sale' (no quoted sale line)", `tests/live.test.ts:38`.
 - The rule that needs a quote: `lib/schema.ts:39`, `lib/copy.ts:92`.
 
@@ -223,7 +223,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Say:** "Good lookups exist. RISCC has a viewer: you pick a plant, and it lists the states and Canadian provinces that regulate it. The Regulated Plants Database covers 13 countries and blocs. But you have to leave the shop page and look it up there. Mine works on the shop page, right where you're about to buy. For 13 states so far, the card shows the state's own words about sales right there. Then it helps you swap in a native plant, when I have one, or report the listing if the plant is on a law list, except New Jersey's for now. RISCC links a sheet with the states' wording too, and its view is wider: it shows all the states at once, and mine checks one state at a time."
 
 **Proof**
-- Both are named and linked in the write-up: `docs/story/DEVPOST.md:75`. Claude opened [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/) and the [Regulated Plants Database's method page](https://regulatedplants.unu.edu/method/) ("13 countries and blocs") on Dec 23, 2026. RISCC's page also links [a sheet](https://docs.google.com/spreadsheets/d/1XdmtsDxd4A3fURZixemEsAvCmYQ8_XM9d10WezWCWlg/edit) with the states' own wording, including the Pennsylvania line my card quotes. My 13 states are listed under question 1.
+- RISCC's viewer is named and linked in the write-up (`docs/story/DEVPOST.md`, "The problem"). The database isn't in it any more. Claude opened [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/) and the [Regulated Plants Database's method page](https://regulatedplants.unu.edu/method/) ("13 countries and blocs") on Dec 23, 2026. RISCC's page also links [a sheet](https://docs.google.com/spreadsheets/d/1XdmtsDxd4A3fURZixemEsAvCmYQ8_XM9d10WezWCWlg/edit) with the states' own wording, including the Pennsylvania line my card quotes. My 13 states are listed under question 1.
 - Works on the page: `extension/src/content.ts:59`. Swaps and reports: `lib/actions.ts:30`, `lib/actions.ts:81`, `extension/src/content.ts:143`.
 
 **Don't say:** "first", "only" or "nobody else does this". I can't prove any of those. Don't say RISCC leaves out the states' wording, either: it has it. Dr. Bradley also told me about a state-by-state database (`docs/FEEDBACK.md`), so experts already use tools like these.
@@ -247,7 +247,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Say:** "A lot of the building. Claude Code wrote most of the code from my plans, and Codex wrote some scripts and reviewed changes. I designed the app and chose the rules, like only saying 'banned' when I can quote the line. AI also did most of the reading for my shop data, and I say so there. But when you check a plant, no AI runs. It's plain code and lists, and it links the source for each list that names your plant."
 
 **Proof**
-- Who did what: `docs/story/DEVPOST.md:134`. No AI in the app or extension: `docs/story/DEVPOST.md:128`.
+- Who did what, and no AI in the app or extension: `docs/story/DEVPOST.md`, "How AI helped".
 - One function decides every verdict, from the lists: `lib/verdict.ts:30`.
 - The listing data: "An AI did most of the reading", `data/research/CODEBOOK.md:5`.
 - AI wrote the answers for the 100 real shop titles too: `scripts/benchmark/shop-titles/README.md:6`.
@@ -279,7 +279,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 - One you can try: type saltcedar and pick North Dakota. Before the fix the app said "Not on any list". Now it says "On North Dakota's noxious weed list".
 - The bundle's rows carry `source_url`, `as_of` and `read_on`. 2,320 of the rows have no printed date, and the card says "no date printed" for those (`lib/copy.ts:100`).
 - The card prints each source with its date: `extension/src/content.ts:258`.
-- Re-reading on a schedule is still a plan: `docs/story/DEVPOST.md:261`.
+- Re-reading on a schedule isn't built. The write-up says I still have to read the lists again: `docs/story/DEVPOST.md`, "Honest limits".
 - Arizona and Massachusetts: their own sites turned my reader away, so I left their state lists out instead of using a copy I couldn't check (`data/state-lists.json:523`, `data/state-lists.json:535`).
 
 **If they push:** A review already caught one big gap, in Minnesota. That's question 7.
@@ -293,7 +293,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Proof**
 - First commit: Dec 20 2026, 11:09 AM PT (`git log --reverse`).
 - The start time, and no code before it: `docs/RULES.md:4`, `docs/RULES.md:6`. The prep notes, which say no code existed yet: `docs/PREP.md:1`.
-- The write-up says the same: `docs/story/DEVPOST.md:106`, `docs/story/DEVPOST.md:108`.
+- The write-up says the same: `docs/story/DEVPOST.md`, "How I built it", the paragraph that starts "Before Dec 20".
 
 ---
 

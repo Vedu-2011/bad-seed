@@ -242,8 +242,8 @@ site needs step 5. The Mac mini is not logged in to Vercel.
    open, and the extension zip downloads.
 7. Release MAIN LOCK.
 
-Three pictures in `docs/story/DEVPOST.md` load from main on GitHub: `docs/screenshots/080/2-card-pennsylvania.jpg`,
-`3-fix-my-cart.jpg` and `4-accuracy-test.jpg`. They work only after step 5, and only while the repo is public.
+One picture in `docs/story/DEVPOST.md` loads from main on GitHub: `docs/screenshots/080/2-card-pennsylvania.jpg`.
+It works only after step 5, and only while the repo is public.
 
 ## If something goes wrong
 
