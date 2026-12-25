@@ -73,6 +73,17 @@ it("the extension doesn't call it a white one of the listed plant either", () =>
   for (const title of ["White Crown Vetch", "White Crown-Vetch"]) expect(onPage(title), title).toBe("");
 });
 
+describe("a bare word USDA prints beside a wild cross only", () => {
+  it("is the crop GRIN gives it to, or no plant at all", () => {
+    expect(matchName("Apple", site).proposed_name).toBe("Malus pumila");
+    for (const word of ["Chestnut", "Agave", "Bauhinia"]) expect(matchName(word, site).usda_symbol, word).toBeNull();
+  });
+  it("stays the cross when GRIN uses the word for it too", () => {
+    expect(matchName("Lemon", site).proposed_name).toBe("Citrus ×limon");
+    expect(matchName("Petunia", site).proposed_name).toBe("Petunia ×atkinsiana");
+  });
+});
+
 describe("goods sold by weight", () => {
   it("dried herbs are not a plant for sale, seeds by the pound are", () => {
     expect(pasted("Catnip Bulk 1 lb")).toEqual([""]);
