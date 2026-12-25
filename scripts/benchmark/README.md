@@ -21,7 +21,7 @@ To check the scorer itself: `cd scripts/benchmark && python3 -B -m unittest`.
 - `baseline-set1.json`: its result on set 1, from Dec 20 2026 (12 right, 0 wrong, 88 "Can't tell"). The names file had 5,981 rows then.
 - `app-names.mjs`: runs the site's name reader in the format the scorer wants.
 - `results-app-set1.json` and `results-app-dev.json`: the OLD site reader, before it was rewritten on Dec 23 2026 (set 1: 27 right, 9 wrong,
-  64 "Can't tell"). The reader on the site now is in `public/benchmark/app-heldout.json` (set 1: 64, 14, 22) and `app-dev.json`.
+  64 "Can't tell"). The reader on the site now is in `public/benchmark/app-heldout.json` (set 1: 66, 17, 17) and `app-dev.json`.
 - `test_score.py`: tests for the scorer.
 - `ranges.py`: 95% ranges for a score, counted title by title and plant by plant. Run it like `score.py`.
 - `ranges-audit-set1.json`: its result for the shop audit's reader on set 1 (Dec 23 2026, AI off).

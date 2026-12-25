@@ -5,7 +5,7 @@ hash in `manifest.json` before any reader was run on the titles. The result is i
 
 **The answers are AI labels.** No botanist checked them.
 
-## The result
+## The first result, all 100 titles
 One run on December 23, 2026, on reader commit `eac9168`. Ranges are 95%.
 
 | Reader | Right | Wrong | Can't tell |
@@ -32,6 +32,25 @@ I wrote this part before I changed any code on this branch (December 24, 2026).
 - **This is the second time the locked half is scored.** An earlier try at the same change was scored on it on December 23 and never merged: the paste box went
   from 6 right and 0 wrong to 14 right and 2 wrong. Nobody read the titles, but I know what kind the 2 mistakes were: one named the wrong
   subspecies or variety of the right species, and one named the wrong species of the right genus. So this is a weaker test than titles nobody has scored.
+
+### The result
+One run on December 24, 2026 (6:18 PM Pacific, which the file shows as 02:18 UTC on the 25th). The reader was committed first (`bd7dadc`). Ranges are 95%. Saved in
+`public/benchmark/shop-titles-halves.json` as `held_out_2`.
+
+| Locked 50 | Right | Wrong | Can't tell |
+|---|---|---|---|
+| Paste box, before (`001220f`) | 6 (6–24%) | 0 (0–7%) | 44 |
+| Paste box, now | 18 (24–50%) | 2 (1–13%) | 30 |
+| Extension, title only, before | 6 (6–24%) | 0 (0–7%) | 44 |
+| Extension, title only, now | 12 (14–37%) | 2 (1–13%) | 36 |
+
+- 4 of the 50 name no single plant, so "Can't tell" is the right answer for them.
+- No title that was right before is wrong or lost now. The 2 wrong ones were "Can't tell" before. They are the same 2 titles in both readers.
+- After the score was saved I opened those 2 titles and no others. One is the right plant under another scientific name. The other is the right species with
+  a variety name that the answer doesn't have. They count as wrong. In all 50 states and D.C. the app's verdict is the same with the answer's name.
+- On the half I worked on, the paste box went from 9 right, 1 wrong to 22 right, 0 wrong, and the extension from 8 and 1 to 19 and 0. That half is
+  not a fair test, because I tuned on it.
+- I changed nothing in the reader after this score.
 
 ## The titles
 - They come from product lists that 8 U.S. shops publish. I saved those lists on December 23, 2026, for the shop research, after reading each

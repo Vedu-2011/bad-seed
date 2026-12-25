@@ -120,6 +120,7 @@ export default function Method() {
         ))}
       </table>
       <p>This is the second time I scored that half. The first was for an earlier try I never used, and from it I knew what kind of mistakes to expect, but not the titles. So it's a weaker test than titles nobody has scored. {shut.titles_that_name_no_single_plant} of the {shut.titles} don't name one plant, so “Can't tell” is right for those.</p>
+      <p>After the score was saved, I opened the {shut.paste_box.after.wrong} wrong titles. One is the right plant under another scientific name. The other is the right species, but the reader named a variety the answer doesn't have. Both still count as wrong. Neither one changes what the app tells you in any state.</p>
       <p><strong>Made-up titles:</strong></p>
       <table className={s.scores}>
         <thead><tr><th scope="col">Titles</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">Can't tell</th></tr></thead>
