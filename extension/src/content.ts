@@ -20,14 +20,14 @@ const PICKER = pickerStates(offeredStates(bundle.entries, (e) => !isSeedOnly(e))
 const STATES = PICKER.map(([s]) => s);
 const CARD_ID = "bad-seed-card";
 
-// Bad Seed's own colors (docs/DESIGN.md): paper, ink and field green; orange only for a plant a law lists (a light tint when it depends
+// Bad Seed's own colors (docs/DESIGN.md): paper, ink and field green; red only for a plant a law lists (a light tint when it depends
 // on the variety or has conditions), soft yellow only for advice.
 // The fonts are the site's own where the page has them, and the closest ones on the computer everywhere else.
 const TEXT = "'Hanken Grotesk','Avenir Next',ui-sans-serif,system-ui,sans-serif";
-const DISPLAY = "'Bricolage Grotesque','Avenir Next Condensed','Arial Narrow',ui-sans-serif,sans-serif";
+const DISPLAY = "Anton,Impact,'Arial Narrow',ui-sans-serif,sans-serif";
 const TONE: Record<string, string> = {
-  bad: "background:#FF5A36;color:#14180F", warn: "background:#FFB49F;color:#14180F", info: "background:#F0D27A;color:#14180F",
-  ok: "background:#E6DDBC;color:#14180F", na: "background:#E6DDBC;color:#14180F",
+  bad: "background:#D03D25;color:#FFFFFF", warn: "background:#FFB49F;color:#14180F", info: "background:#FBE6A6;color:#6B4B00",
+  ok: "background:#E1EEE3;color:#1D5A34", na: "background:#E6DDBC;color:#14180F",
 };
 const STATE_ID = "bad-seed-state";
 const BTN = `min-height:44px;margin:8px 8px 0 0;padding:8px 12px;border:0;border-radius:8px;background:#0C2A1B;color:#F1EBD2;font:700 14px/1.2 ${TEXT};cursor:pointer`;
@@ -216,7 +216,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
   const close = el("button", "Close", BTN_ALT);
   close.setAttribute("type", "button");
   close.addEventListener("click", () => { card.remove(); makeRoom(false); });
-  const brand = el("div", "Bad Seed" + (bundle.is_sample ? " (SAMPLE data)" : ""), `font:800 19px/1.2 ${DISPLAY};font-stretch:75%;letter-spacing:-.01em;color:#14180F`);
+  const brand = el("div", "Bad Seed" + (bundle.is_sample ? " (SAMPLE data)" : ""), `font:400 21px/1.2 ${DISPLAY};letter-spacing:.2px;color:#14180F`);
   if (phone) {
     const head = el("div", "", HEAD);
     const size = el("button", "Show more", BTN_ALT);

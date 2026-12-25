@@ -7,7 +7,7 @@
   /* greens from deep to light, cream, white panels, gold */
   --field-1:#0D2C1E; --field-2:#123A28; --field-3:#1C4A31; --field-4:#2F6A45;
   --paper:#F6EFDC; --paper-2:#E6DDBC; --tint:#F3ECD9; --panel:#FFFFFF; --ink:#14180F; --mut:#4D5E53;
-  --gold:#F2C230; --flag:#FF5A36; --advice:#F0D27A;
+  --gold:#F2C230; --flag:#D03D25; --advice:#FBE6A6; --advice-ink:#6B4B00; --clear:#E1EEE3; --clear-ink:#1D5A34;
   --lift:0 30px 60px -35px rgb(18 58 40 / .45);
   --ease:cubic-bezier(.23,1,.32,1);
   --display:Anton,Impact,sans-serif;

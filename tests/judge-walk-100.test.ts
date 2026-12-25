@@ -11,10 +11,10 @@ describe("one look for an answer, on the site and in the extension card", () => 
   const lum = (hex: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const contrast = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
   it("uses the site's own colors for each kind of answer", () => {
-    for (const [tone, name] of [["bad", "flag"], ["info", "advice"], ["ok", "paper-2"], ["na", "paper-2"]]) {
-      expect(card).toContain(`${tone}: "background:${token(name)};color:${token("ink")}"`);
-      expect(site).toContain(`.${tone} { background: var(--${name}, ${token(name)}); color: var(--ink, ${token("ink")}); }`);
-      expect(contrast(token(name), token("ink"))).toBeGreaterThanOrEqual(4.5);
+    for (const [tone, name, ink] of [["bad", "flag", "panel"], ["info", "advice", "advice-ink"], ["ok", "clear", "clear-ink"], ["na", "paper-2", "ink"]]) {
+      expect(card).toContain(`${tone}: "background:${token(name)};color:${token(ink)}"`);
+      expect(site).toContain(`.${tone} { background: var(--${name}, ${token(name)}); color: var(--${ink}, ${token(ink)}); }`);
+      expect(contrast(token(name), token(ink))).toBeGreaterThanOrEqual(4.5);
     }
   });
   it("a list with conditions is a light tint of the law color, never the advice color", () => {
