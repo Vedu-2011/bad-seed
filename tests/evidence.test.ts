@@ -7,9 +7,9 @@ const doc = fs.readFileSync("docs/biodiscovery/ECOLOGY-EVIDENCE.md", "utf8").rep
 const page = fs.readFileSync("app/method/page.tsx", "utf8");
 
 describe("the studies on /method", () => {
-  it("has 4 to 8 sources, each with its own link", () => {
+  it("has 4 to 10 sources, each with its own link", () => {
     expect(EVIDENCE.length).toBeGreaterThanOrEqual(4);
-    expect(EVIDENCE.length).toBeLessThanOrEqual(8);
+    expect(EVIDENCE.length).toBeLessThanOrEqual(10);
     expect(new Set(EVIDENCE.map((e) => e.url)).size).toBe(EVIDENCE.length);
     for (const e of EVIDENCE) expect(e.url).toMatch(/^https:\/\/(doi\.org|www\.aphis\.usda\.gov|www\.dnr\.state\.mn\.us)\//);
   });
@@ -26,6 +26,16 @@ describe("the studies on /method", () => {
     }
     expect(doc).toContain("Dec 24 2026");
     expect(EVIDENCE_OPENED).toBe("2026-12-24");
+  });
+  it("the page counts the studies right, and says how many come from one group", () => {
+    const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+    const studies = EVIDENCE.filter((e) => e.url.startsWith("https://doi.org/"));
+    const oneGroup = studies.filter((e) => /Bradley|^Beaury/.test(e.who));
+    expect(page.toLowerCase()).toContain(`${words[oneGroup.length]} of the ${words[studies.length]} studies come from one research group`);
+  });
+  it("only sources I read in full, or partly, claim it, and the notes list the ones read as abstracts", () => {
+    expect(EVIDENCE.filter((e) => e.read.startsWith("abstract only")).map((e) => e.id)).toEqual(["establishment", "state-rules", "online-trade"]);
+    expect(doc).toContain("I read only the abstracts of 3, 5 and 6");
   });
   it("the page shows them and says what nobody has shown", () => {
     expect(page).toContain('id="evidence"');

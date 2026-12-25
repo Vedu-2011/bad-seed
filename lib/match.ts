@@ -3,7 +3,7 @@ import { cleanPlantName, commaKey, normalizeKey, turnComma, type NameCheck } fro
 import { isSeedOnly } from "./copy";
 import SHARED from "./shared-names.json";
 import { DEFAULT_CULTIVARS, findCultivar, type CultivarData } from "./cultivars";
-import { isShopWord, isSlip, meansOtherAfter, meansOtherBefore, NOT_PLANT_WORD, plainPacket, slipsOf, SEPARATOR, titlePieces, trimShopWords, withoutAuthorMarks, withoutOldNames } from "./title";
+import { isShopWord, isSlip, meansOtherAfter, meansOtherBefore, NOT_PLANT_WORD, plainPacket, SEPARATOR, shareASlip, titlePieces, trimShopWords, withoutAuthorMarks, withoutOldNames } from "./title";
 import { COLOR, buildShopIndex, fitsShortLatin, readShopTitle, shopIndexFromTable, shopTable, wholeName, type Meaning, type ShopIndex, type ShopNames, type ShopTable, withNextWord } from "./shopnames";
 
 type How = "exact" | "synonym";
@@ -217,6 +217,20 @@ export function spacedTwins(taxon: Taxon, input: string, index: NameIndex): stri
 const kinCache = new WeakMap<NameIndex, Map<string, string[]>>();
 const genusOf = (taxon: Taxon): string => taxon.accepted_name.split(" ")[0];
 
+const generaCache = new WeakMap<NameIndex, Map<string, { taxon: Taxon; at: number }[]>>();
+/** Every plant of these genera, in the index's own order. */
+function plantsInGenera(genera: Set<string>, index: NameIndex): Taxon[] {
+  const byGenus = generaCache.get(index) ?? new Map<string, { taxon: Taxon; at: number }[]>();
+  if (!generaCache.has(index)) {
+    for (const [at, taxon] of [...index.bySymbol.values()].entries()) {
+      const list = byGenus.get(genusOf(taxon));
+      if (list) list.push({ taxon, at }); else byGenus.set(genusOf(taxon), [{ taxon, at }]);
+    }
+    generaCache.set(index, byGenus);
+  }
+  return [...genera].flatMap((g) => byGenus.get(g) ?? []).sort((a, b) => a.at - b.at).map((x) => x.taxon);
+}
+
 /** Plants in the same genera as the ones a shared name fits, whose own common name ends with that name ("yellow flag iris" for "iris"). */
 function kinOfKey(key: string, candidates: string[], index: NameIndex): string[] {
   const cache = kinCache.get(index) ?? new Map<string, string[]>();
@@ -224,9 +238,9 @@ function kinOfKey(key: string, candidates: string[], index: NameIndex): string[]
   const cached = cache.get(key);
   if (cached) return cached;
   const genera = new Set(candidates.flatMap((s) => { const t = index.bySymbol.get(s); return t ? [genusOf(t)] : []; }));
-  const kin = [...index.bySymbol.values()]
+  const kin = plantsInGenera(genera, index)
     // A whole genus stays out: lists describe one in a sentence ("Salt cedar (tamarisk)"), and its line would speak for species this state doesn't list.
-    .filter((t) => t.accepted_name.includes(" ") && genera.has(genusOf(t)) && !candidates.includes(t.usda_symbol) && t.common_names.some((c) => normalizeKey(c).endsWith(` ${key}`)))
+    .filter((t) => t.accepted_name.includes(" ") && !candidates.includes(t.usda_symbol) && t.common_names.some((c) => normalizeKey(c).endsWith(` ${key}`)))
     .map((t) => t.usda_symbol);
   cache.set(key, kin);
   return kin;
@@ -270,13 +284,16 @@ function distance(a: string, b: string, max: number): number {
   return prev[b.length];
 }
 
+/** A slip in a short word is rarely in its first letter: "weed" is not "reed", and a cart's "price" is not "rice". */
+const SHORT_NAME = 6;
 /** The one listed-plant name a typo is closest to (1 letter off for short names, 2 for longer ones). Ties → none. */
 export function suggestName(key: string, index: NameIndex): string | undefined {
   if (key.length < 4) return undefined;
-  const max = key.length <= 6 ? 1 : MAX_SUGGEST_DISTANCE;
+  const max = key.length <= SHORT_NAME ? 1 : MAX_SUGGEST_DISTANCE;
   let best = max + 1;
   let found: string[] = [];
   for (const n of index.listedNames) {
+    if (key.length <= SHORT_NAME && key[0] !== n.key[0]) continue;
     const d = distance(key, n.key, Math.min(max, best));
     if (d === 0) return undefined; // it matched something, so this is not a typo
     if (d < best) { best = d; found = [n.shown]; } else if (d === best && d <= max) found.push(n.shown);
@@ -370,6 +387,7 @@ function belowSpecies(text: string, words: string[], index: NameIndex): BelowSpe
   return key ? { key, own: words[2], rest: cleanPlantName(text.replace(QUOTE_MARK, " ")).split(" ").slice(3).join(" "), typed: words[2] } : null;
 }
 
+export const NOT_FOUND = "I couldn't find a plant with that name in my data.";
 /** Letters without a space for longer than any plant word: nothing to read, and slow to try. */
 const NO_WORD = /\p{L}{80}/u;
 const FROM_SEED = /\bseed(?:s|lings?)?\b/i;
@@ -407,8 +425,7 @@ function maybeHybrid(m: NameMatch, index: NameIndex): NameMatch | null {
 
 /** The one question that settles a Can't tell. */
 export const ASK_NAME = "What scientific name is on the tag or the page? Type that one to check it.";
-const NOT_FOUND = `I couldn't find a plant with that name in my data. ${ASK_NAME}`;
-const notFound = (input: string): NameMatch => ({ input_text: input, proposed_name: "", usda_symbol: null, how: "none", confidence_note: NOT_FOUND });
+const notFound = (input: string): NameMatch => ({ input_text: input, proposed_name: "", usda_symbol: null, how: "none", confidence_note: `${NOT_FOUND} ${ASK_NAME}` });
 
 const HAND_SHARED = new Map(SHARED.shared.flatMap(({ names, symbols }) => names.map((n): [string, string[]] => [normalizeKey(n), symbols])));
 function readName(input: string, index: NameIndex, opts: ReadOptions): NameMatch {
@@ -445,7 +462,7 @@ function readName(input: string, index: NameIndex, opts: ReadOptions): NameMatch
   const suggestion = opts.suggest === false ? undefined : suggestName(normalizeKey(input.replace(QUOTED, " ")), index);
   return {
     input_text: input, proposed_name: "", usda_symbol: null, how: "none",
-    confidence_note: suggestion ? `I couldn't find a plant with that name in my data. Did you mean “${suggestion}”?` : NOT_FOUND,
+    confidence_note: suggestion ? `${NOT_FOUND} Did you mean “${suggestion}”?` : notFound(input).confidence_note,
     ...(suggestion ? { suggestion } : {}),
   };
 }
@@ -919,14 +936,14 @@ function withTies(taxa: Taxon[], named: NameOnly[], other: NameOnly[]): NameOnly
   }
   const out = new Map(named.map((p) => [p[0], p]));
   for (const [genus, words] of missing) {
-    const fixed = new Set([...known.get(genus)!].flatMap((w) => [...slipsOf(w)]));
-    const slips = new Map([...words.keys()].map((w) => [w, slipsOf(w)]));
+    const fixable = [...known.get(genus)!];
+    const left = new Set(words.keys());
     for (let grew = true; grew; ) {
       grew = false;
-      for (const [word, typos] of slips) {
-        if (![...typos].some((typed) => fixed.has(typed))) continue;
-        slips.delete(word);
-        typos.forEach((typed) => fixed.add(typed));
+      for (const word of left) {
+        if (!fixable.some((other) => shareASlip(word, other))) continue;
+        left.delete(word);
+        fixable.push(word);
         grew = true;
         for (const { plant: [sym, accepted], name } of words.get(word)!) {
           const [, , synonyms, commons] = out.get(sym) ?? [sym, accepted, [], []];
@@ -992,6 +1009,7 @@ export function nameCheckFor(index: NameIndex): NameCheck {
   return {
     near: (text) => !!suggestName(normalizeKey(text), index) || [text, `${text}s`].some((t) => index.shop && wholeName(t.trim().split(/\s+/), index.shop)), // "Lamb's Ear" is lamb's-ears
     isName: (text) => { const m = matchName(text, index, { suggest: false }); return !!(m.usda_symbol && !m.variety_text) || !!m.candidates?.length || (!!index.shop && !!wholeName(text.trim().split(/\s+/), index.shop)); },
+    exact: (text) => { const r = lookup(normalizeKey(text), index); return !!r.hit || r.many; },
     knownCultivar: (symbol, text) => !!findCultivar(index.cultivars, symbol, text),
     commaName: (parts) => index.commaNames.get(commaKey(parts)) ?? [],
     part: (text) => {

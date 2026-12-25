@@ -19,9 +19,11 @@ const ISO = /\b(\d{4}-\d{2}-\d{2})\b/g;
 const ENDS = /^Comes off the list (\d{4}-\d{2}-\d{2})$/;
 const STARTS = /^(.+?) from (\d{4}-\d{2}-\d{2})$/;
 
+/** Made once: building a date formatter is slow, and every check asks for today. */
+const PACIFIC_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" });
 /** Today in Pacific time as YYYY-MM-DD (the event runs on Pacific time). */
 export function todayISO(now: Date = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  return PACIFIC_DAY.format(now);
 }
 
 export function datesOf(e: ListEntry): RowDates {

@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { loadBundle, loadIndex } from "../lib/data";
 import { compactBundle, expandBundle } from "../lib/ext-bundle";
 import { indexFor, matchName, extensionNames, type NameIndex, type NameOnly } from "../lib/match";
-import type { DataBundle } from "../lib/schema";
+import type { DataBundle, NameMatch } from "../lib/schema";
 import { verdictFor } from "../lib/verdict";
 import { shop } from "./shop-names";
 
@@ -20,6 +20,10 @@ beforeAll(() => {
   extIndex = indexFor(ext);
   names = [...new Set([...site.taxa.flatMap((t) => [t.accepted_name, ...t.synonyms, ...t.common_names]), ...other.flatMap(([, name, old, common]) => [name, ...old, ...common])])];
 }, 60_000);
+
+/** What each reader makes of every name, read once: two tests go through all 80,000. */
+let reads: { name: string; onSite: NameMatch; inExt: NameMatch }[] | undefined;
+const allReads = () => (reads ??= names.map((name) => ({ name, onSite: matchName(name, siteIndex, { suggest: false }), inExt: matchName(name, extIndex, { suggest: false }) })));
 
 const inExt = (name: string, state: string) => verdictFor(name, state, ext, extIndex).rung;
 const onSite = (name: string, state: string) => verdictFor(name, state, site, siteIndex).rung;
@@ -46,7 +50,7 @@ describe("the extension reads names like the site", () => {
     expect(matchName(name, extIndex, { suggest: false }).usda_symbol).toBe(m.usda_symbol);
   });
   it("no USDA name with an origin word in front is \"Can't tell\" in the extension when the site knows it", () => {
-    expect(names.filter((n) => matchName(n, extIndex, { suggest: false }).near && matchName(n, siteIndex, { suggest: false }).usda_symbol)).toEqual([]);
+    expect(allReads().filter((r) => r.inExt.near && r.onSite.usda_symbol).map((r) => r.name)).toEqual([]);
   }, 60_000);
 
   it("every USDA name gets the same answer in every state that lists the plant or a relative", () => {
@@ -56,8 +60,7 @@ describe("the extension reads names like the site", () => {
     const states = new Map<string, Set<string>>();
     for (const e of site.entries) for (const k of [words(e.usda_symbol).join(" "), words(e.usda_symbol).slice(0, 2).join(" ")]) states.set(k, (states.get(k) ?? new Set()).add(e.state === "US" ? "CA" : e.state));
     const bad: string[] = [];
-    for (const name of names) {
-      const [m, n] = [matchName(name, siteIndex, { suggest: false }), matchName(name, extIndex, { suggest: false })];
+    for (const { name, onSite: m, inExt: n } of allReads()) {
       const [a, b] = [m.usda_symbol, n.usda_symbol];
       if (a === b && m.variety_text === n.variety_text && m.cultivar_text === n.cultivar_text) continue;
       const near = new Set([a, b].flatMap((s) => (s ? [words(s)[0], words(s).slice(0, 2).join(" ")] : [])).flatMap((k) => [...(states.get(k) ?? [])]));

@@ -13,13 +13,27 @@ Updated Wed Dec 23 2026 (ck1 job 500, on top of ck2 job 200). Nothing here has b
   84 "Can't tell"). `/audit` says 5 of the 6 finds were sold out and shows the count without the biggest shop. `/data` quotes California's rule.
 - **Fix on `/method` before the deploy:** it says the paste box and the extension "have no clean score yet". They have one now, the real-title
   score in `public/benchmark/shop-titles.json`. That page is ck1's, so I left it.
-- **main today:** `af8dcb0` (merged and live since the last list: the live home says 517 and `/data` opens). It is an ancestor of next, so this is
-  a fast-forward.
+- **main today:** `e50bbf0`, live since Dec 24 (the home page says 457). next is the same commit. These ids change when the history is cleaned.
 - **Preview:** https://next--bad-seed-previews.netlify.app (made before job 500, so it doesn't show the new reader)
 - **Merging still needs Vedhanth to say "merge".**
 
 `ck2-mobile`, `ck2-judge-bundle` and `shipped-reader` are now in next. Not in next: `ck8-store` (ck8), `ck3-research-3`
 and `ck3-titles-test` (ck3). The name reader has changed since `eac9168` (new plant names, ck7 030; quantities and bare names, ck8 710), so the real-title score describes the older one. If next gets any more code, run the gate again.
+
+## Gate, run for mb5 job 800 (branch rc-dec24: join-dec24, the two slow checks made fast, and clear answers for pasted text)
+
+Release steps and undo for this one are in [RELEASE-RC.md](RELEASE-RC.md). Use those, not the older "Merge and deploy" steps below.
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| Extension build, typecheck, `next build` | PASS | |
+| Tests | PASS | 1,117 of 1,117 tests, 47 files, on the MacBook. The 2 checks that ran out of time in the job 800 table below now take 0.07 s (limit 5 s) and 4.4 s (limit 120 s). No limit was raised and no case was dropped |
+| Page walk, phone and laptop | PASS | 0 problems, 0 console errors. Laptop home page 1.6 to 1.9 s alone, 2.2 s once with other checks running |
+| Phone flows, 320 to 820 | PASS | Every stop clean at all six sizes |
+| Extension from the zip, headless Chromium | PASS | 8 demo listings and the popup |
+| Fresh Claude reviewer | DONE | Found a run of dashes that could hang the page, names that lost their answer with shop words after them, and a listed plant hidden behind another on the same line. Fixed, with tests. The last fix was checked by comparing answers, not reviewed again |
+
+Not run for this one: the new times on the Mac mini, axe, the extension's real toolbar button in a headed browser, the real-title test, Codex review.
 
 ## Gate, run for ck8 job 800 (branch join-dec24: fable-crackle, fable-impact and fable-science joined on next e50bbf0)
 

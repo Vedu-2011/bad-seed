@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadBundle, loadIndex } from "@/lib/data";
+import { pageMeta } from "@/lib/site";
 import { stateName } from "@/lib/states";
 import { currentRows, todayISO } from "@/lib/dates";
 import { hasUsdaPage, usdaUrl } from "@/lib/actions";
@@ -10,10 +11,17 @@ import type { Taxon } from "@/lib/schema";
 import s from "@/components/verdict/verdict.module.css";
 
 const titleFor = (t: Taxon) => t.common_names[0] ? t.common_names[0].charAt(0).toUpperCase() + t.common_names[0].slice(1) : t.accepted_name;
+/** Different plants can share a common name, so the page title has the scientific one too. */
+const tabTitleFor = (t: Taxon) => t.common_names[0] ? `${titleFor(t)} (${t.accepted_name})` : t.accepted_name;
 
 export async function generateMetadata({ params }: { params: Promise<{ symbol: string }> }) {
   const taxon = loadIndex().bySymbol.get((await params).symbol);
-  return taxon ? { title: `${titleFor(taxon)} — Bad Seed`, description: `Which state and federal plant lists name ${taxon.accepted_name}, if any, with sources.` } : {};
+  if (!taxon) return {};
+  return pageMeta({
+    path: `/plant/${taxon.usda_symbol}`,
+    title: `${tabTitleFor(taxon)} — Bad Seed`,
+    description: `The state and federal lists I read that name ${taxon.accepted_name} itself, with sources. Lists that name its whole genus are not shown here.`,
+  });
 }
 
 export default async function Plant({ params }: { params: Promise<{ symbol: string }> }) {
@@ -36,7 +44,7 @@ export default async function Plant({ params }: { params: Promise<{ symbol: stri
         : <p>{entries.length === 1 ? "1 list names it" : `${entries.length} list rows name it`}, in {states.size === 1 ? "1 place" : `${states.size} places`} (the federal list counts as one).</p>}
       <p>Lists that name a whole group, like a genus, show on your check, not here.</p>
       <ul className={`${s.rows} ${s.onField}`}>{entries.map((e, i) => <EntryRow e={e} key={i} />)}</ul>
-      <p><Link className={s.tap} href="/">Check a list</Link></p>
+      <p><a className={s.tap} href="/#my-list">Check a list</a></p>
     </>
   );
 }

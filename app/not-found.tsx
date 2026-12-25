@@ -10,7 +10,7 @@ export default function NotFound() {
       <h1>Nothing is planted here</h1>
       <p className="lead">I don't have a page at this address. It may be old, or have a typo in it. You can still check a plant, or see the card work on a made-up shop.</p>
       <p className="row">
-        <a className="btn" href="/#check">Check a plant list</a>
+        <a className="btn" href="/#my-list">Check a plant list</a>
         <a className="btn alt" href="/demo-shop">Try the demo shop</a>
       </p>
     </>

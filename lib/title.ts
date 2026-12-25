@@ -112,3 +112,21 @@ const WILDFLOWER_SEED = /\s+(?:native )?wildflower(?= seeds?\s*$)/i;
 const GRASS_TWICE = /(\b(?:fescue|wild ?rye|bluestem|timothy|[a-z]{3,}grass))\s+(?:native )?grass(?= seeds?\s*$)/i;
 /** A seed packet's title without how the seed was treated and without "Wildflower" or a second "Grass": "Tall Fescue Grass Seed - Coated" → "Tall Fescue Seed". */
 export const plainPacket = (text: string): string => text.replace(SEED_TREATED, "$1").replace(WILDFLOWER_SEED, "").replace(GRASS_TWICE, "$1");
+
+/** How many letters one word has that the other doesn't, wherever they are: "hallii" and "hillii" → 2. */
+function letterGap(a: string, b: string): number {
+  const count = new Map<string, number>();
+  for (const c of a) count.set(c, (count.get(c) ?? 0) + 1);
+  for (const c of b) count.set(c, (count.get(c) ?? 0) - 1);
+  return [...count.values()].reduce((sum, n) => sum + Math.abs(n), 0);
+}
+
+/**
+ * True when one misspelling could be a slip of either word. A slip keeps the first letter and adds or drops at most one letter, so two
+ * words that share one are at most two letters apart. That quick look comes first: writing out every slip of every word took seconds.
+ */
+export function shareASlip(a: string, b: string): boolean {
+  if (a[0] !== b[0] || Math.abs(a.length - b.length) > 2 || letterGap(a, b) > 2) return false;
+  const slips = slipsOf(a);
+  return [...slipsOf(b)].some((typed) => slips.has(typed));
+}

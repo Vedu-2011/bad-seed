@@ -1,9 +1,11 @@
+import { pageMeta } from "@/lib/site";
 import Link from "next/link";
 import { loadStates } from "@/lib/data";
-import { checkList, MAX_LINES } from "@/lib/check";
-import { replaceItem } from "@/lib/clean";
+import { checkList } from "@/lib/check";
+import { replacerFor } from "@/lib/clean";
 import { loadIndex } from "@/lib/data";
 import { nameCheckFor } from "@/lib/match";
+import { pastedLines, readableList } from "@/lib/typed";
 import { pickerStates, stateName } from "@/lib/states";
 import { VerdictCard } from "@/components/verdict/VerdictCard";
 import { FixMyCart } from "@/components/actions/FixMyCart";
@@ -11,41 +13,50 @@ import { StatePicker } from "@/components/verdict/StatePicker";
 import { PreloadFonts } from "@/components/design/PreloadFonts";
 import s from "@/components/verdict/verdict.module.css";
 
-export const metadata = { title: "Your plant check — Bad Seed" };
+// The list is in the address, so a shared link should not end up in a search engine.
+export const metadata = {
+  ...pageMeta({ path: "/result", title: "Your plant check — Bad Seed", description: "A pasted plant list, up to 50 plants at a time, checked against one state's noxious and invasive lists, with the source for every match." }),
+  robots: { index: false },
+};
 
-export default async function Result({ searchParams }: { searchParams: Promise<{ state?: string; list?: string }> }) {
+export default async function Result({ searchParams }: { searchParams: Promise<{ state?: string; list?: string; pasted?: string }> }) {
   const sp = await searchParams;
-  const list = typeof sp.list === "string" ? sp.list : "";
+  const sent = typeof sp.list === "string" ? sp.list : "";
+  const { list, pasted: cut } = readableList(sent);
   // One name check for the whole request: the retry links below reuse the answers the list check already found.
   const nameCheck = nameCheckFor(loadIndex());
   const r = checkList(list, typeof sp.state === "string" ? sp.state : undefined, nameCheck);
+  // Set when the list was too long to send whole and only its start arrived.
+  const pasted = pastedLines(sp.pasted, sent.split("\n").length) ?? cut;
   const name = r.invalid ? "" : stateName(r.state);
   // Every state + DC, so a shopper can always recover from a bad link; states with no lists of their own are labelled.
   const states = Object.fromEntries(pickerStates(loadStates()));
+  const replace = replacerFor(list, nameCheck);
   /** The same check, with item number `at` swapped for another name. */
   const recheckFor = (at: number) => (replacement: string) => {
-    return `/result?${new URLSearchParams({ state: r.state, list: replaceItem(list, at, replacement, nameCheck) }).toString()}`;
+    return `/result?${new URLSearchParams({ state: r.state, list: replace(at, replacement), ...(pasted ? { pasted: String(pasted) } : {}) }).toString()}`;
   };
   return (
     <>
       <PreloadFonts />
       <h1>{r.invalid ? "Pick your state" : `Your plants in ${name}`}</h1>
       {r.notice && <p className={s.missing} role="status">{r.notice}</p>}
-      {(r.total > 0 || r.invalid) && <StatePicker state={r.state || "CA"} list={list} states={states} />}
+      {(r.total > 0 || r.invalid) && <StatePicker state={r.state || "CA"} list={list} states={states} pasted={pasted} />}
       {r.missing.map((m, i) => <p className={s.missing} key={i}>{m}</p>)}
       {r.total === 0 && !r.invalid && (
         <section className={s.panel}>
           <h2>I didn't see any plants</h2>
           <p>Paste one plant name per line, like “Burning bush” or “Scotch broom 1 gal.”</p>
-          <p><Link className={s.tap} href="/">Go back and paste a list</Link></p>
+          <p><a className={s.tap} href="/#my-list">Go back and paste a list</a></p>
         </section>
       )}
-      {r.capped && <p className={s.missing}>You pasted {r.total} plants. I checked the first {MAX_LINES}. Check the rest in a second batch.</p>}
+      {pasted === "more" && !r.invalid && <p className={s.missing}>Your list was too long to read in one go, so I only checked the start of it. Check the rest in a second batch.</p>}
+      {(r.capped || pasted) && pasted !== "more" && !r.invalid && <p className={s.missing}>You pasted {(pasted ?? r.total).toLocaleString("en-US")} {pasted ? "lines" : "plants"}. I checked the first {r.items.length}{pasted ? " plants" : ""}. Check the rest in a second batch.</p>}
       <FixMyCart cart={r.cart} />
       {r.items.map(({ v, swaps, draft }, i) => (
         <VerdictCard key={i} v={v} swaps={swaps} draft={draft} missing={r.missing} recheck={recheckFor(i)} />
       ))}
-      <p><Link className={s.tap} href="/">Check another list</Link> · <Link className={s.tap} href="/method">How I decide</Link></p>
+      <p><a className={s.tap} href="/#my-list">Check another list</a> · <Link className={s.tap} href="/method">How I decide</Link></p>
     </>
   );
 }

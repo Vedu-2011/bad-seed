@@ -1,8 +1,13 @@
+import { pageMeta } from "@/lib/site";
 import { AUDIT } from "@/lib/audit";
 import { formatAsOf } from "@/lib/copy";
 import css from "./audit.module.css";
 
-export const metadata = { title: "Shop audit — Bad Seed" };
+export const metadata = pageMeta({
+  path: "/audit",
+  title: "Shop audit — Bad Seed",
+  description: `${AUDIT.found} of ${AUDIT.of} plant listings I read leave open a state that bans selling the plant. How I checked, and what it can't show.`,
+});
 
 /** A date like 2026-12-20 stays on one line; the words do not change. */
 const wholeDates = (t: string) => t.split(/(\d{4}-\d{2}-\d{2})/).map((x, i) => (i % 2 ? <span key={i} className={css.date}>{x}</span> : x));

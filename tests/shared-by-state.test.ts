@@ -206,7 +206,8 @@ describe("a shared name also offers same-genus plants whose name ends with it", 
   it("for every shared name and state, no listed same-genus plant with that name is left out without saying so", async () => {
     const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
     const genus = (name: string) => name.split(" ")[0];
-    const taxa = [...index.bySymbol.values()];
+    // Species and below only: a whole genus is never added (see the test above). Grouped once, so each name reads only its own genera.
+    const byGenus = Map.groupBy([...index.bySymbol.values()].filter((t) => t.accepted_name.includes(" ")), (t) => genus(t.accepted_name));
     const hidden: string[] = [];
     for (const [key, hits] of index.byKey) {
       if (hits.length < 2) continue;
@@ -214,8 +215,7 @@ describe("a shared name also offers same-genus plants whose name ends with it", 
       if (m.usda_symbol || !m.candidates?.length) continue;
       await breathe();
       const genera = new Set(m.candidates.map((s) => genus(index.bySymbol.get(s)!.accepted_name)));
-      // Species and below only: a whole genus is never added (see the next test).
-      const kin = taxa.filter((t) => t.accepted_name.includes(" ") && genera.has(genus(t.accepted_name)) && t.common_names.some((c) => norm(c).endsWith(` ${key}`)));
+      const kin = [...genera].flatMap((g) => byGenus.get(g) ?? []).filter((t) => t.common_names.some((c) => norm(c).endsWith(` ${key}`)));
       if (!kin.length) continue;
       for (const state of states) {
         const listed = kin.filter((t) => rungOf(t.usda_symbol, state) !== "NL");

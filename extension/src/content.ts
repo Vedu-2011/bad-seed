@@ -4,7 +4,7 @@
  */
 import { labelledName, readPage, type PageRead } from "../../lib/pagename";
 import { verdictFor, rowsFor } from "../../lib/verdict";
-import { RUNG_ICON, dateWords, entryWords, isSeedOnly, missingWords, shownLimits, toneOf } from "../../lib/copy";
+import { RUNG_ICON, dateWords, entryWords, isSeedOnly, missingFor, missingWords, shownLimits, toneOf } from "../../lib/copy";
 import { chipWords } from "../../lib/dates";
 import { indexFor } from "../../lib/match";
 import { fixCart, reportDraft, swapsFor, mailtoFor, hasUsdaPage, usdaUrl, type SwapPick } from "../../lib/actions";
@@ -67,8 +67,8 @@ function signals() {
 
 async function savedState(): Promise<string> {
   const store = chromeApi()?.storage?.local;
-  const saved = store ? await store.get("state") : {};
-  const s: string = saved?.state ?? (document.documentElement.dataset.badSeedState || "CA");
+  // The page's own note counts only on my demo shop, where there is no extension storage. A real shop doesn't get to pick your state.
+  const s: string = store ? (await store.get("state"))?.state : document.documentElement.dataset.badSeedState || "CA";
   return STATES.includes(s) ? s : "CA";
 }
 async function saveState(s: string) {
@@ -215,7 +215,7 @@ function buildCard({ name, from, disagree }: PageRead, state: string, listing: s
   card.setAttribute("aria-label", "Bad Seed check");
   const close = el("button", "Close", BTN_ALT);
   close.setAttribute("type", "button");
-  close.addEventListener("click", () => { card.remove(); makeRoom(false); });
+  close.addEventListener("click", () => { takeOff(card); makeRoom(false); });
   const brand = el("div", "Bad Seed" + (bundle.is_sample ? " (SAMPLE data)" : ""), `font:800 19px/1.2 ${DISPLAY};font-stretch:75%;letter-spacing:-.01em;color:#14180F`);
   if (phone) {
     const head = el("div", "", HEAD);
@@ -260,7 +260,7 @@ function buildCard({ name, from, disagree }: PageRead, state: string, listing: s
     row.append(src);
     card.append(row);
   }
-  if (v.rung === "NL" || v.rung === "ADV") for (const m of bundle.missing_lists?.[state] ?? []) card.append(el("div", missingWords(state, m), SMALL));
+  if (v.rung === "NL" || v.rung === "ADV") for (const m of missingFor(bundle, state)) card.append(el("div", missingWords(state, m), SMALL));
   const listed = new Set(rowsFor(bundle, state).map((e) => e.usda_symbol));
   const swaps = swapsFor(v, swapsByState[state], index.bySymbol, listed);
   if (swaps.length) toggle(card, "Fix my cart", () => fixPanel(v, swaps));
@@ -269,7 +269,7 @@ function buildCard({ name, from, disagree }: PageRead, state: string, listing: s
   card.append(statePicker(state, async (s) => {
     await saveState(s);
     const wasOpen = card.querySelector(`#${SIZE_ID}`)?.getAttribute("aria-expanded") === "true";
-    card.remove();
+    takeOff(card);
     const next = show({ name, from, disagree }, s, listing);
     if (wasOpen) (next.querySelector(`#${SIZE_ID}`) as HTMLElement | null)?.click(); // an open sheet stays open
     (next.querySelector(`#${STATE_ID}`) as HTMLElement | null)?.focus({ preventScroll: true }); // the same picker, so a keyboard keeps its place and the answer stays in view
@@ -283,9 +283,32 @@ function buildCard({ name, from, disagree }: PageRead, state: string, listing: s
   return card;
 }
 
+/** What the page can see of the card on a real shop: an empty box, kept clear of the page's own styles. */
+const HOST = "all:initial;position:fixed;z-index:2147483647";
+const hosts = new WeakMap<HTMLElement, HTMLElement>();
+/**
+ * On a shop page the card sits in a closed shadow root, so the shop's scripts can't reach the parts of the card: the state picker, the
+ * report draft, the buttons. It is not a secret box. A page can still search or select the text on screen, so the privacy page says so.
+ * The demo shop runs this file as a normal script on my own page, so there it stays a plain part of the page.
+ */
+function putOn(card: HTMLElement): void {
+  if (!chromeApi()?.storage?.local) { document.body.append(card); return; }
+  const host = el("div", "", HOST);
+  host.id = CARD_ID; // the popup takes the card off by this id
+  card.removeAttribute("id");
+  host.attachShadow({ mode: "closed" }).append(card);
+  // From outside, a key pressed in the draft looks like a key pressed on the page, so it would set off the shop's one-key shortcuts.
+  for (const type of ["keydown", "keypress", "keyup"]) host.addEventListener(type, (e) => e.stopPropagation());
+  hosts.set(card, host);
+  document.body.append(host);
+}
+function takeOff(card: HTMLElement): void {
+  (hosts.get(card) ?? card).remove();
+}
+
 function show(read: PageRead, state: string, listing: string): HTMLElement {
   const card = buildCard(read, state, listing);
-  document.body.append(card);
+  putOn(card);
   makeRoom(isPhone());
   return card;
 }

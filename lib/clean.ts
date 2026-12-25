@@ -1,7 +1,9 @@
+import { asksAbout, isLink, joinedItems, nameIn } from "./typed";
+
 /** Strip sizes, pot sizes, prices and pack counts from a shop line. Pure, shared by the site and the extension. */
 const NOISE: RegExp[] = [
   /\$\s?\d[\d,]*(\.\d+)?/g,
-  /\b\d+(\.\d+)?\s?(gal(lon)?s?\.?|qt(?!y)\.?|quarts?|oz\.?|ft\.?|feet|foot|inch(es)?|in\.?|cm|"|')/gi,
+  /\b\d+(\.\d+)?\s?(?:(?:gal(?:lon)?s?|qt|quarts?|oz|ft|feet|foot|inch(?:es)?|in|cm)(?:(?![a-z])\.?|(?=(?:pot|container)s?\b))|"|')/gi, // "3 in" and "3inPot", not the start of "3 Indigo bush"
   /#\s?\d+\s*(container|pot)?/gi,
   /\bpack of \d+\b/gi,
   /\b(in an? )?(pots?|containers?)\b/gi,
@@ -40,6 +42,8 @@ export interface NameCheck {
   isName?(text: string): boolean;
   /** True when the text is a known cultivar of this plant (lib/cultivars.json), in any letter case, quoted or not. */
   knownCultivar?(symbol: string, text: string): boolean;
+  /** True when the text is a name in the data as it stands, for finding names inside a sentence. */
+  exact?(text: string): boolean;
 }
 
 /** Quoted words in a line: a cultivar ('Fine Line') or, sometimes, a plant name ("Burning Bush"). */
@@ -246,7 +250,7 @@ function isSeedAndVariety(parts: string[], check: NameCheck): boolean {
  * comma name or another plant on the line is never hidden (codex review 050 rounds 3–6). A second quoted plant name after
  * the same item is its own item. Without a NameCheck (no data loaded), shop lines stay whole and other lines split, as before.
  */
-function readLine(raw: string, check?: NameCheck): { items: LineItem[] } {
+function readCommas(raw: string, check?: NameCheck): { items: LineItem[] } {
   // A price is noise, and its commas ($1,299.00) are not item breaks (codex review 050 round 7).
   const line = raw.replace(PRICE, " ");
   if (!line.includes(",")) return { items: [{ text: raw }] };
@@ -298,6 +302,16 @@ function readLine(raw: string, check?: NameCheck): { items: LineItem[] } {
   return { items };
 }
 
+/** Web tags copied along with a name: "<b>English ivy</b>". */
+const TAG = /<\/?[a-z][^<>]*>/gi;
+/** A line's items: commas first, then "and", "&", ";" and "/" between plants. A question or a web link stays whole. */
+function readLine(line: string, check?: NameCheck): { items: LineItem[] } {
+  const raw = line.replace(TAG, " ").replace(/&(?:amp;)+/gi, "&").replace(/&nbsp;/gi, " ");
+  if (asksAbout(raw, check) || isLink(raw)) return { items: [{ text: raw }] };
+  const shopTitle = SHOP_TITLE.test(raw);
+  return { items: readCommas(raw, check).items.flatMap((i) => (i.readings ? [i] : joinedItems(i.text, cleanPlantName, shopTitle, check).map((text) => ({ text })))) };
+}
+
 export function itemsOfLine(line: string, check?: NameCheck): string[] {
   return readLine(line, check).items.map((i) => i.text);
 }
@@ -316,14 +330,16 @@ function rawOf(item: string, line: string): string {
   return [item.replace(/[\s,]+$/, ""), ...lost].join(", ").replace(/\s+/g, " ").trim();
 }
 
-/** An item's words without its commas. A name written back to front ("Fern, Asparagus, 3 gal.") is turned around first. */
+/** An item's words without its commas. A name written back to front ("1. Fern, Asparagus, 3 gal.") is turned around first, without its list number. */
 const titleText = (item: string, check?: NameCheck): string =>
-  (check && item.includes(",") && turnComma(item, check.part, (parts) => check.commaName(parts).length > 0)) || cleanPlantName(item);
+  (check && item.includes(",") && turnComma(item.split(",").map((p) => nameIn(cleanPlantName(p))).join(","), check.part, (parts) => check.commaName(parts).length > 0)) || cleanPlantName(item);
+/** An item's plant name. A link is kept as pasted, because cleaning would take it apart. An item that reads two ways is never turned around. */
+const itemName = (item: string, check?: NameCheck, twoWays = false): string => (isLink(item) ? item.trim() : nameIn(titleText(item, twoWays ? undefined : check), check));
 
 export function listItems(text: string, max = 50, check?: NameCheck): ListItem[] {
   return text
     .split(/\r?\n/)
-    .flatMap((line) => readLine(line, check).items.map((i): ListItem => ({ ...i, text: titleText(i.text, !i.readings ? check : undefined), ...(i.readings ? { raw: rawOf(i.text, line) } : {}) })))
+    .flatMap((line) => readLine(line, check).items.map((i): ListItem => ({ ...i, text: itemName(i.text, check, !!i.readings), ...(i.readings ? { raw: rawOf(i.text, line) } : {}) })))
     .filter((i) => i.text.length > 0)
     .slice(0, max);
 }
@@ -342,10 +358,20 @@ const SHOP_BITS = NOISE.slice(0, 7); // price, size, #N, pack of N, pots, N-pack
 const shopBits = (line: string): string[] => SHOP_BITS.flatMap((re) => line.match(re) ?? []).map((x) => x.trim()).filter(Boolean);
 
 export function replaceItem(text: string, at: number, replacement: string, check?: NameCheck): string {
-  let n = 0;
-  return text.split(/\r?\n/).map((line) => {
-    const parts = itemsOfLine(line, check);
-    const places = parts.map((p) => (cleanPlantName(p).length > 0 ? n++ : -1));
+  return replacerFor(text, check)(at, replacement);
+}
+
+/** replaceItem for many swaps of one paste. The paste is read once, on the first swap, not again for every link on the page. */
+export function replacerFor(text: string, check?: NameCheck): (at: number, replacement: string) => string {
+  let read: { line: string; parts: string[]; places: number[] }[] | undefined;
+  const readAll = () => {
+    let n = 0;
+    return text.split(/\r?\n/).map((line) => {
+      const parts = itemsOfLine(line, check);
+      return { line, parts, places: parts.map((p) => (itemName(p, check).length > 0 ? n++ : -1)) };
+    });
+  };
+  return (at, replacement) => (read ??= readAll()).map(({ line, parts, places }) => {
     if (!places.includes(at)) return line;
     if (parts.length === 1) return replacement;
     // Each item of the line goes on its own line, so the items around the one replaced keep their answers (codex review 050 round 6).

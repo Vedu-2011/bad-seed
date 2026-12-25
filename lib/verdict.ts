@@ -64,7 +64,7 @@ export function verdictForReadings(input: string, readings: TwoReadings, state: 
 
 /** Which rows a state's verdicts use: its own lists plus the federal list. */
 export function rowsFor(bundle: DataBundle, state: string): ListEntry[] {
-  return bundle.entries.filter((e) => e.state === state || e.state === "US");
+  return rowsInState(bundle.entries, state);
 }
 
 /** Dr. Samuel Chan (Oregon State Sea Grant), Dec 20 2026: lists only work as one layer; they can't catch hitchhikers. */
@@ -182,25 +182,47 @@ function rowsInState(entries: ListEntry[], state: string): ListEntry[] {
   return rows;
 }
 
+/** Where each plant's rows sit in `rows`, so one check doesn't read every row of a state. Places keep the rows in the lists' own order. */
+interface RowPlaces { rows: ListEntry[]; bySymbol: Map<string, number[]>; below: Map<string, number[]> }
+const rowPlaces = new WeakMap<DataBundle, Map<string, RowPlaces>>();
+/** `below` holds, for every shorter form of a row's plant name ("pueraria montana"), the rows for a kind of it ("pueraria montana var. lobata"). */
+function placesFor(bundle: DataBundle, state: string): RowPlaces {
+  const byState = rowPlaces.get(bundle) ?? new Map<string, RowPlaces>();
+  rowPlaces.set(bundle, byState);
+  const known = byState.get(state);
+  if (known) return known;
+  const { nameOf } = relativesFor(bundle);
+  const out: RowPlaces = { rows: rowsInState(bundle.entries, state), bySymbol: new Map(), below: new Map() };
+  const put = (map: Map<string, number[]>, key: string, at: number) => { const list = map.get(key); if (list) list.push(at); else map.set(key, [at]); };
+  out.rows.forEach((e, at) => {
+    put(out.bySymbol, e.usda_symbol, at);
+    const name = (nameOf.get(e.usda_symbol) ?? "").toLowerCase();
+    for (let i = name.indexOf(" "); i >= 0; i = name.indexOf(" ", i + 1)) put(out.below, name.slice(0, i), at);
+  });
+  byState.set(state, out);
+  return out;
+}
+
 function allRowsForPlant(symbol: string, name: string, state: string, bundle: DataBundle, today: string): ListEntry[] {
   const rel = relativesFor(bundle);
   const lower = name.toLowerCase();
   const parts = lower.split(/\s+/);
   // A row whose "comes off the list" day has passed no longer counts.
-  const entries = rowsInState(bundle.entries, state);
+  const { rows: entries, bySymbol, below } = placesFor(bundle, state);
+  const rowsOf = (symbols: Iterable<string>): ListEntry[] => [...symbols].flatMap((s) => bySymbol.get(s) ?? []).sort((a, b) => a - b).map((at) => entries[at]);
   const listed = (e: ListEntry) => stillListed(e, today);
   // For a variety, its species' rows count in full.
   const species = new Set(parts.length > 2 ? rel.byName.get(parts.slice(0, 2).join(" ")) ?? [] : []);
   const own = new Set([symbol, ...species]);
-  const rows = entries.filter((e) => own.has(e.usda_symbol) && listed(e));
+  const rows = rowsOf(own).filter(listed);
   // A list may name a whole genus (Tamarix spp.); only those rows carry down to a species.
   const genusName = name.split(/\s+/)[0];
   const genusSyms = new Set(parts.length > 1 ? (rel.byName.get(parts[0]) ?? []).filter((g) => !own.has(g)) : []);
-  const fromGenus = entries
-    .filter((e) => genusSyms.has(e.usda_symbol) && listed(e))
+  const fromGenus = rowsOf(genusSyms)
+    .filter(listed)
     .flatMap((e) => genusRowFor(e, genusName, name) ?? []);
-  const kids = entries
-    .filter((e) => !own.has(e.usda_symbol) && !genusSyms.has(e.usda_symbol) && listed(e) && (rel.nameOf.get(e.usda_symbol) ?? "").toLowerCase().startsWith(`${lower} `))
+  const kids = (below.get(lower) ?? []).map((at) => entries[at])
+    .filter((e) => !own.has(e.usda_symbol) && !genusSyms.has(e.usda_symbol) && listed(e))
     .map((e): ListEntry => ({
       ...e, variety_only: true,
       limits: [...(e.limits ?? []), `This row names ${rel.nameOf.get(e.usda_symbol)}, one kind of ${name}.`],

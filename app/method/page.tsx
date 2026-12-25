@@ -1,9 +1,10 @@
+import { pageMeta } from "@/lib/site";
 import { loadBundle } from "@/lib/data";
 import { countStates, offeredStates, stateName } from "@/lib/states";
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { HACCP_URL, ISCC_URL, formatAsOf, readWords } from "@/lib/copy";
+import { HACCP_URL, ISCC_URL, formatAsOf, missingFor, missingWhy, readWords } from "@/lib/copy";
 import { CULTIVAR_LINE } from "@/lib/cultivars";
 import { todayISO } from "@/lib/dates";
 import { caLawSplit, coverageFor, splitFor } from "@/lib/stats";
@@ -57,7 +58,11 @@ function aiEffect(rules: Score, ai: Score) {
   return { right, wrong, words: right === 0 && wrong === 0 ? "No change." : `${right} more right, ${wrong} more wrong.` };
 }
 
-export const metadata = { title: "How Bad Seed decides" };
+export const metadata = pageMeta({
+  path: "/method",
+  title: "How Bad Seed decides",
+  description: "Where the plant lists come from, how a name is matched, how often the check was right in my tests, and what it can miss.",
+});
 
 export default function Method() {
   const b = loadBundle();
@@ -73,7 +78,7 @@ export default function Method() {
   const real = loadRealTitles();
   const shut = loadShutHalf();
   const [onSet1, onSet2] = [aiEffect(bench, v1Ai), aiEffect(sealedRules, sealedAi)];
-  const missing = Object.entries(b.missing_lists ?? {}).sort(([a], [c]) => stateName(a).localeCompare(stateName(c)));
+  const missing = Object.keys(b.missing_lists ?? {}).map((st) => [st, missingFor(b, st)] as const).filter(([, ms]) => ms.length > 0).sort(([a], [c]) => stateName(a).localeCompare(stateName(c)));
   const coverage = coverageFor(b, todayISO());
   const split = splitFor(b, "CA", todayISO());
   const caSplit = caLawSplit(b, todayISO());
@@ -101,6 +106,15 @@ export default function Method() {
         <li><strong>Named varieties</strong>: {CULTIVAR_LINE} Some law lists leave varieties out without naming them, like Wisconsin's burning bush. If your listing names a variety one of those lists may leave out, I say “Depends on the variety”. I keep a short list of official cultivar assessments. None of the ones I have shows a cultivar is sterile and easy to tell apart, so right now a variety I know, or one your listing puts in quotes, gets its plant's answer, unless the list leaves it out. If a trade name is new to me, I check the plant type in the title instead, and say “Depends on the variety” when a law list names that plant.</li>
         <li><strong>Named exemptions</strong>: if a list exempts a variety by name, like Pennsylvania's ‘Fine Line’ buckthorn, and your listing names it, that row doesn't count.</li>
       </ul>
+
+      <h2 id="count">Where the {split.own + split.federalOnly} comes from</h2>
+      <p>The home page counts the plants on a noxious or invasive plant list in California:</p>
+      <div className={s.count}>
+        <p><strong>{split.own}</strong> <span>are on California's own lists.</span></p>
+        <p><strong>+ {split.federalOnly}</strong> <span>more count because of the federal list.</span></p>
+        <p className={s.total}><strong>{split.own + split.federalOnly}</strong> <span>in all.</span></p>
+      </div>
+      <p>I left out {split.watchOnly} plants that are only named on a watch list. <a href="/#my-list">Not in California? Pick your state</a>.</p>
 
       <h2 id="accuracy">How often I read the name right</h2>
       <p>Two programs read plant names here. One is in the paste box and the extension, the parts you use. The other did my shop audit. I tested both on made-up shop titles, {appSet1.paste_box.total} in each set. I also tested the paste box and the extension on {real.app_reader.total} real ones.</p>
@@ -170,18 +184,18 @@ export default function Method() {
       {EXPERTS.map((x) => <ExpertBlock key={x.id} x={x} />)}
 
       <h2 id="evidence">What studies say about invasive plants for sale</h2>
-      <p>I didn't run these studies. I opened each one on {formatAsOf(EVIDENCE_OPENED)} and wrote one line on what it found and one on what it doesn't show.</p>
+      <p>I didn't run these studies. Claude opened each one for me on {formatAsOf(EVIDENCE_OPENED)} and wrote one line on what it found and one on what it doesn't show.</p>
       {EVIDENCE.map((e) => (
         <section key={e.id} className={s.expert} aria-labelledby={`evidence-${e.id}`}>
           <h3 id={`evidence-${e.id}`}>{e.who}</h3>
-          <p className={s.who}>{e.where}. I read: {e.read}.</p>
+          <p className={s.who}>{e.where}. What was read: {e.read}.</p>
           <p>{e.shows}</p>
           <p><strong>What it doesn't show:</strong> {e.notShown}</p>
           <p><a className={s.tap} href={e.url} target="_blank" rel="noreferrer">Open the source</a></p>
         </section>
       ))}
-      <p><strong>Why the listing is the place to check.</strong> Many listed plants are still for sale, and the rules change at each state line. Minnesota says most online sellers of species that could be invasive there are out of state. The shop page is where you pick the plant. Some shop pages say which states they won't ship to: {AUDIT.withStateList} of the {AUDIT.of} I read for <a href="/audit">my shop check</a> did. I didn't find a study that checked this. Bad Seed reads the plant's name there and checks it against your state's lists.</p>
-      <p><strong>What nobody has shown yet.</strong> None of these tested a warning on an online shop page, and I haven't measured whether Bad Seed changes what anyone buys. None shows that a sale caused an invasion. The first four come from one research group, so they aren't four separate checks.</p>
+      <p><strong>Why the listing is the place to check.</strong> Many listed plants are still for sale, and the rules change at each state line. Minnesota says most online sellers of species that could be invasive there are out of state. The shop page is where you pick the plant. Some shop pages say which states they won't ship to: {AUDIT.withStateList} of the {AUDIT.of} I read for <a href="/audit">my shop check</a> did. Those were six shops I picked, so don't read that as normal: the first study found shipping limits on only 16% of the nursery offers it found on Google, and a warning that the plant is a problem on 4%. That study includes plants no state regulates, so the counts aren't like for like. Bad Seed reads the plant's name there and checks it against your state's lists.</p>
+      <p><strong>What nobody has shown yet.</strong> None of these tested a warning on an online shop page, and I haven't measured whether Bad Seed changes what anyone buys. None shows that a sale caused an invasion. Four of the eight studies come from one research group, so they aren't four separate checks. The Québec study, from another group, only partly backs the idea that wider sales help a plant grow wild.</p>
 
       <h2 id="sources">Sources</h2>
       <p>{b.entries.length.toLocaleString("en-US")} list rows from {lists} lists: the federal noxious weed list (7 CFR 360.200) and lists for {countStates(states).replace(/\.$/, "")}. Each row comes from the law, a state page, or the page of the council or group that keeps the list. It keeps its link, the date the list prints, and the day I read it. {undated.toLocaleString("en-US")} rows come from lists that print no date, so those say “no date printed” and the day I read them. Every answer that a list flags shows its row with that link and those dates. “Not on any list” and “Can't tell” answers have no row to show. Lists checked {readWords(b.entries, b.as_of)}. On Dec 23, 2026 Claude compared what I first read from the lists with the app's rows and found at least 135 entries, from 43 of the lists, that had never made it in. They are in now. In the lists I loaded, two things can still be missing: the 41 plants that join Wisconsin's list on January 1, 2027, and any plant my first read of a list skipped. So the app can still miss a listed plant, or say it is only on an advice list when a law list names it too.</p>
@@ -201,7 +215,7 @@ export default function Method() {
 
       <h2>Lists I don't have yet</h2>
       {missing.length === 0 ? <p>None.</p> : (
-        <ul>{missing.map(([st, ms]) => <li key={st}>{stateName(st)}: {ms.map((m) => `${m.kind === "water" ? "separate list of prohibited water plants" : m.kind === "invasive" ? "invasive council list" : "noxious weed list"} (${m.status.toLowerCase()})`).join("; ")}</li>)}</ul>
+        <ul>{missing.map(([st, ms]) => <li key={st}>{stateName(st)}: {ms.map((m) => `${m.kind === "water" ? "separate list of prohibited water plants" : m.kind === "invasive" ? "invasive council list" : "noxious weed list"}${m.status === "Partly loaded" ? " (I only have part of it)" : missingWhy(m.status) ? ` (${missingWhy(m.status)})` : ""}`).join("; ")}</li>)}</ul>
       )}
 
       <h2>Native swaps</h2>
