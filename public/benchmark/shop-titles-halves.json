@@ -3,11 +3,11 @@
   "set_sha256": "fc106d0ad611e8a115aedb54fd04aa92f3d0bd739c28b297e54b2260484a1891",
   "split": "split.json (seeded, by genus, made before any tuning)",
   "answers_written_by": "AI labels: two AI labelers who worked apart and a third AI that settled the rest. No botanist checked them.",
-  "note": "The reader was tuned on the tune half, so only the held_out half is a fair test.",
+  "note": "The reader was tuned on the tune half. held_out is the score of an earlier try that was never merged (December 23). held_out_2 is the same 50 titles, scored once more for the reader in this repo. The kinds of mistakes in the first score were known by then, the titles were not.",
   "tune": {
-    "scored_at_utc": "2026-12-24T06:23:11+00:00",
-    "before_commit": "470ea6be78be616e5b1535f5babf2ccde4b43b5b",
-    "after_commit": "a0cfbbe558723873055ead1d3ff2faf342993838",
+    "scored_at_utc": "2026-12-25T01:20:12+00:00",
+    "before_commit": "001220f39dae952ae6f0b689b7b17e8c8fb660f0",
+    "after_commit": "fd529b8261379248bb6b33edfe6930997bc3bd45",
     "titles": 50,
     "titles_that_name_no_single_plant": 7,
     "paste_box": {
@@ -43,41 +43,41 @@
         }
       },
       "after": {
-        "right": 16,
-        "wrong": 1,
-        "cant_tell": 33,
+        "right": 22,
+        "wrong": 0,
+        "cant_tell": 28,
         "range_95": {
           "right": [
-            0.2076,
-            0.4581
+            0.3116,
+            0.5769
           ],
           "wrong": [
-            0.0035,
-            0.105
+            0.0,
+            0.0713
           ],
           "cant_tell": [
-            0.5215,
-            0.7756
+            0.4231,
+            0.6884
           ]
         },
         "by_group": {
           "any": {
-            "right": 6,
+            "right": 8,
             "wrong": 0,
-            "cant_tell": 19
+            "cant_tell": 17
           },
           "listed-search": {
-            "right": 10,
-            "wrong": 1,
-            "cant_tell": 14
+            "right": 14,
+            "wrong": 0,
+            "cant_tell": 11
           }
         }
       },
       "title_by_title": {
-        "cant_tell to cant_tell": 33,
-        "cant_tell to right": 7,
+        "cant_tell to cant_tell": 27,
+        "cant_tell to right": 13,
         "right to right": 9,
-        "wrong to wrong": 1
+        "wrong to cant_tell": 1
       }
     },
     "extension": {
@@ -113,41 +113,41 @@
         }
       },
       "after": {
-        "right": 14,
-        "wrong": 1,
-        "cant_tell": 35,
+        "right": 19,
+        "wrong": 0,
+        "cant_tell": 31,
         "range_95": {
           "right": [
-            0.1747,
-            0.4167
+            0.2586,
+            0.5185
           ],
           "wrong": [
-            0.0035,
-            0.105
+            0.0,
+            0.0713
           ],
           "cant_tell": [
-            0.5625,
-            0.809
+            0.4815,
+            0.7414
           ]
         },
         "by_group": {
           "any": {
-            "right": 4,
+            "right": 5,
             "wrong": 0,
-            "cant_tell": 21
+            "cant_tell": 20
           },
           "listed-search": {
-            "right": 10,
-            "wrong": 1,
-            "cant_tell": 14
+            "right": 14,
+            "wrong": 0,
+            "cant_tell": 11
           }
         }
       },
       "title_by_title": {
-        "cant_tell to cant_tell": 35,
-        "cant_tell to right": 6,
+        "cant_tell to cant_tell": 30,
+        "cant_tell to right": 11,
         "right to right": 8,
-        "wrong to wrong": 1
+        "wrong to cant_tell": 1
       }
     }
   },

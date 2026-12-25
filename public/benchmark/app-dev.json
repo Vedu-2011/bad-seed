@@ -23,12 +23,12 @@
     "precision": 1,
     "recall": 0.9777777777777777
   },
-  "reader_commit": "b28a2e463095d75fbec5a24253548f066b89ad9b",
+  "reader_commit": "fd529b8261379248bb6b33edfe6930997bc3bd45",
   "input_sha256": {
     "public-data/live/bundle.json": "9b096be8bdc8d43d1c4bd506ba16dbf0059fccd975dea7a729d7184556912c5e",
     "public-data/live/names_other.json": "9000defa656ead8f4dec50ca951c129922135838aee222d428f6ee3246a82e08",
     "public-data/live/shop_names.json": "1fc5a58d5e6fa5c199b377307cd83727b1beb1a4587a9642761b1ddf57743e7f",
     "scripts/benchmark/score.py": "4561f47ad352775198b56deca777e8b9836c8386fab10592c235a0970ce7cd3d"
   },
-  "completed_at_utc": "2026-12-25T00:10:58.401Z"
+  "completed_at_utc": "2026-12-25T01:18:59.898Z"
 }
