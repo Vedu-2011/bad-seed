@@ -40,3 +40,8 @@
 .count strong { text-align: right; font: 800 2.4rem/1 var(--display); font-stretch: 78%; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .count .total { border-radius: 8px; background: var(--field-3, #1A4C33); }
 .count .total strong { color: var(--gold, #F2C230); }
+
+/* The limits box sits on the tint the expert notes use. */
+.expert h2 { margin: 0 0 .4em; }
+.expert ul { margin: .5em 0 0; }
+.expert li { margin: .5em 0; }

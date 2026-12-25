@@ -13,11 +13,11 @@ I'm a high school student and I entered this on my own.
 
 Amy Morey, a research associate at the Minnesota Invasive Terrestrial Plants and Pest Center, wanted to see how easy it is to buy
 invasive plants online and have them shipped to Minnesota. About 80% of the invasive plants she and other researchers looked at
-could be bought online, including many that are regulated in Minnesota
+could be bought online, including many that are regulated in Minnesota. That 80% is the news story's number, not mine
 ([CBS Minnesota, Apr 24 2025](https://www.cbsnews.com/minnesota/news/dangers-buying-invasive-plants-online)).
 
 I checked the pages of 6 online plant shops on Dec 20, 2026. **Of the 74 listings that name a regulated plant, 6 didn't rule out a state
-where a ban on selling it was already in force.** But 5 of those 6 were sold out that day, so this shows which states the pages leave open,
+where a ban on selling it was already in force** (8.1%, 95% range 3.8 to 16.6%). But 5 of those 6 were sold out that day, so this shows which states the pages leave open,
 not what someone could have bought. Then I checked 19 online plant sellers against state lists:
 **6 of Minnesota's 62 listed plants, and 3 of California's 175, were for sale with shipping to the state that lists them.**
 
@@ -26,9 +26,9 @@ but the other 189 have no line of their own on one. The 175 is only California's
 plants on that list (joint-vetch, tree of heaven and Scotch broom), and all 3 were sold as seed.
 
 **It's hard to read a plant's name from a messy shop title.** On 100 real shop titles, the app's paste box got **15 right, 1 wrong and
-84 "Can't tell"** (one run; an AI wrote the answer key). On 100 made-up titles it got **64 right, 14 wrong and 22 "Can't tell"**. My shop audit's reader,
+84 "Can't tell"** (one run; an AI wrote the answer key). So it named a plant on 16% of them and was right on 15% (95% range 9 to 23%). On 100 made-up titles it got **64 right, 14 wrong and 22 "Can't tell"**. My shop audit's reader,
 a separate program, got 67 right, 15 wrong and 18 "Can't tell" on those, and just looking for the exact name got 12 right. On 200 more real titles
-the paste box got 39 right, but plain Claude got 171 right.
+the paste box got 39 right (20%, range 15 to 26%), but plain Claude got 171 right (86%, range 80 to 90%).
 
 ![The Bad Seed card on the made-up demo shop: tree of heaven is "Banned from sale in Pennsylvania", with the state's own words](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/080/2-card-pennsylvania.jpg)
 
@@ -136,21 +136,49 @@ say I read or checked a list or a shop page, a script, Claude or OpenAI Codex di
 scripts and tests. It also reviewed my changes, and the part that splits names at commas took 9 rounds.
 
 **Results**
-| Test | Right | Wrong | Can't tell |
-|---|---|---|---|
-| The app's paste box, 100 real shop titles (sealed until one run, AI-written answers) | **15** (9 to 23) | 1 (0 to 5) | 84 |
-| Shop audit's name reader, set 1: 100 made-up shop titles it never saw (first run, AI off) | **67** (57 to 75) | 15 (9 to 23) | 18 |
-| The app's paste box, same 100 made-up titles (not a clean test, see below) | **64** (54 to 73) | 14 (9 to 22) | 22 |
-| The app's extension, same 100 made-up titles (not a clean test either) | 59 (49 to 68) | 14 (9 to 22) | 27 |
-| Plain exact-name matching, same 100 titles | 12 (7 to 20) | 0 (0 to 4) | 88 |
-| Shop audit's name reader, set 2: 100 sealed titles nobody looked at while I built it (rules only) | **88** (80 to 93) | 0 (0 to 4) | 12 |
-| Shop audit (6 shops, read Dec 20 2026) | 6 of 74 listings (8.1%, range 3.8% to 16.6%) that name a regulated plant leave open a state where its sale ban was in force on Dec 20, 2026 (Italian arum, butterfly bush, Scotch broom; CA, OR, WA), at 3 of 6 shops | | |
 
-The numbers in brackets are 95% ranges (Wilson method). They show how much a score could change just because of which titles I used. They're
+| Test and reader | Right / wrong / can't tell | Named a plant | Right, of all titles | Right, when it named one |
+|---|---|---|---|---|
+| 100 real shop titles: Paste box | 15 / 1 / 84 | 16% (10 to 24) | 15% (9 to 23) | 94% (72 to 99) |
+| 100 real shop titles: Extension, title only | 14 / 1 / 85 | 15% (9 to 23) | 14% (9 to 22) | 93% (70 to 99) |
+| 100 real shop titles: Exact names only | 1 / 0 / 99 | 1% (0 to 5) | 1% (0 to 5) | 100% (21 to 100) |
+| 100 real shop titles: Paste box, the half picked for a listed plant | 13 / 1 / 36 | 28% (17 to 42) | 26% (16 to 40) | 93% (69 to 99) |
+| 100 real shop titles: Paste box, the ordinary half | 2 / 0 / 48 | 4% (1 to 13) | 4% (1 to 13) | 100% (34 to 100) |
+| Set 1, 100 made-up titles: Audit's reader | 67 / 15 / 18 | 82% (73 to 88) | 67% (57 to 75) | 82% (72 to 89) |
+| Set 1, 100 made-up titles: Paste box, live on Dec 25 | 64 / 14 / 22 | 78% (69 to 85) | 64% (54 to 73) | 82% (72 to 89) |
+| Set 1, 100 made-up titles: Extension, live on Dec 25 | 59 / 14 / 27 | 73% (64 to 81) | 59% (49 to 68) | 81% (70 to 88) |
+| Set 1, 100 made-up titles: Paste box, newer version | 66 / 17 / 17 | 83% (74 to 89) | 66% (56 to 75) | 80% (70 to 87) |
+| Set 1, 100 made-up titles: Paste box, before Dec 23 | 27 / 9 / 64 | 36% (27 to 46) | 27% (19 to 36) | 75% (59 to 86) |
+| Set 1, 100 made-up titles: Exact names only | 12 / 0 / 88 | 12% (7 to 20) | 12% (7 to 20) | 100% (76 to 100) |
+| Set 2, 100 sealed made-up titles: Audit's reader | 88 / 0 / 12 | 88% (80 to 93) | 88% (80 to 93) | 100% (96 to 100) |
+
+One script, `scripts/score-ranges.mjs`, makes every table in this part from the saved score files. "Named a plant" is how often the reader gave an answer instead of "Can't tell". The numbers in brackets are 95% ranges (Wilson method). They show how much a score could change just because of which titles I used.
+"Right, of all titles" counts every "Can't tell" as not right, even on the few titles that name no single plant. The ranges are
 the narrow version, because each made-up set has only 18 plants with 5 titles each (plus 10 titles that name no plant), and one plant's titles
 tend to pass or fail together. Counted plant by plant, the 95% range for set 1's 67 is about 49 to 83. On set 2 the reader got 0 wrong
-out of 88 answers, and that still allows about 4% wrong, or more. Sets 1 and 2 are made up, so they aren't a score on real shop pages.
+out of 88 answers, and that still allows about 4% wrong, or more. Set 1 is only a clean test for the audit's reader, on its first run with AI off. Sets 1 and 2 are made up, so they aren't a score on real shop pages.
 The real titles come from only 8 shops, and one shop's titles are alike, so that range is too narrow as well.
+
+**What I counted at shops**
+
+| What I counted | Count | Percent and 95% range | Could settle |
+|---|---|---|---|
+| Pages that leave open a state where a sale ban is in force | 6 of 74 | 8.1% (3.8 to 16.6) | 62 of 74 (84%) |
+| The same, counting only the pages I could settle | 6 of 62 | 9.7% (4.5 to 19.5) | all |
+| The same, without the shop with the most pages | 3 of 38 | 7.9% (2.7 to 20.8) | 27 of 38 (71%) |
+| Pages where the shop blocks every state that lists the plant | 32 of 74 | 43.2% (32.6 to 54.6) | 64 of 74 (86%) |
+| Shops with at least one of those open pages | 3 of 6 | 50.0% (18.8 to 81.2) | all |
+| The same, without the shop with the most pages | 2 of 5 | 40.0% (11.8 to 76.9) | all |
+| Open pages where the plant was sold out that day | 5 of 6 | 83.3% (43.6 to 97.0) | all |
+| Minnesota's listed plants found for sale with shipping there | 6 of 62 | 9.7% (4.5 to 19.5) | 29 of 54 (54%) |
+| California's listed plants found for sale with shipping there | 3 of 175 | 1.7% (0.6 to 4.9) | 8 of 19 (42%) |
+| Oregon's listed plants found for sale with shipping there | 1 to 3 of 133 | 0.8% to 2.3% (0.1 to 6.4) | 59 of 87 (68%) |
+| Washington's listed plants found for sale with shipping there | 3 to 4 of 132 | 2.3% to 3.0% (0.8 to 7.5) | 63 of 86 (73%) |
+
+"Could settle" is how many pages or listings gave a clear answer. A page I couldn't settle counts as "not open" here, so the real count could be higher.
+The first seven rows are my 6-shop audit, read Dec 20, 2026. The 6 open pages sell Italian arum, butterfly bush or Scotch broom, and the open states are California, Oregon and Washington.
+The two rows "without the shop with the most pages" drop the one shop that had the most listings, and the last four are the state check further down. Those four count every plant on a state's list,
+so their ranges are only a rough guide.
 
 **The six shops are not a random sample.** I picked them, so neither 8.1% nor its range is the rate for all online
 plant shops. The range only covers the luck of 74 listings. One shop gave 36 of the 74 listings and 3 of the 6 I found, all Scotch broom open to California. Without that shop it's 3 of 38
@@ -168,28 +196,31 @@ wrong. All 14 wrong ones are the right plant under an older Latin name (Japanese
 **200 more real titles, where plain Claude did much better** (Dec 25, 2026)
 
 I tested the app's reader, the version that was on the site that day, on 200 more real plant titles it hadn't been scored on. I gave the
-same titles to plain Claude (Claude Opus 5.6) with one simple question. Each one got a single run.
+same titles to plain Claude (Claude Opus 5.6) with one simple question. Each one got a single run. "Variety" means the right plant but the wrong variety.
+I don't count it as right.
 
-| Reader | Right | Right plant, wrong variety | Wrong | Can't tell |
+| Reader | Right / wrong / can't tell | Named a plant | Right, of all titles | Right, when it named one |
 |---|---|---|---|---|
-| Plain Claude | **171** (160 to 179) | 5 | 12 (7 to 20) | 12 |
-| The app's paste box | **39** (29 to 51) | 0 | 1 (0 to 6) | 160 |
-| The app's extension, given only the title | **29** (21 to 40) | 0 | 1 (0 to 6) | 170 |
-| My newer paste box, not on the site yet | **68** (56 to 82) | 1 | 0 (0 to 4) | 131 |
-| My newer extension, not out yet, given only the title | **51** (40 to 64) | 1 | 0 (0 to 4) | 148 |
+| Plain Claude | 171 / 5 variety / 12 / 12 | 94% (90 to 97) | 86% (80 to 90) | 91% (86 to 94) |
+| Paste box, live on Dec 25 | 39 / 1 / 160 | 20% (15 to 26) | 20% (15 to 26) | 98% (87 to 100) |
+| Extension, title only, live on Dec 25 | 29 / 1 / 170 | 15% (11 to 21) | 15% (10 to 20) | 97% (83 to 99) |
+| Paste box, newer version | 68 / 1 variety / 0 / 131 | 35% (28 to 41) | 34% (28 to 41) | 99% (92 to 100) |
+| Extension, title only, newer version | 51 / 1 variety / 0 / 148 | 26% (20 to 32) | 26% (20 to 32) | 98% (90 to 100) |
+| Exact names only | 0 / 0 / 200 | 0% (0 to 2) | 0% (0 to 2) | no answers |
+| Paste box, newer version, only the 81 titles no version had run on | 26 / 1 variety / 0 / 54 | 33% (24 to 44) | 32% (23 to 43) | 96% (82 to 99) |
 
 So the app still misses most real titles, and Claude is much better at reading them. The app's paste box only gave 1 wrong answer and Claude gave
 12, but that's partly because the paste box answered just 40 of the 200. I also tried 30 things that aren't plants. The app said "Can't
-tell" on all 30, and Claude named a plant for 2 of them.
+tell" on all 30 (95% range 89 to 100%), and Claude did on 28 (79 to 98%). It named a plant for the other 2.
 
-The two newer rows are a version I finished the same day and ran once on the same titles. It gets more right, but it still says "Can't
+The newer rows are a version I finished the same day and ran once on the same titles. It isn't on the site yet. It gets more right, but it still says "Can't
 tell" on most of them. An earlier version of it had already run on 119 of the 200 while I was building it. On the other 81, the newer
 paste box got 26 right, 1 wrong variety, 0 wrong and 54 "Can't tell". It isn't better at everything: on the 100 made-up titles from set 1
 it got 17 wrong, and the app's paste box got 14.
 
 The app doesn't use Claude. It reads names with plain code, so there's no AI cost for a check. The extension does that on your own
 computer and doesn't send the title anywhere. The website's paste box sends your list to my site's server to check it, but not to an AI.
-In this test Claude took about 1 second and about a quarter of a cent per title.
+In this test Claude took about 1 second (the middle of 230 titles) and about a quarter of a cent per title.
 
 Half of the 200 were picked because the plant is on a list, and they all come from 8 shops. Code made the answer key from the scientific
 name each shop prints, and no botanist checked it, so some answers in the key can be wrong. Only titles from pages that
