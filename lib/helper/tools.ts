@@ -721,12 +721,12 @@ function ownWords(ctx: Ctx, details: string, v: Verdict): string {
 export function ownSentence(ctx: Ctx, extra: string): string {
   const s = extra.replace(/\s+/g, " ").trim();
   if (!s || s.length > 160 || /[<>@\d]|https?:|www\.|\.\w{2,4}\b(?=\/)/i.test(s)) return "";
-  if (/\b(?:ban\w*|illegal\w*|legal\w*|law\w*|allowed|safe\w*|fine[sd]?|poison\w*|toxic|noxious|invasive|prohibit\w*|must|required?|sue|police|cops?|court|lawyer|report\w*|spray\w*|herbicide\w*|roundup|glyphosate|chemical\w*|bleach|salt|burn\w*|felon\w*|crim\w*|jail\w*|prison|arrest\w*|misdemeanor)\b/i.test(s)) return "";
+  if (/\b(?:ban\w*|illegal\w*|legal\w*|law\w*|allowed|safe\w*|fine[sd]?|poison\w*|toxic|noxious|invasive|prohibit\w*|must|required?|sue|police|cops?|court|lawyer|report\w*|spray\w*|herbicide\w*|roundup|glyphosate|chemical\w*|bleach|salt|burn\w*|felon\w*|crimes?|criminal\w*|jail\w*|prison|arrest\w*|misdemeanor)\b/i.test(s)) return "";
   if (statesIn(s).length) return "";
   // One piece of one sentence, in the same order. Words in any order once turned "I don't want them to remove it" into "I want you to remove it".
   const mine = toThem(s);
   if (mine.split(" ").length < 2 || DOUBT.test(s)) return "";
-  const from = saidLines(ctx.said).map((l) => ({ ...l, line: asked(toAdd(l.line.replace(/\boffer to\b/i, "say i could"))) })).filter((l) => ` ${toThem(l.line)} `.includes(` ${mine} `));
+  const from = saidLines(ctx.said).filter((l) => !LEAVE_OUT.test(l.line)).map((l) => ({ ...l, line: asked(toAdd(l.line.replace(/\boffer to\b/i, "say i could"))) })).filter((l) => ` ${toThem(l.line)} `.includes(` ${mine} `));
   // "I can pay for half" isn't "I can pay".
   if (from.some((l) => /^(?:for|if|but|unless|when|once|after|only|with|as long|half|part|until|before)\b/.test(` ${toThem(l.line)} `.split(` ${mine} `)[1]?.trim() ?? ""))) return "";
   if (from.length === 0 || !from.every((l) => stands(l, ""))) return "";
@@ -734,6 +734,8 @@ export function ownSentence(ctx: Ctx, extra: string): string {
   if (/\byou (?:is|was|has|does)\b/i.test(s)) return "";
   return /[.!?]$/.test(s) ? cap(s) : `${cap(s)}.`;
 }
+/** "Don't say I'd help" */
+const LEAVE_OUT = /\b(?:do not|don'?t|never|without|no need to|rather not|instead of)\b[^,;]{0,20}\b(?:say\w*|add\w*|mention\w*|tell\w*|put\w*|includ\w*|writ\w*|offer\w*)\b/i;
 /** What comes after "add that" or "tell her". The rest of what they said is for me, not for the reader. */
 const toAdd = (l: string) => toAddRaw(l.replace(/[\u2018\u2019]/g, "'"));
 const toAddRaw = (l: string) => /\b(?:add|adding|saying|telling|tell|mention|include|ask|asking|put|offer|(?:that|which|to|please|just|and|also|it|should|could|can) says?|let (?:them|him|her|my neighbou?r) know|line (?:about|that|on))\b(?! me\b)(.*)$/i.exec(l)?.[1]
@@ -753,7 +755,7 @@ const GROWING = /\b(?:growing|saw|spotted|found|trail|park|roadside|road|woods|c
 
 const NOTHING_TO_REPORT = "I only write a report about a plant I can show on a law list.";
 /** A plant seen growing, not for sale: its own letter to the state's office, or who to ask when no law list names it. */
-function sightingTool(ctx: Ctx, v: Verdict, where: string): ToolResult {
+function sightingTool(ctx: Ctx, v: Verdict, where: string, short: boolean): ToolResult {
   const office = officeFor(v.state);
   const p = plantOf(v);
   ctx.blocks.push({ kind: "verdicts", rows: [rowOf(v)] });
@@ -762,13 +764,16 @@ function sightingTool(ctx: Ctx, v: Verdict, where: string): ToolResult {
     if (canBeInNote(v)) nextStep(ctx, [{ label: "Write to a neighbor", send: `Write my neighbor a note about ${p}` }]);
     return reply(ctx, [sentenceFor(v), v.rung === "ADV" ? "An advice list has no office to report to." : !REPORTABLE.has(v.rung) || !canBeInNote(v) ? NOTHING_TO_REPORT : `I don't have an office in ${stateName(v.state)} to send a report to.`, "Your local extension office can tell you who wants to know about it."], { plants: [forAI(v)], draft: false });
   }
-  const draft = writeSighting(v, where);
+  const draft = writeSighting(v, where, short);
   ctx.drafted = true;
   ctx.draftKind = "report";
   ctx.drafts.push({ kind: "report", plants: [v] });
   ctx.blocks.push({ kind: "draft", label: "Report to the state", ...(office.email ? { to: office.email } : {}), office: { name: office.name, url: office.page }, subject: draft.subject, body: draft.body, email: !!office.email });
-  return reply(ctx, [sentenceFor(v), `I wrote a report to the ${office.name.replace(/^the /i, "")} that you can edit.`, "Add where you saw it, then send it yourself."], { plants: [forAI(v)], draft: true, office: office.name });
+  return reply(ctx, [sentenceFor(v), `I wrote a ${short ? "shorter " : ""}report to the ${office.name.replace(/^the /i, "")} that you can edit.`, "Add where you saw it, then send it yourself."], { plants: [forAI(v)], draft: true, office: office.name });
 }
+
+/** The app's own report opens with "I saw a plant for sale". In the chat someone else may have seen it, so the opening claims nothing. */
+const notISaw = (body: string) => body.replace(/^I saw a plant for sale that may be on/m, "This is about a plant that may be for sale and may be on");
 
 function reportTool(ctx: Ctx, input: { plant: string; state: string; details: string; seen: string; short: boolean }): ToolResult {
   if (cleanNames([input.plant]).length === 0) return info(ctx, "which_plant");
@@ -782,18 +787,19 @@ function reportTool(ctx: Ctx, input: { plant: string; state: string; details: st
   if (kind) ctx.says.push(wentWith(input.plant, kind));
   remember(ctx, [v]);
   const where = ownWords(ctx, input.details, v);
-  // The report says "I saw it for sale", so the person has to have said so. The AI's own guess isn't enough.
-  const spotted = whereSeen(ctx.said, v, input.seen, ctx.askedSeen);
+  // Which letter to write is the person's call. The AI's own guess isn't enough.
+  const button = (how: "for sale" | "growing") => `Report ${plantOf(v)} ${how} in ${stateName(state)}`;
+  const spotted = whereSeen(ctx.said, v, input.seen, ctx.askedSeen, { for_sale: button("for sale"), growing: button("growing") });
+  const short = input.short || SHORTER.test(lastLine(ctx)) || /\b(?:short|simpl|nice|kind|polite|friendl)(?:er|ier)\b|\btoo long\b/i.test(lastLine(ctx));
   if (!spotted && REPORTABLE.has(v.rung)) {
     ctx.blocks.push({ kind: "verdicts", rows: [rowOf(v)] });
-    nextStep(ctx, [{ label: "For sale", send: `Report ${plantOf(v)} for sale in ${stateName(state)}` }, { label: "Growing somewhere", send: `Report ${plantOf(v)} growing in ${stateName(state)}` }]);
+    nextStep(ctx, [{ label: "For sale", send: button("for sale") }, { label: "Growing somewhere", send: button("growing") }]);
     return reply(ctx, [sentenceFor(v), ctx.askedSeen ? "I still need to know how you saw it. Say “for sale” or “growing”, or tap one." : ASKED_SEEN], { plants: [forAI(v)], draft: false });
   }
-  if (spotted === "growing") return sightingTool(ctx, v, where);
+  if (spotted === "growing") return sightingTool(ctx, v, where, short);
   const draft = reportDraft(v, { listing: where || plantOf(v) });
   ctx.blocks.push({ kind: "verdicts", rows: [rowOf(v)] });
   const p = plantOf(v);
-  const short = input.short || SHORTER.test(lastLine(ctx)) || /\b(?:short|simpl|nice|kind|polite|friendl)(?:er|ier)\b|\btoo long\b/i.test(lastLine(ctx));
   if (!draft) {
     if (canBeInNote(v)) nextStep(ctx, [{ label: "Write to the shop instead", send: `Write a note to the shop about ${p}` }]);
     return reply(ctx, [sentenceFor(v), v.rung === "ADV" ? "An advice list isn't something to report." : !REPORTABLE.has(v.rung) ? NOTHING_TO_REPORT : `I don't have an office in ${stateName(v.state)} to send a report to.`, ...(canBeInNote(v) ? ["I can write a polite note to the shop instead."] : [])], { plants: [forAI(v)], draft: false });
@@ -804,7 +810,7 @@ function reportTool(ctx: Ctx, input: { plant: string; state: string; details: st
   const known = officeFor(v.state);
   const wrote = `I wrote a ${short ? "shorter " : ""}report ${known ? `to the ${draft.officeName.replace(/^the /i, "")}` : "for the state"} that you can edit. I don't send anything.`;
   const how = draft.to ? "Add the page link and your name, then email it." : known ? "I don't have a checked email for this office, so use its page." : "I don't have that office's address, so the link opens the state's list.";
-  ctx.blocks.push({ kind: "draft", label: "Report to the state", ...(draft.to ? { to: draft.to } : {}), office: { name: draft.officeName, url: draft.officePage }, subject: draft.subject, body: short ? shortReport(v, where) : draft.body, email: !!draft.to });
+  ctx.blocks.push({ kind: "draft", label: "Report to the state", ...(draft.to ? { to: draft.to } : {}), office: { name: draft.officeName, url: draft.officePage }, subject: `Possible ${v.common_name || v.name} (${v.name}) for sale in ${stateName(state)}`, body: short ? shortReport(v, where) : notISaw(draft.body), email: !!draft.to });
   return reply(ctx, [...(short ? [] : [sentenceFor(v)]), wrote, how], { plants: [forAI(v)], draft: true, office: draft.officeName });
 }
 

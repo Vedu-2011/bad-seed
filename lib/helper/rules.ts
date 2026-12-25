@@ -215,6 +215,11 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   const story = [m, ...spoken].join(" ").toLowerCase();
   // The plant I just asked about, the one named after "report", or the only listed one.
   const reportOn = (): string | undefined => {
+    // "Report it, it is choking the red maple" is about the plant from before.
+    if (/^\W*(?:(?:please|ok|okay|yes|can you|could you|help me|now) )*report (?:it|that|this)\b/.test(m) && plants.length) {
+      const last = [...turns].reverse().map((t) => (t.role === "you" && normalizeKey(t.text) !== normalizeKey(m) ? looseplants(t.text, check) : [])).find((p) => p.length);
+      if (last) return last.length === 1 ? last[0] : undefined;
+    }
     if (about.length < 2) return about[0];
     const asked = ctx.askedSeen && !plants.length ? looseplants(turns.at(-1)?.text ?? "", check)[0] : undefined;
     const after = looseplants(/.*\breport\b(.*)$/s.exec(m)?.[1] ?? "", check)[0];
@@ -223,7 +228,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
     return asked ? same(asked) : after ? same(after) : listed.length === 1 ? listed[0] : undefined;
   };
   const WHO = /\bwho (?:do|should|can|would) i (?:tell|call|contact|report|talk|email)\b/;
-  if ((ctx.askedSeen && !plants.length && !/\?/.test(m) && saysWhere(m)) || (/\breport\b/.test(m) && !/\breport card\b/.test(m)) || WHO.test(m) || (/\bwrite it\b/.test(m) && WHO.test(story))) {
+  if ((ctx.askedSeen && !plants.length && !/\?/.test(m) && saysWhere(m)) || (/\breport\b/.test(m) && !/\breport card\b|\b(?:school|book|science|class) report\b|\breport (?:on|about) how\b/.test(m)) || WHO.test(m) || (/\bwrite it\b/.test(m) && WHO.test(story))) {
     const one = reportOn();
     return void (one ? runTool(ctx, "write_report", { plant: one, state, details: "", seen: "" }) : topic(!about.length && state && WHO.test(m) ? "state_office" : "which_plant"));
   }

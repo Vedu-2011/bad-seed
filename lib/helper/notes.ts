@@ -24,12 +24,16 @@ function factLines(v: Verdict): string[] {
   ];
 }
 
-/** A letter to the state's office about a plant seen growing. `where` is the person's own words, or "". */
-export function writeSighting(v: Verdict, where: string): Note {
+/** A letter to the state's office about a plant growing somewhere. `where` is the person's own words, or "".
+ *  No report says "I saw it": someone else may have, and I only have the writer's word. */
+export function writeSighting(v: Verdict, where: string, short = false): Note {
+  const top = v.top!, about = `This is about ${plantName(v)} that may be growing in ${stateName(v.state)}.`;
+  const subject = `Possible ${v.common_name || v.name} (${v.name}) growing in ${stateName(v.state)}`;
+  if (short) return { subject, body: ["Hello,", "", about, `Details: ${where || "(describe it)"}`, "Where: (street, park or map pin)", "", `${entryWords(top)}. Source: ${top.source_url}`, "", "I may have the plant wrong, and you would know better than me. Thank you for checking.", "", "(your name)"].join("\n") };
   return {
-    subject: `Possible ${v.common_name || v.name} (${v.name}) growing in ${stateName(v.state)}`,
-    body: ["Hello,", "", `I think I saw ${plantName(v)} growing in ${stateName(v.state)}, and I wanted you to know about it.`, "",
-      `What I saw: ${where || "(describe it)"}`, "Where: (street, park or map pin)", "When: (date)", "Photos: (attach them if you have any)", "",
+    subject,
+    body: ["Hello,", "", `${about} I wanted you to know about it.`, "",
+      `Details: ${where || "(describe it)"}`, "Where: (street, park or map pin)", "When: (date)", "Photos: (attach them if you have any)", "",
       ...factLines(v), "", "I may have the plant wrong, and you would know better than me. Thank you for checking.", "", "(your name)"].join("\n"),
   };
 }
@@ -37,7 +41,7 @@ export function writeSighting(v: Verdict, where: string): Note {
 /** The sale report in a few lines, for someone who asked for it shorter. */
 export function shortReport(v: Verdict, where: string): string {
   const top = v.top!;
-  return ["Hello,", "", `I saw ${plantName(v)} for sale${where ? `: ${where}` : "."}`, "Page: (paste the link here)", "", `${entryWords(top)}. Source: ${top.source_url}`, "",
+  return ["Hello,", "", `This is about ${plantName(v)} that may be for sale.`, ...(where ? [`Listing: ${where}`] : []), "Page: (paste the link here)", "", `${entryWords(top)}. Source: ${top.source_url}`, "",
     "I may have the plant or the rule wrong, and you would know better than me. Thank you for looking at this.", "", "(your name)"].join("\n");
 }
 

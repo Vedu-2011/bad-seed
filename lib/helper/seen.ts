@@ -29,14 +29,19 @@ const SELL = /(?<!\bto )\b(?:sells?|carry|carries|stocks?|stocked)\b|\b(?:sellin
 const OTHER_SALE = /\b(?:real estate|hous\w*|home(?! depot)|farm|cabin|place|property|lot|land|condo|apartment|barn|car|truck|boat)\b/i;
 /** "I bought tomatoes at the garden shop" */
 const OTHER_BUY = /\b(?:bought|buy|buying|got|ordered) (?!it\b|them\b|one\b|this\b|that\b)[a-z]/i;
-const GREW = /\b(?:grow(?:s|ing|n)?|grew|all over|all along|full of|cover(?:s|ed|ing)|climb(?:s|ed|ing)|creep(?:s|ing)|crept|spread(?:s|ing)?|tak(?:es|en|ing) over|took over|invad(?:es|ed|ing)|sprout(?:s|ed|ing)|wild)\b/i;
-const PLACE = /\b(?:trails?|parks?|roadside|road|highway|woods|forest|creek|river|stream|lake|pond|beach|canyon|ditch|hill|field|yard|backyard|lawn|fence|street|sidewalk|alley|path|playground|(?<=\b(?:at|by|near|behind|outside) (?:the |my |our |a )?)school|garden(?! (?:cent|shop|store))|neighbou?r'?s?|next door)\b/i;
+const GREW = /\b(?:planted|grow(?:s|ing|n)?|grew|all over|all along|full of|cover(?:s|ed|ing)|climb(?:s|ed|ing)|creep(?:s|ing)|crept|spread(?:s|ing)?|tak(?:es|en|ing) over|took over|invad(?:es|ed|ing)|sprout(?:s|ed|ing)|wild)\b/i;
+const PLACE = /\b(?:trails?|parks?|roadside|road|highway|woods|forest|creek|river|stream|lake|pond|beach|canyon|ditch|hill|field|yard|backyard|lawn|fence|street|sidewalk|alley|path|playground|(?<=\b(?:at|by|near|behind|outside) (?:the |my |our |a )?)school|garden(?! (?:cent|shop|store))|neighbou?r'?s?|next door|driveway|parking lot)\b/i;
 /** "River Road Nursery", "the nursery by the river": the place words belong to the shop. */
-const SHOP_NAME = new RegExp(`\\b(?:(?:park|road|creek|river|lake|pond|beach|canyon|hill|field|street|garden|forest|woods|trail) )*${SHOP}\\b(?: (?:by|near|on|off|beside|next to) (?:the |a |my |our )?(?:[a-z0-9']+ )?(?:park|road|street|creek|river|lake|pond|beach|highway|trail|school)\\b)?`, "gi");
+const SHOP_NAME = new RegExp(`\\b(?:(?:park|road|creek|river|lake|pond|beach|canyon|hill|field|street|garden|forest|woods|trail) )*${SHOP}\\b(?: (?:by|near|on|off|beside|next to) (?:the |a |my |our )?(?:[a-z0-9']+ )?(?:park|road|street|creek|river|lake|pond|beach|highway|trail|school)\\b| (?:down|up|across) the (?:road|street)\\b)?`, "gi");
 /** "I'm growing tomatoes in my yard" */
 const OTHER_GROW = /\b(?:grow|growing|grew|plant|planted) (?!(?:in|on|at|by|all|along|over|up|near|next|behind|out|outside|wild|there|here|like|fast|through|under|around|everywhere|it|them|down|across|somewhere|into|from|every|and|beside|between|against|inside|really|right|out)\b)[a-z]/i;
+/** "A fence with a for sale sign" is about the house. */
+const SIGN = /\b(?:for sale|sold|real estate) signs?\b/gi;
+/** "The Costco parking lot": sold there, or growing there? I ask. */
+const LOT = new RegExp(`\\b${SHOP}(?:'?s)? parking lot\\b`, "i");
+const GUESS = /\b(?:probably|possibly|perhaps|could be|worried|bet|guess|suspect|wish|hope|any (?:shop|store|nursery|place|one|body)|anyone|anybody|(?:school|book|science|class) report|report (?:on|about) how)\b/i;
 const GLIMPSE = /\b(?:saw|seen|spotted|found|noticed)\b/i;
-const UNSAID = /\b(?:heard|hear|rumou?r|apparently|supposedly|says|thinks?(?! (?:i|we) )|friend did|example|sample|just asking|pretend|pulled|removed|dug|got rid|killed|ripped|friend (?:saw|found|says?|said|told)|told me|read|video|article|documentary|youtube|tiktok|book|news|found (?:this|your|the) (?:site|app|page|chat))\b/i;
+const UNSAID = /\b(?:heard|hear|rumou?r|apparently|supposedly|(?<!\b(?:sign|label|tag) )says|thinks|friend did|example|sample|just asking|pretend|pulled|removed|dug|got rid|killed|ripped|friend (?:saw|found|says?|said|told)|told me|read|video|article|documentary|youtube|tiktok|book|news|found (?:this|your|the) (?:site|app|page|chat))\b/i;
 const IT = /\b(?:it|its|it's|them|they're|that|this|those|these|some|one)\b/i;
 export const ASKED_SEEN = "Did you see it for sale, or growing somewhere?";
 
@@ -56,7 +61,7 @@ function partsAbout(said: string, v: Verdict): Part[] {
       const named = here.includes(v.usda_symbol!);
       const other = here.length > 0 ? !named : before.length > 0 && !before.includes(v.usda_symbol!) && IT.test(text);
       if (here.length) before = here;
-      if (!skip && !other && text.trim() && !DOUBT.test(text) && !UNSAID.test(text)) out.push({ text, named, others: named && plantsIn(text, nameCheck()).length > 1, turn: l.turn });
+      if (!skip && !other && text.trim() && !DOUBT.test(text) && !UNSAID.test(text) && !GUESS.test(text)) out.push({ text: text.replace(SIGN, " "), named, others: named && plantsIn(text, nameCheck()).length > 1, turn: l.turn });
     }
   }
   return out;
@@ -76,20 +81,31 @@ function weigh(parts: Part[], answering: boolean): Weight {
     else if (PLACE.test(text) && !shop && !sells && (named || !OTHER_GROW.test(text))) w.grew = Math.max(w.grew, 1 + own);
     // "At the park by the Home Depot", "$200 clearing it from my yard": a shop or a price, and a place it grows.
     if (named && (shop || sells) && (grows || PLACE.test(text.replace(SHOP_NAME, " ")))) { w.mixed = true; if (others) w.two = true; }
+    if (named && !sells && !grows && LOT.test(text)) w.two = true;
     // "Growing in pots at Lowe's, for sale" is for sale.
     if (named && sells && /\bfor sale\b/i.test(text)) w.plain = true;
     if (GLIMPSE.test(text) && named) w.glimpse = true;
   }
   return w;
 }
-/** A tap on one of my two buttons, or the same words typed. */
-const TAPPED = /^\W*report\b.{2,120}\b(for sale|growing) in [a-z ]+\W*$/i;
+/** The words on my two buttons for this plant. Nothing else counts as a tap. */
+export interface Buttons { for_sale: string; growing: string }
 const ANSWERED = /^\W*(?:(?:yes|yeah|yep|it was|it'?s|its|i saw it|saw it|they were)\W+)*(for sale|growing)\W*$/i;
 /** For sale, growing, or "" when they never said or the signs point both ways, so I ask. `hint` is the AI's reading: it can agree with mine, never win over it. */
-export function whereSeen(said: string, v: Verdict, hint: string, answering = false): "for_sale" | "growing" | "" {
-  const lines = said.split("\n"), now = lines.at(-1) ?? "";
-  const exact = TAPPED.exec(now)?.[1] ?? (answering ? ANSWERED.exec(now)?.[1] : undefined);
-  if (exact) return /sale/i.test(exact) ? "for_sale" : "growing";
+export function whereSeen(said: string, v: Verdict, hint: string, answering = false, buttons: Buttons): "for_sale" | "growing" | "" {
+  const lines = said.split("\n");
+  // Their last tap or plain answer stands until they say something new about it: "growing", then "make it shorter".
+  const quiet = (l: string) => !plantsIn(l, nameCheck()).length && !saysWhere(l) && !TOOK_BACK.test(l) && !DOUBT.test(l);
+  for (let n = lines.length - 1; n >= 0; n--) {
+    const l = normalizeKey(lines[n]);
+    if (l === normalizeKey(buttons.for_sale)) return "for_sale";
+    if (l === normalizeKey(buttons.growing)) return "growing";
+    const answer = answering || n < lines.length - 1 ? ANSWERED.exec(lines[n])?.[1] : undefined;
+    // An answer is about the plant named last before it.
+    const named = answer ? lines.slice(0, n).map((x) => symbolsIn(x, v.state)).filter((s) => s.length).at(-1) : undefined;
+    if (answer && (!named || named.includes(v.usda_symbol!))) return /sale/i.test(answer) ? "for_sale" : "growing";
+    if (!quiet(lines[n])) break;
+  }
   if (hint !== "for_sale" && hint !== "growing") hint = "";
   const parts = partsAbout(said, v);
   const read = (w: Weight, all: boolean): "for_sale" | "growing" | "" | "both" => {
