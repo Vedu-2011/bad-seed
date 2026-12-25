@@ -49,15 +49,15 @@ interface Hit { taxon: Taxon; how: How; kind: Kind }
 
 export type NameOnly = [string, string, string[], string[]];
 
-/** Bare words ("apple", "chestnut") that USDA prints beside a wild cross only, because every other plant of the genus has a longer name. They name the genus, not the cross, unless GRIN uses the word for that cross too ("lemon"). */
-function crossOnlyNames(plants: Taxon[], bySymbol: Map<string, Taxon>, shop?: ShopNames | ShopTable): string[] {
+/** Bare words ("apple", "chestnut") that USDA prints beside a wild cross only, because every other plant of the genus has a longer name. They name the genus, not the cross, unless GRIN uses the word for that cross too ("lemon"). A listed cross ("peppermint") keeps its names: those plants are not passed in. */
+function crossOnlyNames(plants: Taxon[], bySymbol: Map<string, Taxon>, shop?: ShopNames | ShopTable): [key: string, cross: string][] {
   if (!shop) return [];
   const grin = new Map(shop.plants.map(([sym, , names, commons]) => [sym, typeof names === "string" ? names.split("|") : commons as string[]]));
   const sizes = new Map<string, number>();
   for (const t of bySymbol.values()) sizes.set(genusOf(t), (sizes.get(genusOf(t)) ?? 0) + 1);
   return plants.filter((t) => t.accepted_name.includes(" ×") && (sizes.get(genusOf(t)) ?? 0) > 1).flatMap((t) => {
     const inGrin = (grin.get(t.usda_symbol) ?? []).map(normalizeKey);
-    return t.common_names.map(normalizeKey).filter((key) => key && !key.includes(" ") && !inGrin.includes(key));
+    return t.common_names.map(normalizeKey).filter((key) => key && !key.includes(" ") && !inGrin.includes(key)).map((key): [string, string] => [key, t.usda_symbol]);
   });
 }
 
@@ -120,7 +120,7 @@ export function buildIndex(taxa: Taxon[], extra: NameOnly[] = [], cultivars: Cul
     if (!bySymbol.has(usda_symbol)) bySymbol.set(usda_symbol, { usda_symbol, accepted_name, synonyms: [], common_names: [], growth_habit: "", native_states: [] });
     if (accepted_name.includes(" ")) latin.set(latinKey(accepted_name), usda_symbol);
   }
-  for (const key of crossOnlyNames(all, bySymbol, shop)) if (byKey.get(key)?.length === 1 && !sureNames.has(key)) byKey.delete(key);
+  for (const [key, cross] of crossOnlyNames(all.slice(taxa.length), bySymbol, shop)) if (!sureNames.has(key) && byKey.get(key)?.every((h) => h.taxon.usda_symbol === cross)) byKey.delete(key);
   // Names GRIN gives to another plant than USDA PLANTS does ("star jasmine"): offer them all, never pick.
   const alsoNamed = new Map((shop?.also ?? []).map(([name, own, others]) => [name, { own, others }]));
   for (const [name, symbols] of shop?.shared ?? []) {

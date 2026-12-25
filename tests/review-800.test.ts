@@ -78,6 +78,13 @@ describe("a bare word USDA prints beside a wild cross only", () => {
     expect(matchName("Apple", site).proposed_name).toBe("Malus pumila");
     for (const word of ["Chestnut", "Agave", "Bauhinia"]) expect(matchName(word, site).usda_symbol, word).toBeNull();
   });
+  it("leaves a word alone that also names a whole listed genus", () => {
+    expect(matchName("Dock", site).proposed_name).toBe("Rumex");
+    expect(matchName("Flatsedge", site).proposed_name).toBe("Cyperus");
+  });
+  it("never takes a name from a listed cross", () => {
+    for (const read of [(t: string) => matchName(t, site).proposed_name, onPage]) expect([read("Peppermint"), read("Montbretia")]).toEqual(["Mentha ×piperita", "Crocosmia ×crocosmiiflora"]);
+  });
   it("stays the cross when GRIN uses the word for it too", () => {
     expect(matchName("Lemon", site).proposed_name).toBe("Citrus ×limon");
     expect(matchName("Petunia", site).proposed_name).toBe("Petunia ×atkinsiana");
