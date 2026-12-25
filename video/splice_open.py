@@ -78,8 +78,8 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     src, out = Path(args.src).expanduser(), Path(args.out).expanduser()
-    if out.resolve() == src.resolve():
-        sys.exit("--out must not be the source video")
+    if out.resolve().with_suffix("") == src.resolve().with_suffix(""):
+        sys.exit("--out must not have the source video's name (its .srt would be overwritten too)")
     if CUT_FRAME not in keyframes(src):
         sys.exit(f"{src.name} has no keyframe at frame {CUT_FRAME}, so it cannot be joined there without a re-encode")
     tmp = out.parent / f"tmp-{out.stem}"
