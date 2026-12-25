@@ -173,7 +173,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   const state = states[0] ?? ctx.state;
   const hasList = ctx.list.some((i) => !i.out);
   const onPage = !!pagePlant && plants.length > 0 && /\bthis\b(?! (?:site|page|app|chat))/.test(m) && !plants.some((p) => verdictOf(p, "CA").name === verdictOf(pagePlant, "CA").name);
-  const about = plants.length ? (onPage ? [pagePlant, ...plants] : plants) : lastPlants(ctx, turns, pagePlant);
+  const about = plants.length ? (onPage ? [pagePlant, ...plants] : plants) : pagePlant && /\bthis (?:plant|page)\b/.test(m) ? [pagePlant] : lastPlants(ctx, turns, pagePlant);
   // "water chestnut" isn't a question about watering.
   const rest = plants.reduce((t, p) => t.replace(new RegExp(p.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"), " "), m);
   const list = (o: Record<string, unknown>) => runTool(ctx, "update_list", { state, add: [], remove: [], swap: [], replace_listed: false, clear: false, ...o });

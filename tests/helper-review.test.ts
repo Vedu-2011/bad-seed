@@ -101,3 +101,8 @@ it("reloading a result page keeps the list changed in the chat, and another page
   expect(arrive(edited, page).list).toEqual(edited.list);
   expect(arrive(edited, "/result?state=OR&list=broom").list).toEqual([]);
 });
+
+it("\"this plant\" on a plant's own page is that plant, whatever the chat was about before", async () => {
+  const [, r] = await chatByRules(["what can i plant instead of scotch broom in oregon", "which states list this plant?"], { page: "/plant/HEHE" });
+  expect(r.text).toMatch(/English ivy/);
+});
