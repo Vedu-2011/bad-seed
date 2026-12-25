@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { fitsInLink, linkFor } from "@/lib/typed";
 
 /** `label` is the picker text: the name, plus "(federal list only)" when the state has no lists of its own. */
@@ -14,6 +14,14 @@ interface Props {
 export function CheckForm({ stats, defaultState, isSample }: Props) {
   const [code, setCode] = useState(defaultState);
   const cur = stats[code] ?? stats[defaultState];
+  const picker = useRef<HTMLSelectElement>(null);
+  // After Back, the browser puts the last picked state back in the menu without telling React. Read it, so the count is for the state shown.
+  useEffect(() => {
+    const readPicker = () => { if (picker.current) setCode(picker.current.value); };
+    readPicker();
+    window.addEventListener("pageshow", readPicker);
+    return () => window.removeEventListener("pageshow", readPicker);
+  }, []);
   // After a quiet spell the server takes 2 to 4 s to wake up. Wake it as this page opens, so the first answer is quick.
   useEffect(() => { fetch("/result", { priority: "low" }).catch(() => { /* the button works without this */ }); }, []);
   // The list goes in the page address. A very long one gets a blank page back, so only its start is sent, with a count of the whole.
@@ -31,7 +39,7 @@ export function CheckForm({ stats, defaultState, isSample }: Props) {
       </div>
       <div>
         <label htmlFor="state">Your state</label>
-        <select id="state" name="state" value={code} onChange={(e) => setCode(e.target.value)} required>
+        <select ref={picker} id="state" name="state" value={code} onChange={(e) => setCode(e.target.value)} required>
           {Object.entries(stats).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
         </select>
         <p aria-live="polite">
