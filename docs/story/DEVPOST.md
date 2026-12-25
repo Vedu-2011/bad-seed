@@ -26,8 +26,8 @@ but the other 189 have no line of their own on one. The 175 is only California's
 plants on that list (joint-vetch, tree of heaven and Scotch broom), and all 3 were sold as seed.
 
 **It's hard to read a plant's name from a messy shop title.** On 100 real shop titles, the app's paste box got **15 right, 1 wrong and
-84 "Can't tell"** (one run; an AI wrote the answer key). So it named a plant on 16% of them and was right on 15% (95% range 9 to 23%). On 100 made-up titles it got **64 right, 14 wrong and 22 "Can't tell"**. My shop audit's reader,
-a separate program, got 67 right, 15 wrong and 18 "Can't tell" on those, and just looking for the exact name got 12 right. On 200 more real titles
+84 "Can't tell"** (one run; an AI wrote the answer key). So it named a plant on 16% of them and was right on 15% (95% range 9 to 23%). On 100 made-up titles it got **64 right, 14 wrong and 22 "Can't tell"** (95% range for right: 54 to 73%). My shop audit's reader,
+a separate program, got 67 right (range 57 to 75%), 15 wrong and 18 "Can't tell" on those, and just looking for the exact name got 12 right (7 to 20%). On 200 more real titles
 the paste box got 39 right (20%, range 15 to 26%), but plain Claude got 171 right (86%, range 80 to 90%).
 
 ![The Bad Seed card on the made-up demo shop: tree of heaven is "Banned from sale in Pennsylvania", with the state's own words](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/080/2-card-pennsylvania.jpg)
@@ -137,27 +137,29 @@ scripts and tests. It also reviewed my changes, and the part that splits names a
 
 **Results**
 
-| Test and reader | Right / wrong / can't tell | Named a plant | Right, of all titles | Right, when it named one |
-|---|---|---|---|---|
-| 100 real shop titles: Paste box | 15 / 1 / 84 | 16% (10 to 24) | 15% (9 to 23) | 94% (72 to 99) |
-| 100 real shop titles: Extension, title only | 14 / 1 / 85 | 15% (9 to 23) | 14% (9 to 22) | 93% (70 to 99) |
-| 100 real shop titles: Exact names only | 1 / 0 / 99 | 1% (0 to 5) | 1% (0 to 5) | 100% (21 to 100) |
-| 100 real shop titles: Paste box, the half picked for a listed plant | 13 / 1 / 36 | 28% (17 to 42) | 26% (16 to 40) | 93% (69 to 99) |
-| 100 real shop titles: Paste box, the ordinary half | 2 / 0 / 48 | 4% (1 to 13) | 4% (1 to 13) | 100% (34 to 100) |
-| Set 1, 100 made-up titles: Audit's reader | 67 / 15 / 18 | 82% (73 to 88) | 67% (57 to 75) | 82% (72 to 89) |
-| Set 1, 100 made-up titles: Paste box, live on Dec 25 | 64 / 14 / 22 | 78% (69 to 85) | 64% (54 to 73) | 82% (72 to 89) |
-| Set 1, 100 made-up titles: Extension, live on Dec 25 | 59 / 14 / 27 | 73% (64 to 81) | 59% (49 to 68) | 81% (70 to 88) |
-| Set 1, 100 made-up titles: Paste box, newer version | 66 / 17 / 17 | 83% (74 to 89) | 66% (56 to 75) | 80% (70 to 87) |
-| Set 1, 100 made-up titles: Paste box, before Dec 23 | 27 / 9 / 64 | 36% (27 to 46) | 27% (19 to 36) | 75% (59 to 86) |
-| Set 1, 100 made-up titles: Exact names only | 12 / 0 / 88 | 12% (7 to 20) | 12% (7 to 20) | 100% (76 to 100) |
-| Set 2, 100 sealed made-up titles: Audit's reader | 88 / 0 / 12 | 88% (80 to 93) | 88% (80 to 93) | 100% (96 to 100) |
+| Test and reader | Right / wrong / can't tell | Named a plant | Right, of all titles | Wrong, of all titles | Right, when it named one |
+|---|---|---|---|---|---|
+| 100 real shop titles: Paste box | 15 / 1 / 84 | 16% (10 to 24) | 15% (9 to 23) | 1% (0 to 5) | 94% (72 to 99) |
+| 100 real shop titles: Extension, title only | 14 / 1 / 85 | 15% (9 to 23) | 14% (9 to 22) | 1% (0 to 5) | 93% (70 to 99) |
+| 100 real shop titles: Exact names only | 1 / 0 / 99 | 1% (0 to 5) | 1% (0 to 5) | 0% (0 to 4) | 100% (21 to 100) |
+| 100 real shop titles: Paste box, the half picked for a listed plant | 13 / 1 / 36 | 28% (17 to 42) | 26% (16 to 40) | 2% (0 to 10) | 93% (69 to 99) |
+| 100 real shop titles: Paste box, the ordinary half | 2 / 0 / 48 | 4% (1 to 13) | 4% (1 to 13) | 0% (0 to 7) | 100% (34 to 100) |
+| Set 1, 100 made-up titles: Audit's reader | 67 / 15 / 18 | 82% (73 to 88) | 67% (57 to 75) | 15% (9 to 23) | 82% (72 to 89) |
+| Set 1, 100 made-up titles: Paste box, Dec 24 version | 64 / 14 / 22 | 78% (69 to 85) | 64% (54 to 73) | 14% (9 to 22) | 82% (72 to 89) |
+| Set 1, 100 made-up titles: Extension, Dec 24 version | 59 / 14 / 27 | 73% (64 to 81) | 59% (49 to 68) | 14% (9 to 22) | 81% (70 to 88) |
+| Set 1, 100 made-up titles: Paste box, newer version | 66 / 17 / 17 | 83% (74 to 89) | 66% (56 to 75) | 17% (11 to 26) | 80% (70 to 87) |
+| Set 1, 100 made-up titles: Extension, newer version | 61 / 17 / 22 | 78% (69 to 85) | 61% (51 to 70) | 17% (11 to 26) | 78% (68 to 86) |
+| Set 1, 100 made-up titles: Paste box, before Dec 23 | 27 / 9 / 64 | 36% (27 to 46) | 27% (19 to 36) | 9% (5 to 16) | 75% (59 to 86) |
+| Set 1, 100 made-up titles: Exact names only | 12 / 0 / 88 | 12% (7 to 20) | 12% (7 to 20) | 0% (0 to 4) | 100% (76 to 100) |
+| Set 2, 100 sealed made-up titles: Audit's reader | 88 / 0 / 12 | 88% (80 to 93) | 88% (80 to 93) | 0% (0 to 4) | 100% (96 to 100) |
 
-One script, `scripts/score-ranges.mjs`, makes every table in this part from the saved score files. "Named a plant" is how often the reader gave an answer instead of "Can't tell". The numbers in brackets are 95% ranges (Wilson method). They show how much a score could change just because of which titles I used.
+One script, `scripts/score-ranges.mjs`, makes this table and the next two from the saved score files. "Named a plant" is how often the reader gave an answer instead of "Can't tell". The numbers in brackets are 95% ranges (Wilson method). They show how much a score could change just because of which titles I used.
 "Right, of all titles" counts every "Can't tell" as not right, even on the few titles that name no single plant. The ranges are
 the narrow version, because each made-up set has only 18 plants with 5 titles each (plus 10 titles that name no plant), and one plant's titles
 tend to pass or fail together. Counted plant by plant, the 95% range for set 1's 67 is about 49 to 83. On set 2 the reader got 0 wrong
 out of 88 answers, and that still allows about 4% wrong, or more. Set 1 is only a clean test for the audit's reader, on its first run with AI off. Sets 1 and 2 are made up, so they aren't a score on real shop pages.
-The real titles come from only 8 shops, and one shop's titles are alike, so that range is too narrow as well.
+The real titles come from only 8 shops, and one shop's titles are alike, so that range is too narrow as well. If I redraw whole shops
+instead of single titles, the paste box's range on the 200 titles below goes from 15 to 26% to 8 to 38%, and the newer version's goes from 28 to 41% to 18 to 55%.
 
 **What I counted at shops**
 
@@ -165,17 +167,17 @@ The real titles come from only 8 shops, and one shop's titles are alike, so that
 |---|---|---|---|
 | Pages that leave open a state where a sale ban is in force | 6 of 74 | 8.1% (3.8 to 16.6) | 62 of 74 (84%) |
 | The same, counting only the pages I could settle | 6 of 62 | 9.7% (4.5 to 19.5) | all |
-| The same, without the shop with the most pages | 3 of 38 | 7.9% (2.7 to 20.8) | 27 of 38 (71%) |
+| Open pages, without the shop with the most pages | 3 of 38 | 7.9% (2.7 to 20.8) | 27 of 38 (71%) |
 | Pages where the shop blocks every state that lists the plant | 32 of 74 | 43.2% (32.6 to 54.6) | 64 of 74 (86%) |
-| Shops with at least one of those open pages | 3 of 6 | 50.0% (18.8 to 81.2) | all |
-| The same, without the shop with the most pages | 2 of 5 | 40.0% (11.8 to 76.9) | all |
+| Shops with at least one of those open pages | 3 of 6 | 50.0% (18.8 to 81.2) | 4 of 6 (67%) |
+| Shops with an open page, without the shop with the most pages | 2 of 5 | 40.0% (11.8 to 76.9) | 3 of 5 (60%) |
 | Open pages where the plant was sold out that day | 5 of 6 | 83.3% (43.6 to 97.0) | all |
 | Minnesota's listed plants found for sale with shipping there | 6 of 62 | 9.7% (4.5 to 19.5) | 29 of 54 (54%) |
 | California's listed plants found for sale with shipping there | 3 of 175 | 1.7% (0.6 to 4.9) | 8 of 19 (42%) |
 | Oregon's listed plants found for sale with shipping there | 1 to 3 of 133 | 0.8% to 2.3% (0.1 to 6.4) | 59 of 87 (68%) |
 | Washington's listed plants found for sale with shipping there | 3 to 4 of 132 | 2.3% to 3.0% (0.8 to 7.5) | 63 of 86 (73%) |
 
-"Could settle" is how many pages or listings gave a clear answer. A page I couldn't settle counts as "not open" here, so the real count could be higher.
+"Could settle" is how many pages, shops or listings gave a clear answer. For the states, that's out of the listings that print the exact listed name. A page I couldn't settle counts as "not open" here, so the real count could be higher.
 The first seven rows are my 6-shop audit, read Dec 20, 2026. The 6 open pages sell Italian arum, butterfly bush or Scotch broom, and the open states are California, Oregon and Washington.
 The two rows "without the shop with the most pages" drop the one shop that had the most listings, and the last four are the state check further down. Those four count every plant on a state's list,
 so their ranges are only a rough guide.
@@ -199,15 +201,15 @@ I tested the app's reader, the version that was on the site that day, on 200 mor
 same titles to plain Claude (Claude Opus 5.6) with one simple question. Each one got a single run. "Variety" means the right plant but the wrong variety.
 I don't count it as right.
 
-| Reader | Right / wrong / can't tell | Named a plant | Right, of all titles | Right, when it named one |
-|---|---|---|---|---|
-| Plain Claude | 171 / 5 variety / 12 / 12 | 94% (90 to 97) | 86% (80 to 90) | 91% (86 to 94) |
-| Paste box, live on Dec 25 | 39 / 1 / 160 | 20% (15 to 26) | 20% (15 to 26) | 98% (87 to 100) |
-| Extension, title only, live on Dec 25 | 29 / 1 / 170 | 15% (11 to 21) | 15% (10 to 20) | 97% (83 to 99) |
-| Paste box, newer version | 68 / 1 variety / 0 / 131 | 35% (28 to 41) | 34% (28 to 41) | 99% (92 to 100) |
-| Extension, title only, newer version | 51 / 1 variety / 0 / 148 | 26% (20 to 32) | 26% (20 to 32) | 98% (90 to 100) |
-| Exact names only | 0 / 0 / 200 | 0% (0 to 2) | 0% (0 to 2) | no answers |
-| Paste box, newer version, only the 81 titles no version had run on | 26 / 1 variety / 0 / 54 | 33% (24 to 44) | 32% (23 to 43) | 96% (82 to 99) |
+| Reader | Right / wrong / can't tell | Named a plant | Right, of all titles | Wrong, of all titles | Right, when it named one |
+|---|---|---|---|---|---|
+| Plain Claude | 171 / 5 variety / 12 / 12 | 94% (90 to 97) | 86% (80 to 90) | 6% (3 to 10) | 91% (86 to 94) |
+| Paste box, live on Dec 25 | 39 / 1 / 160 | 20% (15 to 26) | 20% (15 to 26) | 1% (0 to 3) | 98% (87 to 100) |
+| Extension, title only, live on Dec 25 | 29 / 1 / 170 | 15% (11 to 21) | 15% (10 to 20) | 1% (0 to 3) | 97% (83 to 99) |
+| Paste box, newer version | 68 / 1 variety / 0 / 131 | 35% (28 to 41) | 34% (28 to 41) | 0% (0 to 2) | 99% (92 to 100) |
+| Extension, title only, newer version | 51 / 1 variety / 0 / 148 | 26% (20 to 32) | 26% (20 to 32) | 0% (0 to 2) | 98% (90 to 100) |
+| Exact names only | 0 / 0 / 200 | 0% (0 to 2) | 0% (0 to 2) | 0% (0 to 2) | no answers |
+| Paste box, newer version, only the 81 titles I hadn't run while building it | 26 / 1 variety / 0 / 54 | 33% (24 to 44) | 32% (23 to 43) | 0% (0 to 5) | 96% (82 to 99) |
 
 So the app still misses most real titles, and Claude is much better at reading them. The app's paste box only gave 1 wrong answer and Claude gave
 12, but that's partly because the paste box answered just 40 of the 200. I also tried 30 things that aren't plants. The app said "Can't
@@ -274,7 +276,7 @@ for listings that leave open a state where selling that plant is banned.
 - My shop audit's name reader: **67 right vs 12** for plain name matching, on titles it never saw, and **88 right, 0 wrong** on a
   sealed set. The app's own reader is usually right when it names a plant, but it misses most of them, so that's what
   I want to improve.
-  On 100 real titles it got 15 right and 1 wrong, and on 200 more it got 39 right and 1 wrong.
+  On 100 real titles it got 15 right and 1 wrong, and on 200 more it got 39 right and 1 wrong. The ranges for all of these are in the Results tables.
 - Advice from five experts is below; three of them changed the app within days.
 
 ## What I learned

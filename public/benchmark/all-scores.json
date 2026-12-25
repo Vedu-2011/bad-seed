@@ -460,7 +460,11 @@
         94
        ]
       }
-     }
+     },
+     "right_range_by_shop": [
+      81,
+      91
+     ]
     },
     {
      "id": "fresh200-box",
@@ -534,7 +538,11 @@
         100
        ]
       }
-     }
+     },
+     "right_range_by_shop": [
+      8,
+      38
+     ]
     },
     {
      "id": "fresh200-ext",
@@ -608,7 +616,11 @@
         99
        ]
       }
-     }
+     },
+     "right_range_by_shop": [
+      7,
+      26
+     ]
     },
     {
      "id": "fresh200-newer-box",
@@ -682,7 +694,11 @@
         100
        ]
       }
-     }
+     },
+     "right_range_by_shop": [
+      18,
+      55
+     ]
     },
     {
      "id": "fresh200-newer-ext",
@@ -756,7 +772,11 @@
         100
        ]
       }
-     }
+     },
+     "right_range_by_shop": [
+      15,
+      38
+     ]
     },
     {
      "id": "fresh200-exact",
@@ -815,13 +835,17 @@
        ]
       }
      },
-     "right_of_answered": null
+     "right_of_answered": null,
+     "right_range_by_shop": [
+      0,
+      0
+     ]
     }
    ]
   },
   {
    "id": "fresh81",
-   "name": "The 81 of those 200 no version had run on",
+   "name": "The 81 of those 200 I hadn't run while building the newer version",
    "note": "The fairest part for the newer version.",
    "rows": [
     {
@@ -896,7 +920,11 @@
         99
        ]
       }
-     }
+     },
+     "right_range_by_shop": [
+      20,
+      56
+     ]
     }
    ]
   },
@@ -1055,7 +1083,7 @@
     },
     {
      "id": "set1-box",
-     "reader": "Paste box, live on Dec 25",
+     "reader": "Paste box, Dec 24 version",
      "source": "scripts/benchmark/set1-runs/app-reader-f49d1ff.json",
      "n": 100,
      "right": 64,
@@ -1129,7 +1157,7 @@
     },
     {
      "id": "set1-ext",
-     "reader": "Extension, live on Dec 25",
+     "reader": "Extension, Dec 24 version",
      "source": "scripts/benchmark/set1-runs/app-reader-f49d1ff.json",
      "n": 100,
      "right": 59,
@@ -1271,6 +1299,80 @@
        "range_95": [
         70,
         87
+       ]
+      }
+     }
+    },
+    {
+     "id": "set1-newer-ext",
+     "reader": "Extension, newer version",
+     "source": "scripts/benchmark/set1-runs/app-reader-80aebe3.json",
+     "n": 100,
+     "right": 61,
+     "variety": 0,
+     "wrong": 17,
+     "cant_tell": 22,
+     "coverage": {
+      "count": 78,
+      "of": 100,
+      "pct": 78,
+      "range_95": [
+       68.9,
+       85
+      ],
+      "whole": {
+       "pct": 78,
+       "range_95": [
+        69,
+        85
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 61,
+      "of": 100,
+      "pct": 61,
+      "range_95": [
+       51.2,
+       70
+      ],
+      "whole": {
+       "pct": 61,
+       "range_95": [
+        51,
+        70
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 17,
+      "of": 100,
+      "pct": 17,
+      "range_95": [
+       10.9,
+       25.5
+      ],
+      "whole": {
+       "pct": 17,
+       "range_95": [
+        11,
+        26
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 61,
+      "of": 78,
+      "pct": 78.2,
+      "range_95": [
+       67.8,
+       85.9
+      ],
+      "whole": {
+       "pct": 78,
+       "range_95": [
+        68,
+        86
        ]
       }
      }
@@ -1736,6 +1838,7 @@
    ]
   }
  ],
+ "newer_is_live": false,
  "cant_tell": [
   {
    "id": "goods-claude",
@@ -1954,7 +2057,7 @@
   },
   {
    "id": "audit-open-without-biggest",
-   "what": "The same, without the shop with the most pages",
+   "what": "Open pages, without the shop with the most pages",
    "source": "docs/impact/audit-listings.csv",
    "rate": {
     "count": 3,
@@ -2046,11 +2149,26 @@
      ]
     }
    },
-   "coverage": null
+   "coverage": {
+    "count": 4,
+    "of": 6,
+    "pct": 66.7,
+    "range_95": [
+     30,
+     90.3
+    ],
+    "whole": {
+     "pct": 67,
+     "range_95": [
+      30,
+      90
+     ]
+    }
+   }
   },
   {
    "id": "audit-shops-without-biggest",
-   "what": "The same, without the shop with the most pages",
+   "what": "Shops with an open page, without the shop with the most pages",
    "source": "docs/impact/audit-listings.csv",
    "rate": {
     "count": 2,
@@ -2068,7 +2186,22 @@
      ]
     }
    },
-   "coverage": null
+   "coverage": {
+    "count": 3,
+    "of": 5,
+    "pct": 60,
+    "range_95": [
+     23.1,
+     88.2
+    ],
+    "whole": {
+     "pct": 60,
+     "range_95": [
+      23,
+      88
+     ]
+    }
+   }
   },
   {
    "id": "audit-sold-out",

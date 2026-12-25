@@ -8,13 +8,15 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const OUT = "public/benchmark/all-scores.json";
-/** To swap in a bigger audit: replace these files (or point here at the new ones), run this script, then fix the lines the test names. */
+/** To swap the audit: replace these files (or point here at the new ones), run this script, then fix the lines the test names.
+ *  A second audit that must not be added to this one needs its own rows: call auditRows(itsFiles, "audit2") in build() too. */
 export const AUDIT_FILES = { listings: "docs/impact/audit-listings.csv", counts: "public/data/audit-public.json", byShop: "public/data/audit-by-shop.json" };
 const BENCH = "public/benchmark";
 const FILES = {
   practice: `${BENCH}/app-dev.json`,
   set1App: "scripts/benchmark/set1-runs/app-reader-f49d1ff.json",
   set1Newer: "scripts/benchmark/set1-runs/app-reader-80aebe3.json",
+  onSite: `${BENCH}/app-heldout.json`,
   set1Older: "scripts/benchmark/results-app-set1.json",
   set1Exact: "scripts/benchmark/baseline-set1.json",
   set1Audit: `${BENCH}/resolver-heldout.json`,
@@ -45,6 +47,8 @@ export function share(k, n) {
   return n === 0 ? null : { count: k, of: n, pct: pct(k / n), range_95: wilson(k, n).map(pct), whole: { pct: Math.round((100 * k) / n), range_95: wilson(k, n).map((x) => Math.round(100 * x)) } };
 }
 
+const byShop = (t) => t.range_95_by_shop?.right.map((x) => Math.round(100 * x));
+
 /** One reader on one set of titles. Coverage is how often it named a plant at all. */
 function readerRow(id, reader, source, t) {
   const variety = t.variety ?? 0, answered = t.right + variety + t.wrong;
@@ -52,6 +56,7 @@ function readerRow(id, reader, source, t) {
   return {
     id, reader, source, n: t.total, right: t.right, variety, wrong: t.wrong, cant_tell: t.cant_tell,
     coverage: share(answered, t.total), right_of_all: share(t.right, t.total), wrong_of_all: share(t.wrong, t.total), right_of_answered: share(t.right, answered),
+    right_range_by_shop: byShop(t), // redraws whole shops, saved by the run itself
   };
 }
 /** Titles where "Can't tell" is the right answer. */
@@ -79,15 +84,16 @@ function titleTests() {
       readerRow("fresh200-newer-ext", `${EXT}, newer version`, FILES.freshNewer, newer.extension_title_only.plants),
       readerRow("fresh200-exact", "Exact names only", FILES.fresh, fresh.exact_names.plants),
     ] },
-    { id: "fresh81", name: "The 81 of those 200 no version had run on", note: "The fairest part for the newer version.", rows: [
+    { id: "fresh81", name: "The 81 of those 200 I hadn't run while building the newer version", note: "The fairest part for the newer version.", rows: [
       readerRow("fresh81-newer-box", `${BOX}, newer version`, FILES.freshNewer, newer.paste_box[never]),
     ] },
     { id: "set1", name: "Set 1, 100 made-up titles", note: "First run for the audit's reader without AI. Not a clean test for the others.", rows: [
       readerRow("set1-audit", "Audit's reader", FILES.set1Audit, json(FILES.set1Audit)),
       readerRow("set1-audit-ai", "Audit's reader, with AI", FILES.set1AuditAi, json(FILES.set1AuditAi)),
-      readerRow("set1-box", `${BOX}, live on Dec 25`, FILES.set1App, app.paste_box),
-      readerRow("set1-ext", "Extension, live on Dec 25", FILES.set1App, app.extension),
+      readerRow("set1-box", `${BOX}, Dec 24 version`, FILES.set1App, app.paste_box),
+      readerRow("set1-ext", "Extension, Dec 24 version", FILES.set1App, app.extension),
       readerRow("set1-newer-box", `${BOX}, newer version`, FILES.set1Newer, newApp.paste_box),
+      readerRow("set1-newer-ext", "Extension, newer version", FILES.set1Newer, newApp.extension),
       readerRow("set1-older-box", `${BOX}, before Dec 23`, FILES.set1Older, json(FILES.set1Older)),
       readerRow("set1-exact", "Exact names only", FILES.set1Exact, json(FILES.set1Exact)),
     ] },
@@ -115,30 +121,41 @@ function cantTellTests() {
   ];
 }
 
+const OUTCOMES = ["open_sale_ban_in_force", "blocked_in_every_listed_state", "open_cant_tell", "no_state_list_could_be_open", "no_state_list_only_new_jersey", "open_exempt_cultivar", "open_sale_not_banned"];
 const OUTCOME = { hit: "open_sale_ban_in_force", blocked: "blocked_in_every_listed_state", unsettled: ["open_cant_tell", "no_state_list_could_be_open"], noList: /^no_state_list/ };
 
-function auditRows() {
-  const [head, ...lines] = read(AUDIT_FILES.listings).trim().split(/\r?\n/);
-  if (head !== "listing,shop,species,outcome") throw new Error(`${AUDIT_FILES.listings} has new columns: ${head}`);
+function auditRows(files = AUDIT_FILES, id = "audit") {
+  const [head, ...lines] = read(files.listings).trim().split(/\r?\n/);
+  if (head !== "listing,shop,species,outcome") throw new Error(`${files.listings} has new columns: ${head}`);
   const pages = lines.map((l) => { const [, shop, , outcome] = l.split(","); return { shop, outcome }; });
-  const counts = json(AUDIT_FILES.counts).counts, stock = json(AUDIT_FILES.byShop).shops;
+  const strange = pages.find((p) => !OUTCOMES.includes(p.outcome));
+  if (strange) throw new Error(`${files.listings} has an outcome this script does not know: ${strange.outcome}`);
+  const counts = json(files.counts).counts, stock = json(files.byShop).shops;
   const settled = (p) => !OUTCOME.unsettled.includes(p.outcome), hit = (p) => p.outcome === OUTCOME.hit;
   const many = (list, test) => list.filter(test).length;
   if (pages.length !== counts.page_confirms_species || many(pages, hit) !== counts.open_and_sale_ban_in_force) throw new Error("The audit files disagree. Update all three.");
-  const perShop = [...new Set(pages.map((p) => p.shop))].map((shop) => ({ shop, pages: many(pages, (p) => p.shop === shop), hits: many(pages, (p) => p.shop === shop && hit(p)) }));
+  const perShop = [...new Set(pages.map((p) => p.shop))].map((shop) => ({ shop, pages: many(pages, (p) => p.shop === shop), hits: many(pages, (p) => p.shop === shop && hit(p)), unsettled: many(pages, (p) => p.shop === shop && !settled(p)) }));
+  for (const x of stock) {
+    const mine = perShop.find((p) => p.shop === x.shop);
+    if (mine?.pages !== x.page_confirms_species || mine.hits !== x.open_and_sale_ban_in_force) throw new Error(`${files.byShop} disagrees about ${x.shop}`);
+  }
+  if (perShop.length !== counts.sellers_read || stock.length !== perShop.length) throw new Error("The audit files name different numbers of shops.");
   const biggest = perShop.reduce((a, b) => (b.pages > a.pages ? b : a));
   const rest = pages.filter((p) => p.shop !== biggest.shop), restShops = perShop.filter((x) => x !== biggest);
   const inStock = stock.reduce((n, x) => n + x.of_those_in_stock, 0), hits = many(pages, hit);
-  const row = (id, what, k, n, coverage = null) => ({ id, what, source: AUDIT_FILES.listings, rate: share(k, n), coverage });
+  if (hits === 0) throw new Error("No open pages in this audit: rewrite the sold-out row and the lines that use it first.");
+  const row = (rowId, what, k, n, coverage = null) => ({ id: rowId, what, source: files.listings, rate: share(k, n), coverage });
   const cover = (list) => share(many(list, settled), list.length);
+  // A shop is settled if it has an open page, or if every one of its pages is settled.
+  const coverShops = (list) => share(many(list, (x) => x.hits > 0 || x.unsettled === 0), list.length);
   return [
-    row("audit-open", "Pages that leave open a state where a sale ban is in force", hits, pages.length, cover(pages)),
-    row("audit-open-settled", "The same, counting only the pages I could settle", hits, many(pages, settled)),
-    row("audit-open-without-biggest", "The same, without the shop with the most pages", many(rest, hit), rest.length, cover(rest)),
-    row("audit-blocked", "Pages where the shop blocks every state that lists the plant", many(pages, (p) => p.outcome === OUTCOME.blocked), pages.length, share(many(pages, (p) => !OUTCOME.noList.test(p.outcome)), pages.length)),
-    row("audit-shops", "Shops with at least one of those open pages", many(perShop, (x) => x.hits > 0), counts.sellers_read),
-    row("audit-shops-without-biggest", "The same, without the shop with the most pages", many(restShops, (x) => x.hits > 0), counts.sellers_read - 1),
-    { ...row("audit-sold-out", "Open pages where the plant was sold out that day", hits - inStock, hits), source: AUDIT_FILES.byShop },
+    row(`${id}-open`, "Pages that leave open a state where a sale ban is in force", hits, pages.length, cover(pages)),
+    row(`${id}-open-settled`, "The same, counting only the pages I could settle", hits, many(pages, settled)),
+    row(`${id}-open-without-biggest`, "Open pages, without the shop with the most pages", many(rest, hit), rest.length, cover(rest)),
+    row(`${id}-blocked`, "Pages where the shop blocks every state that lists the plant", many(pages, (p) => p.outcome === OUTCOME.blocked), pages.length, share(many(pages, (p) => !OUTCOME.noList.test(p.outcome)), pages.length)),
+    row(`${id}-shops`, "Shops with at least one of those open pages", many(perShop, (x) => x.hits > 0), perShop.length, coverShops(perShop)),
+    row(`${id}-shops-without-biggest`, "Shops with an open page, without the shop with the most pages", many(restShops, (x) => x.hits > 0), restShops.length, coverShops(restShops)),
+    { ...row(`${id}-sold-out`, "Open pages where the plant was sold out that day", hits - inStock, hits), source: files.byShop },
   ];
 }
 
@@ -156,7 +173,8 @@ export function build() {
   return {
     what: "Every score on /method and in the write-up, with its size, 95% Wilson range and coverage. Made by scripts/score-ranges.mjs from the files named in each row.",
     words: { coverage: "How often the reader named a plant, or how many pages or listings I could settle.", right_of_all: "Right answers out of every title, with Can't tell counted as not right.", right_of_answered: "Right answers out of only the titles where it named a plant." },
-    titles: titleTests(), cant_tell: cantTellTests(), audit: auditRows(), states: stateRows(),
+    titles: titleTests(), newer_is_live: json(FILES.onSite).reader_commit === json(FILES.set1Newer).reader_commit,
+    cant_tell: cantTellTests(), audit: auditRows(), states: stateRows(),
   };
 }
 
@@ -167,10 +185,10 @@ const tenth = (s) => `${s.pct.toFixed(1)}% (${s.range_95[0].toFixed(1)} to ${s.r
 export function devpostTables(all = build()) {
   const table = (head, rows) => [`| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`, ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n");
   const byId = new Map(all.titles.map((t) => [t.id, t]));
-  const cells = (r) => [`${r.right} / ${r.variety ? `${r.variety} variety / ` : ""}${r.wrong} / ${r.cant_tell}`, whole(r.coverage), whole(r.right_of_all), whole(r.right_of_answered)];
-  const readerHead = ["Right / wrong / can't tell", "Named a plant", "Right, of all titles", "Right, when it named one"];
+  const cells = (r) => [`${r.right} / ${r.variety ? `${r.variety} variety / ` : ""}${r.wrong} / ${r.cant_tell}`, whole(r.coverage), whole(r.right_of_all), whole(r.wrong_of_all), whole(r.right_of_answered)];
+  const readerHead = ["Right / wrong / can't tell", "Named a plant", "Right, of all titles", "Wrong, of all titles", "Right, when it named one"];
   const main = ["real100", "set1", "set2"].flatMap((id) => byId.get(id).rows.filter((r) => !r.id.endsWith("-ai")).map((r) => [`${byId.get(id).name}: ${r.reader}`, ...cells(r)]));
-  const fresh = ["fresh200", "fresh81"].flatMap((id) => byId.get(id).rows.map((r) => [id === "fresh81" ? `${r.reader}, only the ${r.n} titles no version had run on` : r.reader, ...cells(r)]));
+  const fresh = ["fresh200", "fresh81"].flatMap((id) => byId.get(id).rows.map((r) => [id === "fresh81" ? `${r.reader}, only the ${r.n} titles I hadn't run while building it` : r.reader, ...cells(r)]));
   const counts = [...all.audit, ...all.states].map((r) => [r.what, `${r.rate_if_strict ? `${r.rate_if_strict.count} to ` : ""}${r.rate.count} of ${r.rate.of}`,
     r.rate_if_strict ? `${r.rate_if_strict.pct.toFixed(1)}% to ${r.rate.pct.toFixed(1)}% (${r.rate_if_strict.range_95[0].toFixed(1)} to ${r.rate.range_95[1].toFixed(1)})` : tenth(r.rate), r.coverage ? `${r.coverage.count} of ${r.coverage.of} (${r.coverage.whole.pct}%)` : "all"]);
   return { main: table(["Test and reader", ...readerHead], main), fresh: table(["Reader", ...readerHead], fresh), counts: table(["What I counted", "Count", "Percent and 95% range", "Could settle"], counts) };

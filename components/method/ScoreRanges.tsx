@@ -1,10 +1,13 @@
-import { SCORES, SCORES_FILE, type ScoreCount, type ScoreShare } from "@/lib/scores";
+import { readerRow, SCORES, SCORES_FILE, type ScoreCount, type ScoreShare } from "@/lib/scores";
 import s from "@/app/method/method.module.css";
+
+const range = (r: readonly [number, number]) => `${r[0]}–${r[1]}`;
+const liveBox = readerRow("fresh200-box");
 
 /** Whole percent, with its 95% range under it. */
 function Whole({ v }: { v: ScoreShare | null }) {
   if (!v) return <>none<small>no answers</small></>;
-  return <>{v.whole.pct}%<small>{v.whole.range_95[0]}–{v.whole.range_95[1]}</small></>;
+  return <>{v.whole.pct}%<small>{range(v.whole.range_95)}</small></>;
 }
 
 /** One decimal, because these counts are small. */
@@ -26,14 +29,16 @@ export function ScoreRanges() {
     <>
       <h3 id="ranges">Every score, with its size and range</h3>
       <p>A score means little without how many titles it used and how often the reader gave an answer. The small numbers under each percent are its 95% range (Wilson method): how far the score could move just because of which titles I happened to use. A reader that says “Can't tell” a lot can look very accurate on the few it names, so read the three columns together. “Right, of all” counts every “Can't tell” as not right, even on the few titles that name no single plant.</p>
-      <table className={s.scores}>
+      <p>These ranges treat each title as separate, but one shop's titles are alike. If I redraw whole shops instead, the range for the paste box on the 200 titles goes from {range(liveBox.right_of_all.whole.range_95)}% to {range(liveBox.right_range_by_shop!)}%.</p>
+      <p>“Live on Dec 25” is the version that was on this site that day. “Newer version” is one I finished later that day{SCORES.newer_is_live ? "" : ", and it isn't on the site or in the extension yet"}. “Plain Claude” is the AI model Claude Opus 5.6, given the same titles and one simple question.</p>
+      <table className={s.scores} aria-label="Reader scores. The small numbers under each percent are its 95% range.">
         <thead><tr><th scope="col">Reader</th><th scope="col">Named a plant</th><th scope="col">Right, of all</th><th scope="col">Right, when it named one</th></tr></thead>
         {SCORES.titles.map((t) => (
           <tbody key={t.id}>
             <tr><th scope="rowgroup" colSpan={4}>{t.name}<small>{t.note}</small></th></tr>
             {t.rows.map((r) => (
               <tr key={r.id}>
-                <th scope="row">{r.reader}<small>{r.right} right, {r.variety > 0 && `${r.variety} wrong variety, `}{r.wrong} wrong, {r.cant_tell} can't tell, of {r.n}</small></th>
+                <th scope="row">{r.reader}<small>{r.right} right, {r.variety > 0 && `${r.variety} wrong variety, `}{r.wrong} wrong ({range(r.wrong_of_all.whole.range_95)}%), {r.cant_tell} can't tell, of {r.n}</small></th>
                 <td><Whole v={r.coverage} /></td><td><Whole v={r.right_of_all} /></td><td><Whole v={r.right_of_answered} /></td>
               </tr>
             ))}
@@ -41,7 +46,7 @@ export function ScoreRanges() {
         ))}
       </table>
       <p><strong>When “Can't tell” is the right answer.</strong> I also gave the readers things that aren't plants, like tools and soil, and some of the real titles name no single plant.</p>
-      <table className={s.scores}>
+      <table className={s.scores} aria-label="How often each reader said Can't tell when that was right, with 95% ranges.">
         <thead><tr><th scope="col">Reader</th><th scope="col">Said “Can't tell”</th></tr></thead>
         {[...new Set(SCORES.cant_tell.map((r) => r.what))].map((what) => (
           <tbody key={what}>
@@ -52,8 +57,8 @@ export function ScoreRanges() {
           </tbody>
         ))}
       </table>
-      <p><strong>My two shop checks.</strong> “Could settle” is how many pages or listings gave a clear answer. In the first check I count a page I couldn't settle as “not open”, so the real count could be higher. The state rows count every plant on the list, so their range is only a rough guide. If two counts are shown, it depends on how the state reads its own rule. See <a href="/audit">the shop check</a> and <a href="/data">the state data</a>.</p>
-      <table className={s.scores}>
+      <p><strong>My two shop checks.</strong> “Could settle” is how many pages, shops or listings gave a clear answer. For the states, that's out of the listings that print the exact listed name. In the first check I count a page I couldn't settle as “not open”, so the real count could be higher. The state rows count every plant on the list, so their range is only a rough guide. If two counts are shown, it depends on how the state reads its own rule. See <a href="/audit">the shop check</a> and <a href="/data">the state data</a>.</p>
+      <table className={s.scores} aria-label="Shop check and state counts, with 95% ranges.">
         <thead><tr><th scope="col">What I counted</th><th scope="col">Percent</th><th scope="col">Could settle</th></tr></thead>
         {([["The shop check", SCORES.audit], ["Plants for sale in four states", SCORES.states]] as const).map(([name, rows]) => (
           <tbody key={name}>
