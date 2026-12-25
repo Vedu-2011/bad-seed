@@ -34,6 +34,20 @@ describe("an address longer than the site ever sends", () => {
   it("does not call blank lines a cut list", () => {
     expect(readableList(`English ivy${"\n".repeat(9000)}Kudzu`)).toEqual({ list: "English ivy\nKudzu", pasted: null });
   });
+
+  it("shows no stray number for a long list of nothing", async () => {
+    expect(readableList("\n".repeat(9000))).toEqual({ list: "", pasted: null });
+    expect(await page("\n".repeat(9000))).toMatch(/Your plants in California<\/h1>(?!\d)/);
+  });
+
+  it("does not count a form's line breaks twice", () => {
+    const lines = Array.from({ length: 49 }, () => ["English ivy", ...Array.from({ length: 20 }, () => "12")]).flat();
+    const typed = lines.join("\n");
+    const arrived = lines.join("\r\n");
+    expect(sizeOf(typed)).toBeLessThan(MAX_READ_LIST);
+    expect(sizeOf(arrived)).toBeGreaterThan(MAX_READ_LIST);
+    expect(readableList(arrived)).toEqual({ list: arrived, pasted: null });
+  });
 });
 
 describe("retry links", () => {

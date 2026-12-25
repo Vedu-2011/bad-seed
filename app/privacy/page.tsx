@@ -31,7 +31,7 @@ export default function Privacy() {
 
       <h2>The extension</h2>
       <p>The extension reads the page you have open only when you press “Check this page”. It looks at the plant name and the words around it, on your computer, and checks them against lists that came with the download. It sends nothing to me or to anyone else.</p>
-      <p>It saves one thing in Chrome on your computer: the state you picked. It doesn't keep a history of the pages you check. The shop can tell that the card is there, but its scripts can't read what the card says.</p>
+      <p>It saves one thing in Chrome on your computer: the state you picked. It doesn't keep a history of the pages you check. The card sits on top of the shop's page. The shop can tell it is there, and a shop that tried hard could work out what it says, including your state.</p>
 
       <h2>Reports to a state office</h2>
       <p>“Report this listing” writes a draft on your screen. I never send it and I never see it. If you open it in your email app, it goes from your own email address, and the office you send it to will see that address. In the extension, the draft includes the address of the shop page. You can read and change every word first.</p>

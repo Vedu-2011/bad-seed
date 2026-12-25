@@ -57,6 +57,10 @@ describe("what the page says is what the code does", () => {
     expect(uses(/(?:storage\.local|store)\.set\((?!\{ state\b)[^)]*/g)).toEqual([]);
     expect(said).toContain("It saves one thing in Chrome on your computer: the state you picked.");
   });
+  it("the card is on the shop's page, so the page never says the shop can't read it", () => {
+    expect(said).toContain("a shop that tried hard could work out what it says, including your state");
+    expect(said).not.toMatch(/shop[^.]*(?:can't|cannot|can not) (?:read|see|know)/i);
+  });
 });
 
 describe("the page itself", () => {

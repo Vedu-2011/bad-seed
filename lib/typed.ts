@@ -176,7 +176,9 @@ export function linkFor(state: string, list: string): string {
 export const MAX_READ_LIST = 8000;
 /** What the server checks: the list as it arrived, or its start when the address holds more than the site ever sends. */
 export function readableList(list: string): { list: string; pasted: Pasted | null } {
-  if (encoded(list) <= MAX_READ_LIST) return { list, pasted: null };
+  // A form sends every line break as two characters. The site counts it as one, so a list it says fits has to fit here too.
+  if (encoded(list.replace(/\r\n/g, "\n")) <= MAX_READ_LIST) return { list, pasted: null };
   const start = startThatFits(list, MAX_READ_LIST);
-  return start.list.split("\n").length === start.pasted ? { ...start, pasted: null } : start; // only blank lines were dropped
+  const whole = start.pasted === 0 || start.list.split("\n").length === start.pasted; // only blank lines were dropped
+  return whole ? { ...start, pasted: null } : start;
 }

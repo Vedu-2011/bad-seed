@@ -287,8 +287,9 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
 const HOST = "all:initial;position:fixed;z-index:2147483647";
 const hosts = new WeakMap<HTMLElement, HTMLElement>();
 /**
- * On a shop page the card sits in a closed shadow root, so the shop's own scripts can't read your saved state, change it, or rewrite
- * your report draft. The demo shop runs this file as a normal script on my own page, so there it stays a plain part of the page.
+ * On a shop page the card sits in a closed shadow root, so the shop's scripts can't reach the parts of the card: the state picker, the
+ * report draft, the buttons. It is not a secret box. A page can still search or select the text on screen, so the privacy page says so.
+ * The demo shop runs this file as a normal script on my own page, so there it stays a plain part of the page.
  */
 function putOn(card: HTMLElement): void {
   if (!chromeApi()?.storage?.local) { document.body.append(card); return; }
@@ -296,6 +297,8 @@ function putOn(card: HTMLElement): void {
   host.id = CARD_ID; // the popup takes the card off by this id
   card.removeAttribute("id");
   host.attachShadow({ mode: "closed" }).append(card);
+  // From outside, a key pressed in the draft looks like a key pressed on the page, so it would set off the shop's one-key shortcuts.
+  for (const type of ["keydown", "keypress", "keyup"]) host.addEventListener(type, (e) => e.stopPropagation());
   hosts.set(card, host);
   document.body.append(host);
 }
