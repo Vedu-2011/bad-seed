@@ -26,7 +26,7 @@ const TOPIC_WORDS: [RegExp, Topic][] = [
   [/\b(?:extension|chrome|install|add.?on|browser)\b/, "extension"],
   [/\bapi\b|\bbulk\b|\bcsv\b|\bspreadsheet|\bupload|\bexcel\b|\bhow many plants\b/, "bulk_or_api"],
   [/\b(?:up to date|last updated|how (?:old|recent|fresh|current)|outdated|when (?:did|were|was) .*(?:list|updat|check|read))\b/, "list_dates"],
-  [/\bdemo\b|\b(?:real|actual|fake) (?:store|shop|site|website)\b/, "demo_shop"],
+  [/\bdemo\b|\ban? (?:real|actual|fake) (?:store|shop|site|website)\b/, "demo_shop"],
   [/\bwhy\b.*\b(?:so many|so much|so often|always|keep)\b.*\btell\b/, "why_cant_tell"],
   [/\b(?:where|what|which)\b.*\b(?:use|uses|using|used|run|runs)\b.*\bai\b|\b(?:where|what)\b.*\bai\b.*\b(?:used?|does|do|part)\b/, "where_ai_is_used"],
   [/\bstate lines?\b|\bacross (?:the )?(?:border|states)\b/, "two_states"],
@@ -72,7 +72,8 @@ function withFront(text: string, name: string, check: NameCheck): string {
 }
 
 /** Plants in a message, with the loose words ("ivy", "lavender") and typos a sentence can hold. */
-export function looseplants(text: string, check: NameCheck): string[] {
+export function looseplants(typed: string, check: NameCheck): string[] {
+  const text = typed.replace(/\b(var|subsp|ssp|cv)\./gi, "$1");
   const known = plantsIn(text, check);
   if (/\r?\n/.test(text.trim())) return known;
   const found = known.map((n) => withFront(text, n, check));
@@ -98,6 +99,10 @@ export function looseplants(text: string, check: NameCheck): string[] {
   return found;
 }
 
+/** "it's growing up my oak" on a plant's page is about that plant, not the oak. */
+const ABOUT_PAGE = /^\s*(?:it|its|it's|this|these|they)\b(?!.*\b(?:or|vs|versus|same as|instead)\b)/i;
+/** Asks for a plant to grow, by its kind. */
+const WANTS_KIND = /\b(?:pick|recommend|suggest|give me|need|want|find me|looking for)\b.*\b(?:vines?|trees?|shrubs?|bush(?:es)?|flowers?|hedges?|grass(?:es)?|something)\b/;
 const NTH: [RegExp, number][] = [[/\b(?:first|1st|top) (?:one|plant)\b/, 0], [/\b(?:second|2nd) (?:one|plant)\b/, 1], [/\b(?:third|3rd) (?:one|plant)\b/, 2], [/\b(?:fourth|4th) (?:one|plant)\b/, 3], [/\b(?:last|bottom) (?:one|plant)\b/, -1]];
 /** "the first one": that line of the list, or of the plants on the page or in the chat. */
 function nthPlant(text: string, all: string[]): string[] {
@@ -114,7 +119,7 @@ function isHeading(line: string): boolean {
 }
 const NATIVE_KIND: [RegExp, string][] = [[/\bvines?\b|\bclimb/, "vine"], [/\btrees?\b/, "tree"], [/\b(?:shrubs?|bush(?:es)?|hedges?)\b/, "shrub"], [/\bgrass(?:es)?\b/, "grass"], [/\bflowers?\b|\bflowering\b/, "flower"]];
 const nativeKind = (m: string): string => NATIVE_KIND.find(([re]) => re.test(m))?.[1] ?? "any";
-const GROWING = /\b(?:growing|saw|spotted|found|trail|park|roadside|road|woods|creek|river|field)\b/;
+const GROWING = /\b(?:growing|saw|spotted|found|trail|park|roadside|road|woods|creek|river|field|yard|street|neighbou?r|next door)\b/;
 const SELLING = /\b(?:shops?|stores?|nursery|sell(?:s|ing|er)?|sold|sale|online|market|listing)\b/;
 
 /** The plants the chat was last about, newest message first, then the page. */
@@ -125,6 +130,7 @@ function lastPlants(ctx: Ctx, turns: Turn[], pagePlant: string): string[] {
     // A list of examples has no plant in the question, so read the names off the cards.
     const cards = t.role === "me" ? /\[cards: ([^\]]*)/.exec(t.text)?.[1] : undefined;
     const p = t.role === "you" ? looseplants(t.text, check) : [];
+    if (t.role === "you" && pagePlant && ABOUT_PAGE.test(t.text.replace(/’/g, "'"))) return [pagePlant];
     // The names as they were typed find the plant again better than the names on its card.
     if (t.role === "you" && !p.length && onCards.length) return onCards;
     if (t.role === "you" && !p.length && pagePlant && /\b(?:this|it)\b/i.test(t.text)) return [pagePlant];
@@ -148,13 +154,15 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   let plants = looseplants(lines, check);
   const choices = ctx.list.some((i) => !i.out) ? ctx.list.filter((i) => !i.out).map((i) => i.name) : page.plants.length ? page.plants : allPlants(turns);
   if (!plants.length) plants = nthPlant(m, choices);
-  // "it's growing up my oak" on a plant's page is about that plant, not the oak.
-  if (pagePlant && !allPlants(turns).length && /^\s*(?:it|its|it's|this|these|they)\b/.test(m) && !/\b(?:or|vs|versus|same as|instead)\b/.test(m)) plants = [];
+  if (pagePlant && !allPlants(turns).length && ABOUT_PAGE.test(m)) plants = [pagePlant];
   // "its also called tallow", "its the gold one, aurea": more words for the last plant.
   const more = turns.length && /^\s*(?:it|its|it's|they're|it is)\b/.test(m) && !plants.some((p) => verdictOf(p, "CA").usda_symbol) ? lastPlants(ctx, turns, pagePlant).slice(-1)[0] : "";
   const called = more ? /\bcalled (?:an? |the )?([a-z' -]{3,40}?)(?: i think| too| as well| or something)?[.!?]*$/.exec(m)?.[1] ?? "" : "";
   if (called) plants = [called];
-  else if (more && plants.length) plants = [`${more} ${plants[0]}`];
+  else if (more && !plants.includes(pagePlant) && /\b(?:one|kind|type|variety)\b/.test(m)) {
+    const word = plants[0] ?? normalizeKey(m).split(" ").filter((w) => w.length > 2 && !PLAIN.has(w)).at(-1);
+    if (word) plants = [`${more} ${word}`];
+  }
   const states = whereTo(message, looseStates(message, check));
   for (const s of states) ctx.allowed.add(s);
   const state = states[0] ?? ctx.state;
@@ -167,6 +175,9 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   const known = plants.some((p) => verdictOf(p, "CA").usda_symbol);
   const topic = (t: Topic) => runTool(ctx, "site_info", { topic: t });
 
+  if (called) return void runTool(ctx, "check_plants", { names: plants, state });
+  if (!known && /\bmulch\b|\bhome depot\b|\blowe'?s\b|\bcoupon/.test(m)) return void topic("prices_and_shops");
+  if (!known && /\b(?:find|have|know|has) my plant\b/.test(m)) return void topic("which_plant");
   if (message.includes("\n") && listItems(lines, 3, check).length > 1) return void list({ add: plants });
   if (/^\s*i mean\b/.test(m) && plants.length) {
     // They picked from the buttons: put it in place of the loose name on the list, or just check it.
@@ -185,7 +196,9 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   if (!known && /\b(?:leaf|leaves|petals?|stems?|thorns?|berries)\b/.test(m) && !/\b(?:swap|instead|native)/.test(m)) return void topic("identify");
   const kind = /\b(?:hoa|board|landlord|club|school|committee|council|apartments?|property manager|association)\b/.test(m) ? "group" : /\bneighbou?r/.test(m) ? "neighbor" : "nursery";
   if (/\bone (?:sentence|line)\b|\bfor (?:the|my) (?:kids?|children|students?|class)\b/.test(m) && about.length) return void runTool(ctx, "write_note", { kind: "sentence", plants: about.slice(0, 5), state, short: true });
-  if (/\breport\b/.test(m) && !/\breport card\b/.test(m)) return void (about.length ? runTool(ctx, "write_report", { plant: about[0], state, details: "", seen: GROWING.test([m, ...spoken].join(" ").toLowerCase()) && !SELLING.test([m, ...spoken].join(" ").toLowerCase()) ? "growing" : "for_sale" }) : topic("which_plant"));
+  const story = [m, ...spoken].join(" ").toLowerCase();
+  const WHO = /\bwho (?:do|should|can|would) i (?:tell|call|contact|report|talk|email)\b/;
+  if ((/\breport\b/.test(m) && !/\breport card\b/.test(m)) || WHO.test(m) || (/\bwrite it\b/.test(m) && WHO.test(story))) return void (about.length ? runTool(ctx, "write_report", { plant: about[0], state, details: "", seen: GROWING.test(story) && !SELLING.test(story) ? "growing" : "for_sale" }) : topic("which_plant"));
   if (/\b(?:write|note|letter|email|message|draft)\b|\btell (?:them|him|her|my neighbou?r|the (?:shop|store|nursery))\b(?! apart| from)/.test(m) && !/\bmessage me\b/.test(m)) {
     return void (about.length ? runTool(ctx, "write_note", { kind, plants: about.slice(0, 5), state, short: /\bshort/.test(m), friendly: nicer || /\bnice\b/.test(m) }) : topic("which_plant"));
   }
@@ -207,14 +220,22 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   if (!plants.length && hasList && /\bwhich (?:one|ones|of (?:them|these|those))\b.*\b(?:leave|bad|skip|avoid|drop|listed|banned|problem|not)\b/.test(m)) {
     return void runTool(ctx, "check_plants", { names: ctx.list.map((i) => i.was ?? i.name), state });
   }
-  const several = choices.length > 1 && !plants.length && /\b(?:which|any|are|can|all)\b.*\b(?:of )?(?:them|these|those|all)\b/.test(m);
+  const before = spoken.at(-1)?.toLowerCase() ?? "";
+  const unwanted = /^\s*(?:not|no|anything but|except)\s+(?:the |an? |another )?([a-z']+(?: [a-z]+)?)/.exec(m)?.[1];
+  if (unwanted && !hasList && (WANTS_KIND.test(before) || WANTS_SWAP.test(before))) return void runTool(ctx, "native_plants", { state, kind: nativeKind(before), not: [unwanted] });
+  const careAsked = TOPIC_WORDS.some(([re, t]) => (t === "plant_care" || t === "poison") && re.test(rest));
+  const several = !careAsked && choices.length > 1 && !plants.length && /\b(?:which|any|are|can|all)\b.*\b(?:of )?(?:them|these|those|all)\b|\bwhich (?:ones? )?(?:are|is|can)\b/.test(m);
   if (several && !/\bstates?\b|\bnative|\binstead\b|\bswap/.test(m)) {
     const many = /\bthree|\b3\b/.test(m) ? 3 : /\btwo\b|\bboth\b/.test(m) ? 2 : 12;
     return void runTool(ctx, "check_plants", { names: choices.slice(-many), state });
   }
+  // "what can I do about it": the step I can do is the note.
+  if (/\bwhat (?:can|do|should|could) i do\b/.test(m) && !plants.length && state && about.some((p) => isFlagged(verdictOf(p, state))) && /\bneighbou?r|\bhoa\b|\bshops?\b|\bnursery\b|\bstore\b/.test(story)) {
+    return void runTool(ctx, "write_note", { kind: /\bneighbou?r/.test(story) ? "neighbor" : /\bhoa\b/.test(story) ? "group" : "nursery", plants: about.slice(0, 5), state, short: false, friendly: false });
+  }
   // Nothing listed to swap out: just native plants for the state.
   const flagged = state ? about.some((p) => isFlagged(verdictOf(p, state))) : false;
-  if (!flagged && !hasList && (/\bnatives?\b/.test(m) || WANTS_SWAP.test(m) || /\bwhat to plant\b/.test(m)) && !/\bnative to\b|\bis (?:it|this|that|\S+ ?\S*) (?:a )?native\b/.test(m) && (state || !about.length)) {
+  if (!flagged && !hasList && (/\bnatives?\b/.test(m) || WANTS_SWAP.test(m) || /\bwhat to plant\b/.test(m) || (!known && WANTS_KIND.test(m))) && !/\bnative to\b|\bis (?:it|this|that|\S+ ?\S*) (?:a )?native\b/.test(m) && (state || !about.length)) {
     return void runTool(ctx, "native_plants", { state, kind: nativeKind(m), not: plants });
   }
   // "something native then", "is there a kind that's ok", "the dwarf one".
@@ -223,7 +244,6 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
     const bad = all.find((p) => swapPicks(verdictOf(p, state)).length) ?? all[0];
     return void runTool(ctx, "swaps", { plant: bad ?? about[0], state });
   }
-  if (!plants.length && /\bmulch\b|\bhome depot\b|\blowe'?s\b|\bcoupon/.test(m)) return void topic("prices_and_shops");
   if (page.plants.length && !plants.length && /\bpoint\b|\bwhat is this\b|\bwhat's this\b/.test(m)) return void topic("demo_shop");
   const topicHit = TOPIC_WORDS.find(([re]) => re.test(rest))?.[1];
   if (topicHit && !(topicHit === "greeting" && plants.length)) {

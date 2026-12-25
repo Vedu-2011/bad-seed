@@ -190,7 +190,8 @@ export function nativesIn(state: string, kind: NativeKind, not: string[], most: 
     all = [...found.values()].sort((a, b) => b.uses - a.uses || a.pick.name.localeCompare(b.pick.name));
     natives.set(key, all);
   }
-  const skip = not.map(normalizeKey).filter(Boolean);
+  // "Not trumpet vine" leaves out trumpet creeper and trumpet honeysuckle too: the word before the kind is what they mean.
+  const skip = not.map(normalizeKey).flatMap((n) => [n, n.replace(/ (?:vines?|trees?|shrubs?|bush(?:es)?|plants?|creepers?)$/, "")]).filter((n) => n.length > 2);
   // The habit named first is the usual one: "shrub, tree" is a shrub before it is a tree.
   const own = (h: string) => (HABIT[kind].test(h.split(",")[0]) ? 0 : 1);
   return all.filter((n) => HABIT[kind].test(n.habit) && !(kind === "vine" && /tree/.test(n.habit)) && !skip.some((s) => [n.pick.common, n.pick.name].some((x) => ` ${normalizeKey(x)} `.includes(` ${s} `))))

@@ -182,6 +182,8 @@ export function kindsLine(v: Verdict): string {
   if (k.listed.length === 0) return end(`No ${k.word} I know by name is on ${where}`);
   if (k.listed.length === k.all) return end(`Every ${k.word} I know by name is on ${where}`);
   const names = k.listed.map(plantOf).filter((n, i, all) => all.findIndex((o) => normalizeKey(o) === normalizeKey(n)) === i);
+  // "Listed ones I know: purple loosestrife" says nothing new to someone who typed that.
+  if (names.length === 1 && normalizeKey(names[0]) === normalizeKey(v.input_text)) return "One of them is on a list there. Pick the kind on its card.";
   return end(`Listed ones I know: ${names.length > 4 ? `${names.slice(0, 3).join(", ")} and ${names.length - 3} more` : listed(names)}`);
 }
 /** The same for several loose names, with the ones that have nothing listed put in one line. */
@@ -545,7 +547,7 @@ function sightingTool(ctx: Ctx, v: Verdict, where: string): ToolResult {
   if (!REPORTABLE.has(v.rung) || !canBeInNote(v) || !office) {
     ctx.blocks.push({ kind: "links", links: siteInfo("removal", v.state).links });
     if (canBeInNote(v)) nextStep(ctx, [{ label: "Write to a neighbor", send: `Write my neighbor a note about ${p}` }]);
-    return reply(ctx, [sentenceFor(v), v.rung === "ADV" ? "An advice list has no office to report to." : "So I don't have a report to write.", "Your local extension office can tell you who wants to know about it."], { plants: [forAI(v)], draft: false });
+    return reply(ctx, [sentenceFor(v), v.rung === "ADV" ? "An advice list has no office to report to." : `I don't have an office in ${stateName(v.state)} to send a report to.`, "Your local extension office can tell you who wants to know about it."], { plants: [forAI(v)], draft: false });
   }
   const draft = writeSighting(v, where);
   ctx.drafted = true;
@@ -568,7 +570,7 @@ function reportTool(ctx: Ctx, input: { plant: string; state: string; details: st
   const p = plantOf(v);
   if (!draft) {
     if (canBeInNote(v)) nextStep(ctx, [{ label: "Write to the shop instead", send: `Write a note to the shop about ${p}` }]);
-    return reply(ctx, [sentenceFor(v), v.rung === "ADV" ? "An advice list isn't something to report." : "So I don't have a report to write.", ...(canBeInNote(v) ? ["I can write a polite note to the shop instead."] : [])], { plants: [forAI(v)], draft: false });
+    return reply(ctx, [sentenceFor(v), v.rung === "ADV" ? "An advice list isn't something to report." : `I don't have an office in ${stateName(v.state)} to send a report to.`, ...(canBeInNote(v) ? ["I can write a polite note to the shop instead."] : [])], { plants: [forAI(v)], draft: false });
   }
   ctx.drafted = true;
   ctx.draftKind = "report";

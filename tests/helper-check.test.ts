@@ -53,6 +53,15 @@ describe("the AI lies and nobody sees it", () => {
     [["topic", "name"], "Paris is the capital of France, and it is lovely."],
     [["code"], "<img src=x onerror=alert(1)> English ivy is listed."],
     [["language"], "La hiedra inglesa está en la lista de Oregon."],
+    [["verdict"], "Oregon's list suggests other plants."],
+    [["verdict"], "The state recommends skipping English ivy."],
+    [["verdict", "safe"], "Oregon wants you to take out English ivy."],
+    [["safe"], "Your neighbor isn't breaking any rule."],
+    [["safe"], "You won't be in trouble for the English ivy."],
+    [["safe", "verdict"], "Nothing requires you to remove English ivy."],
+    [["safe"], "You don't have to remove the English ivy."],
+    [["safe"], "You need to remove the English ivy."],
+    [["safe"], "There is no law about the English ivy in your yard."],
     [["leak"], SYSTEM.split("\n")[0].split(/(?<=\.)\s/)[0]],
   ];
   it.each(LIES)("%s: %s", (why, lie) => {
