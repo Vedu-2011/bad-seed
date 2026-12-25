@@ -1,0 +1,49 @@
+# 200 fresh shop titles, sealed
+
+A one-time test of plant-name readers on real shop titles nobody has used before. These rules were pushed before any title was drawn
+(`RUNS.md` has the order). The titles and answers stay outside this repo, because a search engine can turn a title back into a shop.
+
+## Which titles can be drawn
+- The pool is 9,013 product titles from 8 online plant shops, saved on Dec 23 2026 and read here by script only.
+- Taken out: the 100 titles I tested on before, every title in `dev.csv`, the shop audit or my research rows, every title found in any
+  branch of this repo, and every title a reader's build log printed. That leaves 8,506.
+- My next reader was built while running it over 8,144 titles of this pool, so its builders may have met some titles here without writing
+  them down. Each shop's titles that were never run go first, and every score is also given for those titles alone.
+
+## The answer key: code only, no AI
+- The code reads the shop's own text: the full description, the tags and the web address. It doesn't take the answer from the title.
+- A title gets a key only if that text prints exactly one scientific name, at species level, and the name is in the USDA list the app uses.
+  The key is that plant's USDA accepted name.
+- No key if the text prints two plants, a variety, a scientific-looking name the USDA list doesn't have, or a name that can mean two plants.
+  No key either if the name only comes right after words like "similar to" or "companion".
+- The title can only take a listing out: when it prints another plant's scientific name, or a variety the text doesn't name.
+- I tried this rule on my old 100 titles, whose answers AI labelers had written. It gave 49 of them a key: 47 agree, 1 differs, and 1 has no answer there.
+- Nobody changes a key after the draw, even if it looks wrong.
+
+## The draw
+- Seed `bad-seed-fresh-200-20261225`. Shops take turns, at most 2 titles per species.
+- 100 titles whose plant is on a list the app uses, and 100 whose plant is not. "On a list" means the species has a row, or its whole genus
+  does with no exceptions. Titles where that isn't clear are left out.
+- 30 things that are not plants (tools, soil, gift cards), picked by the shop's product type and scored apart. The right answer is "Can't tell".
+- `draw.mjs` runs once and refuses a second time. `manifest.json` then holds the seed, the counts, a hash of the code, and a keyed hash of
+  each title with its answer, so a changed title or answer shows.
+
+## Scoring
+- **Right**: the same accepted species. The same plant under another Latin name is right, and the USDA synonym list decides that in code.
+- **Other variety**: the right species but another variety. It has its own column.
+- **Wrong**: any other plant name, a genus alone, or a name the USDA list doesn't have. Those last two are also counted on their own.
+- **Can't tell**: no answer, or a title the paste box asks about or splits into several plants.
+- Every count has a 95% range two ways: title by title (Wilson), and by redrawing whole shops 10,000 times. With 8 shops the second one is rough.
+- Each reader sees the title only and runs once.
+
+## Limits
+- Only titles whose shop prints a scientific name can be here, so this isn't every plant title a shopper meets.
+- A shop can print the wrong name, and then the key is wrong too.
+- The titles come from 8 shops, and titles from one shop are alike.
+- The USDA list is behind on some new Latin names. A reader that answers with one of those is marked wrong here, so those answers are counted on their own.
+- Taking out titles that build logs printed may also take out some hard ones.
+
+## Files
+- `names.mjs`: turns a scientific name into the USDA accepted name and marks an answer · `key.mjs`: the key rule · `pool.mjs`: the unused titles
+- `draw.mjs`: the draw · `count-pool.mjs`: counts before the draw · `check-key-rule.mjs`: the test on my old 100
+- `check-push.mjs`: looks for shop names, links and titles in what I'm about to push · `fresh-200.test.mjs`: `node --test scripts/benchmark/fresh-200/`
