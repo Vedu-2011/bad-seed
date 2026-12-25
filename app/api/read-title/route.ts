@@ -4,7 +4,8 @@ import { answerPreflight, answerRequest } from "@/lib/ai-reader/answer";
 import type { Ask } from "@/lib/ai-reader/call";
 import { storeFor } from "@/lib/ai-reader/store";
 import { aiOn, localTest } from "@/lib/ai-reader/surfaces";
-import { loadIndex, loadListed } from "@/lib/data";
+import { loadIndex } from "@/lib/data";
+import { loadListed } from "@/lib/ai-reader/listed";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;

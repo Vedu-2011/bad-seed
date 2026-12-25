@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { loadBundle, loadListed } from "../lib/data";
+import { loadBundle } from "../lib/data";
+import { loadListed } from "../lib/ai-reader/listed";
 import { buildIndex, type NameOnly } from "../lib/match";
 import { askParams, MAX_TITLE_CHARS, SCHEMA, SYSTEM, tidyTitle } from "../lib/ai-reader/ask";
 import { decide, usdaPlant } from "../lib/ai-reader/decide";

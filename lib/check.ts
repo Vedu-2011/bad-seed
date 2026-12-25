@@ -1,7 +1,8 @@
 /** Server side: check a pasted list for one state and build everything the result page shows. */
-import { loadBundle, loadIndex, loadListed, loadSwaps, loadStates } from "./data";
+import { loadBundle, loadIndex, loadSwaps, loadStates } from "./data";
 import { listItems, type ListItem, type NameCheck } from "./clean";
 import { splitByRead, type Reads } from "./ai-reader/lines";
+import { loadListed } from "./ai-reader/listed";
 import { verdictForAi } from "./ai-reader/verdict";
 import { verdictFor, verdictForReadings, rowsFor } from "./verdict";
 import { nameCheckFor } from "./match";
