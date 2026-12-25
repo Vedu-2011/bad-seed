@@ -116,9 +116,9 @@ const cleanNames = (all: string[]): string[] => {
 
 function pickState(ctx: Ctx, wanted: string): string | null {
   const code = wanted.trim().toUpperCase();
-  if (code && Object.hasOwn(STATE_NAMES, code) && (ctx.allowed.has(code) || namedState(ctx.said, code))) {
+  if (code && Object.hasOwn(STATE_NAMES, code) && (ctx.allowed.has(code) || namedState(ctx.said, code, nameCheck()))) {
     ctx.allowed.add(code);
-    if (!ctx.state || namedState(ctx.said.split("\n").at(-1)!, code)) ctx.state = code;
+    if (!ctx.state || namedState(ctx.said.split("\n").at(-1)!, code, nameCheck())) ctx.state = code;
     return code;
   }
   if (ctx.state) return ctx.state;

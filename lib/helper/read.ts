@@ -2,6 +2,7 @@
 import { STATE_NAMES } from "@/lib/states";
 import { listItems, normalizeKey, type NameCheck } from "@/lib/clean";
 import { allPlants, namesInSentence, singulars } from "@/lib/typed";
+import { kindWords } from "./check";
 
 /** Short names people type, and big cities that sit in only one state worth guessing. Portland and Springfield are left out on purpose. */
 const ALSO: Record<string, string> = {
@@ -29,7 +30,12 @@ export function statesIn(text: string, check?: NameCheck): string[] {
     }
   }
   const found: { at: number; code: string }[] = [];
-  left = left.replace(NAME_RE, (m, at: number) => { found.push({ at, code: CODE_OF.get(m.toLowerCase())! }); return "_".repeat(m.length); });
+  // "California lilac" and "2 California poppies" are plants. "In California poppies are" is a state.
+  const plantName = (at: number, end: number): boolean => {
+    const next = /^ ([a-z]{3,})/i.exec(left.slice(end))?.[1].toLowerCase();
+    return !!check && !!next && !/\b(?:in|to|for|from) $/i.test(left.slice(0, at)) && [next, ...singulars(next)].some((w) => kindWords().has(w));
+  };
+  left = left.replace(NAME_RE, (m, at: number) => { if (plantName(at, at + m.length)) return "_".repeat(m.length); found.push({ at, code: CODE_OF.get(m.toLowerCase())! }); return "_".repeat(m.length); });
   const shouting = left === left.toUpperCase() && left.trim().length > 3;
   for (const m of left.matchAll(/(?<![\p{L}\p{N}'’])([A-Za-z]{2})(?![\p{L}\p{N}'’])/gu)) {
     const code = m[1].toUpperCase();
@@ -67,9 +73,9 @@ export function typos(a: string, b: string): number {
   return Math.min(3, d[a.length][b.length]);
 }
 /** Whether the person really named this state: its name, a small misspelling of it, or its code in any case ("ct", "virgina"). The AI only proposes one. */
-export function namedState(text: string, code: string): boolean {
+export function namedState(text: string, code: string, check?: NameCheck): boolean {
   if (!Object.hasOwn(STATE_NAMES, code)) return false;
-  if (statesIn(text).includes(code)) return true;
+  if (statesIn(text, check).includes(code)) return true;
   const low = code.toLowerCase();
   const words: string[] = text.toLowerCase().match(/\p{L}+/gu) ?? [];
   if (EVERYDAY.has(low) ? new RegExp(`(?:\\bin|\\bfor|,)\\s+${low}\\s*(?:[,.?!]|$|\\band\\b)|(?:^|\\n)\\s*${low}\\s*(?:$|\\n)`, "i").test(text) : words.includes(low)) return true;
@@ -98,18 +104,18 @@ export function looseStates(text: string, check?: NameCheck): string[] {
     // "ct", "nj" and "tx" are nothing else in English.
     if (!WORDY.has(c) && new RegExp(`(?<![\\p{L}'])${low}(?![\\p{L}'])`, "u").test(left)) return true;
     if (new RegExp(`(?:\\bin|\\bfor|,)\\s+${low}\\s*(?:[,.?!]|$|and\\b)`, "i").test(left)) return true;
-    return !new RegExp(`(?<!\\p{L})${low}(?!\\p{L})`, "iu").test(left) && namedState(left, c);
+    return !new RegExp(`(?<!\\p{L})${low}(?!\\p{L})`, "iu").test(left) && namedState(left, c, check);
   }).slice(0, 2);
 }
 
 /** True when a message is only a state: the answer to "which state are you in?". */
-export function onlyAState(text: string): string | null {
+export function onlyAState(text: string, check?: NameCheck): string | null {
   const bare = text.trim().replace(/^(?:i'?m |im |i live |i am |we'?re |it'?s )?(?:in |from )?/i, "").replace(/[.!?\s]+$/, "");
   if (/^[\p{L} ]{2,16}$/u.test(bare)) {
-    const near = Object.keys(STATE_NAMES).filter((c) => bare.toLowerCase() === c.toLowerCase() || (bare.length > 4 && namedState(bare, c)));
+    const near = Object.keys(STATE_NAMES).filter((c) => bare.toLowerCase() === c.toLowerCase() || (bare.length > 4 && namedState(bare, c, check)));
     if (near.length === 1) return near[0];
   }
-  const states = statesIn(text);
+  const states = statesIn(text, check);
   if (states.length !== 1) return null;
   const rest = text.replace(NAME_RE, " ").replace(/\b(?:i'?m|im|i|am|live|we|are|in|from|its|it'?s|the|state|of|my|is|please|sorry|oh)\b/gi, " ").replace(/[^\p{L}]/gu, "");
   return rest.length <= 2 ? states[0] : null;

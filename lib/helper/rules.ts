@@ -35,7 +35,7 @@ const TOPIC_WORDS: [RegExp, Topic][] = [
   [/\b(?:are you (?:a |an )?(?:ai|bot|robot|human|real|person)|chatgpt|claude|what are you)\b/, "this_chat"],
   [/\b(?:how (?:do|does) (?:you|this|it|the site|bad seed) (?:decide|work|know|check))|where .*(?:data|info)|\bsources?\b/, "how_it_decides"],
   [/\bwhat (?:does|do|is|are|'s) (?:a |an |the )?.{0,12}\b(?:noxious|invasive|banned|advice|listed|can't tell)\b.{0,25}(?:mean|\?|$)|\bdifference between\b|\bnoxious mean/, "word_meanings"],
-  [/\b(?:full sun|sunny|shade|shady|soil|drought|water(?:ing)?|how (?:big|tall|fast)|bloom|prune|fertiliz|when (?:to|should i) plant|zone \d|deer|grows? fast|fast.?growing|monarchs?|hummingbirds?|butterflies|pollinators?|bees|evergreen)\b/, "plant_care"],
+  [/\b(?:full sun|(?:much|enough|more|less) sun|sunny|shade|shady|soil|drought|water(?:ing)?|when (?:do|can|should) i (?:plant|prune|cut|water)|how (?:big|tall|fast)|bloom|prune|fertiliz|when (?:to|should i) plant|zone \d|deer|grows? fast|fast.?growing|monarchs?|hummingbirds?|butterflies|pollinators?|bees|evergreen)\b/, "plant_care"],
   [/^\s*(?:hi|hey|hello|yo|sup|thanks?|thank you|thx|ty|ok(?:ay)?|cool|nice|great)\b[\s!.,a-z]{0,20}$/, "greeting"],
 ];
 
@@ -191,7 +191,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], pagePlan
     for (const s of states.length > 1 ? states.slice(0, 3) : [state]) runTool(ctx, "check_plants", { names: about, state: s });
     return;
   }
-  if ((onlyAState(message) || /\bwhat about\b|\bhow about\b/.test(m)) && states.length) {
+  if ((onlyAState(message, check) || /\bwhat about\b|\bhow about\b/.test(m)) && states.length) {
     if (hasList) return void list({});
     if (about.length) return void runTool(ctx, "check_plants", { names: about, state });
     return void topic("greeting");

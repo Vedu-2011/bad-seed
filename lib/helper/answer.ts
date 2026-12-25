@@ -119,7 +119,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   const check = nameCheck();
 
   // "oregon", after I asked which state: put it with the question I couldn't answer yet.
-  const only = onlyAState(message);
+  const only = onlyAState(message, check);
   const asked = [...past].reverse().find((t) => t.role === "me")?.text ?? "";
   const before = [...past].reverse().find((t) => t.role === "you")?.text ?? "";
   if (only && before && asked.includes(NO_STATE)) message = `${before}${before.includes("\n") ? "\n" : " "}(in ${stateName(only)})`;

@@ -211,9 +211,7 @@ function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: str
     undated = undated.replace(d, " ");
   }
   if (MONTH.test(undated) || /\b(?:1[89]|2[01])\d\d\b/.test(undated)) return "date";
-  const numbers = [...undated.replace(/§\d+§/g, " ").matchAll(/\b\d[\d,.]*\b/g)].map((m) => Number(m[0].replace(/[,.]+$/, "").replace(/,/g, "")))
-    .concat((undated.toLowerCase().match(new RegExp(`\\b(?:${NUMBER_WORDS.filter((w) => w !== "one").join("|")})\\b`, "g")) ?? []).map((w) => NUMBER_WORDS.indexOf(w)))
-    .concat(/\bone (?:of|is|came|plant)\b/i.test(undated) ? [1] : [], /\bboth\b/i.test(undated) ? [2] : []);
+  const numbers = numbersIn(undated);
   const rest = REST.test(undated) ? ctx.verdicts.filter((v) => !seen.has(symbolKey(v)) && !marks.some((m) => m.includes(symbolKey(v)))).length : -1;
   if (numbers.some((n) => !ctx.counts.has(n) && n !== rest)) return "number";
   if (/\b(?:dozens?|hundreds?|thousands?|percent|half|most|majority)\b|%/i.test(undated)) return "number";
@@ -243,13 +241,17 @@ function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: str
   let before: string[][] = carried;
   for (const clause of left.split(/;|:|\bbut\b|\bwhile\b|\bwhereas\b|\bthough\b|\balthough\b|\bhowever\b|\bso\b|,\s*(?=(?:and\s+)?§\d+§(?:\s+(?:is|isn't|are|aren't|was|has|can|depends)\b))/i)) {
     const own = [...clause.matchAll(/§(\d+)§/g)].map((m) => marks[Number(m[1])]);
-    const r = clauseProblem(clause, own.length ? own : REST.test(clause) ? [] : before, own.length > 0, ctx, numbers, own.length === 0 && REST.test(clause) ? new Set([...seen, ...marks.flat()]) : null);
+    const r = clauseProblem(clause, own.length ? own : REST.test(clause) ? [] : before, own.length > 0, ctx, numbersIn(clause).filter((n) => numbers.includes(n)), own.length === 0 && REST.test(clause) ? new Set([...seen, ...marks.flat()]) : null);
     if (typeof r === "string") return r;
     good += r;
     if (own.length) before = own;
   }
   return good;
 }
+
+const numbersIn = (s: string): number[] => [...s.replace(/§\d+§/g, " ").matchAll(/\b\d[\d,.]*\b/g)].map((m) => Number(m[0].replace(/[,.]+$/, "").replace(/,/g, "")))
+  .concat((s.toLowerCase().match(new RegExp(`\\b(?:${NUMBER_WORDS.filter((w) => w !== "one").join("|")})\\b`, "g")) ?? []).map((w) => NUMBER_WORDS.indexOf(w)))
+  .concat(/\bone (?:of|is|came|plant)\b/i.test(s) ? [1] : [], /\bboth\b/i.test(s) ? [2] : []);
 
 function clauseProblem(clause: string, marks: string[][], namedHere: boolean, ctx: Ctx, numbers: number[], but: Set<string> | null): Reason | number {
   // Not claims: "the listed ones", "your list", "doesn't mean it's cleared".
