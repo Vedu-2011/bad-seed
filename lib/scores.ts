@@ -14,7 +14,8 @@ const Scores = z.object({
   newer_is_live: z.boolean(),
   cant_tell: z.array(z.object({ id: z.string(), what: z.string(), reader: z.string(), right: Share })),
   audit: z.array(Count).min(1),
-  states: z.array(Count),
+  second_check: z.object({ how: z.string(), shops: z.number().int(), range_95_by_shop: Range, row: Count }),
+  states: z.array(Count).min(1),
   notes: z.object({
     set1_by_plant: z.object({ plants: z.number().int(), titles_per_plant: z.number().int(), titles_with_no_plant: z.number().int(), audit_right_range_95: Range }),
     newer_draft_had_run_on: z.number().int(),

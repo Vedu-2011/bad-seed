@@ -2226,6 +2226,52 @@
    "coverage": null
   }
  ],
+ "second_check": {
+  "source": "public/data/audit-second-check.json",
+  "how": "AI + rules, not checked by a person",
+  "shops": 12,
+  "range_95_by_shop": [
+   0.6,
+   24.4
+  ],
+  "row": {
+   "id": "second-open",
+   "what": "Listings that leave open a state whose rule bars selling the plant",
+   "source": "public/data/audit-second-check.json",
+   "rate": {
+    "count": 11,
+    "of": 192,
+    "pct": 5.7,
+    "range_95": [
+     3.2,
+     10
+    ],
+    "whole": {
+     "pct": 6,
+     "range_95": [
+      3,
+      10
+     ]
+    }
+   },
+   "coverage": {
+    "count": 46,
+    "of": 192,
+    "pct": 24,
+    "range_95": [
+     18.5,
+     30.5
+    ],
+    "whole": {
+     "pct": 24,
+     "range_95": [
+      18,
+      30
+     ]
+    }
+   }
+  }
+ },
  "states": [
   {
    "id": "state-MN",

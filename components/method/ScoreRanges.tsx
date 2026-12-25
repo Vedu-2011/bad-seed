@@ -3,9 +3,10 @@ import { AUDIT_COUNTS } from "@/lib/audit";
 import s from "@/app/method/method.module.css";
 
 const range = (r: readonly [number, number]) => `${r[0]}–${r[1]}`;
+const tenths = (r: readonly [number, number]) => `${r[0].toFixed(1)}–${r[1].toFixed(1)}`;
 const liveBox = readerRow("fresh200-box"), newerBox = readerRow("fresh200-newer-box");
 const { set1_by_plant: byPlant, newer_draft_had_run_on: draftSaw, plain_claude: claude } = SCORES.notes;
-const read = AUDIT_COUNTS;
+const read = AUDIT_COUNTS, second = SCORES.second_check;
 
 /** Whole percent, with its 95% range under it. */
 function Whole({ v }: { v: ScoreShare | null }) {
@@ -63,16 +64,21 @@ export function ScoreRanges() {
           </tbody>
         ))}
       </table>
-      <p><strong>My two shop checks.</strong> For the first one, a script read {read.listings_read.toLocaleString("en-US")} listings at {read.sellers_read} shops. It followed each shop's robots.txt, waited 2 seconds between pages, and never logged in or ordered. {read.matched_to_usda_plant.toLocaleString("en-US")} listings matched a USDA plant and {read.on_a_state_law_list_by_resolver} of those were on a state's law list. I kept the {read.page_confirms_species} whose pages name the same species.</p>
-      <p>“Could settle” is how many pages, shops or listings gave a clear answer. For the states, that's out of the listings that print the exact listed name. In the first check I count a page I couldn't settle as “not open”, so the real count could be higher. The state rows count every plant on the list, so their range is only a rough guide. If two counts are shown, it depends on how the state reads its own rule. See <a href="/audit">the shop check</a> and <a href="/data">the state data</a>.</p>
-      <table className={s.scores} aria-label="Shop check and state counts, with 95% ranges.">
+      <p><strong>My first shop check, and the state data.</strong> For the shop check, a script read {read.listings_read.toLocaleString("en-US")} listings at {read.sellers_read} shops. It followed each shop's robots.txt, waited 2 seconds between pages, and never logged in or ordered. {read.matched_to_usda_plant.toLocaleString("en-US")} listings matched a USDA plant and {read.on_a_state_law_list_by_resolver} of those were on a state's law list. I kept the {read.page_confirms_species} whose pages name the same species.</p>
+      <p>“Could settle” is how many pages, shops or listings gave a clear answer. For the states, that's out of the listings that print the exact listed name. In the shop check I count a page I couldn't settle as “not open”, so the real count could be higher. The state rows count every plant on the list, so their range is only a rough guide. If two counts are shown, it depends on how the state reads its own rule. See <a href="/audit">both shop checks</a> and <a href="/data">the state data</a>.</p>
+      <table className={s.scores} aria-label="First shop check and state counts, with 95% ranges.">
         <thead><tr><th scope="col">What I counted</th><th scope="col">Percent</th><th scope="col">Could settle</th></tr></thead>
-        {([["The shop check", SCORES.audit], ["Plants for sale in four states", SCORES.states]] as const).map(([name, rows]) => (
+        {([["The first shop check", SCORES.audit], [`Plants for sale in ${SCORES.states.length} states`, SCORES.states]] as const).map(([name, rows]) => (
           <tbody key={name}>
             <tr><th scope="rowgroup" colSpan={3}>{name}</th></tr>
             {rows.map((r) => <CountRow key={r.id} row={r} />)}
           </tbody>
         ))}
+      </table>
+      <p><strong>My second shop check: {second.how}.</strong> It covers {second.shops} other shops, so I keep it apart and never add it to the first one. One shop's listings are alike. If I redraw whole shops instead of single listings, the range goes from {tenths(second.row.rate.range_95)}% to {tenths(second.range_95_by_shop)}%. Most pages don't say which states they ship to, and I count those as “not open”.</p>
+      <table className={s.scores} aria-label="Second shop check, with its 95% range.">
+        <thead><tr><th scope="col">What I counted</th><th scope="col">Percent</th><th scope="col">Could settle</th></tr></thead>
+        <tbody><CountRow row={second.row} /></tbody>
       </table>
       <ul className={s.links}><li><a href={SCORES_FILE}>all of these as JSON, with the file each one came from</a></li></ul>
     </>

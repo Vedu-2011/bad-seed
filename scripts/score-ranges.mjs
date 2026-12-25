@@ -27,6 +27,7 @@ const FILES = {
   fresh: `${BENCH}/fresh-200-baselines.json`,
   freshNewer: `${BENCH}/fresh-200-after.json`,
   states: "data/research/stats.json",
+  secondCheck: "public/data/audit-second-check.json",
   set1ByPlant: "scripts/benchmark/ranges-audit-set1.json",
   speed: `${BENCH}/fresh-200-speed.json`,
 };
@@ -184,20 +185,32 @@ function stateRows() {
   });
 }
 
+/** The second shop check: 12 other shops, read by AI and rules. It stays its own block and is never added to the first one. */
+function secondCheck() {
+  const source = FILES.secondCheck, d = json(source), { hits, listings } = d.headline, rate = share(hits, listings);
+  if (rate.range_95.some((x, i) => x !== d.headline.wilson_95[i])) throw new Error(`${source} has another 95% range`);
+  const total = Object.values(d.outcomes).reduce((a, b) => a + b, 0);
+  if (total !== listings || d.outcomes.hit !== hits) throw new Error(`${source}: the outcomes do not add up`);
+  return {
+    source, how: "AI + rules, not checked by a person", shops: d.sellers.read, range_95_by_shop: d.ranges_95.redraw_sellers,
+    row: { id: "second-open", what: "Listings that leave open a state whose rule bars selling the plant", source, rate, coverage: share(listings - d.outcomes.no_state_list, listings) },
+  };
+}
+
 export function build() {
   return {
     what: "Every score on /method and in the write-up, with its size, 95% Wilson range and coverage. Made by scripts/score-ranges.mjs from the files named in each row.",
     words: { coverage: "How often the reader named a plant, or how many pages or listings I could settle.", right_of_all: "Right answers out of every title, with Can't tell counted as not right.", right_of_answered: "Right answers out of only the titles where it named a plant." },
     titles: titleTests(), newer_is_live: json(FILES.onSite).reader_commit === json(FILES.set1Newer).reader_commit,
-    cant_tell: cantTellTests(), audit: auditRows(), states: stateRows(), notes: notes(),
+    cant_tell: cantTellTests(), audit: auditRows(), second_check: secondCheck(), states: stateRows(), notes: notes(),
   };
 }
 
 const whole = (s) => (s ? `${s.whole.pct}% (${s.whole.range_95[0]} to ${s.whole.range_95[1]})` : "no answers");
 const tenth = (s) => `${s.pct.toFixed(1)}% (${s.range_95[0].toFixed(1)} to ${s.range_95[1].toFixed(1)})`;
 
-/** The write-up's tables, one string per table. */
-/** The one small table in docs/story/DEVPOST.md. Every other score stays on /method. Each caveat a row needs is counted from the same files. */
+/** The two small tables in docs/story/DEVPOST.md, one string per table: how well the app reads names, and what the shop audit found.
+ *  Every other score stays on /method. Each caveat a row needs is counted from the same files. */
 export function devpostTables(all = build()) {
   const readers = new Map(all.titles.flatMap((t) => t.rows).map((r) => [r.id, r])), counts = new Map([...all.audit, ...all.states].map((r) => [r.id, r]));
   const size = { real200: readers.get("fresh200-box").n, real100: readers.get("real100-box").n };
@@ -206,16 +219,19 @@ export function devpostTables(all = build()) {
   const count = (id, what) => { const { rate } = counts.get(id); return [what, `${rate.count} of ${rate.of}`, tenth(rate)]; };
   const soldOut = counts.get("audit-sold-out").rate, shops = counts.get("audit-shops").rate.of;
   const states = json(FILES.states), stillLegal = states.states.find((s) => s.state === "MN").plants_counted_by_kind["Specially regulated"];
-  const rows = [
+  const names = [
     reader("fresh200-box", `**Bad Seed's paste box** on ${size.real200} fresh real shop titles`),
     reader("fresh200-claude", `**Plain Claude** on the same ${size.real200}`),
     reader("fresh200-newer-box", `Bad Seed's newer paste box on the same ${size.real200}`),
     reader("real100-box", `Bad Seed's paste box on ${size.real100} earlier real titles (an AI wrote the answer key)`),
+  ];
+  const audit = [
     count("audit-open", `Shop pages naming a regulated plant that leave open a state with a sale ban in force (at ${shops} shops I picked; ${soldOut.count} of the ${soldOut.of} pages were sold out on Dec 20)`),
     count("state-MN", `Minnesota's listed plants I found for sale with shipping there, out of ${states.sellers_checked} sellers I checked (${stillLegal} of the ${counts.get("state-MN").rate.count} plants can still be sold, with extra rules)`),
     count("state-CA", `Plants on California's own noxious weed list I found the same way (all ${counts.get("state-CA").rate.count} sold as seed, and I couldn't settle whether the sales rule covers seed)`),
   ];
-  return { results: ["| What I measured | Result | Percent (95% range) |", "|---|---|---|", ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n") };
+  const table = (head, rows) => [head, "|---|---|---|", ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n");
+  return { names: table("| Reader | Result | Percent (95% range) |", names), audit: table("| What I counted | Found | Percent (95% range) |", audit) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

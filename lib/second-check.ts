@@ -70,9 +70,11 @@ export const SECOND = {
   ],
   sentence: `I tried ${tried} more listings at ${d.sellers.read} other shops. ${listings} give the plant’s scientific name, and ${hits} of those leave open a state whose rule bars selling it, at ${d.sellers.with_a_hit} shops.`,
   stock: `${d.hits_by_stock.in_stock} of the ${hits} were in stock, ${d.hits_by_stock.sold_out} was sold out, and ${d.hits_by_stock.season_only} showed a price and the seasons it’s available, but no stock line.`,
+  /** Shown with the count, always: who checked it, and both ranges. */
+  label: "AI + rules, not checked by a person.",
+  range: `That’s ${d.headline.rate_pct.toFixed(1)}%, with a 95% range of ${d.headline.wilson_95.map((x) => x.toFixed(1)).join("% to ")}%. But listings from one shop are alike. Grouped by shop, the range is ${d.ranges_95.redraw_sellers.map((x) => x.toFixed(1)).join("% to ")}%.`,
   checked: `Two AI readers judged ${d.two_readers.read_twice} of the pages, including all ${hits}, and gave the same answer on ${d.two_readers.same_outcome}. The second one saw only the parts my script cut out of each page. No person has checked them.`,
-  byShop: `Listings from one shop are alike, so these ranges look tighter than they are. Grouped by shop, the second check’s range is ${d.ranges_95.redraw_sellers[0]}% to ${d.ranges_95.redraw_sellers[1]}%.`,
-  compare: `On all listings, the two checks are close, and their ranges overlap. On pages that list states, they are far apart, so I show both and don’t add them together. The shops and plants are different.`,
+  compare: `On all listings, the two checks are close, and their ranges overlap. On pages that list states, they are far apart, so I show both and don’t add them together. The shops and plants are different. The ranges in the table treat every listing as separate, so they look tighter than they are.`,
   plants: most(d.hits_by_plant).map(([p, k]) => `${named(COMMON, p)} (${k})`),
   states: most(d.hits_by_state).map(([s, k]) => `${named(STATES, s)} (${k})`),
   shopRows: Object.entries(d.by_seller).map(([seller, r]) => ({ seller, ...r })),

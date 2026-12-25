@@ -47,7 +47,8 @@ export default function Audit() {
       <div className={`${css.tray} ${css.dense}`} aria-hidden="true">
         {Array.from({ length: SECOND.of }, (_, i) => <i key={i} className={i < SECOND.found ? css.found : undefined} />)}
       </div>
-      <p>{SECOND.sentence}</p>
+      <p><strong>{SECOND.label}</strong> {SECOND.sentence}</p>
+      <p>{SECOND.range}</p>
       <p className="note">Read {formatAsOf(SECOND.readDate)}. {SECOND.stock} {SECOND.checked}</p>
       <table className={css.rates}>
         <caption>Listings that leave open a state that bans the sale. The bottom line in each box is the 95% range.</caption>
@@ -56,7 +57,6 @@ export default function Audit() {
           {SECOND.table.map((t) => <tr key={t.what}><th scope="row">{t.what}</th><Share r={t.first} /><Share r={t.second} /></tr>)}
         </tbody>
       </table>
-      <p>{SECOND.byShop}</p>
       <p>{SECOND.compare}</p>
       <details className={css.more}>
         <summary>The {SECOND.found} listings, by plant and by state</summary>

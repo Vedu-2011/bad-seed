@@ -11,7 +11,7 @@ import { caLawSplit, coverageFor, splitFor } from "@/lib/stats";
 import { EXPERTS, type ExpertNote } from "@/lib/experts";
 import { EVIDENCE, EVIDENCE_OPENED } from "@/lib/evidence";
 import { AUDIT } from "@/lib/audit";
-import { countRow } from "@/lib/scores";
+import { countRow, SCORES } from "@/lib/scores";
 import { CantTellYou } from "@/components/method/CantTellYou";
 import { ScoreRanges } from "@/components/method/ScoreRanges";
 import { PreloadFonts } from "@/components/design/PreloadFonts";
@@ -170,7 +170,7 @@ export default function Method() {
       {EXPERTS.map((x) => <ExpertBlock key={x.id} x={x} />)}
 
       <h2 id="evidence">What studies say about invasive plants for sale</h2>
-      <p>I didn't run these studies. Claude opened each one for me on {formatAsOf(EVIDENCE_OPENED)} and wrote one line on what it found and one on what it doesn't show. The percents in this part are the studies' own, except the count from my shop check, so I give no range for them.</p>
+      <p>I didn't run these studies. Claude opened each one for me on {formatAsOf(EVIDENCE_OPENED)} and wrote one line on what it found and one on what it doesn't show. The percents in this part are the studies' own, except the count from my first shop check, so I give no range for them.</p>
       {EVIDENCE.map((e) => (
         <section key={e.id} className={s.expert} aria-labelledby={`evidence-${e.id}`}>
           <h3 id={`evidence-${e.id}`}>{e.who}</h3>
@@ -180,12 +180,12 @@ export default function Method() {
           <p><a className={s.tap} href={e.url} target="_blank" rel="noreferrer">Open the source</a></p>
         </section>
       ))}
-      <p><strong>Why the listing is the place to check.</strong> Many listed plants are still for sale, and the rules change at each state line. Minnesota says most online sellers of species that could be invasive there are out of state. The shop page is where you pick the plant. Some shop pages say which states they won't ship to: {AUDIT.withStateList} of the {AUDIT.of} I read for <a href="/audit">my shop check</a> did. Those were {countRow("audit-shops").rate.of} shops I picked, so don't read that as normal: the first study found shipping limits on only 16% of the nursery offers it found on Google, and a warning that the plant is a problem on 4%. That study includes plants no state regulates, so the counts aren't like for like. Bad Seed reads the plant's name there and checks it against your state's lists.</p>
+      <p><strong>Why the listing is the place to check.</strong> Many listed plants are still for sale, and the rules change at each state line. Minnesota says most online sellers of species that could be invasive there are out of state. The shop page is where you pick the plant. Some shop pages say which states they won't ship to: {AUDIT.withStateList} of the {AUDIT.of} I read for <a href="/audit">my first shop check</a> did. Those were {countRow("audit-shops").rate.of} shops I picked, so don't read that as normal: the first study found shipping limits on only 16% of the nursery offers it found on Google, and a warning that the plant is a problem on 4%. That study includes plants no state regulates, so the counts aren't like for like. Bad Seed reads the plant's name there and checks it against your state's lists.</p>
       <p><strong>What nobody has shown yet.</strong> None of these tested a warning on an online shop page, and I haven't measured whether Bad Seed changes what anyone buys. None shows that a sale caused an invasion. Four of the eight studies come from one research group, so they aren't four separate checks. The Québec study, from another group, only partly backs the idea that wider sales help a plant grow wild.</p>
 
       <h2 id="sources">Sources</h2>
       <p>{b.entries.length.toLocaleString("en-US")} list rows from {lists} lists: the federal noxious weed list (7 CFR 360.200) and lists for {countStates(states).replace(/\.$/, "")}. Each row comes from the law, a state page, or the page of the council or group that keeps the list. It keeps its link, the date the list prints, and the day I read it. {undated.toLocaleString("en-US")} rows come from lists that print no date, so those say “no date printed” and the day I read them. Every answer that a list flags shows its row with that link and those dates. “Not on any list” and “Can't tell” answers have no row to show. Lists checked {readWords(b.entries, b.as_of)}. On Dec 23, 2026 Claude compared what I first read from the lists with the app's rows and found at least 135 entries, from 43 of the lists, that had never made it in. They are in now. In the lists I loaded, two things can still be missing: the 41 plants that join Wisconsin's list on January 1, 2027, and any plant my first read of a list skipped. So the app can still miss a listed plant, or say it is only on an advice list when a law list names it too.</p>
-      <p><a href="/data">See the plant listing data</a>: listed plants I found for sale online in Minnesota, California, Oregon and Washington, with the files to download.</p>
+      <p><a href="/data">See the plant listing data</a>: listed plants I found for sale online in {SCORES.states.length} states, with the files to download.</p>
 
       <h2 id="coverage">What I check in each state</h2>
       <p>I check the federal list everywhere. {federalOnly.length === 0 ? "Every state has a list of its own too." : `${federalOnly.map((c) => c.name).join(" and ")} ${federalOnly.length === 1 ? "gets" : "get"} the federal list only, because I couldn't read ${federalOnly.length === 1 ? "its" : "their"} current official lists.`} Seed laws aren't counted here, and neither are plants that are only on California's watch list.</p>

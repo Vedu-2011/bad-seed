@@ -139,6 +139,26 @@ describe("/method", () => {
     }
   });
 
+  it("keeps the second shop check in its own table, with its label and both ranges", () => {
+    const second = SCORES.second_check, file = json("public/data/audit-second-check.json"), html = renderToStaticMarkup(createElement(ScoreRanges));
+    const tables = html.split("<table").slice(1).map((t) => clean(t.split("</table>")[0])), mine = tables.filter((t) => t.includes(second.row.what));
+    expect(second.row.rate).toMatchObject({ count: file.headline.hits, of: file.headline.listings, pct: file.headline.rate_pct, range_95: file.headline.wilson_95 });
+    expect(mine).toHaveLength(1);
+    expect(mine[0]).toContain("11 of 192 5.7% 3.2–10 24% 46 of 192");
+    for (const r of [...SCORES.audit, ...SCORES.states]) expect(mine[0], r.id).not.toContain(r.what);
+    expect(page).toContain("My second shop check: AI + rules, not checked by a person.");
+    expect(page).toContain("never add it to the first one");
+    expect(page).toContain("the range goes from 3.2–10.0% to 0.6–24.4%");
+    expect(page).not.toMatch(/17 of 266/);
+  });
+
+  it("names the right number of states", () => {
+    expect(SCORES.states).toHaveLength(json("data/research/stats.json").states.length);
+    expect(page).toContain(`Plants for sale in ${SCORES.states.length} states`);
+    expect(page).toContain(`listed plants I found for sale online in ${SCORES.states.length} states`);
+    expect(page).not.toMatch(/four states/);
+  });
+
   it("says how much wider the ranges get, and what the newer version had already seen", () => {
     const range = (r: readonly [number, number]) => `${r[0]}–${r[1]}%`;
     for (const [id, who] of [["fresh200-box", "the paste box on the 200 titles"], ["fresh200-newer-box", "the newer version's"]]) {

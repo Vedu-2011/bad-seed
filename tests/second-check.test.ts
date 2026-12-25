@@ -1,5 +1,8 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import Audit from "../app/audit/page";
 import { SECOND } from "../lib/second-check";
 
 const read = (p: string) => fs.readFileSync(p, "utf8");
@@ -39,10 +42,14 @@ describe("the second listing check on /audit", () => {
   });
   it("does not call the count a minimum, and puts the wider shop range in plain sight", () => {
     expect(SECOND.limits.join(" ")).not.toMatch(/fewest|at least/);
-    expect(SECOND.byShop).toContain(result.ranges_95.redraw_sellers.join("% to "));
+    expect(SECOND.range).toBe("That’s 5.7%, with a 95% range of 3.2% to 10.0%. But listings from one shop are alike. Grouped by shop, the range is 0.6% to 24.4%.");
+    for (const x of [result.headline.rate_pct, ...result.headline.wilson_95, ...result.ranges_95.redraw_sellers]) expect(SECOND.range).toContain(`${x.toFixed(1)}%`);
   });
   it("says no person has checked it, and that the readers differ on California", () => {
     expect(SECOND.checked).toContain("No person has checked them");
+    expect(SECOND.label).toBe("AI + rules, not checked by a person.");
+    const page = renderToStaticMarkup(createElement(Audit)).replace(/<!-- -->/g, "");
+    expect(page).toContain(`<strong>${SECOND.label}</strong> ${SECOND.sentence}</p><p>${SECOND.range}</p>`); // label and ranges sit with the count
     expect(SECOND.limits.join(" ")).toContain("The second AI reader didn’t");
   });
 });
