@@ -17,7 +17,7 @@ model call and before any title was drawn. `RUNS.md` has the order.
   its genus ("maple"), or a whole everyday name. Ordinary words like "red", "tree" or "with" never count (`name-words.ts`, added after two break-in tests
   and before the first model call). If the title holds a whole name of another plant that is on a law list in any state, the AI's plant doesn't
   count either, so the AI can never talk a warning away (`namesListedOther`, added after the third break-in test and made
-  stricter after the fourth and fifth, all before the first model call; on the dev set's own keys it turns away 16 of the 184 right plants the check above
+  stricter after the fourth, fifth and sixth, which added plurals and names run together, all before the first model call; on the dev set's own keys it turns away 16 of the 184 right plants the check above
   lets through, and I take that loss). A title longer than 300 characters isn't sent, so it is "Can't tell" too. Anything else is "Can't tell". The AI is never asked if a plant is banned. The law lists decide that.
 
 ## Tuning
