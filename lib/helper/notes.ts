@@ -52,7 +52,7 @@ export function writeNote(kind: NoteKind, plants: Verdict[], swapsOf: (v: Verdic
   const them = ok.length === 1 ? "it" : "them";
   const facts = ok.flatMap((v) => ["", ...factLines(v)]);
   if (kind === "sentence") {
-    const facts = ok.map((v) => { const w = chipOf(v).words.replace(/ \([^)]*\)/, ""); return `${v.common_name || v.name} is ${w.charAt(0).toLowerCase()}${w.slice(1)}`; });
+    const facts = ok.map((v) => { if (v.rung === "VAR") return `some kinds of ${v.common_name || v.name} are on a list in ${st}`; const w = chipOf(v).words.replace(/ \([^)]*\)/, ""); return `${v.common_name || v.name} is ${w.charAt(0).toLowerCase()}${w.slice(1)}`; });
     return { subject: `About ${names}`, body: `${cap(list(facts))}, so I'd pick a different plant.` };
   }
   const subject = kind === "group" ? `About ${names}` : kind === "nursery" ? `A question about ${names}` : `About ${names} in your yard`;

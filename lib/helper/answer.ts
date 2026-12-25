@@ -12,7 +12,7 @@ import { chatMessage, SYSTEM } from "./prompt";
 import { isForeign, onlyAState, statesIn } from "./read";
 import { answerByRules, listBefore } from "./rules";
 import { DEMO_PLANTS } from "@/lib/demo-shop";
-import { BUY_LINE, LOOKS_LINE, mustSay, NATIVES_LINE, newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, runTool, TOOLS, WHY_LINE, sentenceFor, type Ctx } from "./tools";
+import { BUY_LINE, LOOKS_LINE, mustSay, notAnswered, NATIVES_LINE, newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, runTool, TOOLS, WHY_LINE, sentenceFor, type Ctx } from "./tools";
 import { LIMITS, type HelpReply, type HelpRequest, type ListItem, type Turn } from "./types";
 
 export interface Deps {
@@ -110,6 +110,11 @@ const SAID_ALREADY: [string, RegExp][] = [
   [BUY_LINE, /\bstill (?:be )?(?:sell|sold|buy|bought)\b/i],
   [WHY_LINE, /\b(?:data|cards?|lists?|sources?)\b[^.]*\b(?:doesn['’]t|don['’]t|not)\b[^.]*\b(?:why|reasons?)\b|\bdon['’]t (?:have|know) (?:the reason|why)\b/i],
 ];
+const straight = (s: string) => s.replace(/[\u2018\u2019]/g, "'");
+/** "It" or "that" at the start leans on the line before. */
+const LEANS = /^(?:it|its|it's|they|they're|them|both|neither|that|that's|this|these|those)\b/i;
+/** "3 of them are listed" covers the ones it didn't name. */
+const COUNTED = /\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten|others?|rest)\b[^.]*\b(?:lists?|listed|banned)\b/i;
 const EVERY = /\b(?:all|both|every|each)\b[^.]*\b(?:lists?|listed|banned)\b/i;
 const NOT_THERE = /(?:n['’]t|\b(?:not|none|neither|no))\b[^.]*\b(?:lists?|listed|find|found|came up)\b/i;
 /** The code's own plain answer when the AI's words didn't hold up, or the checked words plus the lines that must never be left out. */
@@ -120,9 +125,11 @@ function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
   const r = checkReply(raw, ctx, SYSTEM);
   const bad = r.dropped.filter((d) => d !== "long");
   const facts = ctx.verdicts.length > 0 || ctx.groups.length > 0;
-  if (!r.text || (bad.length > 0 && (r.claims === 0 || !facts))) return { text: firstWords(ctx.says), codes: r.dropped };
+  // They named a plant and the answer is about another one that isn't listed. Theirs gets its own line.
+  const unasked = ctx.verdicts.some((v) => v.rung === "NL") ? notAnswered(ctx).slice(0, 2).map(sentenceFor) : [];
+  if (!r.text || (bad.length > 0 && (r.claims === 0 || !facts))) return { text: firstWords([...unasked, ...ctx.says]), codes: r.dropped };
   // Swaps were asked for, and none of them is left in the words.
-  if (bad.length > 0 && ctx.blocks.some((b) => b.kind === "swaps" || b.kind === "natives") && !ctx.swaps.some((s) => s.picks.some((p) => r.text.toLowerCase().includes(p.common.toLowerCase())))) return { text: firstWords(ctx.says), codes: r.dropped };
+  if (bad.length > 0 && ctx.blocks.some((b) => b.kind === "swaps" || b.kind === "natives") && !ctx.swaps.some((s) => s.picks.some((p) => r.text.toLowerCase().includes(p.common.toLowerCase())))) return { text: firstWords([...unasked, ...ctx.says]), codes: r.dropped };
   const said = sentences(r.text);
   const have = new Set(said.map((s) => s.toLowerCase()));
   const must = [...new Set(ctx.says)].filter((l) => (l === ENGLISH_LINE || mustSay(l)) && !sentences(l).every((s) => have.has(s.toLowerCase())) && !(l === LOOKS_LINE && ctx.says.includes(NATIVES_LINE)) && !SAID_ALREADY.some(([line, re]) => l === line && re.test(r.text)));
@@ -130,7 +137,8 @@ function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
   const flagged = ctx.verdicts.filter(isFlagged);
   const inLine = (v: Verdict, l: string) => [v.common_name, v.name, v.input_text].some((n) => n && l.toLowerCase().includes(n.toLowerCase()));
   const named = (v: Verdict) => inLine(v, r.text);
-  const passed = flagged.length > 0 && ctx.verdicts.length > 1 && !EVERY.test(r.text) && (bad.length > 0 ? flagged.some((v) => !named(v)) : !flagged.some(named) && !/\b(?:on|banned|listed)\b/i.test(said.filter((l) => !NOT_THERE.test(l)).join(" ").replace(/\b(?:No|Every|Listed ones)\b[^.]*I know[^.]*\./g, "")));
+  const walked = flagged.length > 0 && ctx.verdicts.length > 1 && !EVERY.test(r.text) && !said.some((l) => COUNTED.test(l) && !NOT_THERE.test(l)) && flagged.some((v) => !named(v));
+  const passed = walked || flagged.length > 0 && ctx.verdicts.length > 1 && !EVERY.test(r.text) && (bad.length > 0 ? flagged.some((v) => !named(v)) : !flagged.some(named) && !/\b(?:on|banned|listed)\b/i.test(said.filter((l) => !NOT_THERE.test(l)).join(" ").replace(/\b(?:No|Every|Listed ones)\b[^.]*I know[^.]*\./g, "")));
   // What I know about a loose name, and that I only have the federal list, are part of the answer too.
   const more = ctx.says.filter((l) => !have.has(l.toLowerCase()) && ((bad.length > 0 && /^(?:No|Every|Listed ones) .*I know/.test(l)) || (bad.length > 0 && !UNSURE_SAID.test(r.text) && /^I can't tell\b|\bso I can't tell\.$/.test(l)) || (/the only one I have for/.test(l) && !/federal/i.test(r.text))));
   // "That only means I didn't find it" goes right after a line that says so, or brings its own.
@@ -142,8 +150,11 @@ function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
   const missed = states.size < 2 || EVERY.test(r.text) ? [] : flagged.filter((v) => !said.some((l) => inLine(v, l) && l.includes(stateName(v.state)))).slice(0, 3).map(sentenceFor);
   // They asked me to change their list, so say what changed before anything else.
   const did = ctx.did.length && !/\bI(?:['’]ve| have)? (?:just |also )?(?:took|taken|removed|put|swapped|replaced|dropped)\b/i.test(r.text) ? ctx.did : [];
+  // Its first "it" was about the AI's own line before, not about what I changed.
+  if (did.length) while (said.length && LEANS.test(straight(said[0]))) said.shift();
+  const sums = ctx.says.filter((l) => /^(?:\d+ (?:is|are) listed|Still listed): /.test(l));
   // The lines that must show get their room first.
-  const extra = [...new Set([...missed, ...(passed && !missed.length ? ctx.says.filter((l) => /^\d+ (?:is|are) listed: /.test(l)) : []), ...more, ...must])];
+  const extra = [...new Set([...missed, ...(passed && !missed.length ? (sums.length ? sums : flagged.filter((v) => !named(v)).slice(0, 3).map(sentenceFor)) : []), ...unasked, ...more, ...must])];
   const room = LIMITS.words - [...did, ...extra].join(" ").split(/\s+/).length;
   const own: string[] = [];
   for (const s of said) { if (extra.includes(s)) continue; if ([...own, s].join(" ").split(/\s+/).length > room) break; own.push(s); }

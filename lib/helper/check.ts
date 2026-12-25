@@ -7,7 +7,7 @@ import { normalizeKey } from "@/lib/clean";
 import { namesInSentence, singulars } from "@/lib/typed";
 import { loadIndex } from "@/lib/data";
 import { STATE_NAMES } from "@/lib/states";
-import { chipOf, isFlagged, nameCheck } from "./facts";
+import { chipOf, isFlagged, nameCheck, verdictOf } from "./facts";
 import { statesIn } from "./read";
 import type { Ctx } from "./tools";
 import { LIMITS } from "./types";
@@ -122,14 +122,16 @@ function entitiesOf(ctx: Ctx): Entity[] {
     if (a.length > 2) byAlias.set(a, (byAlias.get(a) ?? new Set()).add(key));
   };
   const taxa = loadIndex().bySymbol;
-  const addPlant = (key: string, all: (string | undefined)[]) => {
-    for (const n of all) add(n, key);
+  const addPlant = (key: string, all: (string | undefined)[], clears?: Verdict) => {
+    // "Not on a list" under a name that a listed plant shares would clear that plant too.
+    const own = (n: string | undefined) => !clears || (!!n && verdictOf(n, clears.state).usda_symbol === clears.usda_symbol);
+    for (const n of all) if (own(n)) add(n, key);
     const symbolNames = taxa.get(key);
-    if (symbolNames) { for (const c of symbolNames.common_names) add(c, key); add(symbolNames.accepted_name, key); }
+    if (symbolNames) { for (const c of symbolNames.common_names) if (own(c)) add(c, key); add(symbolNames.accepted_name, key); }
   };
   const vs = [...ctx.verdicts, ...ctx.groups.map((g) => g.plant)];
   for (const v of vs) {
-    addPlant(symbolKey(v), [v.input_text, v.common_name, v.name]);
+    addPlant(symbolKey(v), [v.input_text, v.common_name, v.name], v.rung === "NL" && v.usda_symbol ? v : undefined);
     // "The ivy" for English ivy, when no other plant here ends the same way. Never for a plant that isn't listed: "ivy isn't on a list" says more than I know.
     const last = normalizeKey(v.common_name || v.input_text).split(" ").at(-1)!;
     if (!NOT_A_PLANT.has(last) && last.length > 2 && vs.every((o) => symbolKey(o) !== symbolKey(v) || o.rung !== "NL") && new Set(vs.filter((o) => normalizeKey(o.common_name || o.input_text).split(" ").at(-1) === last).map(symbolKey)).size === 1) shorts.set(last, new Set([symbolKey(v)]));
@@ -150,7 +152,10 @@ export function checkReply(raw: string, ctx: Ctx, system = ""): Checked {
   const order = ctx.says.flatMap(sentences).map(keyOf);
   const says = new Set(order);
   const now = statesIn(ctx.said.split("\n").at(-1) ?? "");
-  const home = now.length > 1 ? "" : ctx.state;
+  const home = now.length > 1 || (now.length === 1 && now[0] !== ctx.state) ? "" : ctx.state;
+  // "3 are listed: ..." names no state, so with two states around it stays behind the line that does.
+  const oneState = home !== "" && ctx.verdicts.every((v) => v.state === home);
+  const leans = (l: string) => SAYS_LEANS.test(l) || (!oneState && /^\d+ (?:is|are) listed: |^Still listed: |^I can't tell on /i.test(l));
   const placed = new Set<string>();
   let previous = "";
   const entities = entitiesOf(ctx);
@@ -176,7 +181,7 @@ export function checkReply(raw: string, ctx: Ctx, system = ""): Checked {
     if (broken && LEANS.test(line)) { dropped.push("loose"); continue; }
     // My own line with a question mark on it is a different line.
     // One that leans on the line before it ("None of them came up") has to come right after that same line.
-    if (says.has(keyOf(line)) && (!/\?/.test(line) || ctx.says.some((x) => x.includes("?"))) && (!SAYS_LEANS.test(line) || order.some((k, n) => k === keyOf(line) && n > 0 && order[n - 1] === previous))) { keep(line, markPlants(straight(line), entities).marks.length || statesIn(line).length ? 1 : 0); continue; }
+    if (says.has(keyOf(line)) && (!/\?/.test(line) || ctx.says.some((x) => x.includes("?"))) && (!leans(line) || order.some((k, n) => k === keyOf(line) && n > 0 && order[n - 1] === previous))) { keep(line, markPlants(straight(line), entities).marks.length || statesIn(line).length ? 1 : 0); continue; }
     const judge = (part: string): Reason | number => {
       // "It" is the plant named just before, never another one that would make the sentence true.
       return sentenceProblem(part, ctx, entities, system, { last, placed, home }, seen);
