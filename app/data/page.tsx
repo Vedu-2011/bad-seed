@@ -116,7 +116,7 @@ export default function Data() {
 
       <h2>Michigan</h2>
       <Range st={mi} />
-      <p>Michigan’s list is short, and most of it is water plants. {mi.plants_counted === 0 && "None of these shops had a listed plant open to order with shipping to Michigan that I could confirm. Zero found doesn’t mean zero sold. "}Callery pear, two buckthorns and Japanese barberry join the list on January 1, 2028, so they aren’t counted here.</p>
+      <p>Michigan’s list is short, and most of it is water plants. The state says it’s unlawful to possess, import or sell a live plant on it, with some exceptions. {mi.plants_counted === 0 && "None of these shops had a listed plant open to order with shipping to Michigan that I could confirm. Zero found doesn’t mean zero sold. "}Callery pear, two buckthorns and Japanese barberry join the list on January 1, 2028, so they aren’t counted here.</p>
       {mi.plants_counted > 0 && <Plants st={mi} />}
 
       <h2>New York</h2>

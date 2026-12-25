@@ -66,4 +66,4 @@ The shipping rule moves the counts most. The counts are small, and they lean on 
 
 ## Get the data
 
-The listings, state lists, codebook, check results and the code that computes the numbers are in `data/research` and `scripts` at [github.com/Vedu-2011/bad-seed](https://github.com/Vedu-2011/bad-seed), and on the [Bad Seed data page](https://bad-seed.vercel.app/data). Researchers can request the version with seller names and listing URLs. Corrections are welcome as a GitHub issue.
+The listings, state lists, codebook, check results and the code that computes the numbers are in `data/research` and `scripts` at [github.com/Vedu-2011/bad-seed](https://github.com/Vedu-2011/bad-seed), and on the [Bad Seed data page](https://bad-seed.vercel.app/data). The data is free to use with credit under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Researchers can request the version with seller names and listing URLs. Corrections are welcome as a GitHub issue.
