@@ -36,6 +36,19 @@ A one-time test of plant-name readers on real shop titles nobody has used before
 - Every count has a 95% range two ways: title by title (Wilson), and by redrawing whole shops 10,000 times. With 8 shops the second one is rough.
 - Each reader sees the title only and runs once.
 
+## Scoring the finished reader
+Run once, from this folder's repo, after the reader is finished and committed:
+```bash
+node scripts/benchmark/fresh-200/score_after.mjs --reader READER_CHECKOUT --check   # every check, and a trial on dev.csv
+node scripts/benchmark/fresh-200/score_after.mjs --reader READER_CHECKOUT           # the one run
+```
+It stops if a title, an answer, this code (`pins.json`) or the USDA names changed, and it refuses a second run. If it stops partway, `--resume`
+finishes it on the same reader commit. It writes `public/benchmark/fresh-200-after.json` with the counts, and code sorts each miss:
+- the plant isn't in the app's names
+- the title has the plant's own clear name, with other words around it (often a variety name)
+- the title has only an everyday name that several plants share
+- other, which a person reads after the score is saved
+
 ## Limits
 - Only titles whose shop prints a scientific name can be here, so this isn't every plant title a shopper meets.
 - A shop can print the wrong name, and then the key is wrong too.
@@ -47,7 +60,7 @@ A one-time test of plant-name readers on real shop titles nobody has used before
 - `names.mjs`: turns a scientific name into the USDA accepted name and marks an answer · `key.mjs`: the key rule · `pool.mjs`: the unused titles
 - `draw.mjs`: the draw · `count-pool.mjs`: counts before the draw · `check-key-rule.mjs`: the test on my old 100
 - `ask-claude.mjs`: plain Claude Opus 5.6, one request per title with one plain question, medium effort. The prompt was pushed before the first request
-- `score.mjs`: runs and marks a reader · `baselines.mjs`: the baselines and the live reader, once · `speed.mjs`: how long the reader takes
+- `score.mjs`: runs and marks a reader · `baselines.mjs`: the baselines and the live reader, once · `score_after.mjs`: the finished reader, once · `speed.mjs`: how long the reader takes
 - `exact_same_names.py` and `page-asks.mjs`: from my last shop-title test, unchanged. The first is exact matching on the app's names, the second sees when the paste box asks or splits
 - `check-overlap.mjs`: proves no sealed title was used before
 - `check-push.mjs`: looks for shop names, links and titles in what I'm about to push · `fresh-200.test.mjs`: `node --test scripts/benchmark/fresh-200/*.test.mjs`
