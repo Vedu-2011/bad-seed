@@ -54,9 +54,9 @@ Developer mode, click "Load unpacked" and pick the folder. Then open any plant p
 | Minnesota's listed plants I found for sale with shipping there, out of 19 sellers I checked (2 of them can still be sold, with extra rules) | 6 of 62 | 9.7% (4.5 to 19.5) |
 | California's listed plants I found the same way (all 3 sold as seed, and I couldn't settle whether the sales rule covers seed) | 3 of 175 | 1.7% (0.6 to 4.9) |
 
-The first result is a bad one. The app misses most real shop titles, and plain Claude is much better at reading them. The app is rarely
-wrong, but that's partly because it answers so few. The newer paste box reads more of them. It isn't on the site yet. An earlier draft of it
-had already run on 119 of the 200 titles, so its score isn't a clean one.
+The first result is a bad one. The app misses most real shop titles, and plain Claude is much better at reading them. On these it's
+rarely wrong, but that's partly because it answers so few. The newer paste box reads more of them, but it's wrong more often on my made-up
+titles. It isn't on the site yet. An earlier draft of it had already run on 119 of the 200, so its score isn't a clean one.
 
 The ranges show how much a score could move just because of which titles or pages I happened to use. My other tests
 are on [/method](https://bad-seed.vercel.app/method).

@@ -82,12 +82,14 @@ describe("the write-up", () => {
       `out of ${stats.sellers_checked} sellers I checked (${mn.plants_counted_by_kind["Specially regulated"]} of them can still be sold, with extra rules)`,
       `all ${countRow("state-CA").rate.count} sold as seed, and I couldn't settle whether the sales rule covers seed`,
       "an AI wrote the answer key",
-      `had already run on ${seen} of the ${row("fresh200-box").n} titles`,
+      `had already run on ${seen} of the ${row("fresh200-box").n}, so its score isn't a clean one`,
+      "it's wrong more often on my made-up titles",
       "Code made the answer key from the scientific name each shop prints, and no botanist checked it",
       "being listed doesn't always mean a plant is banned",
       "None of this means a seller broke a law",
       "I haven't measured whether it changes what people buy",
     ]) expect(devpost).toContain(line);
+    expect(row("set1-newer-box").wrong).toBeGreaterThan(row("set1-box").wrong);
   });
 
   it("has the list and plant counts the app's own data gives", () => {
