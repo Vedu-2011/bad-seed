@@ -147,7 +147,7 @@ describe("the names file", () => {
     const ix = indexFor(got);
     expect(ix.bySymbol.size).toBe(index.bySymbol.size);
     for (const t of ["burning bush", "Tomato", "hybrid oak", "zzqq", "Hedera helix"]) expect(answerTyped(t, "OR", got, ix)).toEqual(answerTyped(t, "OR", bundle, index));
-  });
+  }, 30_000); // reads every plant name a second time
   it("no scientific name is longer than the box allows", () => {
     for (const t of index.bySymbol.values()) expect(t.accepted_name.length).toBeLessThanOrEqual(MAX_NAME);
   });
