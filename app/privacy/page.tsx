@@ -26,7 +26,7 @@ export default function Privacy() {
       <p>This site is hosted by Vercel. Like any host, Vercel gets your IP address, the kind of browser you use and the address of each page you open, so it can send you the page and keep the site running. It keeps short-term records of page visits, which I can look at to fix problems. How long Vercel keeps things is up to Vercel: <a href={HOST_NOTICE} target="_blank" rel="noreferrer">read its privacy notice</a>.</p>
 
       <h2>What stays on your device</h2>
-      <p>I don't use cookies. On the home page, your browser remembers two small things: that you have seen the opening animation, and how far down you had scrolled. They never leave your device, and they go away when you close the tab.</p>
+      <p>The site doesn't use cookies, and it doesn't save anything in your browser. What stays is what your browser keeps for any site: your history, and copies of pages and pictures so they open faster.</p>
       <p>The site only puts something on your clipboard when you press a copy button. It never reads your clipboard. There is nowhere to upload a photo or a file.</p>
 
       <h2>The extension</h2>

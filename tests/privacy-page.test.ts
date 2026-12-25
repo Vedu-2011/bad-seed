@@ -34,11 +34,12 @@ describe("the privacy page is one tap from every page", () => {
 describe("what the page says is what the code does", () => {
   it("no cookies, no long-term storage, no trackers", () => {
     expect(uses(/document\.cookie|\bcookies\(|localStorage|indexedDB|sendBeacon|XMLHttpRequest|WebSocket|EventSource|google-analytics|gtag\(|@vercel\/(?:analytics|speed-insights)/g)).toEqual([]);
-    expect(said).toContain("I don't use cookies.");
   });
-  it("two notes for the tab, both on the home page", () => {
-    expect(uses(/sessionStorage\.setItem\([^,]+/g)).toEqual(["components/motion/HomeMotion.tsx: sessionStorage.setItem('bs-pl'", "lib/motion/home.ts: sessionStorage.setItem(PLACE_KEY"]);
-    expect(said).toContain("your browser remembers two small things");
+  it("nothing saved in the browser: the only code that would is the old opening animation, which no page loads", () => {
+    const old = ["components/motion/HomeMotion.tsx", "lib/motion/home.ts"];
+    expect(uses(/sessionStorage\.setItem/g).map((u) => u.split(": ")[0])).toEqual(old);
+    expect(uses(/(?:from |import\()"[^"]*motion\/(?:HomeMotion|home)"/g).filter((u) => !old.includes(u.split(": ")[0]))).toEqual([]);
+    expect(said).toContain("doesn't use cookies, and it doesn't save anything in your browser");
   });
   it("one request from the page's own code: an empty one that wakes my server", () => {
     expect(uses(/\bfetch\([^)]*/g)).toEqual(['components/design/Hero.tsx: fetch("/result", { priority: "low" }']);
