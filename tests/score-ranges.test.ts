@@ -1,0 +1,196 @@
+import fs from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import Method from "@/app/method/page";
+import { ScoreRanges } from "@/components/method/ScoreRanges";
+import { todayISO } from "@/lib/dates";
+import { countRow, SCORES } from "@/lib/scores";
+// @ts-expect-error a plain Node script with no types
+import { californiaCount } from "../scripts/california-count.mjs";
+// @ts-expect-error a plain Node script with no types
+import { build, devpostTables, OUT, share, wilson } from "../scripts/score-ranges.mjs";
+
+const read = (f: string) => fs.readFileSync(f, "utf8");
+const json = (f: string) => JSON.parse(read(f));
+const flat = (s: string) => s.replace(/\s+/g, " ");
+const page = flat(renderToStaticMarkup(createElement(Method)).replace(/<!-- -->/g, "").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&quot;/g, '"'));
+const devpost = flat(read("docs/story/DEVPOST.md"));
+const rows = SCORES.titles.flatMap((t) => t.rows);
+const row = (id: string) => rows.find((r) => r.id === id)!;
+
+describe("the score file", () => {
+  it("is what the script makes from the data files today", () => expect(json(OUT)).toEqual(JSON.parse(JSON.stringify(build()))));
+
+  it("gives every score its size, its range and its coverage", () => {
+    for (const r of rows) {
+      expect(r.right + r.variety + r.wrong + r.cant_tell, r.id).toBe(r.n);
+      expect(r.coverage.count, r.id).toBe(r.n - r.cant_tell);
+      for (const v of [r.coverage, r.right_of_all]) {
+        expect(v.of, r.id).toBe(r.n);
+        expect(v.range_95[0], r.id).toBeLessThanOrEqual(v.pct);
+        expect(v.range_95[1], r.id).toBeGreaterThanOrEqual(v.pct);
+      }
+    }
+  });
+
+  it("uses the Wilson formula", () => {
+    expect(wilson(5, 10)[0]).toBeCloseTo(0.2366, 4); // a textbook case
+    expect(wilson(5, 10)[1]).toBeCloseTo(0.7634, 4);
+    expect(wilson(0, 10)[0]).toBe(0);
+    expect(share(0, 0)).toBeNull();
+    expect(() => share(3, 2)).toThrow();
+  });
+
+  it("agrees with the ranges the 200-title run saved for itself", () => {
+    const own = json("public/benchmark/fresh-200-baselines.json").readers;
+    for (const [id, key] of [["fresh200-claude", "plain_claude"], ["fresh200-box", "live_paste_box"], ["fresh200-ext", "live_extension_title_only"]] as const) {
+      const [low, high] = own[key].plants.range_95_by_title.right;
+      expect(row(id).right_of_all.range_95[0], id).toBeCloseTo(low * 100, 0);
+      expect(row(id).right_of_all.range_95[1], id).toBeCloseTo(high * 100, 0);
+    }
+  });
+
+  it("scores the reader the site's own set 1 file scores", () => {
+    const runs = fs.readdirSync("scripts/benchmark/set1-runs").map((f) => json(`scripts/benchmark/set1-runs/${f}`));
+    expect(runs).toContainEqual(json("public/benchmark/app-heldout.json"));
+  });
+});
+
+describe("the write-up", () => {
+  it.each(Object.entries(devpostTables() as Record<string, string>))("holds the script's %s table word for word", (_, table) => expect(read("docs/story/DEVPOST.md")).toContain(table));
+
+  it("shows the weak score beside plain Claude's, with sizes and ranges", () => {
+    const rowsShown = read("docs/story/DEVPOST.md").split("\n").filter((l) => l.startsWith("| "));
+    for (const [id, who] of [["fresh200-box", "**Bad Seed's paste box** on 200"], ["fresh200-claude", "**Plain Claude** on the same 200"], ["fresh200-newer-box", "newer paste box on the same 200"], ["real100-box", "paste box on 100 earlier real titles"]]) {
+      const r = row(id), [low, high] = r.right_of_all.whole.range_95, line = rowsShown.find((l) => l.includes(who));
+      expect(line, id).toContain(`| ${r.right} right, ${r.variety ? `${r.variety} wrong variety, ` : ""}${r.wrong} wrong, ${r.cant_tell} "Can't tell" | ${r.right_of_all.whole.pct}% right (${low} to ${high}) |`);
+    }
+    for (const [id, who] of [["audit-open", "Shop pages naming a regulated plant"], ["state-MN", "Minnesota's listed plants"], ["state-CA", "Plants on California's own noxious weed list"]]) {
+      const { rate } = countRow(id), line = rowsShown.find((l) => l.includes(who));
+      expect(line, id).toContain(`| ${rate.count} of ${rate.of} | ${rate.pct.toFixed(1)}% (${rate.range_95[0].toFixed(1)} to ${rate.range_95[1].toFixed(1)}) |`);
+    }
+    // The first result a reader meets is the weak one.
+    expect(rowsShown[1]).toContain("**Bad Seed's paste box** on 200");
+  });
+
+  it("keeps each caveat beside the number that needs it", () => {
+    const soldOut = countRow("audit-sold-out").rate, seen = row("fresh200-newer-box").n - row("fresh81-newer-box").n;
+    const stats = json("data/research/stats.json"), mn = stats.states.find((s: { state: string }) => s.state === "MN");
+    for (const line of [
+      `at ${countRow("audit-shops").rate.of} shops I picked; ${soldOut.count} of the ${soldOut.of} pages were sold out on Dec 20`,
+      `out of ${stats.sellers_checked} sellers I checked (${mn.plants_counted_by_kind["Specially regulated"]} of the ${mn.plants_counted} plants can still be sold, with extra rules)`,
+      `all ${countRow("state-CA").rate.count} sold as seed, and I couldn't settle whether the sales rule covers seed`,
+      "an AI wrote the answer key",
+      `The "some" I found for sale are the ${countRow("state-CA").rate.count} in the last row of my results`,
+      "\"Wrong variety\" means the right plant but the wrong variety, and I don't count it as right",
+      `had already run on ${seen} of the ${row("fresh200-box").n}, so its score isn't a clean one`,
+      "it's wrong more often on my made-up titles",
+      "Code made the answer key from the scientific name each shop prints, and no botanist checked it",
+      "being listed doesn't always mean a plant is banned",
+      "None of this means a seller broke a law",
+      "I haven't measured whether it changes what people buy",
+    ]) expect(devpost).toContain(line);
+    expect(row("set1-newer-box").wrong).toBeGreaterThan(row("set1-box").wrong);
+  });
+
+  it("has the list and plant counts the app's own data gives", () => {
+    const entries = json("public-data/live/bundle.json").entries as { state: string; list_name: string; legal_effect: string; sale_quote?: string | null }[];
+    const places = new Set(entries.map((e) => e.state).filter((s) => s !== "US")), lists = new Set(entries.map((e) => `${e.state}|${e.list_name}`));
+    const quoted = new Set(entries.filter((e) => e.legal_effect === "sale_ban" && e.sale_quote).map((e) => e.state));
+    expect(devpost).toContain(`${lists.size} lists, ${entries.length.toLocaleString("en-US")} rows: the federal noxious weed list and lists for ${places.size - 1} states and Washington, D.C.`);
+    expect(places.has("DC")).toBe(true);
+    expect(devpost).toContain(`The README links all ${lists.size} lists`);
+    expect(devpost).toContain(`which is ${quoted.size} states so far`);
+    const california = californiaCount(entries, json("public-data/live/lists.json"), todayISO()), listed = california.headline;
+    expect(new Set(entries.filter((e) => e.state === "CA" || e.state === "US").map((e) => `${e.state}|${e.list_name}`)).size).toBe(4);
+    expect(devpost).toContain(`The ${listed} in my tagline counts California plants on four lists`);
+    expect(devpost).toContain(`${california.law} of them are on a law list, but the other ${california.advice} have no line of their own on one`);
+    expect(read("docs/story/DEVPOST-FIELDS.md")).toContain(`**Tagline:** ${listed} plants are listed noxious or invasive in California.`);
+  });
+
+  it("fits in 12,000 characters, has no long dashes, and keeps the reason line", () => {
+    const text = read("docs/story/DEVPOST.md");
+    expect(text.length).toBeLessThan(12_000);
+    expect(text).not.toMatch(/[\u2013\u2014]/);
+    expect(text).toContain("\nI built Bad Seed because people shouldn't have to know their state's weed law just to buy a plant.\n");
+  });
+});
+
+describe("/method", () => {
+  const clean = (h: string) => flat(h.replace(/<!-- -->/g, "").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'")).trim();
+  const tableRows = renderToStaticMarkup(createElement(ScoreRanges)).split("<tr>").slice(1).map((h) => clean(h.split("</tr>")[0]));
+  type S = { whole: { pct: number; range_95: [number, number] } } | null;
+  const cell = (v: S) => (v ? `${v.whole.pct}% ${v.whole.range_95[0]}–${v.whole.range_95[1]}` : "none no answers");
+
+  it("prints each reader's counts, coverage, scores and ranges in its own row", () => {
+    for (const r of rows) {
+      const [low, high] = r.wrong_of_all.whole.range_95;
+      expect(tableRows, r.id).toContain(`${r.reader} ${r.right} right, ${r.variety > 0 ? `${r.variety} wrong variety, ` : ""}${r.wrong} wrong (${low}–${high}%), ${r.cant_tell} can't tell, of ${r.n} ${cell(r.coverage)} ${cell(r.right_of_all)} ${cell(r.right_of_answered)}`);
+    }
+    for (const r of SCORES.cant_tell) expect(tableRows, r.id).toContain(`${r.reader} ${r.right.count} of ${r.right.of} ${cell(r.right)}`);
+  });
+
+  it("prints each count's percent, range and coverage in its own row", () => {
+    for (const r of [...SCORES.audit, ...SCORES.states]) {
+      const low = r.rate_if_strict ?? r.rate, two = low.count !== r.rate.count;
+      const settled = r.coverage ? `${r.coverage.whole.pct}% ${r.coverage.count} of ${r.coverage.of}` : "all";
+      expect(tableRows, r.id).toContain(`${r.what} ${two ? `${low.count} to ` : ""}${r.rate.count} of ${r.rate.of} ${two ? `${low.pct}–` : ""}${r.rate.pct}% ${low.range_95[0]}–${r.rate.range_95[1]} ${settled}`);
+    }
+  });
+
+  it("says how much wider the ranges get, and what the newer version had already seen", () => {
+    const range = (r: readonly [number, number]) => `${r[0]}–${r[1]}%`;
+    for (const [id, who] of [["fresh200-box", "the paste box on the 200 titles"], ["fresh200-newer-box", "the newer version's"]]) {
+      const r = row(id), wider = r.right_range_by_shop!;
+      expect(wider[0], id).toBeLessThan(r.right_of_all.whole.range_95[0]);
+      expect(wider[1], id).toBeGreaterThan(r.right_of_all.whole.range_95[1]);
+      expect(page).toContain(`${who} goes from ${range(r.right_of_all.whole.range_95)} to ${range(wider)}`);
+    }
+    const plants = json("scripts/benchmark/ranges-audit-set1.json"), key = json("public/benchmark/app-heldout.json").paste_box;
+    expect(plants.right.count).toBe(row("set1-audit").right);
+    expect(page).toContain(`Set 1 has only ${plants.plants} plants with ${key.expected_resolvable / plants.plants} titles each, plus ${key.total - key.expected_resolvable} titles that name no plant`);
+    expect(page).toContain(`the audit reader's ${plants.right.count}% on set 1 is about ${range(plants.right.by_plant)}`);
+    expect(page).toContain(`had already run on ${row("fresh200-newer-box").n - row("fresh81-newer-box").n} of the 200 titles`);
+    expect(page).toContain("“Wrong variety” means the right plant but the wrong variety. I don't count it as right.");
+    expect(row("fresh200-claude").right_of_all.count).toBe(row("fresh200-claude").right);
+    const speed = json("public/benchmark/fresh-200-speed.json").plain_claude;
+    expect(page).toContain(`about ${Math.round(speed.seconds_per_title.middle)} second a title (the middle of ${speed.titles}) and cost about ${(speed.usd_per_title * 100).toFixed(2)} cents each`);
+  });
+
+  it("keeps the ranges that used to be in the write-up", () => {
+    const row_ = (id: string) => tableRows.filter((l) => l.startsWith(`${row(id).reader} ${row(id).right} right, `));
+    for (const id of ["set1-box", "set1-audit", "set1-exact"]) {
+      const [low, high] = row(id).right_of_all.whole.range_95;
+      expect(row_(id).some((l) => l.includes(`${row(id).right_of_all.whole.pct}% ${low}–${high}`)), id).toBe(true);
+    }
+    const goods = (id: string) => SCORES.cant_tell.find((r) => r.id === id)!;
+    expect(goods("goods-box").right.count).toBe(goods("goods-box").right.of);
+    for (const id of ["goods-box", "goods-claude"]) {
+      const g = goods(id), [low, high] = g.right.whole.range_95;
+      expect(tableRows, id).toContain(`${g.reader} ${g.right.count} of ${g.right.of} ${g.right.whole.pct}% ${low}–${high}`);
+    }
+  });
+
+  it("says how the shop check got from every listing down to the pages it counts", () => {
+    const c = json("public/data/audit-public.json").counts, n = (x: number) => x.toLocaleString("en-US");
+    expect(page).toContain(`read ${n(c.listings_read)} listings at ${c.sellers_read} shops`);
+    expect(page).toContain(`${n(c.matched_to_usda_plant)} listings matched a USDA plant and ${c.on_a_state_law_list_by_resolver} of those were on a state's law list. I kept the ${c.page_confirms_species} whose pages name the same species`);
+  });
+
+  it("does not call a shop settled when its pages could still be open", () => {
+    expect(countRow("audit-shops").coverage).toMatchObject({ count: 4, of: 6 });
+    expect(countRow("audit-shops-without-biggest").coverage).toMatchObject({ count: 3, of: 5 });
+  });
+
+  it("says whether the newer version is on the site, on the page and in the write-up", () => {
+    expect(page.includes("it isn't on the site or in the extension yet")).toBe(!SCORES.newer_is_live);
+    expect(devpost.includes("It isn't on the site yet.")).toBe(!SCORES.newer_is_live);
+  });
+
+  it("has the box of limits", () => {
+    const box = page.slice(page.indexOf("What this can't tell you", page.indexOf("Every score, with its size and range")));
+    for (const words of ["AI wrote the answers", "No botanist checked", "8 shops", "Shops change their listings", "This is not legal advice", "I haven't measured that"]) expect(box).toContain(words);
+    expect(box).toContain(`${countRow("audit-sold-out").rate.count} of the ${countRow("audit-open").rate.count} open pages`);
+  });
+});

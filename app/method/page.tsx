@@ -1,5 +1,5 @@
 import { pageMeta } from "@/lib/site";
-import { loadBundle } from "@/lib/data";
+import { loadBundle, loadSwaps } from "@/lib/data";
 import { countStates, offeredStates, stateName } from "@/lib/states";
 import fs from "node:fs";
 import path from "node:path";
@@ -11,6 +11,9 @@ import { caLawSplit, coverageFor, splitFor } from "@/lib/stats";
 import { EXPERTS, type ExpertNote } from "@/lib/experts";
 import { EVIDENCE, EVIDENCE_OPENED } from "@/lib/evidence";
 import { AUDIT } from "@/lib/audit";
+import { countRow } from "@/lib/scores";
+import { CantTellYou } from "@/components/method/CantTellYou";
+import { ScoreRanges } from "@/components/method/ScoreRanges";
 import { PreloadFonts } from "@/components/design/PreloadFonts";
 import s from "./method.module.css";
 
@@ -74,6 +77,7 @@ export default function Method() {
   const coverage = coverageFor(b, todayISO());
   const split = splitFor(b, "CA", todayISO());
   const caSplit = caLawSplit(b, todayISO());
+  const swapPlants = new Set(Object.values(loadSwaps()).flatMap((x) => Object.keys(x))).size;
   const federalOnly = coverage.filter((c) => c.law + c.advice === 0);
   return (
     <>
@@ -109,6 +113,7 @@ export default function Method() {
       <p>I left out {split.watchOnly} plants that are only named on a watch list. <a href="/#my-list">Not in California? Pick your state</a>.</p>
 
       <h2 id="accuracy">How often I read the name right</h2>
+      <p>Every score here is also in <a href="#ranges">one table</a>, with how many titles it used, its range and how often the reader gave an answer. Under it is <a href="#cant-tell-you">what this can't tell you</a>.</p>
       <p>Two programs read plant names here. One is in the paste box and the extension, the parts you use. The other did my shop audit. I tested both on made-up shop titles, {appSet1.paste_box.total} in each set. I also tested the paste box and the extension on {real.app_reader.total} real ones.</p>
 
       <h3>The paste box and the extension</h3>
@@ -149,6 +154,10 @@ export default function Method() {
         <li><a href={BENCHMARK_FILES.sealedAi}>set 2, with AI</a></li>
       </ul>
 
+      <ScoreRanges />
+
+      <CantTellYou />
+
       <h2 id="not-a-guarantee">A clean result is not a guarantee</h2>
       <p>A list check only knows the plant's name. It can't see bugs, snails or weed seeds riding along in the pot or the soil. Dr. Samuel Chan, an invasive species specialist at Oregon State University Sea Grant, told me lists “are only fully effective as part of a layered biosecurity defense.” So every clean result says this too.</p>
       <ul className={s.links}>
@@ -161,7 +170,7 @@ export default function Method() {
       {EXPERTS.map((x) => <ExpertBlock key={x.id} x={x} />)}
 
       <h2 id="evidence">What studies say about invasive plants for sale</h2>
-      <p>I didn't run these studies. Claude opened each one for me on {formatAsOf(EVIDENCE_OPENED)} and wrote one line on what it found and one on what it doesn't show.</p>
+      <p>I didn't run these studies. Claude opened each one for me on {formatAsOf(EVIDENCE_OPENED)} and wrote one line on what it found and one on what it doesn't show. The percents in this part are the studies' own, except the count from my shop check, so I give no range for them.</p>
       {EVIDENCE.map((e) => (
         <section key={e.id} className={s.expert} aria-labelledby={`evidence-${e.id}`}>
           <h3 id={`evidence-${e.id}`}>{e.who}</h3>
@@ -171,7 +180,7 @@ export default function Method() {
           <p><a className={s.tap} href={e.url} target="_blank" rel="noreferrer">Open the source</a></p>
         </section>
       ))}
-      <p><strong>Why the listing is the place to check.</strong> Many listed plants are still for sale, and the rules change at each state line. Minnesota says most online sellers of species that could be invasive there are out of state. The shop page is where you pick the plant. Some shop pages say which states they won't ship to: {AUDIT.withStateList} of the {AUDIT.of} I read for <a href="/audit">my shop check</a> did. Those were six shops I picked, so don't read that as normal: the first study found shipping limits on only 16% of the nursery offers it found on Google, and a warning that the plant is a problem on 4%. That study includes plants no state regulates, so the counts aren't like for like. Bad Seed reads the plant's name there and checks it against your state's lists.</p>
+      <p><strong>Why the listing is the place to check.</strong> Many listed plants are still for sale, and the rules change at each state line. Minnesota says most online sellers of species that could be invasive there are out of state. The shop page is where you pick the plant. Some shop pages say which states they won't ship to: {AUDIT.withStateList} of the {AUDIT.of} I read for <a href="/audit">my shop check</a> did. Those were {countRow("audit-shops").rate.of} shops I picked, so don't read that as normal: the first study found shipping limits on only 16% of the nursery offers it found on Google, and a warning that the plant is a problem on 4%. That study includes plants no state regulates, so the counts aren't like for like. Bad Seed reads the plant's name there and checks it against your state's lists.</p>
       <p><strong>What nobody has shown yet.</strong> None of these tested a warning on an online shop page, and I haven't measured whether Bad Seed changes what anyone buys. None shows that a sale caused an invasion. Four of the eight studies come from one research group, so they aren't four separate checks. The Québec study, from another group, only partly backs the idea that wider sales help a plant grow wild.</p>
 
       <h2 id="sources">Sources</h2>
@@ -196,7 +205,7 @@ export default function Method() {
       )}
 
       <h2>Native swaps</h2>
-      <p>Swaps come from USDA PLANTS: I only suggest a plant USDA lists as native to your state, and never one that is on your state's lists. I don't check sun, soil or water needs, so I don't claim a swap fits your yard.</p>
+      <p>Swaps come from USDA PLANTS: I only suggest a plant USDA lists as native to your state, and never one that is on your state's lists. I don't check sun, soil or water needs, so I don't claim a swap fits your yard. So far I have swaps for {swapPlants} plants, mostly common garden ones, so most listed plants don't have one yet.</p>
 
       <h2>Limits</h2>
       <p>Lists change, and I may be behind. This is not legal advice. Check the linked source before you act.</p>

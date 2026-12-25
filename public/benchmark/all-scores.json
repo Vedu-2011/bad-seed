@@ -1,0 +1,2432 @@
+{
+ "what": "Every score on /method and in the write-up, with its size, 95% Wilson range and coverage. Made by scripts/score-ranges.mjs from the files named in each row.",
+ "words": {
+  "coverage": "How often the reader named a plant, or how many pages or listings I could settle.",
+  "right_of_all": "Right answers out of every title, with Can't tell counted as not right.",
+  "right_of_answered": "Right answers out of only the titles where it named a plant."
+ },
+ "titles": [
+  {
+   "id": "real100",
+   "name": "100 real shop titles",
+   "note": "One run, Dec 23, 2026. AI wrote the answers.",
+   "rows": [
+    {
+     "id": "real100-box",
+     "reader": "Paste box",
+     "source": "public/benchmark/shop-titles.json",
+     "n": 100,
+     "right": 15,
+     "variety": 0,
+     "wrong": 1,
+     "cant_tell": 84,
+     "coverage": {
+      "count": 16,
+      "of": 100,
+      "pct": 16,
+      "range_95": [
+       10.1,
+       24.4
+      ],
+      "whole": {
+       "pct": 16,
+       "range_95": [
+        10,
+        24
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 15,
+      "of": 100,
+      "pct": 15,
+      "range_95": [
+       9.3,
+       23.3
+      ],
+      "whole": {
+       "pct": 15,
+       "range_95": [
+        9,
+        23
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 1,
+      "of": 100,
+      "pct": 1,
+      "range_95": [
+       0.2,
+       5.4
+      ],
+      "whole": {
+       "pct": 1,
+       "range_95": [
+        0,
+        5
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 15,
+      "of": 16,
+      "pct": 93.8,
+      "range_95": [
+       71.7,
+       98.9
+      ],
+      "whole": {
+       "pct": 94,
+       "range_95": [
+        72,
+        99
+       ]
+      }
+     }
+    },
+    {
+     "id": "real100-ext",
+     "reader": "Extension, title only",
+     "source": "public/benchmark/shop-titles.json",
+     "n": 100,
+     "right": 14,
+     "variety": 0,
+     "wrong": 1,
+     "cant_tell": 85,
+     "coverage": {
+      "count": 15,
+      "of": 100,
+      "pct": 15,
+      "range_95": [
+       9.3,
+       23.3
+      ],
+      "whole": {
+       "pct": 15,
+       "range_95": [
+        9,
+        23
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 14,
+      "of": 100,
+      "pct": 14,
+      "range_95": [
+       8.5,
+       22.1
+      ],
+      "whole": {
+       "pct": 14,
+       "range_95": [
+        9,
+        22
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 1,
+      "of": 100,
+      "pct": 1,
+      "range_95": [
+       0.2,
+       5.4
+      ],
+      "whole": {
+       "pct": 1,
+       "range_95": [
+        0,
+        5
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 14,
+      "of": 15,
+      "pct": 93.3,
+      "range_95": [
+       70.2,
+       98.8
+      ],
+      "whole": {
+       "pct": 93,
+       "range_95": [
+        70,
+        99
+       ]
+      }
+     }
+    },
+    {
+     "id": "real100-exact",
+     "reader": "Exact names only",
+     "source": "public/benchmark/shop-titles.json",
+     "n": 100,
+     "right": 1,
+     "variety": 0,
+     "wrong": 0,
+     "cant_tell": 99,
+     "coverage": {
+      "count": 1,
+      "of": 100,
+      "pct": 1,
+      "range_95": [
+       0.2,
+       5.4
+      ],
+      "whole": {
+       "pct": 1,
+       "range_95": [
+        0,
+        5
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 1,
+      "of": 100,
+      "pct": 1,
+      "range_95": [
+       0.2,
+       5.4
+      ],
+      "whole": {
+       "pct": 1,
+       "range_95": [
+        0,
+        5
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 0,
+      "of": 100,
+      "pct": 0,
+      "range_95": [
+       0,
+       3.7
+      ],
+      "whole": {
+       "pct": 0,
+       "range_95": [
+        0,
+        4
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 1,
+      "of": 1,
+      "pct": 100,
+      "range_95": [
+       20.7,
+       100
+      ],
+      "whole": {
+       "pct": 100,
+       "range_95": [
+        21,
+        100
+       ]
+      }
+     }
+    },
+    {
+     "id": "real100-box-listed",
+     "reader": "Paste box, the half picked for a listed plant",
+     "source": "public/benchmark/shop-titles.json",
+     "n": 50,
+     "right": 13,
+     "variety": 0,
+     "wrong": 1,
+     "cant_tell": 36,
+     "coverage": {
+      "count": 14,
+      "of": 50,
+      "pct": 28,
+      "range_95": [
+       17.5,
+       41.7
+      ],
+      "whole": {
+       "pct": 28,
+       "range_95": [
+        17,
+        42
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 13,
+      "of": 50,
+      "pct": 26,
+      "range_95": [
+       15.9,
+       39.6
+      ],
+      "whole": {
+       "pct": 26,
+       "range_95": [
+        16,
+        40
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 1,
+      "of": 50,
+      "pct": 2,
+      "range_95": [
+       0.4,
+       10.5
+      ],
+      "whole": {
+       "pct": 2,
+       "range_95": [
+        0,
+        10
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 13,
+      "of": 14,
+      "pct": 92.9,
+      "range_95": [
+       68.5,
+       98.7
+      ],
+      "whole": {
+       "pct": 93,
+       "range_95": [
+        69,
+        99
+       ]
+      }
+     }
+    },
+    {
+     "id": "real100-box-any",
+     "reader": "Paste box, the ordinary half",
+     "source": "public/benchmark/shop-titles.json",
+     "n": 50,
+     "right": 2,
+     "variety": 0,
+     "wrong": 0,
+     "cant_tell": 48,
+     "coverage": {
+      "count": 2,
+      "of": 50,
+      "pct": 4,
+      "range_95": [
+       1.1,
+       13.5
+      ],
+      "whole": {
+       "pct": 4,
+       "range_95": [
+        1,
+        13
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 2,
+      "of": 50,
+      "pct": 4,
+      "range_95": [
+       1.1,
+       13.5
+      ],
+      "whole": {
+       "pct": 4,
+       "range_95": [
+        1,
+        13
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 0,
+      "of": 50,
+      "pct": 0,
+      "range_95": [
+       0,
+       7.1
+      ],
+      "whole": {
+       "pct": 0,
+       "range_95": [
+        0,
+        7
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 2,
+      "of": 2,
+      "pct": 100,
+      "range_95": [
+       34.2,
+       100
+      ],
+      "whole": {
+       "pct": 100,
+       "range_95": [
+        34,
+        100
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "fresh200",
+   "name": "200 more real shop titles",
+   "note": "One run each, Dec 25, 2026. Code took the answers from the shops' own text.",
+   "rows": [
+    {
+     "id": "fresh200-claude",
+     "reader": "Plain Claude",
+     "source": "public/benchmark/fresh-200-baselines.json",
+     "n": 200,
+     "right": 171,
+     "variety": 5,
+     "wrong": 12,
+     "cant_tell": 12,
+     "coverage": {
+      "count": 188,
+      "of": 200,
+      "pct": 94,
+      "range_95": [
+       89.8,
+       96.5
+      ],
+      "whole": {
+       "pct": 94,
+       "range_95": [
+        90,
+        97
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 171,
+      "of": 200,
+      "pct": 85.5,
+      "range_95": [
+       80,
+       89.7
+      ],
+      "whole": {
+       "pct": 86,
+       "range_95": [
+        80,
+        90
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 12,
+      "of": 200,
+      "pct": 6,
+      "range_95": [
+       3.5,
+       10.2
+      ],
+      "whole": {
+       "pct": 6,
+       "range_95": [
+        3,
+        10
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 171,
+      "of": 188,
+      "pct": 91,
+      "range_95": [
+       86,
+       94.3
+      ],
+      "whole": {
+       "pct": 91,
+       "range_95": [
+        86,
+        94
+       ]
+      }
+     },
+     "right_range_by_shop": [
+      81,
+      91
+     ]
+    },
+    {
+     "id": "fresh200-box",
+     "reader": "Paste box, live on Dec 25",
+     "source": "public/benchmark/fresh-200-baselines.json",
+     "n": 200,
+     "right": 39,
+     "variety": 0,
+     "wrong": 1,
+     "cant_tell": 160,
+     "coverage": {
+      "count": 40,
+      "of": 200,
+      "pct": 20,
+      "range_95": [
+       15,
+       26.1
+      ],
+      "whole": {
+       "pct": 20,
+       "range_95": [
+        15,
+        26
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 39,
+      "of": 200,
+      "pct": 19.5,
+      "range_95": [
+       14.6,
+       25.5
+      ],
+      "whole": {
+       "pct": 20,
+       "range_95": [
+        15,
+        26
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 1,
+      "of": 200,
+      "pct": 0.5,
+      "range_95": [
+       0.1,
+       2.8
+      ],
+      "whole": {
+       "pct": 1,
+       "range_95": [
+        0,
+        3
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 39,
+      "of": 40,
+      "pct": 97.5,
+      "range_95": [
+       87.1,
+       99.6
+      ],
+      "whole": {
+       "pct": 98,
+       "range_95": [
+        87,
+        100
+       ]
+      }
+     },
+     "right_range_by_shop": [
+      8,
+      38
+     ]
+    },
+    {
+     "id": "fresh200-ext",
+     "reader": "Extension, title only, live on Dec 25",
+     "source": "public/benchmark/fresh-200-baselines.json",
+     "n": 200,
+     "right": 29,
+     "variety": 0,
+     "wrong": 1,
+     "cant_tell": 170,
+     "coverage": {
+      "count": 30,
+      "of": 200,
+      "pct": 15,
+      "range_95": [
+       10.7,
+       20.6
+      ],
+      "whole": {
+       "pct": 15,
+       "range_95": [
+        11,
+        21
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 29,
+      "of": 200,
+      "pct": 14.5,
+      "range_95": [
+       10.3,
+       20
+      ],
+      "whole": {
+       "pct": 15,
+       "range_95": [
+        10,
+        20
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 1,
+      "of": 200,
+      "pct": 0.5,
+      "range_95": [
+       0.1,
+       2.8
+      ],
+      "whole": {
+       "pct": 1,
+       "range_95": [
+        0,
+        3
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 29,
+      "of": 30,
+      "pct": 96.7,
+      "range_95": [
+       83.3,
+       99.4
+      ],
+      "whole": {
+       "pct": 97,
+       "range_95": [
+        83,
+        99
+       ]
+      }
+     },
+     "right_range_by_shop": [
+      7,
+      26
+     ]
+    },
+    {
+     "id": "fresh200-newer-box",
+     "reader": "Paste box, newer version",
+     "source": "public/benchmark/fresh-200-after.json",
+     "n": 200,
+     "right": 68,
+     "variety": 1,
+     "wrong": 0,
+     "cant_tell": 131,
+     "coverage": {
+      "count": 69,
+      "of": 200,
+      "pct": 34.5,
+      "range_95": [
+       28.3,
+       41.3
+      ],
+      "whole": {
+       "pct": 35,
+       "range_95": [
+        28,
+        41
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 68,
+      "of": 200,
+      "pct": 34,
+      "range_95": [
+       27.8,
+       40.8
+      ],
+      "whole": {
+       "pct": 34,
+       "range_95": [
+        28,
+        41
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 0,
+      "of": 200,
+      "pct": 0,
+      "range_95": [
+       0,
+       1.9
+      ],
+      "whole": {
+       "pct": 0,
+       "range_95": [
+        0,
+        2
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 68,
+      "of": 69,
+      "pct": 98.6,
+      "range_95": [
+       92.2,
+       99.7
+      ],
+      "whole": {
+       "pct": 99,
+       "range_95": [
+        92,
+        100
+       ]
+      }
+     },
+     "right_range_by_shop": [
+      18,
+      55
+     ]
+    },
+    {
+     "id": "fresh200-newer-ext",
+     "reader": "Extension, title only, newer version",
+     "source": "public/benchmark/fresh-200-after.json",
+     "n": 200,
+     "right": 51,
+     "variety": 1,
+     "wrong": 0,
+     "cant_tell": 148,
+     "coverage": {
+      "count": 52,
+      "of": 200,
+      "pct": 26,
+      "range_95": [
+       20.4,
+       32.5
+      ],
+      "whole": {
+       "pct": 26,
+       "range_95": [
+        20,
+        32
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 51,
+      "of": 200,
+      "pct": 25.5,
+      "range_95": [
+       20,
+       32
+      ],
+      "whole": {
+       "pct": 26,
+       "range_95": [
+        20,
+        32
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 0,
+      "of": 200,
+      "pct": 0,
+      "range_95": [
+       0,
+       1.9
+      ],
+      "whole": {
+       "pct": 0,
+       "range_95": [
+        0,
+        2
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 51,
+      "of": 52,
+      "pct": 98.1,
+      "range_95": [
+       89.9,
+       99.7
+      ],
+      "whole": {
+       "pct": 98,
+       "range_95": [
+        90,
+        100
+       ]
+      }
+     },
+     "right_range_by_shop": [
+      15,
+      38
+     ]
+    },
+    {
+     "id": "fresh200-exact",
+     "reader": "Exact names only",
+     "source": "public/benchmark/fresh-200-baselines.json",
+     "n": 200,
+     "right": 0,
+     "variety": 0,
+     "wrong": 0,
+     "cant_tell": 200,
+     "coverage": {
+      "count": 0,
+      "of": 200,
+      "pct": 0,
+      "range_95": [
+       0,
+       1.9
+      ],
+      "whole": {
+       "pct": 0,
+       "range_95": [
+        0,
+        2
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 0,
+      "of": 200,
+      "pct": 0,
+      "range_95": [
+       0,
+       1.9
+      ],
+      "whole": {
+       "pct": 0,
+       "range_95": [
+        0,
+        2
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 0,
+      "of": 200,
+      "pct": 0,
+      "range_95": [
+       0,
+       1.9
+      ],
+      "whole": {
+       "pct": 0,
+       "range_95": [
+        0,
+        2
+       ]
+      }
+     },
+     "right_of_answered": null,
+     "right_range_by_shop": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fresh81",
+   "name": "The 81 of those 200 I hadn't run while building the newer version",
+   "note": "The fairest part for the newer version.",
+   "rows": [
+    {
+     "id": "fresh81-newer-box",
+     "reader": "Paste box, newer version",
+     "source": "public/benchmark/fresh-200-after.json",
+     "n": 81,
+     "right": 26,
+     "variety": 1,
+     "wrong": 0,
+     "cant_tell": 54,
+     "coverage": {
+      "count": 27,
+      "of": 81,
+      "pct": 33.3,
+      "range_95": [
+       24,
+       44.1
+      ],
+      "whole": {
+       "pct": 33,
+       "range_95": [
+        24,
+        44
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 26,
+      "of": 81,
+      "pct": 32.1,
+      "range_95": [
+       22.9,
+       42.9
+      ],
+      "whole": {
+       "pct": 32,
+       "range_95": [
+        23,
+        43
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 0,
+      "of": 81,
+      "pct": 0,
+      "range_95": [
+       0,
+       4.5
+      ],
+      "whole": {
+       "pct": 0,
+       "range_95": [
+        0,
+        5
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 26,
+      "of": 27,
+      "pct": 96.3,
+      "range_95": [
+       81.7,
+       99.3
+      ],
+      "whole": {
+       "pct": 96,
+       "range_95": [
+        82,
+        99
+       ]
+      }
+     },
+     "right_range_by_shop": [
+      20,
+      56
+     ]
+    }
+   ]
+  },
+  {
+   "id": "set1",
+   "name": "Set 1, 100 made-up titles",
+   "note": "First run for the audit's reader without AI. Not a clean test for the others.",
+   "rows": [
+    {
+     "id": "set1-audit",
+     "reader": "Audit's reader",
+     "source": "public/benchmark/resolver-heldout.json",
+     "n": 100,
+     "right": 67,
+     "variety": 0,
+     "wrong": 15,
+     "cant_tell": 18,
+     "coverage": {
+      "count": 82,
+      "of": 100,
+      "pct": 82,
+      "range_95": [
+       73.3,
+       88.3
+      ],
+      "whole": {
+       "pct": 82,
+       "range_95": [
+        73,
+        88
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 67,
+      "of": 100,
+      "pct": 67,
+      "range_95": [
+       57.3,
+       75.4
+      ],
+      "whole": {
+       "pct": 67,
+       "range_95": [
+        57,
+        75
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 15,
+      "of": 100,
+      "pct": 15,
+      "range_95": [
+       9.3,
+       23.3
+      ],
+      "whole": {
+       "pct": 15,
+       "range_95": [
+        9,
+        23
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 67,
+      "of": 82,
+      "pct": 81.7,
+      "range_95": [
+       72,
+       88.6
+      ],
+      "whole": {
+       "pct": 82,
+       "range_95": [
+        72,
+        89
+       ]
+      }
+     }
+    },
+    {
+     "id": "set1-audit-ai",
+     "reader": "Audit's reader, with AI",
+     "source": "public/benchmark/resolver-ai-heldout.json",
+     "n": 100,
+     "right": 67,
+     "variety": 0,
+     "wrong": 15,
+     "cant_tell": 18,
+     "coverage": {
+      "count": 82,
+      "of": 100,
+      "pct": 82,
+      "range_95": [
+       73.3,
+       88.3
+      ],
+      "whole": {
+       "pct": 82,
+       "range_95": [
+        73,
+        88
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 67,
+      "of": 100,
+      "pct": 67,
+      "range_95": [
+       57.3,
+       75.4
+      ],
+      "whole": {
+       "pct": 67,
+       "range_95": [
+        57,
+        75
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 15,
+      "of": 100,
+      "pct": 15,
+      "range_95": [
+       9.3,
+       23.3
+      ],
+      "whole": {
+       "pct": 15,
+       "range_95": [
+        9,
+        23
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 67,
+      "of": 82,
+      "pct": 81.7,
+      "range_95": [
+       72,
+       88.6
+      ],
+      "whole": {
+       "pct": 82,
+       "range_95": [
+        72,
+        89
+       ]
+      }
+     }
+    },
+    {
+     "id": "set1-box",
+     "reader": "Paste box, Dec 24 version",
+     "source": "scripts/benchmark/set1-runs/app-reader-f49d1ff.json",
+     "n": 100,
+     "right": 64,
+     "variety": 0,
+     "wrong": 14,
+     "cant_tell": 22,
+     "coverage": {
+      "count": 78,
+      "of": 100,
+      "pct": 78,
+      "range_95": [
+       68.9,
+       85
+      ],
+      "whole": {
+       "pct": 78,
+       "range_95": [
+        69,
+        85
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 64,
+      "of": 100,
+      "pct": 64,
+      "range_95": [
+       54.2,
+       72.7
+      ],
+      "whole": {
+       "pct": 64,
+       "range_95": [
+        54,
+        73
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 14,
+      "of": 100,
+      "pct": 14,
+      "range_95": [
+       8.5,
+       22.1
+      ],
+      "whole": {
+       "pct": 14,
+       "range_95": [
+        9,
+        22
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 64,
+      "of": 78,
+      "pct": 82.1,
+      "range_95": [
+       72.1,
+       89
+      ],
+      "whole": {
+       "pct": 82,
+       "range_95": [
+        72,
+        89
+       ]
+      }
+     }
+    },
+    {
+     "id": "set1-ext",
+     "reader": "Extension, Dec 24 version",
+     "source": "scripts/benchmark/set1-runs/app-reader-f49d1ff.json",
+     "n": 100,
+     "right": 59,
+     "variety": 0,
+     "wrong": 14,
+     "cant_tell": 27,
+     "coverage": {
+      "count": 73,
+      "of": 100,
+      "pct": 73,
+      "range_95": [
+       63.6,
+       80.7
+      ],
+      "whole": {
+       "pct": 73,
+       "range_95": [
+        64,
+        81
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 59,
+      "of": 100,
+      "pct": 59,
+      "range_95": [
+       49.2,
+       68.1
+      ],
+      "whole": {
+       "pct": 59,
+       "range_95": [
+        49,
+        68
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 14,
+      "of": 100,
+      "pct": 14,
+      "range_95": [
+       8.5,
+       22.1
+      ],
+      "whole": {
+       "pct": 14,
+       "range_95": [
+        9,
+        22
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 59,
+      "of": 73,
+      "pct": 80.8,
+      "range_95": [
+       70.3,
+       88.2
+      ],
+      "whole": {
+       "pct": 81,
+       "range_95": [
+        70,
+        88
+       ]
+      }
+     }
+    },
+    {
+     "id": "set1-newer-box",
+     "reader": "Paste box, newer version",
+     "source": "scripts/benchmark/set1-runs/app-reader-80aebe3.json",
+     "n": 100,
+     "right": 66,
+     "variety": 0,
+     "wrong": 17,
+     "cant_tell": 17,
+     "coverage": {
+      "count": 83,
+      "of": 100,
+      "pct": 83,
+      "range_95": [
+       74.5,
+       89.1
+      ],
+      "whole": {
+       "pct": 83,
+       "range_95": [
+        74,
+        89
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 66,
+      "of": 100,
+      "pct": 66,
+      "range_95": [
+       56.3,
+       74.5
+      ],
+      "whole": {
+       "pct": 66,
+       "range_95": [
+        56,
+        75
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 17,
+      "of": 100,
+      "pct": 17,
+      "range_95": [
+       10.9,
+       25.5
+      ],
+      "whole": {
+       "pct": 17,
+       "range_95": [
+        11,
+        26
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 66,
+      "of": 83,
+      "pct": 79.5,
+      "range_95": [
+       69.6,
+       86.8
+      ],
+      "whole": {
+       "pct": 80,
+       "range_95": [
+        70,
+        87
+       ]
+      }
+     }
+    },
+    {
+     "id": "set1-newer-ext",
+     "reader": "Extension, newer version",
+     "source": "scripts/benchmark/set1-runs/app-reader-80aebe3.json",
+     "n": 100,
+     "right": 61,
+     "variety": 0,
+     "wrong": 17,
+     "cant_tell": 22,
+     "coverage": {
+      "count": 78,
+      "of": 100,
+      "pct": 78,
+      "range_95": [
+       68.9,
+       85
+      ],
+      "whole": {
+       "pct": 78,
+       "range_95": [
+        69,
+        85
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 61,
+      "of": 100,
+      "pct": 61,
+      "range_95": [
+       51.2,
+       70
+      ],
+      "whole": {
+       "pct": 61,
+       "range_95": [
+        51,
+        70
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 17,
+      "of": 100,
+      "pct": 17,
+      "range_95": [
+       10.9,
+       25.5
+      ],
+      "whole": {
+       "pct": 17,
+       "range_95": [
+        11,
+        26
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 61,
+      "of": 78,
+      "pct": 78.2,
+      "range_95": [
+       67.8,
+       85.9
+      ],
+      "whole": {
+       "pct": 78,
+       "range_95": [
+        68,
+        86
+       ]
+      }
+     }
+    },
+    {
+     "id": "set1-older-box",
+     "reader": "Paste box, before Dec 23",
+     "source": "scripts/benchmark/results-app-set1.json",
+     "n": 100,
+     "right": 27,
+     "variety": 0,
+     "wrong": 9,
+     "cant_tell": 64,
+     "coverage": {
+      "count": 36,
+      "of": 100,
+      "pct": 36,
+      "range_95": [
+       27.3,
+       45.8
+      ],
+      "whole": {
+       "pct": 36,
+       "range_95": [
+        27,
+        46
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 27,
+      "of": 100,
+      "pct": 27,
+      "range_95": [
+       19.3,
+       36.4
+      ],
+      "whole": {
+       "pct": 27,
+       "range_95": [
+        19,
+        36
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 9,
+      "of": 100,
+      "pct": 9,
+      "range_95": [
+       4.8,
+       16.2
+      ],
+      "whole": {
+       "pct": 9,
+       "range_95": [
+        5,
+        16
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 27,
+      "of": 36,
+      "pct": 75,
+      "range_95": [
+       58.9,
+       86.2
+      ],
+      "whole": {
+       "pct": 75,
+       "range_95": [
+        59,
+        86
+       ]
+      }
+     }
+    },
+    {
+     "id": "set1-exact",
+     "reader": "Exact names only",
+     "source": "scripts/benchmark/baseline-set1.json",
+     "n": 100,
+     "right": 12,
+     "variety": 0,
+     "wrong": 0,
+     "cant_tell": 88,
+     "coverage": {
+      "count": 12,
+      "of": 100,
+      "pct": 12,
+      "range_95": [
+       7,
+       19.8
+      ],
+      "whole": {
+       "pct": 12,
+       "range_95": [
+        7,
+        20
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 12,
+      "of": 100,
+      "pct": 12,
+      "range_95": [
+       7,
+       19.8
+      ],
+      "whole": {
+       "pct": 12,
+       "range_95": [
+        7,
+        20
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 0,
+      "of": 100,
+      "pct": 0,
+      "range_95": [
+       0,
+       3.7
+      ],
+      "whole": {
+       "pct": 0,
+       "range_95": [
+        0,
+        4
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 12,
+      "of": 12,
+      "pct": 100,
+      "range_95": [
+       75.8,
+       100
+      ],
+      "whole": {
+       "pct": 100,
+       "range_95": [
+        76,
+        100
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "set2",
+   "name": "Set 2, 100 sealed made-up titles",
+   "note": "The clean test for the audit's reader.",
+   "rows": [
+    {
+     "id": "set2-audit",
+     "reader": "Audit's reader",
+     "source": "public/benchmark/resolver-frozen-sealed-v2.json",
+     "n": 100,
+     "right": 88,
+     "variety": 0,
+     "wrong": 0,
+     "cant_tell": 12,
+     "coverage": {
+      "count": 88,
+      "of": 100,
+      "pct": 88,
+      "range_95": [
+       80.2,
+       93
+      ],
+      "whole": {
+       "pct": 88,
+       "range_95": [
+        80,
+        93
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 88,
+      "of": 100,
+      "pct": 88,
+      "range_95": [
+       80.2,
+       93
+      ],
+      "whole": {
+       "pct": 88,
+       "range_95": [
+        80,
+        93
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 0,
+      "of": 100,
+      "pct": 0,
+      "range_95": [
+       0,
+       3.7
+      ],
+      "whole": {
+       "pct": 0,
+       "range_95": [
+        0,
+        4
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 88,
+      "of": 88,
+      "pct": 100,
+      "range_95": [
+       95.8,
+       100
+      ],
+      "whole": {
+       "pct": 100,
+       "range_95": [
+        96,
+        100
+       ]
+      }
+     }
+    },
+    {
+     "id": "set2-audit-ai",
+     "reader": "Audit's reader, with AI",
+     "source": "public/benchmark/resolver-ai-sealed-v2.json",
+     "n": 100,
+     "right": 89,
+     "variety": 0,
+     "wrong": 0,
+     "cant_tell": 11,
+     "coverage": {
+      "count": 89,
+      "of": 100,
+      "pct": 89,
+      "range_95": [
+       81.4,
+       93.7
+      ],
+      "whole": {
+       "pct": 89,
+       "range_95": [
+        81,
+        94
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 89,
+      "of": 100,
+      "pct": 89,
+      "range_95": [
+       81.4,
+       93.7
+      ],
+      "whole": {
+       "pct": 89,
+       "range_95": [
+        81,
+        94
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 0,
+      "of": 100,
+      "pct": 0,
+      "range_95": [
+       0,
+       3.7
+      ],
+      "whole": {
+       "pct": 0,
+       "range_95": [
+        0,
+        4
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 89,
+      "of": 89,
+      "pct": 100,
+      "range_95": [
+       95.9,
+       100
+      ],
+      "whole": {
+       "pct": 100,
+       "range_95": [
+        96,
+        100
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "practice",
+   "name": "100 practice titles",
+   "note": "I tuned on these, so this is not a fair test.",
+   "rows": [
+    {
+     "id": "practice-box",
+     "reader": "Paste box",
+     "source": "public/benchmark/app-dev.json",
+     "n": 100,
+     "right": 89,
+     "variety": 0,
+     "wrong": 0,
+     "cant_tell": 11,
+     "coverage": {
+      "count": 89,
+      "of": 100,
+      "pct": 89,
+      "range_95": [
+       81.4,
+       93.7
+      ],
+      "whole": {
+       "pct": 89,
+       "range_95": [
+        81,
+        94
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 89,
+      "of": 100,
+      "pct": 89,
+      "range_95": [
+       81.4,
+       93.7
+      ],
+      "whole": {
+       "pct": 89,
+       "range_95": [
+        81,
+        94
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 0,
+      "of": 100,
+      "pct": 0,
+      "range_95": [
+       0,
+       3.7
+      ],
+      "whole": {
+       "pct": 0,
+       "range_95": [
+        0,
+        4
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 89,
+      "of": 89,
+      "pct": 100,
+      "range_95": [
+       95.9,
+       100
+      ],
+      "whole": {
+       "pct": 100,
+       "range_95": [
+        96,
+        100
+       ]
+      }
+     }
+    },
+    {
+     "id": "practice-ext",
+     "reader": "Extension",
+     "source": "public/benchmark/app-dev.json",
+     "n": 100,
+     "right": 89,
+     "variety": 0,
+     "wrong": 0,
+     "cant_tell": 11,
+     "coverage": {
+      "count": 89,
+      "of": 100,
+      "pct": 89,
+      "range_95": [
+       81.4,
+       93.7
+      ],
+      "whole": {
+       "pct": 89,
+       "range_95": [
+        81,
+        94
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 89,
+      "of": 100,
+      "pct": 89,
+      "range_95": [
+       81.4,
+       93.7
+      ],
+      "whole": {
+       "pct": 89,
+       "range_95": [
+        81,
+        94
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 0,
+      "of": 100,
+      "pct": 0,
+      "range_95": [
+       0,
+       3.7
+      ],
+      "whole": {
+       "pct": 0,
+       "range_95": [
+        0,
+        4
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 89,
+      "of": 89,
+      "pct": 100,
+      "range_95": [
+       95.9,
+       100
+      ],
+      "whole": {
+       "pct": 100,
+       "range_95": [
+        96,
+        100
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "newer_is_live": false,
+ "cant_tell": [
+  {
+   "id": "goods-claude",
+   "what": "Things that aren't plants",
+   "reader": "Plain Claude",
+   "source": "public/benchmark/fresh-200-baselines.json",
+   "right": {
+    "count": 28,
+    "of": 30,
+    "pct": 93.3,
+    "range_95": [
+     78.7,
+     98.2
+    ],
+    "whole": {
+     "pct": 93,
+     "range_95": [
+      79,
+      98
+     ]
+    }
+   }
+  },
+  {
+   "id": "goods-box",
+   "what": "Things that aren't plants",
+   "reader": "Paste box, live on Dec 25",
+   "source": "public/benchmark/fresh-200-baselines.json",
+   "right": {
+    "count": 30,
+    "of": 30,
+    "pct": 100,
+    "range_95": [
+     88.6,
+     100
+    ],
+    "whole": {
+     "pct": 100,
+     "range_95": [
+      89,
+      100
+     ]
+    }
+   }
+  },
+  {
+   "id": "goods-ext",
+   "what": "Things that aren't plants",
+   "reader": "Extension, title only, live on Dec 25",
+   "source": "public/benchmark/fresh-200-baselines.json",
+   "right": {
+    "count": 30,
+    "of": 30,
+    "pct": 100,
+    "range_95": [
+     88.6,
+     100
+    ],
+    "whole": {
+     "pct": 100,
+     "range_95": [
+      89,
+      100
+     ]
+    }
+   }
+  },
+  {
+   "id": "goods-newer-box",
+   "what": "Things that aren't plants",
+   "reader": "Paste box, newer version",
+   "source": "public/benchmark/fresh-200-after.json",
+   "right": {
+    "count": 30,
+    "of": 30,
+    "pct": 100,
+    "range_95": [
+     88.6,
+     100
+    ],
+    "whole": {
+     "pct": 100,
+     "range_95": [
+      89,
+      100
+     ]
+    }
+   }
+  },
+  {
+   "id": "goods-newer-ext",
+   "what": "Things that aren't plants",
+   "reader": "Extension, title only, newer version",
+   "source": "public/benchmark/fresh-200-after.json",
+   "right": {
+    "count": 30,
+    "of": 30,
+    "pct": 100,
+    "range_95": [
+     88.6,
+     100
+    ],
+    "whole": {
+     "pct": 100,
+     "range_95": [
+      89,
+      100
+     ]
+    }
+   }
+  },
+  {
+   "id": "vague-box",
+   "what": "Real titles that name no single plant",
+   "reader": "Paste box",
+   "source": "public/benchmark/shop-titles.json",
+   "right": {
+    "count": 11,
+    "of": 11,
+    "pct": 100,
+    "range_95": [
+     74.1,
+     100
+    ],
+    "whole": {
+     "pct": 100,
+     "range_95": [
+      74,
+      100
+     ]
+    }
+   }
+  },
+  {
+   "id": "vague-ext",
+   "what": "Real titles that name no single plant",
+   "reader": "Extension, title only",
+   "source": "public/benchmark/shop-titles.json",
+   "right": {
+    "count": 11,
+    "of": 11,
+    "pct": 100,
+    "range_95": [
+     74.1,
+     100
+    ],
+    "whole": {
+     "pct": 100,
+     "range_95": [
+      74,
+      100
+     ]
+    }
+   }
+  }
+ ],
+ "audit": [
+  {
+   "id": "audit-open",
+   "what": "Pages that leave open a state where a sale ban is in force",
+   "source": "docs/impact/audit-listings.csv",
+   "rate": {
+    "count": 6,
+    "of": 74,
+    "pct": 8.1,
+    "range_95": [
+     3.8,
+     16.6
+    ],
+    "whole": {
+     "pct": 8,
+     "range_95": [
+      4,
+      17
+     ]
+    }
+   },
+   "coverage": {
+    "count": 62,
+    "of": 74,
+    "pct": 83.8,
+    "range_95": [
+     73.8,
+     90.5
+    ],
+    "whole": {
+     "pct": 84,
+     "range_95": [
+      74,
+      90
+     ]
+    }
+   }
+  },
+  {
+   "id": "audit-open-settled",
+   "what": "The same, counting only the pages I could settle",
+   "source": "docs/impact/audit-listings.csv",
+   "rate": {
+    "count": 6,
+    "of": 62,
+    "pct": 9.7,
+    "range_95": [
+     4.5,
+     19.5
+    ],
+    "whole": {
+     "pct": 10,
+     "range_95": [
+      5,
+      20
+     ]
+    }
+   },
+   "coverage": null
+  },
+  {
+   "id": "audit-open-without-biggest",
+   "what": "Open pages, without the shop with the most pages",
+   "source": "docs/impact/audit-listings.csv",
+   "rate": {
+    "count": 3,
+    "of": 38,
+    "pct": 7.9,
+    "range_95": [
+     2.7,
+     20.8
+    ],
+    "whole": {
+     "pct": 8,
+     "range_95": [
+      3,
+      21
+     ]
+    }
+   },
+   "coverage": {
+    "count": 27,
+    "of": 38,
+    "pct": 71.1,
+    "range_95": [
+     55.2,
+     83
+    ],
+    "whole": {
+     "pct": 71,
+     "range_95": [
+      55,
+      83
+     ]
+    }
+   }
+  },
+  {
+   "id": "audit-blocked",
+   "what": "Pages where the shop blocks every state that lists the plant",
+   "source": "docs/impact/audit-listings.csv",
+   "rate": {
+    "count": 32,
+    "of": 74,
+    "pct": 43.2,
+    "range_95": [
+     32.6,
+     54.6
+    ],
+    "whole": {
+     "pct": 43,
+     "range_95": [
+      33,
+      55
+     ]
+    }
+   },
+   "coverage": {
+    "count": 64,
+    "of": 74,
+    "pct": 86.5,
+    "range_95": [
+     76.9,
+     92.5
+    ],
+    "whole": {
+     "pct": 86,
+     "range_95": [
+      77,
+      92
+     ]
+    }
+   }
+  },
+  {
+   "id": "audit-shops",
+   "what": "Shops with at least one of those open pages",
+   "source": "docs/impact/audit-listings.csv",
+   "rate": {
+    "count": 3,
+    "of": 6,
+    "pct": 50,
+    "range_95": [
+     18.8,
+     81.2
+    ],
+    "whole": {
+     "pct": 50,
+     "range_95": [
+      19,
+      81
+     ]
+    }
+   },
+   "coverage": {
+    "count": 4,
+    "of": 6,
+    "pct": 66.7,
+    "range_95": [
+     30,
+     90.3
+    ],
+    "whole": {
+     "pct": 67,
+     "range_95": [
+      30,
+      90
+     ]
+    }
+   }
+  },
+  {
+   "id": "audit-shops-without-biggest",
+   "what": "Shops with an open page, without the shop with the most pages",
+   "source": "docs/impact/audit-listings.csv",
+   "rate": {
+    "count": 2,
+    "of": 5,
+    "pct": 40,
+    "range_95": [
+     11.8,
+     76.9
+    ],
+    "whole": {
+     "pct": 40,
+     "range_95": [
+      12,
+      77
+     ]
+    }
+   },
+   "coverage": {
+    "count": 3,
+    "of": 5,
+    "pct": 60,
+    "range_95": [
+     23.1,
+     88.2
+    ],
+    "whole": {
+     "pct": 60,
+     "range_95": [
+      23,
+      88
+     ]
+    }
+   }
+  },
+  {
+   "id": "audit-sold-out",
+   "what": "Open pages where the plant was sold out that day",
+   "source": "public/data/audit-by-shop.json",
+   "rate": {
+    "count": 5,
+    "of": 6,
+    "pct": 83.3,
+    "range_95": [
+     43.6,
+     97
+    ],
+    "whole": {
+     "pct": 83,
+     "range_95": [
+      44,
+      97
+     ]
+    }
+   },
+   "coverage": null
+  }
+ ],
+ "states": [
+  {
+   "id": "state-MN",
+   "what": "Minnesota's listed plants found for sale with shipping there",
+   "source": "data/research/stats.json",
+   "rate": {
+    "count": 6,
+    "of": 62,
+    "pct": 9.7,
+    "range_95": [
+     4.5,
+     19.5
+    ],
+    "whole": {
+     "pct": 10,
+     "range_95": [
+      5,
+      20
+     ]
+    }
+   },
+   "rate_if_strict": null,
+   "coverage": {
+    "count": 29,
+    "of": 54,
+    "pct": 53.7,
+    "range_95": [
+     40.6,
+     66.3
+    ],
+    "whole": {
+     "pct": 54,
+     "range_95": [
+      41,
+      66
+     ]
+    }
+   }
+  },
+  {
+   "id": "state-CA",
+   "what": "California's listed plants found for sale with shipping there",
+   "source": "data/research/stats.json",
+   "rate": {
+    "count": 3,
+    "of": 175,
+    "pct": 1.7,
+    "range_95": [
+     0.6,
+     4.9
+    ],
+    "whole": {
+     "pct": 2,
+     "range_95": [
+      1,
+      5
+     ]
+    }
+   },
+   "rate_if_strict": null,
+   "coverage": {
+    "count": 8,
+    "of": 19,
+    "pct": 42.1,
+    "range_95": [
+     23.1,
+     63.7
+    ],
+    "whole": {
+     "pct": 42,
+     "range_95": [
+      23,
+      64
+     ]
+    }
+   }
+  },
+  {
+   "id": "state-OR",
+   "what": "Oregon's listed plants found for sale with shipping there",
+   "source": "data/research/stats.json",
+   "rate": {
+    "count": 3,
+    "of": 133,
+    "pct": 2.3,
+    "range_95": [
+     0.8,
+     6.4
+    ],
+    "whole": {
+     "pct": 2,
+     "range_95": [
+      1,
+      6
+     ]
+    }
+   },
+   "rate_if_strict": {
+    "count": 1,
+    "of": 133,
+    "pct": 0.8,
+    "range_95": [
+     0.1,
+     4.1
+    ],
+    "whole": {
+     "pct": 1,
+     "range_95": [
+      0,
+      4
+     ]
+    }
+   },
+   "coverage": {
+    "count": 59,
+    "of": 87,
+    "pct": 67.8,
+    "range_95": [
+     57.4,
+     76.7
+    ],
+    "whole": {
+     "pct": 68,
+     "range_95": [
+      57,
+      77
+     ]
+    }
+   }
+  },
+  {
+   "id": "state-WA",
+   "what": "Washington's listed plants found for sale with shipping there",
+   "source": "data/research/stats.json",
+   "rate": {
+    "count": 4,
+    "of": 132,
+    "pct": 3,
+    "range_95": [
+     1.2,
+     7.5
+    ],
+    "whole": {
+     "pct": 3,
+     "range_95": [
+      1,
+      8
+     ]
+    }
+   },
+   "rate_if_strict": {
+    "count": 3,
+    "of": 132,
+    "pct": 2.3,
+    "range_95": [
+     0.8,
+     6.5
+    ],
+    "whole": {
+     "pct": 2,
+     "range_95": [
+      1,
+      6
+     ]
+    }
+   },
+   "coverage": {
+    "count": 63,
+    "of": 86,
+    "pct": 73.3,
+    "range_95": [
+     63.1,
+     81.5
+    ],
+    "whole": {
+     "pct": 73,
+     "range_95": [
+      63,
+      81
+     ]
+    }
+   }
+  }
+ ],
+ "notes": {
+  "set1_by_plant": {
+   "source": "scripts/benchmark/ranges-audit-set1.json",
+   "plants": 18,
+   "titles_per_plant": 5,
+   "titles_with_no_plant": 10,
+   "audit_right_range_95": [
+    49,
+    83
+   ]
+  },
+  "newer_draft_had_run_on": 119,
+  "plain_claude": {
+   "source": "public/benchmark/fresh-200-speed.json",
+   "titles": 230,
+   "middle_seconds": 1.02,
+   "cents_per_title": 0.24
+  }
+ }
+}
