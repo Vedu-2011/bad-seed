@@ -56,7 +56,7 @@ describe("a listed plant they typed is never left out without a word", () => {
   });
   it("says nothing extra when they asked for it to go", async () => {
     const r = await run("take out the english ivy", [change({ remove: ["english ivy"] })], OREGON);
-    expect(r.text).not.toMatch(/left (?:that|those) off/i);
+    expect(r.text).not.toMatch(/left .{1,200} off your list/i);
   });
 });
 
@@ -98,6 +98,22 @@ describe("plants they already pulled are not a new list", () => {
   ])("%s", async (said, state, had, left) => {
     expect(names(await byRules(said, { state, listState: state, list: items(...had) }))).toEqual(left);
     expect(names(await run(said, [change({ state, remove: had.slice(0, 2) })], { state, listState: state, list: items(...had) }))).toEqual(left);
+  });
+  it("only the pulled ones go when they say what they're planting", async () => {
+    const pear = { state: "PA", listState: "PA", list: items("callery pear", "english ivy", "red maple") };
+    // They named a state and what they're planting, so it reads as a new list: the pear is gone, the maple stays, and the ivy gets its answer.
+    const r = await byRules("i dug up the callery pear, planting red maple and english ivy in pennsylvania", pear);
+    expect(r.list).toEqual((await byRules("planting red maple and english ivy in pennsylvania", pear)).list);
+    expect(names(r)).toContain("red maple");
+    expect(names(r)).not.toContain("callery pear");
+    expect(r.text).toMatch(/english ivy/i);
+    const more = await byRules("I pulled the callery pear and english ivy, now planting river birch", { state: "PA", listState: "PA", list: items("callery pear", "english ivy", "red maple") });
+    expect(names(more)).toEqual(["red maple", "river birch"]);
+  });
+  it("keep burning bush is a plant to keep, not something to keep doing", async () => {
+    const r = await byRules("swap the bad ones but keep burning bush", { state: "GA", listState: "GA", list: items("burning bush", "japanese barberry", "red maple") });
+    expect(names(r)).toContain("burning bush");
+    expect(names(r)).not.toContain("japanese barberry");
   });
   it("a swap in the same breath is still a swap", async () => {
     const r = await byRules("I want to pull the english ivy, what can I plant instead?", OREGON);
@@ -215,5 +231,74 @@ describe("a note names only the plants they mean", () => {
   it("drops a plant the AI slipped in", async () => {
     const r = await run("write my neighbor a note about kudzu", [["write_note", { kind: "neighbor", plants: ["kudzu", "english ivy"], state: "GA", short: false, friendly: false, extra: "" }]], { state: "GA" });
     expect(everything(r)).not.toMatch(/english ivy/i);
+  });
+});
+
+describe("what the reviewer of these fixes caught", () => {
+  const SHORT_OF = /left .{1,200} off your list/i;
+  it.each([
+    "my english ivy got out of control", "the butterfly bush really took off last year", "I took a photo of the english ivy out back",
+    "I pulled up a page about english ivy", "english ivy killed my tree", "the english ivy is taking over and killed my hosta",
+    "we pulled a red maple out because of the english ivy", "I got lavender and english ivy out at the nursery",
+  ])("nothing was pulled, so nothing is taken off: %s", async (said) => {
+    expect(names(await byRules(said, OREGON))).toEqual(expect.arrayContaining(["english ivy", "butterfly bush", "lavender"]));
+  });
+  it.each([["I pulled the english ivy", ["butterfly bush", "lavender"]], ["we finally got the english ivy and butterfly bush out", ["lavender"]], ["I've dug up my english ivy", ["butterfly bush", "lavender"]]] as [string, string[]][])("pulled: %s", async (said, left) => {
+    expect(names(await byRules(said, OREGON))).toEqual(left);
+  });
+  it.each([
+    ["I took out the lawn and im planting red maple, english ivy and hosta in oregon", "im planting red maple, english ivy and hosta in oregon", 3],
+    ["I pulled out my old roses, now planting english ivy and salal in oregon", "now planting english ivy and salal in oregon", 2],
+  ] as [string, string, number][])("what they pulled changes nothing about the new list: %s", async (said, plain, many) => {
+    for (const more of [{ state: "OR" }, OREGON]) {
+      const r = await byRules(said, more);
+      expect(r.list).toEqual((await byRules(plain, more)).list);
+      expect(names(r)).toHaveLength(many);
+      expect(r.text).toMatch(/english ivy/i);
+    }
+  });
+  it.each(["my wife wants to keep the butterfly bush, swap the bad ones", "my mom wants to keep the butterfly bush, swap the rest", "I'm trying to keep the butterfly bush, swap the bad ones", "please try to keep the butterfly bush, swap the bad ones", "my dad asked me to keep the butterfly bush, swap the bad ones"])("somebody wants it kept: %s", async (said) => {
+    const r = await run(said, [change({ replace_listed: true })], OREGON);
+    expect(names(r)).toContain("butterfly bush");
+    expect(names(r)).not.toContain("english ivy");
+  });
+  it.each(["I want anything but the english ivy, fix my list", "I've all but given up on the english ivy, swap the bad ones", "none of the english ivy stays, swap the bad ones", "the english ivy stays green all winter, swap the bad ones", "I can no longer keep the english ivy, swap the bad ones"])("they never asked to keep the ivy: %s", async (said) => {
+    const r = await run(said, [change({ replace_listed: true })], OREGON);
+    expect(names(r)).not.toContain("english ivy");
+    expect(r.text).not.toMatch(/kept english ivy/i);
+  });
+  it.each(["keep all but the english ivy", "keep everything except the english ivy"])("the ivy goes and the others stay: %s", async (said) => {
+    for (const r of [await run(said, [change({ remove: ["english ivy"] })], OREGON), await byRules(said, OREGON)]) expect(names(r)).toEqual(["butterfly bush", "lavender"]);
+  });
+  it("takes everything off but the one they name", async () => {
+    expect(names(await byRules("take everything off but the lavender", OREGON))).toEqual(["lavender"]);
+  });
+  it.each([
+    "I ripped out the scotch broom, add salal", "I tore out the scotch broom, add salal", "I took out the scotch broom, add salal", "the scotch broom died, add salal",
+    "no scotch broom, add salal", "we used to have scotch broom, now add salal", "add salal, is kudzu banned?", "add salal. my neighbor has scotch broom",
+    "add salal, and tell me what kudzu looks like", "swap the ivy for salal. does kudzu grow in oregon?",
+  ])("doesn't say a plant was left off when nobody wanted it on: %s", async (said) => {
+    expect((await run(said, [change({ add: ["salal"] })], OREGON, [], "I added salal.")).text).not.toMatch(SHORT_OF);
+  });
+  it.each(["clear my list, the english ivy is gone", "start over with just salal, no english ivy"])("nor after a fresh start: %s", async (said) => {
+    expect((await run(said, [change({ clear: true, add: said.includes("salal") ? ["salal"] : [] })], OREGON, [], "Done.")).text).not.toMatch(SHORT_OF);
+  });
+  it("doesn't take it back when the AI makes the change in two steps", async () => {
+    const r = await run("take out the english ivy and add salal", [change({ remove: ["english ivy"] }), change({ add: ["salal"] })], OREGON, [], "Done.");
+    expect(names(r)).toEqual(["butterfly bush", "lavender", "salal"]);
+    expect(r.text).not.toMatch(SHORT_OF);
+  });
+  it("still says so, by name, when they did want it", async () => {
+    const r = await run("add salal and scotch broom", [change({ add: ["salal"] })], OREGON, [], "I added salal.");
+    expect(r.text).toMatch(/left scotch broom off your list/i);
+  });
+  it.each(["say I can give you a native plant to replace it", "say I have extra native plants to share"])("a note can offer: %s", async (extra) => {
+    const line = extra.replace(/^say /, "");
+    const r = await run(`write my neighbor a note about english ivy and ${extra}`, [["write_note", { kind: "neighbor", plants: ["english ivy"], state: "OR", short: false, friendly: false, extra: line }]]);
+    expect(everything(r)).toContain(line.slice(2));
+  });
+  it("a note to a neighbor stays one when it's made shorter", async () => {
+    const all = await chatByRules(["write my neighbor a note about the english ivy by the school fence", "make it shorter"], { state: "OR" });
+    for (const r of all) expect(JSON.stringify(r.blocks)).toMatch(/neighbor/i);
   });
 });

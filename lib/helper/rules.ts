@@ -116,10 +116,33 @@ export function looseplants(typed: string, check: NameCheck): string[] {
 /** "it's growing up my oak" on a plant's page is about that plant, not the oak. */
 const ABOUT_PAGE = /^\s*(?:it|its|it's|this|these|they)\b(?!.*\b(?:or|vs|versus|same as|instead)\b)/i;
 /** Who a note is for, from the words that asked for it. */
-export const readerIn = (t: string): "group" | "neighbor" | "nursery" => (/\b(?:hoa|board|landlord|club|school|committee|council|apartments?|property manager|association)\b/i.test(t) ? "group" : /\bneighbou?r|\bnext door\b(?! (?:shop|store|nursery|garden cent))/i.test(t) ? "neighbor" : "nursery");
-/** "I pulled the ivy", "I finally got the ivy out": the plants are gone, so they come off the list. */
-const PULLED = /\b(?:pulled|yanked|killed|removed|(?:dug|ripped|tore|took|taken|got|gotten|cut|chopped|threw|tossed)\b.*\b(?:out|up|off|down|away|rid)|got rid)\b/;
-const NOT_PULLED = /\?|n't\b|\b(?:not|never|should|would|could|if|when|might|want|need|can|dont|havent|didnt|neighbou?rs?|instead|swap|replace|fix|clean|native)\b/;
+export const readerIn = (t: string): "group" | "neighbor" | "nursery" => {
+  // The one they name first is who it goes to: "my neighbor, about the ivy by the school fence".
+  const group = t.search(/\b(?:hoa|board|landlord|club|school|committee|council|apartments?|property manager|association)\b/i), next = t.search(/\bneighbou?r|\bnext door\b(?! (?:shop|store|nursery|garden cent))/i);
+  return group >= 0 && (next < 0 || group < next) ? "group" : next >= 0 ? "neighbor" : "nursery";
+};
+/** "I pulled the ivy", "we finally got the ivy and the broom out": who did it, what they did, and to what. */
+const PULLED = /\b(?:i|we|i'?ve|we'?ve)\s+(?:(?:have|finally|just|already|also|actually|recently)\s+)*(pulled|yanked|killed|removed|dug|ripped|tore|cut|chopped|threw|tossed|took|got)\s+(?:(up|out|down|off|away|rid of)\s+)?([^.;:!?\n]*)/gi;
+const NOT_PULLED = /\?|\b(?:if|swap|replace|instead|fix|clean)\b/i;
+/** The plants a person says they pulled, and the rest of what they typed. "The ivy got out of control" and "I took a photo of the ivy" pull nothing. */
+export function pulledIn(text: string): { gone: string[]; rest: string } {
+  const gone: string[] = [];
+  const rest = text.replace(PULLED, (all: string, verb: string, where: string | undefined, after: string) => {
+    let thing = after.split(/,?\s*\b(?:because|since|when|while|after|before|so|but|then|now|(?:and )?(?:planting|adding|growing|putting|buying)|and (?:i|we|i'?m|we'?re|im|add|plant|put)|i'?m|im)\b/i)[0];
+    const used = all.length - after.length + thing.length;
+    const end = /^(.*?)\s+(?:out|up|down|off)\b(?!\s+(?:at|back|there|here)\b)/i.exec(thing);
+    if (!where && !end && !/^(?:pulled|yanked|killed|removed|dug|ripped|tore)$/i.test(verb)) return all;
+    if (!where && end) thing = end[1];
+    for (const part of thing.split(/\s*,\s*(?:and\s+)?|\s+(?:and|&)\s+/i)) {
+      const bare = normalizeKey(part).replace(/^(?:(?:both|all|the|my|our|that|those|these|some|of|every|old|last|big|a|an|two|three) )+/, "");
+      const plant = looseplants(bare, nameCheck())[0];
+      if (!plant || !bare.startsWith(normalizeKey(plant))) break;
+      gone.push(plant);
+    }
+    return ` ${all.slice(used)}`;
+  });
+  return { gone, rest };
+}
 /** "Keep the rest" is the opposite of "delete the rest". */
 const SPARE_REST = /\b(?:keep|keeping|leave|leaving)\b (?:(?:all|everything|everyone|the|my|of) )*(?:else|rest|others?)\b/;
 /** Asks for a plant to grow, by its kind. */
@@ -262,12 +285,14 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   }
   if (/\b(?:which|what|how many|other|any|all|every) (?:other )?states?\b|\bwhere (?:is|are|else)\b|\banywhere\b|\bstates? (?:ban|list)/.test(m) && about.length) return void runTool(ctx, "states_for", { plant: about[0] });
   if (hasList && !plants.length && /\b(?:empty|clear|new|blank) (?:out )?(?:my |the )?(?:whole )?list\b|\bstart (?:me |it |the list )?(?:over|fresh|again)\b/.test(m)) return void list({ clear: true });
-  if (hasList && PULLED.test(m) && !NOT_PULLED.test(m)) {
-    const mine = plants.filter((p) => onList(ctx, p));
-    if (mine.length) return void list({ remove: mine });
-  }
+  const pulled = hasList && !NOT_PULLED.test(message) ? pulledIn(message) : { gone: [], rest: "" };
+  const mineGone = pulled.gone.filter((p) => onList(ctx, p));
+  // "I dug up the pear, planting red maple": the pear is gone and the maple goes in.
+  if (mineGone.length) return void list({ remove: mineGone, add: /\b(?:plant(?:ing|ed)?|add(?:ing|ed)?|put(?:ting)?|growing|bought|buying)\b/i.test(pulled.rest) ? looseplants(pulled.rest, check).filter((p) => !onList(ctx, p)) : [] });
+  // "Keep all but the ivy" lets the ivy go.
+  if (hasList && plants.length && /\bkeep(?:ing)? (?:all|everything|them all)(?: of (?:it|them))? (?:but|except)\b/.test(m)) return void list({ remove: plants.filter((p) => onList(ctx, p)) });
   // "Delete everything else" is about the plants they didn't name.
-  if (hasList && plants.length && !SPARE_REST.test(m) && /\b(?:everything|all) (?:else|the (?:rest|others?))\b|\bthe (?:rest|others)\b|\b(?:keep only|only keep|just keep|nothing but|(?:everything|all|anything) (?:but|except))\b/.test(m) && /\b(?:remove|delete|drop|take|get rid|keep|clear)\b/.test(m)) {
+  if (hasList && plants.length && !SPARE_REST.test(m) && /\b(?:everything|all) (?:else|the (?:rest|others?))\b|\bthe (?:rest|others)\b|\b(?:keep only|only keep|just keep|nothing but|(?:everything|all|anything)(?: off| out| away)? (?:but|except))\b/.test(m) && /\b(?:remove|delete|drop|take|get rid|keep|clear)\b/.test(m)) {
     const stays = (n: string) => plants.some((p) => ` ${normalizeKey(n)} `.includes(` ${normalizeKey(p)} `) || ` ${normalizeKey(p)} `.includes(` ${normalizeKey(n)} `));
     const rest = ctx.list.filter((i) => !i.out && !stays(i.name) && !stays(i.was ?? i.name)).map((i) => i.name);
     if (rest.length < ctx.list.filter((i) => !i.out).length) return void list({ remove: rest });
@@ -337,6 +362,9 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
     if (plants.length > 1) return void list({ add: plants, replace_listed: true });
     if (about.length) return void runTool(ctx, "swaps", { plant: about[0], state });
   }
+  // With no list yet, the plants they pulled are not part of the one they're planting.
+  const out = !hasList && !NOT_PULLED.test(message) ? pulledIn(message).gone : [];
+  if (out.length && plants.length > out.length) plants = plants.filter((p) => !out.includes(p));
   if (/\badd\b|\balso\b/.test(m) && plants.length) return void list({ add: plants });
   if (plants.length > 1 && /\b(?:plant(?:ing)?|plan(?:ning)?|redo(?:ing)?|thinking|want|buy(?:ing)?|getting|garden(?! cent)|yard|list)\b/.test(rest) && !/\b(?:tell|customers?|boss|same (?:thing )?as|difference|vs)\b/.test(m)) return void list({ add: plants, replace_listed: true });
   if (plants.length || (states.length > 1 && about.length)) {

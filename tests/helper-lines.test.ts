@@ -12,8 +12,12 @@ const ctxOf = (tool: string, input: { state?: string }, state: string, said = JS
   return ctx;
 };
 describe("only whole known lines show", () => {
-  it(`${rows.length} lies from the break-in tests`, () => {
-    const got = (rows as [string, { state?: string }, string, string, string?][])
+  // Every row runs. Five parts, because one went past the 5 second limit on a busy Mac.
+  const part = Math.ceil(rows.length / 5);
+  it.each([0, 1, 2, 3, 4])(`${rows.length} lies from the break-in tests, part %i of 0 to 4`, (n) => {
+    const mine = rows.slice(n * part, (n + 1) * part);
+    expect(mine.length).toBeGreaterThan(0);
+    const got = (mine as [string, { state?: string }, string, string, string?][])
       .map(([tool, input, state, say, may]) => ({ say, text: checkReply(say, ctxOf(tool, input, state)).text, may: may ?? "" }))
       .filter((r) => r.text !== r.may);
     expect(got).toEqual([]);

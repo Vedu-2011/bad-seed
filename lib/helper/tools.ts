@@ -61,6 +61,8 @@ export interface Ctx {
   did: string[];
   /** Lines that show even when the answer runs long: listed plants I left out, and how many didn't fit. */
   owe: string[];
+  /** What was on their list when they sent the message. */
+  had: string[];
   blocks: Block[];
   /** Every string a tool gave the AI, for checking dates and quotes. */
   shown: string[];
@@ -82,7 +84,7 @@ export interface Ctx {
 export function newCtx(o: { state: string; allowed: Iterable<string>; said: string; last?: string; askedSeen?: boolean; earlier?: string[]; plan?: Plan; page: string; list: ListItem[]; listState?: string }): Ctx {
   return {
     ...o, last: o.last ?? "", plan: o.plan ?? NO_PLAN, earlier: o.earlier ?? [], listState: o.listState ?? "", allowed: new Set([...o.allowed, ...(o.state ? [o.state] : [])]), listChanged: false, verdicts: [], groups: [], swaps: [], pairs: [], counts: new Set(),
-    says: [], did: [], owe: [], blocks: [], shown: [], topics: [], needState: false, drafted: false, draftKind: "", drafts: [], readState: "", untranslated: [], nudged: false,
+    says: [], did: [], owe: [], had: o.list.flatMap((i) => [i.name, i.was ?? i.name]), blocks: [], shown: [], topics: [], needState: false, drafted: false, draftKind: "", drafts: [], readState: "", untranslated: [], nudged: false,
   };
 }
 
@@ -398,7 +400,18 @@ function overLines(ctx: Ctx, over: string[], state: string, verb: "check" | "kee
 }
 /** Listed plants I kept off their list, each with its answer, or all in one line when there are many. */
 const leftLines = (vs: Verdict[]): string[] => (!vs.length ? [] : vs.length > 3 ? [`These are listed, so I left them off your list: ${some(vs, 8)}. Type a name if you want it on there.`]
-  : [...vs.map(listedLine), vs.length > 1 ? "I left those off your list. Type a name if you want it on there." : "I left that off your list. Type its name if you want it on there."]);
+  : [...vs.map(listedLine), `I left ${listed(vs.map(plantOf))} off your list. Type ${vs.length > 1 ? "a" : "the"} name if you want it on there.`]);
+/** Splits what they typed where a new thought starts. */
+const THOUGHTS = /(?<=\?)|[.;!\n]|\s+(?=(?:but|now)\b)|(?:,\s*(?:and\s+)?|\s+and\s+)(?=(?:is|are|does|do|what|which|how|tell|i|i'?m|im|we|my|no|add|planting|swap|fix|the [\w ]+? (?:is|are|was|died))\b)/i;
+const WANTING = /\b(?:plant|plants|planting|grow|growing|add|adding|put|putting|want|buy|buying|order|ordering|getting|list|plus)\b/i;
+const NOT_WANTING = /\?|n't\b|\b(?:no|not|never|without|dont|used to|gone|died|dead|dying|ripped|tore|took|pulled|dug|killed|removed|rid|neighbou?rs?|friends?|does|(?<!list )is|are|do|what|which|how|tell|about|looks?|instead|except|remove|delete|drop|take|swap|replace)\b/i;
+/** The plants they say they want, or typed as a bare list. Not the ones they ask about, pulled, or saw next door. */
+const wantedIn = (text: string): string[] => text.replace(/[\u2018\u2019]/g, "'").split(THOUGHTS).filter(Boolean).flatMap((t) => {
+  const named = looseplants(t, nameCheck());
+  if (!named.length || NOT_WANTING.test(t)) return [];
+  const left = named.reduce((s, n) => s.replace(normalizeKey(n), " "), normalizeKey(t)).replace(/\b(?:and|or|a|an|the|some|my|also)\b/g, " ");
+  return WANTING.test(t) || !left.trim() ? named : [];
+});
 
 function checkPlants(ctx: Ctx, input: { names: string[]; state: string }): ToolResult {
   const every = cleanNames(input.names, MANY), wanted = every.slice(0, LIMITS.listLines);
@@ -608,10 +621,10 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   }
   // A listed plant they typed that went nowhere: they hear about it, whatever the AI passed on.
   if (never !== "all" && !isForeign(whole)) {
-    const known = [...input.remove, ...missed, ...gone, ...over, ...input.swap.flatMap((s) => [s.from, s.to]), ...(never ?? []), ...keptOnPurpose, ...ctx.plan.swaps.flatMap((s) => [s.from, s.to]), ...items.flatMap((i) => [i.name, i.was ?? i.name]), ...leftOff.map((v) => v.name), ...notIn.map((v) => v.name)].filter(Boolean);
+    const known = [...ctx.had, ...input.remove, ...missed, ...gone, ...over, ...input.swap.flatMap((s) => [s.from, s.to]), ...(never ?? []), ...keptOnPurpose, ...ctx.plan.swaps.flatMap((s) => [s.from, s.to]), ...items.flatMap((i) => [i.name, i.was ?? i.name]), ...leftOff.map((v) => v.name), ...notIn.map((v) => v.name)].filter(Boolean);
     const seen = new Set(known.flatMap((n) => { const v = verdictsOf([n], state)[0]; return [normalizeKey(n), v?.usda_symbol ?? "", ...(v?.candidates ?? []).map((c) => c.symbol)]; }));
     const aside = setAside(ctx);
-    for (const v of verdictsOf(cleanNames(looseplants(whole, nameCheck()), MANY), state)) if (v.usda_symbol && isFlagged(v) && !seen.has(v.usda_symbol) && !seen.has(normalizeKey(v.input_text)) && !aside(v)) { seen.add(v.usda_symbol); leftOff.push(v); }
+    for (const v of verdictsOf(cleanNames(wantedIn(whole), MANY), state)) if (v.usda_symbol && isFlagged(v) && !seen.has(v.usda_symbol) && !seen.has(normalizeKey(v.input_text)) && !aside(v)) { seen.add(v.usda_symbol); leftOff.push(v); }
   }
   const left_off = leftLines([...new Map(leftOff.map((v) => [plantOf(v), v])).values()]);
   ctx.owe = [...left_off];
@@ -897,7 +910,7 @@ export function ownSentence(ctx: Ctx, extra: string): string {
   if (!s || s.length > 160 || /[<>@\d]|https?:|www\.|\.\w{2,4}\b(?=\/)/i.test(s)) return "";
   if (/\b(?:ban\w*|illegal\w*|legal\w*|law\w*|allowed|safe\w*|fine[sd]?|poison\w*|toxic|noxious|invasive|prohibit\w*|must|required?|(?:have|has|had|need|needs|got|ought|supposed|obligated|obliged|forced) to|gotta|sue|police|cops?|court|lawyer|report\w*|spray\w*|herbicide\w*|roundup|glyphosate|chemical\w*|bleach|salt|burn\w*|felon\w*|crimes?|criminal\w*|jail\w*|prison|arrest\w*|misdemeanor)\b/i.test(s)) return "";
   // What a plant is like is for the lists to say, not for hearsay in a letter.
-  if (/\b(?:harmless|natives?|edible|non-?toxic|beneficial|medicinal|sterile|seedless|endangered|good for|(?:ok|okay|fine|good|great) to|(?:it'?s|it is|its|they'?re|they are) (?:ok|okay|fine|good|great)|(?:wo|does|do|ca|is|did) ?n'?t (?:even |really )?(?:spread\w*|hurt|harm)|(?:never|not) (?:spread\w*|hurt|harm))\b/i.test(s)) return "";
+  if (/\b(?:harmless|(?:is|are|was|be|it'?s|its|'re) (?:(?:a|an|all|actually|really|totally) )*natives?|native (?:here|to|in)|edible|non-?toxic|beneficial|medicinal|sterile|seedless|endangered|good for|(?:ok|okay|fine|good|great) to|(?:it'?s|it is|its|they'?re|they are) (?:ok|okay|fine|good|great)|(?:wo|does|do|ca|is|did) ?n'?t (?:even |really )?(?:spread\w*|hurt|harm)|(?:never|not) (?:spread\w*|hurt|harm))\b/i.test(s)) return "";
   if (statesIn(s).length) return "";
   // One piece of one sentence, in the same order. Words in any order once turned "I don't want them to remove it" into "I want you to remove it".
   const mine = toThem(s);

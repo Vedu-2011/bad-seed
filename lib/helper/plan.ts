@@ -1,7 +1,7 @@
 /** Tells "here is my list" apart from "put B in for A", from the person's own words. The AI and the rules both go by this. */
 import { nameCheck, verdictOf } from "./facts";
 import { statesIn } from "./read";
-import { isHeading, looseplants } from "./rules";
+import { isHeading, looseplants, pulledIn } from "./rules";
 
 export interface Plan {
   /** Plants the person asked to trade. `to` is the plant they named to put in, or "" when they left the pick to me. */
@@ -30,21 +30,24 @@ const ASKS_IF = new RegExp(`\\b(?:should|would) (?:i|we)\\b|\\bis it\\b|\\bwhat 
 const CLAUSE = `([^.;:!?\\n]*?)(?=,?\\s*(?:\\b(?:and|but|then|just|please)\\s+)*\\b(?:${VERB}|fix|put|add|plant|use|i|i'd|i'll)\\b|\\s+but\\b|[.;:!?\\n]|$)`;
 /** "Don't swap the ivy", "all but the ivy", "keep the ivy". "Why not swap it" asks for a swap. */
 const LEAVE = new RegExp(`(?<!\\bwhy )\\b(?:do ?n'?t|do not|never|not) (?:want (?:you )?to )?(?:${VERB}|fix|touch|change)\\b${CLAUSE}`, "gi");
-const EXCEPT = new RegExp(`(?:,?\\s*\\b(?:(?:all|everything|everyone|anything|every one|each) but|except(?: for)?|but not|other than|apart from|besides)\\b|,\\s*not\\b)${CLAUSE}`, "gi");
+const EXCEPT = new RegExp(`(?:,?\\s*\\b(?:(?:all|everything|everyone|every one|each|(?<=\\b(?:${VERB}|fix|clean|remove|delete) )anything) but(?! (?:given|gone|dead|done|lost|ready|impossible|certain|finished|decided|killed|destroyed|covered|ruined|taken)\\b)|except(?: for)?|but not|other than|apart from|besides)\\b|,\\s*not\\b)${CLAUSE}`, "gi");
+/** "Keep everything but the ivy" lets the ivy go. */
+const KEEP_ALL = /\bkeep(?:ing)?(?: (?:all|everything|them all|every one)(?: of (?:it|them))?)?\s*$/i;
 /** A "no" before the verb, in the same part of the sentence. */
-const NO_TO = /\b(?:do ?n'?t|do not|not|never|no (?:need|reason|point|way|use)|(?:wo|would|should|could|ca|does|did) ?n'?t|can ?not|why|rather not|stop|which|(?:should|can|could|do|would) (?:i|we))\b/i;
+const NO_TO = /\b(?:do ?n'?t|do not|not|never|no longer|none of|nothing|no (?:need|reason|point|way|use)|(?:wo|would|should|could|ca|does|did) ?n'?t|can ?not|why|rather not|stop|which|(?:should|can|could|do|would) (?:i|we))\b/i;
 /** The words before `at`, back to the start of that part of the sentence. */
 const before = (text: string, at: number): string => text.slice(0, at).split(/[.;:!?,\n]|\b(?:but|and|so|then)\b/i).at(-1) ?? "";
 /** "Keep the ivy". Not "keep in mind", and not "keep the ivy away from me". */
-const KEEP = new RegExp(`\\bkeep\\b(?! (?:in mind|track|up|an eye|me|you|us|(?!every|any|some)\\w+ing)\\b)(?![^.;:!?\\n]*\\b(?:away|from|out of|off)\\b)${CLAUSE}`, "gi");
-const WANTS_TO = /\b(?:want|like|love|going|need|plan|planning|prefer|hope|hoping|decided|have|got|gonna|wanna)(?: (?:you|me|us))?\s*(?:to )?$/i;
+const KEEP = new RegExp(`\\bkeep\\b(?! (?:in mind|track|up|an eye|me|you|us|going|getting|seeing|finding|spreading|coming|trying|asking|thinking|saying|telling|showing|adding|doing|making|working|checking|looking)\\b)(?![^.;:!?\\n]*\\b(?:away|from|out of|off)\\b)${CLAUSE}`, "gi");
+const WANTS_TO = /\b(?:want(?:s|ed)?|likes?|loves?|going|needs?|plans?|planning|prefers?|hop(?:es?|ing)|decided|have|has|had|got|gonna|wanna|try|tries|trying|ask(?:s|ed)?|told|tells|begged|insists|promised)(?: (?:you|me|us|him|her|them))?\s*(?:to )?$/i;
 const LEAVE_IN = /\bleave ([^.;:!?,\n]{2,80}?) (?:alone|be|as is|as it is|where it is|in|there|in place|on (?:my|the) list)\b/gi;
-const STAYS = /([^.;:!?,\n]{2,80}?) (?:stays?|can stay|should stay|has to stay|have to stay|needs? to stay|must stay|(?:is|are) staying)\b(?! (?:away|out|off|gone))/gi;
+const STAYS = /([^.;:!?,\n]{2,80}?) (?:stays?|can stay|should stay|has to stay|have to stay|needs? to stay|must stay|(?:is|are) staying)\b(?=\s*(?:$|[.,;:!?\n)]|(?:and|but|put|where|here|please|though|too|as|in|on|swap|fix|because|since|no matter)\b))/gi;
 /** Takes the "keep the ivy" parts out of a message and hands over the plant words in each. */
 export function takeKeeps(text: string, found: (names: string) => void): string {
   const got = (names: string) => { found(names); return " "; };
   return text.replace(KEEP, (all: string, names: string, at: number) => {
-    const front = before(text, at);
+    const front = before(text, at), but = names.search(/\bexcept\b/i);
+    if (but >= 0) names = names.slice(0, but);
     return NO_TO.test(front) || (/\bto\s*$/i.test(front) && !WANTS_TO.test(front)) ? all : got(names);
   }).replace(LEAVE_IN, (all: string, names: string, at: number, now: string) => (NO_TO.test(before(now, at)) ? all : got(names)))
     .replace(STAYS, (all: string, names: string) => {
@@ -101,7 +104,7 @@ export function planOf(message: string, had: string[], mine: string[] = had): Pl
   const old = new Set(had.map(symbol)), isMine = (n: string) => old.has(symbol(n));
   const keep: string[] = [];
   const spare = (_: string, names: string) => { keep.push(...plants(names.split(/\b(?:for|with|into)\b/i)[0])); return " "; };
-  const asks = takeKeeps(text.replace(LEAVE, spare).replace(EXCEPT, spare), (names) => void spare("", names));
+  const asks = takeKeeps(text.replace(LEAVE, spare).replace(EXCEPT, (all: string, names: string, at: number, now: string) => (KEEP_ALL.test(now.slice(0, at)) ? all : spare(all, names))), (names) => void spare("", names));
   const sentences = asks.split(/[.;!?\n]+/).filter((s) => s.trim());
   const trades = ASKS_IF.test(asks) ? [] : sentences.map((s) => swapsIn(s, isMine));
   const swaps = trades.flatMap((t) => t.swaps).filter((s) => !s.to || symbol(s.from) !== symbol(s.to)), more = trades.flatMap((t) => t.more);
@@ -113,6 +116,7 @@ export function planOf(message: string, had: string[], mine: string[] = had): Pl
   const kept = sentences.filter((s) => !(/\b(?:instead|in place|rather) (?:of|than)\b/i.test(s) && swapsIn(s, isMine).swaps.length));
   let rest = text.split("\n").filter((l) => !pasted || !isHeading(l)).join("\n").replace(ASKING, " ");
   if (kept.length < sentences.length) rest = kept.join(". ").replace(ASKING, " ");
+  rest = pulledIn(rest).rest;
   let named = plants(rest);
   // "Swap the bad ones im planting ivy, broom and lavender", all in one breath.
   if (named.length < 2 && BAD_ONES.test(text) && PLANTING.test(text) && !swaps.some((s) => s.to)) { named = plants(text); rest = text; }
