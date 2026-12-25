@@ -41,8 +41,10 @@ describe("what the page says is what the code does", () => {
     expect(uses(/(?:from |import\()"[^"]*motion\/(?:HomeMotion|home)"/g).filter((u) => !old.includes(u.split(": ")[0]))).toEqual([]);
     expect(said).toContain("doesn't use cookies, and it doesn't save anything in your browser");
   });
-  it("one request from the page's own code: an empty one that wakes my server", () => {
-    expect(uses(/\bfetch\([^)]*/g)).toEqual(['components/design/Hero.tsx: fetch("/result", { priority: "low" }']);
+  it("two requests from the page's own code: an empty one that wakes my server, and the names file, which gets nothing typed", () => {
+    expect(uses(/\bfetch\([^)]*/g)).toEqual(['components/design/Hero.tsx: fetch("/result", { priority: "low" }', "components/verdict/pick-data.ts: fetch(NAMES_FILE"]);
+    expect(uses(/NAMES_FILE = [^;]*/g)).toEqual(['components/verdict/pick-data.ts: NAMES_FILE = "/plant-names"']);
+    expect(said).toContain("What you type in that box isn't sent to my server and isn't saved.");
   });
   it("the clipboard is only written, and nothing takes a file, a photo or a place", () => {
     expect(uses(/clipboard\.\w+/g).every((u) => u.endsWith("clipboard.writeText"))).toBe(true);

@@ -58,3 +58,16 @@ textarea.field { min-height: 260px; font-family: ui-monospace, Menlo, monospace;
 @media (pointer: coarse) { .swaps li { padding: 9px 0; } .small.office { margin-top: 14px; } .fixes li { padding: 11px 0; } .each { display: block; padding: 11px 0; } .dot { display: none; } }
 .small { font-size: 15px; opacity: .85; margin: 8px 0 0; }
 @media (min-width: 900px) { .card, .panel { padding: 22px 26px; } }
+/* "Type the plant's name" under a "Can't tell" (NamePick). */
+.pick { margin: 14px 0 0; }
+.pick .status { margin: 8px 0 0; }
+.pick .status:empty { margin: 0; }
+.options { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; max-height: 420px; overflow-y: auto; }
+button.option { display: block; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 10px; background: rgb(40 50 30 / .05); color: inherit; font: 16px/1.4 var(--text, system-ui, sans-serif); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.otherName { display: block; font-size: 15px; }
+.option:focus-visible { outline: 3px solid var(--accent, #b4501e); outline-offset: -3px; }
+@media (hover:hover) and (pointer:fine) { button.option:hover { background: rgb(40 50 30 / .1); color: inherit; } }
+.picked { margin: 14px 0 0; padding: 14px; border-radius: 10px; background: rgb(40 50 30 / .05); }
+.picked .name { margin: 0; }
+.picked .name:focus { outline: none; }
+.picked .small { margin: 6px 0 10px; }
