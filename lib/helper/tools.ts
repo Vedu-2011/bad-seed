@@ -42,6 +42,8 @@ export interface Ctx {
   blocks: Block[];
   /** Every string a tool gave the AI, for checking dates and quotes. */
   shown: string[];
+  /** Every string the AI put into a tool. */
+  asked: string[];
   topics: Topic[];
   needState: boolean;
   drafted: boolean;
@@ -58,7 +60,7 @@ export interface Ctx {
 export function newCtx(o: { state: string; allowed: Iterable<string>; said: string; page: string; list: ListItem[]; listState?: string }): Ctx {
   return {
     ...o, listState: o.listState ?? "", allowed: new Set([...o.allowed, ...(o.state ? [o.state] : [])]), listChanged: false, verdicts: [], groups: [], swaps: [], pairs: [], counts: new Set(),
-    says: [], blocks: [], shown: [], topics: [], needState: false, drafted: false, draftKind: "", readState: "", untranslated: [], nudged: false,
+    says: [], blocks: [], shown: [], asked: [], topics: [], needState: false, drafted: false, draftKind: "", readState: "", untranslated: [], nudged: false,
   };
 }
 
@@ -707,21 +709,40 @@ function info(ctx: Ctx, topic: Topic): ToolResult {
 const isText = (x: unknown): x is string => typeof x === "string";
 const texts = (x: unknown): string[] => (Array.isArray(x) ? x.filter(isText) : []);
 const str = (x: unknown): string => (isText(x) ? x : "");
+const textsIn = (x: unknown): string[] => (isText(x) ? [x] : typeof x === "object" && x !== null ? Object.values(x).flatMap(textsIn) : []);
+/** Every word in a real plant's name. */
+let nameWords: Set<string> | null = null;
+function plantWords(): Set<string> {
+  nameWords ??= new Set([...loadIndex().bySymbol.values()].flatMap((t) => [t.accepted_name, ...t.common_names].flatMap((n) => normalizeKey(n).split(/[ -]/))));
+  return nameWords;
+}
+/** A plant name from the AI ends up in my own sentences, so it keeps only words the person typed or words from a real plant's name. */
+function nameFrom(ctx: Ctx, name: string): string {
+  const typed = new Set(normalizeKey([ctx.said, ctx.page, ...ctx.list.flatMap((i) => [i.name, i.was ?? ""])].join(" ")).split(/[ -]/));
+  const fits = (w: string) => normalizeKey(w).split(/[ -]/).every((x) => typed.has(x) || plantWords().has(x) || typed.has(x.replace(/s$/, "")) || plantWords().has(x.replace(/s$/, "")));
+  const whole = normalizeKey(name);
+  if (whole && normalizeKey(ctx.said).includes(whole)) return name;
+  const kept = name.split(/\s+/).filter(fits);
+  return kept.length === name.split(/\s+/).filter(Boolean).length ? name : kept.join(" ");
+}
 /** Runs one tool. The input came from the AI, so every field is read as if a stranger typed it. */
 export function runTool(ctx: Ctx, name: string, raw: unknown): ToolResult {
   const i = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
+  ctx.asked.push(...textsIn(i));
+  const plant = (x: unknown) => nameFrom(ctx, str(x));
+  const plants = (x: unknown) => texts(x).map((n) => nameFrom(ctx, n)).filter((n) => n.trim());
   switch (name) {
-    case "check_plants": return checkPlants(ctx, { names: texts(i.names), state: str(i.state) });
+    case "check_plants": return checkPlants(ctx, { names: plants(i.names), state: str(i.state) });
     case "update_list": return updateList(ctx, {
-      state: str(i.state), add: texts(i.add), remove: texts(i.remove), replace_listed: i.replace_listed === true, clear: i.clear === true,
-      swap: Array.isArray(i.swap) ? i.swap.map((s) => ({ from: str(s?.from), to: str(s?.to) })).filter((s) => s.from) : [],
+      state: str(i.state), add: plants(i.add), remove: plants(i.remove), replace_listed: i.replace_listed === true, clear: i.clear === true,
+      swap: Array.isArray(i.swap) ? i.swap.map((s) => ({ from: plant(s?.from), to: plant(s?.to) })).filter((s) => s.from) : [],
     });
     case "state_list": return stateList(ctx, { state: str(i.state), kind: str(i.kind), count: typeof i.count === "number" ? i.count : 5 });
-    case "swaps": return swapsTool(ctx, { plant: str(i.plant), state: str(i.state) });
-    case "states_for": return statesTool(ctx, { plant: str(i.plant) });
-    case "write_report": return reportTool(ctx, { plant: str(i.plant), state: str(i.state), details: str(i.details), seen: str(i.seen), short: i.short === true });
-    case "native_plants": return nativesTool(ctx, { state: str(i.state), kind: str(i.kind), not: texts(i.not) });
-    case "write_note": return noteTool(ctx, { kind: NOTE_KINDS.find((k) => k === i.kind) ?? "nursery", plants: texts(i.plants), state: str(i.state), short: i.short === true, friendly: i.friendly === true, extra: str(i.extra) });
+    case "swaps": return swapsTool(ctx, { plant: plant(i.plant), state: str(i.state) });
+    case "states_for": return statesTool(ctx, { plant: plant(i.plant) });
+    case "write_report": return reportTool(ctx, { plant: plant(i.plant), state: str(i.state), details: str(i.details), seen: str(i.seen), short: i.short === true });
+    case "native_plants": return nativesTool(ctx, { state: str(i.state), kind: str(i.kind), not: plants(i.not) });
+    case "write_note": return noteTool(ctx, { kind: NOTE_KINDS.find((k) => k === i.kind) ?? "nursery", plants: plants(i.plants), state: str(i.state), short: i.short === true, friendly: i.friendly === true, extra: str(i.extra) });
     case "site_info": {
       const topic = TOPICS.find((t) => t === i.topic) ?? "off_topic";
       if ((topic === "plant_care" || topic === "identify") && !ctx.nudged && WANTS_SWAP.test(lastLine(ctx)) && !/\b(?:this|it) (?:or|from)\b/i.test(lastLine(ctx))) {

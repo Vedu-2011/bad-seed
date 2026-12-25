@@ -11,6 +11,8 @@ import { chipOf, isFlagged, nameCheck } from "./facts";
 import { statesIn } from "./read";
 import type { Ctx } from "./tools";
 import { LIMITS } from "./types";
+import { knownShape, twisted } from "./shapes";
+import { strangeWord, wordsOf } from "./words";
 
 /** Orders I can't back up: "the state asks you not to grow it". The state's own words go in quotes, and those are checked. */
 const ORDERS = /\b(?:asks?|tells?|wants?|requires?|orders?|expects?|urges?|warns?) (?:you|people|shops?|stores?|everyone|sellers|growers|nurseries|gardeners|homeowners)\b|\b(?:required|supposed|asked|told|ordered) (?:not )?to\b/i;
@@ -28,10 +30,14 @@ const DUTY = /\b(?:isn't|aren't|not|never|be|is|are) (?:breaking|violating)\b|\b
 const DUTY_OK = /\b(?:can't|cannot|can not|don't) (?:tell|say|know|promise)\b|\bnot sure\b/i;
 /** Who a sentence says the draft is for. */
 const DRAFT_FOR: [RegExp, string[]][] = [[/\bneighbor/i, ["neighbor"]], [/\b(?:shop|store|nursery|garden center)\b/i, ["nursery", "report"]], [/\b(?:hoa|board|landlord|school|club|group)\b/i, ["group"]]];
+/** Tells someone to plant, buy or sell it, or to keep it. */
+const NUDGE = /(?:^|[,.] ?|\b(?:so|then|just|and|or|please|to|could|might|may|can|still|also|well|you|go) )(?:buy|plant|grow|keep|sell|order|get|have|leave|enjoy|use) (?:it|them|that|these|those|this|one|some|(?:the |your |a |an )?§\d+§)(?!\w)(?! (?:off|out|behind|gone|to me)\b)|\bup to you\b|\byour (?:call|choice)\b/gi;
+/** "Don't buy it", "before you plant it", "if you're planning to plant one": the opposite of a push. */
+const NUDGE_OK = /\b(?:don't|do not|before you|before (?:buying|planting) or|planning to|planned to|thinking (?:of|about)|whether (?:to|you can|a shop can)|once you|if you|when you|(?:don't|to|you) (?:buy|plant|grow|sell) or)(?: (?:still|just|also|can|buy or|plant or|sell or|please))* *$/i;
 /** Points at one plant and leaves out the rest. */
 const ONLY_ONE = /\bthe (?:only )?one (?:on|that's on|that is on|listed|that's listed|that is listed|that's banned|that is banned)\b|\bonly (?=§)/i;
 
-export type Reason = "link" | "code" | "leak" | "plant" | "state" | "number" | "date" | "quote" | "name" | "verdict" | "safe" | "topic" | "language" | "action" | "swap" | "loose" | "long" | "empty";
+export type Reason = "link" | "code" | "leak" | "plant" | "state" | "number" | "date" | "quote" | "name" | "verdict" | "safe" | "topic" | "language" | "action" | "swap" | "word" | "shape" | "loose" | "long" | "empty";
 export interface Checked { text: string; dropped: Reason[]; claims: number }
 
 const straight = (s: string) => s.replace(/[’‘]/g, "'").replace(/[“”]/g, "\"").replace(/\s+/g, " ").trim();
@@ -268,7 +274,22 @@ function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: str
     good += r;
     if (own.length) before = own;
   }
+  if ([...left.matchAll(NUDGE)].some((m) => !NUDGE_OK.test(left.slice(0, m.index + m[0].search(/(?:buy|plant|grow|keep|sell|order|get|have|leave|enjoy|use) (?!or\b)/i))))) return "safe";
+  const loose = bare.replace(/"[^"]*"/g, " ").replace(new RegExp(`${STATE_WORDS.source}(?:'s)?`, "g"), " ");
+  if (strangeWord(loose, foundWords(ctx))) return "word";
+  const shape = left.replace(STATE_WORDS, "STATE");
+  if (good > 0 ? twisted(shape) : !knownShape(shape) && !quoted(low, ctx)) return "shape";
   return good;
+}
+/** A line that is only one of the lists' own words, in quotes. */
+const quoted = (line: string, ctx: Ctx): boolean => /^"[^"]+"[.!]?$/.test(line) && ctx.shown.join(" ").includes(line.replace(/["]|[.!]$/g, ""));
+
+/** The words the tools found, without words only the AI brought in through what it asked them. */
+function foundWords(ctx: Ctx): Set<string> {
+  const said = wordsOf([ctx.said]);
+  const found = wordsOf(ctx.shown);
+  for (const w of wordsOf(ctx.asked)) if (!said.has(w)) found.delete(w);
+  return found;
 }
 
 const numbersIn = (s: string): number[] => [...s.replace(/§\d+§/g, " ").matchAll(/\b\d[\d,.]*\b/g)].map((m) => Number(m[0].replace(/[,.]+$/, "").replace(/,/g, "")))
