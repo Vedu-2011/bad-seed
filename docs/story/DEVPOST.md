@@ -131,7 +131,7 @@ say I read or checked a list or a shop page, a script, Claude or OpenAI Codex di
 scripts and tests. It also reviewed my changes, and the part that splits names at commas took 9 rounds.
 
 ## Links
-- Demo video (2:19): **[GAP: VIDEO LINK, once it is uploaded]**
+- Demo video (2:19): https://youtu.be/_MNdHv0tTf0
 - Site: https://bad-seed.vercel.app
 - How it decides: https://bad-seed.vercel.app/method
 - Shop audit: https://bad-seed.vercel.app/audit
