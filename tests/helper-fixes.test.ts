@@ -230,6 +230,9 @@ describe("the misses from the second sealed set", () => {
   it("'or daisy' at the end of a list is daisy", async () => {
     expect(rows(await last(["is yarrow, red maple, english lavender or daisy bad in oregon"])).map((x) => x.asked)).toContain("daisy");
   });
+  it("what happens when a common name matches several plants", async () => {
+    expect((await last(["what happens when a common name matches several species?"])).text).toMatch(/more than one|several|can't tell/i);
+  });
   it("a shorter report is shorter", async () => {
     const [a, b] = await chatByRules(["water hyacinth for sale in florida, report it", "make it shorter and nicer pls"]);
     expect(block(b, "draft")!.body.length).toBeLessThan(block(a, "draft")!.body.length);
