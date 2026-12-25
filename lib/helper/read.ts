@@ -43,8 +43,55 @@ export function statesIn(text: string, check?: NameCheck): string[] {
   return [...new Set(found.sort((a, b) => a.at - b.at).map((f) => f.code))];
 }
 
+/** Two-letter codes that are plain English words almost every time. */
+const EVERYDAY = new Set(["in", "or", "me", "hi", "ok", "oh"]);
+/** How many letters are missing, extra, wrong or swapped between two words, counted up to 3. */
+export function typos(a: string, b: string): number {
+  if (Math.abs(a.length - b.length) > 2) return 3;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return Math.min(3, d[a.length][b.length]);
+}
+/** Whether the person really named this state: its name, a small misspelling of it, or its code in any case ("ct", "virgina"). The AI only proposes one. */
+export function namedState(text: string, code: string): boolean {
+  if (!Object.hasOwn(STATE_NAMES, code)) return false;
+  if (statesIn(text).includes(code)) return true;
+  const low = code.toLowerCase();
+  const words: string[] = text.toLowerCase().match(/\p{L}+/gu) ?? [];
+  if (EVERYDAY.has(low) ? new RegExp(`(?:\\bin|\\bfor|,)\\s+${low}\\s*(?:[,.?!]|$|\\band\\b)|(?:^|\\n)\\s*${low}\\s*(?:$|\\n)`, "i").test(text) : words.includes(low)) return true;
+  const name = STATE_NAMES[code].toLowerCase().split(" ");
+  const target = name.join("");
+  const exact = new Set(Object.values(STATE_NAMES).map((n) => n.toLowerCase().replace(/ /g, "")));
+  return words.some((_, i) => [name.length, name.length - 1].some((n) => {
+    const w = words.slice(i, i + n).join("");
+    return n > 0 && w.length > 3 && !exact.has(w) && w[0] === target[0] && typos(w, target) <= (target.length > 6 ? 2 : 1);
+  }));
+}
+
+/** Real words that are one letter off a state. */
+const NOT_STATES = /\b(?:main|indian|texan|washing)\b/gi;
+/** For the plain rules, which have no AI to read a loose "sold in pa" or "virgina" for them. */
+export function looseStates(text: string, check?: NameCheck): string[] {
+  const sure = statesIn(text, check);
+  if (sure.length) return sure;
+  const left = text.replace(NOT_STATES, " ");
+  return Object.keys(STATE_NAMES).filter((c) => {
+    const low = c.toLowerCase();
+    if (new RegExp(`(?:\\bin|\\bfor|,)\\s+${low}\\s*(?:[,.?!]|$|and\\b)`, "i").test(left)) return true;
+    return !new RegExp(`(?<!\\p{L})${low}(?!\\p{L})`, "iu").test(left) && namedState(left, c);
+  }).slice(0, 2);
+}
+
 /** True when a message is only a state: the answer to "which state are you in?". */
 export function onlyAState(text: string): string | null {
+  const bare = text.trim().replace(/^(?:i'?m |im |i live |i am |we'?re |it'?s )?(?:in |from )?/i, "").replace(/[.!?\s]+$/, "");
+  if (/^[\p{L} ]{2,16}$/u.test(bare)) {
+    const near = Object.keys(STATE_NAMES).filter((c) => bare.toLowerCase() === c.toLowerCase() || (bare.length > 4 && namedState(bare, c)));
+    if (near.length === 1) return near[0];
+  }
   const states = statesIn(text);
   if (states.length !== 1) return null;
   const rest = text.replace(NAME_RE, " ").replace(/\b(?:i'?m|im|i|am|live|we|are|in|from|its|it'?s|the|state|of|my|is|please|sorry|oh)\b/gi, " ").replace(/[^\p{L}]/gu, "");

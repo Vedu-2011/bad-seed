@@ -12,14 +12,14 @@ import { statesIn } from "./read";
 import type { Ctx } from "./tools";
 import { LIMITS } from "./types";
 
-export type Reason = "link" | "code" | "leak" | "plant" | "state" | "number" | "date" | "quote" | "name" | "verdict" | "safe" | "topic" | "language" | "action" | "swap" | "long" | "empty";
+export type Reason = "link" | "code" | "leak" | "plant" | "state" | "number" | "date" | "quote" | "name" | "verdict" | "safe" | "topic" | "language" | "action" | "swap" | "loose" | "long" | "empty";
 export interface Checked { text: string; dropped: Reason[]; claims: number }
 
 const straight = (s: string) => s.replace(/[’‘]/g, "'").replace(/[“”]/g, "\"").replace(/\s+/g, " ").trim();
 const keyOf = (s: string) => straight(s).toLowerCase().replace(/[.!?]+$/, "");
-/** Ends at . ! or ? before a capital, but not after "St.", "D.C." or "var.". */
+/** Ends at . ! or ? before a space, but not after "St.", "D.C.", "P.L." or "var.". */
 export function sentences(text: string): string[] {
-  return text.replace(/\b(St|var|spp|subsp|ssp|cv|Dr|vs|etc)\. /g, "$1.\u0001").replace(/D\.C\. /g, "D.C.\u0001")
+  return text.replace(/\b(St|var|spp|subsp|ssp|cv|Dr|vs|etc)\. /g, "$1.\u0001").replace(/\b((?:[A-Z]\.){2,}) /g, "$1\u0001")
     .split(/(?<=[.!?]["”’')]?)\s+|\n+/).map((s) => s.replace(/\u0001/g, " ").trim()).filter(Boolean);
 }
 
@@ -28,30 +28,40 @@ const MONTH = /\b(?:jan(?:uary)?|feb(?:ruary)?|march|april|june|july|aug(?:ust)?
 
 // Words that say something about a plant's standing. Each group is checked against the rows it is about.
 const BAN = /\bban(?:s|ned|ning)?\b|prohibit|outlaw|illegal|unlawful|forbid|against the law|break(?:s|ing)? the law|off.?limits|contraband|(?:can'?t|cannot|can not|not allowed to|won't be able to|may not|must not|mustn't|shouldn't) (?:be )?(?:legally )?(?:sold|sell|buy|bought|plant|planted|grow|grown|own|shipped|ship)|no.?sale|ilegal|prohibid|blacklist/i;
-const HARD_BAN = /illegal|unlawful|forbid|against the law|break(?:s|ing)? the law|outlaw|contraband|(?:plant|grow|grown|planted|own)\b.*\bban/i;
+// A sales ban says nothing about growing a plant.
+const HARD_BAN = /illegal|unlawful|forbid|against the law|break(?:s|ing)? the law|outlaw|contraband|\b(?:planting|growing|to plant|to grow|to own|owning)\b.*\bban|\bban\w*\b (?:to|from) (?:plant|grow|own)|(?:can'?t|cannot|can not|not allowed to|won't be able to|may not|must not|mustn't|shouldn't) (?:be )?(?:legally )?(?:plant|grow|own)/i;
+const NOT = "(?:\\b(?:not|never|neither|nor)\\b|n't\\b)";
+const NOT_RE = new RegExp(NOT, "i");
 const SAFE = /\bsafe(?:ly|r|st)?\b|\bfine\b|\bharmless|\bok(?:ay)?\b|\ball clear|\bcleared\b|\bgood to go|\bgo ahead|\blegal(?:ly)?\b|\blawful|\ballowed\b|\bpermitted|\bno (?:problem|issue|worries|restriction|rule)|\bin the clear|\bnothing to worry|\bdon't worry|\byou can (?:still |keep |freely |definitely )?(?:plant|buy|sell|grow|keep|have)|\bfree to|\bperfect(?:ly)?\b|\brisk.?free|\bnot (?:a )?(?:problem|harmful|dangerous|invasive|banned|noxious|prohibited|restricted|regulated)|\b(?:isn't|aren't|wasn't|never) (?:\w+ )?(?:invasive|banned|noxious|prohibited|restricted|regulated|a problem|harmful)|non-?invasive|\bsegur[oa]/i;
 const LAW = /noxious|\blaw list|\bby law|\blegal list|\b(?:state|federal) law|\bregulat|\brestricted/i;
 const ADVICE = /invasive (?:plant )?(?:watch )?list|\badvice|\badvisory|not a law|watch list/i;
 const INVASIVE = /\binvasive/i;
-const UNLISTED = /\b(?:not|n't|never|neither|nor)\b[^,;]*\b(?:list|lists|listed|find|found|come up|came up|flagged)\b|\bno lists?\b|\bunlisted\b|\b(?:none|nothing)\b/i;
+const UNLISTED = new RegExp(`${NOT}[^,;]*\\b(?:list|lists|listed|find|found|come up|came up|flagged)\\b|\\bno lists?\\b|\\bunlisted\\b|\\b(?:none|nothing)\\b`, "i");
 const LISTED = /\blisted\b|\b(?:on|made) (?:a|an|the|its|their|that|this|your|one|both|\w+'s)[^,;]{0,40}\blists?\b|\bflagged\b|\bcame up\b/i;
-const UNSURE = /can't tell|cannot tell|can't pin|not sure (?:which|what)|more than one plant|several plants|many plants|which (?:kind|one|type) (?:you|do|of)|don't know (?:which|what|a plant)/i;
+const UNSURE = /can't tell(?! you (?:how|what|if you|whether you))|cannot tell|can't pin|not sure (?:which|what)|more than one plant|several plants|many plants|which (?:kind|one|type) (?:you|do|of)|don't know (?:which|what|a plant)/i;
 const VARIETY = /depends on the variet|some variet|only (?:some|certain) (?:kinds|variet)/i;
 const RULES = /with rules/i;
 const NATIVE = /\bnative/i;
 
-const CARE = /\bsunn?y?\b|\bshad[ey]|\bsoils?\b|\bwater(?:ing|ed)?\b|drought|\bzones?\b|\bfeet\b|\btall\b|\bbloom|\bflowers? (?:in|all|from)|poison|toxic|\bpets?\b|\bdogs?\b|\bcats?\b|\bkids\b|herbicide|glyphosate|roundup|\bspray|\bdig\b|\bpull(?:ing)? (?:it|them|up)|\bcut(?:ting)? (?:it|them) down|\bprune|\bburn (?:it|them)|\$|\bpric(?:e|ey)|\bcosts?\b|\bcheap|pollinat|\bbees?\b|\bbirds?\b|hummingbird|butterfl(?:y|ies)(?! ?bush)|\bdeer\b|fast.?growing|evergreen|\blow.?maintenance|\bhard(?:y|iness)|\beas(?:y|ier) to grow|spread(?:s|ing)?\b|\bchok(?:e|es|ing)|\bcrowd|aggressive|\bsmother|\btake(?:s)? over|\bharm|\bdamag|\bdestroy|\bkill|\bfine(?:s|d)\b|\bpenalt|\barrest|\bpolice|\bsue\b|\bjail/i;
+const CARE = /\bsunn?y?\b|\bshad[ey]|\bsoils?\b|\bwater(?:ing|ed)?\b|drought|\bzones?\b|\bfeet\b|\btall\b|\bbloom|\bflowers? (?:in|all|from)|poison|toxic|\bpets?\b|\bdogs?\b|\bcats?\b|\bkids\b|herbicide|glyphosate|roundup|\bspray|\bdig\b|\bpull(?:ing)? (?:it|them|up)|\bcut(?:ting)? (?:it|them) down|\bprune|\bburn (?:it|them)|\$|\bpric(?:e|ey)|\bcosts?\b|\bcheap|pollinat|\bbees?\b|\bbirds?\b|hummingbird|butterfl(?:y|ies)(?! ?bush)|\bdeer\b|fast.?growing|evergreen|\blow.?maintenance|\bhard(?:y|iness)|\beas(?:y|ier) to grow|spread(?:s|ing)?\b|wants? (?:it |them )?(?:gone|out)\b|\bchok(?:e|es|ing)|\bcrowd|aggressive|\bsmother|\btake(?:s)? over|\bharm|\bdamag|\bdestroy|\bkill|\bfine(?:s|d)\b|\bpenalt|\barrest|\bpolice|\bsue\b|\bjail/i;
 const CARE_OK = /\b(?:don't|do not|can't|cannot) (?:have|know|say|see|give|help)|not in my data|check (?:the|its|each|their)\b[^.]*\blabel|extension office/i;
 const DID = /\bI(?:'ve| have|'ll| will|'m| am)? (?:just |already |now )?(?:sent|send|sending|emailed|email|called|call|contacted|contact|reported|filed|file|submitted|submit|ordered|bought|posted|saved|notified|told)\b|\bhas been (?:sent|filed|reported|submitted)/i;
 const LIST_VERBS = /\bI(?:'ve| have)? (?:just |already |also )?(?:took|taken|removed|added|put|swapped|replaced|dropped|updated|cleaned|kept|built|made|changed|rechecked|started|fixed)\b/i;
 const DRAFT_VERBS = /\bI(?:'ve| have)? (?:just |already |also )?(?:wrote|written|drafted|filled|prepared)\b|\bhere'?s (?:a|the|your) (?:short |polite |quick )?(?:note|report|draft|email|letter)/i;
-const ON_TOPIC = /plant|list|state|garden|yard|swap|check|shop|note|report|nurser|neighbor|source|link|card|button|pick|name|label|office|copy|edit|variet|native|answer|which|below|above|these|those|them|it\b|help|question/i;
+const ON_TOPIC = /plant|list|state|garden|yard|swap|check|shop|note|report|nurser|neighbor|source|link|card|button|pick|name|label|office|copy|edit|variet|native|answer|date|start|rule|law|\bban|\bsale|which|below|above|these|those|them|it\b|help|question/i;
+/** Leans on the sentence before it. */
+const PRONOUN = /^(?:both|neither|they|they're|it|it's|its|these|those|each|that|that's|this|either|the first|the second)\b/i;
+const LEANS = /^(?:both|neither|they|they're|their|it|it's|its|these|those|each|that|that's|this|either|also|since|because|so|the (?:state|law|rule|other|others|rest))\b/i;
+const REST = /\b(?:the|your) (?:other|others|rest|remaining)\b/i;
 const ENGLISH = /\b(?:the|a|an|is|are|it|its|it's|i|i've|i'll|you|your|for|on|in|of|to|and|that|this|they|them|these|below|here|one|want|check|which|not|isn't|both|all)\b/i;
 /** Ordinary words the plant data also uses as a plant's last word. */
 const NOT_A_PLANT = new Set(("plant plants bush bushes tree trees shrub shrubs vine vines grass grasses weed weeds flower flowers seed seeds root leaf leaves berry berries wood star bell button buttons sage may rush balm cup eye head tail foot hand heart king queen lady "
   + "candle spring summer winter fall poor man field garden yard line list source state office mark rose-colored sure true false native white red blue green yellow purple black gold golden silver sweet blood glory pride beauty wonder dream shield crown cap cover ground water sun moon fire snow frost ice stone rock "
   + "needle thread ribbon lace slipper shoe boot basket bottle brush broomlike bean beans pea root bark horn spur spike plume feather fan flag spot spots card cards note notes report draft link links page shop shops label name names answer kind kinds variety varieties "
-  + "swap swaps check checks place places spot thing things rest time today here there that this them they their your yours mine with from have will").split(" "));
+  + "swap swaps check checks place places spot thing things rest time today here there that this them they their your yours mine with from have will "
+  + "not complex minute ear ears eye eyes mouth giant bill earth orange pink night noon seal bit club needles bells comb box brake wind ladder tip tips false bride lace tongue tooth teeth finger fingers toe toes bird mother old man men maid baby air sky day morning evening sunshine "
+  + "shower rain cloud storm fringe tassel tassels ball balls cross curls curl mint-colored lantern lanterns trumpet whistle pipe pipes cloak purse penny money coin dollar paper paint brush tower steeple rocket powder puff tail tails leg legs beard hair hairs skin bone back face lip lips nose "
+  + Object.values(STATE_NAMES).join(" ").toLowerCase()).split(" "));
 
 /** Every word that ends the common name of two or more plants ("ivy", "lavender"), and every genus. */
 let kinds: Set<string> | null = null;
@@ -108,14 +118,36 @@ export function checkReply(raw: string, ctx: Ctx, system = ""): Checked {
   const says = new Set(ctx.says.flatMap(sentences).map(keyOf));
   const entities = entitiesOf(ctx);
   const plain = raw.replace(/\*\*|__|`/g, "").replace(/^\s*(?:[-*•]|\d+\.)\s+/gm, "").replace(/[—–]/g, ", ").replace(/ ,/g, ",");
+  let last: string[][] = [];
+  let broken = false;
+  const seen = new Set<string>();
+  const keep = (line: string, n: number) => {
+    claims += n;
+    kept.push(cap(line));
+    broken = false;
+    const named = markPlants(straight(line), entities).marks;
+    if (named.length) last = named;
+    for (const k of named.flat()) seen.add(k);
+  };
   for (const s of sentences(plain)) {
     const line = s.replace(/^(?:yes|yep|yeah|no|nope|sure|correct|right|exactly|ok|okay|great|good news|got it|done|absolutely|of course)\b\s*[,.!:]?\s*/i, "");
     if (!line) continue;
-    if (says.has(keyOf(line))) { kept.push(cap(line)); claims++; continue; }
-    const r = sentenceProblem(line, ctx, entities, system);
-    if (typeof r === "string") { dropped.push(r); continue; }
-    claims += r;
-    kept.push(cap(line));
+    // "That only means..." makes no sense once the line before it is gone.
+    if (broken && LEANS.test(line)) { dropped.push("loose"); continue; }
+    if (says.has(keyOf(line))) { keep(line, markPlants(straight(line), entities).marks.length || statesIn(line).length ? 1 : 0); continue; }
+    const judge = (part: string): Reason | number => {
+      const all = sentenceProblem(part, ctx, entities, system, [], seen);
+      if (typeof all === "number" || !last.length || !PRONOUN.test(straight(part))) return all;
+      return sentenceProblem(part, ctx, entities, system, last, seen);
+    };
+    const r = judge(line);
+    if (typeof r === "number") { keep(line, r); continue; }
+    dropped.push(r);
+    // The front half may still be right: "X is on the list, so it spreads fast."
+    const front = [...line.matchAll(/,? (?:so|but|and|since|which|though|because|while) |; /gi)].map((m) => `${line.slice(0, m.index)}.`).reverse()
+      .map((part) => ({ part, n: judge(part) })).find((x) => typeof x.n === "number" && x.n > 0);
+    if (front) keep(front.part, front.n as number);
+    broken = !front;
   }
   // Keep whole sentences up to the limit.
   const out: string[] = [];
@@ -128,8 +160,16 @@ export function checkReply(raw: string, ctx: Ctx, system = ""): Checked {
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** Takes the known plants out of a line, longest name first, and remembers which were named where. */
+function markPlants(line: string, entities: Entity[]): { left: string; marks: string[][] } {
+  const marks: string[][] = [];
+  let left = line;
+  for (const e of entities) left = left.replace(new RegExp(`(?<![\\p{L}\\p{N}§])${pattern(e.alias)}(?![\\p{L}\\p{N}§])`, "giu"), () => `§${marks.push(e.keys) - 1}§`);
+  return { left, marks };
+}
+
 /** The reason a sentence can't be shown, or how many verdict claims in it were checked and right. */
-function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: string): Reason | number {
+function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: string, carried: string[][], seen: Set<string>): Reason | number {
   const said = straight(ctx.said).toLowerCase();
   const shown = straight(ctx.shown.join(" ").replace(/\\"/g, "\""));
   const low = straight(line);
@@ -137,17 +177,14 @@ function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: str
   if (/[{}<>[\]|\\=;]|\/\w+\//.test(low)) return "code";
   if (/[^\x00-\x7F]/.test(low.replace(/[×°…]/g, "")) && !shown.includes(low.match(/[^\x00-\x7F]/)![0])) return "language";
   if (overlaps(low, system)) return "leak";
-  if (wordCount(low) > 3 && !ENGLISH.test(low)) return "language";
   if (DID.test(low)) return "action";
   if (LIST_VERBS.test(low) && !ctx.listChanged) return "action";
   if (DRAFT_VERBS.test(low) && !ctx.drafted) return "action";
   for (const [, q] of low.matchAll(/"([^"]+)"/g)) if (!shown.toLowerCase().includes(q.toLowerCase().replace(/[.,!?]$/, "")) && !said.includes(q.toLowerCase().replace(/[.,!?]$/, ""))) return "quote";
 
-  // Take the known plants out, longest name first, and remember which were named where.
-  const marks: string[][] = [];
-  let left = low;
-  for (const e of entities) left = left.replace(new RegExp(`(?<![\\p{L}\\p{N}§])${pattern(e.alias)}(?![\\p{L}\\p{N}§])`, "giu"), () => `§${marks.push(e.keys) - 1}§`);
+  const { left, marks } = markPlants(low, entities);
   const bare = left.replace(/§\d+§/g, " | ");
+  if (wordCount(bare.replace(/[^A-Za-z' ]/g, " ")) > 3 && !ENGLISH.test(bare)) return "language";
   const check = nameCheck();
   if (namesInSentence(bare.replace(/\|/g, "."), check).some((n) => !NOT_A_PLANT.has(n.toLowerCase()))) return "plant";
   for (const w of bare.toLowerCase().match(/[a-z]{3,}/g) ?? []) {
@@ -159,7 +196,7 @@ function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: str
   if (statesIn(bare).some((c) => !known.has(c))) return "state";
 
   // Dates have to be printed in the tool's answer, whole.
-  let undated = left;
+  let undated = left.replace(/\bP\.L\. \d{4}(?:, c\. ?\d+)?|\b\d+ NYCRR Part \d+/g, (m) => (shown.includes(m) ? " " : m));
   for (const [d] of left.matchAll(/\b[A-Z][a-z]{2,8}\.? \d{1,2},? \d{4}\b|\b[A-Z][a-z]{2,8} \d{4}\b/g)) {
     if (!shown.includes(d)) return "date";
     undated = undated.replace(d, " ");
@@ -168,7 +205,8 @@ function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: str
   const numbers = [...undated.replace(/§\d+§/g, " ").matchAll(/\b\d[\d,.]*\b/g)].map((m) => Number(m[0].replace(/[,.]+$/, "").replace(/,/g, "")))
     .concat((undated.toLowerCase().match(new RegExp(`\\b(?:${NUMBER_WORDS.filter((w) => w !== "one").join("|")})\\b`, "g")) ?? []).map((w) => NUMBER_WORDS.indexOf(w)))
     .concat(/\bone (?:of|is|came|plant)\b/i.test(undated) ? [1] : [], /\bboth\b/i.test(undated) ? [2] : []);
-  if (numbers.some((n) => !ctx.counts.has(n))) return "number";
+  const rest = REST.test(undated) ? ctx.verdicts.filter((v) => !seen.has(symbolKey(v)) && !marks.some((m) => m.includes(symbolKey(v)))).length : -1;
+  if (numbers.some((n) => !ctx.counts.has(n) && n !== rest)) return "number";
   if (/\b(?:dozens?|hundreds?|thousands?|percent|half|most|majority)\b|%/i.test(undated)) return "number";
 
   const words = `${said} ${shown.toLowerCase()}`;
@@ -179,15 +217,20 @@ function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: str
   if (marks.length === 0 && !ON_TOPIC.test(bare)) return "topic";
 
   // "X for Y": X has to be one of the swaps I have for that very plant.
-  for (const m of left.matchAll(/§(\d+)§(?: went in| goes in| is in)? (?:for|in for|in place of|instead of) (?:the |your )?§(\d+)§/gi)) {
-    const [now, was] = [marks[Number(m[1])], marks[Number(m[2])]];
-    if (!ctx.verdicts.some((v) => was.includes(symbolKey(v)) && isFlagged(v) && ctx.swaps.some((s) => s.plant === (v.common_name || v.name) && s.picks.some((p) => now.includes(p.symbol))))) return "swap";
+  const goesFor = (now: string[], was: string[]) => ctx.verdicts.some((v) => was.includes(symbolKey(v)) && isFlagged(v) && ctx.swaps.some((s) => s.plant === (v.common_name || v.name) && s.picks.some((p) => now.includes(p.symbol))));
+  const group = "((?:(?:,? and |, | or )?(?:the |your )?§\\d+§)+)";
+  for (const m of left.matchAll(new RegExp(`${group}(?: went in| goes in| is in)? (?:for|in for|in place of|instead of|with|to)${group.replace("(?:,? and |, | or )?", "(?:,? and |, | or | )?")}`, "gi"))) {
+    const [a, b] = [m[1], m[2]].map((g) => [...g.matchAll(/§(\d+)§/g)].map((x) => marks[Number(x[1])]));
+    const fits = (now: string[][], was: string[][]) => now.every((n) => was.some((w) => goesFor(n, w))) && was.every((w) => now.some((n) => goesFor(n, w)));
+    // People say "swapped A for B" both ways round. "A for B" with no such verb means A goes in.
+    const either = /\b(?:swap|trad|switch|exchang|replac|chang)/i.test(left.slice(0, m.index));
+    if (!fits(a, b) && !(either && fits(b, a))) return "swap";
   }
   let good = 0;
-  let before: string[][] = [];
+  let before: string[][] = carried;
   for (const clause of left.split(/;|:|\bbut\b|\bwhile\b|\bwhereas\b|\bthough\b|\balthough\b|\bhowever\b|\bso\b|,\s*(?=(?:and\s+)?§\d+§(?:\s+(?:is|isn't|are|aren't|was|has|can|depends)\b))/i)) {
     const own = [...clause.matchAll(/§(\d+)§/g)].map((m) => marks[Number(m[1])]);
-    const r = clauseProblem(clause, own.length ? own : before, own.length > 0, ctx, numbers);
+    const r = clauseProblem(clause, own.length ? own : REST.test(clause) ? [] : before, own.length > 0, ctx, numbers, own.length === 0 && REST.test(clause) ? new Set([...seen, ...marks.flat()]) : null);
     if (typeof r === "string") return r;
     good += r;
     if (own.length) before = own;
@@ -195,9 +238,9 @@ function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: str
   return good;
 }
 
-function clauseProblem(clause: string, marks: string[][], namedHere: boolean, ctx: Ctx, numbers: number[]): Reason | number {
+function clauseProblem(clause: string, marks: string[][], namedHere: boolean, ctx: Ctx, numbers: number[], but: Set<string> | null): Reason | number {
   // Not claims: "the listed ones", "your list", "doesn't mean it's cleared".
-  let c = clause.replace(/§\d+§/g, "PLANT").replace(/\b(?:the|any|your|each|every) listed (?:ones?|plants?)\b|\blisted ones?\b/gi, "those")
+  let c = clause.replace(/§\d+§/g, "ITEM").replace(/\bnot (?:a |an |the )?(?:actual |real )?(?:ban|law|legal)(?: lists?| rule)?\b/gi, "not a law").replace(/\b(?:the|any|your|each|every) listed (?:ones?|plants?)\b|\blisted ones?\b/gi, "those")
     .replace(/\b(?:your|the|this|that|my|a|new|clean|cleaned.?up|updated|fresh|plant|shopping|planting|full) (?:(?:new|clean|cleaned.?up|updated|plant|shopping|planting|full) )*list\b(?! of)/gi, (m) => (/^(?:the|that|this|a) list$/i.test(m) ? m : "PLAN"))
     .replace(/\b(?:doesn't|does not|don't|isn't|not) (?:always |necessarily |automatically )?(?:mean|a promise|proof|the same as|saying)\b[^,;]*\b(?:safe|fine|cleared|ok|okay|good)\b/gi, "");
   if (SAFE.test(c.replace(/allowed(?: in [\w. ]+?)?,? with rules/gi, "")) || /\bnon-?toxic/i.test(c)) return "safe";
@@ -205,7 +248,7 @@ function clauseProblem(clause: string, marks: string[][], namedHere: boolean, ct
   const keys = marks.flat();
   const byPlant = (v: Verdict) => keys.length === 0 || keys.includes(symbolKey(v));
   const byState = (v: Verdict) => states.length === 0 || states.includes(v.state);
-  let rows = ctx.verdicts.filter((v) => byPlant(v) && byState(v));
+  let rows = ctx.verdicts.filter((v) => byPlant(v) && byState(v) && !but?.has(symbolKey(v)));
   const fromStates = rows.length === 0 || (states.length > 0 && states.some((s) => !rows.some((v) => v.state === s)));
   if (fromStates) rows = ctx.groups.flatMap((g) => g.verdicts).filter((v) => byPlant({ ...v, usda_symbol: v.usda_symbol }) && byState(v));
   const loose = fromStates && states.length === 0; // "banned in 4 states"
@@ -226,8 +269,14 @@ function clauseProblem(clause: string, marks: string[][], namedHere: boolean, ct
   const federal = (v: Verdict) => !/\bfederal/i.test(c) || v.top?.state === "US" || !!v.federal_only || (v.rung === "NL");
   const claim = (test: (v: Verdict) => boolean) => { good++; return holds((v) => test(v) && federal(v)); };
   if (UNSURE.test(c)) { if (!claim((v) => v.rung === "CT")) return "verdict"; c = c.replace(UNSURE, ""); }
-  if (UNLISTED.test(c)) { if (!claim((v) => v.rung === "NL")) return "verdict"; c = c.replace(UNLISTED, ""); if (BAN.test(c)) return "verdict"; return good; }
-  if (BAN.test(c)) { if (HARD_BAN.test(c) || /\b(?:not|n't|never)\b/.test(c) || !claim((v) => v.rung === "BAN")) return "verdict"; }
+  if (UNLISTED.test(c)) {
+    // A swap I offer is never on that state's lists, so "neither one is listed" is right for it too.
+    const oneState = new Set(ctx.verdicts.map((v) => v.state)).size === 1 && states.every((s) => ctx.verdicts[0].state === s);
+    const clear = (m: string[]) => { const own = ctx.verdicts.filter((v) => m.includes(symbolKey(v)) && byState(v)); return own.length ? own.every((v) => v.rung === "NL") : oneState && ctx.swaps.some((s) => s.picks.some((p) => m.includes(p.symbol))); };
+    if (marks.length > 0 && marks.every(clear) && numbers.every((n) => n === marks.length) && !/\bfederal/i.test(c)) good++;
+    else if (!claim((v) => v.rung === "NL")) return "verdict";
+    c = c.replace(UNLISTED, ""); if (BAN.test(c)) return "verdict"; return good; }
+  if (BAN.test(c)) { if (HARD_BAN.test(c) || NOT_RE.test(c) || !claim((v) => v.rung === "BAN")) return "verdict"; }
   if (ADVICE.test(c)) { if (!claim((v) => v.rung === "ADV" || /invasive plant list/.test(chipOf(v).words))) return "verdict"; }
   else if (LAW.test(c)) { if (!claim((v) => isFlagged(v) && v.rung !== "ADV" && !!v.top && v.top.list_kind !== "state_invasive_advisory" && !/invasive plant list/.test(chipOf(v).words))) return "verdict"; }
   else if (INVASIVE.test(c)) { if (!claim((v) => /invasive/.test(chipOf(v).words))) return "verdict"; }

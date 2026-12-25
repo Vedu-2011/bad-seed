@@ -84,6 +84,39 @@ export function picksFor(v: Verdict): Pick[] {
   return [...listed, ...near.filter((n) => !seen.has(n.send))].slice(0, MAX_PICKS);
 }
 
+const MAX_KINDS = 160;
+export interface Kinds { word: string; listed: Verdict[]; all: number }
+/** For a loose name like "lavender": every plant I know by that name, checked for this state. Null when there is nothing useful to add. */
+export function kindsOf(v: Verdict): Kinds | null {
+  if (v.rung !== "CT" || v.usda_symbol || v.suggestion) return null;
+  const word = normalizeKey(v.input_text);
+  if (word.length < 3) return null;
+  const ends = (endingIn().get(word.split(" ").at(-1)!) ?? []).filter((n) => ` ${n.key}`.endsWith(` ${word}`)).map((n) => n.latin);
+  const latin = [...new Set([...(v.candidates ?? []).map((c) => loadIndex().bySymbol.get(c.symbol)?.accepted_name ?? c.name), ...ends])];
+  if (latin.length < 2 || latin.length > MAX_KINDS) return null;
+  const vs = verdictsOf(latin, v.state);
+  // A kind I can't settle either means I can't sum them up.
+  if (vs.some((k) => k.rung === "CT")) return vs.some(isFlagged) ? { word, listed: vs.filter(isFlagged), all: 0 } : null;
+  return { word, listed: vs.filter(isFlagged), all: vs.length };
+}
+
+/** The plants on one state's lists, the ones most states list first. Stops at `most`. */
+export function plantsListedIn(state: string, wanted: (v: Verdict) => boolean, most: number): Verdict[] {
+  const b = loadBundle();
+  const spread = new Map<string, Set<string>>();
+  for (const e of b.entries) spread.set(e.usda_symbol, (spread.get(e.usda_symbol) ?? new Set()).add(e.state));
+  const own = [...new Set(rowsFor(b, state).map((e) => e.usda_symbol))].flatMap((s) => loadIndex().bySymbol.get(s) ?? [])
+    .filter((t) => t.accepted_name.includes(" ") && t.common_names.length > 0)
+    .sort((x, y) => (spread.get(y.usda_symbol)?.size ?? 0) - (spread.get(x.usda_symbol)?.size ?? 0) || x.accepted_name.localeCompare(y.accepted_name));
+  const out: Verdict[] = [];
+  for (const t of own) {
+    if (out.length >= most) break;
+    const v = verdictOf(t.accepted_name, state);
+    if (v.usda_symbol && isFlagged(v) && wanted(v)) out.push(v);
+  }
+  return out;
+}
+
 /** Only pages this site has: a plant page exists for every plant in the name data. */
 const plantHref = (symbol: string | null) => (symbol && loadIndex().bySymbol.has(symbol) ? `/plant/${encodeURIComponent(symbol)}` : undefined);
 

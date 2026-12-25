@@ -45,7 +45,7 @@ export type Block =
   | { kind: "verdicts"; rows: VerdictRow[]; note?: string }
   | { kind: "states"; plant: string; groups: { chip: Chip; states: string[] }[]; href?: string }
   | { kind: "swaps"; plant: string; state: string; picks: { label: string; latin: string; url: string }[]; note?: { title: string; text: string; who: string; url: string; label: string } }
-  | { kind: "list"; state: string; lines: ListLine[]; out: string[]; href: string }
+  | { kind: "list"; state: string; lines: ListLine[]; out: string[]; note?: string; href: string }
   | { kind: "pickState" }
   | { kind: "draft"; label: string; to?: string; office?: { name: string; url: string }; subject: string; body: string; email: boolean }
   /** Buttons for the likely next steps. */

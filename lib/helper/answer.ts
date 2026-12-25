@@ -5,10 +5,11 @@ import { STATE_NAMES, stateName } from "@/lib/states";
 import { listItems } from "@/lib/clean";
 import { AiOff, callAI, MODELS, type Client, type Code, type Gate, type Model, type Params } from "./ai";
 import { checkReply, sentences, type Reason } from "./check";
-import { chipOf, nameCheck } from "./facts";
+import type { Verdict } from "@/lib/schema";
+import { chipOf, nameCheck, verdictOf } from "./facts";
 import { chatMessage, SYSTEM } from "./prompt";
 import { onlyAState, statesIn } from "./read";
-import { answerByRules } from "./rules";
+import { answerByRules, isForeign } from "./rules";
 import { newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, runTool, TOOLS, YARD_LINE, type Ctx } from "./tools";
 import { LIMITS, type HelpReply, type HelpRequest, type ListItem, type Turn } from "./types";
 
@@ -56,6 +57,7 @@ export function readPage(address: string): Page {
   return none;
 }
 
+const ENGLISH_LINE = "I can only write in English for now.";
 const firstWords = (says: string[]): string => {
   const out: string[] = [];
   for (const s of new Set(says)) {
@@ -65,9 +67,11 @@ const firstWords = (says: string[]): string => {
   return out.join(" ");
 };
 const MEMO = 420;
+/** The name that finds this plant again. A common name two plants share needs its Latin one. */
+const nameToAsk = (v: Verdict): string => (v.usda_symbol && verdictOf(plantOf(v), v.state).usda_symbol !== v.usda_symbol ? `${plantOf(v)} (${v.name})` : plantOf(v));
 /** What the cards showed, in a line the next question can lean on. */
 function memoOf(ctx: Ctx): string {
-  const rows = [...new Map(ctx.verdicts.map((v) => [`${plantOf(v)}|${v.state}`, `${plantOf(v)}: ${chipOf(v).words}`])).values()];
+  const rows = [...new Map(ctx.verdicts.map((v) => [`${plantOf(v)}|${v.state}`, `${nameToAsk(v)}: ${chipOf(v).words}`])).values()];
   const parts = [
     ...(ctx.groups.length ? [`showed the states for ${ctx.groups.map((g) => plantOf(g.plant)).join(", ")}`] : []),
     ...(rows.length ? [`${ctx.verdicts[0] ? stateName(ctx.verdicts[0].state) : ""} ${rows.join("; ")}`] : []),
@@ -90,8 +94,10 @@ function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
   const facts = ctx.verdicts.length > 0 || ctx.groups.length > 0;
   if (!r.text || (bad.length > 0 && (r.claims === 0 || !facts))) return { text: firstWords(ctx.says), codes: r.dropped };
   const have = new Set(sentences(r.text).map((s) => s.toLowerCase()));
-  const must = [YARD_LINE, NO_STATE, NOT_FOUND_LINE].filter((l) => ctx.says.includes(l) && !have.has(l.toLowerCase()) && !(l === NOT_FOUND_LINE && /only means|doesn['’]t mean/i.test(r.text)));
-  return { text: firstWords([...sentences(r.text), ...must]), codes: r.dropped };
+  const must = [ENGLISH_LINE, YARD_LINE, NO_STATE, NOT_FOUND_LINE].filter((l) => ctx.says.includes(l) && !have.has(l.toLowerCase()) && !(l === NOT_FOUND_LINE && /only means|doesn['’]t mean/i.test(r.text)));
+  // What I know about a loose name, and that I only have the federal list, are part of the answer too.
+  const more = ctx.says.filter((l) => !have.has(l.toLowerCase()) && ((bad.length > 0 && /^(?:No|Every|Listed ones) .*I know/.test(l)) || (/the only one I have for/.test(l) && !/federal/i.test(r.text))));
+  return { text: firstWords([...sentences(r.text), ...more, ...must]), codes: r.dropped };
 }
 
 export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
@@ -157,6 +163,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
     }
     // No tool was used, so there is nothing to check the words against.
     if (ctx.says.length === 0) { log(["no_tool"]); return byRules(); }
+    if (isForeign(message) && !ctx.topics.includes("other_language")) ctx.says.unshift(ENGLISH_LINE);
     const { text, codes } = wordsFor(ctx, raw);
     if (codes.length) log(codes);
     return finish(ctx, text, "ai");

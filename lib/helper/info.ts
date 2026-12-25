@@ -4,11 +4,14 @@ import path from "node:path";
 import { z } from "zod";
 import { loadBundle, loadStates } from "@/lib/data";
 import { countStates, offeredStates, stateName } from "@/lib/states";
+import { formatAsOf } from "@/lib/copy";
 import { gapsFor } from "./facts";
+import { LIMITS } from "./types";
 
 export const TOPICS = [
   "how_it_decides", "word_meanings", "accuracy", "states_and_lists", "missing_lists", "privacy", "extension", "cost", "who_made_it", "this_chat",
-  "poison", "plant_care", "removal", "prices_and_shops", "photos", "legal_advice", "which_plant", "other_language", "off_topic", "greeting",
+  "extension_reads", "extension_safe", "extension_phone", "list_dates", "bulk_or_api", "compare_chatbots",
+  "poison", "plant_care", "identify", "get_banned_plant", "table_or_print", "removal", "prices_and_shops", "photos", "legal_advice", "which_plant", "other_language", "off_topic", "greeting",
 ] as const;
 export type Topic = (typeof TOPICS)[number];
 export interface Info { say: string[]; links: { label: string; href: string }[] }
@@ -69,10 +72,42 @@ export function siteInfo(topic: Topic, state: string): Info {
         say: ["The Chrome extension checks the plant page you have open at a shop.", "On a computer, download the zip and unzip it.", "Open chrome://extensions, turn on Developer mode, press “Load unpacked” and choose that folder.", "On a phone, try the demo shop instead."],
         links: [{ label: "Get the extension", href: "/extension" }, { label: "Try the demo shop", href: "/demo-shop" }],
       };
+    case "extension_reads":
+      return {
+        say: ["No. The extension reads only the page you have open, and only when you press “Check this page”.", "It works on your computer and sends nothing anywhere.", "It saves one thing: the state you picked."],
+        links: [{ label: "The privacy page", href: "/privacy" }],
+      };
+    case "extension_safe":
+      return {
+        say: ["Developer mode is how Chrome loads an extension that isn't in its store, and mine isn't there yet.", "It lets you load any unzipped extension, so only load ones you trust.", "Mine reads the page you have open when you press the button, and sends nothing.", "You can turn Developer mode off when you're done with it."],
+        links: [{ label: "The 4 steps", href: "/extension" }, { label: "The privacy page", href: "/privacy" }],
+      };
+    case "extension_phone":
+      return {
+        say: ["The extension is made for Chrome on a computer. I haven't tried it in other browsers or on a phone.", "This site works on a phone: paste your plants here or on the home page.", "You can also try the card on the demo shop."],
+        links: [{ label: "Try the demo shop", href: "/demo-shop" }, { label: "Paste a list", href: "/#my-list" }],
+      };
+    case "list_dates": {
+      const days = [...new Set(loadBundle().entries.flatMap((e) => e.read_on ?? []))].sort();
+      return {
+        say: [...(days.length ? [days.length > 1 ? `I read the lists between ${formatAsOf(days[0])} and ${formatAsOf(days.at(-1)!)}.` : `I read the lists on ${formatAsOf(days[0])}.`] : []), "Each listed plant shows its list's own date and the day I read it.", "A list can change after that, so open the source link before you act."],
+        links: [{ label: "My sources", href: "/method#sources" }],
+      };
+    }
+    case "bulk_or_api":
+      return {
+        say: ["I don't have an API or a file upload.", `You can paste up to ${LIMITS.listLines} plants at a time, one on each line, here or on the home page.`],
+        links: [{ label: "Paste a list", href: "/#my-list" }],
+      };
+    case "compare_chatbots":
+      return {
+        say: ["A chatbot can answer from memory.", "Here the AI only reads your question, and my rules look the plant up in the lists I read.", "Every listed plant comes with a link to the source, and I say “Can't tell” when a name isn't clear."],
+        links: [{ label: "How I decide", href: "/method" }],
+      };
     case "cost":
       return { say: ["Bad Seed is free, the site and the extension."], links: [{ label: "Get the extension", href: "/extension" }] };
     case "who_made_it":
-      return { say: ["Vedhanth built Bad Seed for CrackleHacks."], links: [{ label: "How it works", href: "/method" }] };
+      return { say: ["Vedhanth built Bad Seed for CrackleHacks, a high school hackathon that runs December 20 to 30, 2026."], links: [{ label: "How it works", href: "/method" }] };
     case "this_chat":
       return {
         say: ["I'm AI plus rules, not a person.", "The AI reads your question and helps write the reply.", "The answers on the cards come from my rules and the lists.", "The AI can be wrong, so open the source link before you act."],
@@ -85,7 +120,19 @@ export function siteInfo(topic: Topic, state: string): Info {
       };
     case "plant_care":
       return {
-        say: ["I don't have sun, soil, water or size facts.", "Your local extension office does, and it knows your area.", "I can check any plant against your state's lists and find native swaps."],
+        say: ["I don't have facts about sun, soil, size, looks or wildlife.", "Your local extension office does, and it knows your area.", "I can check any plant against your state's lists and find native swaps."],
+        links: [OUTSIDE.extension, OUTSIDE.usda],
+      };
+    case "get_banned_plant":
+      return { say: ["I won't help with getting a banned plant.", "Tell me the plant and your state, and I'll look for a native one to grow in its place."], links: [] };
+    case "table_or_print":
+      return {
+        say: ["I can't make a table or a file here.", "Each card has the plant's Latin name and a link to its source.", "The full check puts a list on one page you can print."],
+        links: [{ label: "Paste a list", href: "/#my-list" }],
+      };
+    case "identify":
+      return {
+        say: ["I can't tell plants apart by how they look.", "Your local extension office can name a plant from a photo or a cutting.", "Once you have the name, I'll check it for your state."],
         links: [OUTSIDE.extension, OUTSIDE.usda],
       };
     case "removal":
