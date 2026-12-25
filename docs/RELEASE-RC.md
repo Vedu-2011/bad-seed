@@ -1,5 +1,11 @@
 # Release candidate: final-dec24
 
+> **What actually shipped (Dec 24 2026, evening): branch `release-look-dec24`, not `final-dec24`.** It is `final-dec24` plus the new home page (`look-draft`). Vedhanth said both can go live.
+> So these parts below are out of date: the home page does NOT look the same as the old one, `look-draft` IS in, and step 2 must switch to `release-look-dec24`.
+> Gate for this release: 1,153 of 1,153 tests in 49 files, typecheck, build, judge walk on phone and laptop, phone flows at six widths, 51 home page clicks, axe 52 scans,
+> the extension installed from its zip, and a fresh Claude reviewer. All clean after two home page sentences were corrected. Codex review not run.
+> Undo is the same: `vercel rollback bad-seed-iatol9v5v-vedhanth.vercel.app`, and main was `e50bbf0`.
+
 Written Thu Dec 24 2026 (mb5 job 810). Nothing here is merged to next or main, and nothing is deployed.
 CrackleHacks is due Wed Dec 30 2026, 2:00 PM PT. No feature changes after 1:00 PM that day.
 

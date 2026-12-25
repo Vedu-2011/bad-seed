@@ -86,7 +86,7 @@ export default function Home() {
           <div className="hm-w">
             <div className="hm-two hm-lead">
               <div><p className="hm-eyebrow">How it decides</p><h2 id="lists-h">Law or advice? It tells you which.</h2></div>
-              <p className="hm-sub">Every answer shows the exact list, how the plant is written there, and the day I read it.</p>
+              <p className="hm-sub">Every match shows the exact list, how the plant is written there, and the day I read it.</p>
             </div>
             <div className="hm-cards">
               <div className="hm-c">
@@ -96,7 +96,7 @@ export default function Home() {
               </div>
               <div className="hm-c">
                 <div className="hm-t"><h3>Invasive plant lists</h3><span className="hm-v is-adv">Advice</span></div>
-                <p>Expert lists that warn, without a legal ban.{h.adviceList && ` In ${h.stateName}: the ${h.adviceList.name}.`}</p>
+                <p>Expert lists that warn. Being on one is not a ban by itself.{h.adviceList && ` In ${h.stateName}: the ${h.adviceList.name}.`}</p>
                 {h.adviceList && <a href={h.adviceList.url} target="_blank" rel="noreferrer">See the list<span className="sr-only">: {h.adviceList.name}</span> <Arrow /></a>}
               </div>
             </div>
