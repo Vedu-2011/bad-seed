@@ -211,9 +211,9 @@ export function devpostTables(all = build()) {
     reader("fresh200-claude", `**Plain Claude** on the same ${size.real200}`),
     reader("fresh200-newer-box", `Bad Seed's newer paste box on the same ${size.real200}`),
     reader("real100-box", `Bad Seed's paste box on ${size.real100} earlier real titles (an AI wrote the answer key)`),
-    count("audit-open", `Shop pages naming a regulated plant that leave open a state with a sale ban in force (at ${shops} shops I picked; ${soldOut.count} of the ${soldOut.of} pages were sold out that day)`),
-    count("state-MN", `Minnesota's listed plants I found for sale with shipping there, out of ${states.sellers_checked} sellers I checked (${stillLegal} of them can still be sold, with extra rules)`),
-    count("state-CA", `California's listed plants I found the same way (all ${counts.get("state-CA").rate.count} sold as seed, and I couldn't settle whether the sales rule covers seed)`),
+    count("audit-open", `Shop pages naming a regulated plant that leave open a state with a sale ban in force (at ${shops} shops I picked; ${soldOut.count} of the ${soldOut.of} pages were sold out on Dec 20)`),
+    count("state-MN", `Minnesota's listed plants I found for sale with shipping there, out of ${states.sellers_checked} sellers I checked (${stillLegal} of the ${counts.get("state-MN").rate.count} plants can still be sold, with extra rules)`),
+    count("state-CA", `Plants on California's own noxious weed list I found the same way (all ${counts.get("state-CA").rate.count} sold as seed, and I couldn't settle whether the sales rule covers seed)`),
   ];
   return { results: ["| What I measured | Result | Percent (95% range) |", "|---|---|---|", ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n") };
 }

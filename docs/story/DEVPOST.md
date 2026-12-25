@@ -14,12 +14,12 @@ could be bought online, including many that are regulated in Minnesota. That 80%
 I built Bad Seed because people shouldn't have to know their state's weed law just to buy a plant.
 
 The 457 in my tagline counts California plants on four lists, and being listed doesn't always mean a plant is banned. 268 of them are
-on a law list, but the other 189 have no line of their own on one. Good lookups already exist, like
+on a law list, but the other 189 have no line of their own on one. The "some" I found for sale are the 3 in the last row of my results. Good lookups already exist, like
 [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/), which shows every state at once. But you have to leave the shop page to use them.
 
 ## What the warning card says
 **Creativity & Innovation:** You open a plant page and press "Check this page". If Bad Seed can read the plant's name, it checks your
-state's lists and puts a card on the page with the answer, the list it came from and the day I read it.
+state's lists and puts a card on the page with the answer. For a flagged plant, the card also shows the list it came from and the day I read it.
 
 ![The Bad Seed card on the made-up demo shop: tree of heaven is "Banned from sale in Pennsylvania", with the state's own words](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/080/2-card-pennsylvania.jpg)
 
@@ -38,10 +38,11 @@ No sign-in anywhere.
 2. **In the card, change "Your state" to Pennsylvania.** Now it says "Banned from sale in Pennsylvania" and quotes the state's own words.
 3. **Switch back to California and press "Fix my cart".** You'll see 5 trees USDA lists as native to California, and a note from a USDA
    Forest Service botanist about the cut wood.
-4. **Paste your own list** at https://bad-seed.vercel.app: press "Check my own list", put one plant on each line and pick a state.
+4. **Paste your own list** at https://bad-seed.vercel.app: press "Check my own list", put one plant on each line, pick a state and press "Check my plants".
 
 **The real extension:** download https://bad-seed.vercel.app/bad-seed-extension.zip, unzip it, open `chrome://extensions`, turn on
-Developer mode, click "Load unpacked" and pick the folder. Then open any plant page and click the Bad Seed icon.
+Developer mode, click "Load unpacked" and pick the folder. On any plant page, click the Bad Seed icon, pick your state and press
+"Check this page".
 
 ## Results
 | What I measured | Result | Percent (95% range) |
@@ -50,16 +51,16 @@ Developer mode, click "Load unpacked" and pick the folder. Then open any plant p
 | **Plain Claude** on the same 200 | 171 right, 5 wrong variety, 12 wrong, 12 "Can't tell" | 86% right (80 to 90) |
 | Bad Seed's newer paste box on the same 200 | 68 right, 1 wrong variety, 0 wrong, 131 "Can't tell" | 34% right (28 to 41) |
 | Bad Seed's paste box on 100 earlier real titles (an AI wrote the answer key) | 15 right, 1 wrong, 84 "Can't tell" | 15% right (9 to 23) |
-| Shop pages naming a regulated plant that leave open a state with a sale ban in force (at 6 shops I picked; 5 of the 6 pages were sold out that day) | 6 of 74 | 8.1% (3.8 to 16.6) |
-| Minnesota's listed plants I found for sale with shipping there, out of 19 sellers I checked (2 of them can still be sold, with extra rules) | 6 of 62 | 9.7% (4.5 to 19.5) |
-| California's listed plants I found the same way (all 3 sold as seed, and I couldn't settle whether the sales rule covers seed) | 3 of 175 | 1.7% (0.6 to 4.9) |
+| Shop pages naming a regulated plant that leave open a state with a sale ban in force (at 6 shops I picked; 5 of the 6 pages were sold out on Dec 20) | 6 of 74 | 8.1% (3.8 to 16.6) |
+| Minnesota's listed plants I found for sale with shipping there, out of 19 sellers I checked (2 of the 6 plants can still be sold, with extra rules) | 6 of 62 | 9.7% (4.5 to 19.5) |
+| Plants on California's own noxious weed list I found the same way (all 3 sold as seed, and I couldn't settle whether the sales rule covers seed) | 3 of 175 | 1.7% (0.6 to 4.9) |
 
 The first result is a bad one. The app misses most real shop titles, and plain Claude is much better at reading them. On these it's
 rarely wrong, but that's partly because it answers so few. The newer paste box reads more of them, but it's wrong more often on my made-up
 titles. It isn't on the site yet. An earlier draft of it had already run on 119 of the 200, so its score isn't a clean one.
 
-The ranges show how much a score could move just because of which titles or pages I happened to use. My other tests
-are on [/method](https://bad-seed.vercel.app/method).
+"Wrong variety" means the right plant but the wrong variety, and I don't count it as right. The ranges show how far a score could move
+just from which titles or pages I used. My other tests are on [/method](https://bad-seed.vercel.app/method).
 
 ## How I built it
 **Technical Implementation:** The app has to turn a title like "Butterfly Bush #2 container" into one plant, and then say what
@@ -113,16 +114,17 @@ and liked the idea of treating them all as one group. An invasion ecologist told
 - Claude read the pages for the state check by written rules, and the counts depend on how strictly I read shipping. None of this means a
   seller broke a law.
 - Arizona and Massachusetts get the federal list only, and the app says so, because I couldn't read their current official lists.
-- The lists go out of date, so I still have to read them again.
+- The lists go out of date.
 
 ## What's next
-- Put the newer name reader on the site, and keep working on the titles it still misses.
+- Read the lists again on a schedule.
 - Publish the extension on the Chrome Web Store so people don't need Developer mode.
 - Find the report office for more states, and add Arizona's and Massachusetts's own lists.
 - Write up the shop audit and send it, with the anonymized data, to the scientists who gave me advice.
 
 ## How AI helped
-**No AI runs in the app or the extension.** Code makes every match and every verdict.
+**No AI runs in the app or the extension.** Code makes every match and every verdict. (The shop audit's name reader has an
+optional Claude step.)
 
 **How AI helped me build it.** Claude helped me plan the app and wrote most of the code. When I
 say I read or checked a list or a shop page, a script, Claude or OpenAI Codex did most of that reading. OpenAI Codex wrote some data
@@ -131,8 +133,6 @@ scripts and tests. It also reviewed my changes, and the part that splits names a
 ## Links
 - Demo video (2:19): **[GAP: VIDEO LINK, once it is uploaded]**
 - Site: https://bad-seed.vercel.app
-- Demo shop (made up, not a real store): https://bad-seed.vercel.app/demo-shop
-- Extension zip: https://bad-seed.vercel.app/bad-seed-extension.zip
 - How it decides: https://bad-seed.vercel.app/method
 - Shop audit: https://bad-seed.vercel.app/audit
 - Listing data for four states: https://bad-seed.vercel.app/data
@@ -140,6 +140,6 @@ scripts and tests. It also reviewed my changes, and the part that splits names a
 
 ## Sources
 - [California's noxious weed list](https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf) and [Minnesota's](https://www.lrl.mn.gov/docs/2026/mandated/260239.pdf)
-- The README links all 85 lists, Pennsylvania's too. It also credits every library, font and drawing I used.
+- The README links all 85 lists. It also credits every library, font and drawing I used.
 
 Not legal advice. Check with your state agriculture office before you buy or sell.

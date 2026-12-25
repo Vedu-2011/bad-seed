@@ -66,7 +66,7 @@ describe("the write-up", () => {
       const r = row(id), [low, high] = r.right_of_all.whole.range_95, line = rowsShown.find((l) => l.includes(who));
       expect(line, id).toContain(`| ${r.right} right, ${r.variety ? `${r.variety} wrong variety, ` : ""}${r.wrong} wrong, ${r.cant_tell} "Can't tell" | ${r.right_of_all.whole.pct}% right (${low} to ${high}) |`);
     }
-    for (const [id, who] of [["audit-open", "Shop pages naming a regulated plant"], ["state-MN", "Minnesota's listed plants"], ["state-CA", "California's listed plants"]]) {
+    for (const [id, who] of [["audit-open", "Shop pages naming a regulated plant"], ["state-MN", "Minnesota's listed plants"], ["state-CA", "Plants on California's own noxious weed list"]]) {
       const { rate } = countRow(id), line = rowsShown.find((l) => l.includes(who));
       expect(line, id).toContain(`| ${rate.count} of ${rate.of} | ${rate.pct.toFixed(1)}% (${rate.range_95[0].toFixed(1)} to ${rate.range_95[1].toFixed(1)}) |`);
     }
@@ -78,10 +78,12 @@ describe("the write-up", () => {
     const soldOut = countRow("audit-sold-out").rate, seen = row("fresh200-newer-box").n - row("fresh81-newer-box").n;
     const stats = json("data/research/stats.json"), mn = stats.states.find((s: { state: string }) => s.state === "MN");
     for (const line of [
-      `at ${countRow("audit-shops").rate.of} shops I picked; ${soldOut.count} of the ${soldOut.of} pages were sold out that day`,
-      `out of ${stats.sellers_checked} sellers I checked (${mn.plants_counted_by_kind["Specially regulated"]} of them can still be sold, with extra rules)`,
+      `at ${countRow("audit-shops").rate.of} shops I picked; ${soldOut.count} of the ${soldOut.of} pages were sold out on Dec 20`,
+      `out of ${stats.sellers_checked} sellers I checked (${mn.plants_counted_by_kind["Specially regulated"]} of the ${mn.plants_counted} plants can still be sold, with extra rules)`,
       `all ${countRow("state-CA").rate.count} sold as seed, and I couldn't settle whether the sales rule covers seed`,
       "an AI wrote the answer key",
+      `The "some" I found for sale are the ${countRow("state-CA").rate.count} in the last row of my results`,
+      "\"Wrong variety\" means the right plant but the wrong variety, and I don't count it as right",
       `had already run on ${seen} of the ${row("fresh200-box").n}, so its score isn't a clean one`,
       "it's wrong more often on my made-up titles",
       "Code made the answer key from the scientific name each shop prints, and no botanist checked it",
@@ -150,6 +152,8 @@ describe("/method", () => {
     expect(page).toContain(`Set 1 has only ${plants.plants} plants with ${key.expected_resolvable / plants.plants} titles each, plus ${key.total - key.expected_resolvable} titles that name no plant`);
     expect(page).toContain(`the audit reader's ${plants.right.count}% on set 1 is about ${range(plants.right.by_plant)}`);
     expect(page).toContain(`had already run on ${row("fresh200-newer-box").n - row("fresh81-newer-box").n} of the 200 titles`);
+    expect(page).toContain("“Wrong variety” means the right plant but the wrong variety. I don't count it as right.");
+    expect(row("fresh200-claude").right_of_all.count).toBe(row("fresh200-claude").right);
     const speed = json("public/benchmark/fresh-200-speed.json").plain_claude;
     expect(page).toContain(`about ${Math.round(speed.seconds_per_title.middle)} second a title (the middle of ${speed.titles}) and cost about ${(speed.usd_per_title * 100).toFixed(2)} cents each`);
   });
