@@ -259,7 +259,7 @@ Source: `data/research/stats.json`, on `next` since ck3-research-2 was merged. E
 (ck1 140, `next` @ af8dcb0). This study (19 sellers) is separate from
 the 6-shop audit (N1–N4). Never add the states together: it's the same 19 sellers, and one listing can count in several states.
 Lead with Minnesota and California. Oregon, Washington and Pennsylvania are always a range, with the caveat.
-Wisconsin, Michigan, New York and Pennsylvania were added Dec 25 (`audit-300`): the same 19 sellers, read the same day, Dec 23. The write-up only says "eight states"; their counts are on `/data` and `/method`.
+Wisconsin, Michigan, New York and Pennsylvania were added Dec 25 (`data-states`): the same 19 sellers, read the same day, Dec 23. The write-up only says "eight states"; their counts are on `/data` and `/method`.
 
 | # | Number as written | Where it is used | Key in stats.json | Notes |
 |---|---|---|---|---|
@@ -272,6 +272,12 @@ Wisconsin, Michigan, New York and Pennsylvania were added Dec 25 (`audit-300`): 
 | N31 | Michigan **0 of 23** | `/data`, `/method` | `states[MI]` | 5 listings read, none counted |
 | N32 | New York **6 of 75**, 5 sellers | `/data`, `/method` | `states[NY]` | 4 and 8 under the other two shipping rules |
 | N33 | Pennsylvania **4 to 5 of 164**, 2 to 3 sellers | `/data`, `/method` | `states[PA].open_question.plants_low` / `sellers_low`; `plants_counted` / `sellers_counted` | Low end leaves out seed of a listed plant |
+
+## Second shop check (N34)
+A different file and other shops than the eight-state research above, and than N1–N4.
+
+| # | Number as written | Where it is used | Key | Notes |
+|---|---|---|---|---|
 | N34 | Second shop check: **11 of 192**, 5.7% (3.2 to 10.0); by shop 0.6 to 24.4 | `/audit`, `/method` | `public/data/audit-second-check.json` → `headline`, `ranges_95.redraw_sellers`; copied to `second_check` in `all-scores.json` by `scripts/score-ranges.mjs` | Other shops than N1. **AI + rules, not checked by a person**: always say so, with both ranges, and never add it to 6 of 74. Not in the write-up: there was no room under 12,000 characters |
 
 ## Numbers I chose NOT to use

@@ -1,6 +1,6 @@
 # Judge Q&A: the 22 hardest questions about Bad Seed
 
-**Numbers and line numbers checked on Dec 23, 2026** (branch `story-line-check`). The checks I ran by hand in questions 5 and 7 are from earlier that day, at commit 6a2e862. After the data fixes the site's answers were run again and are the same; the extension's weren't run again. If the data changes, check them again before using this page.
+**Numbers and line numbers checked on Dec 23, 2026** (branch `story-line-check`), and again on Dec 25 after four branches were joined (`join-dec25`). The checks I ran by hand in questions 5 and 7 are from earlier that day, at commit 6a2e862. After the data fixes the site's answers were run again and are the same; the extension's weren't run again. If the data changes, check them again before using this page.
 
 Each answer is meant to be said out loud in well under a minute. The proof under it is for looking up, not for reading out.
 In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" means `public-data/live/bundle.json`, the data the site and the extension both use.
@@ -35,9 +35,9 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 - A judge can repeat this one: the 100 practice titles in `scripts/benchmark/dev.csv` give 89 right, 0 wrong, 11 "Can't tell" (`public/benchmark/app-dev.json`; `tests/app-reader-score.test.ts` runs it every time). I tuned on that set, so it isn't a fair test.
 - All 14 wrong answers are the right plant under an older Latin name: Japanese knotweed (5), Brazilian peppertree (5) and water hyacinth (4). My answer key uses the newer name, so they count as wrong.
 - Before Dec 23 the paste box got 27 right and 9 wrong on the same made-up titles. The new reader answers many more, and 5 more of its answers are wrong. I froze it before I scored it. Since then I added plants and names, and I made two small fixes: it skips a quantity like "x2" after the name, and it says "Can't tell" for more bare names that could be several plants, like "Barberry". I scored the made-up titles again after those fixes and got the same numbers.
-- Don't mix these up with the higher scores on /method. Those are for the shop audit's name reader, a separate program: 67 right, 15 wrong, 18 "Can't tell" on the same titles, and 88, 0 and 12 on a second, sealed set (`public/benchmark/resolver-heldout.json`, `public/benchmark/resolver-frozen-sealed-v2.json`; `docs/story/DEVPOST.md`, the lines under the results table).
+- Don't mix these up with the higher scores on /method. Those are for the shop audit's name reader, a separate program: 67 right, 15 wrong, 18 "Can't tell" on the same titles, and 88, 0 and 12 on a second, sealed set (`public/benchmark/resolver-heldout.json`, `public/benchmark/resolver-frozen-sealed-v2.json`; both are on /method).
 - On whole shop pages, not just titles, I have no error rate, only a fixed test on 10 cut-down real product pages: 8 are read as the right plant, and 2 say "Can't tell" (`tests/extension/pages.test.ts:39`, `tests/extension/pages.test.ts:57`). Ten pages I built against is a safety check, not an error rate. On a real page the extension also reads the page's own labels, so its title score is only part of what it does.
-- Rows checked against saved pages: `data/research/recheck.json`, keys `rows_checked` (14 + 37 + 38), `rows_total` (136 + 364 + 372), `rows_with_an_error` (0 + 4 + 7). That is 12%, with a 95% interval of 7% to 21% (`data/research/methods-note.md:53`). The rate is from before I fixed them.
+- Rows checked against saved pages: `data/research/recheck.json`, keys `rows_checked` (14 + 37 + 38), `rows_total` (136 + 364 + 372), `rows_with_an_error` (0 + 4 + 7). That is 12%, with a 95% interval of 7% to 21% (`data/research/methods-note.md:56`). The rate is from before I fixed them.
 - All 95 rows that met the three counting tests were read again too (13 + 23 + 59): 7 had a mistake (0 + 5 + 2). Two changed a count: one New York row left it and one Wisconsin row joined it (same file, `counted_rows_checked`, `counted_rows_with_an_error`).
 - Live check, two rounds of 20 rows out of the 91 behind the headline numbers: `data/research/recheck2.json` (all 20 the same) and `data/research/recheck3.json` (13 matched outright; its `settled` key lists the other 7, where Claude reread the page and kept the first reading). It was 0 to 9 hours after the first read, and it can't find plants I missed.
 - The Minnesota miss, before and after: question 7.
@@ -48,13 +48,14 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 ---
 
-## 3. Why are Oregon and Washington ranges, not one number?
+## 3. Why are Oregon, Washington and Pennsylvania ranges, not one number?
 
-**Say:** "Each state's rule has one exemption I can't settle by myself. Oregon lets 'agricultural seed' through, and 2 of the 3 plants I found there are sold as tree or shrub seed, so it's 1 to 3. The only fennel Washington exempts is the bulbing kind, and some pages don't say which kind they sell, so it's 4 as I read it, or 3 if the state exempts all of it. I'd rather show you both numbers than pick the bigger one."
+**Say:** "Each state's rule has one exemption I can't settle by myself. Oregon lets 'agricultural seed' through, and 2 of the 3 plants I found there are sold as tree or shrub seed, so it's 1 to 3. The only fennel Washington exempts is the bulbing kind, and some pages don't say which kind they sell, so it's 4 as I read it, or 3 if the state exempts all of it. In Pennsylvania I found tree of heaven only as seed, and the state's seed rule doesn't name that plant, so it's 4 to 5. I'd rather show you both numbers than pick the bigger one."
 
 **Proof**
 - `stats.json`, Oregon: `plants_counted` 3 of `listed_plants` 133; `open_question.plants_low` 1; `open_question.plants` Ailanthus altissima and Cytisus scoparius.
 - `stats.json`, Washington: `plants_counted` 4 of `listed_plants` 132; `open_question.plants_low` 3; `open_question.plants` Foeniculum vulgare.
+- `stats.json`, Pennsylvania: `plants_counted` 5 of `listed_plants` 164; `open_question.plants_low` 4 (2 to 3 sellers); `open_question.plants` Ailanthus altissima. State law, 3 Pa.C.S. 1511(c), sends noxious weed seed to the seed rule, 7 Pa. Code Chapter 111: `data/research/CODEBOOK.md:68`.
 - Why, in full: `data/research/CODEBOOK.md:178`. Oregon's seed law wording: `data/research/CODEBOOK.md:196`. Fennel: `data/research/CODEBOOK.md:265`.
 - Tests: `tests/research.test.ts:65` and `tests/research.test.ts:71`.
 
@@ -68,7 +69,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 **Proof**
 - `stats.json`: `sellers_checked` 19; Minnesota `plants_counted` 6, `listed_plants` 62; California `plants_counted` 3, `listed_plants` 175.
-- The overlap is real: tree of heaven (*Ailanthus altissima*) is a counted plant in Minnesota, California, Oregon (`states[].plants`).
+- The overlap is real: tree of heaven (*Ailanthus altissima*) is a counted plant in Minnesota, California, Oregon, Wisconsin and Pennsylvania (`states[].plants`).
 - The rule is written down in `data/research/CODEBOOK.md:277` and `data/research/methods-note.md:22`.
 - What each list does: `data/research/CODEBOOK.md:192` (California), `data/research/CODEBOOK.md:194` (Oregon), `data/research/CODEBOOK.md:200` (Washington).
 - Minnesota's 6 are not all banned: 2 are "specially regulated" and can still be sold with rules (`plants_counted_by_kind`).
@@ -80,12 +81,12 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Say:** "It means I'm not sure which plant it is, or whether the state's list means that plant, so I won't guess. If I see that a name fits a few plants, I show what each one is in your state, and on the website you can pick one. You can also type the plant's name yourself, on the website or in the extension, and get the answer for that plant. Some loose names still get read as just one plant, so check the scientific name on the card. A wrong 'you're fine' is worse than an honest 'I don't know'."
 
 **Proof**
-- The rule in code: no single plant means "Can't tell", with up to 4 possible plants listed (`lib/verdict.ts:288-297`, `lib/verdict.ts:221`).
-- The second case: the name fits one plant, but the list may mean a different kind of it (`lib/verdict.ts:305`). Example: "American cranberrybush" in Ohio.
-- The extension card lists the possible plants as text and has no pick button for them, but it has a box to type the plant's name (`extension/src/content.ts:242`). The website has the buttons (`components/verdict/VerdictCard.tsx:72`).
+- The rule in code: no single plant means "Can't tell", with up to 4 possible plants listed (`lib/verdict.ts:345-356`, `lib/verdict.ts:243`).
+- The second case: the name fits one plant, but the list may mean a different kind of it (`lib/verdict.ts:362`). Example: "American cranberrybush" in Ohio.
+- The extension card lists the possible plants as text and has no pick button for them, but it has a box to type the plant's name (`extension/src/content.ts:247`). The website has the buttons (`components/verdict/VerdictCard.tsx:72`).
 - A loose name read as one plant: type "Bittersweet" for New York and the checker answers for Solanum dulcamara, "not on any list". Type "Celastrus orbiculatus", the banned one, and it says banned from sale. "Oriental bittersweet" says "Can't tell" and shows two plants, because the name fits both. I ran all three at commit 6a2e862, on the site's code and the extension's.
 - Test: "says can't tell for an unknown name, never a guess", `tests/verdict.test.ts:31`.
-- Real pages: 2 of the 10 test pages end in "Can't tell", because their botanical name is missing or misspelled (`tests/extension/pages.test.ts:65`, `tests/extension/pages.test.ts:66`).
+- Real pages: 2 of the 10 test pages end in "Can't tell", because their botanical name is missing or misspelled (`tests/extension/pages.test.ts:64`, `tests/extension/pages.test.ts:65`).
 - It is a different answer from "Not on any list I check" (`lib/copy.ts:14`), and that one carries its own warning: "That is not a guarantee" (`lib/verdict.ts:67`).
 - "Can't tell" in the listing data is about shipping, not names: 179 of 872 rows left out because the page didn't settle whether the shop ships there (`rows_by_outcome.shipping_cant_tell`; rows, not plants).
 
@@ -130,15 +131,15 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 **Proof**
 - It runs only on the button press: `extension/src/popup.ts:23`. Its permissions are `storage`, `activeTab` and `scripting`, with no standing access to any site: `extension/manifest.json:6`.
-- What it reads: the page's product data, its title, its heading and a labelled botanical name (`extension/src/content.ts:61`). It "never sends anything" (`extension/src/content.ts:3`), and the lists ship inside it (`extension/src/content.ts:17`).
-- It prints "I read this as: ..." so you can catch a misread (`extension/src/content.ts:239`), then each list row with a link and its date, or "no date printed" (`extension/src/content.ts:260`, `lib/copy.ts:100`).
+- What it reads: the page's product data, its title, its heading and a labelled botanical name (`extension/src/content.ts:65`). It "never sends anything" (`extension/src/content.ts:3`), and the lists ship inside it (`extension/src/content.ts:17`).
+- It prints "I read this as: ..." so you can catch a misread (`extension/src/content.ts:243`), then each list row with a link and its date, or "no date printed" (`extension/src/content.ts:265`, `lib/copy.ts:100`).
 - Site and extension share one verdict function: `lib/verdict.ts:30`. Tests compare their answers on every common name of a listed plant in 6 states (CA, NY, CT, OH, FL, MN): `tests/site-ext-agree-1.test.ts` to `tests/site-ext-agree-6.test.ts`.
 - Report drafts say "I never send it": `extension/src/content.ts:145`. An office email is filled in for 3 states (`lib/offices.ts:7`).
 - Tested on 10 saved product pages from 2 shop layouts, cut down and made anonymous: `tests/extension/pages.test.ts:39`, `tests/extension/pages.test.ts:57`.
 
 **If they push:** On most real shop titles it still says "Can't tell" (question 2). The card has a button called "Fix my cart". It only suggests plants and copies a list for you (`extension/src/content.ts:134`). My made-up demo shop shows the card without a button press, because the page loads the same script itself (`extension/src/content.ts:2`).
 
-**Don't say:** "It works on every shop." Two layouts are tested. On a page with no readable plant name it says "Can't tell", or shows no card at all (`extension/src/content.ts:299`).
+**Don't say:** "It works on every shop." Two layouts are tested. On a page with no readable plant name it says "Can't tell", or shows no card at all (`extension/src/content.ts:327`).
 
 ---
 
@@ -163,10 +164,10 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 **Proof**
 - Not in the store: the write-up tells people to use Developer mode and "Load unpacked" (`docs/story/DEVPOST.md`, "The real extension"), and lists the store under "What's next" (same file).
 - Arizona and Massachusetts have no rows of their own in the bundle. What I tried is in `data/state-lists.json`, `not_loaded`. Test: `tests/state-lists.test.ts:148`.
-- Places missing one list: `missing_lists` in the bundle, 23 entries (AL, AR, CO, CT, DC, HI, ID, IN, KS, KY, LA, ME, MN, MS, NM, NV, OK, OR, RI, TN, UT, WI, WY). For 8 of them it's the weed-law list. When a result there is clean or only advice, the card says which list is missing (`extension/src/content.ts:266`).
+- Places missing one list: `missing_lists` in the bundle, 23 entries (AL, AR, CO, CT, DC, HI, ID, IN, KS, KY, LA, ME, MN, MS, NM, NV, OK, OR, RI, TN, UT, WI, WY). For 8 of them it's the weed-law list. When a result there is clean or only advice, the card says which list is missing (`extension/src/content.ts:270`).
 - 23 is what the app marks, not every gap: IL, MI, ND, NH, NJ, NY, SD, TX have no advice list loaded, and the app doesn't mark them. WI and WY have none either, and they're marked only for the weed-law list.
 - The 41 Wisconsin plants: `missing_lists.WI` in the bundle, and the card says so for Wisconsin. The 135 entries I had missed are in now: question 18.
-- Lists on a schedule: not built. The write-up says I still have to read them again (`docs/story/DEVPOST.md`, "Honest limits"). No botanist: `data/research/methods-note.md:62`.
+- Lists on a schedule: not built. The write-up says I still have to read them again (`docs/story/DEVPOST.md`, "What's next"). No botanist: `data/research/methods-note.md:62`.
 - "Can't tell" on 84 of 100 real shop titles, and no error rate on whole shop pages: question 2.
 - Report emails: 3 states so far (`lib/offices.ts:7`). Everywhere else you add the address.
 - Two ideas from experts aren't built: treating knotweeds as one group, and checking the states next door (`docs/story/DEVPOST.md`, "Not in the app yet").
@@ -224,7 +225,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 **Proof**
 - RISCC's viewer is named and linked in the write-up (`docs/story/DEVPOST.md`, "Results"). The database isn't in it any more. Claude opened [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/) and the [Regulated Plants Database's method page](https://regulatedplants.unu.edu/method/) ("13 countries and blocs") on Dec 23, 2026. RISCC's page also links [a sheet](https://docs.google.com/spreadsheets/d/1XdmtsDxd4A3fURZixemEsAvCmYQ8_XM9d10WezWCWlg/edit) with the states' own wording, including the Pennsylvania line my card quotes. My 13 states are listed under question 1.
-- Works on the page: `extension/src/content.ts:61`. Swaps and reports: `lib/actions.ts:30`, `lib/actions.ts:81`, `extension/src/content.ts:145`.
+- Works on the page: `extension/src/content.ts:65`. Swaps and reports: `lib/actions.ts:30`, `lib/actions.ts:81`, `extension/src/content.ts:145`.
 
 **Don't say:** "first", "only" or "nobody else does this". I can't prove any of those. Don't say RISCC leaves out the states' wording, either: it has it. Dr. Bradley also told me about a state-by-state database (`docs/FEEDBACK.md`), so experts already use tools like these.
 
@@ -278,8 +279,8 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 - Wisconsin was missing more. The 20 that are on its list today are in now. The 41 that start on January 1, 2027 aren't, because the app can't hold a future start date yet, so it would call them listed today.
 - One you can try: type saltcedar and pick North Dakota. Before the fix the app said "Not on any list". Now it says "On North Dakota's noxious weed list".
 - The bundle's rows carry `source_url`, `as_of` and `read_on`. 2,320 of the rows have no printed date, and the card says "no date printed" for those (`lib/copy.ts:100`).
-- The card prints each source with its date: `extension/src/content.ts:261`.
-- Re-reading on a schedule isn't built. The write-up says I still have to read the lists again: `docs/story/DEVPOST.md`, "Honest limits".
+- The card prints each source with its date: `extension/src/content.ts:265`.
+- Re-reading on a schedule isn't built. The write-up says I still have to read the lists again: `docs/story/DEVPOST.md`, "What's next".
 - Arizona and Massachusetts: their own sites turned my reader away, so I left their state lists out instead of using a copy I couldn't check (`data/state-lists.json:523`, `data/state-lists.json:535`).
 
 **If they push:** A review already caught one big gap, in Minnesota. That's question 7.
@@ -303,7 +304,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 **Proof**
 - The extension: "never sends anything" (`extension/src/content.ts:3`), the lists ship inside it (`extension/src/content.ts:17`), and it runs on the button press (`extension/src/popup.ts:23`).
-- The website form sends the list in the address: `app/page.tsx:42`, read by `app/result/page.tsx:16`.
+- The website form sends the list in the address: `components/design/Hero.tsx:35`, read by `app/result/page.tsx:22`.
 
 **If they push:** Because the list is in the address, it can sit in your browser history, and the company that hosts my site may log it. Don't paste anything private. It only needs plant names.
 
