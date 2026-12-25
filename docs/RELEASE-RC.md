@@ -1,22 +1,27 @@
-# Release candidate: rc-dec24
+# Release candidate: final-dec24
 
-Written Thu Dec 24 2026 (mb5 job 800). Nothing here is merged to next or main, and nothing is deployed.
+Written Thu Dec 24 2026 (mb5 job 810). Nothing here is merged to next or main, and nothing is deployed.
 CrackleHacks is due Wed Dec 30 2026, 2:00 PM PT. No feature changes after 1:00 PM that day.
 
-**Commit ids are about to change.** The history of the repo is being cleaned (old commits held shop names), so every id below is the old one.
-Look ids up again after that, and match commits by their message.
+It replaces `rc-dec24`, which is inside it. The history on GitHub was not rewritten, so every commit id below is good.
 
 ## What is in it
 
-rc-dec24 is the live site (`e50bbf0`), then `join-dec24` (`001220f`), then this job. It is a straight line on top of main, so main can fast-forward.
+The live site (`e50bbf0`), then `join-dec24` (`001220f`), then `rc-dec24` (`89f7b78`), then `science-full-text` (`c919ba6`), then this job. main can fast-forward to it.
+
+From `science-full-text`:
+
+- `/method` has ten sources on invasive plants for sale: eight studies and two government pages. Each says how much of it was read and what it does not show.
+- Two sentences on the live `/method` page that the full papers proved wrong are fixed. Every change, old and new: `docs/biodiscovery/SENTENCE-CHECK.md`.
+
+From this job: the BioDiscovery write-up checked against this release, in `docs/biodiscovery/CHECK-810.md`.
 
 From `join-dec24`:
 
 - A shared name (Iris, Barberry) offers the plants your state lists first, never a whole genus and never a plant your state doesn't list.
 - `/audit` says what "6 of 74" means in plain words, and which lists the audit passed over.
-- `/method` has eight sources on invasive plants for sale, each with what it does not show.
 
-From this job:
+From `rc-dec24`:
 
 - **Speed.** The two checks that ran out of time now finish well inside their limits (table below). The speed change didn't change any answer: I compared 5,626 names in every
   state before and after, and the files match byte for byte. The name search got the same treatment and the same test.
@@ -34,16 +39,19 @@ From this job:
 
 The extension changes too: "3 Indigo bush" is no longer read as 3 inches of "digo bush".
 
+**The home page looks the same as the live one.** Its page, styles, layout, globals and motion files match main exactly. Two component files differ, in behavior only:
+`Hero.tsx` handles a long pasted list instead of opening a blank page, and `StatePicker.tsx` carries that list along when you switch states. I compared the home page and the
+"Nothing is planted here" page with the live site at 375 and 1440, reduced motion on: every element has the same words, place, size and style, and the first-screen pictures are identical.
+
 Kept on purpose: "kudzoo" still says "Can't tell". It is two letters away from kudzu, and I only fix one.
 
 ## What is not in it
 
 | Branch | What it is | When it is joined |
 | --- | --- | --- |
-| `look-draft` | the new home page, finished in mb1 job 330. Its last commits are not pushed either: patches in `_coord/design/bad-seed-lookdraft/unpushed-patches/` | One conflict, in `components/design/Hero.tsx`. Keep the `onSubmit={sendStart}` line from here, and send any new list box through `linkFor`, or 500 lines gives a blank page again |
-| `pilot-middle` | the new middle of the home page | No conflict |
-| `science-full-text` | sources read in full. Joins in a later job | No conflict |
-| `title-reading` | reads more shop titles. Still being built. Joins in a later job | Conflicts in `lib/data.ts`, `lib/match.ts`, `lib/title.ts` and `tests/site-ext-names.test.ts`. Keep the faster code from here, then run the full gate, because it changes answers |
+| `look-draft` | the new home page, finished in mb1 job 330. Left out on purpose | One conflict, in `components/design/Hero.tsx`. Keep the `onSubmit={sendStart}` line from here, and send any new list box through `linkFor`, or 500 lines gives a blank page again |
+| `pilot-middle` | the new middle of the home page. Left out on purpose | No conflict |
+| `title-reading` | reads more shop titles. Still being built | Conflicts in `lib/data.ts`, `lib/match.ts`, `lib/title.ts` and `tests/site-ext-names.test.ts`. Rebuild the two extension files in `public/` instead of merging them. Keep the faster code from here, then run the full gate, because it changes answers |
 
 I tested those joins on Dec 24 without saving them. Any join means running the gate again.
 
@@ -52,36 +60,32 @@ I tested those joins on Dec 24 without saving them. Any join means running the g
 | Check | Result |
 | --- | --- |
 | Extension build, typecheck, `next build` | PASS |
-| Tests | 1,117 of 1,117 PASS, 47 files. No limit raised, no case dropped |
+| Tests | 1,119 of 1,119 PASS, 47 files. No limit raised, no case dropped |
 | "a variety is left out only when…" (limit 5 s) | 1.5 s before, 0.07 s now, same MacBook. It took 7 to 13 s on the Mac mini |
 | "never adds a whole genus…" (limit 120 s) | 34.4 s before, 4.4 s now, same MacBook. It took 142 to 154 s on the Mac mini |
-| Judge walk (`walk.mjs`), phone and laptop | PASS, 0 problems, 0 console errors. The laptop home page takes 1.6 to 1.9 s with nothing else running. One earlier run, with two other browser checks going, took 2.2 s, over the 2 s mark |
+| Judge walk (`walk.mjs`), phone and laptop | PASS, 0 problems, 0 console errors. The laptop home page took 1.9 s; the check fails it at 2 s |
 | Phone flows, 320, 360, 375, 390, 414 and 820 | PASS, every stop clean |
 | Extension from the zip, headless Playwright Chromium | PASS, 8 demo listings and the popup |
-| Odd things pasted in a real page at 375 | PASS |
-| Fresh Claude reviewer | DONE. It found a line of 24 dashes that kept the server busy for 2 seconds (more dashes, longer), and names that lost their answer when "Zone 5", "x 2 - $19.98" or "?" came after them. All fixed, with tests. A second round found a listed plant hidden behind another one on the same line ("red maple kudzu live oak" said "not listed"), "4inPot", and a variety with a "?". Fixed, with tests. Nobody has reviewed that last fix; I checked it by comparing 61,263 answers before and after: one changed, to a question that offers both plants |
+| axe, 9 pages at 375 and 1440, home at 9 scroll depths | PASS, 52 scans, 0 problems |
+| Home page against the live site, 375 and 1440 | PASS, nothing differs |
+| Shop names in the diff from main | PASS, 0 hits |
+| Fresh Claude reviewer | Running. This line is filled in when it is done |
 
-Not run: the new times on the Mac mini, axe, the extension's real toolbar button in a headed browser, a real phone, the real-title test, Codex review.
+Not run: the new times on the Mac mini, the extension's real toolbar button (a script can't press it), a real phone, the real-title test, Codex review.
 
 ## Release steps (planner, on the MacBook)
 
 The Mac mini is not logged in to Vercel. Pushing main changes the repo only; step 6 changes the site.
 
-1. Vedhanth says "merge". The push hold is over, and no Vercel hold is on. Take MAIN LOCK on the board.
-2. **Get this job's commits onto the cleaned history.** Only `90d3299` was pushed before the hold. Never push the old local branch: it would put the old
-   history back.
+1. Vedhanth says "merge". Check that `~/Hackathons/_coord/vercel-hold.txt` is not there. Take MAIN LOCK on the board.
+2. Work in a clean folder on this branch:
    ```bash
-   cd ~/Hackathons/CrackleHacks && git fetch origin
-   git worktree add -b rc-clean ../_worktrees/cracklehacks--rc-clean origin/rc-dec24
-   cd ../_worktrees/cracklehacks--rc-clean
-   git log --oneline -1        # "perf: check a list without rebuilding the state rows each time"
-   git am ~/Hackathons/_coord/rescued/2026-12-24/bad-seed-rc-dec24/*.patch
-   git push git@github.com:Vedu-2011/bad-seed.git HEAD:rc-dec24
+   cd ~/Hackathons/_worktrees/cracklehacks--rc && git fetch origin
+   git switch final-dec24 && git pull --ff-only && git status --short      # should print nothing
    ```
-   I tried this on the cleaned copy on this Mac: every patch applied, and the files came out identical.
 3. Check that main didn't move, and run the one Codex review:
    ```bash
-   git fetch origin && git log --oneline -1 origin/main      # the same commit message as the live site
+   git log --oneline -1 origin/main      # e50bbf0, the live site
    git merge-base --is-ancestor origin/main HEAD && echo "fast-forward OK"
    ```
 4. Write down what is live now. You need it for the undo:
@@ -105,6 +109,7 @@ The Mac mini is not logged in to Vercel. Pushing main changes the repo only; ste
 7. Check https://bad-seed.vercel.app:
    - Home says 457. A wrong address says "Nothing is planted here".
    - `/data`, `/method`, `/audit`, `/extension` and `/demo-shop` open, and the extension zip downloads.
+   - `/method` lists ten sources under "What studies say about invasive plants for sale".
    - Paste 500 lines: it says it checked the first 50. Ask "Is English ivy banned?": it offers English ivy.
 8. Move next to the same commit, so the next job starts from what is live: `git push git@github.com:Vedu-2011/bad-seed.git HEAD:next`.
    If that is refused, next has moved: merge main into it, don't force it. Release MAIN LOCK.
