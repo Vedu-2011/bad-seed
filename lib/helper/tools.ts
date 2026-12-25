@@ -5,7 +5,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { Rung, Verdict } from "@/lib/schema";
 import { listItems, normalizeKey } from "@/lib/clean";
-import { linkFor } from "@/lib/typed";
+import { linkFor, singulars } from "@/lib/typed";
 import { reportDraft, REPORTABLE, type SwapPick } from "@/lib/actions";
 import { DEFAULT_CULTIVARS } from "@/lib/cultivars";
 import { officeFor } from "@/lib/offices";
@@ -25,6 +25,8 @@ export interface Ctx {
   allowed: Set<string>;
   /** Everything the person typed in this chat. */
   said: string;
+  /** The plants of their last earlier message that named two or more: a list that was only checked is still their list. */
+  earlier: string[];
   page: string;
   list: ListItem[];
   /** The state the list was last checked for. */
@@ -60,9 +62,9 @@ export interface Ctx {
   nudged: boolean;
 }
 
-export function newCtx(o: { state: string; allowed: Iterable<string>; said: string; page: string; list: ListItem[]; listState?: string }): Ctx {
+export function newCtx(o: { state: string; allowed: Iterable<string>; said: string; earlier?: string[]; page: string; list: ListItem[]; listState?: string }): Ctx {
   return {
-    ...o, listState: o.listState ?? "", allowed: new Set([...o.allowed, ...(o.state ? [o.state] : [])]), listChanged: false, verdicts: [], groups: [], swaps: [], pairs: [], counts: new Set(),
+    ...o, earlier: o.earlier ?? [], listState: o.listState ?? "", allowed: new Set([...o.allowed, ...(o.state ? [o.state] : [])]), listChanged: false, verdicts: [], groups: [], swaps: [], pairs: [], counts: new Set(),
     says: [], did: [], blocks: [], shown: [], topics: [], needState: false, drafted: false, draftKind: "", drafts: [], readState: "", untranslated: [], nudged: false,
   };
 }
@@ -375,7 +377,8 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   ctx.state = state;
   ctx.listState = state;
   // A new state has its own lists and its own natives, so start again from the plants the person typed.
-  let items: ListItem[] = input.clear ? [] : moved ? ctx.list.map((i) => ({ name: i.was ?? i.name })) : ctx.list.map((i) => ({ ...i }));
+  const asked = !input.clear && ctx.list.length === 0 && (input.remove.length > 0 || input.swap.length > 0 || input.replace_listed) ? ctx.earlier.slice(0, LIMITS.listLines) : [];
+  let items: ListItem[] = input.clear ? [] : asked.length ? asked.map((name) => ({ name })) : moved ? ctx.list.map((i) => ({ name: i.was ?? i.name })) : ctx.list.map((i) => ({ ...i }));
   const symbolOf = (n: string) => verdictsOf([n], state)[0]?.usda_symbol ?? null;
   const inside = (name: string, n: string) => { const b = normalizeKey(n); return b !== "" && ` ${normalizeKey(name)} `.includes(` ${b} `); };
   const same = (name: string, n: string) => normalizeKey(name) === normalizeKey(n) || (!!symbolOf(n) && symbolOf(name) === symbolOf(n));
@@ -390,8 +393,9 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   const vague = (hit: ListItem[], n: string) => hit.length > 1 && !hit.some((i) => same(i.was ?? i.name, n) || same(i.name, n)) && !new RegExp(`\\b(?:all|both|every|any)\\b|\\b${normalizeKey(n).replace(/[^a-z0-9 ]/g, "")}e?s\\b`).test(normalizeKey(lastLine(ctx)));
   const missed: string[] = [];
   const gone: string[] = [];
-  const keeps = keepWords(lastLine(ctx));
-  const mustKeep = (i: ListItem) => [i.name, i.was ?? ""].map(normalizeKey).some((n) => n !== "" && keeps.some((k) => ` ${k} `.includes(` ${n} `) || ` ${n} `.includes(` ${k} `)));
+  const eachForm = (n: string) => [n, ...singulars(n)].map(normalizeKey);
+  const keeps = keepWords(lastLine(ctx)).flatMap(eachForm);
+  const mustKeep = (i: ListItem) => [i.name, i.was ?? ""].flatMap(eachForm).some((n) => n !== "" && keeps.some((k) => ` ${k} `.includes(` ${n} `) || ` ${n} `.includes(` ${k} `)));
   const keptOnPurpose = new Set<string>();
   for (const n of cleanNames(input.remove)) {
     const drop = linesFor(n);
@@ -407,7 +411,7 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   const added: string[] = [];
   for (const line of cleanNames(input.add)) for (const { text: read } of listItems(line, LIMITS.listLines, nameCheck())) {
     const one = sameName(read, state);
-    if (items.some((i) => !i.out && normalizeKey(i.name) === normalizeKey(one))) continue;
+    if (items.some((i) => !i.out && (asked.length ? same(i.name, one) : normalizeKey(i.name) === normalizeKey(one)))) continue;
     items = [...items.filter((i) => !(i.out && normalizeKey(i.name) === normalizeKey(one))), { name: one.slice(0, LIMITS.name) }];
     added.push(one);
   }

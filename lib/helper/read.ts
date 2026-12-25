@@ -13,6 +13,9 @@ const ALSO: Record<string, string> = {
   baltimore: "MD", "salt lake city": "UT", boise: "ID", honolulu: "HI", anchorage: "AK", "new orleans": "LA", cleveland: "OH", cincinnati: "OH", omaha: "NE", tulsa: "OK", albuquerque: "NM",
   knoxville: "TN", chattanooga: "TN", "fort collins": "CO", "colorado springs": "CO", "fort worth": "TX", "el paso": "TX", "st louis": "MO", "st. louis": "MO", "des moines": "IA", "grand rapids": "MI", "ann arbor": "MI",
   asheville: "NC", tallahassee: "FL", "baton rouge": "LA", "little rock": "AR", louisville: "KY", indianapolis: "IN", "st paul": "MN", "st. paul": "MN", syracuse: "NY", "sioux falls": "SD", missoula: "MT", bozeman: "MT", wichita: "KS",
+  topeka: "KS", juneau: "AK", fairbanks: "AK", hartford: "CT", frankfort: "KY", annapolis: "MD", lansing: "MI", "jefferson city": "MO", "carson city": "NV", reno: "NV", trenton: "NJ", "santa fe": "NM",
+  bismarck: "ND", fargo: "ND", harrisburg: "PA", providence: "RI", montpelier: "VT", olympia: "WA", jacksonville: "FL", "fort lauderdale": "FL", toledo: "OH", akron: "OH", scottsdale: "AZ", flagstaff: "AZ",
+  greensboro: "NC", "chapel hill": "NC", duluth: "MN", maui: "HI", oahu: "HI", hilo: "HI", billings: "MT", "staten island": "NY", bronx: "NY",
   minn: "MN", wisc: "WI",
 };
 const NAMES: [string, string][] = [...Object.entries(STATE_NAMES).map(([c, n]): [string, string] => [n.toLowerCase(), c]), ...Object.entries(ALSO)]
@@ -25,7 +28,8 @@ const WORDY = new Set("AL CO DE HI ID IN LA MA ME MI MO MS MT OH OK OR PA".split
 
 /** Every state a message names, in order. A plant name that holds a state ("Oregon grape", "Virginia creeper") doesn't count. */
 export function statesIn(text: string, check?: NameCheck): string[] {
-  let left = text.replace(/david austin/gi, "_"); // the rose grower, not the city
+  // The rose grower and the pear aren't cities. Kansas City is in two states.
+  let left = text.replace(/david austin|cleveland(?=\s+(?:select|pears?|flowering|callery)\b)|kansas city/gi, (m) => "_".repeat(m.length));
   if (check) {
     for (const plant of namesInSentence(text, check)) {
       if (plant.includes(" ") && !CODE_OF.has(plant.toLowerCase())) left = left.replace(new RegExp(esc(plant).replace(/ /g, "\\s+"), "gi"), (m) => "_".repeat(m.length));
@@ -41,7 +45,7 @@ export function statesIn(text: string, check?: NameCheck): string[] {
     return !!check?.exact && !!front && !!check.exact(`${front} ${left.slice(at, end)}`);
   };
   left = left.replace(NAME_RE, (m, at: number) => { if (plantName(at, at + m.length)) return "_".repeat(m.length); found.push({ at, code: CODE_OF.get(m.toLowerCase())! }); return "_".repeat(m.length); });
-  const shouting = left === left.toUpperCase() && left.trim().length > 3;
+  const shouting = text === text.toUpperCase() && text.trim().length > 3;
   for (const m of left.matchAll(/(?<![\p{L}\p{N}'’])([A-Za-z]{2})(?![\p{L}\p{N}'’])/gu)) {
     const code = m[1].toUpperCase();
     if (!STATE_NAMES[code]) continue;

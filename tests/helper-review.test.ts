@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { arrive, EMPTY, type Memory } from "@/components/helper/memory";
 import { answer } from "@/lib/helper/answer";
+import { statesIn } from "@/lib/helper/read";
 import { countVisit } from "@/lib/helper/limits";
 import { memoryStore } from "@/lib/helper/store";
 import type { Block } from "@/lib/helper/types";
@@ -139,5 +140,38 @@ describe("says what it did to the list", () => {
     const note = { name: "write_note", input: { kind: "nursery", plants: ["Scotch broom"], state: "OR", short: false, friendly: false, extra: "" } };
     const body = async (t: string) => { const { reply } = await withAI(ask(t, { state: "OR" }), [{ tools: [note] }, { say: "Scotch broom is on Oregon's noxious weed list." }]); const d = reply.blocks.find((b) => b.kind === "draft"); return d?.kind === "draft" ? d.body : ""; };
     expect((await body("shorter. two or three sentences tops")).length).toBeLessThan((await body("write them a note about scotch broom")).length * 0.75);
+  });
+});
+
+describe("what the fifth blind test found", () => {
+  const PLAN = "we're in Knoxville Tennessee. my plan so far is: creeping phlox, vinca minor, some japanese honeysuckle for the fence, 2 redbuds and a mimosa tree. anything on there I shouldn't be planting?";
+  const TN = { state: "TN", add: [], remove: [], swap: [], replace_listed: false, clear: false };
+  const talk = (last: string, first = PLAN) => ask(last, { turns: [{ role: "you", text: first }, { role: "me", text: "Japanese honeysuckle is on a list in Tennessee." }, { role: "you", text: last }] });
+  it("a list that was only checked is still their list on the next message", async () => {
+    const { reply } = await withAI(talk("ok take off whatever is bad and give me the list back, but keep the redbuds no matter what"),
+      [{ tools: [{ name: "update_list", input: { ...TN, remove: ["Japanese honeysuckle", "mimosa tree", "redbud"] } }] }, { say: "Here it is." }]);
+    const left = names(reply.list).join(" | ");
+    expect(left).toMatch(/phlox/i);
+    expect(left).toMatch(/redbud/i);
+    expect(left).toMatch(/vinca minor/i);
+    expect(left).not.toMatch(/honeysuckle|mimosa/i);
+    expect(everything(reply)).not.toMatch(/didn't see|took out[^.]*redbud/i);
+  });
+  it("the same for a pasted list, and nothing is doubled when the AI sends the plants again", async () => {
+    const { reply } = await withAI(talk("take out the ivy", "check these for Tennessee\nEnglish ivy\nred maple\nlavender"),
+      [{ tools: [{ name: "update_list", input: { ...TN, add: ["red maple", "lavender"], remove: ["English ivy"] } }] }, { say: "Here it is." }]);
+    expect(names(reply.list)).toEqual(["red maple", "lavender"]);
+  });
+  it("adding a plant to an empty list adds only that plant", async () => {
+    const { reply } = await withAI(talk("put a red maple on my list"), [{ tools: [{ name: "update_list", input: { ...TN, add: ["red maple"] } }] }, { say: "Here it is." }]);
+    expect(names(reply.list)).toEqual(["red maple"]);
+  });
+  it("a Cleveland pear isn't in Ohio, Kansas City is in two states, and Topeka is in Kansas", () => {
+    expect(statesIn("can i plant a cleveland select pear")).toEqual([]);
+    expect(statesIn("two Cleveland pears by the drive")).toEqual([]);
+    expect(statesIn("im in cleveland, is ivy ok")).toEqual(["OH"]);
+    expect(statesIn("i live in Kansas City")).toEqual([]);
+    expect(statesIn("Kansas City, MO")).toEqual(["MO"]);
+    expect(statesIn("yard in topeka")).toEqual(["KS"]);
   });
 });

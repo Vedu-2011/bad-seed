@@ -10,7 +10,7 @@ import { chipOf, isFlagged, nameCheck, verdictOf } from "./facts";
 import { siteInfo } from "./info";
 import { chatMessage, SYSTEM } from "./prompt";
 import { isForeign, onlyAState, statesIn } from "./read";
-import { answerByRules } from "./rules";
+import { answerByRules, listBefore } from "./rules";
 import { DEMO_PLANTS } from "@/lib/demo-shop";
 import { BUY_LINE, LOOKS_LINE, mustSay, NATIVES_LINE, newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, runTool, TOOLS, WHY_LINE, sentenceFor, type Ctx } from "./tools";
 import { LIMITS, type HelpReply, type HelpRequest, type ListItem, type Turn } from "./types";
@@ -171,7 +171,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   const start = () => newCtx({
     state: here.length === 1 ? here[0] : req.state || page.state,
     allowed: [...(req.state ? [req.state] : []), ...(page.state ? [page.state] : []), ...spoken.flatMap((t) => statesIn(t, check))],
-    said: spoken.join("\n"), page: page.words,
+    said: spoken.join("\n"), earlier: req.list.length ? [] : listBefore(spoken.slice(0, -1)), page: page.words,
     list: req.list.length ? req.list : page.list, listState: req.list.length ? req.listState : page.state,
   });
   const byRules = (code?: Code) => {

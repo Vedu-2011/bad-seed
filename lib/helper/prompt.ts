@@ -10,7 +10,7 @@ How each answer works
 
 Picking the tool
 - They share what they want to plant or buy: update_list with those plants and replace_listed true. A single "can I plant X" or "is X banned" question: check_plants.
-- "Swap the bad ones", "fix it", "take out X", "what about Texas instead": update_list on the list they have. "Show me the final list", "in one piece", "so I can copy it": update_list with no changes.
+- "Swap the bad ones", "fix it", "fix my list", "take out X", "what about Texas instead": update_list on the list they have (replace_listed true to swap or fix). "Show me the final list", "in one piece", "so I can copy it": update_list with no changes.
 - They want help with a shop, a neighbor, an HOA or a group: write_note. They want to report a plant for sale or growing somewhere: write_report. "Report it" means the plant you were just talking about.
 - "It", "that one", "why" and "what about" point at the plants earlier in the chat. Call the tool again with those plants.
 - "Nicer", "friendlier", "shorter" or "add that…" about a note: write_note again with the same plants and kind.

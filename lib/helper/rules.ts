@@ -124,6 +124,9 @@ function isHeading(line: string): boolean {
   const gone = new Set(statesIn(line).flatMap((c) => [c.toLowerCase(), ...stateName(c).toLowerCase().split(" ")]));
   return normalizeKey(line).split(" ").every((w) => PLAIN.has(w) || gone.has(w));
 }
+/** The plants of the last of these messages that named two or more. */
+export const listBefore = (said: string[]): string[] =>
+  said.map((t) => looseplants(t, nameCheck()).filter((n) => !isHeading(n))).findLast((p) => p.length > 1) ?? [];
 const NATIVE_KIND: [RegExp, string][] = [[/\bvines?\b|\bclimb/, "vine"], [/\btrees?\b/, "tree"], [/\b(?:shrubs?|bush(?:es)?|hedges?)\b/, "shrub"], [/\bgrass(?:es)?\b/, "grass"], [/\bflowers?\b|\bflowering\b/, "flower"]];
 const nativeKind = (m: string): string => NATIVE_KIND.find(([re]) => re.test(m))?.[1] ?? "any";
 
