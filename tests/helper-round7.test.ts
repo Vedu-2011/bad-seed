@@ -55,12 +55,12 @@ describe("where they saw it", () => {
   });
 });
 
-describe("a note to the shop says \"I saw it for sale\" only when they did", () => {
+describe("a note to the shop never says what the shop sells", () => {
   it.each(["Write a note asking the shop to carry native plants instead of english ivy", "I have a question for the nursery about english ivy. Write them a note", "I bought tomatoes at the garden shop last week. Write them a note about english ivy", "I want to buy something better than english ivy. Write the nursery a note asking for ideas", "Write the shop a note asking them to sell native plants, not english ivy", "I have english ivy at home and want the nursery to take it back. Write them a note"])("%s", async (q) => {
     expect(await letter(q, note("nursery"))).not.toMatch(/I saw/);
   });
   it.each(["the nursery sold me english ivy, write them a note", "My local nursery is selling english ivy. Write them a note.", "A shop near me sells english ivy. Write them a note.", "i was at green acres nursery and saw english ivy. write them a note"])("%s", async (q) => {
-    expect(await letter(q, note("nursery"))).toMatch(/I saw English ivy \(Hedera helix\) for sale/);
+    expect(await letter(q, note("nursery"))).toMatch(/^A question about[^]*I looked up English ivy \(Hedera helix\)[^]*If you sell it/);
   });
 });
 
@@ -73,7 +73,8 @@ describe("a note to a neighbor", () => {
   it.each(["My neighbor has english ivy. Write her a note", "write my neighbor about the english ivy in her yard", "write a nice note to my neighbor about her english ivy", "the lady behind us has english ivy, write her a note", "my nieghbor has english ivy, write a note", "mrs lee has english ivy, write her a note", "my neighbor by the school is growing english ivy, write a note to him"])("theirs: %s", async (q) => {
     const d = await letter(q, note("neighbor"));
     expect(d).toMatch(/Hi neighbor/);
-    expect(d).toMatch(/in yours/);
+    expect(d).toMatch(/I looked up English ivy/);
+    expect(d).not.toMatch(/yours|your yard/);
   });
   it("goes to the one they meant", async () => {
     expect(await letter("write to the city nursery about english ivy", note("group"))).toMatch(/selling it/);

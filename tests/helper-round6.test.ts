@@ -23,9 +23,9 @@ describe("a note goes to the person they named", () => {
     expect(await letter("tell my neighbor the shop sold me english ivy", note("nursery"))).toMatch(/^Hi neighbor/);
     for (const who of ["mom", "HOA", "landlord", "friend"]) expect(await letter(`write a note to my ${who} about english ivy`, note("neighbor"))).not.toMatch(/neighbor|in yours|your shop/i);
   });
-  it("\"I saw it at your shop\" only when they did", async () => {
-    expect(await letter("email the garden center about english ivy, they sell it", note("nursery"))).toMatch(/for sale at your shop/);
-    expect(await letter("i saw english ivy at green acres nursery. write them a note", note("nursery"))).toMatch(/for sale at your shop/);
+  it("never tells a shop what it sells", async () => {
+    expect(await letter("email the garden center about english ivy, they sell it", note("nursery"))).toMatch(/If you sell it, would you think/);
+    expect(await letter("i saw english ivy at green acres nursery. write them a note", note("nursery"))).toMatch(/If you sell it, would you think/);
     for (const q of ["write the shop a note about english ivy", "write a thank you note to the shop about english ivy", "write the nursery a thank you note for not selling english ivy"]) expect(await letter(q, note("nursery"))).not.toMatch(/I saw/);
     expect(await letter("write a note to my neighbor about english ivy at the park", note("neighbor"))).not.toMatch(/in yours/);
   });
@@ -49,8 +49,8 @@ describe("a report says only what they saw", () => {
     ["i cant believe green acres is selling english ivy. how do i report it", "green acres is selling english ivy"],
   ])("%s", async (q, words) => { expect(await letter(q, report(words))).toContain(`Listing: ${words}`); });
   it("a plant that is growing isn't for sale", async () => {
-    expect(await letter("english ivy is growing along the trail at mill park, report it", report("growing along the trail at mill park"))).toMatch(/growing in Oregon/);
-    expect(await letter("i saw english ivy growing behind green acres nursery. report it", report(""))).toMatch(/growing in Oregon/);
+    expect(await letter("english ivy is growing along the trail at mill park, report it", report("growing along the trail at mill park", "growing"))).toMatch(/growing in Oregon/);
+    expect(await letter("i saw english ivy growing behind green acres nursery. report it", report("", "growing"))).toMatch(/growing in Oregon/);
   });
   it.each(["report english ivy", "is green acres selling english ivy?", "I read online that english ivy is bad. write a report", "I found this site at school. how do i report english ivy", "green acres stopped selling english ivy last year. write the report", "i never saw english ivy for sale at green acres. write the report anyway", "i pulled all the english ivy out of my yard. do i need to report that", "is it bad if a shop sells english ivy? just asking, write a report example"])("asks first: %s", async (q) => {
     const r = await run(q, [report("")], "Here's your report to the state.");

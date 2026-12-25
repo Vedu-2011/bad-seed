@@ -16,7 +16,7 @@ import { isForeign, isSpanish, namedState, plantsIn, statesIn, typos } from "./r
 import { baseOf, cap, chipOf, cousinsOf, gapsFor, kindsOf, nativesIn, noteOf, plantsListedIn, isFlagged, nameCheck, picksFor, rowOf, statesFor, swapPicks, verdictOf, verdictsOf, type NativeKind, type StateGroup } from "./facts";
 import { REMOVAL_LINE, siteInfo, TOPICS, type Topic } from "./info";
 import { canBeInNote, NOTE_KINDS, shortReport, writeNote, writeSighting, type NoteKind } from "./notes";
-import { ASKED_SEEN, asksIt, DOUBT, forMe, isNeighbor, neighborHasIt, saidLines, TOOK_BACK, whereSeen } from "./seen";
+import { ASKED_SEEN, asksIt, DOUBT, forMe, isNeighbor, saidLines, TOOK_BACK, whereSeen } from "./seen";
 import { LIMITS, type Block, type ListItem, type ListLine, type Pick } from "./types";
 
 /** Everything one answer is allowed to use. The reply check reads this, so a fact that isn't in here can't be said. */
@@ -134,13 +134,20 @@ export function setAside(ctx: Ctx): (v: Verdict) => boolean {
   return (v) => { const n = normalizeKey(v.input_text); return n !== "" && (` ${done} `.includes(` ${n} `) || new RegExp(`\\b(?:(?<!why )not|instead of|rather than|other than|besides|except|replace|replaced|swap|pulled|removed|dug up|got rid of|killed${isFlagged(v) ? "" : "|friend|neighbou?r|named|called"})(?: (?:out|my|the|a|an|all|of|up|that))* ${n}\\b`).test(line)); };
 }
 /** Plants in the person's last message that no tool looked at, checked now. A name I can't place doesn't count, because the AI may have read it. */
+const THEY = /\b(?:are|can|could|should|is|were)\b.*\b(?:they|them|both|these|those|either)\b/i;
 export function notAnswered(ctx: Ctx): Verdict[] {
   const state = ctx.verdicts[0]?.state ?? ctx.state;
   if (!state) return [];
   const have = new Set([...ctx.verdicts.map((v) => v.usda_symbol), ...ctx.groups.map((g) => g.plant.usda_symbol), ...ctx.swaps.flatMap((s) => s.picks.map((p) => p.symbol)), ...ctx.verdicts.flatMap((v) => (v.candidates ?? []).map((c) => c.symbol))]);
   const seen = ctx.verdicts.map((v) => normalizeKey(v.input_text));
   const aside = setAside(ctx);
-  return verdictsOf(plantsIn(lastLine(ctx), nameCheck()), state).filter((v) => !aside(v) && !seen.includes(normalizeKey(v.input_text)) && (v.usda_symbol ? !have.has(v.usda_symbol) : isShared(v) && !(v.candidates ?? []).some((c) => ctx.verdicts.some((o) => o.usda_symbol === c.symbol && isFlagged(o)))));
+  let asked = plantsIn(lastLine(ctx), nameCheck());
+  // "Are they OK to plant?" is about every plant from the message before.
+  if (!asked.length && THEY.test(lastLine(ctx))) {
+    const before = ctx.said.split("\n").slice(0, -1).map((t) => plantsIn(t, nameCheck())).filter((p) => p.length).at(-1) ?? [];
+    if (before.length > 1 && verdictsOf(before, state).some((v) => v.usda_symbol && have.has(v.usda_symbol))) asked = before;
+  }
+  return verdictsOf(asked, state).filter((v) => !aside(v) && !seen.includes(normalizeKey(v.input_text)) && (v.usda_symbol ? !have.has(v.usda_symbol) : isShared(v) && !(v.candidates ?? []).some((c) => ctx.verdicts.some((o) => o.usda_symbol === c.symbol && isFlagged(o)))));
 }
 const isShared = (v: Verdict) => v.rung === "CT" && (v.candidates ?? []).length > 0;
 export const NO_STATE = "Which state are you in? The lists are different in each one.";
@@ -714,7 +721,7 @@ function ownWords(ctx: Ctx, details: string, v: Verdict): string {
 export function ownSentence(ctx: Ctx, extra: string): string {
   const s = extra.replace(/\s+/g, " ").trim();
   if (!s || s.length > 160 || /[<>@\d]|https?:|www\.|\.\w{2,4}\b(?=\/)/i.test(s)) return "";
-  if (/\b(?:ban\w*|illegal\w*|legal\w*|law\w*|allowed|safe\w*|fine[sd]?|poison\w*|toxic|noxious|invasive|prohibit\w*|must|required?|sue|police|cops?|court|lawyer|report\w*|spray\w*|herbicide\w*|roundup|glyphosate|chemical\w*|bleach|salt|burn\w*)\b/i.test(s)) return "";
+  if (/\b(?:ban\w*|illegal\w*|legal\w*|law\w*|allowed|safe\w*|fine[sd]?|poison\w*|toxic|noxious|invasive|prohibit\w*|must|required?|sue|police|cops?|court|lawyer|report\w*|spray\w*|herbicide\w*|roundup|glyphosate|chemical\w*|bleach|salt|burn\w*|felon\w*|crim\w*|jail\w*|prison|arrest\w*|misdemeanor)\b/i.test(s)) return "";
   if (statesIn(s).length) return "";
   // One piece of one sentence, in the same order. Words in any order once turned "I don't want them to remove it" into "I want you to remove it".
   const mine = toThem(s);
@@ -860,7 +867,7 @@ function noteTool(ctx: Ctx, input: { kind: NoteKind; plants: string[]; state: st
   wanted.forEach((n, k) => { const g = guesses[k]; if (g) ctx.says.push(wentWith(n, g)); });
   remember(ctx, vs);
   const extra = ownSentence(ctx, input.extra);
-  const note = writeNote(input.kind, used, swapPicks, input.short || SHORTER.test(lastLine(ctx)), input.friendly, extra, input.kind === "neighbor" ? used.every((v) => neighborHasIt(ctx.said, v)) : input.kind !== "nursery" || used.every((v) => whereSeen(ctx.said, v, "") === "for_sale") && !/\bthank(?:s|[- ]you)? (?:note|letter|card|message|them|her|him)\b/i.test(lastLine(ctx)));
+  const note = writeNote(input.kind, used, swapPicks, input.short || SHORTER.test(lastLine(ctx)), input.friendly, extra);
   ctx.blocks.push({ kind: "verdicts", rows: vs.map(rowOf) });
   if (!note) return reply(ctx, [...summary(vs, state), "I won't write a note about a plant I can't show on a list."], { plants: vs.map(forAI), draft: false });
   ctx.drafted = true;

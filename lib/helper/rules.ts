@@ -213,8 +213,20 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   const kind = /\b(?:hoa|board|landlord|club|school|committee|council|apartments?|property manager|association)\b/.test(m) ? "group" : /\bneighbou?r/.test(m) ? "neighbor" : "nursery";
   if (/\bone (?:sentence|line)\b|\bfor (?:the|my) (?:kids?|children|students?|class)\b/.test(m) && about.length) return void runTool(ctx, "write_note", { kind: "sentence", plants: about, state, short: true });
   const story = [m, ...spoken].join(" ").toLowerCase();
+  // The plant I just asked about, the one named after "report", or the only listed one.
+  const reportOn = (): string | undefined => {
+    if (about.length < 2) return about[0];
+    const asked = ctx.askedSeen && !plants.length ? looseplants(turns.at(-1)?.text ?? "", check)[0] : undefined;
+    const after = looseplants(/.*\breport\b(.*)$/s.exec(m)?.[1] ?? "", check)[0];
+    const listed = about.filter((p) => isFlagged(verdictOf(p, state || "CA")));
+    const same = (a: string) => about.find((p) => verdictOf(p, "CA").name === verdictOf(a, "CA").name) ?? a;
+    return asked ? same(asked) : after ? same(after) : listed.length === 1 ? listed[0] : undefined;
+  };
   const WHO = /\bwho (?:do|should|can|would) i (?:tell|call|contact|report|talk|email)\b/;
-  if ((ctx.askedSeen && !plants.length && !/\?/.test(m) && saysWhere(m)) || (/\breport\b/.test(m) && !/\breport card\b/.test(m)) || WHO.test(m) || (/\bwrite it\b/.test(m) && WHO.test(story))) return void (about.length ? runTool(ctx, "write_report", { plant: about[0], state, details: "", seen: "" }) : topic("which_plant"));
+  if ((ctx.askedSeen && !plants.length && !/\?/.test(m) && saysWhere(m)) || (/\breport\b/.test(m) && !/\breport card\b/.test(m)) || WHO.test(m) || (/\bwrite it\b/.test(m) && WHO.test(story))) {
+    const one = reportOn();
+    return void (one ? runTool(ctx, "write_report", { plant: one, state, details: "", seen: "" }) : topic(!about.length && state && WHO.test(m) ? "state_office" : "which_plant"));
+  }
   if (/\b(?:write|note|letter|email|message|draft)\b|\btell (?:them|him|her|my neighbou?r|the (?:shop|store|nursery))\b(?! apart| from)/.test(m) && !/\bmessage me\b/.test(m)) {
     return void (about.length ? runTool(ctx, "write_note", { kind, plants: about, state, short: /\bshort/.test(m), friendly: nicer || /\bnice\b/.test(m) }) : topic("which_plant"));
   }

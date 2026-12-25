@@ -42,7 +42,8 @@ export function shortReport(v: Verdict, where: string): string {
 }
 
 const KIND_LINE = "I'm not trying to cause any trouble. I just thought you'd want to know.";
-export function writeNote(kind: NoteKind, plants: Verdict[], swapsOf: (v: Verdict) => SwapPick[], short = false, friendly = false, extra = "", saw = true): Note | null {
+/** The reader may not sell it or have it, and I only have the writer's word, so no note says "I saw it at your shop" or "in your yard". */
+export function writeNote(kind: NoteKind, plants: Verdict[], swapsOf: (v: Verdict) => SwapPick[], short = false, friendly = false, extra = ""): Note | null {
   const ok = plants.filter(canBeInNote);
   if (ok.length === 0) return null;
   const names = list(ok.map(plantName));
@@ -55,7 +56,7 @@ export function writeNote(kind: NoteKind, plants: Verdict[], swapsOf: (v: Verdic
     const facts = ok.map((v) => { if (v.rung === "VAR") return `some kinds of ${v.common_name || v.name} are on a list in ${st}`; const w = chipOf(v).words.replace(/ \([^)]*\)/, ""); return `${v.common_name || v.name} is ${w.charAt(0).toLowerCase()}${w.slice(1)}`; });
     return { subject: `About ${names}`, body: `${cap(list(facts))}, so I'd pick a different plant.` };
   }
-  const subject = kind === "group" ? `About ${names}` : kind === "nursery" ? `A question about ${names}` : saw ? `About ${names} in your yard` : `About ${names}`;
+  const subject = kind === "nursery" ? `A question about ${names}` : `About ${names}`;
   if (short) {
     const why = ok.map((v) => `${cap(plantName(v))}: ${entryWords(v.top!)} (${v.top!.list_name}, ${v.top!.source_url}).`);
     const ask = kind === "group" ? "Would you think about choosing something else the next time you plant?" : kind === "nursery" ? `Would you think about not selling ${them}? Please check me on this.` : "No pressure. I thought you might want to know.";
@@ -63,14 +64,14 @@ export function writeNote(kind: NoteKind, plants: Verdict[], swapsOf: (v: Verdic
     return { subject, body: [kind === "neighbor" ? "Hi neighbor," : "Hello,", "", `I looked up ${names} for ${st}.`, ...why, "", ...(friendly ? [KIND_LINE, ""] : []), ...(extra ? [extra, ""] : []), `${ask}${native}`, "", "Thank you.", "", "(your name)"].join("\n") };
   }
   const body = kind === "nursery"
-    ? ["Hello,", "", saw ? `I saw ${names} for sale at your shop and looked ${them} up for ${st}. Here is what I found:` : `I looked up ${names} for ${st}. Here is what I found:`, ...facts, "",
-      `${saw ? "Would you" : `If you sell ${them}, would you`} think about not selling ${them}?${swaps.length ? ` ${cap(swapWords)} ${swaps.length === 1 ? "is" : "are"} native to ${st} and could take the spot.` : ""}`, "",
+    ? ["Hello,", "", `I looked up ${names} for ${st}. Here is what I found:`, ...facts, "",
+      `If you sell ${them}, would you think about not selling ${them}?${swaps.length ? ` ${cap(swapWords)} ${swaps.length === 1 ? "is" : "are"} native to ${st} and could take the spot.` : ""}`, "",
       "I may have the plant or the rule wrong, so please check the source. Thank you for reading this.", "", "(your name)"]
     : kind === "group" ? ["Hello,", "", `I looked up ${names} for ${st}. Here is what I found:`, ...facts, "",
       `Would you think about choosing something else the next time you plant?${swaps.length ? ` ${cap(swapWords)} ${swaps.length === 1 ? "is" : "are"} native to ${st}.` : ""}`, "",
       "I may have the plant or the rule wrong, so please check the source. Thank you for reading this.", "", "(your name)"]
-    : ["Hi neighbor,", "", saw ? `I was checking plants for my own yard and noticed ${names} in yours. Here is what I found for ${st}:` : `I looked up ${names} for ${st}. Here is what I found:`, ...facts, "",
-      `No pressure at all. I thought you might want to know.${swaps.length ? ` ${saw ? `If you ever swap ${them}, ${swapWords}` : cap(swapWords)} ${swaps.length === 1 ? "is" : "are"} native here.` : ""}`, "", "(your name)"];
+    : ["Hi neighbor,", "", `I looked up ${names} for ${st}. Here is what I found:`, ...facts, "",
+      `No pressure at all. I thought you might want to know.${swaps.length ? ` ${cap(swapWords)} ${swaps.length === 1 ? "is" : "are"} native here.` : ""}`, "", "(your name)"];
   if (friendly) body.splice(body.length - 1, 0, KIND_LINE, "");
   if (extra) body.splice(body.length - 1, 0, extra, "");
   return { subject, body: body.join("\n") };
