@@ -16,7 +16,7 @@ const ASKS = /^\W*(?:(?:hey|hi|so|ok|okay|and|but|um|please)\W+)*(?:do|does|did|
 const WRITE = "help|write|report|tell|fill|file|make|draft|send|let";
 /** "Can you write a report?" asks me for something. It isn't a question about the shop. */
 export const forMe = (l: string) => l.replace(new RegExp(`\\b(?:do you know|can you (?:tell|show) me|any idea|(?:i )?wanna know|i want to know) how (?:to|(?:i|we) (?:can|could|should|would|do))(?= (?:${WRITE}))`, "gi"), " please")
-  .replace(new RegExp(`\\b(?:can|could|will|would|should) (?:you|u|ya|i|we)\\b(?: please| pls| plz| just)?(?= (?:${WRITE}))`, "gi"), " please").replace(/\bhow (?:do|can|should|would) (?:i|we) (?=(?:report|tell|write))/gi, " please ").replace(/\bcan'?t believe\b/gi, " ");
+  .replace(new RegExp(`\\b(?:can|could|will|would|should) (?:you|u|ya|i|we|anyone|anybody|someone|somebody)\\b(?: please| pls| plz| just)?(?= (?:${WRITE}))`, "gi"), " please").replace(/\bhow (?:do|can|should|would) (?:i|we) (?=(?:report|tell|write))/gi, " please ").replace(/\bcan'?t believe\b/gi, " ");
 /** A question about the shop, once what they ask of me is out of the way. */
 export const asksIt = (line: string, asks: boolean) => { const l = forMe(line); return ASKS.test(l.trim()) || /\b(?:you think|any chance|do you know|does anyone|who sells|is it true|i wonder)\b/i.test(l) || (asks && l === line); };
 
@@ -37,9 +37,10 @@ const SHOP_NAME = new RegExp(`\\b(?:(?:park|road|creek|river|lake|pond|beach|can
 const OTHER_GROW = /\b(?:grow|growing|grew|plant|planted) (?!(?:in|on|at|by|all|along|over|up|near|next|behind|out|outside|wild|there|here|like|fast|through|under|around|everywhere|it|them|down|across|somewhere|into|from|every|and|beside|between|against|inside|really|right|out)\b)[a-z]/i;
 /** "A fence with a for sale sign" is about the house. */
 const SIGN = /\b(?:for sale|sold|real estate) signs?\b/gi;
+const YARD_SALE = /\b(?:yard|garage|estate|moving) sales?\b/gi;
 /** "The Costco parking lot": sold there, or growing there? I ask. */
 const LOT = new RegExp(`\\b${SHOP}(?:'?s)? parking lot\\b`, "i");
-const GUESS = /\b(?:probably|possibly|perhaps|could be|worried|bet|guess|suspect|wish|hope|any (?:shop|store|nursery|place|one|body)|anyone|anybody|(?:school|book|science|class) report|report (?:on|about) how)\b/i;
+const GUESS = /\b(?:probably|possibly|perhaps|could be|worried|bet|guess|suspect|wish|hope|any (?:shop|store|nursery|place|one|body)|anyone|anybody|(?:school|book|science|class) report(?! (?:it|this|that|them)\b)|report (?:on|about) how)\b/i;
 const GLIMPSE = /\b(?:saw|seen|spotted|found|noticed)\b/i;
 const UNSAID = /\b(?:heard|hear|rumou?r|apparently|supposedly|(?<!\b(?:sign|label|tag) )says|thinks|friend did|example|sample|just asking|pretend|pulled|removed|dug|got rid|killed|ripped|friend (?:saw|found|says?|said|told)|told me|read|video|article|documentary|youtube|tiktok|book|news|found (?:this|your|the) (?:site|app|page|chat))\b/i;
 const IT = /\b(?:it|its|it's|them|they're|that|this|those|these|some|one)\b/i;
@@ -54,14 +55,15 @@ interface Part { text: string; named: boolean; others: boolean; turn: number }
 function partsAbout(said: string, v: Verdict): Part[] {
   const out: Part[] = [];
   let before: string[] = [];
+  const turns = straight(said).split("\n").map((t) => symbolsIn(t, v.state).includes(v.usda_symbol!));
   for (const l of saidLines(said)) {
     const skip = TOOK_BACK.test(l.later) || asksIt(l.line, l.asks);
     for (const text of forMe(l.line).split(/[,;]|\bbut\b|\b(?:and|while|because|where|so)\b(?= (?:i|i'm|we|it|its|it's|they|she|he|there|theres|there's|saw|found|noticed|now|the|my|our|their)\b)/i)) {
       const here = symbolsIn(text, v.state);
       const named = here.includes(v.usda_symbol!);
-      const other = here.length > 0 ? !named : before.length > 0 && !before.includes(v.usda_symbol!) && IT.test(text);
+      const other = here.length > 0 ? !named : before.length > 0 && !before.includes(v.usda_symbol!) && (IT.test(text) || !turns[l.turn]);
       if (here.length) before = here;
-      if (!skip && !other && text.trim() && !DOUBT.test(text) && !UNSAID.test(text) && !GUESS.test(text)) out.push({ text: text.replace(SIGN, " "), named, others: named && plantsIn(text, nameCheck()).length > 1, turn: l.turn });
+      if (!skip && !other && text.trim() && !DOUBT.test(text) && !UNSAID.test(text) && !GUESS.test(text)) out.push({ text: text.replace(SIGN, " ").replace(YARD_SALE, " "), named, others: named && plantsIn(text, nameCheck()).length > 1, turn: l.turn });
     }
   }
   return out;
@@ -93,7 +95,7 @@ export interface Buttons { for_sale: string; growing: string }
 const ANSWERED = /^\W*(?:(?:yes|yeah|yep|it was|it'?s|its|i saw it|saw it|they were)\W+)*(for sale|growing)\W*$/i;
 /** For sale, growing, or "" when they never said or the signs point both ways, so I ask. `hint` is the AI's reading: it can agree with mine, never win over it. */
 export function whereSeen(said: string, v: Verdict, hint: string, answering = false, buttons: Buttons): "for_sale" | "growing" | "" {
-  const lines = said.split("\n");
+  let lines = said.split("\n");
   // Their last tap or plain answer stands until they say something new about it: "growing", then "make it shorter".
   const quiet = (l: string) => !plantsIn(l, nameCheck()).length && !saysWhere(l) && !TOOK_BACK.test(l) && !DOUBT.test(l);
   for (let n = lines.length - 1; n >= 0; n--) {
@@ -107,7 +109,10 @@ export function whereSeen(said: string, v: Verdict, hint: string, answering = fa
     if (!quiet(lines[n])) break;
   }
   if (hint !== "for_sale" && hint !== "growing") hint = "";
-  const parts = partsAbout(said, v);
+  // "Make it shorter" says nothing about where it was, so the message before it is still the newest word on that.
+  const asked = lines.length;
+  while (!answering && lines.length > 1 && quiet(lines.at(-1)!)) lines = lines.slice(0, -1);
+  const parts = partsAbout(lines.join("\n"), v);
   const read = (w: Weight, all: boolean): "for_sale" | "growing" | "" | "both" => {
     if (w.plain && !w.two) return "for_sale";
     if (w.two || (w.mixed && !hint && !answering) || (w.sale && w.grew)) return "both";
@@ -116,7 +121,7 @@ export function whereSeen(said: string, v: Verdict, hint: string, answering = fa
   };
   // The newest message says it best: "in a shop in Salem", right after I asked.
   const last = weigh(parts.filter((p) => p.turn === lines.length - 1), answering);
-  const first = answering || last.saleSaid || last.grewSaid || last.sale ? read(last, false) : "";
+  const first = answering || (lines.length < asked && last.grew) || last.saleSaid || last.grewSaid || last.sale ? read(last, false) : "";
   const found = first || read(weigh(parts, false), true);
   return found === "both" || (hint && found !== hint) ? "" : found;
 }

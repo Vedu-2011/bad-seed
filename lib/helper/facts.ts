@@ -20,6 +20,9 @@ export const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
 export const chipOf = (v: Verdict): Chip => ({ words: chipWords(v), icon: RUNG_ICON[v.rung], tone: toneOf(v) });
 export const isFlagged = (v: Verdict): boolean => FLAGGED.has(v.rung);
 
+/** The list names one kind ("Prunus cerasifera") and the name typed means the whole group ("plum"). */
+export const oneKindOnly = (v: Verdict): boolean => isFlagged(v) && v.rung !== "VAR" && !!v.top?.variety_only && !v.name.includes(" ");
+
 /** The same check the result page runs. One typed name can hold two plants ("ivy and broom"), so it can give more than one answer. */
 export function verdictsOf(names: string[], state: string): Verdict[] {
   return names.flatMap((n) => {

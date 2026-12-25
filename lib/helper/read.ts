@@ -26,10 +26,13 @@ const CODE_OF = new Map(NAMES);
 /** Codes that are also everyday words, so they only count after "in" or a comma, or as the whole message. */
 const WORDY = new Set("AL CO DE HI ID IN LA MA ME MI MO MS MT OH OK OR PA".split(" "));
 
+/** "Washington Street Nursery" is a street, and "my neighbor georgia" is a person. */
+const NOT_THE_STATE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${Object.values(STATE_NAMES).join("|")}) (?:st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|ln|lane|way|hwy|highway|parkway|pkwy|plaza|square)(?![\\p{L}\\p{N}])|(?<=(?<!\\p{L})(?:neighbou?r|friend|aunt|auntie|sister|cousin|wife|daughter|mom|grandma|miss|mrs\\.?|ms\\.?|named|called) )(?:georgia|virginia)(?!\\p{L})`, "giu");
+
 /** Every state a message names, in order. A plant name that holds a state ("Oregon grape", "Virginia creeper") doesn't count. */
 export function statesIn(text: string, check?: NameCheck): string[] {
   // The rose grower and the pear aren't cities. Kansas City is in two states.
-  let left = text.replace(/david austin|cleveland(?=\s+(?:select|pears?|flowering|callery)\b)|kansas city/gi, (m) => "_".repeat(m.length));
+  let left = text.replace(/david austin|cleveland(?=\s+(?:select|pears?|flowering|callery)\b)|kansas city/gi, (m) => "_".repeat(m.length)).replace(NOT_THE_STATE, (m) => "_".repeat(m.length));
   if (check) {
     for (const plant of namesInSentence(text, check)) {
       if (plant.includes(" ") && !CODE_OF.has(plant.toLowerCase())) left = left.replace(new RegExp(esc(plant).replace(/ /g, "\\s+"), "gi"), (m) => "_".repeat(m.length));
@@ -96,12 +99,13 @@ export function namedState(text: string, code: string, check?: NameCheck): boole
   const exact = new Set(Object.values(STATE_NAMES).map((n) => n.toLowerCase().replace(/ /g, "")));
   return words.some((_, i) => [name.length, name.length - 1].some((n) => {
     const w = words.slice(i, i + n).join("");
-    return n > 0 && w.length > 3 && !exact.has(w) && w[0] === target[0] && typos(w, target) <= (target.length > 6 ? 2 : 1);
+    return n > 0 && !NEAR_STATE.has(w) && w.length > 3 && !exact.has(w) && w[0] === target[0] && typos(w, target) <= (target.length > 6 ? 2 : 1);
   }));
 }
 
-/** Real words that are one letter off a state. */
-const NOT_STATES = /\b(?:main|indian|texan|washing)\b/gi;
+/** Real words that are a letter or two off a state. */
+const NEAR_STATE = new Set("main mains mane mine maize marine florist florists floral florid fluoride colored colorant virgin virginal vermin vermouth indian indicate indigo texan washing worming warming montage mountain manzanita george gorgeous delay".split(" "));
+const NOT_STATES = new RegExp(`\\b(?:${[...NEAR_STATE].join("|")})\\b`, "gi");
 /** For the plain rules, which have no AI to read a loose "sold in pa" or "virgina" for them. */
 export function looseStates(text: string, check?: NameCheck): string[] {
   const sure = statesIn(text, check);

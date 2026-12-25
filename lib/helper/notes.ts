@@ -3,7 +3,7 @@ import type { Verdict } from "@/lib/schema";
 import { dateWords, entryWords, isSeedOnly, quoteLead } from "@/lib/copy";
 import { rowQuoteUrl, type SwapPick } from "@/lib/actions";
 import { stateName } from "@/lib/states";
-import { cap, chipOf, isFlagged } from "./facts";
+import { cap, chipOf, isFlagged, oneKindOnly } from "./facts";
 
 export const NOTE_KINDS = ["nursery", "neighbor", "group", "sentence"] as const;
 export type NoteKind = (typeof NOTE_KINDS)[number];
@@ -13,7 +13,7 @@ const plantName = (v: Verdict): string => (v.common_name && v.common_name.toLowe
 const list = (names: string[]): string => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
 
 /** Only plants a list names can go in a note, so it never accuses anyone over a plant I couldn't find. */
-export const canBeInNote = (v: Verdict): boolean => isFlagged(v) && !!v.top && !isSeedOnly(v.top);
+export const canBeInNote = (v: Verdict): boolean => isFlagged(v) && !!v.top && !isSeedOnly(v.top) && !oneKindOnly(v);
 
 function factLines(v: Verdict): string[] {
   const top = v.top!;
@@ -57,13 +57,13 @@ export function writeNote(kind: NoteKind, plants: Verdict[], swapsOf: (v: Verdic
   const them = ok.length === 1 ? "it" : "them";
   const facts = ok.flatMap((v) => ["", ...factLines(v)]);
   if (kind === "sentence") {
-    const facts = ok.map((v) => { if (v.rung === "VAR") return `some kinds of ${v.common_name || v.name} are on a list in ${st}`; const w = chipOf(v).words.replace(/ \([^)]*\)/, ""); return `${v.common_name || v.name} is ${w.charAt(0).toLowerCase()}${w.slice(1)}`; });
+    const facts = ok.map((v) => { if (v.rung === "VAR") return `some kinds of ${v.common_name || v.name} are on a list in ${st}`; const w = v.rung === "ADV" ? chipOf(v).words : chipOf(v).words.replace(/ \([^)]*\)/, ""); return `${v.common_name || v.name} is ${w.charAt(0).toLowerCase()}${w.slice(1)}`; });
     return { subject: `About ${names}`, body: `${cap(list(facts))}, so I'd pick a different plant.` };
   }
   const subject = kind === "nursery" ? `A question about ${names}` : `About ${names}`;
   if (short) {
     const why = ok.map((v) => `${cap(plantName(v))}: ${entryWords(v.top!)} (${v.top!.list_name}, ${v.top!.source_url}).`);
-    const ask = kind === "group" ? "Would you think about choosing something else the next time you plant?" : kind === "nursery" ? `Would you think about not selling ${them}? Please check me on this.` : "No pressure. I thought you might want to know.";
+    const ask = kind === "group" ? "Would you think about choosing something else the next time you plant?" : kind === "nursery" ? `If you sell ${them}, would you think about not selling ${them}? Please check me on this.` : "No pressure. I thought you might want to know.";
     const native = swaps.length ? ` ${cap(swapWords)} ${swaps.length === 1 ? "is" : "are"} native to ${st}.` : "";
     return { subject, body: [kind === "neighbor" ? "Hi neighbor," : "Hello,", "", `I looked up ${names} for ${st}.`, ...why, "", ...(friendly ? [KIND_LINE, ""] : []), ...(extra ? [extra, ""] : []), `${ask}${native}`, "", "Thank you.", "", "(your name)"].join("\n") };
   }

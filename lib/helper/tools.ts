@@ -13,7 +13,7 @@ import { stateEnd, stateName, STATE_NAMES } from "@/lib/states";
 import { swapNoteFor } from "@/lib/swap-notes";
 import { loadIndex } from "@/lib/data";
 import { isForeign, isSpanish, namedState, plantsIn, statesIn, typos } from "./read";
-import { baseOf, cap, chipOf, cousinsOf, gapsFor, kindsOf, nativesIn, noteOf, plantsListedIn, isFlagged, nameCheck, picksFor, rowOf, statesFor, swapPicks, verdictOf, verdictsOf, type NativeKind, type StateGroup } from "./facts";
+import { baseOf, cap, chipOf, cousinsOf, gapsFor, kindsOf, nativesIn, noteOf, oneKindOnly, plantsListedIn, isFlagged, nameCheck, picksFor, rowOf, statesFor, swapPicks, verdictOf, verdictsOf, type NativeKind, type StateGroup } from "./facts";
 import { REMOVAL_LINE, siteInfo, TOPICS, type Topic } from "./info";
 import { canBeInNote, NOTE_KINDS, shortReport, writeNote, writeSighting, type NoteKind } from "./notes";
 import { ASKED_SEEN, asksIt, DOUBT, forMe, isNeighbor, saidLines, TOOK_BACK, whereSeen } from "./seen";
@@ -165,10 +165,10 @@ const YARD = /\bneighbou?r|\bgrowing (?:in|at|on|by)\b|\balready (?:have|growing
 const STERILE = /\bsterile\b|\bseedless\b|\bnon-?invasive (?:kind|type|variet|version|one)|\bcultivars?\b|\bvariet(?:y|ies)\b/i;
 const WHY = /^\W*(?:(?:but|ok|okay|and|so|wait|hm+)\W+)*why\b|\bhow come\b|\bwhat(?:'?s| is) (?:wrong|so bad|bad) (?:with|about)\b|\bwhy (?:is|are|was|were) (?:it|they|that|this|these|those)\b/i;
 /** Lines the answer always shows, whatever the AI wrote. */
-export const mustSay = (l: string): boolean => [YARD_LINE, DUTY_LINE, WHY_LINE, WHEN_LINE, LOOKS_LINE, NATIVES_LINE, NO_STATE, NOT_FOUND_LINE].includes(l) || l.startsWith(READ_AS) || l.startsWith(NO_STERILE) || l.includes(IF_KIND) || l === REMOVAL_LINE || l === BUY_LINE || l === MAYBE_BLOCKED || /^(?:Both names mean the same plant|Those are two different plants|“[^”]+” is a name for several plants)/.test(l) || l.startsWith(ANOTHER) || l.startsWith(OTHERS) || l.includes(WENT_WITH);
+export const mustSay = (l: string): boolean => [YARD_LINE, DUTY_LINE, WHY_LINE, WHEN_LINE, LOOKS_LINE, NATIVES_LINE, NO_STATE, NOT_FOUND_LINE].includes(l) || l.startsWith(READ_AS) || l.startsWith(NO_STERILE) || l.includes(IF_KIND) || l === REMOVAL_LINE || l === BUY_LINE || l === MAYBE_BLOCKED || /^(?:Both names mean the same plant|Those are two different plants|“[^”]+” is a name for several plants)/.test(l) || l.startsWith(ANOTHER) || l.startsWith(OTHERS) || l.includes(WENT_WITH) || l.includes(NOT_YET) || l.startsWith(ONLY_NAMES);
 const NO_STERILE = "I don't have an official list of sterile kinds";
 const IF_KIND = "If it's a kind of";
-const ANOTHER = "A different plant,", OTHERS = "Different plants,", WENT_WITH = "I went with the one";
+const ANOTHER = "A different plant,", OTHERS = "Different plants,", WENT_WITH = "I went with the one", NOT_YET = "can mean more than one plant, so I", ONLY_NAMES = "The list names only";
 export const NATIVES_LINE = "I can't sort by speed, sun, size or color, so check each label.";
 export const NOT_FOUND_LINE = "That only means I didn't find it, not that it's cleared.";
 
@@ -213,6 +213,7 @@ export function sentenceFor(v: Verdict): string {
   const st = stateName(v.state);
   const words = chipOf(v).words;
   const low = words.charAt(0).toLowerCase() + words.slice(1);
+  if (oneKindOnly(v)) return `Some kinds of ${plantOf(v)} are ${low.replace(/\.?$/, ".")}`;
   switch (v.rung) {
     case "BAN": case "LAW": case "ADV": return `${p} is ${low.replace(/\.?$/, ".")}`;
     case "REG": return `${p} is ${low.replace(/\.?$/, ".")}`;
@@ -236,6 +237,12 @@ export function kindsLine(v: Verdict): string {
   if (names.length === 1 && normalizeKey(names[0]) === normalizeKey(v.input_text)) return "One of them is on a list there. Pick the kind on its card.";
   return end(`Listed ones I know: ${names.length > 4 ? `${names.slice(0, 3).join(", ")} and ${names.length - 3} more` : listed(names)}`);
 }
+/** What the list really names, when they typed the name of a whole group. */
+const oneKindLine = (v: Verdict): string => (oneKindOnly(v) ? `${ONLY_NAMES} ${v.top!.listed_as ?? "one kind"}, so check the label.` : "");
+/** One-word names that shops use for many plants, though the index knows just one plant by that exact name. */
+const TOO_LOOSE = /^creepers?$/;
+const tooLoose = (typed: string): boolean => TOO_LOOSE.test(normalizeKey(typed));
+const looseLine = (v: Verdict): string => (v.usda_symbol && tooLoose(v.input_text) ? `“${cap(v.input_text)}” ${NOT_YET} read it as ${plantOf(v)} (${v.name}). Check the label.` : "");
 /** "Pampas grass" is one plant, and purple pampas grass is another. When only the second is listed here, say so. */
 export function cousinLine(v: Verdict): string {
   const names = cousinsOf(v).map((c) => `${plantOf(c)} (${c.name})`);
@@ -304,7 +311,7 @@ function sameLine(ctx: Ctx, vs: Verdict[]): string {
 
 function summary(vs: Verdict[], state: string): string[] {
   if (vs.length === 0) return [];
-  if (vs.length <= 2) return [...new Set([...vs.flatMap((v) => [sentenceFor(v), kindsLine(v)].filter(Boolean)), ...(vs.some((v) => v.rung === "NL") && !vs.some(isFlagged) ? [NOT_FOUND_LINE] : []), ...vs.map(cousinLine).filter(Boolean)])];
+  if (vs.length <= 2) return [...new Set([...vs.flatMap((v) => [sentenceFor(v), kindsLine(v), oneKindLine(v), looseLine(v)].filter(Boolean)), ...(vs.some((v) => v.rung === "NL") && !vs.some(isFlagged) ? [NOT_FOUND_LINE] : []), ...vs.map(cousinLine).filter(Boolean)])];
   const hit = vs.filter(isFlagged);
   const unsure = vs.filter((v) => v.rung === "CT");
   const named = (all: Verdict[]) => (all.length > 6 ? `${listed(all.slice(0, 5).map(plantOf))} and ${all.length - 5} more` : listed(all.map(plantOf)));
@@ -316,6 +323,7 @@ function summary(vs: Verdict[], state: string): string[] {
     // "None of them" stays glued to the line it is about.
     ...(hit.length ? [looked, came] : [`${looked} ${came}`]),
     ...(unsure.length ? [`I can't tell on ${named(unsure)}.`, ...kindsLines(unsure), PICK_LINE] : []),
+    ...vs.flatMap((v) => [oneKindLine(v), looseLine(v)]).filter(Boolean),
     ...vs.map(cousinLine).filter(Boolean).slice(0, 1),
   ];
 }
@@ -585,6 +593,52 @@ function onlyListedKind(plant: string, state: string): Verdict | null {
 /** Said whenever I picked the listed kind for them, so nobody writes to a shop about the wrong plant. */
 const wentWith = (typed: string, v: Verdict): string => `“${cap(typed)}” can mean more than one plant. ${WENT_WITH} on a list there, ${v.name}, so check the label.`;
 
+const slip = (a: string, b: string) => a === b || (a[0] === b[0] && a.length > 3 && typos(a, b) <= (b.length > 6 ? 2 : 1));
+/** Whether they typed this plant's own name somewhere, and not only a word it shares with others. */
+function namedIt(ctx: Ctx, v: Verdict): boolean {
+  const names = [ctx.said, ctx.page].flatMap((t) => t.split("\n")).flatMap((l) => plantsIn(l, nameCheck())).filter((n) => !tooLoose(n));
+  if (verdictsOf(names, v.state).some((o) => o.usda_symbol === v.usda_symbol) || names.some((n) => ownName(n, v))) return true;
+  // "Englsh ivy" is a full name with a slip in it.
+  const words = normalizeKey(ctx.said).split(" ");
+  return namesOf(v).map((n) => n.split(" ")).some((n) => n.length > 1 && words.some((_, i) => n.every((w, k) => slip(words[i + k] ?? "", w))));
+}
+const namesOf = (v: Verdict): string[] => [v.name, v.common_name ?? "", ...(loadIndex().bySymbol.get(v.usda_symbol ?? "")?.common_names ?? [])].map(normalizeKey).filter(Boolean);
+/** "Purple loosestrife" is this plant's whole name, even if a rare cousin shares it. "Bamboo" and "ivy" are no plant's whole name. */
+const ownName = (typed: string, v: Verdict): boolean => {
+  const key = normalizeKey(typed);
+  return key.includes(" ") && namesOf(v).some((n) => n === key || n === key.replace(/s$/, ""));
+};
+/** For a letter: the plant they named, or the loose name to ask about, with the listed plant it may mean. A letter never goes out on a guess. */
+function meant(ctx: Ctx, plant: string, state: string): { v: Verdict; guessed: boolean } | { loose: Verdict; typed: string; maybe: Verdict } | null {
+  const v = verdictsOf(cleanNames([plant]), state)[0];
+  if (!v) return null;
+  if (oneKindOnly(v)) {
+    const one = verdictsOf([v.top!.listed_as ?? ""], state).filter((k) => k.usda_symbol && isFlagged(k) && !oneKindOnly(k));
+    return one.length !== 1 ? null : namedIt(ctx, one[0]) ? { v: one[0], guessed: false } : { loose: v, typed: plant, maybe: one[0] };
+  }
+  if (!v.usda_symbol) {
+    const kind = onlyListedKind(plant, state);
+    return !kind ? null : namedIt(ctx, kind) ? { v: kind, guessed: true } : { loose: v, typed: plant, maybe: kind };
+  }
+  if (!isFlagged(v) || namedIt(ctx, v)) return { v, guessed: false };
+  // The AI wrote a full name, and all they typed was "bamboo" or "creeper": the last word of one of its names, or its genus.
+  const shared = new Set([normalizeKey(v.name).split(" ")[0], ...namesOf(v).slice(1).map((n) => n.split(" ").at(-1)!)]);
+  const words = normalizeKey(ctx.said).split(" ");
+  // "Ivvy" is ivy with a slip in it.
+  const typed = words.find((w) => shared.has(w) || shared.has(w.replace(/s$/, ""))) ?? [...shared].find((s) => words.some((w) => slip(w, s)));
+  const loose = typed ? verdictsOf([typed], state)[0] : undefined;
+  if (!typed || !loose || (loose.usda_symbol === v.usda_symbol && !tooLoose(typed))) return { v, guessed: false };
+  return { loose, typed, maybe: v };
+}
+/** Asks which plant, with one tap for the listed one. */
+function askWhich(ctx: Ctx, m: { loose: Verdict; typed: string; maybe: Verdict }, send: (p: string) => string): ToolResult {
+  // The Latin name reads back as its own common name, and never as the loose word again.
+  const p = plantOf(verdictsOf([m.maybe.name], m.maybe.state)[0] ?? m.maybe);
+  if (!tooLoose(m.typed)) { remember(ctx, [m.loose]); ctx.blocks.push({ kind: "verdicts", rows: [rowOf(m.loose)] }); }
+  nextStep(ctx, [{ label: `It's ${p}`, send: send(p) }]);
+  return reply(ctx, [`“${cap(m.typed)}” ${NOT_YET} can't write about it yet.`, `If it's ${p} (${m.maybe.name}), tap that. If not, type the full name from the label.`], { need: "which plant", typed: m.typed, draft: false });
+}
+
 function swapsTool(ctx: Ctx, input: { plant: string; state: string }): ToolResult {
   if (cleanNames([input.plant]).length === 0) return info(ctx, "which_plant");
   const state = pickState(ctx, input.state);
@@ -721,7 +775,7 @@ function ownWords(ctx: Ctx, details: string, v: Verdict): string {
 export function ownSentence(ctx: Ctx, extra: string): string {
   const s = extra.replace(/\s+/g, " ").trim();
   if (!s || s.length > 160 || /[<>@\d]|https?:|www\.|\.\w{2,4}\b(?=\/)/i.test(s)) return "";
-  if (/\b(?:ban\w*|illegal\w*|legal\w*|law\w*|allowed|safe\w*|fine[sd]?|poison\w*|toxic|noxious|invasive|prohibit\w*|must|required?|sue|police|cops?|court|lawyer|report\w*|spray\w*|herbicide\w*|roundup|glyphosate|chemical\w*|bleach|salt|burn\w*|felon\w*|crimes?|criminal\w*|jail\w*|prison|arrest\w*|misdemeanor)\b/i.test(s)) return "";
+  if (/\b(?:ban\w*|illegal\w*|legal\w*|law\w*|allowed|safe\w*|fine[sd]?|poison\w*|toxic|noxious|invasive|prohibit\w*|must|required?|(?:have|has|had|need|needs|got|ought|supposed|obligated|obliged|forced) to|gotta|sue|police|cops?|court|lawyer|report\w*|spray\w*|herbicide\w*|roundup|glyphosate|chemical\w*|bleach|salt|burn\w*|felon\w*|crimes?|criminal\w*|jail\w*|prison|arrest\w*|misdemeanor)\b/i.test(s)) return "";
   if (statesIn(s).length) return "";
   // One piece of one sentence, in the same order. Words in any order once turned "I don't want them to remove it" into "I want you to remove it".
   const mine = toThem(s);
@@ -730,12 +784,14 @@ export function ownSentence(ctx: Ctx, extra: string): string {
   // "I can pay for half" isn't "I can pay".
   if (from.some((l) => /^(?:for|if|but|unless|when|once|after|only|with|as long|half|part|until|before)\b/.test(` ${toThem(l.line)} `.split(` ${mine} `)[1]?.trim() ?? ""))) return "";
   if (from.length === 0 || !from.every((l) => stands(l, ""))) return "";
+  // "I think it's dying" isn't "It's dying".
+  if (from.some((l) => /\b(?:thinks?|thought|believes?|guess\w*|feels?|heard|bet|says|said|told|claims?|swears?|hopes?|wish\w*|pretty sure|not sure)\b/.test(` ${toThem(l.line)} `.split(` ${mine} `)[0]))) return "";
   // "She is" doesn't turn into "You is".
   if (/\byou (?:is|was|has|does)\b/i.test(s)) return "";
   return /[.!?]$/.test(s) ? cap(s) : `${cap(s)}.`;
 }
 /** "Don't say I'd help" */
-const LEAVE_OUT = /\b(?:do not|don'?t|never|without|no need to|rather not|instead of)\b[^,;]{0,20}\b(?:say\w*|add\w*|mention\w*|tell\w*|put\w*|includ\w*|writ\w*|offer\w*)\b/i;
+const LEAVE_OUT = /\b(?:(?:do not|don'?t|never)(?! (?:forget|hesitate)\b)|without|no need to|rather not|instead of)\b[^,;]{0,20}\b(?:say\w*|add\w*|mention\w*|tell\w*|put\w*|includ\w*|writ\w*|offer\w*)\b/i;
 /** What comes after "add that" or "tell her". The rest of what they said is for me, not for the reader. */
 const toAdd = (l: string) => toAddRaw(l.replace(/[\u2018\u2019]/g, "'"));
 const toAddRaw = (l: string) => /\b(?:add|adding|saying|telling|tell|mention|include|ask|asking|put|offer|(?:that|which|to|please|just|and|also|it|should|could|can) says?|let (?:them|him|her|my neighbou?r) know|line (?:about|that|on))\b(?! me\b)(.*)$/i.exec(l)?.[1]
@@ -779,12 +835,13 @@ function reportTool(ctx: Ctx, input: { plant: string; state: string; details: st
   if (cleanNames([input.plant]).length === 0) return info(ctx, "which_plant");
   const state = pickState(ctx, input.state);
   if (!state) return askState(ctx);
-  const kind = onlyListedKind(input.plant, state);
-  const v = kind ?? onePlant(ctx, input.plant, state);
+  const which = meant(ctx, input.plant, state);
+  const v = which ? ("v" in which ? which.v : which.maybe) : onePlant(ctx, input.plant, state);
   if (isResult(v)) return v;
-  const other = otherPlant(ctx, [v]);
+  const other = which && "loose" in which && normalizeKey(ctx.said).split(" ").some((w) => slip(w, normalizeKey(which.typed))) ? null : otherPlant(ctx, [v]);
   if (other) return other;
-  if (kind) ctx.says.push(wentWith(input.plant, kind));
+  if (which && "loose" in which) return askWhich(ctx, which, (p) => `Report ${p} in ${stateName(state)}`);
+  if (which?.guessed) ctx.says.push(wentWith(input.plant, v));
   remember(ctx, [v]);
   const where = ownWords(ctx, input.details, v);
   // Which letter to write is the person's call. The AI's own guess isn't enough.
@@ -857,10 +914,12 @@ function noteTool(ctx: Ctx, input: { kind: NoteKind; plants: string[]; state: st
   if (wanted.length === 0) return info(ctx, "which_plant");
   const state = pickState(ctx, input.state);
   if (!state) return askState(ctx);
-  const guesses = wanted.map((n) => onlyListedKind(n, state));
-  const vs = verdictsOf(wanted, state).map((v) => guesses[wanted.indexOf(v.input_text)] ?? v);
+  const read = wanted.map((n) => meant(ctx, n, state));
+  const vs = verdictsOf(wanted, state).map((v) => { const r = read[wanted.indexOf(v.input_text)]; return r ? ("v" in r ? r.v : r.loose) : v; });
   const other = otherPlant(ctx, vs);
   if (other) return other;
+  const loose = read.flatMap((r) => (r && "loose" in r ? [r] : []));
+  const canName = (v: Verdict) => canBeInNote(v) && !loose.some((l) => l.loose === v);
   // "My neighbor" gets the neighbor's note, and a shop gets the shop's.
   const to = readerOf(ctx);
   if (to && input.kind !== "sentence") input = { ...input, kind: to };
@@ -869,8 +928,12 @@ function noteTool(ctx: Ctx, input: { kind: NoteKind; plants: string[]; state: st
     const words = ctx.said.split(/[^A-Za-z']+/);
     if (words.some((w) => GROUPS.test(w)) && !words.some(isNeighbor) && !/\b(?:next door|next to (?:me|us)|behind (?:me|us)|across the (?:street|road)|upstairs|downstairs|down the (?:street|road|block))\b|\b(?:their|her|his) (?:yard|garden|house|fence|place|lawn)\b/i.test(ctx.said)) input = { ...input, kind: "group" };
   }
-  const fit = vs.filter(canBeInNote), used = fit.slice(0, NOTE_PLANTS);
-  wanted.forEach((n, k) => { const g = guesses[k]; if (g) ctx.says.push(wentWith(n, g)); });
+  const fit = vs.filter(canName), used = fit.slice(0, NOTE_PLANTS);
+  if (!fit.length && loose.length) {
+    const group = /\b(?:hoa|board|landlord|club|school|council)\b/i.exec(ctx.said)?.[0] ?? "club";
+    return askWhich(ctx, loose[0], (p) => (input.kind === "sentence" ? `Write one line about ${p}` : `Write ${input.kind === "nursery" ? "the shop" : input.kind === "neighbor" ? "my neighbor" : `my ${group}`} a note about ${p}`));
+  }
+  wanted.forEach((n, k) => { const r = read[k]; if (r && "v" in r && r.guessed) ctx.says.push(wentWith(n, r.v)); });
   remember(ctx, vs);
   const extra = ownSentence(ctx, input.extra);
   const note = writeNote(input.kind, used, swapPicks, input.short || SHORTER.test(lastLine(ctx)), input.friendly, extra);
@@ -880,9 +943,9 @@ function noteTool(ctx: Ctx, input: { kind: NoteKind; plants: string[]; state: st
   ctx.draftKind = input.kind;
   ctx.drafts.push({ kind: input.kind, plants: used });
   ctx.blocks.push({ kind: "draft", label: NOTE_LABEL[input.kind], subject: note.subject, body: note.body, email: false });
-  const left = vs.filter((v) => !canBeInNote(v));
+  const left = vs.filter((v) => !canName(v) && !loose.some((l) => l.loose === v));
   if (input.kind === "nursery" && vs.some((v) => reportDraft(v))) nextStep(ctx, [{ label: "Report it to the state instead", send: `Report ${plantOf(vs.find((v) => reportDraft(v))!)} to the state` }]);
-  return reply(ctx, [...summary(fit, state), ...(fit.length > used.length ? [`The note names the first ${used.length} of them.`] : []), ...(extra ? ["I added your line."] : []), input.kind === "sentence" ? "I wrote one line you can edit and share." : "I wrote a note you can edit and send yourself.", ...(left.length ? [`I left out ${listed(left.map(plantOf))}, because I can't show ${left.length === 1 ? "it" : "them"} on a list.`] : [])], { plants: vs.map(forAI), draft: true });
+  return reply(ctx, [...summary(fit, state), ...(fit.length > used.length ? [`The note names the first ${used.length} of them.`] : []), ...(extra ? ["I added your line."] : []), input.kind === "sentence" ? "I wrote one line you can edit and share." : "I wrote a note you can edit and send yourself.", ...loose.map((l) => `“${cap(l.typed)}” ${NOT_YET} left it out.`), ...(left.length ? [`I left out ${listed(left.map(plantOf))}, because I can't show ${left.length === 1 ? "it" : "them"} on a list.`] : [])], { plants: vs.map(forAI), draft: true });
 }
 
 /** Asks for something to plant, not for facts about it. */

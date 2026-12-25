@@ -73,7 +73,7 @@ function withFront(text: string, name: string, check: NameCheck): string {
   for (const n of [2, 1]) {
     if (at < n) continue;
     const longer = `${words.slice(at - n, at).join(" ")} ${word}`;
-    if (check.exact?.(longer) || picksFor(verdictOf(longer, "CA")).length === 1) return longer;
+    if (check.exact?.(longer) || (!words.slice(at - n, at).some((w) => PLAIN.has(w)) && picksFor(verdictOf(longer, "CA")).length === 1)) return longer;
   }
   const front = words[at - 1];
   return PLAIN.has(front) || front.length < 3 || /\d/.test(front) || statesIn(front).length || /(?:ing|ly|ed)$/.test(front) ? name : `${front} ${word}`;
@@ -210,13 +210,13 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
     return void runTool(ctx, "write_note", { kind: /\bneighbou?r/i.test(wrote.text) ? "neighbor" : "nursery", plants: nth.length ? nth : about, state, short: shorter, friendly: nicer });
   }
   if (!known && /\b(?:leaf|leaves|petals?|stems?|thorns?|berries)\b/.test(m) && !/\b(?:swap|instead|native)/.test(m)) return void topic("identify");
-  const kind = /\b(?:hoa|board|landlord|club|school|committee|council|apartments?|property manager|association)\b/.test(m) ? "group" : /\bneighbou?r/.test(m) ? "neighbor" : "nursery";
+  const kind = /\b(?:hoa|board|landlord|club|school|committee|council|apartments?|property manager|association)\b/.test(m) ? "group" : /\bneighbou?r|\bnext door\b(?! (?:shop|store|nursery|garden cent))/.test(m) ? "neighbor" : "nursery";
   if (/\bone (?:sentence|line)\b|\bfor (?:the|my) (?:kids?|children|students?|class)\b/.test(m) && about.length) return void runTool(ctx, "write_note", { kind: "sentence", plants: about, state, short: true });
   const story = [m, ...spoken].join(" ").toLowerCase();
   // The plant I just asked about, the one named after "report", or the only listed one.
   const reportOn = (): string | undefined => {
     // "Report it, it is choking the red maple" is about the plant from before.
-    if (/^\W*(?:(?:please|ok|okay|yes|can you|could you|help me|now) )*report (?:it|that|this)\b/.test(m) && plants.length) {
+    if (/^\W*(?:(?:please|ok|okay|yes|can you|could you|help me|now) )*report (?:it\b|(?:that|this)(?=\W*$|[,.;:!]|\s+(?:it|its|it's|because|cause|cuz|please|pls|to|now|for|too|before|and)\b))/.test(m) && plants.length) {
       const last = [...turns].reverse().map((t) => (t.role === "you" && normalizeKey(t.text) !== normalizeKey(m) ? looseplants(t.text, check) : [])).find((p) => p.length);
       if (last) return last.length === 1 ? last[0] : undefined;
     }
@@ -228,7 +228,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
     return asked ? same(asked) : after ? same(after) : listed.length === 1 ? listed[0] : undefined;
   };
   const WHO = /\bwho (?:do|should|can|would) i (?:tell|call|contact|report|talk|email)\b/;
-  if ((ctx.askedSeen && !plants.length && !/\?/.test(m) && saysWhere(m)) || (/\breport\b/.test(m) && !/\breport card\b|\b(?:school|book|science|class) report\b|\breport (?:on|about) how\b/.test(m)) || WHO.test(m) || (/\bwrite it\b/.test(m) && WHO.test(story))) {
+  if ((ctx.askedSeen && !plants.length && !/\?/.test(m) && saysWhere(m)) || (/\breport\b/.test(m) && !/\breport card\b|\b(?:school|book|science|class) report\b(?! (?:it|this|that|them)\b)|\breport (?:on|about) how\b/.test(m)) || WHO.test(m) || (/\bwrite it\b/.test(m) && WHO.test(story))) {
     const one = reportOn();
     return void (one ? runTool(ctx, "write_report", { plant: one, state, details: "", seen: "" }) : topic(!about.length && state && WHO.test(m) ? "state_office" : "which_plant"));
   }

@@ -15,7 +15,7 @@ const list = (...names: string[]) => ({ listState: "OR", list: names.map((name) 
 const letter = async (text: string, call: Call, more: Partial<HelpRequest> = {}) => { const d = (await run(text, [call], "", more)).blocks.find((b) => b.kind === "draft"); return d?.kind === "draft" ? d.body : ""; };
 
 describe("a note goes to the person they named", () => {
-  it.each(["write a note to my neighbor about ivy", "write a note to my neighbor about ivvy", "rosemary next door has english ivy, write her a note", "write my neighbor about the red maple and ivy"])("%s", async (q) => {
+  it.each(["write a note to my neighbor about english ivy", "write a note to my neighbor about english ivvy", "rosemary next door has english ivy, write her a note", "write my neighbor about the red maple and english ivy"])("%s", async (q) => {
     expect(await letter(q, note("neighbor"))).toMatch(/^Hi neighbor,[^]*English ivy/);
   });
   it("whatever the AI picked", async () => {
