@@ -1,0 +1,33 @@
+{
+ "measured_at_utc": "2026-12-25T15:27:16.159Z",
+ "commit": "fcd7bd8b3e23d05f1b20dea2c18dceab1364ef3d",
+ "computer": {
+  "model": "Mac16,8",
+  "chip": "Apple M4 Pro",
+  "cores": 12,
+  "load_before": 7.1,
+  "load_after": 7.1,
+  "node": "v26.3.0"
+ },
+ "paste_box_reader": {
+  "titles": 100,
+  "rounds": 20,
+  "warm_up_rounds": 3,
+  "timings": 2000,
+  "ms_per_title": {
+   "middle": 0.021,
+   "p95": 0.2
+  },
+  "usd_per_title": 0
+ },
+ "plain_claude": {
+  "titles": 230,
+  "seconds_per_title": {
+   "middle": 1.02,
+   "p95": 3.15
+  },
+  "usd_per_title": 0.0024,
+  "usd_total": 0.5512,
+  "requests_at_once": 4
+ }
+}
