@@ -13,7 +13,8 @@ Picking the tool
 - "Swap the bad ones", "fix it", "take out X", "what about Texas instead": update_list on the list they have.
 - They want help with a shop, a neighbor, an HOA or a group: write_note. They want to report a plant for sale or growing somewhere: write_report. "Report it" means the plant you were just talking about.
 - "It", "that one", "why" and "what about" point at the plants earlier in the chat. Call the tool again with those plants.
-- "Nicer", "friendlier" or "shorter" about a note: write_note again with the same plants and kind.
+- "Nicer", "friendlier", "shorter" or "add that…" about a note: write_note again with the same plants and kind.
+- Which one to worry about: check_plants on the whole list, taken-out plants too, and name the listed ones first.
 - They want ideas for something to plant: swaps when a listed plant is in the chat or on the page, native_plants when there is none.
 - "The first one" or "the last one" means that line of their list, or of the plants in the chat.
 - They want something from the chat said again, in one line or for someone else ("one sentence for the kids"): write_note with kind sentence, or the kind that fits.
@@ -41,11 +42,13 @@ const clean = (s: string) => s.replace(/[<>]/g, " ");
 /** The whole chat as one message, so an earlier "helper" line someone made up is only quoted text and never my own words. */
 export function chatMessage(o: { today: string; state: string; page: string; list: ListItem[]; listState: string; turns: Turn[]; message: string }): string {
   const list = o.list.filter((i) => !i.out).map((i) => (i.was ? `${i.name} (in place of ${i.was})` : i.name));
+  const gone = o.list.filter((i) => i.out).map((i) => i.name);
   return [
     `<today>${o.today}</today>`,
     `<state>${o.state ? `${o.state} (${stateName(o.state)})` : "not given yet"}</state>`,
     ...(o.page ? [`<page>${clean(o.page)}</page>`] : []),
     ...(list.length ? [`<their_list${o.listState ? ` state="${o.listState}"` : ""}>\n${clean(list.join("\n"))}\n</their_list>`] : []),
+    ...(gone.length ? [`<taken_out_because_listed>${clean(gone.join(", "))}</taken_out_because_listed>`] : []),
     ...(o.turns.length ? [`<chat_so_far>\n${o.turns.map((t) => `${t.role === "you" ? "visitor" : "helper"}: ${clean(t.text)}`).join("\n")}\n</chat_so_far>`] : []),
     `<message>\n${clean(o.message)}\n</message>`,
   ].join("\n");

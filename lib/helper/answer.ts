@@ -12,7 +12,7 @@ import { chatMessage, SYSTEM } from "./prompt";
 import { isForeign, onlyAState, statesIn } from "./read";
 import { answerByRules } from "./rules";
 import { DEMO_PLANTS } from "@/lib/demo-shop";
-import { LOOKS_LINE, mustSay, NATIVES_LINE, newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, runTool, TOOLS, WHY_LINE, type Ctx } from "./tools";
+import { BUY_LINE, LOOKS_LINE, mustSay, NATIVES_LINE, newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, runTool, TOOLS, WHY_LINE, type Ctx } from "./tools";
 import { LIMITS, type HelpReply, type HelpRequest, type ListItem, type Turn } from "./types";
 
 export interface Deps {
@@ -107,6 +107,7 @@ const SAID_ALREADY: [string, RegExp][] = [
   [NOT_FOUND_LINE, /only means|doesn['’]t mean/i],
   [NATIVES_LINE, /\bcan(?:['’]t|not)\b[^.]*\b(?:looks?|size|sun|colou?r|speed|shade|height)\b/i],
   [LOOKS_LINE, /\bcan(?:['’]t|not)\b[^.]*\b(?:looks?|size|sun|colou?r|speed|shade|height)\b/i],
+  [BUY_LINE, /\bstill (?:be )?(?:sell|sold|buy|bought)\b/i],
   [WHY_LINE, /\b(?:data|cards?|lists?|sources?)\b[^.]*\b(?:doesn['’]t|don['’]t|not)\b[^.]*\b(?:why|reasons?)\b|\bdon['’]t (?:have|know) (?:the reason|why)\b/i],
 ];
 /** The code's own plain answer when the AI's words didn't hold up, or the checked words plus the lines that must never be left out. */

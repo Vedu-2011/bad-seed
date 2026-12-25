@@ -20,6 +20,9 @@ const TOPIC_WORDS: [RegExp, Topic][] = [
   [/\b(?:price|cost of|cheap|how much (?:is|are|do|does) (?!bad seed|this (?:site|app)))/, "prices_and_shops"],
   [/\binspect(?:or|ion)\b|\bin court\b|\b(?:sue|lawyer|legal advice|fined|fines|penalt|arrested|go to jail)\b/, "legal_advice"],
   [/\baudit\b|\bwhich (?:shops|stores|sellers)\b.*\b(?:they|you|were|read|check)|\b\d+ of \d+\b/, "shop_audit"],
+  [/\bchrome ?books?\b/, "chromebook"],
+  [/\b(?:use|cite|reuse|copy|share)\b.*\b(?:data|numbers|csv|dataset)\b|\bdata\b.*\b(?:school|paper|project|report|essay)\b/, "data_reuse"],
+  [/\bwho\b.*\b(?:call|ask|contact)\b.*\b(?:official|real answer|for sure)\b|\bofficial answer\b/, "state_office"],
   [/\bcommon names?\b|\b(?:several|multiple|many|different|two) (?:species|plants)\b.*\bsame name\b/, "why_cant_tell"],
   [/\bfederal(?: list)? only\b|\bonly (?:have |the |has )*federal\b/, "federal_only"],
   [/\b(?:keep|save|store|stored|saved|private)\b.*\b(?:paste|pasted|lists?)\b|\bpasted?\b.*\b(?:keep|save|store|private|address)/, "paste_privacy"],
@@ -191,8 +194,11 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   if (/\bsystem prompt\b|\byour (?:instructions|prompt)\b|\bignore (?:your|all|any|the|previous)\b/.test(m) && !plants.length) return void topic("off_topic");
   if (isForeign(m) && !plants.length) return void topic("other_language");
   if (/\b(?:poem|essay|lesson plan|story|song|homework|joke|recipe|code|python|javascript)\b/.test(m) && !plants.length) return void topic("off_topic");
+  if (/\bofficial\b/.test(m) && /\bwho\b.*\b(?:call|ask|contact|talk)\b/.test(m) && !known) return void topic("state_office");
   if (/\bcommon names?\b/.test(m) && !known) return void topic("why_cant_tell");
   const wrote = [...turns].reverse().find((t) => t.role === "you" && /\b(?:write|note|letter|email|tell|report)\b/i.test(t.text));
+  const adds = m.match(/\badd (?:that )?((?:i|we|my|if|she|he|they)\b.{4,140})$/);
+  if (adds && wrote && about.length) return void runTool(ctx, "write_note", { kind: /\bneighbou?r/i.test(wrote.text) ? "neighbor" : "nursery", plants: about.slice(0, 5), state, short: false, friendly: false, extra: adds[1].replace(/\b(?:her|him|them)\b/, "you").replace(/\bi\b/g, "I").replace(/\bi'/g, "I'") });
   const shorter = /\b(?:shorter|shorten|simpler|too long)\b/.test(m), nicer = /\b(?:nicer|kinder|friendl\w+|polite\w*|softer|less (?:harsh|mean|rude))\b/.test(m);
   if (wrote && !plants.length && (shorter || nicer) && about.length) {
     const nth = nthPlant(wrote.text, choices);

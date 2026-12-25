@@ -11,6 +11,8 @@ const ALSO: Record<string, string> = {
   austin: "TX", houston: "TX", dallas: "TX", "san antonio": "TX", seattle: "WA", tacoma: "WA", spokane: "WA", eugene: "OR", chicago: "IL", boston: "MA", denver: "CO", phoenix: "AZ", tucson: "AZ",
   "las vegas": "NV", miami: "FL", tampa: "FL", orlando: "FL", atlanta: "GA", charlotte: "NC", raleigh: "NC", nashville: "TN", memphis: "TN", detroit: "MI", minneapolis: "MN", milwaukee: "WI",
   baltimore: "MD", "salt lake city": "UT", boise: "ID", honolulu: "HI", anchorage: "AK", "new orleans": "LA", cleveland: "OH", cincinnati: "OH", omaha: "NE", tulsa: "OK", albuquerque: "NM",
+  knoxville: "TN", chattanooga: "TN", "fort collins": "CO", "colorado springs": "CO", "fort worth": "TX", "el paso": "TX", "st louis": "MO", "st. louis": "MO", "des moines": "IA", "grand rapids": "MI", "ann arbor": "MI",
+  asheville: "NC", tallahassee: "FL", "baton rouge": "LA", "little rock": "AR", louisville: "KY", indianapolis: "IN", "st paul": "MN", "st. paul": "MN", syracuse: "NY", "sioux falls": "SD", missoula: "MT", bozeman: "MT", wichita: "KS",
   minn: "MN", wisc: "WI",
 };
 const NAMES: [string, string][] = [...Object.entries(STATE_NAMES).map(([c, n]): [string, string] => [n.toLowerCase(), c]), ...Object.entries(ALSO)]

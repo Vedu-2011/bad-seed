@@ -6,13 +6,16 @@ import shopTitles from "@/public/benchmark/shop-titles.json";
 import { AUDIT } from "@/lib/audit";
 import { DEMO_PLANTS } from "@/lib/demo-shop";
 import { formatAsOf } from "@/lib/copy";
+import { officeFor } from "@/lib/offices";
 import { gapsFor } from "./facts";
 import { LIMITS } from "./types";
+
+export const REMOVAL_LINE = "I don't give advice on removing or killing plants.";
 
 export const TOPICS = [
   "how_it_decides", "word_meanings", "accuracy", "states_and_lists", "missing_lists", "privacy", "extension", "cost", "who_made_it", "this_chat",
   "extension_reads", "extension_safe", "extension_phone", "demo_shop", "what_is_this", "why_cant_tell", "where_ai_is_used", "two_states", "list_dates", "bulk_or_api", "compare_chatbots",
-  "poison", "plant_care", "identify", "get_banned_plant", "table_or_print", "sources_on_cards", "removal", "prices_and_shops", "photos", "legal_advice", "which_plant", "other_language", "off_topic", "greeting", "shop_audit", "federal_only", "paste_privacy",
+  "poison", "plant_care", "identify", "get_banned_plant", "table_or_print", "sources_on_cards", "removal", "prices_and_shops", "photos", "legal_advice", "which_plant", "other_language", "off_topic", "greeting", "shop_audit", "federal_only", "paste_privacy", "data_reuse", "state_office", "chromebook",
 ] as const;
 export type Topic = (typeof TOPICS)[number];
 export interface Info { say: string[]; links: { label: string; href: string }[] }
@@ -80,6 +83,22 @@ export function siteInfo(topic: Topic, state: string): Info {
       return {
         say: [`${AUDIT.found} of ${AUDIT.of} listings left open a state that bans selling the plant.`, AUDIT.openMeans, `That's ${AUDIT.source}, on ${formatAsOf(AUDIT.readDate)}.`, "I placed no order, and I don't name the shops."],
         links: [{ label: "The shop audit", href: "/audit" }],
+      };
+    case "data_reuse":
+      return {
+        say: ["You don't pay anything.", "The data files on my data page are free to use if you give credit (CC BY 4.0).", "For one plant, the card links to the list itself, so you can name that as your source too."],
+        links: [{ label: "The data files", href: "/data" }],
+      };
+    case "state_office": {
+      const office = officeFor(state);
+      return office
+        ? { say: [`For the official answer, ask the ${office.name.replace(/^the /i, "")}.`, "Each plant's card also links to the list itself."], links: [{ label: office.name, href: office.page }] }
+        : { say: [state ? `I don't have a state office on file for ${stateName(state)}.` : "Tell me your state and I'll look for its office.", "Your local extension office can point you to the right person, and each plant's card links to the official list itself."], links: [OUTSIDE.extension] };
+    }
+    case "chromebook":
+      return {
+        say: ["A Chromebook runs Chrome, so the same steps should work, but I haven't tried one.", "Unzip the file, open chrome://extensions, turn on Developer mode, press “Load unpacked” and choose that folder.", "If a school runs your Chromebook, it may block that. You can paste your plants here instead."],
+        links: [{ label: "Get the extension", href: "/extension" }, { label: "Paste a list", href: "/#my-list" }],
       };
     case "federal_only":
       return {
@@ -151,7 +170,7 @@ export function siteInfo(topic: Topic, state: string): Info {
     case "cost":
       return { say: ["Bad Seed is free, the site and the extension."], links: [{ label: "Get the extension", href: "/extension" }] };
     case "who_made_it":
-      return { say: ["Vedhanth built Bad Seed for CrackleHacks, a high school hackathon that runs December 20 to 30, 2026."], links: [{ label: "How it works", href: "/method" }] };
+      return { say: ["Vedhanth built Bad Seed for CrackleHacks, a high school hackathon that runs December 20 to 30, 2026.", "It isn't a government site, so open the source link on a card for the official list."], links: [{ label: "How it works", href: "/method" }] };
     case "this_chat":
       return {
         say: ["I'm AI plus rules, not a person.", "The AI reads your question and helps write the reply.", "The answers on the cards come from my rules and the lists.", "The AI can be wrong, so open the source link before you act."],
@@ -186,7 +205,7 @@ export function siteInfo(topic: Topic, state: string): Info {
       };
     case "removal":
       return {
-        say: ["I don't give advice on removing or killing plants.", "Your local extension office can tell you what works where you live.", "I can check the plant or find a native one to put there next."],
+        say: [REMOVAL_LINE, "Your local extension office can tell you what works where you live.", "I can check the plant or find a native one to put there next."],
         links: [OUTSIDE.extension],
       };
     case "prices_and_shops":

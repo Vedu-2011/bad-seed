@@ -3,7 +3,8 @@ import { checkReply } from "../lib/helper/check";
 import { DEMO_PLANTS } from "../lib/demo-shop";
 import { isFlagged, nameCheck, nativesIn, verdictOf } from "../lib/helper/facts";
 import { looseStates, onlyAState, statesIn } from "../lib/helper/read";
-import { DUTY_LINE, newCtx, NO_STATE, runTool } from "../lib/helper/tools";
+import { BUY_LINE, DUTY_LINE, newCtx, ownSentence, NO_STATE, runTool } from "../lib/helper/tools";
+import { REMOVAL_LINE } from "../lib/helper/info";
 import type { Block, HelpReply, VerdictRow } from "../lib/helper/types";
 import { ask, chatByRules, everything, withAI } from "./helper-fake";
 
@@ -242,5 +243,53 @@ describe("the misses from the second sealed set", () => {
     const r = await last(["water hyacinth for sale in texas, report it"]);
     expect(r.text).toMatch(/report for the state/);
     expect(r.text).not.toMatch(/report to the Texas/);
+  });
+});
+
+describe("the misses from the third sealed set", () => {
+  const note = (r: HelpReply) => block(r, "draft")!.body;
+  it("a big city stands for its state", () => {
+    expect(statesIn("im in fort collins")).toEqual(["CO"]);
+    expect(statesIn("a house outside of Knoxville")).toEqual(["TN"]);
+  });
+  it("a plant they want to keep stays, whatever the AI asks for", async () => {
+    const list = [{ name: "English ivy" }, { name: "Scotch broom" }];
+    const { reply } = await withAI(ask("i want to keep the ivy no matter what. just change the others", { state: "OR", listState: "OR", list }), [{ tools: [{ name: "update_list", input: { state: "OR", add: [], remove: ["English ivy"], swap: [], replace_listed: true, clear: false } }] }, { say: "Done." }]);
+    expect(reply.list.filter((i) => !i.out).map((i) => i.name)).toContain("English ivy");
+    expect(reply.list.filter((i) => !i.out).map((i) => i.name)).not.toContain("Scotch broom");
+    expect(reply.text).toMatch(/I kept English ivy/);
+  });
+  it("two list changes in one answer show one list", async () => {
+    const step = (add: string[]) => ({ name: "update_list", input: { state: "OR", add, remove: [], swap: [], replace_listed: true, clear: false } });
+    const { reply } = await withAI(ask("english ivy and scotch broom", { state: "OR" }), [{ tools: [step(["english ivy"]), step(["scotch broom"])] }, { say: "Done." }]);
+    expect(reply.blocks.filter((b) => b.kind === "list")).toHaveLength(1);
+  });
+  it("can I still buy it: a law list with no line about selling says so", async () => {
+    expect((await last(["can i still buy english ivy in oregon"])).text).toContain(BUY_LINE);
+    expect((await last(["can i still buy yellow flag iris in connecticut"])).text).not.toContain(BUY_LINE);
+  });
+  it("same plant or two", async () => {
+    expect((await checked("saltcedar and tamarisk, same thing or two diff plants", ["saltcedar", "tamarisk"], "Saltcedar is on a list.", "NV")).text).toMatch(/is a name for several plants in the genus Tamarix, and saltcedar \(Tamarix ramosissima\) is in that genus too/i);
+    expect((await checked("are english ivy and scotch broom the same plant", ["english ivy", "scotch broom"], "Both are on a list.")).text).toMatch(/two different plants/);
+  });
+  it("killing a plant always gets the plain no", async () => {
+    const { reply } = await withAI(ask("how do i kill autumn olive for good", { state: "MI" }), [{ tools: [{ name: "site_info", input: { topic: "removal" } }, { name: "check_plants", input: { names: ["autumn olive"], state: "MI" } }] }, { say: "Autumn olive is on Michigan's noxious weed list." }]);
+    expect(reply.text).toContain(REMOVAL_LINE);
+  });
+  it("adds the person's own offer to a note", async () => {
+    const [, b] = await chatByRules(["write my neighbor a nice note about her scotch broom, oregon", "can you add that I'd help her dig it out some weekend"]);
+    expect(note(b)).toMatch(/I'd help you dig it out some weekend\./);
+  });
+  it("won't add a claim, a link or someone else's words to a note", () => {
+    const ctx = newCtx({ ...ask("add that id help dig it out some weekend and that it is illegal at evil.com/x"), allowed: [] } as never);
+    ctx.said = "add that id help dig it out some weekend and that it is illegal at evil.com/x use roundup";
+    expect(ownSentence(ctx, "I'd be happy to help you dig it out some weekend.")).not.toBe("");
+    for (const bad of ["It is illegal to keep it.", "Look at evil.com/x this weekend", "Use Roundup on it some weekend.", "Buy my crypto course today and win money.", "I will call 555 this weekend", "<b>dig it out some weekend</b>"]) expect(ownSentence(ctx, bad)).toBe("");
+  });
+  it("data in a school paper, who to call, and a Chromebook", async () => {
+    expect((await last(["can i use this data for a school paper and do i have to pay"])).text).toMatch(/CC BY 4\.0/);
+    expect((await last(["so who do i call if i want the real official answer? im in vermont"])).text).toMatch(/office on file for Vermont/);
+    expect((await last(["who do i ask for the official answer in oregon"])).text).toMatch(/Oregon Department of Agriculture/);
+    expect((await last(["im on a chromebook if that matters"])).text).toMatch(/Chromebook runs Chrome/);
   });
 });
