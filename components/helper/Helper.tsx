@@ -1,5 +1,6 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useRef, useState, type ComponentType } from "react";
 import type { PanelProps } from "./Panel";
 import { arrive, EMPTY, pageOf, recall, remember, type Memory } from "./memory";
 import s from "./helper.module.css";
@@ -16,6 +17,13 @@ function covers(el: HTMLElement | null, root: HTMLElement): boolean {
   });
 }
 
+/** Says which page this is, now and after every link inside the site (those don't load the chat again). */
+function Where({ onPage }: { onPage: (page: string) => void }) {
+  const path = usePathname(), query = useSearchParams();
+  useEffect(() => onPage(pageOf(window.location)), [path, query, onPage]);
+  return null;
+}
+
 /** The round button at the bottom of every page. The chat itself is only downloaded when it is pressed. */
 export function Helper() {
   const [mem, setMem] = useState<Memory>(EMPTY);
@@ -28,6 +36,7 @@ export function Helper() {
   const button = useRef<HTMLButtonElement>(null);
   const bubble = useRef<HTMLDivElement>(null);
   const pressed = useRef(false);
+  const started = useRef(false);
 
   const change = useCallback((next: (m: Memory) => Memory) => setMem((m) => { const n = next(m); remember(n); return n; }), []);
   const load = useCallback(() => {
@@ -36,16 +45,21 @@ export function Helper() {
   }, []);
 
   // What this tab remembers can only be read in the browser, after the page is up.
-  useEffect(() => {
-    const at = pageOf(window.location);
-    const m = arrive(recall(), at);
-    setMem(m);
+  const onPage = useCallback((at: string) => {
+    const saved = started.current ? null : recall();
+    started.current = true;
+    change((m) => arrive(saved ?? m, at));
     setPage(at);
-    if (m.open) load();
+    if (saved?.open) load();
+  }, [load, change]);
+  const here = page !== "";
+  useEffect(() => {
+    if (!here) return;
+    const m = recall();
     if (m.open || m.quiet) return;
     const t = setTimeout(() => setHello(true), 1000);
     return () => clearTimeout(t);
-  }, [load]);
+  }, [here]);
 
   useEffect(() => {
     if (!page || mem.open) return;
@@ -67,9 +81,11 @@ export function Helper() {
     requestAnimationFrame(() => button.current?.focus());
   }, [change]);
 
-  if (!page) return null;
+  const where = <Suspense fallback={null}><Where onPage={onPage} /></Suspense>;
+  if (!page) return where;
   const showing = mem.open && Panel;
   return (
+    <>{where}
     <div ref={root} className={`${s.root} ${page.startsWith("/demo-shop") ? s.left : ""}`}>
       {Panel && <Panel mem={mem} change={change} close={close} page={page} focusFirst={pressed.current} />}
       {!mem.open && hello && (
@@ -83,7 +99,7 @@ export function Helper() {
         aria-label={showing ? "Close the plant chat" : "Open the plant chat"} aria-expanded={!!showing} onClick={showing ? close : open}>
         {showing ? <X /> : <Bubble />}
       </button>
-    </div>
+    </div></>
   );
 }
 

@@ -19,8 +19,8 @@ export interface Deps {
   client: Client | null;
   model: Model;
   gate: Gate;
-  /** Set when this visitor can't use the AI now: over a limit, no key, no counter. */
-  off?: Code;
+  /** Asked once, right before the AI would be: why this visitor can't use it now (over a limit, no key, no counter), or null. This is what counts the question. */
+  off: () => Promise<Code | null>;
   now?: () => number;
   /** Gets reason codes only, never anyone's words. */
   log?: (codes: string[]) => void;
@@ -161,7 +161,8 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   const asked = [...past].reverse().find((t) => t.role === "me")?.text ?? "";
   const only = onlyAState(message, check, asked.includes(NO_STATE));
   const before = [...past].reverse().find((t) => t.role === "you")?.text ?? "";
-  if (only && before && asked.includes(NO_STATE)) message = `${before}${before.includes("\n") ? "\n" : " "}(in ${stateName(only)})`;
+  const joined = !!only && !!before && asked.includes(NO_STATE);
+  if (joined) message = `${before}${before.includes("\n") ? "\n" : " "}(in ${stateName(only)})`;
 
   const spoken = [...past.filter((t) => t.role === "you").map((t) => t.text), message];
   const here = only ? [only] : statesIn(message, check);
@@ -181,11 +182,13 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   const plain = (text: string) => ({ ...finish(start(), text, "code"), memo: "" });
 
   if (!message) return plain("Type a plant and your state, and I'll check it.");
-  if (message.length > LIMITS.message) {
+  // The state I put behind their question doesn't count against them.
+  if (message.length > LIMITS.message + (joined ? 40 : 0)) {
     if (!message.includes("\n")) return plain(`That's a lot for me to read at once. Keep it under ${LIMITS.message} characters, or paste your plants one on each line.`);
     return byRules();
   }
-  if (deps.off || !deps.client) { log([deps.off ?? "no_key"]); return byRules(deps.off ?? "no_key"); }
+  const off = (await deps.off()) ?? (deps.client ? null : "no_key");
+  if (off || !deps.client) { log([off ?? "no_key"]); return byRules(off ?? "no_key"); }
 
   try {
     const ctx = start();
@@ -198,7 +201,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
     let raw = "";
     for (let round = 1; round <= MAX_ROUNDS; round++) {
       const last = round === MAX_ROUNDS;
-      const res = await callAI(deps.client, deps.gate, deps.model, { ...base, tool_choice: last ? { type: "none" } : { type: round === 1 && m.forceTool ? "any" : "auto" } }, MAX_MS - (now() - started));
+      const res = await callAI(deps.client, deps.gate, deps.model, { ...base, tool_choice: last ? { type: "none" } : { type: round === 1 && m.forceTool ? "any" : "auto" } }, () => MAX_MS - (now() - started));
       if (res.stop_reason === "end_turn") { raw = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n"); break; }
       if (res.stop_reason !== "tool_use" || last) throw new AiOff("ai_stop");
       const calls = res.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use").slice(0, 6);

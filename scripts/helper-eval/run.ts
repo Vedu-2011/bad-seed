@@ -43,7 +43,7 @@ async function one(chat: Chat) {
       return m;
     } };
     const t = Date.now();
-    const r: HelpReply = await answer({ turns: turns.slice(-8), state, page: chat.page ?? "/", list, listState }, { client: timed, model, gate, off: client ? undefined : "no_key", log: (c) => codes.push(...c) });
+    const r: HelpReply = await answer({ turns: turns.slice(-8), state, page: chat.page ?? "/", list, listState }, { client: timed, model, gate, off: async () => (client ? null : "no_key"), log: (c) => codes.push(...c) });
     state = r.state; list = r.list; listState = r.listState;
     turns.push({ role: "me", text: r.text + r.memo });
     steps.push({ visitor: text, reply: r.text, notice: r.notice, cards: r.blocks, ms: Date.now() - t, micros, mode: r.mode, codes, tools });

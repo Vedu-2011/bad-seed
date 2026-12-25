@@ -27,15 +27,18 @@ export function realCost(u: Anthropic.Usage, model: Model): number {
   return Math.ceil(u.input_tokens * m.input + (u.cache_creation_input_tokens ?? 0) * m.write + (u.cache_read_input_tokens ?? 0) * m.read + u.output_tokens * m.output);
 }
 
-export async function callAI(client: Client, gate: Gate, model: Model, params: Params, msLeft: number): Promise<Anthropic.Message> {
-  if (msLeft < 1_000) throw new AiOff("ai_slow");
+export async function callAI(client: Client, gate: Gate, model: Model, params: Params, msLeft: () => number): Promise<Anthropic.Message> {
+  if (msLeft() < 1_000) throw new AiOff("ai_slow");
   const held = worstCost(params, model);
   const at = Date.now();
   const stop = await gate.reserve(held, at);
   if (stop) throw new AiOff(stop);
+  // Holding the money takes time too, so the AI only gets what is left after it.
+  const ms = msLeft();
+  if (ms < 1_000) { await gate.settle(held, 0, at); throw new AiOff("ai_slow"); }
   let message: Anthropic.Message;
   try {
-    message = await client.create(params, { timeout: msLeft });
+    message = await client.create(params, { timeout: ms, signal: AbortSignal.timeout(ms) });
   } catch (e) {
     // I can't know what a failed call cost, so the whole amount stays counted.
     throw new AiOff(e instanceof Error && /timeout|timed out|abort/i.test(`${e.name} ${e.message}`) ? "ai_slow" : "ai_down");

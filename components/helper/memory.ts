@@ -2,7 +2,7 @@
 import { LIMITS, type Block, type HelpReply, type HelpRequest, type ListItem, type Pick, type Turn } from "@/lib/helper/types";
 
 export interface Item { id: number; role: "you" | "me"; text: string; blocks?: Block[]; memo?: string; notice?: string }
-export interface Memory { open: boolean; quiet: boolean; state: string; list: ListItem[]; listState: string; items: Item[] }
+export interface Memory { open: boolean; quiet: boolean; state: string; list: ListItem[]; listState: string; items: Item[]; at?: string }
 
 const KEY = "bad-seed-chat";
 const KEEP = 40; // messages kept on screen
@@ -25,9 +25,10 @@ export const pageOf = (at: { pathname: string; search: string }): string => (at.
 /** On a result page that didn't come from this chat, "my list" means the page's list, so the chat's older one is let go. */
 export function arrive(m: Memory, page: string): Memory {
   if (!page.startsWith("/result?")) return m;
+  if (m.at === page) return m; // the same page again (a reload): what was changed here since then stays
   const given = m.items.some((i) => i.blocks?.some((b) => b.kind === "list" && b.href === page));
   const state = (new URLSearchParams(page.slice(8)).get("state") ?? "").toUpperCase();
-  return given ? m : { ...m, list: [], listState: "", state: /^[A-Z]{2}$/.test(state) ? state : m.state };
+  return given ? { ...m, at: page } : { ...m, at: page, list: [], listState: "", state: /^[A-Z]{2}$/.test(state) ? state : m.state };
 }
 
 const bytes = (v: unknown): number => new TextEncoder().encode(JSON.stringify(v)).length;

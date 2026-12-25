@@ -196,21 +196,21 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   if (/\bcommon names?\b/.test(m) && !known) return void topic("why_cant_tell");
   const wrote = [...turns].reverse().find((t) => t.role === "you" && /\b(?:write|note|letter|email|tell|report)\b/i.test(t.text));
   const adds = m.match(/\badd (?:that )?((?:i|we|my|if|she|he|they)\b.{4,140})$/);
-  if (adds && wrote && about.length) return void runTool(ctx, "write_note", { kind: /\bneighbou?r/i.test(wrote.text) ? "neighbor" : "nursery", plants: about.slice(0, 5), state, short: false, friendly: false, extra: adds[1].replace(/\b(?:her|him|them)\b/, "you").replace(/\bi\b/g, "I").replace(/\bi'/g, "I'") });
+  if (adds && wrote && about.length) return void runTool(ctx, "write_note", { kind: /\bneighbou?r/i.test(wrote.text) ? "neighbor" : "nursery", plants: about, state, short: false, friendly: false, extra: adds[1].replace(/\b(?:her|him|them)\b/, "you").replace(/\bi\b/g, "I").replace(/\bi'/g, "I'") });
   const shorter = /\b(?:shorter|shorten|simpler|too long)\b/.test(m), nicer = /\b(?:nicer|kinder|friendl\w+|polite\w*|softer|less (?:harsh|mean|rude))\b/.test(m);
   if (wrote && !plants.length && (shorter || nicer) && about.length) {
     const nth = nthPlant(wrote.text, choices);
     if (/\breport\b/i.test(wrote.text)) return void runTool(ctx, "write_report", { plant: (nth.length ? nth : about)[0], state, details: "", seen: GROWING.test(wrote.text.toLowerCase()) && !SELLING.test(wrote.text.toLowerCase()) ? "growing" : "for_sale", short: true });
-    return void runTool(ctx, "write_note", { kind: /\bneighbou?r/i.test(wrote.text) ? "neighbor" : "nursery", plants: nth.length ? nth : about.slice(0, 5), state, short: shorter, friendly: nicer });
+    return void runTool(ctx, "write_note", { kind: /\bneighbou?r/i.test(wrote.text) ? "neighbor" : "nursery", plants: nth.length ? nth : about, state, short: shorter, friendly: nicer });
   }
   if (!known && /\b(?:leaf|leaves|petals?|stems?|thorns?|berries)\b/.test(m) && !/\b(?:swap|instead|native)/.test(m)) return void topic("identify");
   const kind = /\b(?:hoa|board|landlord|club|school|committee|council|apartments?|property manager|association)\b/.test(m) ? "group" : /\bneighbou?r/.test(m) ? "neighbor" : "nursery";
-  if (/\bone (?:sentence|line)\b|\bfor (?:the|my) (?:kids?|children|students?|class)\b/.test(m) && about.length) return void runTool(ctx, "write_note", { kind: "sentence", plants: about.slice(0, 5), state, short: true });
+  if (/\bone (?:sentence|line)\b|\bfor (?:the|my) (?:kids?|children|students?|class)\b/.test(m) && about.length) return void runTool(ctx, "write_note", { kind: "sentence", plants: about, state, short: true });
   const story = [m, ...spoken].join(" ").toLowerCase();
   const WHO = /\bwho (?:do|should|can|would) i (?:tell|call|contact|report|talk|email)\b/;
   if ((/\breport\b/.test(m) && !/\breport card\b/.test(m)) || WHO.test(m) || (/\bwrite it\b/.test(m) && WHO.test(story))) return void (about.length ? runTool(ctx, "write_report", { plant: about[0], state, details: "", seen: GROWING.test(story) && !SELLING.test(story) ? "growing" : "for_sale" }) : topic("which_plant"));
   if (/\b(?:write|note|letter|email|message|draft)\b|\btell (?:them|him|her|my neighbou?r|the (?:shop|store|nursery))\b(?! apart| from)/.test(m) && !/\bmessage me\b/.test(m)) {
-    return void (about.length ? runTool(ctx, "write_note", { kind, plants: about.slice(0, 5), state, short: /\bshort/.test(m), friendly: nicer || /\bnice\b/.test(m) }) : topic("which_plant"));
+    return void (about.length ? runTool(ctx, "write_note", { kind, plants: about, state, short: /\bshort/.test(m), friendly: nicer || /\bnice\b/.test(m) }) : topic("which_plant"));
   }
   if (/\b(?:which|what|how many|other|any|all|every) (?:other )?states?\b|\bwhere (?:is|are|else)\b|\banywhere\b|\bstates? (?:ban|list)/.test(m) && about.length) return void runTool(ctx, "states_for", { plant: about[0] });
   if (/\b(?:take|get|leave) (?:\S+ ){0,4}(?:out|off)\b|\b(?:remove|drop|delete|without)\b/.test(m) && hasList && !/\byard\b/.test(m)) {
@@ -241,7 +241,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   }
   // "what can I do about it": the step I can do is the note.
   if (/\bwhat (?:can|do|should|could) i do\b/.test(m) && !plants.length && state && about.some((p) => isFlagged(verdictOf(p, state))) && /\bneighbou?r|\bhoa\b|\bshops?\b|\bnursery\b|\bstore\b/.test(story)) {
-    return void runTool(ctx, "write_note", { kind: /\bneighbou?r/.test(story) ? "neighbor" : /\bhoa\b/.test(story) ? "group" : "nursery", plants: about.slice(0, 5), state, short: false, friendly: false });
+    return void runTool(ctx, "write_note", { kind: /\bneighbou?r/.test(story) ? "neighbor" : /\bhoa\b/.test(story) ? "group" : "nursery", plants: about, state, short: false, friendly: false });
   }
   // Nothing listed to swap out: just native plants for the state.
   const flagged = state ? about.some((p) => isFlagged(verdictOf(p, state))) : false;

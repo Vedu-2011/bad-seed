@@ -31,9 +31,8 @@ export async function POST(req: Request): Promise<Response> {
   try {
     const key = (process.env.ANTHROPIC_API_KEY ?? "").trim();
     const store = await storeFor().catch(() => null);
-    const off = await whyOff(key, store, req.headers);
     return json(await answer(read.value, {
-      client: off ? null : clientFor(key), model: modelFrom(process.env.HELPER_MODEL), off: off ?? undefined, log,
+      client: key ? clientFor(key) : null, model: modelFrom(process.env.HELPER_MODEL), off: () => whyOff(key, store, req.headers), log,
       gate: { reserve: (m, at) => (store ? reserve(store, m, at) : Promise.resolve("store" as const)), settle: async (h, u, at) => { if (store) await settle(store, h, u, at); } },
     }));
   } catch {

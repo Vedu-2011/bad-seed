@@ -375,22 +375,30 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   // A new state has its own lists and its own natives, so start again from the plants the person typed.
   let items: ListItem[] = input.clear ? [] : moved ? ctx.list.map((i) => ({ name: i.was ?? i.name })) : ctx.list.map((i) => ({ ...i }));
   const symbolOf = (n: string) => verdictsOf([n], state)[0]?.usda_symbol ?? null;
-  const same = (item: ListItem, n: string) => {
-    const [a, b] = [normalizeKey(item.name), normalizeKey(n)];
-    if (!b) return false;
-    return a === b || ` ${a} `.includes(` ${b} `) || (!!symbolOf(n) && symbolOf(item.name) === symbolOf(n));
+  const inside = (name: string, n: string) => { const b = normalizeKey(n); return b !== "" && ` ${normalizeKey(name)} `.includes(` ${b} `); };
+  const same = (name: string, n: string) => normalizeKey(name) === normalizeKey(n) || (!!symbolOf(n) && symbolOf(name) === symbolOf(n));
+  /** The lines a name points at. "Lavender" is the line that says lavender when there is one, and only then "sea lavender". */
+  const find = (all: ListItem[], n: string, nameOf: (i: ListItem) => string): ListItem[] => {
+    const exact = all.filter((i) => same(nameOf(i), n));
+    return exact.length ? exact : all.filter((i) => inside(nameOf(i), n));
   };
+  // Someone may name their own plant after its swap went in: "actually drop the ivy one".
+  const linesFor = (n: string): ListItem[] => { const now = find(items.filter((i) => !i.out), n, (i) => i.name); return now.length ? now : find(items.filter((i) => i.out || i.was), n, (i) => i.was ?? i.name); };
+  /** "The maple" with three maples on the list has to be asked about. "The maples" and "all" don't. */
+  const vague = (hit: ListItem[], n: string) => hit.length > 1 && !hit.some((i) => same(i.was ?? i.name, n) || same(i.name, n)) && !new RegExp(`\\b(?:all|both|every|any)\\b|\\b${normalizeKey(n).replace(/[^a-z0-9 ]/g, "")}e?s\\b`).test(normalizeKey(lastLine(ctx)));
   const missed: string[] = [];
   const gone: string[] = [];
   const keeps = keepWords(lastLine(ctx));
   const mustKeep = (i: ListItem) => [i.name, i.was ?? ""].map(normalizeKey).some((n) => n !== "" && keeps.some((k) => ` ${k} `.includes(` ${n} `) || ` ${n} `.includes(` ${k} `)));
   const keptOnPurpose = new Set<string>();
   for (const n of cleanNames(input.remove)) {
-    if (items.some((i) => same(i, n) && mustKeep(i))) { keptOnPurpose.add(n); continue; }
-    const hit = items.filter((i) => !i.out && same(i, n));
-    // Someone may name their own plant after its swap went in: "actually drop the ivy one".
-    const drop = hit.length ? hit : items.filter((i) => i.out || (i.was && same({ name: i.was }, n)));
+    const drop = linesFor(n);
+    if (drop.some(mustKeep)) { keptOnPurpose.add(n); continue; }
     if (drop.length === 0) { missed.push(n); continue; }
+    if (vague(drop, n)) {
+      nextStep(ctx, drop.slice(0, 6).map((i) => ({ label: `Take out ${i.name}`, send: `Take out ${i.name}` })));
+      return reply(ctx, [`You have ${drop.length} plants on your list with “${n}” in the name. Which one should I take out?`], { need: "which one", nothing_changed: true, plants: drop.map((i) => i.name) });
+    }
     items = items.filter((i) => !drop.includes(i));
     gone.push(...drop.map((d) => (d.was ? `${d.name.replace(/ \([^)]*\)$/, "")} (the swap for ${d.was})` : d.name)));
   }
@@ -413,7 +421,7 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   };
   const noSwap: string[] = [];
   for (const { from, to } of input.swap.slice(0, LIMITS.listLines)) {
-    const at = items.findIndex((i) => !i.out && (same(i, from) || (!!i.was && same({ name: i.was }, from))));
+    const at = items.indexOf(linesFor(from).filter((i) => !i.out)[0]);
     if (at < 0) { missed.push(from); continue; }
     const own = items[at].was ?? items[at].name;
     const typed = to.replace(/\s+/g, " ").trim().slice(0, LIMITS.name);
@@ -573,6 +581,17 @@ function stateList(ctx: Ctx, input: { state: string; kind: string; count: number
 const ANY_STATE = "OR";
 function statesTool(ctx: Ctx, input: { plant: string }): ToolResult {
   if (cleanNames([input.plant]).length === 0) return info(ctx, "which_plant");
+  // Nobody named a state, so a name I can't settle gets a question and never a card for the state I only read the name with.
+  if (!ctx.state) {
+    const loose = verdictsOf(cleanNames([input.plant]), ANY_STATE)[0];
+    if (loose && !loose.usda_symbol) {
+      const base = baseOf(loose)?.name ?? loose.suggestion;
+      const kinds = base ? [base] : picksFor(loose).map((p) => p.send.replace(/^I mean /, ""));
+      nextStep(ctx, kinds.slice(0, 6).map((k) => ({ label: k, send: `Which states list ${k}?` })));
+      const typed = loose.input_text;
+      return reply(ctx, [base ? `I don't know “${typed}”. Did you mean ${base}?` : kinds.length ? `“${cap(typed)}” can mean more than one plant. Which one do you mean?` : `I don't know a plant called “${typed}”. Try the full name from the label.`], { need: "which plant", kinds });
+    }
+  }
   const v = onePlant(ctx, input.plant, ctx.state || ANY_STATE);
   if (isResult(v)) return v;
   const r = statesFor(v.name);
@@ -706,6 +725,8 @@ function reportTool(ctx: Ctx, input: { plant: string; state: string; details: st
   return reply(ctx, [...(short ? [] : [sentenceFor(v)]), wrote, how], { plants: [forAI(v)], draft: true, office: draft.officeName });
 }
 
+/** A note with more plants than this is too long for anyone to read. */
+const NOTE_PLANTS = 12;
 const NOTE_LABEL: Record<NoteKind, string> = { nursery: "Note to the shop", neighbor: "Note to a neighbor", group: "Note to a group", sentence: "One line to share" };
 function noteTool(ctx: Ctx, input: { kind: NoteKind; plants: string[]; state: string; short: boolean; friendly: boolean; extra: string }): ToolResult {
   const wanted = cleanNames(input.plants);
@@ -713,20 +734,21 @@ function noteTool(ctx: Ctx, input: { kind: NoteKind; plants: string[]; state: st
   const state = pickState(ctx, input.state);
   if (!state) return askState(ctx);
   const guesses = wanted.map((n) => onlyListedKind(n, state));
-  const vs = verdictsOf(wanted, state).map((v) => guesses[wanted.indexOf(v.input_text)] ?? v).slice(0, 5);
+  const vs = verdictsOf(wanted, state).map((v) => guesses[wanted.indexOf(v.input_text)] ?? v);
+  const fit = vs.filter(canBeInNote), used = fit.slice(0, NOTE_PLANTS);
   wanted.forEach((n, k) => { const g = guesses[k]; if (g) ctx.says.push(wentWith(n, g)); });
   remember(ctx, vs);
   const extra = ownSentence(ctx, input.extra);
-  const note = writeNote(input.kind, vs, swapPicks, input.short, input.friendly, extra);
+  const note = writeNote(input.kind, used, swapPicks, input.short, input.friendly, extra);
   ctx.blocks.push({ kind: "verdicts", rows: vs.map(rowOf) });
   if (!note) return reply(ctx, [...summary(vs, state), "I won't write a note about a plant I can't show on a list."], { plants: vs.map(forAI), draft: false });
   ctx.drafted = true;
   ctx.draftKind = input.kind;
-  ctx.drafts.push({ kind: input.kind, plants: vs.filter(canBeInNote) });
+  ctx.drafts.push({ kind: input.kind, plants: used });
   ctx.blocks.push({ kind: "draft", label: NOTE_LABEL[input.kind], subject: note.subject, body: note.body, email: false });
   const left = vs.filter((v) => !canBeInNote(v));
   if (input.kind === "nursery" && vs.some((v) => reportDraft(v))) nextStep(ctx, [{ label: "Report it to the state instead", send: `Report ${plantOf(vs.find((v) => reportDraft(v))!)} to the state` }]);
-  return reply(ctx, [...summary(vs.filter(canBeInNote), state), ...(extra ? ["I added your line."] : []), input.kind === "sentence" ? "I wrote one line you can edit and share." : "I wrote a note you can edit and send yourself.", ...(left.length ? [`I left out ${listed(left.map(plantOf))}, because I can't show ${left.length === 1 ? "it" : "them"} on a list.`] : [])], { plants: vs.map(forAI), draft: true });
+  return reply(ctx, [...summary(fit, state), ...(fit.length > used.length ? [`The note names the first ${used.length} of them.`] : []), ...(extra ? ["I added your line."] : []), input.kind === "sentence" ? "I wrote one line you can edit and share." : "I wrote a note you can edit and send yourself.", ...(left.length ? [`I left out ${listed(left.map(plantOf))}, because I can't show ${left.length === 1 ? "it" : "them"} on a list.`] : [])], { plants: vs.map(forAI), draft: true });
 }
 
 /** Asks for something to plant, not for facts about it. */

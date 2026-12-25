@@ -42,7 +42,9 @@ describe("what the page says is what the code does", () => {
     expect(said).toContain("The site doesn't use cookies. The only thing it saves in your browser is the chat, and only until you close the tab.");
   });
   it("two requests from the page's own code: an empty one that wakes my server, and the chat's question", () => {
-    expect(uses(/\bfetch\([^)]*/g)).toEqual(['components/design/Hero.tsx: fetch("/result", { priority: "low" }', 'components/helper/Panel.tsx: fetch("/api/help", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(requestFor(before, words, page']);
+    // The question counter's store, on my server only.
+    const counter = 'lib/helper/store.ts: fetch(url, { ...init, cache: "no-store" }';
+    expect(uses(/\bfetch\([^)]*/g).filter((u) => u !== counter)).toEqual(['components/design/Hero.tsx: fetch("/result", { priority: "low" }', 'components/helper/Panel.tsx: fetch("/api/help", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(requestFor(before, words, page']);
   });
   it("the chat: who gets the words, what stays, and only one file talks to the AI", () => {
     for (const line of ["What you type in the chat goes to my server and to Anthropic", "It doesn't save your messages or your list on the server or in a log", "the Clear button in the chat wipes it right away", "a scrambled form of your IP address", "Leave names, addresses and anything private out of the chat"]) expect(said).toContain(line);

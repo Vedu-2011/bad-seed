@@ -11,6 +11,13 @@ export type Stop = "visitor_day" | "too_fast" | "site_day" | "site_total" | "sto
 const TRIES = 12;
 const Visits = z.object({ n: z.number().int().min(0), last: z.number() });
 const Spend = z.object({ day: z.string(), dayMicros: z.number().int().min(0), totalMicros: z.number().int().min(0) });
+/** The whole of one counting step, tries and all. A step that takes longer counts as a store that is down. */
+const STEP_MS = 4_000;
+async function inTime<T>(work: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try { return await Promise.race([work, new Promise<never>((_, no) => { timer = setTimeout(() => no(new Error("the store is slow")), STEP_MS); })]); }
+  finally { clearTimeout(timer); }
+}
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Reads, changes and saves one counter, trying again when someone else saved first. `change` returns a Stop to leave it alone. */
@@ -28,28 +35,33 @@ async function change<T>(store: CounterStore, key: string, shape: z.ZodType<T>, 
 
 const SALT = "salt/";
 const VISIT = "visit/";
+const Salt = z.object({ salt: z.string().min(32), swept: z.boolean() });
+/** The day's salt. It also remembers whether every older day's scrambled addresses and salts are deleted, so a delete that failed is tried again at the next question. */
 async function saltFor(store: CounterStore, day: string): Promise<string> {
   const key = SALT + day;
-  const text = z.string().min(32);
-  const hit = await store.read(key);
-  if (hit) return text.parse(hit.value);
-  if (await store.write(key, randomBytes(24).toString("hex"), null)) await forget(store, day);
-  const mine = await store.read(key);
-  return text.parse(mine?.value);
+  let hit = await store.read(key);
+  if (!hit) {
+    await store.write(key, { salt: randomBytes(24).toString("hex"), swept: false }, null);
+    hit = await store.read(key);
+  }
+  const today = Salt.parse(hit?.value);
+  if (!today.swept && (await forget(store, day))) await store.write(key, { ...today, swept: true }, hit!.tag).catch(() => false);
+  return today.salt;
 }
-/** The first question of a new day deletes every older day's scrambled addresses and salts. */
-async function forget(store: CounterStore, day: string): Promise<void> {
-  const old = [...(await store.list(SALT)).filter((k) => k < SALT + day), ...(await store.list(VISIT)).filter((k) => k < `${VISIT}${day}/`)];
-  await Promise.allSettled(old.map((k) => store.remove(k)));
+/** True when nothing from an older day is left. */
+async function forget(store: CounterStore, day: string): Promise<boolean> {
+  try {
+    const old = [...(await store.list(SALT)).filter((k) => k < SALT + day), ...(await store.list(VISIT)).filter((k) => k < `${VISIT}${day}/`)];
+    return (await Promise.allSettled(old.map((k) => store.remove(k)))).every((r) => r.status === "fulfilled");
+  } catch { return false; }
 }
 
 /** Counts one question for this visitor, or says why not. */
 export async function countVisit(store: CounterStore, address: string, now: number = Date.now()): Promise<Stop | null> {
   const day = todayISO(new Date(now));
   try {
-    const id = visitorId(address, await saltFor(store, day));
-    return await change(store, `${VISIT}${day}/${id}`, Visits, { n: 0, last: 0 }, (v) =>
-      v.n >= CAPS.perDay ? "visitor_day" : now - v.last < CAPS.gapMs ? "too_fast" : { n: v.n + 1, last: now });
+    return await inTime(saltFor(store, day).then((salt) => change(store, `${VISIT}${day}/${visitorId(address, salt)}`, Visits, { n: 0, last: 0 }, (v) =>
+      v.n >= CAPS.perDay ? "visitor_day" : now - v.last < CAPS.gapMs ? "too_fast" : { n: v.n + 1, last: now })));
   } catch { return "store"; }
 }
 
@@ -59,13 +71,13 @@ const NOTHING = { day: "", dayMicros: 0, totalMicros: 0 };
 export async function reserve(store: CounterStore, micros: number, now: number = Date.now()): Promise<Stop | null> {
   const day = todayISO(new Date(now));
   try {
-    return await change(store, SPEND, Spend, NOTHING, (s) => {
+    return await inTime(change(store, SPEND, Spend, NOTHING, (s) => {
       // A call that started just before midnight counts for the new day, and never starts the old one again.
       const today = s.day >= day ? s.dayMicros : 0;
       if (s.totalMicros + micros > CAPS.totalMicros) return "site_total";
       if (today + micros > CAPS.dayMicros) return "site_day";
       return { day: s.day > day ? s.day : day, dayMicros: today + micros, totalMicros: s.totalMicros + micros };
-    });
+    }));
   } catch { return "store"; }
 }
 /** Gives back what the call didn't use, to the day it was held (`now` is when that was). If this fails the full amount stays counted, so the count is never too low. */
@@ -74,8 +86,8 @@ export async function settle(store: CounterStore, held: number, used: number, no
   if (back === 0) return;
   const day = todayISO(new Date(now));
   try {
-    await change(store, SPEND, Spend, NOTHING, (s) => ({
+    await inTime(change(store, SPEND, Spend, NOTHING, (s) => ({
       day: s.day, dayMicros: s.day === day ? Math.max(0, s.dayMicros - back) : s.dayMicros, totalMicros: Math.max(0, s.totalMicros - back),
-    }));
+    })));
   } catch { /* the full amount stays counted */ }
 }

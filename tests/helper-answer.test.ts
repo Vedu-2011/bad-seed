@@ -24,7 +24,7 @@ describe("the chat never dies", () => {
     expect(everything(reply)).toMatch(LISTED);
   });
   it.each(["no_key", "store", "visitor_day", "too_fast", "site_day", "site_total"] as Code[])("off because of %s: same", async (off) => {
-    const reply = await answer(ask(IVY), { client: null, model: "claude-haiku-5-5", gate: freeGate, off });
+    const reply = await answer(ask(IVY), { client: null, model: "claude-haiku-5-5", gate: freeGate, off: async () => off });
     expect(reply.notice).toMatch(/rules/);
     expect(everything(reply)).toMatch(LISTED);
   });
@@ -38,7 +38,7 @@ describe("the chat never dies", () => {
   it("25 seconds is the most it waits, over all rounds together", async () => {
     let t = 0;
     const client = { create: vi.fn(async (_p: unknown, o: { timeout: number }) => { t += 24_500; expect(o.timeout).toBeLessThanOrEqual(25_000); return { stop_reason: "tool_use", content: [{ type: "tool_use", id: "a", ...CHECK.tools[0] }], usage: { input_tokens: 1, output_tokens: 1 } }; }) };
-    const reply = await answer(ask(IVY), { client: client as never, model: "claude-haiku-5-5", gate: freeGate, now: () => t });
+    const reply = await answer(ask(IVY), { client: client as never, model: "claude-haiku-5-5", gate: freeGate, off: async () => null, now: () => t });
     expect(client.create).toHaveBeenCalledTimes(1);
     expect(reply.notice).toMatch(/too slow/);
   });

@@ -25,7 +25,7 @@ export const ask = (text: string, more: Partial<HelpRequest> = {}): HelpRequest 
 export async function withAI(req: HelpRequest, steps: Step[], more: Partial<Deps> = {}) {
   const client = fakeAI(steps);
   const codes: string[] = [];
-  const reply = await answer(req, { client, model: "claude-haiku-5-5", gate: freeGate, log: (c) => codes.push(...c), ...more });
+  const reply = await answer(req, { client, model: "claude-haiku-5-5", gate: freeGate, off: async () => null, log: (c) => codes.push(...c), ...more });
   return { reply, codes, seen: client.seen };
 }
 /** A whole chat with the AI off, the way the panel sends it. */
@@ -35,7 +35,7 @@ export async function chatByRules(lines: string[], more: Partial<HelpRequest> = 
   const all: HelpReply[] = [];
   for (const text of lines) {
     turns.push({ role: "you", text });
-    const r = await answer({ page: "/", ...more, ...at, turns: turns.slice(-8) }, { client: null, model: "claude-haiku-5-5", gate: freeGate, off: "no_key" });
+    const r = await answer({ page: "/", ...more, ...at, turns: turns.slice(-8) }, { client: null, model: "claude-haiku-5-5", gate: freeGate, off: async () => "no_key" });
     at = { state: r.state, list: r.list, listState: r.listState };
     turns.push({ role: "me", text: r.text + r.memo });
     all.push(r);
