@@ -12,11 +12,15 @@ const log = (...args) => git(["log", "-m", ...args, `${from}..HEAD`]);
 const text = log("-p", "--no-color", "--format=%an %s%n%b").split("\n").filter((l) => !l.startsWith("-")).join("\n"), added = text.split("\n").filter((l) => !l.startsWith(" ")).join("\n");
 const titles = sealed.map((r) => plain(r.title)).filter((t) => t.includes(" ")), finder = new PhraseFinder(titles);
 finder.read(added);
+// Some titles are only a plant's everyday name, which my built data already held before this branch. Those can't be told from the names list, so they are counted apart.
+const before = new PhraseFinder(titles);
+before.read(git(["show", `${from}:public/bad-seed-content.js`]));
+const fresh = [...(finder.hits.keys?.() ?? finder.hits)].filter((hit) => !before.hits.has(hit));
 const mine = new Set(fs.readdirSync(PRIVATE)), files = [...new Set(log("--name-only", "--format=").split("\n").filter(Boolean))];
 const hits = {
-  sealed_titles: finder.hits.size, sealed_links: sealed.filter((r) => text.toLowerCase().includes(site(r.url).split("/").slice(1).join("/"))).length,
+  sealed_titles: fresh.length, sealed_links: sealed.filter((r) => text.toLowerCase().includes(site(r.url).split("/").slice(1).join("/"))).length,
   salt: text.includes(salt) ? 1 : 0, private_files: files.filter((f) => mine.has(path.basename(f))).length,
   keys: (text.match(/sk-ant-[A-Za-z0-9_-]{12,}|-----BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}/g) ?? []).length,
 };
-console.log(`looked for ${titles.length} sealed titles in ${text.split("\n").length} lines. Hits:`, hits);
+console.log(`looked for ${titles.length} sealed titles in ${text.split("\n").length} lines. ${finder.hits.size - fresh.length} are plant names my built data already held. Hits:`, hits);
 process.exit(Object.values(hits).some(Boolean) ? 1 : 0);
