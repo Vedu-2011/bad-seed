@@ -134,7 +134,7 @@ Seller numbers were drawn at random and stay the same between versions. The copy
 |---|---|
 | `row_id` | State code plus a number. |
 | `state` | `MN`, `CA`, `OR`, `WA`, `WI`, `MI`, `NY` or `PA`: the state whose list this row was checked against. A listing for a plant on more than one list has a row for each state. |
-| `list_entry` | The entry as the state list prints it: common name – scientific name, with any exemption the entry carries. I cut a "more information" link from Oregon's butterfly bush entry. |
+| `list_entry` | The entry as the state list prints it: common name – scientific name, with any exemption or county limit the entry carries. I cut a "more information" link from Oregon's butterfly bush entry. New York prints its exempt cultivars on a separate page, so I added them after a semicolon. |
 | `list_kind` | The list section. Minnesota: Prohibited (eradicate), Prohibited (control), Restricted, Specially regulated. California: Noxious weed (3 CCR 4500). Oregon: Quarantine, A list; Quarantine, B list; Weed policy list only (no sale rule found). Washington: Quarantine; Noxious weed list only, Class A, B or C (no sale rule found). Wisconsin: Prohibited; Restricted; Prohibited or restricted, by county. Michigan: Prohibited; Restricted. New York: Prohibited; Regulated (may be sold with a warning label). Pennsylvania: Noxious weed, Class A, B or C, with the federal noxious weeds that Class C takes in marked. |
 | `list_source_url` | The official document I read. |
 | `list_name` | The entry's scientific name, without authors. Matches `list_name` in `state-lists.csv`. |
@@ -208,7 +208,7 @@ For Oregon and Washington, the headline also covers only the plants in the state
 - **Exceptions.** The state can issue permits for research, public display and other purposes. Moving a plant by accident is not a violation if the person took "reasonable precautions."
 - **Dates.** The rule began September 1, 2009, most later plants were added May 1, 2015, and a few entries changed May 1, 2017. The rule prints a date beside each restricted plant added after 2009.
 - The rule's definition of a species "includes seeds, propagules and individual living specimens," and it takes in cultivars and hybrids. So a seed listing counts, and there is no range.
-- Some plants are prohibited in some counties and restricted in the others. Those have their own `list_kind`.
+- Fourteen plants are prohibited in some counties and restricted in the others. Those have their own `list_kind`. The counties after "except in" in `list_entry` are the ones where the plant is restricted. It is prohibited in the rest of the state.
 - A few entries leave out cultivars, for example "except all cultivars" for Amur maple. Those cultivars are marked `other`. The restricted section also gives newly listed plants a phase-out of 3 or 5 years. For the plants on this list, that time is over.
 - **The list changes on January 1, 2027.** The department has already posted [the new one](https://dnr.wisconsin.gov/topic/Invasives/RegulatedSpecies). Plants with a phase-out may still be shipped into the state in 2027 if they were ordered before November 20, 2026. I used the list in force on the day I read the shops.
 
@@ -228,7 +228,7 @@ For Oregon and Washington, the headline also covers only the plants in the state
 - Regulated plants can be possessed, sold, bought, propagated and transported. They can't be released where they could grow wild. The department says they "must be labeled in at least 14 point font with the warning: 'Invasive Species - Harmful to the Environment'." The numbers above show the two kinds separately. I did not record which listings show the warning.
 - **Exceptions.** The rule exempts plants moved for disposal or identification, control work, accidents where the person took reasonable precautions, and people with a permit.
 - **Dates.** Japanese barberry had one extra year of sales after the rule took effect. That year ended in March 2016, so it is treated like the other prohibited plants here.
-- The state [exempts some cultivars](https://dec.ny.gov/nature/invasive-species/resources-regulations/regulations) of Japanese barberry, Chinese silver grass and winter creeper. Those are marked `other`.
+- The state [exempts some cultivars](https://dec.ny.gov/nature/invasive-species/resources-regulations/regulations) of Japanese barberry, Chinese silver grass and winter creeper. Its page calls each one "Conditionally Exempt." Those are marked `other`.
 
 **Pennsylvania.** Pennsylvania Department of Agriculture, [Controlled Plant and Noxious Weed lists](https://www.pa.gov/agencies/pda/plants-land-water/plant-industry/noxious-weeds-and-controlled-plants/controlled-plant-noxious-weed-lists), read December 23, 2026 and checked again December 25. The page prints no list date. It says noxious weeds "cannot be sold, transported, planted, or otherwise propagated in Pennsylvania." Class A, B and C all fall under that sentence. The classes say how the state fights each weed, not whether it can be sold.
 
@@ -238,6 +238,11 @@ For Oregon and Washington, the headline also covers only the plants in the state
 - State law (3 Pa.C.S. 1511(c)) says the seed of a noxious weed is handled under [7 Pa. Code Chapter 111](https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/007/chapter111/chap111toc.html), the state's seed rule. That rule has its own list of prohibited weed seeds, and tree of heaven is not on it. The one tree of heaven listing counted here is seed. I count it because the department's sentence has no exception for seed. The lower number leaves it out.
 - The state [exempts some cultivars](https://www.pa.gov/agencies/pda/plants-land-water/plant-industry/noxious-weeds-and-controlled-plants/exempted-varieties-information-application) of Japanese barberry, glossy buckthorn and privet. Those are marked `other`.
 - I did not use the Pennsylvania Invasive Species Council's list, because it is advice and not a rule.
+
+**Checking the last four lists against the states' own text.** On December 25, 2026 a second AI reader compared 98 rows of `state-lists.csv` with the saved state documents: 25 picked at random from each of Wisconsin, New York and Pennsylvania, and all 23 from Michigan. 90 matched.
+
+- Four left something out. Three Wisconsin entries didn't name their counties, and New York's Japanese barberry entry didn't name the exempt cultivars. The same gap was in 11 more Wisconsin entries and two more New York ones. All 17 are fixed. No counts changed.
+- Four differ in small ways, and I left them. New York prints *Centaurea maculosa* as a "misapplied" name for spotted knapweed, and I list it as a plain synonym. New York prints *Polygonum sachalinensis*, and I use the standard spelling, *sachalinense*. One Pennsylvania entry has a comma where the state prints "or." Pennsylvania misspells *Alliaria*, and `list_name` corrects it.
 
 ## How I found the listings
 
