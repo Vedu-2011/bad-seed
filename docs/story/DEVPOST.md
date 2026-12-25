@@ -27,7 +27,8 @@ plants on that list (joint-vetch, tree of heaven and Scotch broom), and all 3 we
 
 **It's hard to read a plant's name from a messy shop title.** On 100 real shop titles, the app's paste box got **15 right, 1 wrong and
 84 "Can't tell"** (one run; an AI wrote the answer key). On 100 made-up titles it got **64 right, 14 wrong and 22 "Can't tell"**. My shop audit's reader,
-a separate program, got 67 right, 15 wrong and 18 "Can't tell" on those, and just looking for the exact name got 12 right.
+a separate program, got 67 right, 15 wrong and 18 "Can't tell" on those, and just looking for the exact name got 12 right. On 200 more real titles
+the paste box got 39 right, but plain Claude got 171 right.
 
 ![The Bad Seed card on the made-up demo shop: tree of heaven is "Banned from sale in Pennsylvania", with the state's own words](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/080/2-card-pennsylvania.jpg)
 
@@ -54,7 +55,7 @@ The four judging criteria (25% each), as named on the [CrackleHacks page](https:
 | Criterion | Where to see it |
 |---|---|
 | **Creativity & Innovation** | Try it, steps 1 and 2: the check happens on the shop page itself, and the words change with the kind of list in your state. Video, 0:00 to 0:38. |
-| **Technical Implementation** | "How I built it" below: 85 lists in one data model, one verdict function shared by the site and the extension, a shop-audit name reader tested on made-up titles it never saw (67 right, plain matching 12), the app's own reader tested on 100 real shop titles (15 right, 1 wrong, 84 "Can't tell"), more than 1,200 automated tests. [/method](https://bad-seed.vercel.app/method) shows my rules and both readers' scores. Video, 1:15 to 1:32. |
+| **Technical Implementation** | "How I built it" below: 85 lists in one data model, one verdict function shared by the site and the extension, a shop-audit name reader tested on made-up titles it never saw (67 right, plain matching 12), the app's own reader tested on 100 real shop titles (15 right, 1 wrong, 84 "Can't tell") and on 200 more (39 right, 1 wrong, 160 "Can't tell", but plain Claude got 171 right), more than 1,200 automated tests. [/method](https://bad-seed.vercel.app/method) shows my rules and both readers' scores. Video, 1:15 to 1:32. |
 | **Impact & Sustainability** | Fix my cart (native swaps) and Report this listing (Try it, step 3), the 6-shop audit ([/audit](https://bad-seed.vercel.app/audit)), the four-state listing data ([/data](https://bad-seed.vercel.app/data)), and expert advice that changed the app (bottom). Video, 0:39 to 1:07 and 1:33 to 1:50. |
 | **Design & Presentation** | One card in plain words, this Try-it list, and [/method](https://bad-seed.vercel.app/method), which explains the words the app uses. The video. |
 
@@ -130,7 +131,7 @@ optional Claude step; it was off for the 67-vs-12 test below.)
 The extension can keep working without a server or a paid AI because it checks plants on your computer. But the lists go out of date, so I
 still have to read them again.
 
-**How AI helped me build it.** **[GAP, VEDHANTH: one sentence on what you decided or checked yourself.]** Claude helped me plan the app and wrote most of the code. When I
+**How AI helped me build it.** **[GAP, VEDHANTH: one sentence on what you decided or checked yourself. If this stays empty, delete this line before submitting.]** Claude helped me plan the app and wrote most of the code. When I
 say I read or checked a list or a shop page, a script, Claude or OpenAI Codex did most of that reading. OpenAI Codex wrote some data
 scripts and tests. It also reviewed my changes, and the part that splits names at commas took 9 rounds.
 
@@ -157,14 +158,37 @@ plant shops. The range only covers the luck of 74 listings. One shop gave 36 of 
 pages leave open, not what a buyer could have ordered that day.
 
 The app's reader is a separate program from the shop audit's. On Dec 23 I taught it to read messier titles, froze it, and ran it once on 100
-real titles from 8 shops. The paste box got **15 right, 1 wrong and 84 "Can't tell"**, and the extension got 14, 1 and 85 from the title alone. Just looking for the exact name got 1 right on the same 100 titles.
+real titles from 8 shops. The paste box got **15 right, 1 wrong and 84 "Can't tell"**, and the extension got 14, 1 and 85 from the title alone.
 "Can't tell" was the right answer for 11 of them. It also said "Can't tell" on 73 titles that do name a plant, which means it still misses most of them. When it did name a
-plant, it was right 15 times out of 16. AI wrote the answers and no botanist checked them. Half the titles were picked because the shop's text
+plant, it was right 15 times out of 16. Just looking for the exact name got 1 right on the same 100 titles. AI wrote the answers and no botanist checked them. Half the titles were picked because the shop's text
 names a listed plant. It read 13 of those 50, but only 2 of the other 50, which were ordinary listings. The 64 on set 1 isn't a clean score,
 because I had already seen the audit reader's mistakes on those titles. Before Dec 23 the paste box got 27 right and 9 wrong on them, so it names many more plants now, and 5 more of its answers are
 wrong. All 14 wrong ones are the right plant under an older Latin name (Japanese knotweed, Brazilian peppertree and water hyacinth). My answer key uses the newer name, so I count them as wrong. After the test on real titles I added missing plants and names to the app and made small fixes to the reader, and I haven't run that test again. I used a third set of made-up titles to improve the reader, so I don't count that score.
 
-For the audit, Claude read the selling rule of each state a listing left open, from official pages. California's is
+**200 more real titles, where plain Claude did much better** (Dec 25, 2026)
+
+I tested the app's reader, the version that was on the site that day, on 200 more real plant titles it hadn't been scored on. I gave the
+same titles to plain Claude (Claude Opus 5.6) with one simple question. Each one got a single run.
+
+| Reader | Right | Right plant, wrong variety | Wrong | Can't tell |
+|---|---|---|---|---|
+| Plain Claude | **171** (160 to 179) | 5 | 12 (7 to 20) | 12 |
+| The app's paste box | **39** (29 to 51) | 0 | 1 (0 to 6) | 160 |
+| The app's extension, given only the title | **29** (21 to 40) | 0 | 1 (0 to 6) | 170 |
+
+So the app still misses most real titles, and Claude is much better at reading them. The paste box only gave 1 wrong answer and Claude gave
+12, but that's partly because the paste box answered just 40 of the 200. I also tried 30 things that aren't plants. The app said "Can't
+tell" on all 30, and Claude named a plant for 2 of them.
+
+The app doesn't use Claude. It reads names with plain code, so there's no AI cost for a check. The extension does that on your own
+computer and doesn't send the title anywhere. The website's paste box sends your list to my site's server to check it, but not to an AI.
+In this test Claude took about 1 second and about a quarter of a cent per title.
+
+Half of the 200 were picked because the plant is on a list, and they all come from 8 shops. Code made the answer key from the scientific
+name each shop prints, and no botanist checked it, so some answers in the key can be wrong. Only titles from pages that
+print a scientific name could be picked, so this isn't every title a shopper would see.
+
+For the 6-shop audit, Claude read the selling rule of each state a listing left open, from official pages. California's is
 [3 CCR 3060.3](https://www.law.cornell.edu/regulations/california/3-CCR-3060.3): a plant on its noxious weed list "may not be
 produced, held or offered for sale as nursery stock" (the state's own summary [says the same in other words](https://pi.cdfa.ca.gov/pqm/manual/htm/107.htm)). The app has no quoted line for California, Oregon or Washington yet, so there it says "On the noxious weed list", not "Banned from sale".
 
@@ -190,8 +214,8 @@ the limits are at [/data](https://bad-seed.vercel.app/data).
 **More about the 457 plants in my tagline.** The 268 are on California's own law list or the federal one. The other 189 have no line of
 their own on a law list. For 4 of the 189, a law list has a line for their species or whole genus, so the app shows that law list. 35 of
 the 189 are there only because of the state agriculture department's own weed ratings. It calls those policy guidelines, not laws, but it
-also says A-rated pests can't enter the state. I left out 76 plants that are only on a watch list, which means they could become invasive
-but aren't in California now.
+also says A-rated pests can't enter the state. I left out 76 plants that are only on a watch list, which means they're at high risk
+of becoming invasive, but aren't invasive in California now.
 
 ## Challenges I ran into
 - **Being on a list isn't the same as being banned.** Many list entries are advice, not law, and even a noxious weed list doesn't always stop sales. So
@@ -212,7 +236,7 @@ for listings that leave open a state where selling that plant is banned.
 - My shop audit's name reader: **67 right vs 12** for plain name matching, on titles it never saw, and **88 right, 0 wrong** on a
   sealed set. The app's own reader is usually right when it names a plant, but it misses most of them, so that's what
   I want to improve.
-  On 100 real titles it got 15 right and 1 wrong.
+  On 100 real titles it got 15 right and 1 wrong, and on 200 more it got 39 right and 1 wrong.
 - Advice from five experts is below; three of them changed the app within days.
 
 ## What I learned
@@ -220,7 +244,7 @@ for listings that leave open a state where selling that plant is banned.
 small phone (320 px) to a tablet (820 px). But that runs in a test browser, not on real phones.
 - A plant can be on a list and still be legal to sell, so I had to be careful with the words.
 - If the app says a plant is fine and it isn't, that's worse than saying nothing. So it says "Can't tell" when it can't match a name to one plant, but it still gets some wrong.
-- I have to test on names I never tuned on, because otherwise the score looks better than it is.
+- I have to test on names I didn't use to improve the reader, because otherwise the score looks better than it is.
 
 ## What's next
 - Read the report office for more states (right now 3 have an email filled in).
