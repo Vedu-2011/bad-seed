@@ -34,6 +34,13 @@ export function writeSighting(v: Verdict, where: string): Note {
   };
 }
 
+/** The sale report in a few lines, for someone who asked for it shorter. */
+export function shortReport(v: Verdict, where: string): string {
+  const top = v.top!;
+  return ["Hello,", "", `I saw ${plantName(v)} for sale${where ? `: ${where}` : "."}`, "Page: (paste the link here)", "", `${entryWords(top)}. Source: ${top.source_url}`, "",
+    "I may have the plant or the rule wrong, and you would know better than me. Thank you for looking at this.", "", "(your name)"].join("\n");
+}
+
 const KIND_LINE = "I'm not trying to cause any trouble. I just thought you'd want to know.";
 export function writeNote(kind: NoteKind, plants: Verdict[], swapsOf: (v: Verdict) => SwapPick[], short = false, friendly = false): Note | null {
   const ok = plants.filter(canBeInNote);

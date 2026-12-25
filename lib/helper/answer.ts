@@ -44,6 +44,7 @@ export interface Page { words: string; plant: string; /** Plants the page shows,
 const OTHER_PAGES: Record<string, string> = {
   "/": "The home page, with a box to paste a plant list.", "/method": "The page about how the site decides, its sources and its test scores.",
   "/privacy": "The privacy page.", "/extension": "The page about the Chrome extension.",
+  "/audit": "The shop audit page. Questions about these shops, listings or counts are the shop_audit topic.",
 };
 /** What page the person is on, read from its address alone. A made-up address gives nothing. */
 export function readPage(address: string): Page {

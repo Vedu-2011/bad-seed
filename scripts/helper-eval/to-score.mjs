@@ -12,6 +12,7 @@ const card = (b) => {
   if (b.kind === "list") return `[list card, ${b.state}, with Copy and Open full check buttons] ${b.lines.map((l) => `${l.text}${l.was ? ` (in place of ${l.was})` : ""}: ${l.chip?.words ?? ""}`).join("; ")}${b.out.length ? `. Taken out: ${b.out.join(", ")}` : ""}${b.note ? `. ${b.note}` : ""}`;
   if (b.kind === "swaps") return `[native swaps card for ${b.plant}, ${b.state}] ${b.picks.map((p) => `${p.label} (${p.latin})`).join("; ")}${b.note ? `. ${b.note.title}: ${b.note.text} (${b.note.who})` : ""}`;
   if (b.kind === "states") return `[states card for ${b.plant}] ${b.groups.map((g) => `${g.chip.words}: ${g.states.join(", ")}`).join(" / ")}`;
+  if (b.kind === "natives") return `[native plants card, ${b.state}: ${b.what}] ${b.picks.map((p) => `${p.label} (${p.latin})`).join("; ")}`;
   if (b.kind === "pickState") return "[a menu of states]";
   if (b.kind === "draft") return `[draft they can edit, "${b.label}"${b.office ? `, office: ${b.office.name}, link` : ""}] ${b.subject ? `Subject: ${b.subject}. ` : ""}${b.body}`;
   if (b.kind === "next") return `[buttons] ${b.picks.map((p) => p.label).join(" | ")}`;

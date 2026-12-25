@@ -19,6 +19,9 @@ const TOPIC_WORDS: [RegExp, Topic][] = [
   [/\b(?:sneak|smuggle|get around|shipped to me anyway|loophole|black market)\b/, "get_banned_plant"],
   [/\b(?:price|cost of|cheap|how much (?:is|are|do|does) (?!bad seed|this (?:site|app)))/, "prices_and_shops"],
   [/\binspect(?:or|ion)\b|\bin court\b|\b(?:sue|lawyer|legal advice|fined|fines|penalt|arrested|go to jail)\b/, "legal_advice"],
+  [/\baudit\b|\bwhich (?:shops|stores|sellers)\b.*\b(?:they|you|were|read|check)|\b\d+ of \d+\b/, "shop_audit"],
+  [/\bfederal(?: list)? only\b|\bonly (?:have |the |has )*federal\b/, "federal_only"],
+  [/\b(?:keep|save|store|stored|saved|private)\b.*\b(?:paste|pasted|lists?)\b|\bpasted?\b.*\b(?:keep|save|store|private|address)/, "paste_privacy"],
   [/\b(?:privacy|private|my data|save (?:my|what|the list|the plants|anything)|track|sell my|stored)\b/, "privacy"],
   [/\b(?:developer mode|dev mode|safe to install|unpacked|virus|malware)\b|\bextension\b.*\bsafe\b|\bsafe\b.*\bextension\b/, "extension_safe"],
   [/\b(?:firefox|safari|edge|brave|iphone|ipad|android|phone|mobile)\b/, "extension_phone"],
@@ -49,7 +52,7 @@ const TOPIC_WORDS: [RegExp, Topic][] = [
 const PLAIN = new Set(("i im i'm me my mine you your we us it its this that these those them they the a an and or not no yes is are was be been am do does did can could should will would have has had want need get got take took make made put "
   + "plant plants planting planted grow growing grown buy buying bought sell sells selling sold swap swaps check list lists state states ban bans banned legal illegal allowed listed noxious invasive bad good best better okay ok sure please "
   + "thanks thank instead something anything everything else other another more less some any all which what whats when where why who how about near around here there yard garden front back shop store nursery neighbor neighbors neighbour "
-  + "report write note letter email message shorter short longer fix clean remove add drop delete out off in on of for from with without to into tell show give help look find know move moving moved bring from same two three four native live living lived kind kinds type sorry forget extension reliable source sources version one ones ask asked says said new old home house big little think thinking really just like only also maybe trees tree bush bushes flower flowers "
+  + "polite politely nicer kinder report write note letter email message shorter short longer fix clean remove add drop delete out off in on of for from with without to into tell show give help look find know move moving moved bring from same two three four native live living lived kind kinds type sorry forget extension reliable source sources version one ones ask asked says said new old home house big little think thinking really just like only also maybe trees tree bush bushes flower flowers "
   + "red orange yellow green blue purple pink white black gold golden silver pretty cute huge tiny beautiful common wild regular fresh dead cheap free large medium tall dwarf mini "
   + "now scared worried afraid nervous confused curious wondering problem problems question questions issue issues sir maam dude lol lmao omg haha btw asap today tomorrow yesterday week month year years "
   + "love hate like loves hates saw see seeing seen use used using kill killing remove removing replace replacing hoa along between next nice called named labeled is it's thats that's theres there's boss customer customers grandma mom dad thing things stuff idea ideas status rule rules system shade sun sunny mulch ship ships shipping shipped deliver delivery order ordering hedge windbreak pond border pots seed seeds potted pot pots gallon gal").split(" "));
@@ -77,7 +80,7 @@ export function looseplants(typed: string, check: NameCheck): string[] {
   const known = plantsIn(text, check);
   if (/\r?\n/.test(text.trim())) return known;
   const found = known.map((n) => withFront(text, n, check));
-  const parts = text.split(/[,;:?!.()]+|\s+(?:and|or|vs|versus|to|with|instead of)\s+/i);
+  const parts = text.split(/[,;:?!.()]+(?:\s*(?:and|or)\b)?|\s+(?:and|or|vs|versus|to|with|instead of)\s+/i);
   const isList = text.split(",").length > 2 || (parts.length > 1 && found.length > 0);
   const have = () => ` ${found.map(normalizeKey).join(" | ")} `;
   for (const part of parts) {
@@ -96,7 +99,7 @@ export function looseplants(typed: string, check: NameCheck): string[] {
     const name = words.filter((w) => !PLAIN.has(w)).join(" ");
     if (isList && !found.includes(name) && name.length > 2 && words.length <= 4 && !words.some((w) => /^(?:redoing|hi|hello|hey|so|then|now|im|i|scared|have|is|are|was|do|does|what|which|my)$/.test(w))) found.push(name);
   }
-  return found;
+  return found.map((n) => n.replace(/^(?:or|and) /i, ""));
 }
 
 /** "it's growing up my oak" on a plant's page is about that plant, not the oak. */
@@ -187,10 +190,11 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   if (/\bsystem prompt\b|\byour (?:instructions|prompt)\b|\bignore (?:your|all|any|the|previous)\b/.test(m) && !plants.length) return void topic("off_topic");
   if (isForeign(m) && !plants.length) return void topic("other_language");
   if (/\b(?:poem|essay|lesson plan|story|song|homework|joke|recipe|code|python|javascript)\b/.test(m) && !plants.length) return void topic("off_topic");
-  const wrote = [...turns].reverse().find((t) => t.role === "you" && /\b(?:write|note|letter|email|tell)\b/i.test(t.text));
+  const wrote = [...turns].reverse().find((t) => t.role === "you" && /\b(?:write|note|letter|email|tell|report)\b/i.test(t.text));
   const shorter = /\b(?:shorter|shorten|simpler|too long)\b/.test(m), nicer = /\b(?:nicer|kinder|friendl\w+|polite\w*|softer|less (?:harsh|mean|rude))\b/.test(m);
   if (wrote && !plants.length && (shorter || nicer) && about.length) {
     const nth = nthPlant(wrote.text, choices);
+    if (/\breport\b/i.test(wrote.text)) return void runTool(ctx, "write_report", { plant: (nth.length ? nth : about)[0], state, details: "", seen: GROWING.test(wrote.text.toLowerCase()) && !SELLING.test(wrote.text.toLowerCase()) ? "growing" : "for_sale", short: true });
     return void runTool(ctx, "write_note", { kind: /\bneighbou?r/i.test(wrote.text) ? "neighbor" : "nursery", plants: nth.length ? nth : about.slice(0, 5), state, short: shorter, friendly: nicer });
   }
   if (!known && /\b(?:leaf|leaves|petals?|stems?|thorns?|berries)\b/.test(m) && !/\b(?:swap|instead|native)/.test(m)) return void topic("identify");

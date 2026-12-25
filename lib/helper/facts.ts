@@ -96,6 +96,32 @@ function genera(): Map<string, Named[]> {
   return byGenus;
 }
 
+let names: Map<string, { name: string; key: string; latin: string; symbol: string }[]> | null = null;
+/** Every common name by its last word. */
+function allNames() {
+  if (names) return names;
+  names = new Map();
+  for (const t of loadIndex().bySymbol.values()) {
+    if (!t.accepted_name.includes(" ")) continue;
+    for (const name of t.common_names) {
+      const key = normalizeKey(name), last = key.split(" ").at(-1)!;
+      const all = names.get(last) ?? [];
+      all.push({ name, key, latin: t.accepted_name, symbol: t.usda_symbol });
+      names.set(last, all);
+    }
+  }
+  return names;
+}
+/** Other plants, listed in this state, whose name ends with the name typed: "purple pampas grass" for "pampas grass". Two at most. */
+export function cousinsOf(v: Verdict): Verdict[] {
+  if (v.rung !== "NL" || !v.usda_symbol) return [];
+  const typed = normalizeKey(v.input_text);
+  if (!typed || typed === normalizeKey(v.name)) return [];
+  const seen = new Set<string>([v.usda_symbol]);
+  const found = (allNames().get(typed.split(" ").at(-1)!) ?? []).filter((n) => n.key.endsWith(` ${typed}`) && !seen.has(n.symbol) && seen.add(n.symbol));
+  return found.slice(0, 60).map((n) => ({ ...verdictOf(n.latin, v.state), common_name: n.name })).filter((k) => k.usda_symbol && isFlagged(k)).slice(0, 2);
+}
+
 /** "creeping jenny aurea" isn't a name I know, but "creeping jenny" is. Only ever shown as an "if", because dropping a word can change the plant. */
 export function baseOf(v: Verdict): { name: string; v: Verdict } | null {
   if (v.rung !== "CT" || v.usda_symbol || v.suggestion || (v.candidates ?? []).length) return null;

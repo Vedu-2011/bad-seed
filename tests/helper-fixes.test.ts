@@ -11,6 +11,7 @@ import { ask, chatByRules, everything, withAI } from "./helper-fake";
 const rows = (r: HelpReply): VerdictRow[] => r.blocks.flatMap((b) => (b.kind === "verdicts" ? b.rows : []));
 const block = <K extends Block["kind"]>(r: HelpReply, kind: K) => r.blocks.find((b): b is Extract<Block, { kind: K }> => b.kind === kind);
 const last = async (lines: string[], more = {}) => (await chatByRules(lines, more)).at(-1)!;
+const checked = async (text: string, names: string[], say: string, state = "OR", more = {}) => (await withAI(ask(text, { state, ...more }), [{ tools: [{ name: "check_plants", input: { names, state } }] }, { say }])).reply;
 
 describe("reading a state", () => {
   it("a Latin name that ends in a state's name isn't that state", async () => {
@@ -148,7 +149,6 @@ describe("questions about the site", () => {
 });
 
 describe("the misses from the second read", () => {
-  const checked = async (text: string, names: string[], say: string, state = "OR", more = {}) => (await withAI(ask(text, { state, ...more }), [{ tools: [{ name: "check_plants", input: { names, state } }] }, { say }])).reply;
   it("a plant's name in Chinese is looked up before giving up", async () => {
     const { reply } = await withAI(ask("葛根 阿拉巴马州", { state: "AL" }), [{ tools: [{ name: "site_info", input: { topic: "which_plant" } }] }, { tools: [{ name: "check_plants", input: { names: ["Pueraria montana"], state: "AL" } }] }, { say: "Kudzu is on Alabama's invasive list." }]);
     expect(rows(reply)[0]?.state).toBe("AL");
@@ -197,5 +197,47 @@ describe("the misses from the second read", () => {
   });
   it("asked when a rule starts, it points at the card", async () => {
     expect((await last(["english ivy in new jersey", "when does that start"])).text).toMatch(/start date/);
+  });
+});
+
+describe("the misses from the second sealed set", () => {
+  it("a plant on no list still points at its listed cousin", async () => {
+    const r = await checked("my mother in law wants to give me pampas grass", ["pampas grass"], "I didn't find pampas grass on a list I check in Hawaii.", "HI");
+    expect(r.text).toMatch(/purple pampas grass \(Cortaderia jubata\)/i);
+    expect((await last(["is pampas grass ok in hawaii"])).text).toMatch(/Cortaderia jubata/);
+  });
+  it("a common name with one listed kind still gets its note, and says which kind", async () => {
+    const r = await last(["write a polite note to my nursery, they sell purple loosestrife, minnesota"]);
+    expect(block(r, "draft")?.body).toMatch(/Lythrum salicaria/);
+    expect(r.text).toMatch(/I went with the one on a list there, Lythrum salicaria/);
+  });
+  it("a state's list shows the state's own rows, not federal ones", async () => {
+    const { reply } = await withAI(ask("what is on oklahoma's list"), [{ tools: [{ name: "state_list", input: { state: "OK", kind: "any", count: 5 } }] }, { say: "Oklahoma's list includes onionweed." }]);
+    expect(everything(reply)).not.toMatch(/onionweed/i);
+  });
+  it("a question about the shop audit isn't answered with the demo shop", async () => {
+    const r = await last(["did you buy anything for the audit"]);
+    expect(r.text).toMatch(/6 of 74/);
+    expect(everything(r)).not.toMatch(/demo-shop|made.up/i);
+    expect(block(r, "links")?.links.some((l) => l.href === "/audit")).toBe(true);
+  });
+  it("why a state shows only the federal list", async () => {
+    expect((await last(["why does it say federal list only for arizona"])).text).toMatch(/Arizona/);
+  });
+  it("what happens to a pasted list", async () => {
+    expect((await last(["do you keep the lists people paste in?"])).text).toMatch(/don't save/i);
+  });
+  it("'or daisy' at the end of a list is daisy", async () => {
+    expect(rows(await last(["is yarrow, red maple, english lavender or daisy bad in oregon"])).map((x) => x.asked)).toContain("daisy");
+  });
+  it("a shorter report is shorter", async () => {
+    const [a, b] = await chatByRules(["water hyacinth for sale in florida, report it", "make it shorter and nicer pls"]);
+    expect(block(b, "draft")!.body.length).toBeLessThan(block(a, "draft")!.body.length);
+    expect(b.text).toMatch(/shorter report/);
+  });
+  it("a state with no office on file isn't given its list's name as an office", async () => {
+    const r = await last(["water hyacinth for sale in texas, report it"]);
+    expect(r.text).toMatch(/report for the state/);
+    expect(r.text).not.toMatch(/report to the Texas/);
   });
 });

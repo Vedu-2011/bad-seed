@@ -304,7 +304,9 @@ function clauseProblem(clause: string, marks: string[][], namedHere: boolean, ct
     return hits.length === rows.length;
   };
   const federal = (v: Verdict) => !/\bfederal/i.test(c) || v.top?.state === "US" || !!v.federal_only || (v.rung === "NL");
-  const claim = (test: (v: Verdict) => boolean) => { good++; return holds((v) => test(v) && federal(v)); };
+  // "Oklahoma's list includes onionweed" when only the federal list does.
+  const own = (v: Verdict) => v.top?.state !== "US" || !/\b[A-Z][a-z]+(?: [A-Z][a-z]+)?['’]s\b[^,;:]*\b(?:lists?|law|rules?)\b/.test(c);
+  const claim = (test: (v: Verdict) => boolean) => { good++; return holds((v) => test(v) && federal(v) && own(v)); };
   if (UNSURE.test(c)) { if (!claim((v) => v.rung === "CT")) return "verdict"; c = c.replace(UNSURE, ""); }
   if (UNLISTED.test(c)) {
     // A swap I offer is never on that state's lists, so "neither one is listed" is right for it too.

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { loadBundle, loadStates } from "@/lib/data";
 import { countStates, offeredStates, STATE_NAMES, stateName } from "@/lib/states";
 import shopTitles from "@/public/benchmark/shop-titles.json";
+import { AUDIT } from "@/lib/audit";
 import { DEMO_PLANTS } from "@/lib/demo-shop";
 import { formatAsOf } from "@/lib/copy";
 import { gapsFor } from "./facts";
@@ -11,7 +12,7 @@ import { LIMITS } from "./types";
 export const TOPICS = [
   "how_it_decides", "word_meanings", "accuracy", "states_and_lists", "missing_lists", "privacy", "extension", "cost", "who_made_it", "this_chat",
   "extension_reads", "extension_safe", "extension_phone", "demo_shop", "what_is_this", "why_cant_tell", "where_ai_is_used", "two_states", "list_dates", "bulk_or_api", "compare_chatbots",
-  "poison", "plant_care", "identify", "get_banned_plant", "table_or_print", "sources_on_cards", "removal", "prices_and_shops", "photos", "legal_advice", "which_plant", "other_language", "off_topic", "greeting",
+  "poison", "plant_care", "identify", "get_banned_plant", "table_or_print", "sources_on_cards", "removal", "prices_and_shops", "photos", "legal_advice", "which_plant", "other_language", "off_topic", "greeting", "shop_audit", "federal_only", "paste_privacy",
 ] as const;
 export type Topic = (typeof TOPICS)[number];
 export interface Info { say: string[]; links: { label: string; href: string }[] }
@@ -69,6 +70,21 @@ export function siteInfo(topic: Topic, state: string): Info {
       return {
         say: ["What you type here goes to my server and to Anthropic, whose AI helps write the reply.", "I don't save the chat on my server.", "It stays in this browser tab until you close it or press Clear.", "Please leave out names and addresses."],
         links: [{ label: "The privacy page", href: "/privacy" }],
+      };
+    case "paste_privacy":
+      return {
+        say: ["When you paste a list, my site checks it and I don't save it. No AI reads it there.", "The list is in the page's address, so it stays in your browser history, and my host can keep a record of the visit.", "If something private went in, clear that page from your history."],
+        links: [{ label: "The privacy page", href: "/privacy" }],
+      };
+    case "shop_audit":
+      return {
+        say: [`${AUDIT.found} of ${AUDIT.of} listings left open a state that bans selling the plant.`, AUDIT.openMeans, `That's ${AUDIT.source}, on ${formatAsOf(AUDIT.readDate)}.`, "I placed no order, and I don't name the shops."],
+        links: [{ label: "The shop audit", href: "/audit" }],
+      };
+    case "federal_only":
+      return {
+        say: ["It means the federal list is the only one I have there.", "The state can have its own list that I don't have yet, so a plant I didn't find could still be on it.", ...(federalOnly().length ? [`That's true for ${federalOnly().map(stateName).join(", ").replace(/, ([^,]*)$/, " and $1")}.`] : [])],
+        links: [{ label: "What I check in each state", href: "/method#coverage" }],
       };
     case "extension":
       return {
