@@ -193,7 +193,31 @@ async function shopScene(ctx, name, path, act, fromList = null) {
   await page.close();
 }
 
+const HOME_LEN = 3.8;   // splice_open.py shows the first 3.6 s
+
 const SCENES = {
+  // 0:00 in v4: the live home page under line 1, the cursor going to the red flag. Not in plan.json, because it goes on
+  // top of the finished v3 (video/splice_open.py) and the voice and captions stay as they are.
+  // 1600 wide, so the headline, the page's own 457 line and the flag card all fit above the caption.
+  // The home page keeps a request open, so it never reaches "networkidle".
+  "s1-home": async (ctx) => {
+    const page = await ctx.newPage();
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await page.addInitScript(CURSOR_JS);
+    await page.goto(BASE + "/", { waitUntil: "load" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => scrollTo(0, 22));   // puts the whole yellow button behind the caption box
+    await wait(2000);
+    const r = new Recorder(page, "s1-home");
+    r.pos = { x: 720, y: 560 };
+    await page.mouse.move(r.pos.x, r.pos.y);
+    await wait(300);
+    await r.start();
+    await r.until(1.1);
+    await r.moveTo(1180, 362, 1300);   // the tail of the red flag's words
+    await r.stop(HOME_LEN);
+    await page.close();
+  },
   // 0:10 — the card appears on the demo shop page by itself, then the cursor reads down the list rows.
   "s2-flag": (ctx) => shopScene(ctx, "s2-flag", "/demo-shop/tree-of-heaven", async (r) => {
     // The points were picked when the card's top sat at y 131; the card grows upward when its words or buttons do.
