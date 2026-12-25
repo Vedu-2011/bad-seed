@@ -15,7 +15,7 @@ import s from "@/components/verdict/verdict.module.css";
 
 // The list is in the address, so a shared link should not end up in a search engine.
 export const metadata = {
-  ...pageMeta({ path: "/result", title: "Your plant check — Bad Seed", description: "Each plant you pasted, checked against your state's noxious and invasive plant lists, with the source for every match." }),
+  ...pageMeta({ path: "/result", title: "Your plant check — Bad Seed", description: "A pasted plant list, up to 50 plants at a time, checked against one state's noxious and invasive lists, with the source for every match." }),
   robots: { index: false },
 };
 

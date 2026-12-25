@@ -11,14 +11,16 @@ import type { Taxon } from "@/lib/schema";
 import s from "@/components/verdict/verdict.module.css";
 
 const titleFor = (t: Taxon) => t.common_names[0] ? t.common_names[0].charAt(0).toUpperCase() + t.common_names[0].slice(1) : t.accepted_name;
+/** Different plants can share a common name, so the page title has the scientific one too. */
+const tabTitleFor = (t: Taxon) => t.common_names[0] ? `${titleFor(t)} (${t.accepted_name})` : t.accepted_name;
 
 export async function generateMetadata({ params }: { params: Promise<{ symbol: string }> }) {
   const taxon = loadIndex().bySymbol.get((await params).symbol);
   if (!taxon) return {};
   return pageMeta({
     path: `/plant/${taxon.usda_symbol}`,
-    title: `${titleFor(taxon)} — Bad Seed`,
-    description: `Which state and federal plant lists name ${taxon.accepted_name}, if any, with sources.`,
+    title: `${tabTitleFor(taxon)} — Bad Seed`,
+    description: `The state and federal lists I read that name ${taxon.accepted_name} itself, with sources. Lists that name its whole genus are not shown here.`,
   });
 }
 

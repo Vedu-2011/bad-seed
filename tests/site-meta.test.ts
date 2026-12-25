@@ -44,6 +44,14 @@ describe("every page's tags", () => {
   it.each(PAGE_FILES)("%s has share tags that match the page", async (file) => {
     const { meta, path } = await metaOf(file);
     expect(meta.openGraph).toMatchObject({ type: "website", url: `${LIVE}${path}`, title: meta.title, description: meta.description, images: [SHARE_IMAGE] });
+    expect(meta.twitter).toMatchObject({ card: "summary_large_image", title: meta.title, description: meta.description, images: [SHARE_IMAGE] });
+  });
+
+  it("no two plants in the sitemap share a title", async () => {
+    const { generateMetadata } = await import("../app/plant/[symbol]/page");
+    const plants = publicPaths().filter((p) => p.startsWith("/plant/")).map((p) => p.slice("/plant/".length));
+    const titles = await Promise.all(plants.map(async (symbol) => (await generateMetadata({ params: Promise.resolve({ symbol }) })).title));
+    expect(titles.filter((t, i) => titles.indexOf(t) !== i)).toEqual([]);
   });
 
   it("a wrong plant or shop address claims no live address", async () => {
@@ -58,6 +66,7 @@ describe("every page's tags", () => {
   });
 });
 
+// The number is drawn in the picture, so if this fails make a new picture as well as new words.
 describe("the share picture", () => {
   it("is in the site, and still says California's real count", () => {
     expect(fs.existsSync(`public${SHARE_IMAGE.url.slice(SITE_URL.length)}`)).toBe(true);
