@@ -1,16 +1,16 @@
 /** What the chat may say about Bad Seed itself. Every line is written here, and every number is read from the files /method reads. */
-import fs from "node:fs";
-import path from "node:path";
 import { z } from "zod";
 import { loadBundle, loadStates } from "@/lib/data";
-import { countStates, offeredStates, stateName } from "@/lib/states";
+import { countStates, offeredStates, STATE_NAMES, stateName } from "@/lib/states";
+import shopTitles from "@/public/benchmark/shop-titles.json";
+import { DEMO_PLANTS } from "@/lib/demo-shop";
 import { formatAsOf } from "@/lib/copy";
 import { gapsFor } from "./facts";
 import { LIMITS } from "./types";
 
 export const TOPICS = [
   "how_it_decides", "word_meanings", "accuracy", "states_and_lists", "missing_lists", "privacy", "extension", "cost", "who_made_it", "this_chat",
-  "extension_reads", "extension_safe", "extension_phone", "list_dates", "bulk_or_api", "compare_chatbots",
+  "extension_reads", "extension_safe", "extension_phone", "demo_shop", "what_is_this", "why_cant_tell", "where_ai_is_used", "two_states", "list_dates", "bulk_or_api", "compare_chatbots",
   "poison", "plant_care", "identify", "get_banned_plant", "table_or_print", "sources_on_cards", "removal", "prices_and_shops", "photos", "legal_advice", "which_plant", "other_language", "off_topic", "greeting",
 ] as const;
 export type Topic = (typeof TOPICS)[number];
@@ -18,7 +18,7 @@ export interface Info { say: string[]; links: { label: string; href: string }[] 
 
 const Totals = z.object({ total: z.number(), right: z.number(), wrong: z.number(), cant_tell: z.number() });
 const RealTitles = z.object({ app_reader: Totals, titles_that_name_no_single_plant: z.number() });
-const realTitles = () => RealTitles.parse(JSON.parse(fs.readFileSync(path.join(process.cwd(), "public", "benchmark", "shop-titles.json"), "utf8")));
+const realTitles = () => RealTitles.parse(shopTitles);
 
 /** Outside help. I opened each of these pages on Dec 25, 2026 before linking it. */
 export const OUTSIDE = {
@@ -27,6 +27,9 @@ export const OUTSIDE = {
   extension: { label: "Find your local extension office", href: "https://extension.org/find-cooperative-extension-in-your-state/" },
   usda: { label: "USDA PLANTS", href: "https://plants.usda.gov/" },
 } as const;
+
+/** Places with no list of their own in my data. */
+const federalOnly = (): string[] => Object.keys(STATE_NAMES).filter((s) => !loadStates().includes(s)).sort((a, b) => stateName(a).localeCompare(stateName(b)));
 
 export function siteInfo(topic: Topic, state: string): Info {
   switch (topic) {
@@ -51,7 +54,7 @@ export function siteInfo(topic: Topic, state: string): Info {
       const b = loadBundle();
       const lists = new Set(b.entries.map((e) => `${e.state}|${e.list_name}`)).size;
       return {
-        say: [`I check the federal list everywhere, plus lists for ${countStates(offeredStates(b.entries))}`.replace(/\.?$/, "."), `That's ${lists} lists in all.`, ...(state && !loadStates().includes(state) ? [`For ${stateName(state)} I only have the federal list.`] : [])],
+        say: [`I check the federal list everywhere, plus lists for ${countStates(offeredStates(b.entries))}`.replace(/\.?$/, "."), `That's ${lists} lists in all.`, ...(federalOnly().length ? [`I only have the federal list for ${federalOnly().map(stateName).join(" and ")}.`] : [])],
         links: [{ label: "What I check in each state", href: "/method#coverage" }],
       };
     }
@@ -86,6 +89,31 @@ export function siteInfo(topic: Topic, state: string): Info {
       return {
         say: ["The extension is made for Chrome on a computer. I haven't tried it in other browsers or on a phone.", "This site works on a phone: paste your plants here or on the home page.", "You can also try the card on the demo shop."],
         links: [{ label: "Try the demo shop", href: "/demo-shop" }, { label: "Paste a list", href: "/#my-list" }],
+      };
+    case "demo_shop":
+      return {
+        say: ["The demo shop isn't a real store. I made it up, prices too, so you can try the extension's card without installing anything.", `It shows ${DEMO_PLANTS.length} plants, and one of them has a made-up name.`, "Nothing there is for sale."],
+        links: [{ label: "Open the demo shop", href: "/demo-shop" }, { label: "Get the extension", href: "/extension" }],
+      };
+    case "what_is_this":
+      return {
+        say: ["Bad Seed checks if a plant is banned from sale or on an invasive list in your state, before you buy it.", "You can ask me here, paste a list, or use the Chrome extension on a shop's page."],
+        links: [{ label: "Paste a list", href: "/#my-list" }, { label: "Get the extension", href: "/extension" }],
+      };
+    case "why_cant_tell":
+      return {
+        say: ["I say “Can't tell” when a name fits more than one plant, or when I don't know the name.", "Many shop titles use a short or made-up name, and a wrong guess is worse than no answer.", "The Latin name on the label usually clears it up."],
+        links: [{ label: "How I decide", href: "/method" }, { label: "My test scores", href: "/method#accuracy" }],
+      };
+    case "where_ai_is_used":
+      return {
+        say: ["AI is only in this chat. It reads your question and helps write the reply.", "My rules look up every plant, and the answers on the cards come from them.", "The paste box and the extension don't use AI."],
+        links: [{ label: "How I decide", href: "/method" }, { label: "The privacy page", href: "/privacy" }],
+      };
+    case "two_states":
+      return {
+        say: ["Each state has its own lists, so check the state where you'll grow the plant and the state where you buy it.", "I don't have the rules for carrying plants across state lines.", "Name the plant and both states, and I'll check each one."],
+        links: [{ label: "What I check in each state", href: "/method#coverage" }],
       };
     case "list_dates": {
       const days = [...new Set(loadBundle().entries.flatMap((e) => e.read_on ?? []))].sort();

@@ -33,7 +33,10 @@ export function statesIn(text: string, check?: NameCheck): string[] {
   // "California lilac" and "2 California poppies" are plants. "In California poppies are" is a state.
   const plantName = (at: number, end: number): boolean => {
     const next = /^ ([a-z]{3,})/i.exec(left.slice(end))?.[1].toLowerCase();
-    return !!check && !!next && !/\b(?:in|to|for|from) $/i.test(left.slice(0, at)) && [next, ...singulars(next)].some((w) => kindWords().has(w));
+    if (check && next && !/\b(?:in|to|for|from) $/i.test(left.slice(0, at)) && [next, ...singulars(next)].some((w) => kindWords().has(w))) return true;
+    // "Pueraria montana": a Latin name can end in a state's name.
+    const front = /([a-z]{3,}) $/i.exec(left.slice(0, at))?.[1];
+    return !!check?.exact && !!front && !!check.exact(`${front} ${left.slice(at, end)}`);
   };
   left = left.replace(NAME_RE, (m, at: number) => { if (plantName(at, at + m.length)) return "_".repeat(m.length); found.push({ at, code: CODE_OF.get(m.toLowerCase())! }); return "_".repeat(m.length); });
   const shouting = left === left.toUpperCase() && left.trim().length > 3;
@@ -42,15 +45,17 @@ export function statesIn(text: string, check?: NameCheck): string[] {
     if (!STATE_NAMES[code]) continue;
     const before = left.slice(0, m.index);
     const placed = /(?:\bin|,)\s*$/i.test(before);
-    const alone = text.replace(/[^A-Za-z]/g, "").length === 2;
     const typedCaps = m[1] === code && !shouting;
+    // "ok" and "hi" alone are words, "OK" and "ct" alone are states.
+    const alone = text.replace(/[^A-Za-z]/g, "").length === 2 && (!EVERYDAY.has(m[1]) || m[1] === code);
     if (alone || (placed && (typedCaps || !WORDY.has(code))) || (!WORDY.has(code) && typedCaps)) found.push({ at: m.index, code });
   }
   return [...new Set(found.sort((a, b) => a.at - b.at).map((f) => f.code))];
 }
 
-/** The common signs of a message in Spanish, French or German. */
-export const isForeign = (m: string): boolean => /[¿¡]|\b(?:hola|puedo|planta|plantar|quiero|gracias|por favor|esta prohibid[oa]|bonjour|puis-je|est-ce|ich|kann|darf)\b/i.test(m);
+/** The common signs of a message in another language: its alphabet, or a few everyday words. */
+export const isForeign = (m: string): boolean => /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]{2}/u.test(m) || /[¿¡ơưđạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữự]/i.test(m)
+  || /\b(?:hola|puedo|planta|plantar|quiero|gracias|por favor|esta prohibid[oa]|bonjour|puis-je|est-ce|merci|ich|kann|darf|posso|proibid[oa]|obrigad[oa]|ciao|grazie|vietat[oa]|pwede|bawal)\b/i.test(m);
 export const isSpanish = (m: string): boolean => /[¿¡ñ]|\b(?:hola|puedo|plantar|quiero|gracias|por favor|prohibid[oa])\b/i.test(m);
 
 /** Moving "from Oregon to Idaho" is a question about Idaho. */
@@ -78,7 +83,8 @@ export function namedState(text: string, code: string, check?: NameCheck): boole
   if (statesIn(text, check).includes(code)) return true;
   const low = code.toLowerCase();
   const words: string[] = text.toLowerCase().match(/\p{L}+/gu) ?? [];
-  if (EVERYDAY.has(low) ? new RegExp(`(?:\\bin|\\bfor|,)\\s+${low}\\s*(?:[,.?!]|$|\\band\\b)|(?:^|\\n)\\s*${low}\\s*(?:$|\\n)`, "i").test(text) : words.includes(low)) return true;
+  // "for me" isn't Maine and ", ok" isn't Oklahoma. "in me" and "Portland, OR" are.
+  if (EVERYDAY.has(low) ? new RegExp(`\\bin\\s+(?:${low}|${code})\\s*(?:[,.?!)]|$|\\n|\\band\\b)`).test(text) || new RegExp(`,\\s*${code}\\b`).test(text) : words.includes(low)) return true;
   const name = STATE_NAMES[code].toLowerCase().split(" ");
   const target = name.join("");
   const exact = new Set(Object.values(STATE_NAMES).map((n) => n.toLowerCase().replace(/ /g, "")));
@@ -103,14 +109,15 @@ export function looseStates(text: string, check?: NameCheck): string[] {
     const low = c.toLowerCase();
     // "ct", "nj" and "tx" are nothing else in English.
     if (!WORDY.has(c) && new RegExp(`(?<![\\p{L}'])${low}(?![\\p{L}'])`, "u").test(left)) return true;
-    if (new RegExp(`(?:\\bin|\\bfor|,)\\s+${low}\\s*(?:[,.?!]|$|and\\b)`, "i").test(left)) return true;
+    if (!EVERYDAY.has(low) && new RegExp(`(?:\\bin|\\bfor|,)\\s+${low}\\s*(?:[,.?!]|$|and\\b)`, "i").test(left)) return true;
     return !new RegExp(`(?<!\\p{L})${low}(?!\\p{L})`, "iu").test(left) && namedState(left, c, check);
   }).slice(0, 2);
 }
 
-/** True when a message is only a state: the answer to "which state are you in?". */
-export function onlyAState(text: string, check?: NameCheck): string | null {
+/** True when a message is only a state: the answer to "which state are you in?". After I asked, "or" and "me" are answers too. */
+export function onlyAState(text: string, check?: NameCheck, asked = false): string | null {
   const bare = text.trim().replace(/^(?:i'?m |im |i live |i am |we'?re |it'?s )?(?:in |from )?/i, "").replace(/[.!?\s]+$/, "");
+  if (EVERYDAY.has(bare)) return asked && !/^(?:ok|hi)$/.test(bare) ? bare.toUpperCase() : null;
   if (/^[\p{L} ]{2,16}$/u.test(bare)) {
     const near = Object.keys(STATE_NAMES).filter((c) => bare.toLowerCase() === c.toLowerCase() || (bare.length > 4 && namedState(bare, c, check)));
     if (near.length === 1) return near[0];
@@ -124,7 +131,9 @@ export function onlyAState(text: string, check?: NameCheck): string | null {
 /** Words in front of a plant that belong to the sentence, not the name. */
 const LEAD = /^(?:(?:and|or|also|maybe|some|a|an|the|my|our|plus|have|got|get|want|wanted|buy|buying|plant|planting|add|adding|thinking|about|of|with|like|is|are|can|i|im|i'm|to|then|remove|swap|check|do|does|what|whats|what's|take|out|put|in|few|couple|two|three|for|on|me|new|more|lots|neighbors?|neighbor's)\s+)+/i;
 /** The plants a message names. A pasted list gives every line; a sentence gives the names the data knows, longest first. */
-export function plantsIn(text: string, check: NameCheck): string[] {
+export function plantsIn(typed: string, check: NameCheck): string[] {
+  // "var." is part of a Latin name, not the end of a sentence.
+  const text = typed.replace(/\b(var|subsp|ssp|spp|cv)\. ?/gi, "$1 ");
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   if (lines.length > 1) return listItems(text, LIMIT_LINES, check).map((i) => i.text).filter((t) => !statesOnly(t));
   const whole = allPlants(text, check);

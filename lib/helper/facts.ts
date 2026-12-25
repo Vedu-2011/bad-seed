@@ -3,6 +3,8 @@ import { checkList } from "@/lib/check";
 import { loadBundle, loadIndex, loadSwaps } from "@/lib/data";
 import { nameCheckFor } from "@/lib/match";
 import { normalizeKey, type NameCheck } from "@/lib/clean";
+import { CULTIVAR_LINE } from "@/lib/cultivars";
+import { singulars } from "@/lib/typed";
 import { chipWords, todayISO } from "@/lib/dates";
 import { FLAGGED, rowQuoteUrl, swapsFor, type SwapPick } from "@/lib/actions";
 import { RUNG_ICON, RUNG_LABEL, dateWords, quoteLead, shownLimits, toneOf } from "@/lib/copy";
@@ -65,6 +67,49 @@ function endingIn(): Map<string, Named[]> {
   }
   return ending;
 }
+/** Plants whose name ends in the typed word, or in its singular ("daylilies"), or every plant of a genus ("hosta"). */
+function endsWith(typed: string): { word: string; found: Named[] } {
+  const key = normalizeKey(typed);
+  if (key.length < 3) return { word: key, found: [] };
+  const tries = [key, ...singulars(key).map(normalizeKey)].filter((w, i, all) => w && all.indexOf(w) === i);
+  for (const word of tries) {
+    const found = (endingIn().get(word.split(" ").at(-1)!) ?? []).filter((n) => ` ${n.key}`.endsWith(` ${word}`) && n.key !== word);
+    if (found.length) return { word, found };
+  }
+  for (const word of tries) {
+    const found = (genera().get(word) ?? []);
+    if (found.length) return { word, found };
+  }
+  return { word: key, found: [] };
+}
+let byGenus: Map<string, Named[]> | null = null;
+function genera(): Map<string, Named[]> {
+  if (byGenus) return byGenus;
+  byGenus = new Map();
+  for (const t of loadIndex().bySymbol.values()) {
+    const words = t.accepted_name.split(" ");
+    if (words.length < 2) continue;
+    const name = t.common_names[0] ?? t.accepted_name;
+    const genus = words[0].toLowerCase();
+    byGenus.set(genus, [...(byGenus.get(genus) ?? []), { name, key: normalizeKey(name), latin: t.accepted_name, size: name.split(" ").length }]);
+  }
+  return byGenus;
+}
+
+/** "creeping jenny aurea" isn't a name I know, but "creeping jenny" is. Only ever shown as an "if", because dropping a word can change the plant. */
+export function baseOf(v: Verdict): { name: string; v: Verdict } | null {
+  if (v.rung !== "CT" || v.usda_symbol || v.suggestion || (v.candidates ?? []).length) return null;
+  const words = normalizeKey(v.input_text).split(" ");
+  if (words.length < 3 || words.length > 8 || endsWith(v.input_text).found.length) return null;
+  for (let size = words.length - 1; size >= 2; size--) {
+    for (let at = 0; at + size <= words.length; at++) {
+      const name = words.slice(at, at + size).join(" ");
+      const known = nameCheck().exact?.(name) ? verdictOf(name, v.state) : null;
+      if (known?.usda_symbol && known.rung !== "CT") return { name, v: known };
+    }
+  }
+  return null;
+}
 /** The plant's name that has the typed word in it, so the button looks like what they asked for. */
 const nameWith = (all: string[], word: string) => all.find((n) => ` ${normalizeKey(n)} `.includes(` ${word} `)) ?? all[0];
 /** Buttons for a name that fits several plants: the listed ones the checker offers, its typo fix, or plants whose name ends in the word. */
@@ -75,9 +120,9 @@ export function picksFor(v: Verdict): Pick[] {
   const label = (common: string | undefined, latin: string) => (common && normalizeKey(common) !== normalizeKey(latin) ? `${cap(common)} (${latin})` : latin);
   const listed = (v.candidates ?? []).map((c) => ({ label: label(nameWith(index.bySymbol.get(c.symbol)?.common_names ?? [], normalizeKey(v.input_text)), c.name), send: sendFor(c.query ?? c.name) }));
   if (listed.length >= MAX_PICKS) return listed.slice(0, MAX_PICKS);
-  const word = normalizeKey(v.input_text);
-  if (!word || word.length < 3) return listed;
-  const near = (endingIn().get(word.split(" ").at(-1)!) ?? []).filter((n) => ` ${n.key}`.endsWith(` ${word}`) && n.key !== word)
+  const base = baseOf(v);
+  if (base) return [{ label: label(base.name, base.v.name), send: sendFor(base.name) }];
+  const near = [...endsWith(v.input_text).found]
     .sort((a, b) => a.size - b.size || a.latin.split(" ").length - b.latin.split(" ").length || a.name.length - b.name.length)
     .slice(0, MAX_PICKS * 2).map((n) => ({ label: label(n.name, n.latin), send: sendFor(n.latin) }));
   const seen = new Set(listed.map((p) => p.send));
@@ -89,9 +134,9 @@ export interface Kinds { word: string; listed: Verdict[]; all: number }
 /** For a loose name like "lavender": every plant I know by that name, checked for this state. Null when there is nothing useful to add. */
 export function kindsOf(v: Verdict): Kinds | null {
   if (v.rung !== "CT" || v.usda_symbol || v.suggestion) return null;
-  const word = normalizeKey(v.input_text);
+  const { word, found } = endsWith(v.input_text);
   if (word.length < 3) return null;
-  const ends = (endingIn().get(word.split(" ").at(-1)!) ?? []).filter((n) => ` ${n.key}`.endsWith(` ${word}`)).map((n) => n.latin);
+  const ends = found.map((n) => n.latin);
   const latin = [...new Set([...(v.candidates ?? []).map((c) => loadIndex().bySymbol.get(c.symbol)?.accepted_name ?? c.name), ...ends])];
   if (latin.length < 2 || latin.length > MAX_KINDS) return null;
   const vs = verdictsOf(latin, v.state);
@@ -120,6 +165,38 @@ export function plantsListedIn(state: string, wanted: (v: Verdict) => boolean, m
 /** Only pages this site has: a plant page exists for every plant in the name data. */
 const plantHref = (symbol: string | null) => (symbol && loadIndex().bySymbol.has(symbol) ? `/plant/${encodeURIComponent(symbol)}` : undefined);
 
+/** "A named variety gets the same answer as its plant" is wrong next to a list that names only some varieties. */
+export const noteOf = (v: Verdict): string => (v.cultivar_note === CULTIVAR_LINE && v.top && (v.top.variety_only || shownLimits(v.top).some((l) => /only these varieties|only certain|some kinds/i.test(l))) ? "" : v.cultivar_note ?? "");
+
+export type NativeKind = "vine" | "tree" | "shrub" | "grass" | "flower" | "any";
+const HABIT: Record<NativeKind, RegExp> = { vine: /vine/, tree: /\btree/, shrub: /(?:^|, )shrub/, grass: /graminoid/, flower: /forb/, any: /./ };
+const natives = new Map<string, { pick: SwapPick; habit: string; uses: number }[]>();
+/** Every native swap I have for one state, the ones that replace the most listed plants first. None of them is on a list there. */
+export function nativesIn(state: string, kind: NativeKind, not: string[], most: number): SwapPick[] {
+  const key = `${state}|${todayISO()}`;
+  let all = natives.get(key);
+  if (!all) {
+    const found = new Map<string, { pick: SwapPick; habit: string; uses: number }>();
+    for (const symbol of Object.keys(loadSwaps()[state] ?? {})) {
+      const t = loadIndex().bySymbol.get(symbol);
+      const v = t && verdictOf(t.accepted_name, state);
+      if (!v || !isFlagged(v)) continue;
+      for (const pick of swapPicks(v)) {
+        const had = found.get(pick.symbol);
+        if (had) had.uses++;
+        else if (!isFlagged(verdictOf(pick.name, state))) found.set(pick.symbol, { pick, habit: loadIndex().bySymbol.get(pick.symbol)?.growth_habit ?? "", uses: 1 });
+      }
+    }
+    all = [...found.values()].sort((a, b) => b.uses - a.uses || a.pick.name.localeCompare(b.pick.name));
+    natives.set(key, all);
+  }
+  const skip = not.map(normalizeKey).filter(Boolean);
+  // The habit named first is the usual one: "shrub, tree" is a shrub before it is a tree.
+  const own = (h: string) => (HABIT[kind].test(h.split(",")[0]) ? 0 : 1);
+  return all.filter((n) => HABIT[kind].test(n.habit) && !(kind === "vine" && /tree/.test(n.habit)) && !skip.some((s) => [n.pick.common, n.pick.name].some((x) => ` ${normalizeKey(x)} `.includes(` ${s} `))))
+    .sort((a, b) => own(a.habit) - own(b.habit)).slice(0, most).map((n) => n.pick);
+}
+
 export function rowOf(v: Verdict): VerdictRow {
   const top = v.top;
   const picks = picksFor(v);
@@ -131,7 +208,7 @@ export function rowOf(v: Verdict): VerdictRow {
     state: v.state,
     rung: v.rung,
     chip: chipOf(v),
-    reason: [v.reason, v.cultivar_note].filter(Boolean).join(" "),
+    reason: [v.reason, noteOf(v)].filter(Boolean).join(" "),
     limits: top ? shownLimits(top).slice(0, 2) : [],
     ...(top?.sale_quote ? { quote: { lead: quoteLead(top), text: top.sale_quote, url: rowQuoteUrl(top) } } : {}),
     ...(top ? { source: { label: top.list_name, url: top.source_url, date: dateWords(top) } } : {}),

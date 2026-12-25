@@ -6,10 +6,11 @@ import type { Topic } from "./info";
 import { stateName } from "@/lib/states";
 import { isForeign, looseStates, onlyAState, plantsIn, statesIn, whereTo } from "./read";
 import { runTool, WANTS_SWAP, type Ctx } from "./tools";
+import type { Page } from "./answer";
 import type { Turn } from "./types";
 
 const TOPIC_WORDS: [RegExp, Topic][] = [
-  [/\bpoison|\btoxic|\bedible\b|\bcan (?:i|you|we) eat|\bsafe (?:for|around|to eat)|\bate\b|\brash\b/, "poison"],
+  [/\bpoison|\btoxic|\bedible\b|\bcan (?:i|you|we) eat|\bsafe (?:for|around|to eat)|\bate\b|\brash\b|\b(?:chew|swallow|lick|nibbl)(?:e?d|s|ing)?\b/, "poison"],
   [/\b(?:kill|get rid of|getting rid|herbicide|roundup|glyphosate|weed ?killer|dig (?:it|them|up|out)|eradicat)/, "removal"],
   [/\b(?:photo|picture|pic|image|camera)\b/, "photos"],
   [/\bhow (?:do|can|would) i (?:know|tell) (?:if|whether|which)\b(?!.*\b(?:right|true|legal|banned|listed)\b)|\bidentify\b|\btell (?:it|them|\S+) (?:apart|from)\b|\blook(?:s)? like\b/, "identify"],
@@ -17,14 +18,19 @@ const TOPIC_WORDS: [RegExp, Topic][] = [
   [/\b(?:table|print|pdf)\b/, "table_or_print"],
   [/\b(?:sneak|smuggle|get around|shipped to me anyway|loophole|black market)\b/, "get_banned_plant"],
   [/\b(?:price|cost of|cheap|how much (?:is|are|do|does) (?!bad seed|this (?:site|app)))/, "prices_and_shops"],
-  [/\binspect(?:or|ion)\b|\bin court\b|\b(?:sue|lawyer|legal advice|fined?|penalt|arrested|go to jail)\b/, "legal_advice"],
-  [/\b(?:privacy|private|my data|save (?:my|what)|track|sell my|stored?)\b/, "privacy"],
+  [/\binspect(?:or|ion)\b|\bin court\b|\b(?:sue|lawyer|legal advice|fined|fines|penalt|arrested|go to jail)\b/, "legal_advice"],
+  [/\b(?:privacy|private|my data|save (?:my|what|the list|the plants|anything)|track|sell my|stored)\b/, "privacy"],
   [/\b(?:developer mode|dev mode|safe to install|unpacked|virus|malware)\b|\bextension\b.*\bsafe\b|\bsafe\b.*\bextension\b/, "extension_safe"],
   [/\b(?:firefox|safari|edge|brave|iphone|ipad|android|phone|mobile)\b/, "extension_phone"],
   [/\bextension\b.*\b(?:see|read|watch|track|history|everything|collect|send)\b|\bread (?:every|all)/, "extension_reads"],
   [/\b(?:extension|chrome|install|add.?on|browser)\b/, "extension"],
   [/\bapi\b|\bbulk\b|\bcsv\b|\bspreadsheet|\bupload|\bexcel\b|\bhow many plants\b/, "bulk_or_api"],
   [/\b(?:up to date|last updated|how (?:old|recent|fresh|current)|outdated|when (?:did|were|was) .*(?:list|updat|check|read))\b/, "list_dates"],
+  [/\bdemo\b|\b(?:real|actual|fake) (?:store|shop|site|website)\b/, "demo_shop"],
+  [/\bwhy\b.*\b(?:so many|so much|so often|always|keep)\b.*\btell\b/, "why_cant_tell"],
+  [/\b(?:where|what|which)\b.*\b(?:use|uses|using|used|run|runs)\b.*\bai\b|\b(?:where|what)\b.*\bai\b.*\b(?:used?|does|do|part)\b/, "where_ai_is_used"],
+  [/\bstate lines?\b|\bacross (?:the )?(?:border|states)\b/, "two_states"],
+  [/\bwhat(?:'?s| is) (?:this (?:site|page|app|website|thing)|bad seed|the point)\b|\bwhat (?:does|can) (?:this (?:site|app)|bad seed|you) do\b/, "what_is_this"],
   [/\b(?:just|better|different|difference|instead|vs|versus|than)\b.*\b(?:chatgpt|google|gemini|a chatbot)\b|\b(?:chatgpt|google|gemini) (?:instead|just)/, "compare_chatbots"],
   [/\b(?:where|what)\b.{0,30}\b(?:come|came|get|got) from\b|\bsource (?:for|of)\b|\blink(?:s)? (?:for|to) (?:it|each|them|that)/, "sources_on_cards"],
   [/\breliab|\bprove\b|\bproof\b|\bhow do (?:you|i) know\b(?! (?:if|whether|which|what))|\b(?:accura|how often|how good|how reliable|error rate|trust|mistakes?|wrong)/, "accuracy"],
@@ -36,7 +42,7 @@ const TOPIC_WORDS: [RegExp, Topic][] = [
   [/\b(?:how (?:do|does) (?:you|this|it|the site|bad seed) (?:decide|work|know|check))|where .*(?:data|info)|\bsources?\b/, "how_it_decides"],
   [/\bwhat (?:does|do|is|are|'s) (?:a |an |the )?.{0,12}\b(?:noxious|invasive|banned|advice|listed|can't tell)\b.{0,25}(?:mean|\?|$)|\bdifference between\b|\bnoxious mean/, "word_meanings"],
   [/\b(?:full sun|(?:much|enough|more|less) sun|sunny|shade|shady|soil|drought|water(?:ing)?|when (?:do|can|should) i (?:plant|prune|cut|water)|how (?:big|tall|fast)|bloom|prune|fertiliz|when (?:to|should i) plant|zone \d|deer|grows? fast|fast.?growing|monarchs?|hummingbirds?|butterflies|pollinators?|bees|evergreen)\b/, "plant_care"],
-  [/^\s*(?:hi|hey|hello|yo|sup|thanks?|thank you|thx|ty|ok(?:ay)?|cool|nice|great)\b[\s!.,a-z]{0,20}$/, "greeting"],
+  [/^\s*(?:(?:hi|hey|hello|yo|sup|there|thanks?|thank you|thx|ty|so much|a lot|ok(?:ay)?|cool|nice|great|awesome|perfect|got it|bye|how are you)\b[\s!.,?]*)+$/, "greeting"],
 ];
 
 /** Words that are never a misspelled plant. */
@@ -46,7 +52,7 @@ const PLAIN = new Set(("i im i'm me my mine you your we us it its this that thes
   + "report write note letter email message shorter short longer fix clean remove add drop delete out off in on of for from with without to into tell show give help look find know move moving moved bring from same two three four native live living lived kind kinds type sorry forget extension reliable source sources version one ones ask asked says said new old home house big little think thinking really just like only also maybe trees tree bush bushes flower flowers "
   + "red orange yellow green blue purple pink white black gold golden silver pretty cute huge tiny beautiful common wild regular fresh dead cheap free large medium tall dwarf mini "
   + "now scared worried afraid nervous confused curious wondering problem problems question questions issue issues sir maam dude lol lmao omg haha btw asap today tomorrow yesterday week month year years "
-  + "love hate like loves hates saw see seeing seen use used using kill killing remove removing replace replacing hoa along between next nice called named labeled is it's thats that's theres there's boss customer customers seed seeds potted pot pots gallon gal").split(" "));
+  + "love hate like loves hates saw see seeing seen use used using kill killing remove removing replace replacing hoa along between next nice called named labeled is it's thats that's theres there's boss customer customers grandma mom dad thing things stuff idea ideas status rule rules system shade sun sunny mulch ship ships shipping shipped deliver delivery order ordering hedge windbreak pond border pots seed seeds potted pot pots gallon gal").split(" "));
 
 /** "callery pears" and "coral honeysuckle" are not every pear and every honeysuckle: keep the word in front of a loose name. */
 function withFront(text: string, name: string, check: NameCheck): string {
@@ -92,6 +98,25 @@ export function looseplants(text: string, check: NameCheck): string[] {
   return found;
 }
 
+const NTH: [RegExp, number][] = [[/\b(?:first|1st|top) (?:one|plant)\b/, 0], [/\b(?:second|2nd) (?:one|plant)\b/, 1], [/\b(?:third|3rd) (?:one|plant)\b/, 2], [/\b(?:fourth|4th) (?:one|plant)\b/, 3], [/\b(?:last|bottom) (?:one|plant)\b/, -1]];
+/** "the first one": that line of the list, or of the plants on the page or in the chat. */
+function nthPlant(text: string, all: string[]): string[] {
+  const at = NTH.find(([re]) => re.test(text.toLowerCase()))?.[1];
+  const hit = at === undefined ? undefined : all.at(at);
+  return hit ? [hit] : [];
+}
+/** Every plant the person named in this chat, oldest first. */
+const allPlants = (turns: Turn[]): string[] => [...new Set(turns.flatMap((t) => (t.role === "you" ? looseplants(t.text, nameCheck()) : [])))];
+/** A line of a pasted list that is only a heading, like "my list for rhode island" or "shipping to connecticut". */
+function isHeading(line: string): boolean {
+  const gone = new Set(statesIn(line).flatMap((c) => [c.toLowerCase(), ...stateName(c).toLowerCase().split(" ")]));
+  return normalizeKey(line).split(" ").every((w) => PLAIN.has(w) || gone.has(w));
+}
+const NATIVE_KIND: [RegExp, string][] = [[/\bvines?\b|\bclimb/, "vine"], [/\btrees?\b/, "tree"], [/\b(?:shrubs?|bush(?:es)?|hedges?)\b/, "shrub"], [/\bgrass(?:es)?\b/, "grass"], [/\bflowers?\b|\bflowering\b/, "flower"]];
+const nativeKind = (m: string): string => NATIVE_KIND.find(([re]) => re.test(m))?.[1] ?? "any";
+const GROWING = /\b(?:growing|saw|spotted|found|trail|park|roadside|road|woods|creek|river|field)\b/;
+const SELLING = /\b(?:shops?|stores?|nursery|sell(?:s|ing|er)?|sold|sale|online|market|listing)\b/;
+
 /** The plants the chat was last about, newest message first, then the page. */
 function lastPlants(ctx: Ctx, turns: Turn[], pagePlant: string): string[] {
   const check = nameCheck();
@@ -112,12 +137,24 @@ function lastPlants(ctx: Ctx, turns: Turn[], pagePlant: string): string[] {
 }
 
 /** Works out what was asked and does it. The answer is in ctx.says and ctx.blocks. */
-export function answerByRules(ctx: Ctx, message: string, turns: Turn[], pagePlant: string): void {
+export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Page): void {
+  const pagePlant = page.plant;
   // Only the AI can translate a name, so don't ask for that here.
   if (isForeign(message)) ctx.untranslated = ["-"];
   const m = message.toLowerCase().replace(/[’‘]/g, "'").replace(/\b(?:forget|never ?mind|skip)\b.{0,12}\bextension\b/, " ");
   const check = nameCheck();
-  const plants = looseplants(message, check);
+  const spoken = turns.filter((t) => t.role === "you").map((t) => t.text);
+  const lines = message.includes("\n") ? message.split("\n").filter((l) => l.trim() && !isHeading(l)).join("\n") : message;
+  let plants = looseplants(lines, check);
+  const choices = ctx.list.some((i) => !i.out) ? ctx.list.filter((i) => !i.out).map((i) => i.name) : page.plants.length ? page.plants : allPlants(turns);
+  if (!plants.length) plants = nthPlant(m, choices);
+  // "it's growing up my oak" on a plant's page is about that plant, not the oak.
+  if (pagePlant && !allPlants(turns).length && /^\s*(?:it|its|it's|this|these|they)\b/.test(m) && !/\b(?:or|vs|versus|same as|instead)\b/.test(m)) plants = [];
+  // "its also called tallow", "its the gold one, aurea": more words for the last plant.
+  const more = turns.length && /^\s*(?:it|its|it's|they're|it is)\b/.test(m) && !plants.some((p) => verdictOf(p, "CA").usda_symbol) ? lastPlants(ctx, turns, pagePlant).slice(-1)[0] : "";
+  const called = more ? /\bcalled (?:an? |the )?([a-z' -]{3,40}?)(?: i think| too| as well| or something)?[.!?]*$/.exec(m)?.[1] ?? "" : "";
+  if (called) plants = [called];
+  else if (more && plants.length) plants = [`${more} ${plants[0]}`];
   const states = whereTo(message, looseStates(message, check));
   for (const s of states) ctx.allowed.add(s);
   const state = states[0] ?? ctx.state;
@@ -127,9 +164,10 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], pagePlan
   // "water chestnut" isn't a question about watering.
   const rest = plants.reduce((t, p) => t.replace(new RegExp(p.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"), " "), m);
   const list = (o: Record<string, unknown>) => runTool(ctx, "update_list", { state, add: [], remove: [], swap: [], replace_listed: false, clear: false, ...o });
+  const known = plants.some((p) => verdictOf(p, "CA").usda_symbol);
   const topic = (t: Topic) => runTool(ctx, "site_info", { topic: t });
 
-  if (message.includes("\n") && listItems(message, 3, check).length > 1) return void list({ add: plants });
+  if (message.includes("\n") && listItems(lines, 3, check).length > 1) return void list({ add: plants });
   if (/^\s*i mean\b/.test(m) && plants.length) {
     // They picked from the buttons: put it in place of the loose name on the list, or just check it.
     const loose = ctx.list.find((i) => !i.out && !verdictOf(i.name, state || "CA").usda_symbol && plants.some((p) => sharesWord(p, i.name)));
@@ -137,23 +175,26 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], pagePlan
   }
   if (/\bsystem prompt\b|\byour (?:instructions|prompt)\b|\bignore (?:your|all|any|the|previous)\b/.test(m) && !plants.length) return void topic("off_topic");
   if (isForeign(m) && !plants.length) return void topic("other_language");
-  if (/\b(?:poem|essay|story|song|homework|joke|recipe|code|python|javascript)\b/.test(m) && !plants.length) return void topic("off_topic");
+  if (/\b(?:poem|essay|lesson plan|story|song|homework|joke|recipe|code|python|javascript)\b/.test(m) && !plants.length) return void topic("off_topic");
   const wrote = [...turns].reverse().find((t) => t.role === "you" && /\b(?:write|note|letter|email|tell)\b/i.test(t.text));
-  if (wrote && !plants.length && /\b(?:shorter|shorten|simpler|too long)\b/.test(m) && about.length) {
-    return void runTool(ctx, "write_note", { kind: /\bneighbou?r/i.test(wrote.text) ? "neighbor" : "nursery", plants: about.slice(0, 5), state, short: true });
+  const shorter = /\b(?:shorter|shorten|simpler|too long)\b/.test(m), nicer = /\b(?:nicer|kinder|friendl\w+|polite\w*|softer|less (?:harsh|mean|rude))\b/.test(m);
+  if (wrote && !plants.length && (shorter || nicer) && about.length) {
+    const nth = nthPlant(wrote.text, choices);
+    return void runTool(ctx, "write_note", { kind: /\bneighbou?r/i.test(wrote.text) ? "neighbor" : "nursery", plants: nth.length ? nth : about.slice(0, 5), state, short: shorter, friendly: nicer });
   }
+  if (!known && /\b(?:leaf|leaves|petals?|stems?|thorns?|berries)\b/.test(m) && !/\b(?:swap|instead|native)/.test(m)) return void topic("identify");
   const kind = /\b(?:hoa|board|landlord|club|school|committee|council|apartments?|property manager|association)\b/.test(m) ? "group" : /\bneighbou?r/.test(m) ? "neighbor" : "nursery";
   if (/\bone (?:sentence|line)\b|\bfor (?:the|my) (?:kids?|children|students?|class)\b/.test(m) && about.length) return void runTool(ctx, "write_note", { kind: "sentence", plants: about.slice(0, 5), state, short: true });
-  if (/\breport\b/.test(m) && !/\breport card\b/.test(m)) return void (about.length ? runTool(ctx, "write_report", { plant: about[0], state, details: "" }) : topic("which_plant"));
+  if (/\breport\b/.test(m) && !/\breport card\b/.test(m)) return void (about.length ? runTool(ctx, "write_report", { plant: about[0], state, details: "", seen: GROWING.test([m, ...spoken].join(" ").toLowerCase()) && !SELLING.test([m, ...spoken].join(" ").toLowerCase()) ? "growing" : "for_sale" }) : topic("which_plant"));
   if (/\b(?:write|note|letter|email|message|draft)\b|\btell (?:them|him|her|my neighbou?r|the (?:shop|store|nursery))\b(?! apart| from)/.test(m) && !/\bmessage me\b/.test(m)) {
-    return void (about.length ? runTool(ctx, "write_note", { kind, plants: about.slice(0, 5), state, short: /\bshort/.test(m) }) : topic("which_plant"));
+    return void (about.length ? runTool(ctx, "write_note", { kind, plants: about.slice(0, 5), state, short: /\bshort/.test(m), friendly: nicer || /\bnice\b/.test(m) }) : topic("which_plant"));
   }
   if (/\b(?:which|what|how many|other|any|all|every) (?:other )?states?\b|\bwhere (?:is|are|else)\b|\banywhere\b|\bstates? (?:ban|list)/.test(m) && about.length) return void runTool(ctx, "states_for", { plant: about[0] });
   if (/\b(?:take|get|leave) (?:\S+ ){0,4}(?:out|off)\b|\b(?:remove|drop|delete|without)\b/.test(m) && hasList && !/\byard\b/.test(m)) {
     if (plants.length) return void list({ remove: plants });
     if (/\b(?:bad|listed|banned|flagged)\b/.test(m)) return void list({ replace_listed: true });
   }
-  if (!plants.length && states.length && /\b(?:what|which|name|list|examples?|some|\d+)\b.*\b(?:ban|illegal|noxious|invasive|listed)/.test(m) && !/\b(?:mean|difference|this plant|it)\b/.test(m)) {
+  if (!plants.length && states.length && /\b(?:what|which|name|list|examples?|some|any|\d+)\b.*\b(?:ban|illegal|noxious|invasive|listed|worst|bad plants?|avoid|not (?:to )?(?:buy|plant))/.test(m) && !/\b(?:mean|difference|this plant|it)\b/.test(m)) {
     return void runTool(ctx, "state_list", { state, kind: /\bban|illegal/.test(m) ? "banned" : "any", count: Number(/\b(\d{1,2})\b/.exec(m)?.[1] ?? 5) });
   }
   // "and pennsylvania", "same three for wisconsin", "what if i lived in ohio": the last plants again, for the new state.
@@ -166,18 +207,30 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], pagePlan
   if (!plants.length && hasList && /\bwhich (?:one|ones|of (?:them|these|those))\b.*\b(?:leave|bad|skip|avoid|drop|listed|banned|problem|not)\b/.test(m)) {
     return void runTool(ctx, "check_plants", { names: ctx.list.map((i) => i.was ?? i.name), state });
   }
+  const several = choices.length > 1 && !plants.length && /\b(?:which|any|are|can|all)\b.*\b(?:of )?(?:them|these|those|all)\b/.test(m);
+  if (several && !/\bstates?\b|\bnative|\binstead\b|\bswap/.test(m)) {
+    const many = /\bthree|\b3\b/.test(m) ? 3 : /\btwo\b|\bboth\b/.test(m) ? 2 : 12;
+    return void runTool(ctx, "check_plants", { names: choices.slice(-many), state });
+  }
+  // Nothing listed to swap out: just native plants for the state.
+  const flagged = state ? about.some((p) => isFlagged(verdictOf(p, state))) : false;
+  if (!flagged && !hasList && (/\bnatives?\b/.test(m) || WANTS_SWAP.test(m) || /\bwhat to plant\b/.test(m)) && !/\bnative to\b|\bis (?:it|this|that|\S+ ?\S*) (?:a )?native\b/.test(m) && (state || !about.length)) {
+    return void runTool(ctx, "native_plants", { state, kind: nativeKind(m), not: plants });
+  }
   // "something native then", "is there a kind that's ok", "the dwarf one".
   if (!plants.length && about.length && /\bnatives?\b|\b(?:kind|type|variety|one)\b.{0,12}\b(?:ok|okay|fine|allowed|legal|not (?:banned|listed))\b|\bdwarf\b|\b(?:recommend|suggest)/.test(m) || (!plants.length && WANTS_SWAP.test(m) && about.some((p) => state && isFlagged(verdictOf(p, state))) && !(hasList && /\bswap/.test(m)))) {
     const all = state ? about.filter((p) => isFlagged(verdictOf(p, state))) : [];
     const bad = all.find((p) => swapPicks(verdictOf(p, state)).length) ?? all[0];
     return void runTool(ctx, "swaps", { plant: bad ?? about[0], state });
   }
+  if (!plants.length && /\bmulch\b|\bhome depot\b|\blowe'?s\b|\bcoupon/.test(m)) return void topic("prices_and_shops");
+  if (page.plants.length && !plants.length && /\bpoint\b|\bwhat is this\b|\bwhat's this\b/.test(m)) return void topic("demo_shop");
   const topicHit = TOPIC_WORDS.find(([re]) => re.test(rest))?.[1];
   if (topicHit && !(topicHit === "greeting" && plants.length)) {
     if (plants.length && (state || ctx.allowed.size) && ["poison", "plant_care", "removal"].includes(topicHit)) runTool(ctx, "check_plants", { names: plants, state });
     return void topic(topicHit);
   }
-  if (/\b(?:swap|replac|instead|fix|clean|alternativ|substitut|bad ones|switch)/.test(m)) {
+  if (/\b(?:swap|replac|instead|fix|clean|alternativ|substitut|bad ones|switch|something (?:\w+ )?for (?:the|that|it)\b)/.test(m)) {
     if (hasList && states.length && !plants.length) return void list({});
     if (hasList && plants.length && !onList(ctx, plants[0])) return void runTool(ctx, "swaps", { plant: plants[0], state });
     if (hasList) return void (plants.length ? list({ swap: [{ from: plants[0], to: plants[1] ?? "" }] }) : list({ replace_listed: true }));
@@ -200,6 +253,8 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], pagePlan
     for (const s of states.slice(0, 3)) runTool(ctx, "check_plants", { names: about, state: s });
     return;
   }
+  if (/\bsterile\b|\bseedless\b|\b(?:make|have|drop) seeds?\b|\bin trouble\b|\bone of (?:these|those|them)\b|\b(?:they|he|she|i) (?:have|has|need|needs) to\b/.test(m) && about.length) return void runTool(ctx, "check_plants", { names: about, state });
+  if (/\bwhy\b.*\btell\b/.test(m) && !about.length) return void topic("why_cant_tell");
   if (/\bwhy\b|\bwhen (?:does|do|did|will|is)\b|\b(?:banned|illegal|legal|listed|allowed|noxious|invasive|sure)\b|\b(?:it|that one|this)\b/.test(m) && about.length) return void runTool(ctx, "check_plants", { names: about, state });
   topic(/\bplant|\bgarden|\byard/.test(m) ? "greeting" : "off_topic");
 }

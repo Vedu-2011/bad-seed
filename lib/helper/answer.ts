@@ -10,7 +10,8 @@ import { chipOf, nameCheck, verdictOf } from "./facts";
 import { chatMessage, SYSTEM } from "./prompt";
 import { isForeign, onlyAState, statesIn } from "./read";
 import { answerByRules } from "./rules";
-import { LOOKS_LINE, newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, READ_AS, runTool, TOOLS, YARD_LINE, type Ctx } from "./tools";
+import { DEMO_PLANTS } from "@/lib/demo-shop";
+import { mustSay, newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, runTool, TOOLS, type Ctx } from "./tools";
 import { LIMITS, type HelpReply, type HelpRequest, type ListItem, type Turn } from "./types";
 
 export interface Deps {
@@ -38,10 +39,14 @@ const NOTICES: Record<Code, string> = {
   ai_stop: "The AI got stuck, so my rules took this one.",
 };
 
-interface Page { words: string; plant: string; state: string; list: ListItem[] }
+export interface Page { words: string; plant: string; /** Plants the page shows, when it shows more than one. */ plants: string[]; state: string; list: ListItem[] }
+const OTHER_PAGES: Record<string, string> = {
+  "/": "The home page, with a box to paste a plant list.", "/method": "The page about how the site decides, its sources and its test scores.",
+  "/privacy": "The privacy page.", "/extension": "The page about the Chrome extension.",
+};
 /** What page the person is on, read from its address alone. A made-up address gives nothing. */
 export function readPage(address: string): Page {
-  const none: Page = { words: "", plant: "", state: "", list: [] };
+  const none: Page = { words: "", plant: "", plants: [], state: "", list: [] };
   let url: URL;
   try { url = new URL(address, "http://x"); } catch { return none; }
   const symbol = /^\/plant\/([A-Za-z0-9]{2,12})\/?$/.exec(url.pathname)?.[1]?.toUpperCase();
@@ -53,8 +58,14 @@ export function readPage(address: string): Page {
     const list = listItems((url.searchParams.get("list") ?? "").slice(0, LIMITS.listText), LIMITS.listLines, nameCheck()).map((i) => ({ name: i.text.slice(0, LIMITS.name) }));
     if (list.length) return { ...none, state, list, words: "The result page for the list below. \"My list\" means that one." };
   }
-  if (/^\/extension\/?$/.test(url.pathname)) return { ...none, words: "The page about the Chrome extension." };
-  return none;
+  const path = url.pathname.replace(/(.)\/$/, "$1");
+  if (path === "/demo-shop") {
+    const plants = DEMO_PLANTS.map((p) => p.plant);
+    return { ...none, plants, words: `The demo shop, a made-up shop for trying the extension. It shows ${plants.join(", ")}. "These" or "the plants here" means those.` };
+  }
+  const item = DEMO_PLANTS.find((p) => path === `/demo-shop/${p.slug}`);
+  if (item) return { ...none, plant: item.plant, words: `A page in the made-up demo shop that shows ${item.plant}. "This plant" means that one.` };
+  return Object.hasOwn(OTHER_PAGES, path) ? { ...none, words: OTHER_PAGES[path] } : none;
 }
 
 const ENGLISH_LINE = "I can only write in English for now.";
@@ -98,7 +109,7 @@ function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
   // Swaps were asked for, and none of them is left in the words.
   if (bad.length > 0 && ctx.blocks.some((b) => b.kind === "swaps") && !ctx.swaps.some((s) => s.picks.some((p) => r.text.toLowerCase().includes(p.common.toLowerCase())))) return { text: firstWords(ctx.says), codes: r.dropped };
   const have = new Set(sentences(r.text).map((s) => s.toLowerCase()));
-  const must = [ENGLISH_LINE, ...ctx.says.filter((l) => l.startsWith(READ_AS)), LOOKS_LINE, YARD_LINE, NO_STATE, NOT_FOUND_LINE].filter((l) => ctx.says.includes(l) && !have.has(l.toLowerCase()) && !(l === NOT_FOUND_LINE && /only means|doesn['’]t mean/i.test(r.text)));
+  const must = [...new Set(ctx.says)].filter((l) => (l === ENGLISH_LINE || mustSay(l)) && !sentences(l).every((s) => have.has(s.toLowerCase())) && !(l === NOT_FOUND_LINE && /only means|doesn['’]t mean/i.test(r.text)));
   // What I know about a loose name, and that I only have the federal list, are part of the answer too.
   const more = ctx.says.filter((l) => !have.has(l.toLowerCase()) && ((bad.length > 0 && /^(?:No|Every|Listed ones) .*I know/.test(l)) || (bad.length > 0 && !UNSURE_SAID.test(r.text) && /^I can't tell\b|\bso I can't tell\.$/.test(l)) || (/the only one I have for/.test(l) && !/federal/i.test(r.text))));
   // The lines that must show get their room first.
@@ -119,8 +130,8 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   const check = nameCheck();
 
   // "oregon", after I asked which state: put it with the question I couldn't answer yet.
-  const only = onlyAState(message, check);
   const asked = [...past].reverse().find((t) => t.role === "me")?.text ?? "";
+  const only = onlyAState(message, check, asked.includes(NO_STATE));
   const before = [...past].reverse().find((t) => t.role === "you")?.text ?? "";
   if (only && before && asked.includes(NO_STATE)) message = `${before}${before.includes("\n") ? "\n" : " "}(in ${stateName(only)})`;
 
@@ -134,7 +145,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   });
   const byRules = (code?: Code) => {
     const ctx = start();
-    answerByRules(ctx, message, past, page.plant);
+    answerByRules(ctx, message, past, page);
     if (isForeign(message) && !ctx.topics.includes("other_language")) ctx.says.unshift(ENGLISH_LINE);
     if (!ctx.says.length) runTool(ctx, "site_info", { topic: "off_topic" });
     return finish(ctx, firstWords(ctx.says), "code", code && NOTICES[code]);

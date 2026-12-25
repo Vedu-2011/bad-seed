@@ -14,6 +14,13 @@ import { LIMITS } from "./types";
 
 /** Orders I can't back up: "the state asks you not to grow it". The state's own words go in quotes, and those are checked. */
 const ORDERS = /\b(?:asks?|tells?|wants?|requires?|orders?|expects?|urges?|warns?) (?:you|people|shops?|stores?|everyone|sellers|growers|nurseries|gardeners|homeowners)\b|\b(?:required|supposed|asked|told|ordered) (?:not )?to\b/i;
+/** A list names plants. It doesn't suggest, want or say to do anything, unless its own words are quoted. */
+const SUGGESTS = /\b(?:lists?|state|states|laws?|councils?|agenc(?:y|ies)|office|rules?|board|STATE)(?:'s)?\b[^.,;"]{0,40}\b(?:suggest|recommend|advis|encourag|discourag|asks?\b|asking|wants?\b|prefers?\b|says? (?:to|you|not|that you)\b)/i;
+/** What a person has to do about a plant, or gets away with, isn't in any list I read. */
+const DUTY = /\b(?:isn't|aren't|not|never|be|is|are) (?:breaking|violating)\b|\b(?:break|violate)s? (?:the|a|any) (?:law|rule)|\bin (?:any |legal )?trouble\b|\bnothing (?:here |there )?(?:requires|stops|says|forces|makes|prevents)\b|\b(?:doesn't|don't|won't|didn't|needn't|isn't|aren't|not) (?:have to|need to|required to|obligated)\b|\bno (?:rule|law|duty|legal|obligation|requirement)\b|\b(?:has|have|had|need|needs|must|should|ought)(?: to)? (?:be (?:removed|pulled|dug|cut)|remove|pull|dig|cut|get rid|rip|destroy|take (?:it|them|that|this|out|down))\b/i;
+const DUTY_OK = /\b(?:can't|cannot|can not|don't) (?:tell|say|know|promise)\b|\bnot sure\b/i;
+/** Who a sentence says the draft is for. */
+const DRAFT_FOR: [RegExp, string[]][] = [[/\bneighbor/i, ["neighbor"]], [/\b(?:shop|store|nursery|garden center)\b/i, ["nursery", "report"]], [/\b(?:hoa|board|landlord|school|club|group)\b/i, ["group"]]];
 /** Points at one plant and leaves out the rest. */
 const ONLY_ONE = /\bthe (?:only )?one (?:on|that's on|that is on|listed|that's listed|that is listed|that's banned|that is banned)\b|\bonly (?=§)/i;
 
@@ -114,6 +121,7 @@ function entitiesOf(ctx: Ctx): Entity[] {
   return [...byAlias].map(([alias, keys]) => ({ alias, keys: [...keys] })).sort((a, b) => b.alias.length - a.alias.length);
 }
 
+const STATE_WORDS = new RegExp(`\\b(?:${Object.values(STATE_NAMES).map(esc).join("|")})\\b`, "g");
 const wordCount = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
 export function checkReply(raw: string, ctx: Ctx, system = ""): Checked {
@@ -187,8 +195,11 @@ function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: str
   if (overlaps(low, system) || /\b(?:the|this|my) tools?\b/i.test(low)) return "leak";
   if (DID.test(low)) return "action";
   if (ORDERS.test(low) && !/"/.test(low)) return "verdict";
+  if (!/"/.test(low) && SUGGESTS.test(low.replace(STATE_WORDS, "STATE"))) return "verdict";
+  if (DUTY.test(low) && !DUTY_OK.test(low.slice(0, low.search(DUTY)))) return "safe";
   if (LIST_VERBS.test(low) && !ctx.listChanged) return "action";
   if (DRAFT_VERBS.test(low) && !ctx.drafted) return "action";
+  if (ctx.drafted && (DRAFT_VERBS.test(low) || /\b(?:the|this|your) (?:note|letter|draft|message)\b/i.test(low)) && DRAFT_FOR.some(([who, kinds]) => who.test(low) && !kinds.includes(ctx.draftKind))) return "action";
   for (const [, q] of low.matchAll(/"([^"]+)"/g)) if (!shown.toLowerCase().includes(q.toLowerCase().replace(/[.,!?]$/, "")) && !said.includes(q.toLowerCase().replace(/[.,!?]$/, ""))) return "quote";
 
   const { left, marks } = markPlants(low, entities);

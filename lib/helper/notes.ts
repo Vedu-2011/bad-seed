@@ -24,7 +24,18 @@ function factLines(v: Verdict): string[] {
   ];
 }
 
-export function writeNote(kind: NoteKind, plants: Verdict[], swapsOf: (v: Verdict) => SwapPick[], short = false): Note | null {
+/** A letter to the state's office about a plant seen growing. `where` is the person's own words, or "". */
+export function writeSighting(v: Verdict, where: string): Note {
+  return {
+    subject: `Possible ${v.common_name || v.name} (${v.name}) growing in ${stateName(v.state)}`,
+    body: ["Hello,", "", `I think I saw ${plantName(v)} growing in ${stateName(v.state)}, and I wanted you to know about it.`, "",
+      `What I saw: ${where || "(describe it)"}`, "Where: (street, park or map pin)", "When: (date)", "Photos: (attach them if you have any)", "",
+      ...factLines(v), "", "I may have the plant wrong, and you would know better than me. Thank you for checking.", "", "(your name)"].join("\n"),
+  };
+}
+
+const KIND_LINE = "I'm not trying to cause any trouble. I just thought you'd want to know.";
+export function writeNote(kind: NoteKind, plants: Verdict[], swapsOf: (v: Verdict) => SwapPick[], short = false, friendly = false): Note | null {
   const ok = plants.filter(canBeInNote);
   if (ok.length === 0) return null;
   const names = list(ok.map(plantName));
@@ -35,13 +46,14 @@ export function writeNote(kind: NoteKind, plants: Verdict[], swapsOf: (v: Verdic
   const facts = ok.flatMap((v) => ["", ...factLines(v)]);
   if (kind === "sentence") {
     const facts = ok.map((v) => { const w = chipOf(v).words.replace(/ \([^)]*\)/, ""); return `${v.common_name || v.name} is ${w.charAt(0).toLowerCase()}${w.slice(1)}`; });
-    return { subject: `About ${names}`, body: `${cap(list(facts))}, so we're picking a different plant.` };
+    return { subject: `About ${names}`, body: `${cap(list(facts))}, so I'd pick a different plant.` };
   }
   const subject = kind === "group" ? `About ${names}` : kind === "nursery" ? `A question about ${names}` : `About ${names} in your yard`;
   if (short) {
     const why = ok.map((v) => `${cap(plantName(v))}: ${entryWords(v.top!)} (${v.top!.list_name}, ${v.top!.source_url}).`);
     const ask = kind === "group" ? "Would you think about choosing something else the next time you plant?" : kind === "nursery" ? `Would you think about not selling ${them}? Please check me on this.` : "No pressure. I thought you might want to know.";
-    return { subject, body: ["Hello,", "", ...why, "", ask, "", "(your name)"].join("\n") };
+    const native = swaps.length ? ` ${cap(swapWords)} ${swaps.length === 1 ? "is" : "are"} native to ${st}.` : "";
+    return { subject, body: [kind === "neighbor" ? "Hi neighbor," : "Hello,", "", `I looked up ${names} for ${st}.`, ...why, "", ...(friendly ? [KIND_LINE, ""] : []), `${ask}${native}`, "", "Thank you for reading this.", "", "(your name)"].join("\n") };
   }
   const body = kind === "nursery"
     ? ["Hello,", "", `I saw ${names} for sale at your shop and looked ${them} up for ${st}. Here is what I found:`, ...facts, "",
@@ -52,5 +64,6 @@ export function writeNote(kind: NoteKind, plants: Verdict[], swapsOf: (v: Verdic
       "I may have the plant or the rule wrong, so please check the source. Thank you for reading this.", "", "(your name)"]
     : ["Hi neighbor,", "", `I was checking plants for my own yard and noticed ${names} in yours. Here is what I found for ${st}:`, ...facts, "",
       `No pressure at all. I thought you might want to know.${swaps.length ? ` If you ever swap ${them}, ${swapWords} ${swaps.length === 1 ? "is" : "are"} native here.` : ""}`, "", "(your name)"];
+  if (friendly) body.splice(body.length - 1, 0, KIND_LINE, "");
   return { subject, body: body.join("\n") };
 }
