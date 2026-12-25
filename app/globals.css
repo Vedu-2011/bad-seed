@@ -1,30 +1,31 @@
-/* Bad Seed look. Palette + type + the one motif (crimped packet edge) are described in docs/DESIGN.md.
-   Class names other files use are kept: top mark pill btn alt sample lead note row card chip (bad warn ok na). */
-@font-face { font-family:"Bricolage Grotesque"; src:url("/design/fonts/bricolage-latin.woff2") format("woff2"); font-weight:200 800; font-stretch:75% 100%; font-display:swap; }
+/* Bad Seed look: the approved home page's colors, type and shapes, for every page. See docs/DESIGN.md.
+   The home page adds its own rules in app/home.css. Bare tags here (nav, button, select, a) are the base both share. */
+@font-face { font-family:"Anton"; src:url("/design/fonts/anton-latin.woff2") format("woff2"); font-weight:400; font-display:swap; }
 @font-face { font-family:"Hanken Grotesk"; src:url("/design/fonts/hanken-latin.woff2") format("woff2"); font-weight:100 900; font-display:swap; }
 
 :root {
-  --field-1:#0C2A1B; --field-2:#123A26; --field-3:#1A4C33; --field-4:#2C7A52;
-  --paper:#F1EBD2; --paper-2:#E6DDBC; --ink:#14180F;
+  /* greens from deep to light, cream, white panels, gold */
+  --field-1:#0D2C1E; --field-2:#123A28; --field-3:#1C4A31; --field-4:#2F6A45;
+  --paper:#F6EFDC; --paper-2:#E6DDBC; --tint:#F3ECD9; --panel:#FFFFFF; --ink:#14180F; --mut:#4D5E53;
   --gold:#F2C230; --flag:#FF5A36; --advice:#F0D27A;
-  --ring:0 6px 18px rgb(0 0 0 / .22);
+  --lift:0 30px 60px -35px rgb(18 58 40 / .45);
   --ease:cubic-bezier(.23,1,.32,1);
-  --display:"Bricolage Grotesque","Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;
+  --display:Anton,Impact,sans-serif;
   --text:"Hanken Grotesk","Avenir Next",system-ui,sans-serif;
-  --wrap:1180px;
+  --edge:max(24px,(100% - 1152px) / 2); /* one left and right edge for the menu, the title, the page and the footer */
 }
 * { box-sizing:border-box; }
-html { background:var(--field-1); scroll-padding-top:90px; } /* keeps #targets clear of the menu */
-body { margin:0; background:var(--field-1); color:var(--paper); font:400 18px/1.55 var(--text); -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+html { background:var(--field-2); scroll-padding-top:28px; }
+body { margin:0; min-height:100dvh; background:var(--paper); color:var(--ink); font:400 17px/1.6 var(--text); }
 .sr-only { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
 
-h1,h2,h3 { font-family:var(--display); font-weight:800; font-stretch:80%; letter-spacing:-.02em; line-height:1.02; margin:0; text-wrap:balance; }
-h1 { font-size:clamp(2.6rem,7vw,5.2rem); }
-h2 { font-size:clamp(1.7rem,3.4vw,2.6rem); margin:1.6em 0 .4em; }
-h3 { font-size:1.4rem; }
+h1,h2 { font-family:var(--display); font-weight:400; letter-spacing:.2px; line-height:1; margin:0; text-wrap:balance; }
+h1 { font-size:clamp(46px,6.2vw,88px); }
+h2 { font-size:clamp(34px,4vw,52px); color:var(--field-2); }
+h3 { font:700 22px/1.3 var(--text); margin:0; }
 p { margin:.8em 0; }
-a { color:var(--paper); text-decoration-thickness:2px; text-underline-offset:3px; }
-@media (hover:hover) { a:hover { color:var(--gold); } } /* a phone keeps :hover after a tap, which turned gold buttons gold on gold */
+a { color:var(--field-2); text-decoration-thickness:2px; text-underline-offset:3px; }
+@media (hover:hover) { a:hover { text-decoration-color:var(--gold); } }
 :where(main, footer) :where(p, li, dd, td, span, div) > a:not(:has(img)) { padding-block:3px; } /* a link in a line of text is at least 24px tall to click; the text does not move */
 /* on a touch screen it is 44px tall. The extra room is see-through, and position:relative keeps the next line of text from covering it */
 @media (pointer:coarse) {
@@ -32,76 +33,92 @@ a { color:var(--paper); text-decoration-thickness:2px; text-underline-offset:3px
   :where(main, footer) :where(p, li, dd, td, span, div) > a:not(:has(img)):where(:focus-visible) { padding-block:3px; } /* the keyboard ring hugs the link; :where keeps it weaker than any class, so a link with its own box does not change size */
 }
 em { font-style:italic; }
-:focus-visible { outline:3px solid var(--gold); outline-offset:3px; border-radius:4px; }
+:focus-visible { outline:3px solid var(--field-2); outline-offset:3px; border-radius:4px; }
 
-/* header: one floating capsule with the name and three links */
-.top a { scroll-margin-top:-90px; } /* focusing a menu link must not scroll the page */
-.top { position:sticky; top:14px; z-index:20; width:max-content; max-width:calc(100% - 24px); margin:14px auto 0; padding:6px 6px 6px 20px; display:flex; gap:22px; align-items:center; background:#08200F; border-radius:999px; box-shadow:0 10px 30px rgb(4 16 9 / .34), inset 0 1px 0 rgb(241 235 210 / .14); }
-.mark { font:800 23px/1 var(--display); font-stretch:75%; letter-spacing:-.015em; color:var(--paper); text-decoration:none; display:inline-flex; align-items:center; gap:.38em; min-height:44px; white-space:nowrap; }
-.mark::before { content:""; width:.62em; height:.62em; border-radius:50%; background:var(--ink); box-shadow:0 0 0 .1em var(--paper); }
-nav { display:flex; gap:4px; align-items:center; font-family:var(--display); font-weight:600; font-stretch:88%; font-size:16px; white-space:nowrap; }
-nav a { display:inline-flex; align-items:center; min-height:44px; padding:0 12px; text-decoration:none; }
-nav a::first-letter, nav a .wide::first-letter { text-transform:uppercase; }
-nav a .wide { white-space:pre; }
-nav a:hover { text-decoration:underline; text-decoration-color:var(--gold); }
+/* menu: the same green bar as home */
+nav { display:flex; align-items:center; white-space:nowrap; }
+nav a { display:inline-flex; align-items:center; min-height:44px; text-decoration:none; }
+.top { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:18px var(--edge); background:var(--field-2); color:var(--paper); }
+.top a { color:inherit; text-decoration:none; }
+.mark { font:24px/1.55 var(--display); display:inline-flex; align-items:center; gap:10px; min-height:44px; white-space:nowrap; }
+.mark i { width:26px; height:26px; border-radius:50%; background:var(--gold); box-shadow:inset 0 0 0 6px var(--field-2); }
+.top nav { gap:26px; font-weight:500; font-size:15px; }
+.top .wide { white-space:pre; }
+@media (hover:hover) { .top nav a:hover { text-decoration:underline 2px var(--gold); text-underline-offset:6px; } }
+.top :focus-visible, .band :focus-visible { outline-color:var(--gold); }
 
-/* buttons: square-ish, not pills (the class name .pill stays because other pages use it) */
-button, .btn, .pill { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 20px; border:0; border-radius:8px; background:var(--gold); color:var(--ink); font:700 18px/1 var(--display); font-stretch:90%; letter-spacing:-.005em; text-decoration:none; cursor:pointer; transition:transform .12s var(--ease), background-color .12s var(--ease); }
-button:active, .btn:active, .pill:active { transform:scale(.97); }
+/* page: a green title band, then sections on cream. Sections put the heading left and the words right, on home's 5 to 7 grid */
+main { padding:0 0 56px; }
+.wrap, main > :not(.bleed) { padding-inline:var(--edge); }
+.band { background:var(--field-2); color:var(--paper); }
+.band h2, .band a { color:var(--paper); }
+.head { padding-block:28px 72px; }
+.head > * { animation:rise .45s var(--ease) both; }
+.head.split, .two { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:64px; }
+.head.split { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; }
+.head h1 + * { margin-top:22px; }
+@keyframes rise { from { transform:translateY(12px); } to { transform:none; } }
+.sec { padding-block:56px; }
+@media (min-width:861px) { .two > h2:first-child { position:sticky; top:32px; align-self:start; } } /* a long section keeps its name in view */
+.sec.band { padding-block:88px; margin-block:40px; }
+.head + .sec, .band + .sec { padding-top:72px; }
+.body { max-width:680px; }
+.body > :first-child { margin-top:6px; }
+.body > :last-child { margin-bottom:0; }
+.body h3 { margin:1.8em 0 .4em; }
+.body > :is(ul, ol):not([class]) { padding-left:1.15em; }
+.body > :is(ul, ol):not([class]) li { padding-left:4px; }
+.body > :is(ul, ol):not([class]) li + li { margin-top:14px; }
+.body li::marker { color:var(--field-4); }
+.panel { background:var(--panel); color:var(--ink); border-radius:28px; padding:32px; box-shadow:var(--lift); }
+.panel a, .panel h2 { color:var(--field-2); }
+.stage { background:radial-gradient(120% 90% at 30% 20%,#2f6a45,#1c4a31 60%,#173f2a); color:var(--paper); border-radius:28px; padding:32px; box-shadow:0 40px 80px -40px rgb(0 0 0 / .6); }
+.lead { font-size:clamp(18px,1.7vw,21px); line-height:1.5; max-width:36em; }
+.band .lead { color:#e8e1cc; }
+.note { font-size:15px; color:var(--mut); max-width:44em; }
+.band .note { color:#b9c7bb; }
+.row { display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
+.foot { padding:32px var(--edge) 56px; color:var(--mut); font-size:15px; }
+.foot p { margin:.3em 0; }
+.sample { margin:0; padding:10px 20px; background:var(--gold); color:var(--ink); font:700 16px/1.3 var(--text); text-align:center; }
+
+/* buttons: home's pill with the arrow in a circle. .go adds the arrow, .down a down arrow; a screen reader skips both */
+button, .btn { display:inline-flex; align-items:center; justify-content:center; gap:12px; min-height:52px; padding:12px 26px; border:0; border-radius:999px; background:var(--gold); color:var(--field-1); font:700 17px/1.2 var(--text); text-decoration:none; cursor:pointer; transition:transform .15s var(--ease), background-color .15s var(--ease); }
+.band .btn { color:var(--field-1); }
+.go, .down { padding-right:10px; }
+.go::after, .down::after { content:"→"; content:"→" / ""; flex:none; width:34px; height:34px; border-radius:50%; background:var(--field-1); color:var(--gold); display:grid; place-items:center; }
+.down::after { content:"↓"; content:"↓" / ""; }
+button:active, .btn:active { transform:scale(.97); }
 button:disabled { opacity:.5; cursor:default; }
-button.alt, .btn.alt { background:var(--field-3); color:var(--paper); }
-nav a.pill { padding:0 18px; min-height:44px; margin-left:6px; border-radius:999px; font-size:16px; color:var(--ink); }
-nav a.pill:hover { background:var(--paper); color:var(--ink); text-decoration:none; }
-@media (hover:hover) and (pointer:fine) { button:hover, .btn:hover { background:var(--paper); color:var(--ink); } button.alt:hover, .btn.alt:hover { background:var(--field-4); color:var(--paper); } }
+.btn.alt { background:var(--field-3); color:var(--paper); }
+@media (hover:hover) and (pointer:fine) { button:hover, .btn:hover { transform:translateY(-2px); } button:active, .btn:active { transform:scale(.97); } .btn.alt:hover { background:var(--field-4); } }
 
-/* page frame: ordinary pages sit in a reading column; .bleed sections go full width */
-.sample { margin:0; padding:10px 20px; background:var(--paper); color:var(--ink); font:700 16px/1.3 var(--text); text-align:center; }
-main { padding:0 0 72px; }
-main > :not(.bleed) { width:min(860px,100% - 40px); margin-inline:auto; }
-main > :first-child:not(.bleed) { margin-top:28px; }
-.lead { font-size:clamp(1.15rem,2.2vw,1.4rem); max-width:34em; }
-.note { font-size:16px; color:rgb(241 235 210 / .82); }
-.row { display:flex; flex-wrap:wrap; gap:12px; margin:16px 0; align-items:center; }
-footer { width:min(var(--wrap),100% - 40px); margin:0 auto; padding:28px 0 36px; font-size:15px; color:rgb(241 235 210 / .8); }
-footer p { margin:.3em 0; }
-
-/* result + detail pages (ck1's markup): surface level 2, no hairlines */
-.card { background:var(--field-2); border-radius:12px; padding:18px 20px; margin:14px auto; box-shadow:var(--ring); }
-.card h2 { margin:0 0 .4em; font-size:1.6rem; }
-.chip { display:inline-flex; align-items:center; gap:.3em; padding:5px 12px; border-radius:6px; font:700 16px/1.25 var(--display); font-stretch:90%; }
-.chip.bad { background:var(--flag); color:var(--ink); }
-.chip.warn { background:var(--advice); color:var(--ink); }
-.chip.ok { background:var(--paper); color:var(--ink); }
-.chip.na { background:var(--field-3); color:var(--paper); }
-
-/* form controls (default look: on the field) */
-textarea, select { font:400 18px/1.5 var(--text); color:var(--paper); background:var(--field-3); border:0; border-radius:8px; padding:12px 14px; box-shadow:var(--ring); }
+/* form controls */
+textarea, select { font:400 18px/1.5 var(--text); color:var(--ink); background:var(--panel); border:0; border-radius:14px; padding:12px 14px; }
 textarea { width:100%; min-height:180px; resize:vertical; }
 
-/* ---------- the paste form (a packet with a crimped top edge) ---------- */
-.packet { position:relative; background:var(--paper); color:var(--ink); border-radius:0 0 14px 14px; padding:30px clamp(16px,3vw,32px) 24px; display:grid; gap:18px; grid-template-columns:1fr; box-shadow:0 18px 40px rgb(0 0 0 / .35); }
-.packet::before { content:""; position:absolute; left:0; right:0; top:-7px; height:8px; background:conic-gradient(from 135deg at 50% 0,var(--paper) 90deg,transparent 0) 0 0/16px 8px repeat-x; }
-.packet label { display:block; font:700 17px/1.2 var(--display); font-stretch:90%; margin-bottom:8px; }
-.packet select { width:100%; background:var(--paper-2); color:var(--ink); box-shadow:none; min-height:52px; }
-.packet textarea { background:var(--paper-2); color:var(--ink); box-shadow:none; min-height:112px; }
-.packet :focus-visible { outline-color:var(--field-2); }
-.packet button { width:100%; background:var(--field-1); color:var(--paper); font-size:20px; min-height:56px; }
-.packet .note { color:rgb(20 24 15 / .78); margin:.7em 0 0; font-size:15px; }
-@media (hover:hover) and (pointer:fine) { .packet button:hover { background:var(--field-3); color:var(--paper); } }
 /* ---------- motion: off for people who ask ---------- */
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; animation:none !important; scroll-behavior:auto !important; } }
 
+@media (max-width:860px) {
+  .head.split, .two { grid-template-columns:minmax(0,1fr); gap:32px; }
+  .two { gap:14px; }
+  .head { padding-block:16px 48px; }
+  .sec { padding-block:36px; }
+  .sec.band { padding-block:56px; margin-block:24px; }
+  .head + .sec, .band + .sec { padding-top:44px; }
+  .panel, .stage { border-radius:24px; padding:22px 20px; }
+}
 @media (max-width:620px) {
-  .top { gap:8px; padding-left:14px; }
-  .mark { font-size:20px; }
-  .mark::before { display:none; }
-  nav { font-size:14.5px; gap:0; }
-  nav a { padding:0 8px; }
-  nav a.pill { padding:0 13px; margin-left:4px; font-size:14.5px; }
-  nav a .wide { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
-  nav a .core { display:inline-block; }
-  nav a .core::first-letter { text-transform:uppercase; }
+  .top { gap:8px; padding-block:14px; }
+  .mark { font-size:21px; gap:8px; }
+  .mark i { width:20px; height:20px; box-shadow:inset 0 0 0 5px var(--field-2); }
+  .top nav { font-size:14.5px; gap:14px; }
+  .top .wide { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .top .core { display:inline-block; }
+  .top .core::first-letter { text-transform:uppercase; }
   select { max-width:100%; }
 }
-/* the smallest phones (and pages zoomed in a lot): the whole menu still fits */
-@media (max-width:359px) { .top { gap:2px; padding-left:10px; } .mark { font-size:18px; } nav { font-size:14px; } nav a { padding:0 5px; min-width:44px; justify-content:center; } nav a.pill { padding:0 10px; margin-left:2px; font-size:14px; } }
+/* small phones (and pages zoomed in a lot): the whole menu still fits */
+@media (max-width:389px) { .mark i { display:none; } .top nav { gap:10px; } .top nav a { min-width:44px; justify-content:center; } }
+@media (max-width:359px) { .top { padding-inline:14px; gap:4px; } .mark { font-size:19px; } .top nav { font-size:14px; gap:6px; } }

@@ -118,27 +118,31 @@ interface VerdictCardProps {
 export function VerdictCard({ v, swaps, draft, missing, recheck }: VerdictCardProps) {
   return (
     <article className={s.card}>
-      {/* No plant name to use as the heading on a "Can't tell" card, so the typed line is the heading. Looks the same. */}
-      {v.usda_symbol ? <p className={s.input}>You typed: {v.input_text}</p> : <h2 className={s.input}>You typed: {v.input_text}</h2>}
-      {v.usda_symbol && (
-        <h2 className={s.name}>{v.common_name ? capitalize(v.common_name) : v.name}{v.common_name && <em>{v.name}</em>}</h2>
-      )}
-      <VerdictChip v={v} />
-      <p className={s.reason}>{v.reason}</p>
-      {v.cultivar_note && <p className={s.small}>{v.cultivar_note}</p>}
-      <NoteLinks v={v} />
-      <TryInstead v={v} recheck={recheck} />
-      {v.entries.length > 0 && <ul className={s.rows}>{v.entries.map((e, j) => <EntryRow e={e} key={j} />)}</ul>}
-      {v.rung === "NL" && <NotAGuarantee state={v.state} />}
-      {(v.rung === "NL" || v.rung === "ADV") && missing.map((m, i) => <p className={s.missing} key={i}>{m}</p>)}
-      <SwapList swaps={swaps} state={v.state} forSymbol={v.usda_symbol} />
-      {draft && <ReportDraft draft={draft} />}
-      {v.usda_symbol && (
-        <p className={s.links}>
-          <Link href={`/plant/${v.usda_symbol}`}>Every list that names this exact plant</Link>
-          {hasUsdaPage(v.usda_symbol) && <a href={usdaUrl(v.usda_symbol)} target="_blank" rel="noreferrer">USDA plant page</a>}
-        </p>
-      )}
+      <div>
+        {/* No plant name to use as the heading on a "Can't tell" card, so the typed line is the heading. Looks the same. */}
+        {v.usda_symbol ? <p className={s.input}>You typed: {v.input_text}</p> : <h2 className={s.input}>You typed: {v.input_text}</h2>}
+        {v.usda_symbol && (
+          <h2 className={s.name}>{v.common_name ? capitalize(v.common_name) : v.name}{v.common_name && <em>{v.name}</em>}</h2>
+        )}
+        <VerdictChip v={v} />
+        <p className={s.reason}>{v.reason}</p>
+        {v.cultivar_note && <p className={s.small}>{v.cultivar_note}</p>}
+        <NoteLinks v={v} />
+      </div>
+      <div className={s.more}>
+        <TryInstead v={v} recheck={recheck} />
+        {v.entries.length > 0 && <ul className={s.rows}>{v.entries.map((e, j) => <EntryRow e={e} key={j} />)}</ul>}
+        {v.rung === "NL" && <NotAGuarantee state={v.state} />}
+        {(v.rung === "NL" || v.rung === "ADV") && missing.map((m, i) => <p className={s.missing} key={i}>{m}</p>)}
+        <SwapList swaps={swaps} state={v.state} forSymbol={v.usda_symbol} />
+        {draft && <ReportDraft draft={draft} />}
+        {v.usda_symbol && (
+          <p className={s.links}>
+            <Link href={`/plant/${v.usda_symbol}`}>Every list that names this exact plant</Link>
+            {hasUsdaPage(v.usda_symbol) && <a href={usdaUrl(v.usda_symbol)} target="_blank" rel="noreferrer">USDA plant page</a>}
+          </p>
+        )}
+      </div>
     </article>
   );
 }

@@ -13,16 +13,16 @@ export function SiteFrame({ checked, isSample, children }: { checked: string; is
       <PreloadFonts />
       <header className="top">
         {/* Plain links on purpose: a full page load clears the demo card that the extension script adds. */}
-        <a href="/" className="mark">Bad Seed</a>
+        <a href="/" className="mark"><i aria-hidden="true" />Bad Seed</a>
         <nav aria-label="Main">
           <a href="/audit"><span className="wide">Shop </span><span className="core">audit</span></a>
           <a href="/method">How it works</a>
-          <a href="/extension" className="pill"><span className="wide">Get the </span><span className="core">extension</span></a>
+          <a href="/extension"><span className="wide">Get the </span><span className="core">extension</span></a>
         </nav>
       </header>
       {banner}
       <main>{children}</main>
-      <footer>
+      <footer className="foot">
         <p>Lists checked: {isSample ? "SAMPLE data" : checked}. <a href="/method#sources">Sources</a></p>
         <p>Not legal advice. Check with your state agriculture office before you buy or sell.</p>
       </footer>

@@ -1,10 +1,10 @@
 import type { Pasted } from "@/lib/typed";
 import s from "./verdict.module.css";
 
-/** Re-check the same list for another state. A plain GET form, so it works without JavaScript. Sits on the page field, so the select and button take the site theme. */
+/** Re-check the same list for another state. A plain GET form, so it works without JavaScript. Sits on the green title band. */
 export function StatePicker({ state, list, states, pasted }: { state: string; list: string; states: Record<string, string>; pasted?: Pasted | null }) {
   return (
-    <form action="/result" method="get" className={s.btns}>
+    <form action="/result" method="get" className={s.picker}>
       <input type="hidden" name="list" value={list} />
       {pasted && <input type="hidden" name="pasted" value={pasted} />}
       <label className={s.label} htmlFor="recheck-state">Check for another state</label>

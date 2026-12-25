@@ -121,7 +121,7 @@ describe("methods note", () => {
 describe("sentences typed by hand on the data page and in the codebook", () => {
   it("the page leads with Minnesota and California, then gives Oregon and Washington as ranges", () => {
     const page = readFileSync(join(process.cwd(), "app/data/page.tsx"), "utf8");
-    const at = ["{mn.headline}", "{ca.headline}", "<h2>Minnesota</h2>", "<h2>California</h2>", "<h2>Oregon</h2>", "<Range st={or} />", "<h2>Washington</h2>", "<Range st={wa} />"].map((x) => page.indexOf(x));
+    const at = ["{mn.headline}", "{ca.headline}", '<Section title="Minnesota">', '<Section title="California">', '<Section title="Oregon">', "<Range st={or} />", '<Section title="Washington">', "<Range st={wa} />"].map((x) => page.indexOf(x));
     expect(at).not.toContain(-1);
     expect(at).toEqual([...at].sort((a, b) => a - b));
     expect(page).not.toMatch(/\{(or|wa)\.(headline|plants_counted)\}/);

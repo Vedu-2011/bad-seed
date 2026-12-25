@@ -12,9 +12,9 @@ export default async function DemoPlant({ params }: { params: Promise<{ slug: st
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-      <p className="note">Demo Garden Shop — made up, not a real store.</p>
-      <div className={css.plant}>
+      <div className={`bleed band wrap ${css.plant}`}>
         <div>
+          <p className="note">Demo Garden Shop — made up, not a real store.</p>
           <h1>{p.name}</h1>
           <p className="lead">{p.price} ({SAMPLE_PRICE}, not for sale)</p>
           {/* Plain link on purpose: the extension script only runs on a full page load. */}
