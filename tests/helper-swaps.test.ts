@@ -85,7 +85,7 @@ describe("a listed plant never goes in as a swap", () => {
 });
 
 it("a trade for a plant that isn't on the list still says the new one is listed", async () => {
-  const [r] = await chatByRules(["swap coral ardisia for air potato"], { state: "FL", listState: "FL", list: [{ name: "coontie" }] });
+  const [r] = await chatByRules(["swap coral ardisia for air potato"], { state: "FL", listState: "FL", list: [{ name: "coontie" }, { name: "air potato", out: true }] });
   expect(r.text).toMatch(/didn't see coral ardisia/);
   expect(r.text).toMatch(/Air.potato is on Florida's/);
   expect(listOf(r)).toEqual(["coontie"]);
@@ -170,9 +170,24 @@ describe("what the review found", () => {
     for (const n of gone) expect(names).not.toContain(n);
     expect(names.length).toBeLessThanOrEqual(4);
   });
-  it.each(["dont swap butterfly bush for lavender", "dont swap the english ivy", "swap the bad ones except english ivy", "swap all the bad ones but not english ivy", "should i swap english ivy for scotch broom"])("leaves it alone: %s", async (text) => {
-    const [a, b] = await chatByRules([first, text]);
+  it.each([["dont swap butterfly bush for lavender", "butterfly bush"], ["dont swap the english ivy", "english ivy"], ["swap the bad ones except english ivy", "english ivy"], ["swap all the bad ones but not english ivy", "english ivy"]])("puts back the one they want left alone: %s", async (text, kept) => {
+    const r = await then(text);
+    expect(own(r)).toEqual(["butterfly bush", "english ivy", "lavender"]);
+    expect(listOf(r)).toContain(kept);
+    expect(r.list.filter((i) => i.was)).toHaveLength(1);
+    expect(r.text).toMatch(new RegExp(`I kept ${kept}, like you asked.*Still listed: ${kept}`, "i"));
+  });
+  it("a question about a swap changes nothing", async () => {
+    const [a, b] = await chatByRules([first, "should i swap english ivy for scotch broom"]);
     expect(b.list).toEqual(a.list);
+    expect(b.text).toMatch(/Scotch broom is on Oregon's/);
+  });
+  it("the AI undoing a swap by hand says the ivy was kept, not my swap", async () => {
+    const [a] = await chatByRules([first]);
+    const { reply } = await withAI(ask("swap the bad ones except english ivy", { ...more, list: a.list }), call({ swap: [{ from: a.list.find((i) => i.was === "english ivy")!.name, to: "english ivy" }] }));
+    expect(listOf(reply)).toContain("english ivy");
+    expect(reply.text).toMatch(/I kept english ivy/i);
+    expect(reply.text).not.toMatch(/didn't see|kept western/i);
   });
   it("except keeps the plant when nothing was swapped yet", async () => {
     const [r] = await chatByRules(["swap the bad ones except english ivy"], more);

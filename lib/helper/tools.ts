@@ -463,7 +463,17 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   const keeps = [...keepWords(lastLine(ctx)), ...ctx.plan.keep].flatMap(eachForm);
   const mustKeep = (i: ListItem) => [i.name, i.was ?? ""].flatMap(eachForm).some((n) => n !== "" && keeps.some((k) => ` ${k} `.includes(` ${n} `) || ` ${n} `.includes(` ${k} `)));
   const keptOnPurpose = new Set<string>();
+  // "All but the ivy", after I swapped the ivy: they want the ivy itself, so it comes back as their own plant.
+  const undone: string[] = [];
+  items = items.map((i) => {
+    if (!i.was || !ctx.plan.keep.some((k) => same(i.was!, k))) return i;
+    undone.push(i.name);
+    keptOnPurpose.add(i.was);
+    return { name: i.was };
+  });
+  const isUndone = (n: string) => undone.some((u) => same(u, n) || inside(u, n));
   for (const n of cleanNames(input.remove)) {
+    if (isUndone(n)) continue;
     const drop = linesFor(n);
     if (drop.some(mustKeep)) { keptOnPurpose.add(n); continue; }
     if (drop.length === 0) { missed.push(n); continue; }
@@ -510,7 +520,8 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   const theirs: { name: string; was: string }[] = [];
   for (const { from, to } of input.swap.slice(0, LIMITS.listLines)) {
     const at = items.indexOf(linesFor(from).filter((i) => !i.out)[0]);
-    if (at < 0) { missed.push(from); if (to.trim()) notIn.push(...verdictsOf([to], state).filter((o) => isFlagged(o) && !items.some((i) => same(i.name, to)))); continue; }
+    if (at < 0 && isUndone(from)) continue;
+    if (at < 0) { missed.push(from); if (to.trim()) notIn.push(...verdictsOf([to], state).filter((o) => isFlagged(o) && !items.some((i) => !i.out && same(i.name, to)))); continue; }
     const own = items[at].was ?? items[at].name;
     const typed = to.replace(/\s+/g, " ").trim().slice(0, LIMITS.name);
     if (ctx.plan.keep.some((k) => same(own, k)) && !ctx.plan.swaps.some((s) => same(s.from, own))) { if (!items[at].was) keptOnPurpose.add(own); continue; }
