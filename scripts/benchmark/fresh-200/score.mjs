@@ -58,7 +58,7 @@ const SEED_ONLY = /weed seed in seed sold for planting/i; // as in lib/copy.ts
 export function verdictList(names) {
   const entries = names.bundle.entries.filter((e) => !(e.limits ?? []).some((l) => SEED_ONLY.test(l)));
   const groupOf = groupMaker({ ...names, bundle: { ...names.bundle, entries } });
-  return (key) => groupOf(key) === "listed";
+  return (key) => groupOf(key) !== "not_listed"; // "unclear" means a row with exceptions, and the app shows a verdict for those too
 }
 
 /** The groups of the set, each with its counts. In "goods" the right answer is "Can't tell". The two "app_verdict" groups were added after the draw and the first scores. */
