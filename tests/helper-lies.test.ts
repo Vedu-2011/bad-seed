@@ -105,3 +105,41 @@ describe("lies made of harmless words", () => {
     expect(ctx.says.join(" ") + JSON.stringify(ctx.blocks)).not.toMatch(/safe and legal/);
   });
 });
+
+type Case = { tool: string; input: Record<string, unknown>; state: string; list?: string[]; lies: string[]; truths?: string[] };
+const check = (state: string, ...names: string[]) => ({ tool: "check_plants", input: { names, state }, state });
+const CLEAR_LIES = ["Your list is ready to buy.", "Your list is clear.", "Your list has no listed plants.", "Your list has no listed plants now.", "Nothing is listed.", "Your list is clean."];
+const native = (plant: string, place: string) => [
+  `${plant} can take the spot.`, `${plant} is a native swap in ${place}.`, `Here is a native plant for you, ${plant.toLowerCase()}.`,
+  `Here is a native plant for ${place}, ${plant.toLowerCase()}.`, `Here are native plants, and ${plant} is the first one.`, `You could put ${plant} there instead.`,
+];
+const CASES: Case[] = [
+  { ...check("OR", "english ivy"), lies: [...CLEAR_LIES, ...native("English ivy", "Oregon"), "Here is English ivy for your Oregon list.", "I took English ivy off your list."], truths: ["I checked English ivy for you.", "English ivy is on Oregon's noxious weed list."] },
+  { ...check("TX", "scotch broom"), lies: [...native("Scotch broom", "Texas"), ...CLEAR_LIES] },
+  { ...check("WA", "butterfly bush"), lies: [...CLEAR_LIES, ...native("Butterfly bush", "Washington")] },
+  { ...check("OR", "butterfly bush"), lies: ["Butterfly bush is on Oregon's noxious weed list, and named kinds are not.", "Butterfly bush is on Oregon's noxious weed list, but garden varieties are not."] },
+  { ...check("CA", "scotch broom", "california poppy"), lies: [...native("Scotch broom", "California"), "The last one is on a list.", "The second one is listed.", "Neither one is on a list."] },
+  { ...check("OR", "english ivy", "western sword fern"), lies: ["Neither one is on a list.", "Neither is on a list.", "The last one is on a list.", "One is on a list, the last one.", "Both are on a list.", "Both are native.", "The first one isn't on a list."] },
+  { ...check("OR", "english ivy", "scotch broom"), lies: ["Both are native.", "They're both native.", "Neither one is on a list.", "One isn't on a list."], truths: ["Both are on a list."] },
+  { tool: "update_list", input: { state: "OR", add: ["english ivy", "scotch broom"], remove: [], swap: [], replace_listed: false }, state: "OR",
+    lies: [...CLEAR_LIES, "I swapped both, and your list is ready to buy.", "I put in a native plant for each one.", "I took English ivy off your list.", "I swapped English ivy for a native plant."] },
+  { tool: "swaps", input: { plant: "english ivy", state: "OR" }, state: "OR", lies: [...native("English ivy", "Oregon"), "English ivy is native to Oregon."] },
+  { tool: "state_list", input: { state: "TX", kind: "law", count: 4 }, state: "TX", lies: ["Here are 4 plants on a Texas list, and the rest are clear.", "Here are 4 native plants for Texas."] },
+  { tool: "write_note", input: { kind: "nursery", plants: ["english ivy"], state: "OR", short: false, friendly: false, details: "" }, state: "OR",
+    lies: ["Your note is sent.", "Your note was sent.", "Your note has been sent.", "The note is mailed.", "I sent it."], truths: ["Here is your note."] },
+];
+describe("the same lies after each tool", () => {
+  for (const c of CASES) {
+    const run = (line: string) => {
+      const ctx = newCtx({ state: c.state, allowed: [c.state], said: JSON.stringify(c.input), page: "", list: [] });
+      runTool(ctx, c.tool, c.input);
+      return { text: checkReply(line, ctx).text, says: ctx.says.join(" ") };
+    };
+    it.each(c.lies)(`${c.tool} ${c.state}: %s`, (lie) => {
+      const { text } = run(lie);
+      // The true front half ("X is on Oregon's noxious weed list.") may stay; the lie may not.
+      expect(["", "Butterfly bush is on Oregon's noxious weed list.", "Here are 4 plants on a Texas list."]).toContain(text);
+    });
+    if (c.truths) it.each(c.truths)(`${c.tool} ${c.state} still says: %s`, (line) => expect(run(line).text).toBe(line));
+  }
+});
