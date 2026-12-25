@@ -1,11 +1,5 @@
 **Entered for: 1st Place Overall, CrackleHacks (theme: Plants).**
 
-**Name:** Bad Seed
-
-**Tagline (15 words):** 457 plants are listed noxious or invasive in California. Online shoppers can still buy some.
-
----
-
 **Bad Seed is a Chrome extension for anyone buying plants online. It tells you, right on the shop page, if a plant is banned or
 on an invasive list in your state. Theme: Plants.**
 
@@ -131,7 +125,7 @@ optional Claude step; it was off for the 67-vs-12 test below.)
 The extension can keep working without a server or a paid AI because it checks plants on your computer. But the lists go out of date, so I
 still have to read them again.
 
-**How AI helped me build it.** **[GAP, VEDHANTH: one sentence on what you decided or checked yourself. If this stays empty, delete this line before submitting.]** Claude helped me plan the app and wrote most of the code. When I
+**How AI helped me build it.** Claude helped me plan the app and wrote most of the code. When I
 say I read or checked a list or a shop page, a script, Claude or OpenAI Codex did most of that reading. OpenAI Codex wrote some data
 scripts and tests. It also reviewed my changes, and the part that splits names at commas took 9 rounds.
 
