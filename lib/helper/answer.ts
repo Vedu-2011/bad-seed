@@ -220,7 +220,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   const spoken = [...past.filter((t) => t.role === "you").map((t) => t.text), message];
   const here = only ? [only] : statesIn(message, check);
   const list = req.list.length ? req.list : page.list, earlier = req.list.length ? [] : listBefore(spoken.slice(0, -1));
-  const plan = planOf(message, list.length ? list.flatMap((i) => [i.name, i.was ?? i.name]) : earlier);
+  const plan = planOf(message, list.length ? list.flatMap((i) => [i.name, i.was ?? i.name]) : earlier, list.length ? list.map((i) => i.was ?? i.name) : earlier);
   const start = () => newCtx({
     plan,
     state: here.length === 1 ? here[0] : req.state || page.state,

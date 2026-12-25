@@ -84,6 +84,13 @@ describe("a listed plant never goes in as a swap", () => {
   });
 });
 
+it("a trade for a plant that isn't on the list still says the new one is listed", async () => {
+  const [r] = await chatByRules(["swap coral ardisia for air potato"], { state: "FL", listState: "FL", list: [{ name: "coontie" }] });
+  expect(r.text).toMatch(/didn't see coral ardisia/);
+  expect(r.text).toMatch(/Air.potato is on Florida's/);
+  expect(listOf(r)).toEqual(["coontie"]);
+});
+
 describe("the AI can't do it either", () => {
   const list = [{ name: "butterfly bush" }, { name: "english ivy" }, { name: "lavender" }];
   const call = (input: object) => [{ tools: [{ name: "update_list", input: { state: "OR", add: [], remove: [], swap: [], replace_listed: false, clear: false, ...input } }] }, { say: "" }];
@@ -134,5 +141,59 @@ describe("every swap I have, in every state", () => {
     }
     see(nativesIn(state, "any", [], 500));
     expect([...bad]).toEqual([]);
+  });
+});
+
+describe("what the review found", () => {
+  const first = "im planting butterfly bush, english ivy and lavender in oregon";
+  const then = async (text: string) => (await chatByRules([first, text])).at(-1)!;
+  const list = [{ name: "butterfly bush" }, { name: "english ivy" }, { name: "lavender" }], more = { state: "OR", listState: "OR", list };
+  const call = (input: object) => [{ tools: [{ name: "update_list", input: { state: "OR", add: [], remove: [], swap: [], replace_listed: false, clear: false, ...input } }] }, { say: "" }];
+  it.each(["i dont want butterfly bush and english ivy", "i want butterfly bush and english ivy gone from my yard", "im not planting butterfly bush and english ivy"])("takes out only what they don't want: %s", async (text) => {
+    expect(listOf(await then(text))).toEqual(["lavender"]);
+    const { reply } = await withAI(ask(text, more), call({ remove: ["butterfly bush", "english ivy"] }));
+    expect(listOf(reply)).toEqual(["lavender"]);
+    expect(reply.text).not.toMatch(/started your list over/);
+  });
+  it.each(["get rid of butterfly bush and english ivy in my yard", "my butterfly bush and english ivy have yellow leaves", "next week im buying salal, red maple and yarrow", "for the back yard i want salal, yarrow and red maple", "i want lavender and salal"])("the old plants stay: %s", async (text) => {
+    const r = await then(text);
+    expect(own(r).slice(0, 3)).toEqual(["butterfly bush", "english ivy", "lavender"]);
+    expect(new Set(own(r)).size).toBe(own(r).length);
+  });
+  it.each([
+    ["can i swap butterfly bush for salal", ["salal"], ["butterfly bush"]], ["could we replace english ivy with salal?", ["salal"], ["english ivy"]], ["swap english ivy for something like salal", ["salal"], ["english ivy"]],
+    ["instead of butterfly bush and english ivy i want salal and yarrow", ["salal", "yarrow", "lavender"], ["butterfly bush", "english ivy"]], ["im planting butterfly bush, english ivy and lavender with salal instead of english ivy", ["salal", "lavender"], ["english ivy"]],
+    ["i want yarrow and salal instead of english ivy", ["yarrow", "salal", "lavender"], ["english ivy"]], ["swap butterfly bush for salal\nswap english ivy for yarrow", ["salal", "yarrow", "lavender"], ["butterfly bush", "english ivy"]],
+  ])("the plant they named goes in: %s", async (text, now, gone) => {
+    const names = listOf(await then(text));
+    for (const n of now) expect(names).toContain(n);
+    for (const n of gone) expect(names).not.toContain(n);
+    expect(names.length).toBeLessThanOrEqual(4);
+  });
+  it.each(["dont swap butterfly bush for lavender", "dont swap the english ivy", "swap the bad ones except english ivy", "swap all the bad ones but not english ivy", "should i swap english ivy for scotch broom"])("leaves it alone: %s", async (text) => {
+    const [a, b] = await chatByRules([first, text]);
+    expect(b.list).toEqual(a.list);
+  });
+  it("except keeps the plant when nothing was swapped yet", async () => {
+    const [r] = await chatByRules(["swap the bad ones except english ivy"], more);
+    expect(listOf(r)).toContain("english ivy");
+    expect(listOf(r)).not.toContain("butterfly bush");
+  });
+  it("the AI can't add a listed plant nobody named", async () => {
+    const a = (await withAI(ask("swap the butterfly bush for something better", more), call({ remove: ["butterfly bush"], add: ["scotch broom"] }))).reply;
+    expect(listOf(a)).toEqual(["english ivy", "lavender"]);
+    expect(a.text).toMatch(/Scotch broom is on Oregon's/);
+    const b = (await withAI(ask("im planting butterfly bush, english ivy and lavender with my mom. swap the bad ones", more), call({ add: ["scotch broom", "kudzu", "salal"] }))).reply;
+    expect(own(b)).toEqual(["butterfly bush", "english ivy", "lavender"]);
+    const c = (await withAI(ask("add scotch broom", more), call({ add: ["scotch broom"] }))).reply;
+    expect(listOf(c)).toContain("scotch broom");
+  });
+  it("the AI can put in the plant they answered with", async () => {
+    const turns = (last: string) => ({ ...ask(last, more), turns: [{ role: "you" as const, text: "i want to swap the butterfly bush" }, { role: "me" as const, text: "What would you like in its place?" }, { role: "you" as const, text: last }] });
+    const a = (await withAI(turns("salal"), call({ swap: [{ from: "butterfly bush", to: "salal" }] }))).reply;
+    expect(listOf(a)).toContain("salal");
+    const b = (await withAI(turns("scotch broom please"), call({ swap: [{ from: "butterfly bush", to: "scotch broom" }] }))).reply;
+    expect(listOf(b)).toContain("scotch broom");
+    expect(b.text).toMatch(/because you asked, but that doesn't fix your list/);
   });
 });

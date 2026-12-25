@@ -10,8 +10,12 @@ export interface Plan {
   list: string[];
   /** They asked for the bad ones to be swapped or fixed. */
   fix: boolean;
+  /** Plants they said to leave alone: "don't swap the ivy", "all but the ivy". */
+  keep: string[];
+  /** More plants to put in, past the ones that take another plant's place. */
+  more: string[];
 }
-export const NO_PLAN: Plan = { swaps: [], list: [], fix: false };
+export const NO_PLAN: Plan = { swaps: [], list: [], fix: false, keep: [], more: [] };
 
 const VERB = "(?:swap(?:p?ing|p?ed|s)?|switch(?:ing)?|trad(?:e|ing)|exchang(?:e|ing)|chang(?:e|ing)|repla?ce?(?:ing)?|repalce|substitut(?:e|ing)|sub)";
 const FIXES = new RegExp(`\\b(?:${VERB}|fix|clean)\\b`, "i");
@@ -20,46 +24,68 @@ const ASKING = new RegExp(`\\b(?:${VERB}|fix|clean)\\b[^.;:!?\\n]*`, "gi");
 const BAD_ONES = /\b(?:bad|listed|banned|illegal|invasive|noxious|flagged) (?:ones?|plants?)\b|\bwhat(?:'s| is|ever is|ever's)? (?:bad|listed|banned)\b/i;
 /** "Swap it for something native" names no plant to put in. */
 const ANY_PLANT = /\b(?:natives?|something|anything|better|another|different|other|good|legal|alternatives?)\b/i;
-const ASKS_IF = /\b(?:can|could|should|may|would) (?:i|we)\b|\bis it\b|\bwhat (?:can|could|should|would)\b/i;
+/** "Should I swap A for B" wants an answer, not a change. "Can I swap A for B" is a polite way to ask for it. */
+const ASKS_IF = new RegExp(`\\b(?:should|would) (?:i|we)\\b|\\bis it\\b|\\bwhat (?:can|could|should|would)\\b|\\b(?:can|could|may) (?:i|we)\\b(?! (?:please |just )?${VERB}\\b)`, "i");
+/** "Don't swap the ivy", "all but the ivy". */
+const LEAVE = new RegExp(`\\b(?:do ?n'?t|do not|never|not) (?:want (?:you )?to )?(?:${VERB}|fix|touch|change)\\b([^.;:!?\\n]*)`, "gi");
+const EXCEPT = /,?\s*\b(?:except(?: for)?|but not|other than|apart from|besides)\b([^.;:!?\n]*)/gi;
 const PLANTING = /\b(?:plant(?:ing)?|plan(?:ning)?|redo(?:ing)?|thinking|want|buy(?:ing)?|getting|growing|have|garden|yard|list|order(?:ing)?)\b/i;
 const ADDING = /\b(?:add|adding|also|plus|too|as well|more|along with|put)\b/i;
 /** Words that make it a question, a letter or another change to the list, and not a list. */
-const NOT_A_LIST = /\?|\b(?:remove|drop|delete|take|keep|leave|without|except|report|note|write|tell|letter|email|message|neighbou?rs?'?s?|sells?|selling|sold|saw|know|check|same|difference|different|vs|versus|(?:what|how) about|what if|is|are|does|do|can|which|why)\b/i;
+const NOT_A_LIST = /\?|\b(?:remove|drop|delete|take|keep|leave|without|except|do ?n'?t|not|no|never|nor|rid|gone|hate|dislike|dead|dying|died|sick|leaves|instead|report|note|write|tell|letter|email|message|neighbou?rs?'?s?|sells?|selling|sold|saw|know|check|same|difference|different|vs|versus|(?:what|how) about|what if|is|are|does|do|can|which|why)\b/i;
 
-const plants = (text: string): string[] => looseplants(text, nameCheck());
+/** The plants in a text, in the order they were typed. */
+const plants = (text: string): string[] => {
+  const low = text.toLowerCase(), at = (n: string) => { const i = low.indexOf(n.toLowerCase()); return i < 0 ? low.length : i; };
+  return looseplants(text, nameCheck()).map((n, i) => ({ n, i, at: at(n) })).sort((a, b) => a.at - b.at || a.i - b.i).map((x) => x.n);
+};
 
-function swapsIn(sentence: string): Plan["swaps"] {
-  const pair = (from: string, to: string): Plan["swaps"] => {
-    const old = plants(from), put = ANY_PLANT.test(to) ? [] : plants(to);
-    return old.map((f, i) => ({ from: f, to: put[i] ?? put.at(-1) ?? "" }));
+type Trade = Pick<Plan, "swaps" | "more">;
+function swapsIn(sentence: string, isMine: (n: string) => boolean): Trade {
+  const none: Trade = { swaps: [], more: [] };
+  const pair = (from: string, to: string, put = plants(to)): Trade => {
+    const old = plants(from), like = /\b(?:like|such as)\b(.*)/i.exec(to);
+    if (like && ANY_PLANT.test(to)) put = plants(like[1]); else if (ANY_PLANT.test(to)) put = [];
+    // One plant for two is one plant for each: the second old one just comes out.
+    return { swaps: old.map((f, i) => ({ from: f, to: put[i] ?? put.at(-1) ?? "" })), more: old.length ? put.slice(old.length) : [] };
   };
   let m = /\bsub(?:stitut(?:e|ing))? (?:in )?(.+?) (?:for|in place of) (.+)/i.exec(sentence) ?? /\bput(?:ting)? (?:in )?(.+?) (?:in )?(?:for|in place of|instead of) (.+)/i.exec(sentence);
-  if (m) return plants(m[1]).length ? pair(m[2], m[1]) : [];
+  if (m) return plants(m[1]).length ? pair(m[2], m[1]) : none;
   m = new RegExp(`\\b${VERB}(?: out)? (.+)`, "i").exec(sentence);
   if (m && !/\binstead of\b|\bin place of\b/i.test(m[1])) {
     const trade = /^(.+?) (?:out )?(?:for|with|to|into|by) (.+)$/i;
     // "Swap A for B, C for D" is two trades. "Swap A for B and C" is one.
     const parts = m[1].split(/\s*,\s*(?:and\s+)?|\s+and\s+/i);
     const each = parts.every((p) => trade.test(p)) ? parts : [m[1]];
-    return each.flatMap((p) => { const t = trade.exec(p); return t ? pair(t[1], t[2]) : pair(p, ""); });
+    const all = each.map((p) => { const t = trade.exec(p); return t ? pair(t[1], t[2]) : pair(p, ""); });
+    return { swaps: all.flatMap((t) => t.swaps), more: all.flatMap((t) => t.more) };
   }
-  m = /\b(?:instead|in place) of (.+?),? (?:i'?ll |i will |i want (?:to )?|let'?s |just )?(?:put|use|plant|get|buy|grow|try|do)\b (.+)/i.exec(sentence);
+  m = /\b(?:instead|in place) of (.+?),? (?:i'?ll |i will |i want to |let'?s |just )?(?:put|use|plant|get|buy|grow|try|do|i(?:'d| would)? (?:want|like|prefer|love)|i'?ll have)\b (.+)/i.exec(sentence);
   if (m) return pair(m[1], m[2]);
   m = /(.+?),? (?:instead of|in place of|rather than) (.+)/i.exec(sentence);
-  return m && plants(m[1]).length ? pair(plants(m[2])[0] ?? "", plants(m[1]).at(-1)!) : [];
+  if (!m || !plants(m[1]).length) return none;
+  // "Ivy, broom and lavender with salal instead of ivy" puts in salal: the ones already on the list aren't new.
+  const named = plants(m[1]), fresh = named.filter((n) => !isMine(n));
+  return pair(m[2], m[1], fresh.length ? fresh : named.slice(-1));
 }
 
-/** `had` is what is on their list now, their own plants and mine. */
-export function planOf(message: string, had: string[]): Plan {
+/** `had` is what is on their list now, their own plants and mine. `mine` is only the plants they typed. */
+export function planOf(message: string, had: string[], mine: string[] = had): Plan {
   const text = message.replace(/[\u2018\u2019]/g, "'");
-  const sentences = text.split(/[.;!?\n]+/).filter((s) => s.trim());
-  const swaps = ASKS_IF.test(text) ? [] : sentences.flatMap(swapsIn);
-  const fix = FIXES.test(text) && (BAD_ONES.test(text) || !swaps.length);
-  const plan = { swaps, list: [] as string[], fix };
+  const symbol = (n: string) => verdictOf(n, "CA").usda_symbol ?? n.toLowerCase();
+  const old = new Set(had.map(symbol)), isMine = (n: string) => old.has(symbol(n));
+  const keep: string[] = [];
+  const spare = (_: string, names: string) => { keep.push(...plants(names)); return " "; };
+  const asks = text.replace(LEAVE, spare).replace(EXCEPT, spare);
+  const sentences = asks.split(/[.;!?\n]+/).filter((s) => s.trim());
+  const trades = ASKS_IF.test(asks) ? [] : sentences.map((s) => swapsIn(s, isMine));
+  const swaps = trades.flatMap((t) => t.swaps).filter((s) => !s.to || symbol(s.from) !== symbol(s.to)), more = trades.flatMap((t) => t.more);
+  const fix = FIXES.test(asks) && (BAD_ONES.test(asks) || !swaps.length);
+  const plan: Plan = { swaps, list: [], fix, keep, more };
   if (!had.length) return plan;
 
   const pasted = text.includes("\n");
-  const kept = sentences.filter((s) => !(/\b(?:instead|in place|rather) (?:of|than)\b/i.test(s) && swapsIn(s).length));
+  const kept = sentences.filter((s) => !(/\b(?:instead|in place|rather) (?:of|than)\b/i.test(s) && swapsIn(s, isMine).swaps.length));
   let rest = text.split("\n").filter((l) => !pasted || !isHeading(l)).join("\n").replace(ASKING, " ");
   if (kept.length < sentences.length) rest = kept.join(". ").replace(ASKING, " ");
   let named = plants(rest);
@@ -67,10 +93,10 @@ export function planOf(message: string, had: string[]): Plan {
   if (named.length < 2 && BAD_ONES.test(text) && PLANTING.test(text) && !swaps.some((s) => s.to)) { named = plants(text); rest = text; }
   const words = named.reduce((t, n) => t.replace(n.toLowerCase(), " "), rest.toLowerCase());
   if (named.length < 2 || ADDING.test(words) || NOT_A_LIST.test(words)) return plan;
-  const symbol = (n: string) => verdictOf(n, "CA").usda_symbol ?? n.toLowerCase();
-  const old = new Set(had.map(symbol));
-  const again = named.some((n) => old.has(symbol(n)));
-  const planting = pasted || PLANTING.test(words) || (named.length > 2 && again) || BAD_ONES.test(text);
-  if (!planting || !(again || named.length > 2 || statesIn(text, nameCheck()).length)) return plan;
-  return { swaps: swaps.filter((s) => s.to), list: named, fix };
+  // Letting go of their old list loses plants, so it has to be clear: they named a state or asked for the bad ones to go,
+  // or they typed most of the old plants again.
+  const back = named.filter(isMine).length, inState = statesIn(text, nameCheck()).length > 0;
+  if (!(inState || (back > 0 && fix) || (back > 1 && back * 2 > mine.length && named.length >= mine.length))) return plan;
+  if (!(pasted || PLANTING.test(words) || (named.length > 2 && back > 0) || BAD_ONES.test(text))) return plan;
+  return { ...plan, swaps: swaps.filter((s) => s.to), list: named };
 }
