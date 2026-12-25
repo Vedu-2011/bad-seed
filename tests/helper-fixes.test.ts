@@ -128,6 +128,21 @@ describe("notes and reports", () => {
   });
 });
 
+describe("what the code adds to the AI's words", () => {
+  const check = (names: string[], state: string) => ({ name: "check_plants", input: { names, state } });
+  it("\"that only means\" follows the line it is about, and nothing is said twice", async () => {
+    const { reply } = await withAI(ask("foxglove oregon"), [{ tools: [check(["foxglove"], "OR")] }, { say: "Foxglove isn't on any list I check for Oregon. The card has the details." }]);
+    expect(reply.text).toBe("Foxglove isn't on any list I check for Oregon. That only means I didn't find it, not that it's cleared. The card has the details.");
+  });
+  it("a plant listed in the state they asked about isn't left out because it was named for another", async () => {
+    const plants = ["butterfly bush", "yellow flag iris", "english lavender"];
+    const { reply } = await withAI(ask("moving from oregon to idaho with butterfly bush, yellow flag iris and english lavender", { state: "ID" }), [{ tools: [check(plants, "ID"), check(plants, "OR")] }, { say: "Butterfly bush isn't on any Idaho list I check." }]);
+    expect(reply.text).toMatch(/iris is on Idaho's noxious weed list/i);
+    const one = await withAI(ask("butterfly bush, yellow flag iris and english lavender in idaho"), [{ tools: [check(plants, "ID")] }, { say: "Butterfly bush isn't on any Idaho list I check." }]);
+    expect(one.reply.text).toMatch(/1 is listed: yellow.?flag iris/i);
+  });
+});
+
 describe("questions about the site", () => {
   it.each([
     ["is this a real store?", "/demo-shop", /isn't a real store/],
