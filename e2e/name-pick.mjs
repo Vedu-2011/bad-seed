@@ -34,7 +34,9 @@ async function steps({ where, page, sent, box, chip, shot, shared, atLeast }) {
   await enter("burning bush"); await box.getByText(NOTE).waitFor(); const found = await flat(box);
   ok(/You picked: Burning ?bush \(?Euonymus alatus/i.test(found) && /Source:/.test(found), `${where}: found name: ${found.slice(60, 260)}`); ok(/Can't tell|Can’t tell/.test(await flat(chip)), `${where}: the card still says Can't tell`); await shot("2-found");
   await input.fill(shared); await choices.first().waitFor(); const n = await choices.count(); ok(n >= atLeast && await box.getByText(NOTE).count() === 0, `${where}: several plants: all ${n} shown, none picked`);
-  await input.press("Enter"); await say.filter({ hasText: `“${shared}” fits ${n} plants. Pick the one you mean.` }).waitFor(); ok(await box.getByText(NOTE).count() === 0, `${where}: Enter doesn't choose for you`); await shot("3-several");
+  await input.press("Enter"); await say.filter({ hasText: `“${shared}” fits ${n} plants. Pick the one you mean.` }).waitFor(); ok(await box.getByText(NOTE).count() === 0, `${where}: Enter doesn't choose for you`);
+  const row = await choices.first().evaluate((b) => { const [a, l] = [b.querySelector("span"), b.querySelector("em")].map((e) => (e ?? b.firstChild.parentElement).getBoundingClientRect()); return { left: a.left - b.getBoundingClientRect().left, gap: l.left - a.right }; }).catch(() => null);
+  if (where.startsWith("site")) ok(row && row.left < 20 && row.gap > 2, `${where}: names start at the left with a space before the scientific name ${JSON.stringify(row)}`); await shot("3-several");
   await input.fill("maple"); await say.filter({ hasText: "Showing 8 of" }).waitFor(); await shot("4-part");
   // By keyboard alone: past the button, into the list, pick the second one.
   await input.focus(); await page.keyboard.press("Tab"); await page.keyboard.press("Tab"); if (!(await choices.first().evaluate((e) => e === e.getRootNode().activeElement))) await page.keyboard.press("Tab");
@@ -61,7 +63,7 @@ async function site(width) {
   ok(await page.getByLabel("Type the plant's name").count() === 2 && await cards.nth(1).getByLabel("Type the plant's name").count() === 0, `${where}: a box under each name not found, none under Kudzu`);
   ok(!sent.some((r) => r.includes("/plant-names")), `${where}: the names file waits until the box is used`);
   const cart = await page.locator("main").innerText();
-  const shot = async (name) => { await cards.first().screenshot({ path: `${out}/site-${width}-${name}.png` }); };
+  const shot = async (name) => { const size = page.viewportSize(); await page.setViewportSize({ width, height: 1700 }); await cards.first().screenshot({ path: `${out}/site-${width}-${name}.png` }); await page.setViewportSize(size); };
   await steps({ where, page, sent, box: boxOf(0), chip: cards.first().locator("> span").first(), shot, shared: "hybrid oak", atLeast: 9 });
   ok(await boxOf(2).count() === 1 && await cards.nth(2).getByText(NOTE).count() === 0 && await cards.nth(2).getByLabel("Type the plant's name").inputValue() === "", `${where}: a second title keeps its own empty box`);
   const two = cards.nth(2).getByLabel("Type the plant's name"); await two.fill("kudzu"); await two.press("Enter"); await page.waitForTimeout(300); ok(/Euonymus/.test(await cards.first().innerText()), `${where}: using the second box leaves the first answer alone`);
