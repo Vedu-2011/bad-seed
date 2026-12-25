@@ -64,8 +64,10 @@ const firstWords = (says: string[]): string => {
     if ([...out, s].join(" ").split(/\s+/).length > LIMITS.words) break;
     out.push(s);
   }
-  return out.join(" ");
+  return out.join(" ") || (says[0] ?? "");
 };
+/** The words already own up to a plant I couldn't place. */
+const UNSURE_SAID = /can't (?:tell|say|confirm)|couldn't find|don't (?:know|have)|which (?:kind|one)|more than one|several|full name|need/i;
 const MEMO = 420;
 /** The name that finds this plant again. A common name two plants share needs its Latin one. */
 const nameToAsk = (v: Verdict): string => (v.usda_symbol && verdictOf(plantOf(v), v.state).usda_symbol !== v.usda_symbol ? `${plantOf(v)} (${v.name})` : plantOf(v));
@@ -93,10 +95,12 @@ function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
   const bad = r.dropped.filter((d) => d !== "long");
   const facts = ctx.verdicts.length > 0 || ctx.groups.length > 0;
   if (!r.text || (bad.length > 0 && (r.claims === 0 || !facts))) return { text: firstWords(ctx.says), codes: r.dropped };
+  // Swaps were asked for, and none of them is left in the words.
+  if (bad.length > 0 && ctx.blocks.some((b) => b.kind === "swaps") && !ctx.swaps.some((s) => s.picks.some((p) => r.text.toLowerCase().includes(p.common.toLowerCase())))) return { text: firstWords(ctx.says), codes: r.dropped };
   const have = new Set(sentences(r.text).map((s) => s.toLowerCase()));
   const must = [ENGLISH_LINE, ...ctx.says.filter((l) => l.startsWith(READ_AS)), LOOKS_LINE, YARD_LINE, NO_STATE, NOT_FOUND_LINE].filter((l) => ctx.says.includes(l) && !have.has(l.toLowerCase()) && !(l === NOT_FOUND_LINE && /only means|doesn['’]t mean/i.test(r.text)));
   // What I know about a loose name, and that I only have the federal list, are part of the answer too.
-  const more = ctx.says.filter((l) => !have.has(l.toLowerCase()) && ((bad.length > 0 && /^(?:No|Every|Listed ones) .*I know/.test(l)) || (/the only one I have for/.test(l) && !/federal/i.test(r.text))));
+  const more = ctx.says.filter((l) => !have.has(l.toLowerCase()) && ((bad.length > 0 && /^(?:No|Every|Listed ones) .*I know/.test(l)) || (bad.length > 0 && !UNSURE_SAID.test(r.text) && /^I can't tell\b|\bso I can't tell\.$/.test(l)) || (/the only one I have for/.test(l) && !/federal/i.test(r.text))));
   // The lines that must show get their room first.
   const extra = [...new Set([...more, ...must])];
   const room = LIMITS.words - extra.join(" ").split(/\s+/).length;
@@ -131,6 +135,8 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   const byRules = (code?: Code) => {
     const ctx = start();
     answerByRules(ctx, message, past, page.plant);
+    if (isForeign(message) && !ctx.topics.includes("other_language")) ctx.says.unshift(ENGLISH_LINE);
+    if (!ctx.says.length) runTool(ctx, "site_info", { topic: "off_topic" });
     return finish(ctx, firstWords(ctx.says), "code", code && NOTICES[code]);
   };
   const plain = (text: string) => ({ ...finish(start(), text, "code"), memo: "" });

@@ -43,12 +43,14 @@ export interface Ctx {
   drafted: boolean;
   /** Names in another language I asked the AI to give me in Latin. */
   untranslated: string[];
+  /** True once I sent the AI back for swaps when it only wanted to say "I don't know about looks". */
+  nudged: boolean;
 }
 
 export function newCtx(o: { state: string; allowed: Iterable<string>; said: string; page: string; list: ListItem[]; listState?: string }): Ctx {
   return {
     ...o, listState: o.listState ?? "", allowed: new Set([...o.allowed, ...(o.state ? [o.state] : [])]), listChanged: false, verdicts: [], groups: [], swaps: [], pairs: [], counts: new Set(),
-    says: [], blocks: [], shown: [], topics: [], needState: false, drafted: false, untranslated: [],
+    says: [], blocks: [], shown: [], topics: [], needState: false, drafted: false, untranslated: [], nudged: false,
   };
 }
 
@@ -371,7 +373,10 @@ function onlyListedKind(plant: string, state: string): Verdict | null {
   const v = verdictsOf(cleanNames([plant]), state)[0];
   if (!v || v.usda_symbol) return null;
   const kinds = verdictsOf(picksFor(v).map((p) => p.send.replace(/^I mean /, "")), state).filter((k) => k.usda_symbol && isFlagged(k));
-  return kinds.length === 1 && swapPicks(kinds[0]).length ? kinds[0] : null;
+  const typed = ` ${normalizeKey(plant)} `;
+  // Two listed plants share the name: the one whose Latin name holds the word they typed ("wisteria") is the one it's named after.
+  const one = kinds.length > 1 ? kinds.filter((k) => typed.includes(` ${normalizeKey(k.name).split(" ")[0]} `)) : kinds;
+  return one.length === 1 && swapPicks(one[0]).length ? one[0] : null;
 }
 
 function swapsTool(ctx: Ctx, input: { plant: string; state: string }): ToolResult {
@@ -493,6 +498,9 @@ function noteTool(ctx: Ctx, input: { kind: NoteKind; plants: string[]; state: st
   return reply(ctx, [...summary(vs.filter(canBeInNote), state), input.kind === "sentence" ? "I wrote one line you can edit and share." : "I wrote a note you can edit and send yourself.", ...(left.length ? [`I left out ${listed(left.map(plantOf))}, because I can't show ${left.length === 1 ? "it" : "them"} on a list.`] : [])], { plants: vs.map(forAI), draft: true });
 }
 
+/** Asks for something to plant, not for facts about it. */
+export const WANTS_SWAP = /\binstead\b|\bwhat else\b|\b(?:what|which) (?:\w+ ){0,2}(?:can|could|should|would) i (?:plant|put|grow|get|buy|use)\b|\bwhat(?:'?s| is) an? (?:[\w-]+ ){0,4}(?:tree|shrub|bush|vine|plant|flower)\b|\bnative (?:one|ones|plants?|version)\b|\bsomething native\b|\b(?:looks?|looking) (?:the same|similar|like (?:it|this|that))\b/i;
+
 function info(ctx: Ctx, topic: Topic): ToolResult {
   const r = siteInfo(topic, ctx.state);
   ctx.topics.push(topic);
@@ -517,7 +525,14 @@ export function runTool(ctx: Ctx, name: string, raw: unknown): ToolResult {
     case "states_for": return statesTool(ctx, { plant: str(i.plant) });
     case "write_report": return reportTool(ctx, { plant: str(i.plant), state: str(i.state), details: str(i.details) });
     case "write_note": return noteTool(ctx, { kind: NOTE_KINDS.find((k) => k === i.kind) ?? "nursery", plants: texts(i.plants), state: str(i.state), short: i.short === true });
-    case "site_info": return info(ctx, TOPICS.find((t) => t === i.topic) ?? "off_topic");
+    case "site_info": {
+      const topic = TOPICS.find((t) => t === i.topic) ?? "off_topic";
+      if ((topic === "plant_care" || topic === "identify") && !ctx.nudged && WANTS_SWAP.test(lastLine(ctx)) && !/\b(?:this|it) (?:or|from)\b/i.test(lastLine(ctx)) && (ctx.page.includes("This plant") || ctx.said.includes("\n"))) {
+        ctx.nudged = true;
+        return { ok: false, data: { error: "They want something to plant. Call swaps with the listed plant from the chat or the page. Only if there is none, call this again." } };
+      }
+      return info(ctx, topic);
+    }
     default: return { ok: false, data: { error: "unknown tool" } };
   }
 }

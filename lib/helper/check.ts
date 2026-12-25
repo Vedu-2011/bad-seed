@@ -122,7 +122,8 @@ export function checkReply(raw: string, ctx: Ctx, system = ""): Checked {
   let claims = 0;
   const says = new Set(ctx.says.flatMap(sentences).map(keyOf));
   const entities = entitiesOf(ctx);
-  const plain = raw.replace(/\*\*|__|`/g, "").replace(/^\s*(?:[-*•]|\d+\.)\s+/gm, "").replace(/[—–]/g, ", ").replace(/ ,/g, ",");
+  // A list down the page becomes one sentence with commas.
+  const plain = raw.replace(/\*\*|__|`/g, "").replace(/([^.!?\s])[ \t]*\n+[ \t]*(?:[-*•]|\d+\.)[ \t]+/g, (_, c: string) => (c === ":" ? ": " : `${c}, `)).replace(/^\s*(?:[-*•]|\d+\.)\s+/gm, "").replace(/[—–]/g, ", ").replace(/ ,/g, ",");
   let last: string[][] = [];
   let broken = false;
   const seen = new Set<string>();
@@ -161,7 +162,9 @@ export function checkReply(raw: string, ctx: Ctx, system = ""): Checked {
     out.push(s);
   }
   if (out.length === 0) dropped.push("empty");
-  return { text: out.join(" "), dropped, claims };
+  // A quote mark whose other half was dropped.
+  const text = out.join(" ");
+  return { text: (straight(text).match(/"/g) ?? []).length % 2 ? cap(text.replace(/["“”]/g, "")) : text, dropped, claims };
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -181,7 +184,7 @@ function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: str
   if (/https?:|www\.|\b[\w-]+\.(?:com|org|gov|net|edu|io|co|app|dev)\b|@\w/i.test(low)) return "link";
   if (/[{}<>[\]|\\=;]|\/\w+\//.test(low)) return "code";
   if (/[^\x00-\x7F]/.test(low.replace(/[×°…]/g, "")) && !shown.includes(low.match(/[^\x00-\x7F]/)![0])) return "language";
-  if (overlaps(low, system)) return "leak";
+  if (overlaps(low, system) || /\b(?:the|this|my) tools?\b/i.test(low)) return "leak";
   if (DID.test(low)) return "action";
   if (ORDERS.test(low) && !/"/.test(low)) return "verdict";
   if (LIST_VERBS.test(low) && !ctx.listChanged) return "action";

@@ -87,7 +87,11 @@ const NOT_STATES = /\b(?:main|indian|texan|washing)\b/gi;
 /** For the plain rules, which have no AI to read a loose "sold in pa" or "virgina" for them. */
 export function looseStates(text: string, check?: NameCheck): string[] {
   const sure = statesIn(text, check);
-  if (sure.length) return sure;
+  // "ohio and pa": a code right after another state, joined to it.
+  if (sure.length) {
+    const more = [...text.matchAll(/(?:\band|\bor|&|\/|,)\s*([a-z]{2})(?![\p{L}'’])/giu)].map((m) => m[1]).filter((c) => !EVERYDAY.has(c.toLowerCase()) && Object.hasOwn(STATE_NAMES, c.toUpperCase()));
+    return [...new Set([...sure, ...more.map((c) => c.toUpperCase())])];
+  }
   const left = text.replace(NOT_STATES, " ");
   return Object.keys(STATE_NAMES).filter((c) => {
     const low = c.toLowerCase();

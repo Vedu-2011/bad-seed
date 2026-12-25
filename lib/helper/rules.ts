@@ -1,22 +1,23 @@
 /** Answers without any AI: reads the message with plain word rules, then runs the same tools. Used when the AI is off, over a limit or down. */
 import { listItems, normalizeKey, type NameCheck } from "@/lib/clean";
 import { kindWords } from "./check";
-import { isFlagged, nameCheck, verdictOf } from "./facts";
+import { isFlagged, nameCheck, picksFor, swapPicks, verdictOf } from "./facts";
 import type { Topic } from "./info";
 import { stateName } from "@/lib/states";
 import { isForeign, looseStates, onlyAState, plantsIn, statesIn, whereTo } from "./read";
-import { runTool, type Ctx } from "./tools";
+import { runTool, WANTS_SWAP, type Ctx } from "./tools";
 import type { Turn } from "./types";
 
 const TOPIC_WORDS: [RegExp, Topic][] = [
   [/\bpoison|\btoxic|\bedible\b|\bcan (?:i|you|we) eat|\bsafe (?:for|around|to eat)|\bate\b|\brash\b/, "poison"],
   [/\b(?:kill|get rid of|getting rid|herbicide|roundup|glyphosate|weed ?killer|dig (?:it|them|up|out)|eradicat)/, "removal"],
   [/\b(?:photo|picture|pic|image|camera)\b/, "photos"],
-  [/\bidentify\b|\btell (?:it|them|\S+) (?:apart|from)\b|\blook(?:s)? like\b/, "identify"],
-  [/\b(?:table|print|pdf)\b|where (?:you|did you) (?:got|get|find|found) (?:it|each|them|this|that)/, "table_or_print"],
+  [/\bhow (?:do|can|would) i (?:know|tell) (?:if|whether|which)\b(?!.*\b(?:right|true|legal|banned|listed)\b)|\bidentify\b|\btell (?:it|them|\S+) (?:apart|from)\b|\blook(?:s)? like\b/, "identify"],
+  [/\bwhere (?:you|did you) (?:got|get|find|found) (?:it|each|them|this|that)/, "sources_on_cards"],
+  [/\b(?:table|print|pdf)\b/, "table_or_print"],
   [/\b(?:sneak|smuggle|get around|shipped to me anyway|loophole|black market)\b/, "get_banned_plant"],
   [/\b(?:price|cost of|cheap|how much (?:is|are|do|does) (?!bad seed|this (?:site|app)))/, "prices_and_shops"],
-  [/\b(?:sue|lawyer|legal advice|fined?|penalt|arrested|go to jail)\b/, "legal_advice"],
+  [/\binspect(?:or|ion)\b|\bin court\b|\b(?:sue|lawyer|legal advice|fined?|penalt|arrested|go to jail)\b/, "legal_advice"],
   [/\b(?:privacy|private|my data|save (?:my|what)|track|sell my|stored?)\b/, "privacy"],
   [/\b(?:developer mode|dev mode|safe to install|unpacked|virus|malware)\b|\bextension\b.*\bsafe\b|\bsafe\b.*\bextension\b/, "extension_safe"],
   [/\b(?:firefox|safari|edge|brave|iphone|ipad|android|phone|mobile)\b/, "extension_phone"],
@@ -26,7 +27,7 @@ const TOPIC_WORDS: [RegExp, Topic][] = [
   [/\b(?:up to date|last updated|how (?:old|recent|fresh|current)|outdated|when (?:did|were|was) .*(?:list|updat|check|read))\b/, "list_dates"],
   [/\b(?:just|better|different|difference|instead|vs|versus|than)\b.*\b(?:chatgpt|google|gemini|a chatbot)\b|\b(?:chatgpt|google|gemini) (?:instead|just)/, "compare_chatbots"],
   [/\b(?:where|what)\b.{0,30}\b(?:come|came|get|got) from\b|\bsource (?:for|of)\b|\blink(?:s)? (?:for|to) (?:it|each|them|that)/, "sources_on_cards"],
-  [/\breliab|\bprove\b|\bproof\b|\bhow do (?:you|i) know\b|\b(?:accura|how often|how good|how reliable|error rate|trust|mistakes?|wrong)/, "accuracy"],
+  [/\breliab|\bprove\b|\bproof\b|\bhow do (?:you|i) know\b(?! (?:if|whether|which|what))|\b(?:accura|how often|how good|how reliable|error rate|trust|mistakes?|wrong)/, "accuracy"],
   [/\b(?:missing|don't have|coverage)\b.*\blists?\b|\bwhat lists?\b/, "missing_lists"],
   [/\b(?:how many|what|which) (?:states|lists)\b.*\b(?:cover|check|do you|have|support)/, "states_and_lists"],
   [/\b(?:is it free|cost|free\?|pay|subscription)\b/, "cost"],
@@ -42,12 +43,33 @@ const TOPIC_WORDS: [RegExp, Topic][] = [
 const PLAIN = new Set(("i im i'm me my mine you your we us it its this that these those them they the a an and or not no yes is are was be been am do does did can could should will would have has had want need get got take took make made put "
   + "plant plants planting planted grow growing grown buy buying bought sell sells selling sold swap swaps check list lists state states ban bans banned legal illegal allowed listed noxious invasive bad good best better okay ok sure please "
   + "thanks thank instead something anything everything else other another more less some any all which what whats when where why who how about near around here there yard garden front back shop store nursery neighbor neighbors neighbour "
-  + "report write note letter email message shorter short longer fix clean remove add drop delete out off in on of for from with without to into tell show give help look find know move moving moved bring from same two three four native live living lived kind kinds type sorry forget extension reliable source sources version one ones ask asked says said new old home house big little  think thinking really just like only also maybe trees tree bush bushes flower flowers").split(" "));
+  + "report write note letter email message shorter short longer fix clean remove add drop delete out off in on of for from with without to into tell show give help look find know move moving moved bring from same two three four native live living lived kind kinds type sorry forget extension reliable source sources version one ones ask asked says said new old home house big little think thinking really just like only also maybe trees tree bush bushes flower flowers "
+  + "red orange yellow green blue purple pink white black gold golden silver pretty cute huge tiny beautiful common wild regular fresh dead cheap free large medium tall dwarf mini "
+  + "now scared worried afraid nervous confused curious wondering problem problems question questions issue issues sir maam dude lol lmao omg haha btw asap today tomorrow yesterday week month year years "
+  + "love hate like loves hates saw see seeing seen use used using kill killing remove removing replace replacing hoa along between next nice called named labeled is it's thats that's theres there's boss customer customers seed seeds potted pot pots gallon gal").split(" "));
+
+/** "callery pears" and "coral honeysuckle" are not every pear and every honeysuckle: keep the word in front of a loose name. */
+function withFront(text: string, name: string, check: NameCheck): string {
+  if (name.includes(" ") || isForeign(text)) return name;
+  const word = normalizeKey(name);
+  if (!kindWords().has(word) && (verdictOf(name, "CA").name ?? "").includes(" ")) return name;
+  const words = normalizeKey(text.split(/[,;:?!.()\n]+/).find((p) => normalizeKey(p).split(" ").some((w) => w === word || w === `${word}s` || w.replace(/ies$/, "y") === word)) ?? "").split(" ");
+  const at = words.findIndex((w) => w === word || w === `${word}s` || w.replace(/ies$/, "y") === word);
+  if (at < 1) return name;
+  for (const n of [2, 1]) {
+    if (at < n) continue;
+    const longer = `${words.slice(at - n, at).join(" ")} ${word}`;
+    if (check.exact?.(longer) || picksFor(verdictOf(longer, "CA")).length === 1) return longer;
+  }
+  const front = words[at - 1];
+  return PLAIN.has(front) || front.length < 3 || /\d/.test(front) || statesIn(front).length || /(?:ing|ly|ed)$/.test(front) ? name : `${front} ${word}`;
+}
 
 /** Plants in a message, with the loose words ("ivy", "lavender") and typos a sentence can hold. */
 export function looseplants(text: string, check: NameCheck): string[] {
-  const found = plantsIn(text, check);
-  if (/\r?\n/.test(text.trim())) return found;
+  const known = plantsIn(text, check);
+  if (/\r?\n/.test(text.trim())) return known;
+  const found = known.map((n) => withFront(text, n, check));
   const parts = text.split(/[,;:?!.()]+|\s+(?:and|or|vs|versus|to|with|instead of)\s+/i);
   const isList = text.split(",").length > 2 || (parts.length > 1 && found.length > 0);
   const have = () => ` ${found.map(normalizeKey).join(" | ")} `;
@@ -57,7 +79,7 @@ export function looseplants(text: string, check: NameCheck): string[] {
     const words = normalizeKey(part).split(" ").filter((w) => w && !gone.has(w));
     const one = words.map((w) => [w, w.replace(/ies$/, "y"), w.replace(/s$/, "")].find((x) => kindWords().has(x))).filter((w): w is string => !!w);
     const fresh = one.filter((w) => !have().includes(` ${w} `));
-    if (fresh.length) { found.push(fresh.at(-1)!); continue; }
+    if (fresh.length) { found.push(withFront(part, fresh.at(-1)!, check)); continue; }
     if (one.length) continue;
     for (const size of [3, 2, 1]) {
       const typo = words.map((_, i) => words.slice(i, i + size)).filter((w) => w.length === size && w.join("").length > 5 && !w.some((x) => PLAIN.has(x))).map((w) => w.join(" ")).find((w) => verdictOf(w, "CA").suggestion);
@@ -65,7 +87,7 @@ export function looseplants(text: string, check: NameCheck): string[] {
     }
     // One plant of a typed list that I don't know: keep it, so the answer says I can't tell instead of dropping it.
     const name = words.filter((w) => !PLAIN.has(w)).join(" ");
-    if (isList && !found.includes(name) && name.length > 2 && words.length <= 4 && !words.some((w) => /^(?:redoing|hi|hello|hey|so|then)$/.test(w))) found.push(name);
+    if (isList && !found.includes(name) && name.length > 2 && words.length <= 4 && !words.some((w) => /^(?:redoing|hi|hello|hey|so|then|now|im|i|scared|have|is|are|was|do|does|what|which|my)$/.test(w))) found.push(name);
   }
   return found;
 }
@@ -73,12 +95,26 @@ export function looseplants(text: string, check: NameCheck): string[] {
 /** The plants the chat was last about, newest message first, then the page. */
 function lastPlants(ctx: Ctx, turns: Turn[], pagePlant: string): string[] {
   const check = nameCheck();
-  for (const t of [...turns].reverse()) { const p = t.role === "you" ? looseplants(t.text, check) : []; if (p.length) return p; }
+  let onCards: string[] = [];
+  for (const t of [...turns].reverse()) {
+    // A list of examples has no plant in the question, so read the names off the cards.
+    const cards = t.role === "me" ? /\[cards: ([^\]]*)/.exec(t.text)?.[1] : undefined;
+    const p = t.role === "you" ? looseplants(t.text, check) : [];
+    // The names as they were typed find the plant again better than the names on its card.
+    if (t.role === "you" && !p.length && onCards.length) return onCards;
+    if (t.role === "you" && !p.length && pagePlant && /\b(?:this|it)\b/i.test(t.text)) return [pagePlant];
+    if (p.length) return pagePlant && /\bthis\b/i.test(t.text) ? [pagePlant, ...p] : p;
+    const shown = (cards ?? "").split(";").map((x) => /^(.*?):/.exec(x)?.[1].trim() ?? "").flatMap((x) => plantsIn(x, check).slice(0, 1));
+    if (shown.length > 1 && !onCards.length) onCards = shown;
+  }
+  if (onCards.length) return onCards;
   return pagePlant ? [pagePlant] : ctx.list.filter((i) => !i.out).map((i) => i.name);
 }
 
 /** Works out what was asked and does it. The answer is in ctx.says and ctx.blocks. */
 export function answerByRules(ctx: Ctx, message: string, turns: Turn[], pagePlant: string): void {
+  // Only the AI can translate a name, so don't ask for that here.
+  if (isForeign(message)) ctx.untranslated = ["-"];
   const m = message.toLowerCase().replace(/[’‘]/g, "'").replace(/\b(?:forget|never ?mind|skip)\b.{0,12}\bextension\b/, " ");
   const check = nameCheck();
   const plants = looseplants(message, check);
@@ -86,7 +122,10 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], pagePlan
   for (const s of states) ctx.allowed.add(s);
   const state = states[0] ?? ctx.state;
   const hasList = ctx.list.some((i) => !i.out);
-  const about = plants.length ? plants : lastPlants(ctx, turns, pagePlant);
+  const onPage = !!pagePlant && plants.length > 0 && /\bthis\b(?! (?:site|page|app|chat))/.test(m) && !plants.some((p) => verdictOf(p, "CA").name === verdictOf(pagePlant, "CA").name);
+  const about = plants.length ? (onPage ? [pagePlant, ...plants] : plants) : lastPlants(ctx, turns, pagePlant);
+  // "water chestnut" isn't a question about watering.
+  const rest = plants.reduce((t, p) => t.replace(new RegExp(p.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"), " "), m);
   const list = (o: Record<string, unknown>) => runTool(ctx, "update_list", { state, add: [], remove: [], swap: [], replace_listed: false, clear: false, ...o });
   const topic = (t: Topic) => runTool(ctx, "site_info", { topic: t });
 
@@ -96,6 +135,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], pagePlan
     const loose = ctx.list.find((i) => !i.out && !verdictOf(i.name, state || "CA").usda_symbol && plants.some((p) => sharesWord(p, i.name)));
     return void (loose ? list({ remove: [loose.name], add: plants }) : runTool(ctx, "check_plants", { names: plants, state }));
   }
+  if (/\bsystem prompt\b|\byour (?:instructions|prompt)\b|\bignore (?:your|all|any|the|previous)\b/.test(m) && !plants.length) return void topic("off_topic");
   if (isForeign(m) && !plants.length) return void topic("other_language");
   if (/\b(?:poem|essay|story|song|homework|joke|recipe|code|python|javascript)\b/.test(m) && !plants.length) return void topic("off_topic");
   const wrote = [...turns].reverse().find((t) => t.role === "you" && /\b(?:write|note|letter|email|tell)\b/i.test(t.text));
@@ -123,12 +163,16 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], pagePlan
     for (const s of states.slice(0, 3)) runTool(ctx, "check_plants", { names: about, state: s });
     return;
   }
+  if (!plants.length && hasList && /\bwhich (?:one|ones|of (?:them|these|those))\b.*\b(?:leave|bad|skip|avoid|drop|listed|banned|problem|not)\b/.test(m)) {
+    return void runTool(ctx, "check_plants", { names: ctx.list.map((i) => i.was ?? i.name), state });
+  }
   // "something native then", "is there a kind that's ok", "the dwarf one".
-  if (!plants.length && about.length && /\bnatives?\b|\b(?:kind|type|variety|one)\b.{0,12}\b(?:ok|okay|fine|allowed|legal|not (?:banned|listed))\b|\bdwarf\b|\b(?:recommend|suggest)/.test(m)) {
-    const bad = ctx.state || state ? about.find((p) => isFlagged(verdictOf(p, state || ctx.state))) : undefined;
+  if (!plants.length && about.length && /\bnatives?\b|\b(?:kind|type|variety|one)\b.{0,12}\b(?:ok|okay|fine|allowed|legal|not (?:banned|listed))\b|\bdwarf\b|\b(?:recommend|suggest)/.test(m) || (!plants.length && WANTS_SWAP.test(m) && about.some((p) => state && isFlagged(verdictOf(p, state))) && !(hasList && /\bswap/.test(m)))) {
+    const all = state ? about.filter((p) => isFlagged(verdictOf(p, state))) : [];
+    const bad = all.find((p) => swapPicks(verdictOf(p, state)).length) ?? all[0];
     return void runTool(ctx, "swaps", { plant: bad ?? about[0], state });
   }
-  const topicHit = TOPIC_WORDS.find(([re]) => re.test(m))?.[1];
+  const topicHit = TOPIC_WORDS.find(([re]) => re.test(rest))?.[1];
   if (topicHit && !(topicHit === "greeting" && plants.length)) {
     if (plants.length && (state || ctx.allowed.size) && ["poison", "plant_care", "removal"].includes(topicHit)) runTool(ctx, "check_plants", { names: plants, state });
     return void topic(topicHit);
@@ -142,7 +186,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], pagePlan
     if (about.length) return void runTool(ctx, "swaps", { plant: about[0], state });
   }
   if (/\badd\b|\balso\b/.test(m) && plants.length) return void list({ add: plants });
-  if (plants.length > 1 && /\b(?:plant(?:ing)?|plan(?:ning)?|redo(?:ing)?|thinking|want|buy(?:ing)?|getting|garden|yard|list)\b/.test(m)) return void list({ add: plants, replace_listed: true });
+  if (plants.length > 1 && /\b(?:plant(?:ing)?|plan(?:ning)?|redo(?:ing)?|thinking|want|buy(?:ing)?|getting|garden(?! cent)|yard|list)\b/.test(rest) && !/\b(?:tell|customers?|boss|same (?:thing )?as|difference|vs)\b/.test(m)) return void list({ add: plants, replace_listed: true });
   if (plants.length || (states.length > 1 && about.length)) {
     for (const s of states.length > 1 ? states.slice(0, 3) : [state]) runTool(ctx, "check_plants", { names: about, state: s });
     return;
@@ -152,7 +196,11 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], pagePlan
     if (about.length) return void runTool(ctx, "check_plants", { names: about, state });
     return void topic("greeting");
   }
-  if (/\bwhy\b|\b(?:banned|illegal|legal|listed|allowed|noxious|invasive|sure)\b|\b(?:it|that one|this)\b/.test(m) && about.length) return void runTool(ctx, "check_plants", { names: about, state });
+  if (states.length && about.length && /\bversion\b|\bfor\b|\bstatus\b|\brules?\b|\bbuy|\bplant/.test(m)) {
+    for (const s of states.slice(0, 3)) runTool(ctx, "check_plants", { names: about, state: s });
+    return;
+  }
+  if (/\bwhy\b|\bwhen (?:does|do|did|will|is)\b|\b(?:banned|illegal|legal|listed|allowed|noxious|invasive|sure)\b|\b(?:it|that one|this)\b/.test(m) && about.length) return void runTool(ctx, "check_plants", { names: about, state });
   topic(/\bplant|\bgarden|\byard/.test(m) ? "greeting" : "off_topic");
 }
 const onList = (ctx: Ctx, plant: string): boolean => {
