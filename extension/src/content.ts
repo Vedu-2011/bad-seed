@@ -33,6 +33,10 @@ const STATE_ID = "bad-seed-state";
 const BTN = `min-height:44px;margin:8px 8px 0 0;padding:8px 12px;border:0;border-radius:8px;background:#0C2A1B;color:#F1EBD2;font:700 14px/1.2 ${TEXT};cursor:pointer`;
 const BTN_ALT = `min-height:44px;margin:8px 8px 0 0;padding:8px 12px;border:0;border-radius:8px;background:#E6DDBC;color:#14180F;font:700 14px/1.2 ${TEXT};cursor:pointer;display:inline-flex;align-items:center;text-decoration:none`;
 const FIELD = `display:block;width:100%;box-sizing:border-box;min-height:44px;margin:2px 0 6px;padding:6px 8px;border:0;border-radius:6px;background:#FBF6E3;color:#14180F;font:16px/1.4 ${TEXT}`; // under 16px an iPhone zooms the page when you tap the box
+// Safari draws its own menu, about 24px tall whatever FIELD says. This is true in Safari only: it drops that look and draws the arrow here.
+const SAFARI_MENU = globalThis.CSS?.supports?.("font", "-apple-system-body")
+  ? ";-webkit-appearance:none;appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 42%,currentColor 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,currentColor 42% 58%,transparent 58%);background-size:6px 6px;background-position:right 16px center,right 11px center;background-repeat:no-repeat"
+  : "";
 // The padding makes a link tall enough to tap without moving the text: 24px for a mouse, 44px on a phone. (position:relative keeps the next line from covering it.)
 const LINK = "padding:3px 0;color:#123A26;text-decoration:underline;text-underline-offset:3px";
 const LINK_PHONE = "color:#123A26;text-decoration:underline;text-underline-offset:3px;padding:13px 0;position:relative";
@@ -91,7 +95,7 @@ function statePicker(state: string, onChange: (s: string) => void): HTMLElement 
   const id = STATE_ID;
   const label = el("label", "Your state", "display:block;font-weight:700;font-size:14px");
   label.setAttribute("for", id);
-  const select = el("select", "", FIELD) as HTMLSelectElement;
+  const select = el("select", "", FIELD + SAFARI_MENU) as HTMLSelectElement;
   select.id = id;
   for (const [s, label] of PICKER) {
     const o = el("option", label) as HTMLOptionElement;

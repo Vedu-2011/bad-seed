@@ -33,7 +33,7 @@ async function run(name) {
         await page.goBack({ waitUntil: "load" });
         await page.waitForTimeout(500);
         const state = await page.inputValue("#state"), shown = await line(page);
-        check(shown === (state === "OR" ? oregon : california), at, `Back ${i}: menu says ${state}, count is "${shown.slice(0, 24)}"`);
+        check(state === "OR" && shown === oregon, at, `Back ${i}: menu says ${state}, count is "${shown.slice(0, 24)}"`);
         await page.selectOption("#state", "CA");
       }
       for (const img of await page.locator(".hm-plant img").all()) {
