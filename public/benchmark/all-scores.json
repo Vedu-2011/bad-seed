@@ -2408,6 +2408,173 @@
      ]
     }
    }
+  },
+  {
+   "id": "state-WI",
+   "what": "Wisconsin's listed plants found for sale with shipping there",
+   "source": "data/research/stats.json",
+   "rate": {
+    "count": 14,
+    "of": 145,
+    "pct": 9.7,
+    "range_95": [
+     5.8,
+     15.6
+    ],
+    "whole": {
+     "pct": 10,
+     "range_95": [
+      6,
+      16
+     ]
+    }
+   },
+   "rate_if_strict": null,
+   "coverage": {
+    "count": 33,
+    "of": 90,
+    "pct": 36.7,
+    "range_95": [
+     27.4,
+     47
+    ],
+    "whole": {
+     "pct": 37,
+     "range_95": [
+      27,
+      47
+     ]
+    }
+   }
+  },
+  {
+   "id": "state-MI",
+   "what": "Michigan's listed plants found for sale with shipping there",
+   "source": "data/research/stats.json",
+   "rate": {
+    "count": 0,
+    "of": 23,
+    "pct": 0,
+    "range_95": [
+     0,
+     14.3
+    ],
+    "whole": {
+     "pct": 0,
+     "range_95": [
+      0,
+      14
+     ]
+    }
+   },
+   "rate_if_strict": null,
+   "coverage": {
+    "count": 3,
+    "of": 5,
+    "pct": 60,
+    "range_95": [
+     23.1,
+     88.2
+    ],
+    "whole": {
+     "pct": 60,
+     "range_95": [
+      23,
+      88
+     ]
+    }
+   }
+  },
+  {
+   "id": "state-NY",
+   "what": "New York's listed plants found for sale with shipping there",
+   "source": "data/research/stats.json",
+   "rate": {
+    "count": 6,
+    "of": 75,
+    "pct": 8,
+    "range_95": [
+     3.7,
+     16.4
+    ],
+    "whole": {
+     "pct": 8,
+     "range_95": [
+      4,
+      16
+     ]
+    }
+   },
+   "rate_if_strict": null,
+   "coverage": {
+    "count": 77,
+    "of": 95,
+    "pct": 81.1,
+    "range_95": [
+     72,
+     87.7
+    ],
+    "whole": {
+     "pct": 81,
+     "range_95": [
+      72,
+      88
+     ]
+    }
+   }
+  },
+  {
+   "id": "state-PA",
+   "what": "Pennsylvania's listed plants found for sale with shipping there",
+   "source": "data/research/stats.json",
+   "rate": {
+    "count": 5,
+    "of": 164,
+    "pct": 3,
+    "range_95": [
+     1.3,
+     6.9
+    ],
+    "whole": {
+     "pct": 3,
+     "range_95": [
+      1,
+      7
+     ]
+    }
+   },
+   "rate_if_strict": {
+    "count": 4,
+    "of": 164,
+    "pct": 2.4,
+    "range_95": [
+     1,
+     6.1
+    ],
+    "whole": {
+     "pct": 2,
+     "range_95": [
+      1,
+      6
+     ]
+    }
+   },
+   "coverage": {
+    "count": 48,
+    "of": 63,
+    "pct": 76.2,
+    "range_95": [
+     64.4,
+     85
+    ],
+    "whole": {
+     "pct": 76,
+     "range_95": [
+      64,
+      85
+     ]
+    }
+   }
   }
  ],
  "notes": {
