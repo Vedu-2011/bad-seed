@@ -108,6 +108,10 @@ const OTHER_GOODS = /\b(?:fertilizers?|feeders?|feed|food|kits?|treatments?|care
 const KIND_AFTER_SEEDS = /\bseeds?\s*[,|–—-]\s*(?:tree|vine|bush)\s*$/i;
 /** True for a title that sells something else than the plant it names. */
 export const isOtherThing = (title: string): boolean => OTHER_GOODS.test(title) || KIND_AFTER_SEEDS.test(title);
+/** "Catnip Bulk 1 lb" is dried goods: a title with a weight and no word for something to plant doesn't say it sells the plant. */
+const BY_WEIGHT = /\bbulk\b|\b(?:lbs?|pounds?|oz|ounces?|kg|grams?)\b/i;
+const TO_PLANT = /\b(?:seeds?|seedlings?|bulbs?|corms?|tubers?|rhizomes?|roots?|bareroot|plants?|plugs?|starts?|starters?|trees?|shrubs?|vines?|cuttings?|divisions?|sprigs?|sets?|slips?|crowns?|live|potted|rooted|raw|coated|hulled|inoculated|cover crop)\b/i;
+const soldByWeight = (title: string): boolean => BY_WEIGHT.test(title) && !TO_PLANT.test(title);
 /** Marks a title as the plant itself: after one of these the rest is a variety. */
 const SOLD_AS = /^(?:seeds?|bulbs?|corms?|tubers?|plants?|trees?|shrubs?|vines?|plugs?)$/i;
 /** What a variety can follow without another word: "Okra Seeds, Red Burgundy". */
@@ -182,6 +186,25 @@ function meaning(text: string, index: ShopIndex): Meaning | undefined {
 /** What the whole text means when all of it is one everyday name of two or more words ("Canary date palm"). */
 export const wholeName = (words: string[], index: ShopIndex): Meaning | undefined => (words.length > 1 ? meaning(words.join(" "), index) : undefined);
 
+const SHRUB = /^shrubs?$/i;
+/**
+ * "Dwarf arrowhead vine" without its "vine" is dwarf arrowhead, but "arrowhead vine" is a plant of its own. Gives the plants that the end
+ * of a name can be together with the shop word after it, when none is of the genus that was read: "grape vine" says nothing against "concord
+ * grape vine". An empty list is another plant this index can't name. A shrub and a bush are the same thing here ("lily of the valley shrub").
+ */
+export function withNextWord(words: string[], next: string | undefined, index: ShopIndex, isRead: (symbol: string) => boolean): string[] | null {
+  if (words.length < 2 || !next || !GOODS_END.test(next.toLowerCase())) return null;
+  for (let at = 0; at < words.length; at++) {
+    for (const last of SHRUB.test(next) ? [next, "bush"] : [next]) {
+      const m = meaning([...words.slice(at), last].join(" "), index);
+      if (!m?.symbol && !m?.elsewhere) continue;
+      const plants = m.symbol ? [m.symbol] : m.kin ?? [];
+      return plants.some(isRead) ? null : plants;
+    }
+  }
+  return null;
+}
+
 const sameGenus = (symbols: Set<string> | undefined, nameOf: (sym: string) => string) => {
   const count = new Map<string, number>();
   for (const sym of symbols ?? []) { const genus = nameOf(sym).split(" ")[0]; count.set(genus, (count.get(genus) ?? 0) + 1); }
@@ -208,24 +231,26 @@ function meaningOf(key: string, index: ShopData): Meaning | undefined {
   const crop = own.some((sym) => index.crops.has(sym)) && new Set(own.map(speciesOf)).size === 1;
   const kinds = all.filter((sym) => !isGenus(sym) && (!crop || speciesOf(sym) === speciesOf(own[0])));
   const base = kinds.find((sym) => kinds.every((o) => o === sym || nameOf(o).startsWith(`${nameOf(sym)} `)));
-  if (!base) return { symbol: null };
+  // A whole name that doesn't answer still says which plants it can be, so "yellow nut-grass" is never a "yellow" variety of nut-grass.
+  const open: Meaning = words.length > 1 ? { symbol: null, elsewhere: true, kin: all } : { symbol: null };
+  if (!base) return open;
   const mine = speciesOf(base);
   const cousins = others(key).filter((n) => n.split(" ")[0] === mine.split(" ")[0]);
   if (crop) return { symbol: base, crop };
-  if (all.some(isGenus)) return { symbol: null };
+  if (all.some(isGenus)) return open;
   // A genus name in English ("vernonia", "zoysiagrass") is any plant of that genus, whichever one a list gives it to.
-  if (words.length === 1 && index.genera.has(key) || index.genera.has(key.replace(/grass$/, ""))) return { symbol: null };
+  if (words.length === 1 && index.genera.has(key) || index.genera.has(key.replace(/grass$/, ""))) return open;
   // A wild or garden plant needs a full name of its own. One word ("bluebonnet", "frogbit"), one word and "plant" ("banana plant"), or an
   // ending other plants share ("flag iris", "fan palm") is a kind of plant, even when the data gives it to only one. `sure` is the short list checked by hand.
   if (!index.crops.has(base) && !index.sure.has(key)) {
     const own = words.filter((w, i) => i === 0 || !GOODS_END.test(w));
-    if (own.length < 2 || index.oneWord.has(own.join("")) || others(key).length || others(own.join("")).length) return { symbol: null };
+    if (own.length < 2 || index.oneWord.has(own.join("")) || others(key).length || others(own.join("")).length) return open;
   }
-  if (cousins.length > MAX_COUSINS || (words.length === 1 && others(key).length > MAX_ENDINGS)) return { symbol: null };
+  if (cousins.length > MAX_COUSINS || (words.length === 1 && others(key).length > MAX_ENDINGS)) return open;
   // "Red bottlebrush", "white mandevilla": a colour and a kind of plant, which any red or white one can be called.
   if (COLOR.test(words[0]) && words.length > 1) {
     const kind = words.slice(1).join("");
-    if (index.genera.has(kind) || others(kind).length || [...(index.names.get(kind) ?? [])].some((sym) => isGenus(sym) || speciesOf(sym) !== mine)) return { symbol: null };
+    if (index.genera.has(kind) || others(kind).length || [...(index.names.get(kind) ?? [])].some((sym) => isGenus(sym) || speciesOf(sym) !== mine)) return open;
   }
   return { symbol: base };
 }
@@ -240,8 +265,8 @@ export const fitsShortLatin = (title: string, accepted: string): boolean => {
   return [...title.matchAll(SHORT_LATIN)].every(([, initial, second]) => genus.startsWith(initial) && rest.includes(second));
 };
 
-export function readShopTitle(input: string, quoted: string, index: ShopIndex, isLatinWord: (word: string) => boolean): ShopRead | null {
-  if (isOtherThing(input) || /\bor\b/i.test(input) || meansOtherBefore(input) || SEPARATOR.test(input) && /[&+]|\band\b/i.test(input)) return null;
+export function readShopTitle(input: string, quoted: string, index: ShopIndex, isLatinWord: (word: string) => boolean, sameGenusAs: (a: string, b: string) => boolean): ShopRead | null {
+  if (isOtherThing(input) || soldByWeight(input) || /\bor\b/i.test(input) || meansOtherBefore(input) || SEPARATOR.test(input) && /[&+]|\band\b/i.test(input)) return null;
   const found = new Set<string>();
   const variety: string[] = quoted ? [quoted] : [];
   const [fronts, afters]: string[][] = [[], [...variety]];
@@ -271,6 +296,7 @@ export function readShopTitle(input: string, quoted: string, index: ShopIndex, i
     const [n] = names;
     // "Amaranth Seeds, Juana's Orange": the plant is named before the word seeds, so a name after it belongs to the variety.
     if (mark >= 0 && mark < n.at && words.slice(0, mark).some((w) => !filler(w))) return null;
+    if (withNextWord(words.slice(n.at, n.end), words[n.end], index, (sym) => sameGenusAs(sym, n.symbol!))) return null;
     const front = words.slice(0, n.at).filter((w) => !filler(w));
     const back = words.slice(n.end);
     const tail = rest(back);

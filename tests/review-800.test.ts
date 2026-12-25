@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import CROPS from "../lib/crop-kinds.json";
+import { listItems } from "../lib/clean";
+import { compactBundle, expandBundle } from "../lib/ext-bundle";
+import { buildIndex, extensionNames, indexFor, matchName, nameCheckFor, type NameOnly } from "../lib/match";
+import { readPage } from "../lib/pagename";
+import { DataBundle } from "../lib/schema";
+import { verdictFor } from "../lib/verdict";
+import { shop } from "./shop-names";
+
+// What a fresh reviewer got the title reader to say wrongly on Dec 24, 2026 (job 800). Every title is made up; none comes from a scored set.
+const bundle = DataBundle.parse(JSON.parse(fs.readFileSync("public-data/live/bundle.json", "utf8")));
+const other: NameOnly[] = JSON.parse(fs.readFileSync("public-data/live/names_other.json", "utf8"));
+const site = buildIndex(bundle.taxa, other, undefined, shop);
+const small = expandBundle(JSON.stringify(compactBundle({ ...bundle, ...extensionNames(bundle, other, shop) }, {}))).bundle;
+const ext = indexFor(small);
+const check = nameCheckFor(site);
+
+/** The plants the paste box finds in one line. */
+const pasted = (line: string) => listItems(line, 50, check).map((i) => matchName(i.text, site).proposed_name);
+const onPage = (title: string) => {
+  const page = readPage({ jsonLd: [], ogTitle: title, h1: title }, ext);
+  return page ? matchName(page.name, ext, { shop: !page.disagree }).proposed_name : "";
+};
+
+describe("a name written back to front", () => {
+  it.each([
+    ["Fern, Asparagus", "Asparagus aethiopicus"],
+    ["Fern, Asparagus, 3 gal.", "Asparagus aethiopicus"],
+    ["Olive, Russian", "Elaeagnus angustifolia"],
+    ["Potato, Air", "Dioscorea bulbifera"],
+    ["Spinach, Water", "Ipomoea aquatica"],
+    ["Tree Seeds, Popcorn", "Triadica sebifera"],
+    ["Chestnut, Water", "Trapa natans"],
+  ])("%s → %s, in the paste box and on a shop page", (title, name) => {
+    expect(pasted(title)).toEqual([name]);
+    expect(onPage(title)).toBe(name);
+  });
+  it("keeps two plants apart", () => {
+    expect(pasted("Burning bush, Scotch broom")).toEqual(["Euonymus alatus", "Cytisus scoparius"]);
+    expect(pasted("Redwood, sorrel")).toHaveLength(2);
+    expect(pasted("Cattail, sedge")).toHaveLength(2);
+    expect(pasted("Privet, mystery thing")).toHaveLength(2);
+  });
+});
+
+describe("words that say it is another plant", () => {
+  it.each(["False Queen Anne's Lace", "Mock Queen Anne's Lace Seeds", "False Tree of Heaven", "Wild Lily of the Valley", "Lily of the Valley Shrub", "Yellow Nut-grass Seeds", "Silver Plume Grass"])("%s is not read as a variety", (title) => {
+    expect(pasted(title)).toEqual([""]);
+    expect(onPage(title)).toBe("");
+  });
+  it("a vine is not the water plant with the same first words", () => {
+    expect(pasted("Dwarf Arrowhead Vine")).toEqual([""]);
+    expect(onPage("Dwarf Arrowhead Vine")).not.toBe("Sagittaria pygmaea");
+  });
+  it("a shop word after the name still changes nothing", () => {
+    expect(pasted("Lily of the Valley Plant")).toEqual(["Convallaria majalis"]);
+    expect(pasted("Norway Maple Tree")).toEqual(["Acer platanoides"]);
+    expect(pasted("Concord Grape Vine")).toEqual(["Vitis labrusca"]);
+  });
+});
+
+describe("goods sold by weight", () => {
+  it("dried herbs are not a plant for sale, seeds by the pound are", () => {
+    expect(pasted("Catnip Bulk 1 lb")).toEqual([""]);
+    expect(pasted("Catnip Seeds 1 lb")).toEqual(["Nepeta cataria"]);
+  });
+});
+
+describe("a farm crop of the same species as a listed weed", () => {
+  const verdict = (title: string, state: string) => verdictFor(title, state, bundle, site);
+  it("grain sorghum is not called illegal where the list is about shattercane", () => {
+    expect(Object.keys(CROPS.kinds)).toContain("SOBIB");
+    for (const state of ["PA", "OH", "IA", "MD", "MN"]) {
+      const v = verdict("Grain Sorghum Milo Seeds", state);
+      expect(v.rung, state).toBe("CT");
+      expect(v.reason, state).toContain("can't tell if the list means the crop");
+    }
+  });
+  it("shattercane keeps the state's own answer", () => {
+    expect(verdict("Shattercane", "PA").rung).toBe("BAN");
+    expect(verdict("Shattercane", "OH").rung).toBe("LAW");
+  });
+  it("a row that names the kind itself still counts", () => expect(verdict("Sorghum Sudan Grass Seed", "MD").rung).toBe("ADV"));
+  it("Illinois lists only the perennial sorghums: Johnsongrass is one, the grain is not", () => {
+    expect(verdict("Grain Sorghum Milo Seeds", "IL").rung).toBe("VAR");
+    expect(verdict("Johnsongrass", "IL").rung).toBe("LAW");
+  });
+});

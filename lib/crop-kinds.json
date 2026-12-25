@@ -1,0 +1,22 @@
+{
+  "source": "USDA GRIN Taxonomy, release of Nov 23, 2026: the kind has a food or forage use, and a state list names its species by a weed's everyday name that GRIN gives to one kind only",
+  "weeds": {
+    "cannabis sativa": "marihuana",
+    "aralia elata": "japanese angelica tree",
+    "ludwigia peploides": "floating primrose willow",
+    "miscanthus sinensis": "chinese silver grass",
+    "sorghum bicolor": "shattercane",
+    "pastinaca sativa": "parsnip",
+    "hedera helix": "english ivy",
+    "elymus repens": "quack grass",
+    "centaurea virgata": "squarrose knapweed",
+    "daucus carota": "queen anne s lace",
+    "acer tataricum": "tatarian maple"
+  },
+  "kinds": {
+    "CASAS3": "Cannabis sativa subsp. sativa",
+    "SOBID": "Sorghum bicolor nothosubsp. drummondii",
+    "SOBIB": "Sorghum bicolor subsp. bicolor",
+    "SOBIA": "Sorghum bicolor subsp. verticilliflorum"
+  }
+}

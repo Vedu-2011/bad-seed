@@ -1,5 +1,5 @@
 import { cleanPlantName, normalizeKey } from "./clean";
-import { matchName, namesKind, type NameIndex } from "./match";
+import { matchName, namesKind, turnedTitle, type NameIndex } from "./match";
 import { isOtherThing } from "./shopnames";
 
 export interface PageSignals {
@@ -94,6 +94,9 @@ export function readPage(s: PageSignals, index: NameIndex): PageRead | null {
   const symbol = label ? plant(label).usda_symbol : null;
   const extra = label && symbol ? backsUp(title, label, index.bySymbol.get(symbol)?.common_names ?? []) : null;
   if (!label || extra === null) {
+    // "Ash, Pumpkin" is pumpkin ash. With a Latin name on the page, step 1 has already decided about the comma.
+    const turnedName = latin.length ? null : turnedTitle(title.replace(IN_PARENS, " "), index);
+    if (turnedName) return { name: turnedName, from: "title", ...(isOtherThing(title) ? { disagree: true as const } : {}) };
     const last = matchName(asWritten.name, index, { suggest: false });
     // The tidied name has lost its shop words, so "Tomato Plant Pot" has to be caught in the title itself.
     return last.usda_symbol && (isOtherThing(title) || latin.some((t) => epithet(t) !== epithet(last.proposed_name))) ? { ...asWritten, disagree: true } : asWritten;

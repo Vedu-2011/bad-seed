@@ -5,6 +5,7 @@ import { normalizeKey, type TwoReadings } from "./clean";
 import { dateSentence, stillListed, todayISO } from "./dates";
 import { stateName } from "./states";
 import NATIVE_KINDS from "./native-kinds.json";
+import CROP_KINDS from "./crop-kinds.json";
 import { CULTIVAR_LINE, DEFAULT_CULTIVARS, exemptNameIn, findCultivar, isException, lawCultivarRule, type CultivarData, type CultivarRow, type ExemptName } from "./cultivars";
 
 const LEGACY: Record<Rung, VerdictResult> = {
@@ -134,6 +135,8 @@ function relativesFor(bundle: DataBundle): Relatives {
 /** How make-live-bundle.mjs starts the note that names what a row leaves out. */
 const LEFT_OUT_NOTE = "Not listed:";
 const GENUS_WIDE = /\bspp\b|\ball other species\b|\bgenus\b/i;
+/** "The list says: Perennial members only." */
+const ONLY_SOME = /^The list says: (?:[\w-]+ ){1,3}only\b/i;
 const HAS_EXCEPTION = /\bexcept|\bexcluding\b|\bnot to include\b|\bother than\b|\bnative\b|\bonly\b|\bexotics?\b|\bnon-?native\b/i;
 
 /** A genus row counts for a species only when it names the whole genus ("Tamarix spp.", "Cytisus"), not one hybrid filed under it. */
@@ -145,6 +148,10 @@ function genusRowFor(e: ListEntry, genus: string, plant: string): ListEntry | nu
   const bare = new RegExp(`^${genus}\\b\\s*(L\\.|Mill\\.)?\\s*$`, "i").test(listed);
   // Never drop a genus row I can't read: that would answer "not on any list" (review 070). scripts/rekey-rules.json keeps this from happening.
   if (!bare && !GENUS_WIDE.test(listed)) return { ...e, variety_only: true, limits: [...(e.limits ?? []), `This row ("${listed}") is filed under ${genus}, so check whether it means ${plant}.`] };
+  // Or say apart from the name that only some of the genus counts (Illinois, sorghum: "Perennial members only."). Asked for a species that is also
+  // a farm crop; Johnsongrass, the weed such a row is about, keeps its answer.
+  const crop = Object.hasOwn(CROP_KINDS.weeds, plant.toLowerCase().split(/\s+/).slice(0, 2).join(" "));
+  if (crop && (e.limits ?? []).some((l) => ONLY_SOME.test(l))) return { ...e, variety_only: true, limits: [...e.limits!, `This row names only some of ${genus}, so check whether ${plant} is one of them.`] };
   // Some lists print the exceptions apart from the name ("Cuscuta spp." with "Not listed: Cuscuta americana, …").
   if ((e.limits ?? []).some((l) => l.startsWith(LEFT_OUT_NOTE))) return { ...e, variety_only: true, limits: [...e.limits!, `This row names ${genus} but leaves some kinds out, so check whether ${plant} is left out.`] };
   if (!HAS_EXCEPTION.test(listed)) return { ...e, limits: [...(e.limits ?? []), `This row names the whole genus ${genus}, which includes ${plant}.`] };
@@ -202,15 +209,19 @@ function allRowsForPlant(symbol: string, name: string, state: string, bundle: Da
 }
 
 const isNativeKind = (symbol: string): boolean => Object.hasOwn(NATIVE_KINDS.kinds, symbol);
+/** Grain sorghum: a farm crop of the same species as a listed weed, shattercane (scripts/crop-kinds.mjs). */
+const isCropKind = (symbol: string): boolean => Object.hasOwn(CROP_KINDS.kinds, symbol);
 /**
  * Rows that name only the species of a kind USDA PLANTS calls native ("Phragmites australis" for its subsp. americanus). They don't say
  * if they mean the native kind too, so on their own they never flag it: the answer is "Can't tell" (G3 fixes, item 2).
- * Rows for the kind itself, or for the whole genus, still count.
+ * The same for a crop whose species a list names for its weed. Rows for the kind itself, or for the whole genus, still count.
  */
 function unclearRows(symbol: string, name: string, bundle: DataBundle, rows: ListEntry[]): ListEntry[] {
-  if (!isNativeKind(symbol)) return [];
+  if (!isNativeKind(symbol) && !isCropKind(symbol)) return [];
+  const own = name.toLowerCase().split(/\s+/).at(-1) ?? "";
+  const printsIt = (e: ListEntry) => isCropKind(symbol) && normalizeKey(e.listed_as ?? "").split(" ").filter((w) => w === own).length > (name.toLowerCase().split(/\s+/)[1] === own ? 1 : 0);
   const species = relativesFor(bundle).byName.get(name.toLowerCase().split(/\s+/).slice(0, 2).join(" ")) ?? [];
-  return rows.filter((e) => !isSeedOnly(e) && e.usda_symbol !== symbol && species.includes(e.usda_symbol));
+  return rows.filter((e) => !isSeedOnly(e) && e.usda_symbol !== symbol && species.includes(e.usda_symbol) && !printsIt(e));
 }
 
 /** The common name the person typed, if it is one of this plant's; otherwise USDA's first one. */
@@ -344,7 +355,9 @@ function verdictParts(match: NameMatch, state: string, bundle: DataBundle, index
     return {
       ...base, rung: "CT", result: "Can't tell", usda_symbol: match.usda_symbol, name: match.proposed_name,
       common_name: commonNameFor(taxon, match.input_text), entries: [], top: null,
-      reason: `${entryLabel(unclear[0])} names “${printedName(unclear[0])}”. USDA PLANTS says this kind, ${match.proposed_name}, is native in the lower 48 states, and I can't tell if the list means it too. Check the list before you buy.`,
+      reason: `${entryLabel(unclear[0])} names “${printedName(unclear[0])}”. ${isNativeKind(match.usda_symbol)
+        ? `USDA PLANTS says this kind, ${match.proposed_name}, is native in the lower 48 states, and I can't tell if the list means it too.`
+        : `${match.proposed_name} is a farm crop in USDA's GRIN data, and I can't tell if the list means the crop or only its weedy relative.`} Check the list before you buy.`,
       ...noteLinks(null, unclear),
     };
   }

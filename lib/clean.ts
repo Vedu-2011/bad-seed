@@ -56,6 +56,20 @@ export const quotedOf = (line: string): string => (withoutSizes(line).match(QUOT
  */
 export const commaKey = (parts: string[]): string => parts.map((p) => normalizeKey(withoutSizes(p).replace(QUOTED_WORDS, " "))).filter(Boolean).join(",");
 
+/**
+ * "Fern, Asparagus" is asparagus fern, not the plant called fern asparagus. When no part of a title names the plant its words name when they are
+ * joined across the comma, this gives the title turned around. Null when the title is fine as written, or when turning it settles nothing.
+ */
+export function turnComma(title: string, read: (text: string) => { symbol: string | null; variety?: string | null }, recorded: (parts: string[]) => boolean): string | null {
+  const parts = title.split(",").map(cleanPlantName).filter((p) => normalizeKey(p));
+  if (parts.length < 2 || recorded(parts)) return null;
+  const joined = read(parts.join(" ")).symbol;
+  const turned = [parts[1], parts[0], ...parts.slice(2)].join(" ");
+  const other = read(turned);
+  const another = other.symbol !== null && !other.variety && other.symbol !== joined;
+  return another || (joined && !parts.some((p) => read(p).symbol === joined)) ? turned : null;
+}
+
 /** Shop words that make a line look like one product title: a digit, a price, a pot or a pack. */
 const SHOP_TITLE = /\d|\$|\b(pots?|containers?|pack)\b/i;
 
@@ -176,6 +190,7 @@ interface PartGroup { at: number[]; ask?: string[] }
  *   nothing) or the line reads two ways ("Spurge, Myrtle") and the checker asks instead of guessing;
  * - any other line with no shop words is a list ("Burning bush, Scotch broom", "Redwood, sorrel", "cattail, sedge");
  *   a whole-line match never joins two names the shopper separated;
+ *   the one exception is a plant's full name written back to front, when one part names no plant ("Olive, Russian");
  * - a line with shop words splits only when every part names a plant on its own, an ambiguous name counting as a plant
  *   ("Burning bush, Scotch broom 1 gal." = 2 plants; "Butterfly Bush, Pink Cascade, 3 gal" = 1 product title).
  */
@@ -189,6 +204,11 @@ function groupParts(parts: string[], shopTitle: boolean, check: NameCheck): Part
     if (!named.every((n) => n.named)) return all;
     if (named.some((n) => n.symbol !== null && recorded.includes(n.symbol))) return each;
     return [{ at: all[0].at, ask: recorded }];
+  }
+  // "Olive, Russian": one part names nothing, and turned around the two are one plant's full name, so this is no list of two plants.
+  if (parts.length === 2 && !named.every((n) => n.named) && !parts.some(isQuotedOnly)) {
+    const turned = check.part(parts.map(cleanPlantName).reverse().join(" "));
+    if (turned.symbol && !turned.variety && !turned.cultivar) return all;
   }
   if (!shopTitle) return each;
   return named.every((n) => n.named) ? each : all;
@@ -285,10 +305,14 @@ function rawOf(item: string, line: string): string {
   return [item.replace(/[\s,]+$/, ""), ...lost].join(", ").replace(/\s+/g, " ").trim();
 }
 
+/** An item's words without its commas. A name written back to front ("Fern, Asparagus, 3 gal.") is turned around first. */
+const titleText = (item: string, check?: NameCheck): string =>
+  (check && item.includes(",") && turnComma(item, check.part, (parts) => check.commaName(parts).length > 0)) || cleanPlantName(item);
+
 export function listItems(text: string, max = 50, check?: NameCheck): ListItem[] {
   return text
     .split(/\r?\n/)
-    .flatMap((line) => readLine(line, check).items.map((i): ListItem => ({ ...i, text: cleanPlantName(i.text), ...(i.readings ? { raw: rawOf(i.text, line) } : {}) })))
+    .flatMap((line) => readLine(line, check).items.map((i): ListItem => ({ ...i, text: titleText(i.text, !i.readings ? check : undefined), ...(i.readings ? { raw: rawOf(i.text, line) } : {}) })))
     .filter((i) => i.text.length > 0)
     .slice(0, max);
 }
