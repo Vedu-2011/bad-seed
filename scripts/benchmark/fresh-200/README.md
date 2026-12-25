@@ -46,4 +46,4 @@ A one-time test of plant-name readers on real shop titles nobody has used before
 ## Files
 - `names.mjs`: turns a scientific name into the USDA accepted name and marks an answer · `key.mjs`: the key rule · `pool.mjs`: the unused titles
 - `draw.mjs`: the draw · `count-pool.mjs`: counts before the draw · `check-key-rule.mjs`: the test on my old 100
-- `check-push.mjs`: looks for shop names, links and titles in what I'm about to push · `fresh-200.test.mjs`: `node --test scripts/benchmark/fresh-200/`
+- `check-push.mjs`: looks for shop names, links and titles in what I'm about to push · `fresh-200.test.mjs`: `node --test scripts/benchmark/fresh-200/*.test.mjs`
