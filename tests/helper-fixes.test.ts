@@ -318,11 +318,13 @@ describe("the one wrong answer from the sixth sealed set", () => {
     expect(names(r)).toContain("Chinese wisteria");
     expect(r.text).not.toMatch(/took out/i);
   });
-  it("a back yard, or a plant growing back, doesn't touch the list", async () => {
-    for (const q of ["can i put english ivy out back", "i want english ivy in the back", "i want to know if english ivy will grow back", "can i put english ivy in my back yard"]) {
+  it("asking for a plant back never puts a new one on the list", async () => {
+    for (const q of ["i dont want english ivy back", "is it legal to bring english ivy back", "i want to cut english ivy back"]) {
       const r = await last([q], { state: "NC", listState: "NC", list });
       expect(names(r), q).not.toContain("English ivy");
     }
+    const r = await last(["remove chinese wisteria, i don't want it back"], { state: "NC", listState: "NC", list });
+    expect(names(r)).not.toContain("Chinese wisteria");
   });
   it("taken out and put back in one step isn't called taken out, with the AI too", async () => {
     const { reply } = await withAI(ask("redo the wisteria line", { state: "NC", listState: "NC", list }), [{ tools: [{ name: "update_list", input: { state: "NC", add: ["Chinese wisteria"], remove: ["Chinese wisteria"], swap: [], replace_listed: false, clear: false } }] }, { say: "I took out Chinese wisteria." }]);

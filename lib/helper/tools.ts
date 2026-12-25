@@ -471,7 +471,8 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   const gaps = gapsFor(state);
   ctx.blocks.push({ kind: "list", state, lines, out: items.filter((i) => i.out).map((i) => i.name), ...(gaps && [...now, ...own].some(needsGapNote) ? { note: gaps } : {}), href: linkFor(state, kept.map((i) => i.name).join("\n")) });
   // Taken out and put back in the same step is not taken out.
-  const left = gone.filter((n) => !kept.some((i) => normalizeKey(i.name) === normalizeKey(n)));
+  const bare = (n: string) => normalizeKey(n.replace(/ \([^)]*\)$/, ""));
+  const left = gone.filter((n) => !kept.some((i) => bare(i.name) === bare(n)));
   const short = (all: string[]) => (all.length > 5 ? `${listed(all.slice(0, 4))} and ${all.length - 4} more` : listed(all));
   const byWords = [...new Map(ownListed.map((v) => [chipOf(v).words, ownListed.filter((o) => chipOf(o).words === chipOf(v).words)])).values()];
   const wentIn = swapped.length && (input.replace_listed || input.swap.length || moved) ? [`I put in ${short(swapped.map((i) => `${i.name.replace(/ \([^)]*\)$/, "")} for ${i.was}`))}.`] : [];
