@@ -54,3 +54,11 @@ The AI reader is switched on for a surface only if all of these hold on the seal
 - Titles come from the same 8 shops as the fresh 200, so this says little about other shops.
 - Claude may have seen these shops' pages when it was trained. That helps both Claude rows.
 - The key's own limits are the same as in `../fresh-200/README.md`.
+
+## Note, Dec 25 2026 (before the first model call and before any score)
+- The extension now reads the botanical name a shop page prints for the plant on sale first, then the title (`extension/src/printed-name.ts`). Code reads it,
+  no AI. If the printed name and the title differ, or the page prints several plants, the answer is "Can't tell", and the AI isn't offered there.
+- The sealed titles hold no page text, so this score can't measure that. Nothing in this folder's scoring changes: "extension" here still means title only.
+- That change is tested apart, on made-up pages (`../page-names`). The two numbers are never added or shown as one.
+- After the freeze I also score the made-up set of 100 titles ("set 1", the one behind the site's numbers) once with the frozen reader and give its errors with a
+  95% range next to the sealed ones. Set 1 was used and looked at before, so it is not a clean test, and I will say so.

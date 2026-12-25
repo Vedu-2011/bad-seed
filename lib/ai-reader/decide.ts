@@ -2,9 +2,8 @@
 import { z } from "zod";
 import type { NameIndex } from "../match";
 import type { Taxon } from "../schema";
-import { normalizeKey } from "../clean";
 import { MAX_NAMES, tidyTitle, tooLong } from "./ask";
-import { holdsNameOf, namesListedOther, type Listed } from "./name-words";
+import { holdsNameOf, namesListedOther, usdaPlant, type Listed } from "./name-words";
 
 const Reply = z.strictObject({
   sells: z.enum(["one_plant", "several_plants", "not_a_plant", "unclear"]),
@@ -24,15 +23,6 @@ function asInTitle(words: string, title: string): string[] {
     const last = at[i + want.length - 1];
     return last && want.every((w, j) => at[i + j][0].toLowerCase() === w) ? [plain.slice(first.index, last.index + last[0].length)] : [];
   });
-}
-
-/** The one USDA plant a scientific name means, or null. An accepted name wins over the same words used as another plant's old name. */
-export function usdaPlant(name: string, index: NameIndex): Taxon | null {
-  const key = normalizeKey(name.replace(/✕/g, "×").replace(/['‘"“][^'’"”]*['’"”]/g, " "));
-  if (!key.includes(" ") || !index.sciKeys.has(key)) return null;
-  const hits = (index.byKey.get(key) ?? []).filter((h) => h.kind !== "common"), accepted = hits.filter((h) => h.kind === "accepted");
-  const found = accepted.length ? accepted : hits;
-  return found.length === 1 ? found[0].taxon : null;
 }
 
 export function decide(raw: unknown, title: string, index: NameIndex, listed: Listed): Decision {

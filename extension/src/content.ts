@@ -4,7 +4,8 @@
  * It sends nothing by itself. In a build with the AI reader, the title goes to my server only when you press the button in the popup
  * (on my own demo shop, the button in the card).
  */
-import { labelledName, readPage, type PageRead } from "../../lib/pagename";
+import type { PageRead } from "../../lib/pagename";
+import { printedNames, readShopPage, type Clash, type ShopRead } from "./printed-name";
 import { verdictFor, rowsFor } from "../../lib/verdict";
 import { RUNG_ICON, dateWords, entryWords, isSeedOnly, missingFor, missingWords, shownLimits, toneOf } from "../../lib/copy";
 import { chipWords } from "../../lib/dates";
@@ -81,7 +82,6 @@ function signals() {
     jsonLd: Array.from(document.querySelectorAll('script[type="application/ld+json"]')).map((n) => n.textContent ?? ""),
     ogTitle: document.querySelector('meta[property="og:title"]')?.getAttribute("content") ?? null,
     h1: document.querySelector("h1")?.textContent?.slice(0, MAX_HEADING) ?? null, // a page with a giant heading can't freeze the reader
-    labelled: labelledName(document.body),
   };
 }
 
@@ -269,9 +269,28 @@ function makeRoom(phone: boolean) {
   else if (!phone && pagePadding !== null) { style.paddingBottom = pagePadding; pagePadding = null; }
 }
 
-function buildCard({ name, from }: PageRead, state: string, listing: string, ai?: AiPlant): HTMLElement {
+/** The page names more than one plant. The answer is "Can't tell", and the card says what I'd answer for each one, so a wrong label can't hide a warning. */
+function clashVerdict(clash: Clash, listing: string, state: string): Verdict {
+  const names = clash.plants.slice(0, MAX_CLASH_NAMES).map(shortened);
+  const reason = clash.why === "differ"
+    ? `The title names ${names[0]}. The botanical name on this page is ${names[1]}. I can't tell which one you'd get.`
+    : `This page gives more than one botanical name: ${names.join("; ")}. I can't tell which one you'd get.`;
+  return { input_text: listing, state, rung: "CT", result: "Can't tell", usda_symbol: null, name: "", common_name: "", entries: [], top: null, reason };
+}
+const MAX_CLASH_NAMES = 5;
+function clashLines(clash: Clash, state: string): HTMLElement {
+  const box = el("div", "", "margin-top:8px;padding:6px 8px;border-radius:8px;background:#E6DDBC;font-size:14px");
+  for (const plant of clash.plants.slice(0, MAX_CLASH_NAMES)) {
+    const line = el("div", "If it is "), v = verdictFor(plant, state, bundle, pageIndex);
+    line.append(nameBox(plant), el("span", `: ${chipWords({ ...v, state })}`));
+    box.append(line);
+  }
+  return box;
+}
+
+function buildCard({ name, from, clash }: ShopRead, state: string, listing: string, ai?: AiPlant): HTMLElement {
   const data = ai ? dataWith(ai, bundle) : { bundle, index: pageIndex }, index = data.index;
-  const found = ai ? verdictForAi(listing, ai, state, data.bundle, index) : verdictFor(name, state, bundle, index);
+  const found = ai ? verdictForAi(listing, ai, state, data.bundle, index) : clash ? clashVerdict(clash, listing, state) : verdictFor(name, state, bundle, index);
   const v = { ...found, input_text: oneLine(found.input_text).slice(0, MAX_HEADING) }; // it goes into the swap and the report, where a line break could pass for words of mine
   const phone = isPhone(), roomy = thumbs(); // roomy: big links need big gaps, or they cover their neighbours
   const card = el("div", "", phone ? PHONE + SHORT : WIDE);
@@ -300,6 +319,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string, ai?
     card.append(head);
   } else card.append(brand);
   if (ai) card.append(el("div", "The shop's title:", "margin:4px 0 0"), cardTitle(listing), el("div", `AI read it as: ${ai.name}. AI can be wrong, so make sure it's the plant you mean.`, "margin:4px 0"));
+  else if (clash) card.append(el("div", "The shop's title:", "margin:4px 0 0"), cardTitle(listing));
   else {
     const line = el("div", "I read this as: ", "margin:4px 0");
     line.append(nameBox(name), el("span", FROM[from]));
@@ -308,6 +328,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string, ai?
   if (v.usda_symbol) card.append(el("div", v.common_name ? `${cap(v.common_name)} (${v.name})` : v.name, "font-weight:700;margin:2px 0 6px"));
   card.append(el("div", `${RUNG_ICON[v.rung]} ${chipWords({ ...v, state })}`, `display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;${TONE[toneOf(v)]}`));
   if (v.reason) card.append(el("div", v.reason, "margin-top:6px;overflow-wrap:anywhere"));
+  if (clash && !ai) card.append(clashLines(clash, state));
   if (v.cultivar_note) card.append(el("div", v.cultivar_note, SMALL));
   if (v.links?.length) {
     const also = el("div", "Also read: ", SMALL);
@@ -331,7 +352,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string, ai?
     card.append(row);
   }
   if (v.rung === "NL" || v.rung === "ADV") for (const m of missingFor(bundle, state)) card.append(el("div", missingWords(state, m), SMALL));
-  if (AI_HERE && !ai && !v.usda_symbol && !tooLong(listing)) {
+  if (AI_HERE && !ai && !clash && !v.usda_symbol && !tooLong(listing)) {
     askable.add(card);
     card.append(aiPanel(listing, (plant) => { if (!keepsWarning(name, plant)) return false; swapCard(card, { name, from }, state, listing, plant); return true; }));
   }
@@ -342,7 +363,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string, ai?
   if (reportDraft(v)) toggle(card, "Report this listing", () => reportPanel(v, listing, pageUrl));
   card.append(statePicker(state, async (s) => {
     await saveState(s);
-    const next = swapCard(card, { name, from }, s, listing, ai);
+    const next = swapCard(card, { name, from, clash }, s, listing, ai);
     (next.querySelector(`#${STATE_ID}`) as HTMLElement | null)?.focus({ preventScroll: true }); // the same picker, so a keyboard keeps its place and the answer stays in view
   }));
   if (v.usda_symbol && hasUsdaPage(v.usda_symbol)) {
@@ -393,7 +414,7 @@ function takeOff(card: HTMLElement): void {
 }
 
 /** A new card in the place of the old one. An open sheet stays open. */
-function swapCard(card: HTMLElement, read: PageRead, state: string, listing: string, ai?: AiPlant): HTMLElement {
+function swapCard(card: HTMLElement, read: ShopRead, state: string, listing: string, ai?: AiPlant): HTMLElement {
   const wasOpen = card.querySelector(`#${SIZE_ID}`)?.getAttribute("aria-expanded") === "true";
   takeOff(card);
   const next = show(read, state, listing, ai);
@@ -402,7 +423,7 @@ function swapCard(card: HTMLElement, read: PageRead, state: string, listing: str
 }
 
 /** The card on the page right now, so an answer from the popup lands only on the title it was asked for. */
-let now: { card: HTMLElement; read: PageRead; state: string; listing: string; unread: boolean } | null = null;
+let now: { card: HTMLElement; read: ShopRead; state: string; listing: string; unread: boolean } | null = null;
 /** Cards whose title I could not read. */
 const askable = new WeakSet<HTMLElement>();
 
@@ -420,7 +441,7 @@ function talkToPopup(): void {
   if (now?.unread) runtime.sendMessage({ type: UNREAD, title: tidyTitle(now.listing) }).catch(() => { /* the popup was closed */ });
 }
 
-function show(read: PageRead, state: string, listing: string, ai?: AiPlant): HTMLElement {
+function show(read: ShopRead, state: string, listing: string, ai?: AiPlant): HTMLElement {
   const card = buildCard(read, state, listing, ai);
   if (IN_SHOP) { mine.badSeedTakeOff?.(); mine.badSeedTakeOff = () => takeOff(card); }
   now = { card, read, state, listing, unread: askable.has(card) };
@@ -439,7 +460,7 @@ async function run() {
   if (IN_SHOP) { mine.badSeedTakeOff?.(); for (const old of document.querySelectorAll(`#${CARD_ID}`)) old.remove(); } // so the new state shows
   else if (document.getElementById(CARD_ID)) return;
   const s = signals();
-  const read = readPage(s, pageIndex);
+  const read = readShopPage(s, printedNames(document.body, pageIndex), pageIndex, ON_LISTS); // the printed botanical name first, then the title
   if (!read) return; // never a blank card
   const listing = [s.h1, s.ogTitle, read.name].map((t) => straight(t ?? "").trim()).find((t) => oneLine(t)) ?? ""; // some shops leave the heading empty
   show({ ...read, name: straight(read.name) }, await savedState(), listing);

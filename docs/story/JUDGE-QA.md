@@ -130,7 +130,7 @@ In the proof lines, `stats.json` means `data/research/stats.json`, and "bundle" 
 
 **Proof**
 - It runs only on the button press: `extension/src/popup.ts:23`. Its permissions are `storage`, `activeTab` and `scripting`, with no standing access to any site: `extension/manifest.json:6`.
-- What it reads: the page's product data, its title, its heading and a labelled botanical name (`extension/src/content.ts:59`). It "never sends anything" (`extension/src/content.ts:3`), and the lists ship inside it (`extension/src/content.ts:15`).
+- What it reads: the page's product data, its title, its heading and the botanical name the page prints for that plant (`extension/src/printed-name.ts`). If the printed name and the title differ, or it prints several plants, it says "Can't tell". It "never sends anything" (`extension/src/content.ts:3`), and the lists ship inside it (`extension/src/content.ts:15`).
 - It prints "I read this as: ..." so you can catch a misread (`extension/src/content.ts:237`), then each list row with a link and its date, or "no date printed" (`extension/src/content.ts:257`, `lib/copy.ts:100`).
 - Site and extension share one verdict function: `lib/verdict.ts:30`. Tests compare their answers on every common name of a listed plant in 6 states (CA, NY, CT, OH, FL, MN): `tests/site-ext-agree-1.test.ts` to `tests/site-ext-agree-6.test.ts`.
 - Report drafts say "I never send it": `extension/src/content.ts:143`. An office email is filled in for 3 states (`lib/offices.ts:7`).

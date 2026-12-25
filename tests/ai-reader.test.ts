@@ -4,8 +4,8 @@ import { loadBundle } from "../lib/data";
 import { loadListed } from "../lib/ai-reader/listed";
 import { buildIndex, type NameOnly } from "../lib/match";
 import { askParams, MAX_TITLE_CHARS, oneLine, SCHEMA, SYSTEM, tidyTitle, tooLong } from "../lib/ai-reader/ask";
-import { decide, usdaPlant } from "../lib/ai-reader/decide";
-import { namesListedOther } from "../lib/ai-reader/name-words";
+import { decide } from "../lib/ai-reader/decide";
+import { namesListedOther, usdaPlant } from "../lib/ai-reader/name-words";
 
 const taxon = (usda_symbol: string, accepted_name: string, synonyms: string[], common_names: string[]) => ({ usda_symbol, accepted_name, synonyms, common_names, growth_habit: "", native_states: [] });
 const others: NameOnly[] = [["ZZAA", "Fakea rubra", ["Oldia rubra", "Sharedia duplex"], ["sample maple"]], ["ZZBB", "Fakea alba", ["Sharedia duplex"], ["sample birch"]], ["ZZCC", "Fakea ×mixta", [], []]];

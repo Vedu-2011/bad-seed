@@ -1,0 +1,158 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+// @ts-expect-error The HTML parser ships inside next without types; using it here avoids a new dependency.
+import { parse } from "next/dist/compiled/node-html-parser";
+import { compactBundle, expandBundle } from "../../lib/ext-bundle";
+import { indexFor, matchName, nameOnlyFor } from "../../lib/match";
+import { labelledName, readPage, type PageNode, type PageSignals } from "../../lib/pagename";
+import { DataBundle } from "../../lib/schema";
+import { verdictFor } from "../../lib/verdict";
+import { printedNames, readShopPage } from "../../extension/src/printed-name";
+// @ts-expect-error Plain JavaScript, shared with the page test's own script.
+import { PAGES } from "../../scripts/benchmark/page-names/pages.mjs";
+
+// The botanical name a page prints comes first, then the title. Pages here are made up, except the two real layouts in fixtures/.
+const live = DataBundle.parse(JSON.parse(fs.readFileSync("public-data/live/bundle.json", "utf8")));
+const others = JSON.parse(fs.readFileSync("public-data/live/names_other.json", "utf8"));
+const compact = compactBundle({ ...live, name_only: nameOnlyFor(live, others) }, {});
+const { bundle } = expandBundle(compact), index = indexFor(bundle), listed = new Set(bundle.entries.map((e) => e.usda_symbol!));
+const DIR = path.join(__dirname, "fixtures");
+const docOf = (html: string) => parse(html, { comment: false, blockTextElements: { script: true, style: true } });
+type Doc = ReturnType<typeof docOf>;
+const signals = (doc: Doc): PageSignals => ({
+  jsonLd: doc.querySelectorAll('script[type="application/ld+json"]').map((n: { textContent: string }) => n.textContent),
+  ogTitle: doc.querySelector('meta[property="og:title"]')?.getAttribute("content") ?? null,
+  h1: doc.querySelector("h1")?.textContent ?? null, labelled: null,
+});
+const bodyOf = (doc: Doc) => doc.querySelector("body") as unknown as PageNode;
+const shop = (title: string, body: string, after = "") => `<html><head></head><body><main><div><div><h1>${title}</h1></div>${body}</div>${after}</main></body></html>`;
+const readHtml = (html: string) => { const doc = docOf(html); return readShopPage(signals(doc), printedNames(bodyOf(doc), index), index, listed)!; };
+const names = (body: string, after = "") => printedNames(bodyOf(docOf(shop("English Ivy", body, after))), index);
+const label = (n: string) => `<p>Botanical Name: <i>${n}</i></p>`;
+
+describe("the made-up shop pages", () => {
+  interface Page { id: string; kind: string; html: string; want: string | null }
+  const symbol = (n: string) => matchName(n, index).usda_symbol;
+  it.each((PAGES as Page[]).map((p) => [p.id, p] as const))("%s never names a wrong plant", (_id, p) => {
+    const r = readHtml(p.html), got = r.clash ? null : symbol(r.name);
+    if (got) expect(got).toBe(p.want && symbol(p.want));
+    if (p.kind === "trap") expect(got).toBeNull();
+  });
+});
+
+describe("the two real shop layouts", () => {
+  it.each(fs.readdirSync(DIR).filter((f) => f.endsWith(".html")))("%s reads the same as before", (file) => {
+    const doc = docOf(fs.readFileSync(path.join(DIR, file), "utf8")), s = signals(doc);
+    expect(readShopPage(s, printedNames(bodyOf(doc), index), index, listed)).toEqual(readPage({ ...s, labelled: labelledName(bodyOf(doc)) }, index));
+  });
+});
+
+describe("which printed names count", () => {
+  const ROSE = label("Lobelia cardinalis");
+  it.each([
+    ["a menu before the title", "", `<nav>${ROSE}</nav>`],
+    ["a cart drawer", "", `<div class="cart-drawer">${ROSE}</div>`],
+    ["a related box", "", `<section id="related-products">${ROSE}</section>`],
+    ["a list that links to products", "", `<div><a href="/products/lobelia">Lobelia</a>${ROSE}</div>`],
+    ["a review", `<div itemprop="review">${ROSE}</div>`, ""],
+    ["an article", "", `<article>${ROSE}</article>`],
+    ["under a heading about other plants", `<h2>You may also like</h2><div>${ROSE}</div>`, ""],
+    ["under a second page title", "", `<h1>Lobelia</h1>${ROSE}`],
+    ["hidden in a script", `<script>Botanical Name: Lobelia cardinalis</script>`, ""],
+    ["a sentence", "<p>Botanical name is on the tag</p>", ""],
+  ])("%s doesn't", (_what, body, after) => {
+    expect(names(body, after)).toEqual([]);
+    expect(names(label("Hedera helix") + body, after)).toEqual(["Hedera helix"]);
+  });
+  it("one in a tab, an accordion or an aside in the title's own box does", () => {
+    for (const tag of ["aside", "details", "section"]) expect(names(`<${tag}>${label("Hedera helix")}</${tag}>`)).toEqual(["Hedera helix"]);
+  });
+  it("starts again after a heading as big as the one about other plants", () => {
+    expect(names(`<h3>Reviews</h3><p>Nice</p><h3>Details</h3>${label("Hedera helix")}`)).toEqual(["Hedera helix"]);
+  });
+  it("reads capitals and small letters", () => {
+    expect(names(label("HEDERA HELIX"))).toEqual(["Hedera helix"]);
+    expect(names(label("hedera helix"))).toEqual(["Hedera helix"]);
+  });
+  it("reads nothing from a page stuffed with labels, and stays quick", () => {
+    expect(names(label("Hedera helix").repeat(40))).toEqual(["Hedera helix"]);
+    expect(names(label("Hedera helix").repeat(41))).toEqual([]);
+    const t0 = performance.now();
+    expect(names(label("Hedera helix").repeat(5000))).toEqual([]);
+    expect(names(`${"<div>".repeat(600)}${label("Hedera helix")}${"</div>".repeat(600)}`)).toEqual([]); // too deep to follow
+    names(`<p>${"Botanical Name ".repeat(20_000)}</p>`);
+    expect(performance.now() - t0).toBeLessThan(3000);
+  });
+});
+
+describe("the printed name and the title", () => {
+  const read = (title: string, ...printed: string[]) => readHtml(shop(title, printed.map(label).join("")));
+  it("agree: the title's own words stay, or the variety only the page gives", () => {
+    expect(read("Black Knight Butterfly Bush", "Buddleia davidii")).toEqual({ name: "Black Knight Butterfly Bush", from: "title" });
+    expect(read("English Ivy", "Hedera helix 'Baltica'")).toEqual({ name: "Hedera helix 'Baltica'", from: "label" });
+  });
+  it("differ: Can't tell, whichever of the two is on a list", () => {
+    expect(read("English Ivy", "Lobelia cardinalis").clash).toEqual({ why: "differ", plants: ["Hedera helix", "Lobelia cardinalis"] });
+    expect(read("Lobelia cardinalis", "Hedera helix").clash).toEqual({ why: "differ", plants: ["Lobelia cardinalis", "Hedera helix"] });
+    expect(read("English Ivy", "Fakeus plantus").clash?.why).toBe("differ");
+  });
+  it("several plants: Can't tell, on one line or on two", () => {
+    expect(read("English Ivy", "Hedera helix", "Lobelia cardinalis").clash?.why).toBe("several");
+    expect(read("English Ivy", "Hedera helix, Lobelia cardinalis").clash).toEqual({ why: "several", plants: ["Hedera helix", "Lobelia cardinalis"] });
+  });
+  it("fills in a title I can't read, and keeps its extra words as the variety", () => {
+    const r = read("Crimson Cutie Barberry", "Berberis thunbergii");
+    expect(r).toEqual({ name: "Berberis thunbergii 'Crimson Cutie'", from: "both" });
+    expect(verdictFor(r.name, "NY", bundle, index, "2026-12-25").usda_symbol).toBe("BETH");
+  });
+  it.each([
+    ["Mystery Vine", "Hedera helix"], ["Butterfly Bush Fertilizer", "Buddleja davidii"], ["Native Common Reed Plant", "Phragmites australis"],
+    ["Barberry and Privet Pair", "Berberis thunbergii"], ["Seedless Barberry", "Berberis thunbergii"], ["Barberry 'Crimson Cutie'", "Berberis thunbergii 'Rose Glow'"],
+  ])("doesn't fill in %s from %s", (title, printed) => {
+    const r = read(title, printed);
+    expect(r.clash ? null : matchName(r.name, index).usda_symbol).toBeNull();
+  });
+});
+
+vi.mock("../../extension/bundle.json", () => ({ default: compact }));
+
+describe("the card when the page and the title don't agree", () => {
+  class CardNode {
+    id = ""; textContent = ""; kids: CardNode[] = [];
+    constructor(readonly tagName: string) {}
+    attrs: Record<string, string> = {};
+    setAttribute(k: string, v: string) { this.attrs[k] = v; }
+    getAttribute(k: string) { return this.attrs[k] ?? null; }
+    addEventListener() {}
+    append(...n: CardNode[]) { this.kids.push(...n); }
+    all(): string { return this.textContent + this.kids.map((k) => (["span", "bdi"].includes(k.tagName) ? "" : "\n") + k.all()).join(""); }
+  }
+  afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
+  const cardOf = async (html: string, state: string) => {
+    const doc = docOf(html), cards: CardNode[] = [];
+    vi.stubGlobal("chrome", undefined);
+    vi.stubGlobal("document", {
+      body: { childNodes: doc.querySelector("body")!.childNodes, append: (c: CardNode) => cards.push(c) },
+      documentElement: { dataset: { badSeedState: state } }, getElementById: () => null,
+      querySelector: (q: string) => doc.querySelector(q), querySelectorAll: (q: string) => doc.querySelectorAll(q), createElement: (t: string) => new CardNode(t),
+    });
+    await import("../../extension/src/content");
+    await vi.waitFor(() => expect(cards).toHaveLength(1));
+    return cards[0].all();
+  };
+  it("says Can't tell, and still shows the answer for each plant", async () => {
+    const text = await cardOf(shop("Lobelia cardinalis", label("Hedera helix")), "OR");
+    expect(text).toContain("Can't tell");
+    expect(text).toContain("The title names Lobelia cardinalis. The botanical name on this page is Hedera helix. I can't tell which one you'd get.");
+    expect(text).not.toContain("I read this as");
+    const lines = text.split("\n").filter((l) => l.startsWith("If it is "));
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toContain("Not on");
+    expect(lines[1]).not.toContain("Not on");
+  });
+  it("names each plant when the page prints several", async () => {
+    const text = await cardOf(shop("English Ivy", label("Hedera helix") + label("Lobelia cardinalis")), "OR");
+    expect(text).toContain("This page gives more than one botanical name: Hedera helix; Lobelia cardinalis.");
+  });
+});

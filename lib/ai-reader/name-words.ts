@@ -3,6 +3,7 @@
  * for a word that names it: the genus in its Latin name, the naming word of an everyday name in that genus ("maple", "kudzu"), or a whole
  * everyday name ("butterfly bush"). A describing word ("Japanese", "old", "with") never counts.
  */
+import { normalizeKey } from "../clean";
 import { matchName, type NameIndex } from "../match";
 import type { Taxon } from "../schema";
 
@@ -170,4 +171,13 @@ export function namesListedOther(title: string, plant: Taxon, index: NameIndex, 
   };
   const firsts = new Set(read.flatMap((typed) => (known.has(typed) || typed.length < TYPO_LETTERS ? [typed] : [...byFirst.keys()].filter((w) => same(typed, w)))));
   return [...firsts].flatMap((w) => byFirst.get(w) ?? []).some(isOther);
+}
+
+/** The one USDA plant a scientific name means, or null. An accepted name wins over the same words used as another plant's old name. */
+export function usdaPlant(name: string, index: NameIndex): Taxon | null {
+  const key = normalizeKey(name.replace(/✕/g, "×").replace(/['‘"“][^'’"”]*['’"”]/g, " "));
+  if (!key.includes(" ") || !index.sciKeys.has(key)) return null;
+  const hits = (index.byKey.get(key) ?? []).filter((h) => h.kind !== "common"), accepted = hits.filter((h) => h.kind === "accepted");
+  const found = accepted.length ? accepted : hits;
+  return found.length === 1 ? found[0].taxon : null;
 }
