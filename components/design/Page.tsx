@@ -13,8 +13,8 @@ export function PageHead({ children, side }: { children: ReactNode; side?: React
 /** One section: the heading on the left, its words on the right (one column on a phone). `band` gives it the green field. */
 export function Section({ id, title, band, children }: { id?: string; title: ReactNode; band?: boolean; children: ReactNode }) {
   return (
-    <section className={`bleed sec wrap two${band ? " band" : ""}`}>
-      <h2 id={id}>{title}</h2>
+    <section id={id} className={`bleed sec wrap two${band ? " band" : ""}`}>
+      <h2>{title}</h2>
       <div className="body">{children}</div>
     </section>
   );

@@ -10,7 +10,7 @@
 h2.input { font-size: 17px; }
 .name { margin: 0 0 16px; font-size: clamp(30px, 3vw, 40px); line-height: 1.05; overflow-wrap: anywhere; }
 .name em { font: italic 400 17px/1.4 var(--text, system-ui, sans-serif); letter-spacing: normal; display: block; margin-top: 6px; color: var(--mut, #4D5E53); }
-.chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 20px; font: 700 16px/1.3 var(--text, system-ui, sans-serif); text-wrap: balance; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 20px; font: 700 16px/1.3 var(--text, system-ui, sans-serif); }
 .bad { background: var(--flag, #D03D25); color: var(--panel, #FFFFFF); }
 .warn { background: #FFB49F; color: var(--ink, #14180F); }
 .info { background: var(--advice, #FBE6A6); color: var(--advice-ink, #6B4B00); }
@@ -53,13 +53,12 @@ h2.input { font-size: 17px; }
 .newList .btns { margin-top: 16px; }
 /* Another state: sits on the green title band. */
 .picker { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
-.picker select { max-width: 100%; min-height: 52px; }
+/* Long state names must not push the menu past the page edge on a phone. */
+.picker select { max-width: 100%; min-height: 52px; appearance: none; padding: 12px 48px 12px 18px; background: var(--panel, #fff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%230D2C1E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5'/%3E%3C/svg%3E") no-repeat right 18px center; }
 .picker .label { margin: 0 6px 0 0; font-size: 16px; }
-.out { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--paper, #F6EFDC); border-radius: 14px; padding: 12px; margin: 10px 0; font: 16px/1.5 ui-monospace, Menlo, monospace; }
+.out { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--paper, #F6EFDC); border-radius: 14px; padding: 12px; margin: 18px 0 10px; font: 16px/1.5 ui-monospace, Menlo, monospace; }
 .out:focus-visible, .out:focus { outline: 3px solid var(--field-2, #123A28); outline-offset: 2px; }
 .btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
-/* Long state names must not push the menu past the page edge on a phone. */
-.btns select { max-width: 100%; }
 .btn { min-height: 48px; padding: 10px 22px; border: 0; border-radius: 999px; background: var(--field-1, #0D2C1E); color: var(--gold, #F2C230); font: 700 16px/1.2 var(--text, system-ui, sans-serif); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
 @media (hover:hover) and (pointer:fine) { button.btn:hover, a.btn:hover { background: var(--field-3, #1C4A31); color: var(--gold, #F2C230); } button.btnAlt:hover, a.btnAlt:hover { background: rgb(218 207 168); color: var(--ink, #14180F); } }
 .btn:global(.go) { padding-right: 9px; }
@@ -68,9 +67,9 @@ h2.input { font-size: 17px; }
 .btn:focus-visible, .btnAlt:focus-visible, .field:focus-visible, .summary:focus-visible { outline: 3px solid var(--field-2, #123A28); outline-offset: 2px; }
 .status { font-size: 15px; }
 .report { margin: 16px 0 0; }
-.summary { cursor: pointer; min-height: 48px; padding: 10px 22px; border-radius: 999px; background: var(--paper-2, #E6DDBC); display: inline-flex; align-items: center; font: 700 16px/1.2 var(--text, system-ui, sans-serif); color: var(--field-2, #123A28); }
+.summary { cursor: pointer; min-height: 48px; padding: 10px 22px; border-radius: 999px; background: var(--field-2, #123A28); display: inline-flex; align-items: center; font: 700 16px/1.2 var(--text, system-ui, sans-serif); color: var(--paper, #F6EFDC); }
 .summary::-webkit-details-marker { display: none; }
-@media (hover:hover) and (pointer:fine) { .summary:hover { background: rgb(218 207 168); } }
+@media (hover:hover) and (pointer:fine) { .summary:hover { background: var(--field-3, #1C4A31); } }
 .label { display: block; margin: 10px 0 4px; font-weight: 700; font-size: 15px; font-family: var(--text, system-ui, sans-serif); }
 .field { width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 14px; background: var(--tint, #F3ECD9); color: inherit; font: 16px/1.45 var(--text, system-ui, sans-serif); }
 textarea.field { min-height: 260px; font-family: ui-monospace, Menlo, monospace; box-shadow: none; }

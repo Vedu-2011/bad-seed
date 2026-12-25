@@ -91,7 +91,7 @@ function statePicker(state: string, onChange: (s: string) => void): HTMLElement 
   const id = STATE_ID;
   const label = el("label", "Your state", "display:block;font-weight:700;font-size:14px");
   label.setAttribute("for", id);
-  const select = el("select", "", FIELD) as HTMLSelectElement;
+  const select = el("select", "", FIELD + ";border-right:10px solid transparent") as HTMLSelectElement;
   select.id = id;
   for (const [s, label] of PICKER) {
     const o = el("option", label) as HTMLOptionElement;
@@ -193,7 +193,7 @@ const CARD_LOOK = `position:fixed;overflow:auto;box-sizing:border-box;z-index:21
 const WIDE = CARD_LOOK + "right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:14px 16px;border-radius:14px";
 const PHONE = CARD_LOOK + "left:0;right:0;bottom:0;padding:0 16px 14px;border-radius:14px 14px 0 0;max-height:";
 const [SHORT, TALL] = ["42vh", "88vh"];
-const HEAD = "position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:4px 0;background:#F1EBD2";
+const HEAD = "position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:12px 0 6px;background:#F1EBD2";
 const SIZE_ID = "bad-seed-size";
 const media = (q: string): boolean => (globalThis as any).matchMedia?.(q).matches ?? false;
 const isPhone = () => media("(max-width:600px)"), thumbs = () => media("(max-width:600px),(pointer:coarse)"); // a tablet keeps the small card but gets the big links

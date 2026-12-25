@@ -25,7 +25,6 @@ h2 { font-size:clamp(34px,4vw,52px); color:var(--field-2); }
 h3 { font:700 22px/1.3 var(--text); margin:0; }
 p { margin:.8em 0; }
 a { color:var(--field-2); text-decoration-thickness:2px; text-underline-offset:3px; }
-@media (hover:hover) { a:hover { text-decoration-color:var(--gold); } }
 :where(main, footer) :where(p, li, dd, td, span, div) > a:not(:has(img)) { padding-block:3px; } /* a link in a line of text is at least 24px tall to click; the text does not move */
 /* on a touch screen it is 44px tall. The extra room is see-through, and position:relative keeps the next line of text from covering it */
 @media (pointer:coarse) {
@@ -52,11 +51,13 @@ main { padding:0 0 56px; }
 .wrap, main > :not(.bleed) { padding-inline:var(--edge); }
 .band { background:var(--field-2); color:var(--paper); }
 .band h2, .band a { color:var(--paper); }
+@media (hover:hover) { .head a:hover { text-decoration-color:var(--gold); } }
 .head { padding-block:28px 72px; }
 .head > * { animation:rise .45s var(--ease) both; }
 .head.split, .two { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:64px; }
 .head.split { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; }
 .head h1 + * { margin-top:22px; }
+.head .lead + :has(> .btn) { margin-top:32px; } /* home's space above a button */
 @keyframes rise { from { transform:translateY(12px); } to { transform:none; } }
 .sec { padding-block:56px; }
 @media (min-width:861px) { .two > h2:first-child { position:sticky; top:32px; align-self:start; } } /* a long section keeps its name in view */
@@ -114,12 +115,13 @@ textarea { width:100%; min-height:180px; resize:vertical; }
   .mark { font-size:21px; gap:8px; }
   .mark i { width:20px; height:20px; box-shadow:inset 0 0 0 5px var(--field-2); }
   .top nav { font-size:14.5px; gap:12px; }
-  .top nav a { min-width:44px; justify-content:center; }
+  .top nav a { min-width:44px; justify-content:flex-end; }
   .top .wide { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
   .top .core { display:inline-block; }
   .top .core::first-letter { text-transform:uppercase; }
   select { max-width:100%; }
 }
 /* small phones (and pages zoomed in a lot): the whole menu still fits */
-@media (max-width:389px) { .mark i { display:none; } .top nav { gap:10px; } }
+@media (max-width:389px) { .top, .mark { gap:6px; } .mark i { width:18px; height:18px; } .top nav { gap:10px; } }
+@media (max-width:373px) { .mark i { display:none; } }
 @media (max-width:359px) { .top { padding-inline:14px; gap:4px; } .mark { font-size:19px; } .top nav { font-size:14px; gap:6px; } }
