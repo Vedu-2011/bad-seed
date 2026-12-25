@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { PROMPT, body, readReply } from "./ask-claude.mjs";
 import { groupMaker, keyMaker } from "./key.mjs";
 import { SEED, rowHash, takeTurns } from "./draw.mjs";
 import { loadNames, mark, normal } from "./names.mjs";
@@ -66,4 +67,10 @@ test("a title is found inside a longer text, whole words only", () => {
   assert.deepEqual([...f.hits].sort(), ["maple tree", "red maple tree 3 gal"]);
   f.hits.clear(); f.read("sugar maple trees");
   assert.equal(f.hits.size, 0);
+});
+
+test("plain Claude sees the question and the title, nothing else, and can say it can't tell", () => {
+  assert.deepEqual(body("Red maple").messages, [{ role: "user", content: `${PROMPT}\n\nTitle: Red maple` }]);
+  for (const no of ["can't tell", "Can\u2019t tell.", "I can't tell", "cannot tell", ""]) assert.equal(readReply(no), null);
+  assert.equal(readReply(" Acer rubrum "), "Acer rubrum");
 });
