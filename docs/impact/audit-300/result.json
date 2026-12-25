@@ -1,0 +1,236 @@
+{
+ "read_date": "2026-12-25",
+ "headline": {
+  "hits": 11,
+  "listings": 192,
+  "rate_pct": 5.7,
+  "wilson_95": [
+   3.2,
+   10.0
+  ]
+ },
+ "first_check": {
+  "hits": 6,
+  "listings": 74,
+  "rate_pct": 8.1,
+  "wilson_95": [
+   3.8,
+   16.6
+  ]
+ },
+ "before_the_second_reader": {
+  "hits": 11,
+  "listings": 192,
+  "rate_pct": 5.7,
+  "wilson_95": [
+   3.2,
+   10.0
+  ]
+ },
+ "ranges_95": {
+  "redraw_sellers": [
+   0.6,
+   24.4
+  ],
+  "redraw_plants": [
+   2.0,
+   10.4
+  ],
+  "first_check_redraw_plants": [
+   0.0,
+   25.7
+  ]
+ },
+ "outcomes": {
+  "blocked": 9,
+  "hit": 11,
+  "no_state_list": 146,
+  "not_banned": 7,
+  "shop_wont_sell": 19
+ },
+ "left_out": {
+  "category page": 3,
+  "gone": 4,
+  "hybrid": 2,
+  "named only in passing": 1,
+  "scientific name not on the page": 84
+ },
+ "ceiling_if_every_unclear_one_is_a_hit": {
+  "hits": 157,
+  "listings": 192,
+  "rate_pct": 81.8,
+  "wilson_95": [
+   75.7,
+   86.6
+  ]
+ },
+ "pages_with_a_state_list": {
+  "this_check": {
+   "hits": 11,
+   "listings": 27,
+   "rate_pct": 40.7,
+   "wilson_95": [
+    24.5,
+    59.3
+   ]
+  },
+  "first_check": {
+   "hits": 6,
+   "listings": 64,
+   "rate_pct": 9.4,
+   "wilson_95": [
+    4.4,
+    19.0
+   ]
+  }
+ },
+ "without_plants_the_shop_wont_sell": {
+  "hits": 11,
+  "listings": 173,
+  "rate_pct": 6.4,
+  "wilson_95": [
+   3.6,
+   11.0
+  ]
+ },
+ "with_the_category_pages_as_hits": {
+  "hits": 14,
+  "listings": 195,
+  "rate_pct": 7.2,
+  "wilson_95": [
+   4.3,
+   11.7
+  ]
+ },
+ "california_page_rule": {
+  "this_check": {
+   "hits": 2,
+   "listings": 192,
+   "rate_pct": 1.0,
+   "wilson_95": [
+    0.3,
+    3.7
+   ]
+  },
+  "first_check": {
+   "hits": 3,
+   "listings": 74,
+   "rate_pct": 4.1,
+   "wilson_95": [
+    1.4,
+    11.3
+   ]
+  }
+ },
+ "california_listings_cannot_tell": 8,
+ "california_added_by_the_shop_rule": 0,
+ "federal": {
+  "listings": 2,
+  "hits": 0,
+  "cannot_tell": 1
+ },
+ "sellers": {
+  "read": 12,
+  "with_a_counted_listing": 10,
+  "with_a_hit": 4
+ },
+ "plants": {
+  "read": 99,
+  "with_a_hit": 8
+ },
+ "by_seller": {
+  "Seller 01": {
+   "hits": 4,
+   "listings": 15
+  },
+  "Seller 02": {
+   "hits": 0,
+   "listings": 2
+  },
+  "Seller 03": {
+   "hits": 0,
+   "listings": 1
+  },
+  "Seller 05": {
+   "hits": 0,
+   "listings": 118
+  },
+  "Seller 07": {
+   "hits": 5,
+   "listings": 13
+  },
+  "Seller 10": {
+   "hits": 1,
+   "listings": 13
+  },
+  "Seller 11": {
+   "hits": 1,
+   "listings": 1
+  },
+  "Seller 12": {
+   "hits": 0,
+   "listings": 3
+  },
+  "Seller 16": {
+   "hits": 0,
+   "listings": 9
+  },
+  "Seller 18": {
+   "hits": 0,
+   "listings": 17
+  }
+ },
+ "biggest_seller": {
+  "seller": "Seller 05",
+  "hits": 0,
+  "listings": 118,
+  "without_it": {
+   "hits": 11,
+   "listings": 74,
+   "rate_pct": 14.9,
+   "wilson_95": [
+    8.5,
+    24.7
+   ]
+  }
+ },
+ "hits_by_plant": {
+  "acer ginnala": 1,
+  "ailanthus altissima": 1,
+  "caragana arborescens": 1,
+  "cytisus scoparius": 1,
+  "elaeagnus umbellata": 3,
+  "euonymus alatus": 1,
+  "quercus acutissima": 1,
+  "robinia pseudoacacia": 2
+ },
+ "hits_by_state": {
+  "CA": 2,
+  "IL": 4,
+  "OR": 2,
+  "VT": 6,
+  "WI": 10
+ },
+ "hits_left_without_one_states_rule": {
+  "CA": 11,
+  "IL": 11,
+  "OR": 11,
+  "VT": 10,
+  "WI": 7
+ },
+ "hits_by_stock": {
+  "in_stock": 5,
+  "season_only": 5,
+  "sold_out": 1
+ },
+ "two_readers": {
+  "read_twice": 71,
+  "same_outcome": 71,
+  "same_outcome_pct": 100.0,
+  "kappa": 1.0,
+  "same_on_hit_or_not": 71,
+  "first_reader_hits": 11,
+  "second_reader_hits": 11,
+  "outcomes_changed_after_the_second_read": 2
+ }
+}

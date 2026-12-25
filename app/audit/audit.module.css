@@ -18,3 +18,14 @@
 .list { padding-left:1.15em; }
 .list li + li { margin-top:16px; }
 .date { white-space:nowrap; }
+/* the second check: a smaller tray, and a tinted table with no lines that fits 375px */
+.dense { grid-template-columns:repeat(auto-fill,minmax(14px,1fr)); gap:9px 6px; }
+.dense i { width:10px; height:14px; }
+.rates { border-collapse:collapse; font-variant-numeric:tabular-nums; margin-block:26px !important; }
+.more .rates { width:100%; max-width:460px; margin-block:14px !important; }
+.rates caption { text-align:left; font-size:16px; padding-bottom:12px; }
+.rates th, .rates td { padding:11px 10px; text-align:right; vertical-align:top; }
+.rates th:first-child { text-align:left; font-weight:600; }
+.rates tbody tr:nth-child(odd) { background:var(--field-2); }
+.rates b { white-space:nowrap; }
+.rates small { display:block; font-size:15px; white-space:nowrap; }
