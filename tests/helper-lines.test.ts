@@ -27,6 +27,20 @@ describe("only whole known lines show", () => {
     expect(checkReply("English ivy isn't on any list I check for Texas, so I'd skip water hyacinth.", ctx).text).not.toBe("");
   });
 });
+describe("small lines that may stay", () => {
+  it("same plant, two names", () => {
+    const ctx = ctxOf("check_plants", { names: ["dwarf burning bush", "english ivy"], state: "IN" } as never, "IN");
+    const ok = "Dwarf burning bush is checked as burning bush.";
+    expect(checkReply(ok, ctx).text).toBe(ok);
+    expect(checkReply("English ivy is checked as burning bush.", ctx).text).toBe("");
+  });
+  it("won't help get a banned plant", () => {
+    const ctx = ctxOf("check_plants", { names: ["water chestnut"], state: "NY" } as never, "NY");
+    const ok = "Water chestnut is banned from sale in New York. I can't help with getting one shipped, but I can suggest a native plant.";
+    expect(checkReply(ok, ctx).text).toBe(ok);
+    expect(checkReply("I can help with getting one shipped.", ctx).text).toBe("");
+  });
+});
 describe("drafts say only what the person said", () => {
   const report = (said: string, details: string) => JSON.stringify(ctxOf("write_report", { plant: "english ivy", state: "OR", details, seen: "sale", short: false } as never, "OR", said).blocks);
   it("a doubt isn't turned into a report", () => {

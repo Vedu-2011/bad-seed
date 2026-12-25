@@ -42,8 +42,6 @@ export interface Ctx {
   blocks: Block[];
   /** Every string a tool gave the AI, for checking dates and quotes. */
   shown: string[];
-  /** Every string the AI put into a tool. */
-  asked: string[];
   topics: Topic[];
   needState: boolean;
   drafted: boolean;
@@ -60,7 +58,7 @@ export interface Ctx {
 export function newCtx(o: { state: string; allowed: Iterable<string>; said: string; page: string; list: ListItem[]; listState?: string }): Ctx {
   return {
     ...o, listState: o.listState ?? "", allowed: new Set([...o.allowed, ...(o.state ? [o.state] : [])]), listChanged: false, verdicts: [], groups: [], swaps: [], pairs: [], counts: new Set(),
-    says: [], blocks: [], shown: [], asked: [], topics: [], needState: false, drafted: false, draftKind: "", readState: "", untranslated: [], nudged: false,
+    says: [], blocks: [], shown: [], topics: [], needState: false, drafted: false, draftKind: "", readState: "", untranslated: [], nudged: false,
   };
 }
 
@@ -714,7 +712,6 @@ function info(ctx: Ctx, topic: Topic): ToolResult {
 const isText = (x: unknown): x is string => typeof x === "string";
 const texts = (x: unknown): string[] => (Array.isArray(x) ? x.filter(isText) : []);
 const str = (x: unknown): string => (isText(x) ? x : "");
-const textsIn = (x: unknown): string[] => (isText(x) ? [x] : typeof x === "object" && x !== null ? Object.values(x).flatMap(textsIn) : []);
 /** Every word in a real plant's name. */
 let nameWords: Set<string> | null = null;
 function plantWords(): Set<string> {
@@ -733,7 +730,6 @@ function nameFrom(ctx: Ctx, name: string): string {
 /** Runs one tool. The input came from the AI, so every field is read as if a stranger typed it. */
 export function runTool(ctx: Ctx, name: string, raw: unknown): ToolResult {
   const i = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
-  ctx.asked.push(...textsIn(i));
   const plant = (x: unknown) => nameFrom(ctx, str(x));
   const plants = (x: unknown) => texts(x).map((n) => nameFrom(ctx, n)).filter((n) => n.trim());
   switch (name) {

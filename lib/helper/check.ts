@@ -199,15 +199,6 @@ function markPlants(line: string, entities: Entity[]): { left: string; marks: st
   return { left, marks };
 }
 
-/** A sentence with its plants, states and numbers taken out: "P is on S's noxious weed list". */
-export function template(line: string, ctx: Ctx): string {
-  let t = markPlants(straight(line), entitiesOf(ctx)).left.replace(/§\d+§/g, "P");
-  for (const n of Object.values(STATE_NAMES).sort((a, b) => b.length - a.length)) t = t.replace(new RegExp(`\\b${n}\\b`, "gi"), "S");
-  t = t.replace(/\b\d+\b/g, "N");
-  for (const x of ["P", "S"]) t = t.replace(new RegExp(`\\b${x}\\b(?:(?:, and |, or | and | or |, )(?:the |your )?${x}\\b)+`, "g"), `${x}s`);
-  return t.toLowerCase().replace(/[.!]+$/, "").replace(/\s+/g, " ").trim();
-}
-
 /** The reason a sentence can't be shown, or how many verdict claims in it were checked and right. */
 function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: string, carried: string[][], seen: Set<string>): Reason | number {
   const said = straight(ctx.said).toLowerCase();
