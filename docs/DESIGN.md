@@ -1,5 +1,18 @@
 # DESIGN — Bad Seed
 
+## Every other page (Dec 24 2026, branch `inner-look`): the home page's look
+| What | Where |
+|---|---|
+| Colors, type, buttons, menu, footer, grid | `app/globals.css` (tokens at the top; `--edge` is the one left and right edge, 1152px wide) |
+| Green title band, and "heading left, words right" sections | `components/design/Page.tsx`: `PageHead`, `Section` |
+| Answer cards, chips, the yellow "Fix my cart" bar | `components/verdict/verdict.module.css` |
+| The extension card's chip colors | `TONE` in `extension/src/content.ts`; a test keeps them the same as the site's |
+
+- Every page: green band with the title, then cream, white cards with one soft shadow, no lines. Yellow is for the main button and a found count.
+- Chips: red `#D03D25` with white words = a law lists it; pale red = a law list with conditions; soft yellow = advice; soft green = not on any list I check; tan = can't tell.
+- The arrow in a pill is drawn in CSS (`.go`, `.down`), so it is not part of the button's words.
+- Motion: the title band slides up 12px once. It never fades, so everything can be read on the first paint. Reduced motion turns it off.
+
 ## Home page, round 6 (Dec 24 2026, branch `look-draft`) — this section wins over everything below
 Vedhanth approved a static draft of this page on Dec 24. The page is that draft with real answers in it, section by section:
 hero (shop card with the red stamp) → sample garden or paste box (`#check`) → law or advice (`#lists`) → native swap → extension bar → footer.
@@ -12,7 +25,7 @@ hero (shop card with the red stamp) → sample garden or paste box (`#check`) �
 | Compare the page with the draft | `scripts/draft-shots.mjs`, then `scripts/draft-diff.py` |
 
 - Colors: green `#123a28`, cream `#f6efdc`, gold `#f2c230`, law red `#d03d25`. The draft's red was `#d9442b`; white words on it were 4.4 to 1, now 4.8 to 1.
-- Fonts: Anton for headlines, Hanken Grotesk for the rest, both served from `public/design/fonts/`. The other pages keep Bricolage Grotesque.
+- Fonts: Anton for headlines, Hanken Grotesk for the rest, both served from `public/design/fonts/`.
 - One panel, two faces: `#my-list` in the address shows the paste box, anything else shows the sample answers. It is CSS (`:target`), so Back works and so does a browser without JavaScript.
 - No number, answer, list name, date or swap is typed in the page. `app/home-data.ts` runs the real check. No drawing of a real swap = no swap section.
 - Motion: the stamp pops in once and the sample rows come in one after another. Nothing follows the scroll. Reduced motion shows both at rest.
