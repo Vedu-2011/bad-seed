@@ -35,14 +35,24 @@ describe("what the page says is what the code does", () => {
   it("no cookies, no long-term storage, no trackers", () => {
     expect(uses(/document\.cookie|\bcookies\(|localStorage|indexedDB|sendBeacon|XMLHttpRequest|WebSocket|EventSource|google-analytics|gtag\(|@vercel\/(?:analytics|speed-insights)/g)).toEqual([]);
   });
-  it("nothing saved in the browser: the only code that would is the old opening animation, which no page loads", () => {
+  it("only the chat is saved in the browser, for this tab: the other code that would is the old opening animation, which no page loads", () => {
     const old = ["components/motion/HomeMotion.tsx", "lib/motion/home.ts"];
-    expect(uses(/sessionStorage\.setItem/g).map((u) => u.split(": ")[0])).toEqual(old);
+    expect(uses(/sessionStorage\.setItem/g).map((u) => u.split(": ")[0])).toEqual(["components/helper/memory.ts", ...old]);
     expect(uses(/(?:from |import\()"[^"]*motion\/(?:HomeMotion|home)"/g).filter((u) => !old.includes(u.split(": ")[0]))).toEqual([]);
-    expect(said).toContain("doesn't use cookies, and it doesn't save anything in your browser");
+    expect(said).toContain("The site doesn't use cookies. The only thing it saves in your browser is the chat, and only until you close the tab.");
   });
-  it("one request from the page's own code: an empty one that wakes my server", () => {
-    expect(uses(/\bfetch\([^)]*/g)).toEqual(['components/design/Hero.tsx: fetch("/result", { priority: "low" }']);
+  it("two requests from the page's own code: an empty one that wakes my server, and the chat's question", () => {
+    expect(uses(/\bfetch\([^)]*/g)).toEqual(['components/design/Hero.tsx: fetch("/result", { priority: "low" }', 'components/helper/Panel.tsx: fetch("/api/help", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(requestFor(before, words, page']);
+  });
+  it("the chat: who gets the words, what stays, and only one file talks to the AI", () => {
+    for (const line of ["What you type in the chat goes to my server and to Anthropic", "It doesn't save your messages or your list on the server or in a log", "the Clear button in the chat wipes it right away", "a scrambled form of your IP address", "Leave names, addresses and anything private out of the chat"]) expect(said).toContain(line);
+    expect(page).toContain("https://privacy.claude.com/");
+    expect(uses(/from "@anthropic-ai\/sdk[^"]*"/g).filter((u) => !/^(?:app\/api\/help|lib\/helper)\//.test(u))).toEqual([]);
+    expect(uses(/["'/]lib\/helper\/(?!types")[\w-]+"/g).filter((u) => !u.startsWith("app/api/help/"))).toEqual([]);
+  });
+  it("the paste box and the extension still use no AI", () => {
+    expect(said).toContain("no AI service or other company is asked about it, unless you open the chat");
+    expect(uses(/api\/help|anthropic/gi).filter((u) => u.startsWith("extension/") || u.startsWith("app/result"))).toEqual([]);
   });
   it("the clipboard is only written, and nothing takes a file, a photo or a place", () => {
     expect(uses(/clipboard\.\w+/g).every((u) => u.endsWith("clipboard.writeText"))).toBe(true);

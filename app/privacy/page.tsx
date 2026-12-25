@@ -10,6 +10,7 @@ export const metadata = pageMeta({
 
 const ISSUES = "https://github.com/Vedu-2011/bad-seed/issues";
 const HOST_NOTICE = "https://vercel.com/legal/privacy-notice";
+const AI_NOTICE = "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data";
 
 /* Every line here is something the code does. tests/privacy-page.test.ts fails if the code starts doing something this page doesn't say. */
 export default function Privacy() {
@@ -17,18 +18,24 @@ export default function Privacy() {
     <>
       <PreloadFonts />
       <h1>Privacy</h1>
-      <p className="lead">There are no accounts, no ads and no tracking. The plant list you paste goes to my site to be checked, and I don't save it. The extension sends nothing.</p>
-      <p className="note">Last updated December 24, 2026.</p>
+      <p className="lead">There are no accounts, no ads and no tracking. The plant list you paste goes to my site to be checked, and I don't save it. What you type in the chat goes to my server and to Anthropic, whose AI helps write the reply. The extension sends nothing.</p>
+      <p className="note">Last updated December 25, 2026.</p>
 
       <h2>When you paste a list</h2>
-      <p>Your list and your state are put in the address of the answer page. That address goes to my site's server, which checks the names and sends back the answers. My code doesn't save the list, and no AI service or other company is asked about it.</p>
+      <p>Your list and your state are put in the address of the answer page. That address goes to my site's server, which checks the names and sends back the answers. My code doesn't save the list, and no AI service or other company is asked about it, unless you open the chat on the answer page and ask it something. Then the list goes with your question.</p>
       <p>Because the list is in the address, it stays in your browser history, and anyone you send the link to can read it. It can also be in my host's records of page visits (more on that below). So paste plant names only. Leave out your name, address or order details.</p>
+
+      <h2 id="chat">When you use the chat</h2>
+      <p>The chat is the round button at the bottom of each page. Nothing is sent until you press send or tap one of its questions. Then your message goes to my server with the last few messages of the chat, the state you picked, the plant list in the chat and the address of the page you are on.</p>
+      <p>My server passes that to Anthropic, whose Claude AI helps write the reply. My code checks the plants and draws the verdicts. It doesn't save your messages or your list on the server or in a log. What Anthropic keeps, and for how long, is up to its own policy: <a href={AI_NOTICE} target="_blank" rel="noreferrer">read how long it keeps things</a>. Leave names, addresses and anything private out of the chat.</p>
+      <p>The chat stays in this browser tab, so it is still there when you open another page of the site. It is gone when you close the tab, and the Clear button in the chat wipes it right away.</p>
+      <p>To stop anyone from running up the bill, my server counts questions. For that it keeps a scrambled form of your IP address, made with a random key that changes every day. It can't be read as an address. My code deletes it when the first question of the next day comes in.</p>
 
       <h2>The company that runs the server</h2>
       <p>This site is hosted by Vercel. Like any host, Vercel gets your IP address, the kind of browser you use and the address of each page you open, so it can send you the page and keep the site running. It keeps short-term records of page visits, which I can look at to fix problems. How long Vercel keeps things is up to Vercel: <a href={HOST_NOTICE} target="_blank" rel="noreferrer">read its privacy notice</a>.</p>
 
       <h2>What stays on your device</h2>
-      <p>The site doesn't use cookies, and it doesn't save anything in your browser. What stays is what your browser keeps for any site: your history, and copies of pages and pictures so they open faster.</p>
+      <p>The site doesn't use cookies. The only thing it saves in your browser is the chat, and only until you close the tab. What else stays is what your browser keeps for any site: your history, and copies of pages and pictures so they open faster.</p>
       <p>The site only puts something on your clipboard when you press a copy button. It never reads your clipboard. There is nowhere to upload a photo or a file.</p>
 
       <h2>The extension</h2>
@@ -45,7 +52,7 @@ export default function Privacy() {
       <p>Bad Seed never asks for your name, age, school or email. If you are a kid, ask a grown-up before you send a report or post on GitHub.</p>
 
       <h2>How to remove your information</h2>
-      <p>I have no saved lists or accounts to delete. To remove what is on your own device, clear the page from your browser history. To remove the state the extension saved, remove the extension from Chrome.</p>
+      <p>I have no saved lists or accounts to delete. To remove what is on your own device, clear the page from your browser history, and press Clear in the chat or close the tab. To remove the state the extension saved, remove the extension from Chrome.</p>
 
       <h2>Questions</h2>
       <p>Ask on <a href={ISSUES} target="_blank" rel="noreferrer">the project's GitHub page</a>. You need a GitHub account, and anyone can read what you post there, so leave out anything private.</p>

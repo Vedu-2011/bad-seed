@@ -1,0 +1,66 @@
+/** What the chat remembers in this browser tab, and the message it sends. sessionStorage only: closing the tab wipes it. */
+import { LIMITS, type Block, type HelpReply, type HelpRequest, type ListItem, type Pick, type Turn } from "@/lib/helper/types";
+
+export interface Item { id: number; role: "you" | "me"; text: string; blocks?: Block[]; memo?: string; notice?: string }
+export interface Memory { open: boolean; quiet: boolean; state: string; list: ListItem[]; listState: string; items: Item[] }
+
+const KEY = "bad-seed-chat";
+const KEEP = 40; // messages kept on screen
+export const EMPTY: Memory = { open: false, quiet: false, state: "", list: [], listState: "", items: [] };
+
+export function recall(): Memory {
+  try {
+    const m = JSON.parse(sessionStorage.getItem(KEY) ?? "null") as Memory | null;
+    if (!m || !Array.isArray(m.items) || !Array.isArray(m.list) || typeof m.state !== "string") return EMPTY;
+    return { ...EMPTY, ...m };
+  } catch { return EMPTY; }
+}
+export function remember(m: Memory): void {
+  try { sessionStorage.setItem(KEY, JSON.stringify({ ...m, items: m.items.slice(-KEEP) })); } catch { /* private mode or full: the chat still works, it just won't follow to the next page */ }
+}
+
+/** The page's address, as the chat needs it. Only the result page's address says something (its state and list). */
+export const pageOf = (at: { pathname: string; search: string }): string => (at.pathname === "/result" ? at.pathname + at.search : at.pathname);
+
+/** On a result page that didn't come from this chat, "my list" means the page's list, so the chat's older one is let go. */
+export function arrive(m: Memory, page: string): Memory {
+  if (!page.startsWith("/result?")) return m;
+  const given = m.items.some((i) => i.blocks?.some((b) => b.kind === "list" && b.href === page));
+  const state = (new URLSearchParams(page.slice(8)).get("state") ?? "").toUpperCase();
+  return given ? m : { ...m, list: [], listState: "", state: /^[A-Z]{2}$/.test(state) ? state : m.state };
+}
+
+const bytes = (v: unknown): number => new TextEncoder().encode(JSON.stringify(v)).length;
+
+/** The last turns that fit in one message to the server. The oldest go first; the question itself always stays. */
+export function requestFor(m: Memory, message: string, page: string): HelpRequest {
+  const past: Turn[] = m.items.map((i) => ({ role: i.role, text: [i.text, i.memo].filter(Boolean).join("\n").slice(0, LIMITS.listText) }));
+  const req: HelpRequest = {
+    turns: [...past.slice(1 - LIMITS.turns), { role: "you", text: message.slice(0, LIMITS.listText) }],
+    state: m.state, page: page.slice(0, LIMITS.listText), list: m.list, ...(m.listState ? { listState: m.listState } : {}),
+  };
+  const room = LIMITS.bodyBytes - 200;
+  while (req.turns.length > 1 && bytes(req) > room) req.turns.shift();
+  if (bytes(req) > room) req.page = req.page.split("?")[0];
+  return req;
+}
+
+export const withReply = (m: Memory, id: number, r: HelpReply): Memory => ({
+  ...m, state: r.state, list: r.list, listState: r.listState,
+  items: [...m.items, { id, role: "me", text: r.text, blocks: r.blocks, memo: r.memo, ...(r.notice ? { notice: r.notice } : {}) }],
+});
+
+/** Three first questions that fit the page. `name` is the plant in the page's own title. */
+export function startersFor(page: string, name: string): Pick[] {
+  const ask = (label: string, send = label): Pick => ({ label, send });
+  const path = page.split("?")[0];
+  if (/^\/plant\//.test(path) && name) return [ask(`Is ${name} listed in my state?`), ask(`Which states list ${name}?`), ask(`What can I plant instead of ${name}?`)];
+  if (page.startsWith("/result?")) return [ask("Swap the listed ones for me"), ask("Why are these listed?"), ask("Write a note to the shop")];
+  if (path === "/extension") return [ask("How do I install the extension?"), ask("Does the extension track me?"), ask("Does it work on my phone?")];
+  if (path === "/method") return [ask("Where do your lists come from?"), ask("How often are you wrong?"), ask("What does noxious mean?")];
+  return [
+    ask("Check butterfly bush, English ivy and lavender for Oregon", "I'm redoing my front yard in Oregon. I'm thinking butterfly bush, English ivy and lavender."),
+    ask("Which states ban burning bush?"),
+    ask("A shop near me sells Scotch broom. Write them a note."),
+  ];
+}
