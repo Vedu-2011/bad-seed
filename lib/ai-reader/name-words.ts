@@ -10,6 +10,10 @@ import type { Taxon } from "../schema";
 export const COMMON_WORD_GENERA = 15;
 const MIN_LETTERS = 3, TYPO_LETTERS = 6;
 
+const plainLetters = (s: string): string => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/(\p{L}{3})['’]s(?!\p{L})/gu, "$1").replace(/['’]/g, "");
+/** One plant or many: "bushes", "elms" and "lilies" come out the same as "bush", "elm" and "lily". */
+const single = (w: string): string => (w.length < 4 ? w : w.replace(/(?:ies|y)$/, "i").replace(/(ss|sh|ch|x|z|to)es$/, "$1").replace(/([^s])s$/, "$1"));
+
 /** Last words of everyday names that are also ordinary words or shop words. They count only inside the whole name: "red shrub" names nothing. */
 const ORDINARY = new Set(`annual california chicken climber cream dwarf ground horse house hummingbird native norway pearl penny river rock smooth wild
 apron ball balm basket beard beauty bell bill bird bit black blue board bonnet bottle bouquet bower box breath breeches brush bush button calico candle candlestick
@@ -21,7 +25,7 @@ slipper snow snowball snowflake soap soldier spear spider spike spp spring star 
 variety varieties velvet vine wand water wax weed wheel white wick wing winter wood wool wreath yellow`.split(/\s+/).flatMap((w) => wordsOf(w)));
 
 export function wordsOf(s: string): string[] {
-  return s.normalize("NFKD").replace(/[\u0300-\u036f'’]/g, "").toLowerCase().split(/[^\p{L}]+/u).filter((w) => w.length >= MIN_LETTERS).map((w) => (w.length > 4 ? w.replace(/(?:ies|y)$/, "i").replace(/sses$/, "ss").replace(/([^s])s$/, "$1") : w));
+  return plainLetters(s).split(/[^\p{L}]+/u).filter((w) => w.length >= MIN_LETTERS).map(single);
 }
 const latinGenus = (name: string): string => name.replace(/^[×x]\s*/, "").split(" ")[0];
 const genusOf = (t: Taxon): string => latinGenus(t.accepted_name).toLowerCase();
@@ -54,19 +58,22 @@ export function oneSlip(a: string, b: string): boolean {
   return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
 }
 
-/** Two words that stand side by side in the title, also as one: "butter cup". A comma or a bracket between them keeps them apart. */
-const gluedPairs = (words: string): string[] => words.split(/[^\p{L}\p{M}\s'’-]+/u).map(wordsOf).flatMap((part) => part.slice(1).map((w, i) => part[i] + w));
+/** The parts of a title between commas, brackets, numbers and lone dashes. Words in two parts don't make one name: "rope knot, weed puller". */
+const partsOf = (words: string): string[] => words.replace(/(^|\s)-+(?=\s|$)|-{2,}/g, "|").split(/[^\p{L}\p{M}\s'’-]+/u);
+/** Two words that stand side by side in one part, also as one: "butter cup". */
+const gluedPairs = (part: string[]): string[] => part.slice(1).map((w, i) => part[i] + w);
 
-/** `words` is the part of the title the AI says it read the plant's name from. */
+/** `words` is the part of the title the AI says it read the plant's name from, with the title's own commas and dashes. */
 export function holdsNameOf(words: string, taxon: Taxon, index: NameIndex): boolean {
-  const { naming, genera, known } = nameWords(index), read = wordsOf(words), glued = new Set([...read, ...gluedPairs(words)]);
+  const { naming, genera, known } = nameWords(index), read = wordsOf(words), parts = partsOf(words).map(wordsOf), glued = new Set([...read, ...parts.flatMap(gluedPairs)]);
   const latin = [taxon.accepted_name, ...taxon.synonyms].map(latinGenus).flatMap(wordsOf);
   const everyday = [...(naming.get(genusOf(taxon)) ?? [])].filter((w) => (genera.get(w)?.size ?? 0) <= COMMON_WORD_GENERA);
   // A slip only counts in a word that isn't a word of some plant's name itself.
   const odd = read.filter((w) => !known.has(w) && !ORDINARY.has(w));
   if ([...latin, ...everyday].some((w) => glued.has(w) || odd.some((r) => oneSlip(r, w)))) return true;
-  const line = ` ${read.join(" ")} `;
-  return taxon.common_names.flatMap((n) => [wordsOf(n), wordsOf(forwards(n))]).some((n) => n.length > 1 && line.includes(` ${n.join(" ")} `));
+  const has = (part: string[], name: string[]): boolean => name.length > 1 && ` ${part.join(" ")} `.includes(` ${name.join(" ")} `);
+  // Only a name that is written backwards has a comma of its own ("knapweed, spotted").
+  return taxon.common_names.some((n) => parts.some((p) => has(p, wordsOf(n)) || has(p, wordsOf(forwards(n)))) || (n.includes(",") && has(read, wordsOf(n))));
 }
 
 /** USDA symbols of the plants that are on a list in any state. */
@@ -90,6 +97,31 @@ function listedByFirstWord(index: NameIndex, listed: Listed): Map<string, Listed
   return made;
 }
 
+const MIN_GLUED = 7, MAX_RUN = 6;
+const lettersOf = (name: string): string => plainLetters(name).replace(/[^\p{L}]+/gu, "");
+const gluedKept = new WeakMap<Listed, Map<string, string>>();
+/** Every name of the plants my lists carry as one run of letters: "treeofheaven" → "tree of heaven". */
+function gluedNames(index: NameIndex, listed: Listed): Map<string, string> {
+  const old = gluedKept.get(listed);
+  if (old) return old;
+  const names = [...listed].flatMap((s) => { const t = index.bySymbol.get(s); return t ? [t.accepted_name, ...t.synonyms, ...t.common_names, ...t.common_names.map(forwards)] : []; });
+  const made = new Map(names.filter((n) => wordsOf(n).length > 1 || !ORDINARY.has(wordsOf(n)[0])).map((n) => [lettersOf(n), n] as const).filter(([run]) => run.length >= MIN_GLUED));
+  gluedKept.set(listed, made);
+  return made;
+}
+/** Names of listed plants whose spaces were moved or left out: "Treeofheaven", "velve tleaf", "Burningbushshrub". */
+function gluedInTitle(title: string, index: NameIndex, listed: Listed): string[][] {
+  const { known } = nameWords(index), names = gluedNames(index, listed), typed = plainLetters(title).split(/[^\p{L}]+/u).filter(Boolean);
+  const found = new Set<string>();
+  for (let from = 0; from < typed.length; from++) for (let n = 1; n <= MAX_RUN && from + n <= typed.length; n++) {
+    const run = typed.slice(from, from + n).join(""), name = names.get(run) ?? names.get(run.replace(/(?:es|s)$/, "")) ?? names.get(run.replace(/s$/, ""));
+    if (name) found.add(name);
+  }
+  // A long word that is in no plant's name may hide one inside it.
+  for (const word of typed) if (word.length > MIN_GLUED && !known.has(single(word))) for (const [run, name] of names) if (run.length > MIN_GLUED && word.includes(run)) found.add(name);
+  return [...found].map(wordsOf).filter((words) => words.length > 0);
+}
+
 const latinNames = (t: Taxon): string[][] => [t.accepted_name, ...t.synonyms].map(wordsOf).filter((w) => w.length > 1);
 const RANKS = new Set(["var", "ssp", "subsp", "variet", "varieti", "form", "forma"]);
 const under = (name: string, group: string): boolean => name.startsWith(`${group} `);
@@ -110,7 +142,9 @@ export function readsAsListed(text: string, plant: Taxon, index: NameIndex, list
  */
 export function namesListedOther(title: string, plant: Taxon, index: NameIndex, listed: Listed): boolean {
   if (readsAsListed(title, plant, index, listed)) return true;
-  const byFirst = listedByFirstWord(index, listed), { known } = nameWords(index), read = wordsOf(title);
+  const byFirst = listedByFirstWord(index, listed), { known } = nameWords(index), typedWords = wordsOf(title);
+  // A listed name with its spaces moved is read as if it was typed right. It goes after the title's own words, so nothing else moves.
+  const read = [...typedWords, ...gluedInTitle(title, index, listed).filter((words) => !words.every((w) => typedWords.includes(w))).flat()];
   const same = (typed: string, word: string) => typed === word || (!known.has(typed) && oneSlip(typed, word));
   const at = (words: string[], from: number) => from + words.length <= read.length && words.every((w, i) => same(read[from + i], w));
   const latin = latinNames(plant), current = wordsOf(plant.accepted_name).join(" ");

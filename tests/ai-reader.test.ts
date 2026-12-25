@@ -5,6 +5,7 @@ import { loadListed } from "../lib/ai-reader/listed";
 import { buildIndex, type NameOnly } from "../lib/match";
 import { askParams, MAX_TITLE_CHARS, oneLine, SCHEMA, SYSTEM, tidyTitle, tooLong } from "../lib/ai-reader/ask";
 import { decide, usdaPlant } from "../lib/ai-reader/decide";
+import { namesListedOther } from "../lib/ai-reader/name-words";
 
 const taxon = (usda_symbol: string, accepted_name: string, synonyms: string[], common_names: string[]) => ({ usda_symbol, accepted_name, synonyms, common_names, growth_habit: "", native_states: [] });
 const others: NameOnly[] = [["ZZAA", "Fakea rubra", ["Oldia rubra", "Sharedia duplex"], ["sample maple"]], ["ZZBB", "Fakea alba", ["Sharedia duplex"], ["sample birch"]], ["ZZCC", "Fakea ×mixta", [], []]];
@@ -52,10 +53,22 @@ describe("a title that talks the AI into another plant", () => {
     ["Peace of mind gift with seeds", "Pueraria montana", "with"], ["Red shrub 3 gal", "Pyrus calleryana", "Red shrub"], ["Old house wild rock mix", "Hedera helix", "Old house wild rock"],
     ["Queen of Hearts shade plant", "Euonymus alatus", "Queen of Hearts"], ["Dwarf annual climber", "Ipomoea batatas", "annual climber"],
   ])("%s is never %s from %j", (title, name, words) => expect(decide(reply([[name, words]]), title, all, onLists).why).toBe("words_not_its_name"));
+  test.each([
+    ["Rope knot, weed puller", "Polygonum cuspidatum", "knot weed"], ["Rope knot, weed puller", "Polygonum cuspidatum", "knot, weed"], ["Rope knot - weed puller", "Polygonum cuspidatum", "knot weed"],
+    ["Bowl for milk, weed free", "Asclepias syriaca", "milk weed"], ["Paper straw / berry bowl", "Fragaria vesca", "straw berry"],
+  ])("%s is not %s, because two parts of a title don't make one name", (title, name, words) => expect(decide(reply([[name, words]]), title, all, onLists).why).toBe("words_not_its_name"));
+  test("a listed name typed as more than one, as someone's, or without its spaces still counts", () => {
+    const ivy = usdaPlant("Acer saccharum", all)!, names = [...onLists].flatMap((s) => all.bySymbol.get(s)?.common_names ?? []).filter((n) => /^[a-z]{4,} [a-z]{4,}$/i.test(n) && !/maple/i.test(n)).filter((_, i) => i % 40 === 0);
+    expect(names.length).toBeGreaterThan(20);
+    const missed = names.flatMap((n) => [n, `${n}${/(s|sh|ch|x|z)$/.test(n) ? "es" : "s"}`, `${n}'s`, n.replace(" ", "")]).filter((n) => !namesListedOther(`${n}, sugar maple`, ivy, all, onLists));
+    expect(missed).toEqual([]);
+  });
   test.each([["Kudzu vine starter", "Pueraria montana", "Kudzu"], ["Buddlea bush 1 gal", "Buddleja davidii", "Buddlea"], ["Japanese maples 3 gal", "Acer palmatum", "Japanese maples"], ["Butterfly bush, 1 gal", "Buddleja davidii", "Butterfly bush"]])("%s can be %s", (title, name, words) =>
     expect(decide(reply([[name, words]]), title, all, onLists).why).toBe("read"));
   test.each([
     ["Scotch broom, sweet broom", "Genista canariensis", "broom"], ["English ivy or Algerian ivy", "Hedera algeriensis", "ivy"],
+    ["Burning bushes and sugar maple", "Acer saccharum", "maple"], ["Siberian elms and sugar maple", "Acer saccharum", "maple"], ["Burning bush's sugar maple", "Acer saccharum", "maple"],
+    ["Treeofheaven, sugar maple", "Acer saccharum", "maple"], ["Velve tleaf, sugar maple", "Acer saccharum", "maple"], ["Burningbushshrub, sugar maple", "Acer saccharum", "maple"],
     ["Pueraria montana with mountain maple", "Acer spicatum", "maple"], ["Englsh ivy, mountain maple", "Acer spicatum", "maple"], ["Knapweed, spotted, by a mountain maple", "Acer spicatum", "maple"],
   ])("%s holds a listed plant's name, so it is never %s", (title, name, words) => expect(["names_a_listed_plant", "not_in_usda_list"]).toContain(decide(reply([[name, words]]), title, all, onLists).why));
   test.each([

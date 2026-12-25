@@ -35,8 +35,15 @@ export function pasteNames(title: string, plant: Taxon, index: NameIndex, listed
   return split !== null && split.read.every((i) => matchName(i.text, index).usda_symbol === plant.usda_symbol);
 }
 
-export const linesForAi = (text: string, index: NameIndex, check: NameCheck): AiLine[] =>
-  text.split(/\r?\n/).flatMap((l, line) => (needsAi(l, index, check) ? [{ line, title: tidyTitle(l) }] : [])).slice(0, MAX_AI_LINES);
+/** `most` is how many plants the page checks. A line below that gets no answer, so it isn't offered either. */
+export function linesForAi(text: string, index: NameIndex, check: NameCheck, most: number): AiLine[] {
+  let plants = 0;
+  return text.split(/\r?\n/).flatMap((l, line) => {
+    if (plants >= most) return [];
+    plants += listItems(l, Number.POSITIVE_INFINITY, check).length;
+    return plants <= most && needsAi(l, index, check) ? [{ line, title: tidyTitle(l) }] : [];
+  }).slice(0, MAX_AI_LINES);
+}
 
 /** Line number → USDA symbol. The address can be typed by anyone, so checkList still decides which of these count. */
 export type Reads = ReadonlyMap<number, string>;
@@ -51,5 +58,6 @@ export const writeReads = (reads: Reads): string => [...reads].sort((a, b) => a[
 export const movedReads = (reads: Reads, at: number, extraLines: number): Reads =>
   new Map([...reads].flatMap(([l, s]) => (l === at ? [] : [[l > at ? l + extraLines : l, s] as const])));
 
-/** The plant's name with the variety the shop put in quotes, because some laws leave a variety out. */
-export const withVariety = (name: string, title: string): string => `${name} ${quotedOf(title)}`.trim();
+const MAX_VARIETY = 60;
+/** The plant's name with the variety the shop put in quotes, because some laws leave a variety out. Longer words in quotes are no variety's name, and they would be repeated in the report. */
+export const withVariety = (name: string, title: string): string => { const variety = quotedOf(title); return variety && variety.length <= MAX_VARIETY ? `${name} ${variety}` : name; };

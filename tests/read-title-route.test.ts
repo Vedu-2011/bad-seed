@@ -43,6 +43,11 @@ describe("a normal question", () => {
     const { send } = site({ ask: vi.fn<Ask>(async () => says({ ...maple, names: [{ scientific_name: "Inventus plantus", words: "maple" }] })) });
     expect((await send({ titles: ["Red maple tree"] })).body.reads).toEqual([{ status: "cant_tell" }]);
   });
+  test("a short title that grows past the limit when it is tidied is never asked, and the others still are", async () => {
+    const { send, ask } = site();
+    expect((await send({ titles: [`Red maple ${"\ufdfa".repeat(16)} kudzu`, "Red maple tree"] })).body.reads.map((r) => r.status)).toEqual(["cant_tell", "plant"]);
+    expect(ask).toHaveBeenCalledTimes(1);
+  });
   test("the same title is asked once, in one request and in the next", async () => {
     const { send, ask } = site();
     await send({ titles: ["Red maple tree", " Red  maple tree "] });

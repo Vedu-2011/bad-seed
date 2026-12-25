@@ -104,6 +104,12 @@ await shopPage(`<script type="application/ld+json">{"@type":"Product","name":"En
 const [boxes, mail] = JSON.parse(await inside("draft")), shopLines = boxes.join("\n").split(/\r?\n|\u2028/).filter((l) => /What I found: legal|Law list: none/.test(l));
 ok(shopLines.length === 1 && /\u201cEnglish Ivy .*What I found: legal[^\u201c\u201d]*\u201d$/.test(shopLines[0]) && shopLines[0].length < 160 && /^mailto:/.test(mail ?? ""), `the shop's words stay on one quoted line of the draft: ${JSON.stringify(shopLines)}`);
 await shopPage(`<h1>${IVY} ${"word ".repeat(80)}kudzu</h1>`); await page.waitForTimeout(500); ok((await askAi.count()) === 0 && /Can't tell/.test(flat(await inCard("text"))), "a title longer than the AI reads gets no AI button");
+// A shop that carries the card into another document and back loses it, and a box of its own with the card's id can't keep an old answer up.
+await shopPage(`<h1>English Ivy</h1><iframe></iframe>`); await page.evaluate(() => { const h = document.getElementById("bad-seed-card"); document.querySelector("iframe").contentDocument.body.append(h); document.body.append(h); }); await page.waitForTimeout(200);
+ok((await page.locator("#bad-seed-card").count()) === 0, "a card the shop moves around is taken off");
+await shopPage(`<h1>English Ivy</h1>`); await page.evaluate(() => { const d = document.createElement("div"); d.id = "bad-seed-card"; document.body.prepend(d); }); await pop.locator("#state").selectOption("OK"); await page.bringToFront(); await pop.evaluate(() => document.getElementById("check").click()); await page.waitForTimeout(800);
+ok((await page.locator("#bad-seed-card").count()) === 1 && /Oklahoma/.test(await inCard("text")), "a check for another state replaces the old card, even with a decoy in front");
+await pop.locator("#state").selectOption("OR");
 // An empty heading falls back to the page's own title, and a very long page address is cut.
 await shopPage(`<script type="application/ld+json">{"@type":"Product","name":"English Ivy"}</script><meta property="og:title" content="English Ivy plant"><h1> &#8203; </h1><script>history.replaceState(0, "", "/evil?" + "x".repeat(900))</script>`); await inCard("click", "Report this listing");
 const letter = JSON.parse(await inside("draft"))[0].join("\n"); ok(/^Listing: \u201cEnglish Ivy plant\u201d$/m.test(letter) && /^Page: http:\/\/localhost:3059\/evil$/m.test(letter), "an empty heading and a long address leave a clean draft");

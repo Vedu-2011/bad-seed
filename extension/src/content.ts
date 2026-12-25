@@ -371,11 +371,18 @@ const hosts = new WeakMap<HTMLElement, HTMLElement>();
 function putOn(card: HTMLElement): void {
   if (!IN_SHOP) { document.body.append(card); return; }
   const host = el("div", "", HOST);
-  host.id = CARD_ID; // the popup takes the card off by this id
+  host.id = CARD_ID;
   card.removeAttribute("id");
   const root = host.attachShadow({ mode: "closed" });
   root.adoptedStyleSheets = [selectionLook()];
   root.append(card);
+  // Moving the card into another document and back would drop those colors, so a card that gets moved is taken off. It is one press away in the popup.
+  new MutationObserver((changes, watch) => {
+    if (!changes.some((c) => Array.from(c.removedNodes).some((n) => n.contains(host))) && host.isConnected) return;
+    watch.disconnect();
+    root.replaceChildren();
+    host.remove();
+  }).observe(document, { childList: true, subtree: true });
   // The page can still see which keys are pressed. From outside, a key pressed in the card looks like a key pressed on the page, so it would set off the shop's one-key shortcuts.
   for (const type of ["keydown", "keypress", "keyup"]) host.addEventListener(type, (e) => e.stopPropagation());
   hosts.set(card, host);
@@ -415,6 +422,7 @@ function talkToPopup(): void {
 
 function show(read: PageRead, state: string, listing: string, ai?: AiPlant): HTMLElement {
   const card = buildCard(read, state, listing, ai);
+  if (IN_SHOP) { mine.badSeedTakeOff?.(); mine.badSeedTakeOff = () => takeOff(card); }
   now = { card, read, state, listing, unread: askable.has(card) };
   putOn(card);
   makeRoom(isPhone());
@@ -424,8 +432,12 @@ function show(read: PageRead, state: string, listing: string, ai?: AiPlant): HTM
 /** Without the hidden marks that make a line read backwards, which could scramble the words around a title. */
 const straight = (t: string): string => t.replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "");
 
+/** My last card on this page. The page can't see or change this, so a box of its own with my card's id can't keep an old answer up. */
+const mine = globalThis as { badSeedTakeOff?: () => void };
+
 async function run() {
-  if (document.getElementById(CARD_ID)) return;
+  if (IN_SHOP) { mine.badSeedTakeOff?.(); for (const old of document.querySelectorAll(`#${CARD_ID}`)) old.remove(); } // so the new state shows
+  else if (document.getElementById(CARD_ID)) return;
   const s = signals();
   const read = readPage(s, pageIndex);
   if (!read) return; // never a blank card

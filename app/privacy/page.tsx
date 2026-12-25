@@ -31,7 +31,7 @@ export default function Privacy() {
         <>
           <h2>When you let AI read a title</h2>
           <p>{paste && "If I can't read a line of your list, the answer page has a button to let AI try. "}{extension && "If the extension can't read a plant's title, its popup has a button to let AI try (on my demo shop, the button is on the card). "}Nothing goes to AI until you press it. Then {paste && extension ? "those lines, or the title," : paste ? "those lines, as you pasted them," : "the title"} go to my server, and my server sends {paste ? "them" : "it"} to Anthropic, the company that makes the AI (Claude). Your state, the shop&apos;s address and your IP address are not sent to Anthropic. How long Anthropic keeps things is up to Anthropic: <a href={AI_NOTICE} target="_blank" rel="noreferrer">read its privacy policy</a>.</p>
-          <p>My server saves the AI&apos;s answer for 30 days, so the same title isn&apos;t asked twice. It is filed under a code made from the title. The answer has the plant names and the words of the title they came from, which can be the whole title. It isn&apos;t saved with anything about you. Someone who sends the exact same title could notice that it was asked before, but not who asked.</p>
+          <p>My server saves the AI&apos;s answer for 30 days, so the same title isn&apos;t asked twice. It is filed under a code made from the title. The answer has the plant names and the words of the title they came from, which can be the whole title. I don&apos;t save who asked. If you typed something about yourself in {paste ? "the line" : "the title"}, the AI could copy it into those words, so {paste ? "paste plant names only" : "check the title before you send it"}. Someone who sends the exact same title could notice that it was asked before, but not who asked.</p>
           <p>To keep one person from using up the AI, my server counts how many titles came from your internet address today, and what they cost. It saves a scrambled form of the address, not the address itself, and the count is deleted within 2 days. Until then, someone who already knew your address could work out which count is yours, but only from inside that database. The answers and counts sit in a database run by Upstash.</p>
         </>
       )}
@@ -57,7 +57,7 @@ export default function Privacy() {
       <p>Bad Seed never asks for your name, age, school or email. If you are a kid, ask a grown-up before you send a report or post on GitHub.</p>
 
       <h2>How to remove your information</h2>
-      <p>I have no saved lists or accounts to delete.{ai && " AI answers and counts delete themselves. The answers aren't saved with anything about you."} To remove what is on your own device, clear the page from your browser history. To remove the state the extension saved, remove the extension from Chrome.</p>
+      <p>I have no saved lists or accounts to delete.{ai && " AI answers and counts delete themselves. I don't save who asked."} To remove what is on your own device, clear the page from your browser history. To remove the state the extension saved, remove the extension from Chrome.</p>
 
       <h2>Questions</h2>
       <p>Ask on <a href={ISSUES} target="_blank" rel="noreferrer">the project's GitHub page</a>. You need a GitHub account, and anyone can read what you post there, so leave out anything private.</p>

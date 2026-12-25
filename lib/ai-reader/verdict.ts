@@ -2,12 +2,13 @@
 import { indexFor, type NameIndex } from "../match";
 import type { DataBundle, Verdict } from "../schema";
 import { verdictFor } from "../verdict";
+import { oneLine } from "./ask";
 import { withVariety } from "./lines";
 
 export interface AiPlant { symbol: string; name: string }
 
 export function verdictForAi(title: string, plant: AiPlant, state: string, bundle: DataBundle, index: NameIndex): Verdict {
-  const named = verdictFor(withVariety(plant.name, title), state, bundle, index);
+  const named = verdictFor(withVariety(plant.name, oneLine(title)), state, bundle, index);
   return { ...(named.usda_symbol === plant.symbol ? named : verdictFor(plant.name, state, bundle, index)), input_text: title };
 }
 

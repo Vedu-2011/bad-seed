@@ -37,7 +37,7 @@ export function AiRead({ lines, state, list, pasted, read }: Props) {
   return (
     <section className={s.panel} aria-labelledby="ai-read">
       <h2 id="ai-read">I couldn&apos;t read {many ? `${lines.length} of your lines` : "one of your lines"}</h2>
-      <p>AI can try. If you press the button, {many ? "those lines go" : "that line goes"} to my server and then to Anthropic, the company that makes the AI. AI only suggests the plant&apos;s name. My code checks it against the USDA list, and the law lists decide.</p>
+      <p>AI can try. If you press the button, {many ? "those lines go" : "that line goes"} to my server and then to Anthropic, the company that makes the AI. AI only suggests the plant&apos;s name. My code checks it against the USDA list, and the law lists decide. Send plant names only, nothing about yourself.</p>
       <div className={s.btns}>
         <button className={s.btn} type="button" onClick={ask} disabled={busy}>{busy ? "Reading…" : many ? `Let AI read ${lines.length} lines` : "Let AI read it"}</button>
       </div>

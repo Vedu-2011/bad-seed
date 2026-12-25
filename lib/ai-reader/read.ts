@@ -1,7 +1,7 @@
 /** Titles in, plants out. The AI only suggests names; decide.ts picks the plant and the law lists give the verdict somewhere else. */
 import { createHash } from "node:crypto";
 import type { NameIndex } from "../match";
-import { askParams, tidyTitle } from "./ask";
+import { askParams, tidyTitle, tooLong } from "./ask";
 import { askTitle, type Ask } from "./call";
 import { decide } from "./decide";
 import type { Listed } from "./name-words";
@@ -69,7 +69,8 @@ export async function readTitles(titles: string[], t: Tools): Promise<Answer> {
     return { read: taxon ? { status: "plant", plant: { symbol: taxon.usda_symbol, name: taxon.accepted_name } } : { status: "cant_tell" }, off: null };
   };
   // The same title twice is asked once.
-  const tidy = titles.map(tidyTitle), jobs = new Map([...new Set(tidy)].map((title) => [title, one(title)] as const));
-  const done = await Promise.all(tidy.map((title) => jobs.get(title)!));
+  // One that grows past the limit when it is tidied is not asked at all: the AI would only see the start of it.
+  const tidy = titles.map((title) => (tooLong(title) ? null : tidyTitle(title))), jobs = new Map([...new Set(tidy)].flatMap((title) => (title === null ? [] : [[title, one(title)] as const])));
+  const done = await Promise.all(tidy.map((title) => (title === null ? { read: { status: "cant_tell" as const }, off: null } : jobs.get(title)!)));
   return { reads: done.map((d) => d.read), off: done.find((d) => d.off)?.off ?? null };
 }

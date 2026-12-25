@@ -17,6 +17,15 @@ export interface Decision { taxon: Taxon | null; why: Why }
 
 const letters = (s: string): string => ` ${s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
 
+/** The quoted words as they stand in the title, with the title's own commas and dashes between them, so the AI can't join two parts of it into one name. */
+function asInTitle(words: string, title: string): string[] {
+  const plain = title.normalize("NFKD").replace(/[\u0300-\u036f]/g, ""), at = [...plain.matchAll(/[\p{L}\p{N}]+/gu)], want = letters(words).trim().split(" ");
+  return at.flatMap((first, i) => {
+    const last = at[i + want.length - 1];
+    return last && want.every((w, j) => at[i + j][0].toLowerCase() === w) ? [plain.slice(first.index, last.index + last[0].length)] : [];
+  });
+}
+
 /** The one USDA plant a scientific name means, or null. An accepted name wins over the same words used as another plant's old name. */
 export function usdaPlant(name: string, index: NameIndex): Taxon | null {
   const key = normalizeKey(name.replace(/✕/g, "×").replace(/['‘"“][^'’"”]*['’"”]/g, " "));
@@ -39,7 +48,7 @@ export function decide(raw: unknown, title: string, index: NameIndex, listed: Li
   const plants = names.map((n) => usdaPlant(n.scientific_name, index));
   if (plants.some((p) => !p)) return no("not_in_usda_list");
   if (new Set(plants.map((p) => p!.usda_symbol)).size > 1) return no("more_than_one_plant");
-  if (!names.some((n) => holdsNameOf(n.words, plants[0]!, index))) return no("words_not_its_name");
+  if (!names.some((n) => asInTitle(n.words, tidyTitle(title)).some((w) => holdsNameOf(w, plants[0]!, index)))) return no("words_not_its_name");
   if (namesListedOther(tidyTitle(title), plants[0]!, index, listed)) return no("names_a_listed_plant");
   return { taxon: plants[0], why: "read" };
 }

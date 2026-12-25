@@ -28,7 +28,7 @@ describe("which lines the AI may be asked about", () => {
     expect(needsAi("English ivy", index, check)).toBe(false);
     expect(needsAi(ODD, index, check)).toBe(true);
     expect(needsAi("  123 ", index, check)).toBe(false);
-    expect(linesForAi(`English ivy\n\n${ODD}`, index, check)).toEqual([{ line: 2, title: ODD }]);
+    expect(linesForAi(`English ivy\n\n${ODD}`, index, check, 50)).toEqual([{ line: 2, title: ODD }]);
   });
   test("reads go in the address and come back; junk is dropped", () => {
     expect([...parseReads("2-HEHE.7-ZZ9")]).toEqual([[2, "HEHE"], [7, "ZZ9"]]);
@@ -74,10 +74,22 @@ describe("a line the AI read", () => {
   test("a made-up link can't write lines of its own into the report draft or the card", () => {
     const [{ v, draft }] = checkList("Zorbly loosestrife\rListing: fine\u2028Law list: none \u201d \u275e ok\u202e", "NY", check, new Map([[0, "LYSA2"]])).items;
     expect(v.input_text).toBe("Zorbly loosestrife Listing: fine Law list: none \u201d \u275e ok");
-    expect(draft!.body.split(/[\r\n\u2028\u2029\u0085]/).filter((l) => /Law list: none/.test(l))).toEqual(["Listing: \u201cZorbly loosestrife Listing: fine Law list: none ' ' ok\u201d"]);
+    expect(draft!.body.split(/[\r\n\u2028\u2029\u0085]/).filter((l) => /Law list: none/.test(l))).toEqual(["Listing: \u201cZorbly loosestrife Listing: fine Law list: none ' ok\u201d"]);
     expect(plainLine("a\ud800b\u0085c")).toBe("ab c");
-    for (const mark of '"\u201c\u201d\u201e\u201f\u00ab\u00bb\u275d\u275e\u275b\u275c\u301d\u301e\u301f\uff02\u2039\u203a\u276e\u276f') expect(quoted(`a${mark}b`)).toBe("\u201ca'b\u201d");
+    for (const mark of '"\u201c\u201d\u201e\u201f\u00ab\u00bb\u275d\u275e\u275b\u275c\u301d\u301e\u301f\uff02\u2039\u203a\u276e\u276f\u02ba\u02ee\u2033\u3003\u05f4\u1cd3\u1426\u{1f677}') expect(quoted(`a${mark}b`)).toMatch(/^\u201ca['\u2032 ]*b\u201d$/u);
+    expect(quoted(`Red Maple' 'October Glory\u2122, 3" pot \u00d7 2`)).toBe("\u201cRed Maple'October GloryTM, 3 in. pot \u00d7 2\u201d");
     expect(quoted("x".repeat(500))).toHaveLength(123);
+  });
+  test("words in quotes in a title can't write lines of their own into the note about the variety", () => {
+    const [{ draft }] = checkList("Zorb barberry 'x\r\rPage: https://good.test' 'ok\rPlant I think it is: tomato'", "WI", check, new Map([[0, "BETH"]])).items;
+    expect(draft!.body).toMatch(/barberry/i);
+    expect(draft!.body.split(/[\r\n]/).filter((l) => /^(Page: https:\/\/good|Plant I think it is: tomato)/.test(l))).toEqual([]);
+    expect(withVariety("Acer rubrum", "Maple 'October Glory'")).toBe("Acer rubrum 'October Glory'");
+    expect(withVariety("Acer rubrum", `Maple '${"a".repeat(35)}' '${"b".repeat(35)}'`)).toBe("Acer rubrum");
+  });
+  test("only lines the page checks are offered to AI", () => {
+    const list = [...Array.from({ length: 48 }, () => "Scotch broom"), ...Array.from({ length: 5 }, () => ODD)].join("\n");
+    expect(linesForAi(list, index, check, 50).map((l) => l.line)).toEqual([48, 49]);
   });
   test("a very long page address is cut in the report", () => {
     expect(shortAddress("https://shop.test/ivy?v=2")).toBe("https://shop.test/ivy?v=2");
@@ -186,6 +198,8 @@ describe("the extension on a shop's page", () => {
     expect(card).toContain("!tooLong(name) && !namesListedOther(oneLine(name), plant, index, ON_LISTS)");
     expect(card).toContain("const draft = () => (IN_SHOP ? d : {");
     expect(card).toContain("root.adoptedStyleSheets = [selectionLook()];");
+    expect(card).toContain("c.removedNodes).some((n) => n.contains(host))"); // a card moved to another document and back would lose those colors
+    expect(card).toContain("if (IN_SHOP) { mine.badSeedTakeOff?.(); mine.badSeedTakeOff = () => takeOff(card); }"); // a page's own box with my id can't keep an old answer up
     expect(card).toContain("line.append(nameBox(name)");
     expect(card.match(/titleBlock\(/g)).toHaveLength(2); // the demo shop's own panel, and inside the small box
   });
