@@ -1,0 +1,808 @@
+{
+ "set_sha256": "9c46521f7d6876e9153f6fd62cd8c9c1d3e671167bf5039eaaa27f2f7b6a53b8",
+ "reader_commit": "80aebe32969397f0a69606aa10bee09fe2c0182f",
+ "run_started_at_utc": "2026-12-25T16:31:33.327Z",
+ "tries": [
+  {
+   "reader_commit": "80aebe32969397f0a69606aa10bee09fe2c0182f",
+   "at_utc": "2026-12-25T16:31:33.327Z"
+  }
+ ],
+ "scored_at_commit": "fc5deda2562dba65e5320b6f44ab0eabfbc29f24",
+ "sealed_titles_found_in_the_readers_code_or_docs": 0,
+ "goods_note": "In goods the right answer is cant_tell.",
+ "readers": {
+  "paste_box": {
+   "plants": {
+    "right": 68,
+    "variety": 1,
+    "wrong": 0,
+    "cant_tell": 131,
+    "total": 200,
+    "of_wrong": {
+     "genus_only": 0,
+     "not_in_the_usda_list": 0
+    },
+    "range_95_by_title": {
+     "right": [
+      0.2779,
+      0.4081
+     ],
+     "variety": [
+      0.0009,
+      0.0278
+     ],
+     "wrong": [
+      0,
+      0.0188
+     ],
+     "cant_tell": [
+      0.5868,
+      0.7174
+     ]
+    },
+    "range_95_by_shop": {
+     "right": [
+      0.1793,
+      0.5498
+     ],
+     "variety": [
+      0,
+      0.0128
+     ],
+     "wrong": [
+      0,
+      0
+     ],
+     "cant_tell": [
+      0.4502,
+      0.8109
+     ]
+    }
+   },
+   "listed": {
+    "right": 31,
+    "variety": 1,
+    "wrong": 0,
+    "cant_tell": 68,
+    "total": 100,
+    "of_wrong": {
+     "genus_only": 0,
+     "not_in_the_usda_list": 0
+    },
+    "range_95_by_title": {
+     "right": [
+      0.2278,
+      0.4063
+     ],
+     "variety": [
+      0.0018,
+      0.0545
+     ],
+     "wrong": [
+      0,
+      0.037
+     ],
+     "cant_tell": [
+      0.5834,
+      0.7633
+     ]
+    },
+    "range_95_by_shop": {
+     "right": [
+      0.1356,
+      0.6379
+     ],
+     "variety": [
+      0,
+      0.0225
+     ],
+     "wrong": [
+      0,
+      0
+     ],
+     "cant_tell": [
+      0.3636,
+      0.8443
+     ]
+    }
+   },
+   "not_listed": {
+    "right": 37,
+    "variety": 0,
+    "wrong": 0,
+    "cant_tell": 63,
+    "total": 100,
+    "of_wrong": {
+     "genus_only": 0,
+     "not_in_the_usda_list": 0
+    },
+    "range_95_by_title": {
+     "right": [
+      0.2818,
+      0.4678
+     ],
+     "variety": [
+      0,
+      0.037
+     ],
+     "wrong": [
+      0,
+      0.037
+     ],
+     "cant_tell": [
+      0.5322,
+      0.7182
+     ]
+    },
+    "range_95_by_shop": {
+     "right": [
+      0.2062,
+      0.55
+     ],
+     "variety": [
+      0,
+      0
+     ],
+     "wrong": [
+      0,
+      0
+     ],
+     "cant_tell": [
+      0.4505,
+      0.7938
+     ]
+    }
+   },
+   "goods": {
+    "right": 0,
+    "variety": 0,
+    "wrong": 0,
+    "cant_tell": 30,
+    "total": 30,
+    "of_wrong": {
+     "genus_only": 0,
+     "not_in_the_usda_list": 0
+    },
+    "range_95_by_title": {
+     "right": [
+      0,
+      0.1135
+     ],
+     "variety": [
+      0,
+      0.1135
+     ],
+     "wrong": [
+      0,
+      0.1135
+     ],
+     "cant_tell": [
+      0.8865,
+      1
+     ]
+    },
+    "range_95_by_shop": {
+     "right": [
+      0,
+      0
+     ],
+     "variety": [
+      0,
+      0
+     ],
+     "wrong": [
+      0,
+      0
+     ],
+     "cant_tell": [
+      1,
+      1
+     ]
+    }
+   },
+   "plants_never_run_by_my_readers": {
+    "right": 26,
+    "variety": 1,
+    "wrong": 0,
+    "cant_tell": 54,
+    "total": 81,
+    "of_wrong": {
+     "genus_only": 0,
+     "not_in_the_usda_list": 0
+    },
+    "range_95_by_title": {
+     "right": [
+      0.2294,
+      0.4288
+     ],
+     "variety": [
+      0.0022,
+      0.0667
+     ],
+     "wrong": [
+      0,
+      0.0453
+     ],
+     "cant_tell": [
+      0.5585,
+      0.7597
+     ]
+    },
+    "range_95_by_shop": {
+     "right": [
+      0.2039,
+      0.5577
+     ],
+     "variety": [
+      0,
+      0.0319
+     ],
+     "wrong": [
+      0,
+      0
+     ],
+     "cant_tell": [
+      0.4419,
+      0.7705
+     ]
+    }
+   },
+   "plants_without_the_scientific_name_in_the_title": {
+    "right": 46,
+    "variety": 1,
+    "wrong": 0,
+    "cant_tell": 127,
+    "total": 174,
+    "of_wrong": {
+     "genus_only": 0,
+     "not_in_the_usda_list": 0
+    },
+    "range_95_by_title": {
+     "right": [
+      0.2044,
+      0.3345
+     ],
+     "variety": [
+      0.001,
+      0.0318
+     ],
+     "wrong": [
+      0,
+      0.0216
+     ],
+     "cant_tell": [
+      0.6595,
+      0.7904
+     ]
+    },
+    "range_95_by_shop": {
+     "right": [
+      0.1294,
+      0.4626
+     ],
+     "variety": [
+      0,
+      0.0139
+     ],
+     "wrong": [
+      0,
+      0
+     ],
+     "cant_tell": [
+      0.536,
+      0.8583
+     ]
+    }
+   },
+   "app_verdict_listed": {
+    "right": 30,
+    "variety": 0,
+    "wrong": 0,
+    "cant_tell": 52,
+    "total": 82,
+    "of_wrong": {
+     "genus_only": 0,
+     "not_in_the_usda_list": 0
+    },
+    "range_95_by_title": {
+     "right": [
+      0.2698,
+      0.4739
+     ],
+     "variety": [
+      0,
+      0.0448
+     ],
+     "wrong": [
+      0,
+      0.0448
+     ],
+     "cant_tell": [
+      0.5261,
+      0.7302
+     ]
+    },
+    "range_95_by_shop": {
+     "right": [
+      0.1928,
+      0.6279
+     ],
+     "variety": [
+      0,
+      0
+     ],
+     "wrong": [
+      0,
+      0
+     ],
+     "cant_tell": [
+      0.3721,
+      0.8072
+     ]
+    }
+   },
+   "app_verdict_not_listed": {
+    "right": 38,
+    "variety": 1,
+    "wrong": 0,
+    "cant_tell": 79,
+    "total": 118,
+    "of_wrong": {
+     "genus_only": 0,
+     "not_in_the_usda_list": 0
+    },
+    "range_95_by_title": {
+     "right": [
+      0.2445,
+      0.4108
+     ],
+     "variety": [
+      0.0015,
+      0.0464
+     ],
+     "wrong": [
+      0,
+      0.0315
+     ],
+     "cant_tell": [
+      0.5805,
+      0.7478
+     ]
+    },
+    "range_95_by_shop": {
+     "right": [
+      0.1642,
+      0.5319
+     ],
+     "variety": [
+      0,
+      0.0197
+     ],
+     "wrong": [
+      0,
+      0
+     ],
+     "cant_tell": [
+      0.4679,
+      0.8198
+     ]
+    }
+   },
+   "asked_which_plant": 0,
+   "split_into_several_plants": 41,
+   "misses": {
+    "other": {
+     "variety": 1,
+     "wrong": 0,
+     "cant_tell": 102
+    },
+    "clear_name_with_other_words_around_it": {
+     "variety": 0,
+     "wrong": 0,
+     "cant_tell": 24
+    },
+    "everyday_name_shared_by_several_plants": {
+     "variety": 0,
+     "wrong": 0,
+     "cant_tell": 5
+    }
+   }
+  },
+  "extension_title_only": {
+   "plants": {
+    "right": 51,
+    "variety": 1,
+    "wrong": 0,
+    "cant_tell": 148,
+    "total": 200,
+    "of_wrong": {
+     "genus_only": 0,
+     "not_in_the_usda_list": 0
+    },
+    "range_95_by_title": {
+     "right": [
+      0.1996,
+      0.3196
+     ],
+     "variety": [
+      0.0009,
+      0.0278
+     ],
+     "wrong": [
+      0,
+      0.0188
+     ],
+     "cant_tell": [
+      0.6751,
+      0.7959
+     ]
+    },
+    "range_95_by_shop": {
+     "right": [
+      0.1475,
+      0.3842
+     ],
+     "variety": [
+      0,
+      0.0128
+     ],
+     "wrong": [
+      0,
+      0
+     ],
+     "cant_tell": [
+      0.6158,
+      0.8428
+     ]
+    }
+   },
+   "listed": {
+    "right": 31,
+    "variety": 1,
+    "wrong": 0,
+    "cant_tell": 68,
+    "total": 100,
+    "of_wrong": {
+     "genus_only": 0,
+     "not_in_the_usda_list": 0
+    },
+    "range_95_by_title": {
+     "right": [
+      0.2278,
+      0.4063
+     ],
+     "variety": [
+      0.0018,
+      0.0545
+     ],
+     "wrong": [
+      0,
+      0.037
+     ],
+     "cant_tell": [
+      0.5834,
+      0.7633
+     ]
+    },
+    "range_95_by_shop": {
+     "right": [
+      0.144,
+      0.6087
+     ],
+     "variety": [
+      0,
+      0.0225
+     ],
+     "wrong": [
+      0,
+      0
+     ],
+     "cant_tell": [
+      0.3913,
+      0.8361
+     ]
+    }
+   },
+   "not_listed": {
+    "right": 20,
+    "variety": 0,
+    "wrong": 0,
+    "cant_tell": 80,
+    "total": 100,
+    "of_wrong": {
+     "genus_only": 0,
+     "not_in_the_usda_list": 0
+    },
+    "range_95_by_title": {
+     "right": [
+      0.1334,
+      0.2888
+     ],
+     "variety": [
+      0,
+      0.037
+     ],
+     "wrong": [
+      0,
+      0.037
+     ],
+     "cant_tell": [
+      0.7112,
+      0.8666
+     ]
+    },
+    "range_95_by_shop": {
+     "right": [
+      0.13,
+      0.2667
+     ],
+     "variety": [
+      0,
+      0
+     ],
+     "wrong": [
+      0,
+      0
+     ],
+     "cant_tell": [
+      0.7333,
+      0.87
+     ]
+    }
+   },
+   "goods": {
+    "right": 0,
+    "variety": 0,
+    "wrong": 0,
+    "cant_tell": 30,
+    "total": 30,
+    "of_wrong": {
+     "genus_only": 0,
+     "not_in_the_usda_list": 0
+    },
+    "range_95_by_title": {
+     "right": [
+      0,
+      0.1135
+     ],
+     "variety": [
+      0,
+      0.1135
+     ],
+     "wrong": [
+      0,
+      0.1135
+     ],
+     "cant_tell": [
+      0.8865,
+      1
+     ]
+    },
+    "range_95_by_shop": {
+     "right": [
+      0,
+      0
+     ],
+     "variety": [
+      0,
+      0
+     ],
+     "wrong": [
+      0,
+      0
+     ],
+     "cant_tell": [
+      1,
+      1
+     ]
+    }
+   },
+   "plants_never_run_by_my_readers": {
+    "right": 19,
+    "variety": 1,
+    "wrong": 0,
+    "cant_tell": 61,
+    "total": 81,
+    "of_wrong": {
+     "genus_only": 0,
+     "not_in_the_usda_list": 0
+    },
+    "range_95_by_title": {
+     "right": [
+      0.1556,
+      0.3375
+     ],
+     "variety": [
+      0.0022,
+      0.0667
+     ],
+     "wrong": [
+      0,
+      0.0453
+     ],
+     "cant_tell": [
+      0.6492,
+      0.8341
+     ]
+    },
+    "range_95_by_shop": {
+     "right": [
+      0.1412,
+      0.4085
+     ],
+     "variety": [
+      0,
+      0.0319
+     ],
+     "wrong": [
+      0,
+      0
+     ],
+     "cant_tell": [
+      0.5909,
+      0.8352
+     ]
+    }
+   },
+   "plants_without_the_scientific_name_in_the_title": {
+    "right": 38,
+    "variety": 1,
+    "wrong": 0,
+    "cant_tell": 135,
+    "total": 174,
+    "of_wrong": {
+     "genus_only": 0,
+     "not_in_the_usda_list": 0
+    },
+    "range_95_by_title": {
+     "right": [
+      0.1634,
+      0.2855
+     ],
+     "variety": [
+      0.001,
+      0.0318
+     ],
+     "wrong": [
+      0,
+      0.0216
+     ],
+     "cant_tell": [
+      0.7083,
+      0.8315
+     ]
+    },
+    "range_95_by_shop": {
+     "right": [
+      0.1197,
+      0.3514
+     ],
+     "variety": [
+      0,
+      0.0139
+     ],
+     "wrong": [
+      0,
+      0
+     ],
+     "cant_tell": [
+      0.6486,
+      0.8675
+     ]
+    }
+   },
+   "app_verdict_listed": {
+    "right": 31,
+    "variety": 0,
+    "wrong": 0,
+    "cant_tell": 51,
+    "total": 82,
+    "of_wrong": {
+     "genus_only": 0,
+     "not_in_the_usda_list": 0
+    },
+    "range_95_by_title": {
+     "right": [
+      0.2808,
+      0.4862
+     ],
+     "variety": [
+      0,
+      0.0448
+     ],
+     "wrong": [
+      0,
+      0.0448
+     ],
+     "cant_tell": [
+      0.5138,
+      0.7192
+     ]
+    },
+    "range_95_by_shop": {
+     "right": [
+      0.2174,
+      0.6279
+     ],
+     "variety": [
+      0,
+      0
+     ],
+     "wrong": [
+      0,
+      0
+     ],
+     "cant_tell": [
+      0.3721,
+      0.7833
+     ]
+    }
+   },
+   "app_verdict_not_listed": {
+    "right": 20,
+    "variety": 1,
+    "wrong": 0,
+    "cant_tell": 97,
+    "total": 118,
+    "of_wrong": {
+     "genus_only": 0,
+     "not_in_the_usda_list": 0
+    },
+    "range_95_by_title": {
+     "right": [
+      0.1125,
+      0.2473
+     ],
+     "variety": [
+      0.0015,
+      0.0464
+     ],
+     "wrong": [
+      0,
+      0.0315
+     ],
+     "cant_tell": [
+      0.7432,
+      0.8806
+     ]
+    },
+    "range_95_by_shop": {
+     "right": [
+      0.0976,
+      0.2574
+     ],
+     "variety": [
+      0,
+      0.0197
+     ],
+     "wrong": [
+      0,
+      0
+     ],
+     "cant_tell": [
+      0.7423,
+      0.8871
+     ]
+    }
+   },
+   "misses": {
+    "other": {
+     "variety": 1,
+     "wrong": 0,
+     "cant_tell": 102
+    },
+    "clear_name_with_other_words_around_it": {
+     "variety": 0,
+     "wrong": 0,
+     "cant_tell": 41
+    },
+    "everyday_name_shared_by_several_plants": {
+     "variety": 0,
+     "wrong": 0,
+     "cant_tell": 5
+    }
+   }
+  }
+ }
+}
