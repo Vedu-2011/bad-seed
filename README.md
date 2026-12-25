@@ -143,7 +143,7 @@ To load the extension from source, run `npm run ext:build`, open `chrome://exten
 </details>
 
 ## Built with
-TypeScript, Next.js 16, React 19, Zod, esbuild, Vitest, a Manifest V3 Chrome extension, Python for the data and audit scripts, and Vercel.
+TypeScript, Next.js 16, React 19, Zod, GSAP, Lenis, three.js, esbuild, Vitest, a Manifest V3 Chrome extension, Python for the data and audit scripts, and Vercel.
 
 **How AI helped:** I designed the app, chose the rules and checked the results. Claude Code wrote most of the code from my plans.
 OpenAI Codex wrote some of the data scripts and tests and reviewed changes. No AI runs in the app or the extension: plain code makes every match and every verdict.

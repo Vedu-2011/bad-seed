@@ -4,7 +4,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import Method from "@/app/method/page";
 import { ScoreRanges } from "@/components/method/ScoreRanges";
+import { todayISO } from "@/lib/dates";
 import { countRow, SCORES } from "@/lib/scores";
+// @ts-expect-error a plain Node script with no types
+import { californiaCount } from "../scripts/california-count.mjs";
 // @ts-expect-error a plain Node script with no types
 import { build, devpostTables, OUT, share, wilson } from "../scripts/score-ranges.mjs";
 
@@ -57,24 +60,56 @@ describe("the score file", () => {
 describe("the write-up", () => {
   it.each(Object.entries(devpostTables() as Record<string, string>))("holds the script's %s table word for word", (_, table) => expect(read("docs/story/DEVPOST.md")).toContain(table));
 
-  it("prints the same counts and ranges in its sentences", () => {
-    const real = row("real100-box"), box = row("fresh200-box"), claude = row("fresh200-claude"), open = countRow("audit-open");
-    const range = (v: { whole: { range_95: [number, number] } }) => `${v.whole.range_95[0]} to ${v.whole.range_95[1]}%`;
-    for (const line of [
-      `named a plant on ${real.coverage.whole.pct}% of them and was right on ${real.right_of_all.whole.pct}% (95% range ${range(real.right_of_all)})`,
-      `the paste box got ${box.right} right (${box.right_of_all.whole.pct}%, range ${range(box.right_of_all)})`,
-      `plain Claude got ${claude.right} right (${claude.right_of_all.whole.pct}%, range ${range(claude.right_of_all)})`,
-      `Of the ${open.rate.of} listings that name a regulated plant, ${open.rate.count} didn't rule out`,
-      `(${open.rate.pct}%, 95% range ${open.rate.range_95[0]} to ${open.rate.range_95[1]}%)`,
-    ]) expect(devpost).toContain(line);
-    for (const [id, who] of [["fresh200-box", "the paste box's range on the 200 titles below"], ["fresh200-newer-box", "the newer version's"]]) {
-      const r = row(id), [low, high] = r.right_range_by_shop!;
-      expect(devpost).toContain(`${who} goes from ${range(r.right_of_all)} to ${low} to ${high}%`);
+  it("shows the weak score beside plain Claude's, with sizes and ranges", () => {
+    const rowsShown = read("docs/story/DEVPOST.md").split("\n").filter((l) => l.startsWith("| "));
+    for (const [id, who] of [["fresh200-box", "**Bad Seed's paste box** on 200"], ["fresh200-claude", "**Plain Claude** on the same 200"], ["fresh200-newer-box", "newer paste box on the same 200"], ["real100-box", "paste box on 100 earlier real titles"]]) {
+      const r = row(id), [low, high] = r.right_of_all.whole.range_95, line = rowsShown.find((l) => l.includes(who));
+      expect(line, id).toContain(`| ${r.right} right, ${r.variety ? `${r.variety} wrong variety, ` : ""}${r.wrong} wrong, ${r.cant_tell} "Can't tell" | ${r.right_of_all.whole.pct}% right (${low} to ${high}) |`);
     }
-    for (const id of ["set1-box", "set1-audit", "set1-exact"]) expect(devpost, id).toContain(range(row(id).right_of_all));
-    const goods = (id: string) => SCORES.cant_tell.find((r) => r.id === id)!.right;
-    expect(devpost).toContain(`on all ${goods("goods-box").of} (95% range ${range(goods("goods-box"))}), and Claude did on ${goods("goods-claude").count} (${range(goods("goods-claude"))})`);
-    expect(goods("goods-box").count).toBe(goods("goods-box").of);
+    for (const [id, who] of [["audit-open", "Shop pages naming a regulated plant"], ["state-MN", "Minnesota's listed plants"], ["state-CA", "California's listed plants"]]) {
+      const { rate } = countRow(id), line = rowsShown.find((l) => l.includes(who));
+      expect(line, id).toContain(`| ${rate.count} of ${rate.of} | ${rate.pct.toFixed(1)}% (${rate.range_95[0].toFixed(1)} to ${rate.range_95[1].toFixed(1)}) |`);
+    }
+    // The first result a reader meets is the weak one.
+    expect(rowsShown[1]).toContain("**Bad Seed's paste box** on 200");
+  });
+
+  it("keeps each caveat beside the number that needs it", () => {
+    const soldOut = countRow("audit-sold-out").rate, seen = row("fresh200-newer-box").n - row("fresh81-newer-box").n;
+    const stats = json("data/research/stats.json"), mn = stats.states.find((s: { state: string }) => s.state === "MN");
+    for (const line of [
+      `at ${countRow("audit-shops").rate.of} shops I picked; ${soldOut.count} of the ${soldOut.of} pages were sold out that day`,
+      `out of ${stats.sellers_checked} sellers I checked (${mn.plants_counted_by_kind["Specially regulated"]} of them can still be sold, with extra rules)`,
+      `all ${countRow("state-CA").rate.count} sold as seed, and I couldn't settle whether the sales rule covers seed`,
+      "an AI wrote the answer key",
+      `had already run on ${seen} of the ${row("fresh200-box").n} titles`,
+      "Code made the answer key from the scientific name each shop prints, and no botanist checked it",
+      "being listed doesn't always mean a plant is banned",
+      "None of this means a seller broke a law",
+      "I haven't measured whether it changes what people buy",
+    ]) expect(devpost).toContain(line);
+  });
+
+  it("has the list and plant counts the app's own data gives", () => {
+    const entries = json("public-data/live/bundle.json").entries as { state: string; list_name: string; legal_effect: string; sale_quote?: string | null }[];
+    const places = new Set(entries.map((e) => e.state).filter((s) => s !== "US")), lists = new Set(entries.map((e) => `${e.state}|${e.list_name}`));
+    const quoted = new Set(entries.filter((e) => e.legal_effect === "sale_ban" && e.sale_quote).map((e) => e.state));
+    expect(devpost).toContain(`${lists.size} lists, ${entries.length.toLocaleString("en-US")} rows: the federal noxious weed list and lists for ${places.size - 1} states and Washington, D.C.`);
+    expect(places.has("DC")).toBe(true);
+    expect(devpost).toContain(`The README links all ${lists.size} lists`);
+    expect(devpost).toContain(`which is ${quoted.size} states so far`);
+    const california = californiaCount(entries, json("public-data/live/lists.json"), todayISO()), listed = california.headline;
+    expect(new Set(entries.filter((e) => e.state === "CA" || e.state === "US").map((e) => `${e.state}|${e.list_name}`)).size).toBe(4);
+    expect(devpost).toContain(`The ${listed} in my tagline counts California plants on four lists`);
+    expect(devpost).toContain(`${california.law} of them are on a law list, but the other ${california.advice} have no line of their own on one`);
+    expect(read("docs/story/DEVPOST-FIELDS.md")).toContain(`**Tagline:** ${listed} plants are listed noxious or invasive in California.`);
+  });
+
+  it("fits in 12,000 characters, has no long dashes, and keeps the reason line", () => {
+    const text = read("docs/story/DEVPOST.md");
+    expect(text.length).toBeLessThan(12_000);
+    expect(text).not.toMatch(/[\u2013\u2014]/);
+    expect(text).toContain("\nI built Bad Seed because people shouldn't have to know their state's weed law just to buy a plant.\n");
   });
 });
 
@@ -115,6 +150,20 @@ describe("/method", () => {
     expect(page).toContain(`had already run on ${row("fresh200-newer-box").n - row("fresh81-newer-box").n} of the 200 titles`);
     const speed = json("public/benchmark/fresh-200-speed.json").plain_claude;
     expect(page).toContain(`about ${Math.round(speed.seconds_per_title.middle)} second a title (the middle of ${speed.titles}) and cost about ${(speed.usd_per_title * 100).toFixed(2)} cents each`);
+  });
+
+  it("keeps the ranges that used to be in the write-up", () => {
+    const row_ = (id: string) => tableRows.filter((l) => l.startsWith(`${row(id).reader} ${row(id).right} right, `));
+    for (const id of ["set1-box", "set1-audit", "set1-exact"]) {
+      const [low, high] = row(id).right_of_all.whole.range_95;
+      expect(row_(id).some((l) => l.includes(`${row(id).right_of_all.whole.pct}% ${low}–${high}`)), id).toBe(true);
+    }
+    const goods = (id: string) => SCORES.cant_tell.find((r) => r.id === id)!;
+    expect(goods("goods-box").right.count).toBe(goods("goods-box").right.of);
+    for (const id of ["goods-box", "goods-claude"]) {
+      const g = goods(id), [low, high] = g.right.whole.range_95;
+      expect(tableRows, id).toContain(`${g.reader} ${g.right.count} of ${g.right.of} ${g.right.whole.pct}% ${low}–${high}`);
+    }
   });
 
   it("says how the shop check got from every listing down to the pages it counts", () => {

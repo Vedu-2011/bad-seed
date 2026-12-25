@@ -201,7 +201,7 @@ const tenth = (s) => `${s.pct.toFixed(1)}% (${s.range_95[0].toFixed(1)} to ${s.r
 export function devpostTables(all = build()) {
   const readers = new Map(all.titles.flatMap((t) => t.rows).map((r) => [r.id, r])), counts = new Map([...all.audit, ...all.states].map((r) => [r.id, r]));
   const size = { real200: readers.get("fresh200-box").n, real100: readers.get("real100-box").n };
-  const said = (r) => `${r.right} right, ${r.variety ? `${r.variety} right plant but wrong variety, ` : ""}${r.wrong} wrong, ${r.cant_tell} "Can't tell"`;
+  const said = (r) => `${r.right} right, ${r.variety ? `${r.variety} wrong variety, ` : ""}${r.wrong} wrong, ${r.cant_tell} "Can't tell"`;
   const reader = (id, what) => { const r = readers.get(id); return [what, said(r), `${r.right_of_all.whole.pct}% right (${r.right_of_all.whole.range_95[0]} to ${r.right_of_all.whole.range_95[1]})`]; };
   const count = (id, what) => { const { rate } = counts.get(id); return [what, `${rate.count} of ${rate.of}`, tenth(rate)]; };
   const soldOut = counts.get("audit-sold-out").rate, shops = counts.get("audit-shops").rate.of;
@@ -211,9 +211,9 @@ export function devpostTables(all = build()) {
     reader("fresh200-claude", `**Plain Claude** on the same ${size.real200}`),
     reader("fresh200-newer-box", `Bad Seed's newer paste box on the same ${size.real200}`),
     reader("real100-box", `Bad Seed's paste box on ${size.real100} earlier real titles (an AI wrote the answer key)`),
-    count("audit-open", `Pages at ${shops} shops I picked that name a regulated plant and leave open a state where selling it is banned (${soldOut.count} of the ${soldOut.of} were sold out that day)`),
-    count("state-MN", `Minnesota's listed plants I found for sale with shipping there, at ${states.sellers_checked} sellers (${stillLegal} of them can still be sold, with extra rules)`),
-    count("state-CA", `California's listed plants I found the same way (all sold as seed, and I couldn't settle whether the sales rule covers seed)`),
+    count("audit-open", `Shop pages naming a regulated plant that leave open a state with a sale ban in force (at ${shops} shops I picked; ${soldOut.count} of the ${soldOut.of} pages were sold out that day)`),
+    count("state-MN", `Minnesota's listed plants I found for sale with shipping there, out of ${states.sellers_checked} sellers I checked (${stillLegal} of them can still be sold, with extra rules)`),
+    count("state-CA", `California's listed plants I found the same way (all ${counts.get("state-CA").rate.count} sold as seed, and I couldn't settle whether the sales rule covers seed)`),
   ];
   return { results: ["| What I measured | Result | Percent (95% range) |", "|---|---|---|", ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n") };
 }
