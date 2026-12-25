@@ -42,9 +42,9 @@
   ]
  },
  "outcomes": {
-  "blocked": 7,
+  "blocked": 9,
   "hit": 11,
-  "no_state_list": 148,
+  "no_state_list": 146,
   "not_banned": 7,
   "shop_wont_sell": 19
  },
@@ -56,22 +56,22 @@
   "scientific name not on the page": 84
  },
  "ceiling_if_every_unclear_one_is_a_hit": {
-  "hits": 159,
+  "hits": 157,
   "listings": 192,
-  "rate_pct": 82.8,
+  "rate_pct": 81.8,
   "wilson_95": [
-   76.8,
-   87.5
+   75.7,
+   86.6
   ]
  },
  "pages_with_a_state_list": {
   "this_check": {
    "hits": 11,
-   "listings": 25,
-   "rate_pct": 44.0,
+   "listings": 27,
+   "rate_pct": 40.7,
    "wilson_95": [
-    26.7,
-    62.9
+    24.5,
+    59.3
    ]
   },
   "first_check": {
@@ -231,6 +231,6 @@
   "same_on_hit_or_not": 71,
   "first_reader_hits": 11,
   "second_reader_hits": 11,
-  "outcomes_changed_after_the_second_read": 0
+  "outcomes_changed_after_the_second_read": 2
  }
 }

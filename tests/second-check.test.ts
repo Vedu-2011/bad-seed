@@ -6,6 +6,8 @@ const read = (p: string) => fs.readFileSync(p, "utf8");
 const [head, ...lines] = read("public/data/audit-second-check.csv").trim().split("\n").map((l) => l.split(","));
 const rows = lines.map((l) => Object.fromEntries(head!.map((k, i) => [k, l[i]])));
 
+const result = JSON.parse(read("docs/impact/audit-300/result.json"));
+
 describe("the second listing check on /audit", () => {
   it("publishes the same files the script reads and writes", () => {
     expect(read("public/data/audit-second-check.csv")).toBe(read("docs/impact/audit-300/listings.csv"));
@@ -26,7 +28,18 @@ describe("the second listing check on /audit", () => {
   });
   it("names no shop and links to none", () => {
     expect(read("public/data/audit-second-check.csv")).not.toMatch(/http|www\.|\.com|@/);
+    for (const l of lines) expect(l).toHaveLength(head!.length); // no field holds a comma, so split(",") is safe
     for (const r of rows) expect(r.seller).toMatch(/^Seller \d\d$/);
+  });
+  it("keeps the typed sentences true: two California seed listings, and no open federal one", () => {
+    expect(result.california_page_rule.this_check.hits).toBe(2);
+    expect(result.federal).toEqual({ listings: 2, hits: 0, cannot_tell: 1 });
+    expect(rows.filter((r) => r.seller === "Seller 10" && r.outcome === "hit")).toHaveLength(1);
+    expect(rows.filter((r) => r.ban_states === "VT")).toHaveLength(1);
+  });
+  it("does not call the count a minimum, and puts the wider shop range in plain sight", () => {
+    expect(SECOND.limits.join(" ")).not.toMatch(/fewest|at least/);
+    expect(SECOND.byShop).toContain(result.ranges_95.redraw_sellers.join("% to "));
   });
   it("says no person has checked it, and that the readers differ on California", () => {
     expect(SECOND.checked).toContain("No person has checked them");
