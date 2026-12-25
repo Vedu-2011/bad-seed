@@ -61,6 +61,18 @@ describe("words that say it is another plant", () => {
   });
 });
 
+describe("a colour name that belongs to another plant", () => {
+  it.each([["Pink Baby's Breath", "Gypsophila paniculata", "Talinum paniculatum"], ["Yellow Nut-grass", "Cyperus rotundus", "Cyperus esculentus"], ["White Crown Vetch", "Securigera varia", "Securigera globosa"]])("%s asks which of the two it is", (title, one, two) => {
+    const { usda_symbol, candidates } = matchName(title, site);
+    expect(usda_symbol).toBeNull();
+    expect((candidates ?? []).map((c) => site.bySymbol.get(c)?.accepted_name)).toEqual(expect.arrayContaining([one, two]));
+  });
+});
+
+it("the extension doesn't call it a white one of the listed plant either", () => {
+  for (const title of ["White Crown Vetch", "White Crown-Vetch"]) expect(onPage(title), title).toBe("");
+});
+
 describe("goods sold by weight", () => {
   it("dried herbs are not a plant for sale, seeds by the pound are", () => {
     expect(pasted("Catnip Bulk 1 lb")).toEqual([""]);
@@ -85,6 +97,6 @@ describe("a farm crop of the same species as a listed weed", () => {
   it("a row that names the kind itself still counts", () => expect(verdict("Sorghum Sudan Grass Seed", "MD").rung).toBe("ADV"));
   it("Illinois lists only the perennial sorghums: Johnsongrass is one, the grain is not", () => {
     expect(verdict("Grain Sorghum Milo Seeds", "IL").rung).toBe("VAR");
-    expect(verdict("Johnsongrass", "IL").rung).toBe("LAW");
+    expect(verdict("Johnson Grass", "IL").rung).toBe("LAW");
   });
 });

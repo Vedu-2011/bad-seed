@@ -102,7 +102,7 @@ describe("a title that could be another plant, or no plant, stays Can't tell", (
   // A colour or a place in front of a listed plant's name. The old answer was right, and a looser name must not hide it.
   it.each([
     ["White Pampas Grass", "Cortaderia selloana"], ["Purple Nut Grass", "Cyperus rotundus"], ["Red Natal Grass", "Melinis repens"], ["White Arum Lily", "Zantedeschia aethiopica"],
-    ["Pink Baby's Breath", "Gypsophila paniculata"], ["Red Strawberry Guava", "Psidium cattleianum"], ["White Crown Vetch", "Securigera varia"],
+    ["Red Strawberry Guava", "Psidium cattleianum"],
     ["Dwarf Japanese Knotweed", "Polygonum cuspidatum"],
   ])("%s is still %s", (title, name) => {
     expect(matchName(title, before).proposed_name).toBe(name);

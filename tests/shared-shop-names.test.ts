@@ -84,7 +84,7 @@ describe("seed packets", () => {
   });
 
   it("doesn't take a tree tomato for a tomato", () => {
-    expect(onSite("Tomato Seeds, Tree").usda_symbol).toBeNull();
+    expect(onSite("Tomato Seeds, Tree").proposed_name).toBe("Solanum betaceum");
     expect(onPage("Tomato Seeds, Tree")?.usda_symbol ?? null).toBeNull();
   });
 

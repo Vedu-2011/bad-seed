@@ -408,7 +408,11 @@ function readName(input: string, index: NameIndex, opts: ReadOptions): NameMatch
   if (named?.usda_symbol) return { ...named, input_text: input };
   // "Canary date palm" is a plant of its own, not a "Canary" variety of the date palm.
   const typed = input.trim().split(/\s+/);
-  if (opts.shop !== false && plain.match?.variety_text && anotherPlant([typed, trimShopWords(typed)], plain.match, index)) return shopTitle(input, index) ?? notFound(input);
+  if (opts.shop !== false && plain.match?.variety_text && anotherPlant([typed, trimShopWords(typed)], plain.match, index)) {
+    // "Pink baby's breath" is the name of another plant, but a pink one of the usual kind is sold under it too: name both and ask.
+    const kin = [typed, trimShopWords(typed)].flatMap((words) => (index.shop && wholeName(words, index.shop)?.kin) ?? []).filter((sym) => index.bySymbol.has(sym));
+    return shopTitle(input, index) ?? (kin.length ? severalPlants(input, [...new Set([plain.match.usda_symbol!, ...kin])]) : notFound(input));
+  }
   // "Lettuce Seeds" is the crop, though USDA gives the bare word to three wild lettuces. The bare word still offers them all.
   const inner = trimShopWords(typed);
   const crop = opts.shop !== false && !plain.match && (inner.length < typed.length || !HAND_SHARED.has(normalizeKey(input))) && index.shop?.look(inner.map(normalizeKey).join(""))?.crop ? shopTitle(input, index) : null;
@@ -929,7 +933,10 @@ export function extensionNames(bundle: Pick<DataBundle, "taxa" | "entries">, oth
   for (const t of bundle.taxa) for (const n of t.common_names) { const key = normalizeKey(n).replace(/ /g, ""); listed.set(key, [...(listed.get(key) ?? []), t.usda_symbol]); }
   for (const n of shop.ask) owners.set(n, new Set([...(owners.get(n) ?? []), ...(shop.same?.[n] ?? []), ...(listed.get(normalizeKey(n).replace(/ /g, "")) ?? [])]));
   // "Seeds" too: "Shadow beni" alone is no plant to it, but "Shadow Beni Seeds" would be sesame ("beni").
-  const misread = [...owners].filter(([n, own]) => [n, `${n} Seeds`, `${n} Tree`, n.replace(/[- ]bush$/i, " shrub")].some((title) => { const as = matchName(title, small, { suggest: false }).usda_symbol; return as && !own.has(as) && ![...own].some((sym) => species(sym) === species(as)); })).map(([n]) => {
+  // "White crownvetch" is also typed "White Crown Vetch", which the listed plant's own name ("Crown vetch") is inside of.
+  const apart = new Map(bundle.taxa.flatMap((t) => t.common_names).filter((n) => /[- ]/.test(n)).map((n) => [normalizeKey(n).replace(/ /g, ""), n]));
+  const spelledApart = (n: string) => n.replace(/[^ -]+$/, (last) => apart.get(normalizeKey(last)) ?? last);
+  const misread = [...owners].filter(([n, own]) => [n, `${n} Seeds`, `${n} Tree`, n.replace(/[- ]bush$/i, " shrub"), spelledApart(n)].some((title) => { const as = matchName(title, small, { suggest: false }).usda_symbol; return as && !own.has(as) && ![...own].some((sym) => species(sym) === species(as)); })).map(([n]) => {
     const key = normalizeKey(n).replace(/ /g, "");
     const whole = full.look(key);
     return whole?.symbol || whole?.elsewhere ? `${key}!` : key;
