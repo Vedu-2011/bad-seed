@@ -10,6 +10,8 @@ Rule: if a file changes, change the write-up, never the other way round.
 This script counts each number again from the data, then finds it in `docs/story/`, `README.md`, `video/narration.json` and the pages
 the app serves, and compares. It exits 1 on a mismatch, or when a claim it knows is
 found nowhere. I planted 27 wrong numbers to test it and it caught all 27 (two earlier versions missed seven that reviewers planted).
+**Updated Dec 25 2026 (mb2 375)** after joining data-states, audit-300, rigor and cant-tell-pick: it now knows the four new states, the second shop check and its by-shop range, and the split results table. Output below is from `join-dec25`, 0 mismatches.
+
 **Updated Dec 25 2026 (mb2 365)** for the shorter write-up: it now checks each row of the new results table against the data, with the ranges worked out
 again, and knows the 200-title scores and /method's score table. The "Where it is used" columns below describe the older, longer write-up; `CLAIMS.md` says where
 each number is now. I planted 13 wrong numbers in the new write-up and it caught all 13. Its limits: it only knows the sentences it has a pattern for, and for counts like "6 of 74" and "67 / 15 / 18" it checks that the
@@ -20,7 +22,7 @@ Run it from the repo root after any change to the data or the write-ups. `TESTS`
 ```sh
 sed -n '/^```python$/,/^```$/p' docs/story/NUMBERS.md | sed '1d;$d' > /tmp/recount.py
 npx next start -p 3062 &   # after npm run build
-BASE=http://localhost:3062 TESTS=1238 python3 /tmp/recount.py
+BASE=http://localhost:3062 TESTS=1323 python3 /tmp/recount.py
 ```
 
 ```python
@@ -66,18 +68,17 @@ print("audit", {k: c[k] for k in ("sellers_read", "listings_read", "matched_to_u
 print("audit without the biggest shop", r_hit, "of", r_of, f"{100 * r_hit / r_of:.1f}%", "at", r_shops, "of", len(rest), "shops | the biggest one", top["page_confirms_species"], "listings,", top["open_and_sale_ban_in_force"], "found")
 for k, t in S.items(): print("research", k, t["plants_counted"], "of", t["listed_plants"], "sellers", t["sellers_counted"], "low", (t.get("open_question") or {}).get("plants_low"), "| strict", t["if_exclusion_lists_not_counted"], "loose", t["if_general_us_shipping_counted"])
 print("research sellers", s["sellers_checked"], "skipped", skipped, "rows", rows, "| tests in this run", tests or "not given")
-sold_out = c["open_and_sale_ban_in_force"] - sum(x["of_those_in_stock"] for x in J("public/data/audit-by-shop.json")["shops"]); print("audit finds sold out when read", sold_out); print("second check", second["count"], "of", second["of"], "| 95% range", second["range_95"], "| by shop", by_shop)
+sold_out = c["open_and_sale_ban_in_force"] - sum(x["of_those_in_stock"] for x in J("public/data/audit-by-shop.json")["shops"]); print("audit finds sold out when read", sold_out); S2 = J("public/data/audit-second-check.json"); second = AS["second_check"]["row"]["rate"]; by_shop = AS["second_check"]["range_95_by_shop"]; print("second check", second["count"], "of", second["of"], "| 95% range", second["range_95"], "| by shop", by_shop) # other shops, its own numbers, never added to the first check
 # 2. Find each number in the write-ups, the README and the pages, and compare. (.) groups are the numbers.
 N = r"(\d[\d,]*)"; low = lambda k: S[k]["open_question"]
 trio = lambda x: tuple(map(str, x))
 PLAIN = [(r["right"], r["wrong"], r["cant_tell"]) for r in T.values() if not r["variety"]]; MIXED = [(r["right"], r["variety"], r["wrong"], r["cant_tell"]) for r in T.values() if r["variety"]]
 SCORES = {trio(x) for x in (set1, set2, set2ai, base, app, ext, dev, real, realext, *PLAIN)}; VARIETY = {trio(x) for x in MIXED}
-second = AS["second_check"]["row"]["rate"]; by_shop = AS["second_check"]["range_95_by_shop"] # the check at other shops: its own numbers, never added to the first
 RATES = [x[k] for x in AS["audit"] + AS["states"] + AS["cant_tell"] for k in ("rate", "coverage", "right") if x.get(k)] # /method's table of audit, state and Can't tell counts
 OF = {trio(x) for x in [(r_hit, r_of), (r_shops, len(rest)), (c["open_and_sale_ban_in_force"], c["page_confirms_species"]), (c["page_blocks_every_listed_state"], c["page_confirms_species"]), (c["sale_ban_listings_by_shop_count"], c["sellers_read"]),
  *[(t["plants_counted"], t["listed_plants"]) for t in S.values()], *[(low(k)["plants_low"], S[k]["plants_counted"], S[k]["listed_plants"]) for k in S if S[k].get("open_question")],
  (second["count"], second["of"]), (AS["second_check"]["row"]["coverage"]["count"], second["of"]), (S["CA"]["sellers_counted"], s["sellers_checked"]),
- (app[2], sum(app)), (app[0], app[0] + app[1]), (real[0], real[0] + real[1]), *[(g["right"], 50) for g in shop["app_reader"]["by_group"].values()], (real[2], sum(real)), (set1[2], sum(set1)), (cant_ship, rows), (sum(x["rows_checked"] for x in J("data/research/recheck.json")), rows), (52, 55), (2, 3), (49, 89), *[(x["count"], x["of"]) for x in RATES]]} # by hand: 52 of 55 is what Minnesota was before its list was loaded; 2 of 3 is the native plants in Dr. Huebner's study; 49 of 89 is from Beaury and others, 2023, cited on /method
+ (app[2], sum(app)), (app[0], app[0] + app[1]), (real[0], real[0] + real[1]), *[(g["right"], 50) for g in shop["app_reader"]["by_group"].values()], (real[2], sum(real)), (set1[2], sum(set1)), (cant_ship, rows), (sum(x["rows_checked"] for x in J("data/research/recheck.json")), rows), *[(g["hits"], g["listings"]) for k in ("pages_with_a_state_list", "california_page_rule") for g in S2[k].values()], (S2["biggest_seller"]["without_it"]["hits"], S2["biggest_seller"]["without_it"]["listings"]), (52, 55), (2, 3), (49, 89), *[(x["count"], x["of"]) for x in RATES]]} # by hand: 52 of 55 is what Minnesota was before its list was loaded; 2 of 3 is the native plants in Dr. Huebner's study; 49 of 89 is from Beaury and others, 2023, cited on /method
 def wilson(k, m, z=1.96): # the 95% ranges in the results table
     p, d = k / m, 1 + z * z / m; mid, half = p + z * z / (2 * m), z * (p * (1 - p) / m + z * z / (4 * m * m)) ** .5
     return max(0, (mid - half) / d * 100), (mid + half) / d * 100
@@ -158,8 +159,13 @@ research MN 6 of 62 sellers 4 low None | strict 2 loose 14
 research CA 3 of 175 sellers 2 low None | strict 1 loose 8
 research OR 3 of 133 sellers 2 low 1 | strict 1 loose 16
 research WA 4 of 132 sellers 4 low 3 | strict 3 loose 14
-research sellers 19 skipped 87 rows 500 | tests in this run 1238
+research WI 14 of 145 sellers 9 low None | strict 9 loose 26
+research MI 0 of 23 sellers 0 low None | strict 0 loose 0
+research NY 6 of 75 sellers 5 low None | strict 4 loose 8
+research PA 5 of 164 sellers 3 low 4 | strict 4 loose 8
+research sellers 19 skipped 87 rows 872 | tests in this run 1323
 audit finds sold out when read 5
+second check 11 of 192 | 95% range [3.2, 10] | by shop [0.6, 24.4]
 
 ok        results table, paste box, 200 titles: 39 / 1 / 160 / 20 / 15 / 26 in 1 places (DEVPOST.md)
 ok        results table, paste box, 100 titles: 15 / 1 / 84 / 15 / 9 / 23 in 1 places (DEVPOST.md)
@@ -168,6 +174,8 @@ ok        results table, newer paste box, 200 titles: 68 / 1 / 0 / 131 / 34 / 28
 ok        results table, audit: 6 / 74 / 8.1 / 3.8 / 16.6 in 1 places (DEVPOST.md)
 ok        results table, Minnesota: 6 / 62 / 9.7 / 4.5 / 19.5 in 1 places (DEVPOST.md)
 ok        results table, California: 3 / 175 / 1.7 / 0.6 / 4.9 in 1 places (DEVPOST.md)
+ok        second check, rate and range: 5.7 / 3.2 / 10.0 in 1 places (page /audit)
+ok        second check, range by shop: 0.6 / 24.4 in 1 places (page /audit)
 ok        audit rate and its range: 8.1 / 3.8 / 16.6 in 1 places (LINE-CHECK.md)
 ok        app reader on real titles: 15 / 1 / 84 in 2 places (LINE-CHECK.md)
 ok        app reader on real titles, short: 15 / 1 in 1 places (LINE-CHECK.md)
@@ -193,7 +201,7 @@ ok        California lists: 4 in 3 places (RECORDING-SCRIPT.md, VIDEO.md, page /
 ok        California lists, who keeps them: 3 / 1 in 2 places (LINE-CHECK.md, page /)
 ok        swap lists: 1,928 in 3 places (CLAIMS.md, JUDGE-QA.md, LINE-CHECK.md)
 ok        audit 6 of 74: 6 / 74 in 10 places (CLAIMS.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /audit)
-ok        any count of a total: 37 allowed in 98 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, video/narration.json, page /method, page /data, page /audit)
+ok        any count of a total: 52 allowed in 121 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, video/narration.json, page /method, page /data, page /audit)
 ok        right and wrong: 21 allowed in 68 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
 ok        right: 21 allowed in 77 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
 ok        three scores with slashes: 17 allowed in 11 places (CLAIMS.md, LINE-CHECK.md, RUBRIC.md, VIDEO.md)
@@ -205,7 +213,7 @@ ok        right, wrong and can't tell: 17 allowed in 56 places (CLAIMS.md, DEVPO
 ok        right, wrong variety, wrong and can't tell: 4 allowed in 6 places (DEVPOST.md, page /method)
 ok        reader set 1 vs exact names: 67 / 12 in 1 places (LINE-CHECK.md)
 ok        exact names: 12 in 5 places (LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json)
-ok        research sellers: 19 in 7 places (JUDGE-QA.md, LINE-CHECK.md, page /data)
+ok        research sellers: 19 in 11 places (JUDGE-QA.md, LINE-CHECK.md, page /data)
 ok        research skipped: 87 in 2 places (LINE-CHECK.md, page /data)
 ok        research MN if stricter, looser: 2 / 14 in 1 places (LINE-CHECK.md)
 ok        report emails: 3 in 1 places (LINE-CHECK.md)
@@ -246,11 +254,12 @@ mismatches: 0
 | N21 | **2** places say "federal list only": Arizona and Massachusetts (was 8: AR, AZ, CO, DC, KS, KY, LA, MA) | /method coverage table, state picker | `data/state-lists.json` → `not_loaded`; `coverageFor()` in lib/stats.ts | Arizona's and Massachusetts's own sites turned away automated readers on Dec 23, so I skipped them instead of trusting old copies |
 | N20 | Demo-shop verdicts: PA tree of heaven = "Banned from sale in Pennsylvania"; CA Scotch broom = "On California's noxious weed list"; CA butterfly bush = "On California's invasive plant watch list (advice, not a law)" (ck7 040; it said "invasive list" before); OR butterfly bush = "On Oregon's noxious weed list"; OR report To = info@oda.oregon.gov; Pacific ninebark = "Not on any list I check"; Mystery Vine = "Can't tell" | video shot list | `lib/demo-shop.ts` names, run through `verdictFor()` + `RUNG_LABEL` + `reportDraft()` on `bundle.json` | probe output, Dec 22 2026; the California butterfly bush words again Dec 23 (`tests/california-count.test.ts`) |
 
-## Four-state listing research (N22–N26)
+## Eight-state listing research (N22–N26, N30–N34)
 Source: `data/research/stats.json`, on `next` since ck3-research-2 was merged. Every row here was checked against it again on Dec 23 2026
 (ck1 140, `next` @ af8dcb0). This study (19 sellers) is separate from
 the 6-shop audit (N1–N4). Never add the states together: it's the same 19 sellers, and one listing can count in several states.
-Lead with Minnesota and California. Oregon and Washington are always a range, with the caveat.
+Lead with Minnesota and California. Oregon, Washington and Pennsylvania are always a range, with the caveat.
+Wisconsin, Michigan, New York and Pennsylvania were added Dec 25 (`audit-300`): the same 19 sellers, read the same day, Dec 23. The write-up only says "eight states"; their counts are on `/data` and `/method`.
 
 | # | Number as written | Where it is used | Key in stats.json | Notes |
 |---|---|---|---|---|
@@ -259,6 +268,11 @@ Lead with Minnesota and California. Oregon and Washington are always a range, wi
 | N24 | Oregon **1 to 3 of 133**, 1 to 2 sellers | results | low: `states[OR].open_question.plants_low` / `sellers_low`; high: `plants_counted` / `sellers_counted` | Low end if the state reads "agricultural seed" (ORS 633.511) to cover the 2 sold as tree or shrub seed |
 | N25 | Washington **3 to 4 of 132**, 3 to 4 sellers | results | same keys under `states[WA]` | Low end if the state exempts all fennel, not just the bulbing kind |
 | N26 | **19** sellers read, **87** skipped | opener, results | `sellers_checked`; sum of `sellers_skipped` (28 + 9 + 9 + 30 + 11) | Sellers are numbered, never named |
+| N30 | Wisconsin **14 of 145**, 9 sellers | `/data`, `/method` | `states[WI]`, same keys as N22 | 9 and 26 under the other two shipping rules |
+| N31 | Michigan **0 of 23** | `/data`, `/method` | `states[MI]` | 5 listings read, none counted |
+| N32 | New York **6 of 75**, 5 sellers | `/data`, `/method` | `states[NY]` | 4 and 8 under the other two shipping rules |
+| N33 | Pennsylvania **4 to 5 of 164**, 2 to 3 sellers | `/data`, `/method` | `states[PA].open_question.plants_low` / `sellers_low`; `plants_counted` / `sellers_counted` | Low end leaves out seed of a listed plant |
+| N34 | Second shop check: **11 of 192**, 5.7% (3.2 to 10.0); by shop 0.6 to 24.4 | `/audit`, `/method` | `public/data/audit-second-check.json` → `headline`, `ranges_95.redraw_sellers`; copied to `second_check` in `all-scores.json` by `scripts/score-ranges.mjs` | Other shops than N1. **AI + rules, not checked by a person**: always say so, with both ranges, and never add it to 6 of 74. Not in the write-up: there was no room under 12,000 characters |
 
 ## Numbers I chose NOT to use
 - 81.7% precision / 74.4% recall: in the held-out JSON, but I only use the right / wrong / can't tell counts (N5).

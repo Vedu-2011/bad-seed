@@ -15,6 +15,7 @@
 /* a link in a sentence is 44px tall to tap: the extra room is see-through and the text does not move. position:relative keeps the next line of text from covering that room. Lists don't lose 40px on the left */
 .tall { position:relative; padding-block:12px !important; }
 .tall:focus-visible { padding-block:3px !important; } /* the keyboard ring hugs the link instead of crossing the lines around it */
+.apart { margin-top:22px !important; } /* two links in a row: their 44px tap areas no longer meet */
 .list { padding-left:1.15em; }
 .list li + li { margin-top:16px; }
 .date { white-space:nowrap; }

@@ -79,7 +79,7 @@ export default function Audit() {
         <summary>How I did the second check</summary>
         <p>I set the rules before opening any page for this check. But it wasn’t a blind test. On Dec 23 I had saved many of these pages for my plant-list research, including all {SECOND.found} found here, and my notes already said they were open in Wisconsin. Claude, an AI, wrote the code that read the pages and matched them to each state’s rule.</p>
         <p><a className={css.tall} href={SECOND.csvUrl} download>Every listing (CSV)</a></p>
-        <p><a className={css.tall} href={SECOND.jsonUrl}>The counts behind this section (JSON)</a></p>
+        <p className={css.apart}><a className={css.tall} href={SECOND.jsonUrl}>The counts behind this section (JSON)</a></p>
       </details>
     </>
   );

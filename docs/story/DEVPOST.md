@@ -29,7 +29,7 @@ No sign-in anywhere.
 1. **Open the demo shop and click "Tree of Heaven 5 Gal."** (https://bad-seed.vercel.app/demo-shop, a made-up shop). The card says "On California's noxious weed list".
 2. **In the card, change "Your state" to Pennsylvania.** Now it says "Banned from sale in Pennsylvania" and quotes the state's own words.
 3. **Switch back to California and press "Fix my cart".** You'll see 5 trees USDA lists as native to California, and a USDA Forest Service botanist's note about the cut wood.
-4. **Go back and click "Mystery Vine 2 Gal."** It says "Can't tell". Type "kudzu" in the box and press "Check this name" for its answer.
+4. **Go back and click "Mystery Vine 2 Gal."** It says "Can't tell". Type "tree of heaven" in the box and press "Check this name" for its answer.
 5. **Paste your own list** on the home page: press "Check my own list", put one plant per line, pick a state and press "Check my plants".
 
 **The real extension:** download https://bad-seed.vercel.app/bad-seed-extension.zip, unzip it, open `chrome://extensions`, turn on
