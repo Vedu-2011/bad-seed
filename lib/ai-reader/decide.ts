@@ -1,0 +1,41 @@
+/** Code checks everything the AI said. A name counts only if the USDA list has it, it means one plant, and the title really holds the words the AI read. */
+import { z } from "zod";
+import type { NameIndex } from "../match";
+import type { Taxon } from "../schema";
+import { normalizeKey } from "../clean";
+import { MAX_NAMES, tidyTitle } from "./ask";
+
+const Reply = z.strictObject({
+  sells: z.enum(["one_plant", "several_plants", "not_a_plant", "unclear"]),
+  names: z.array(z.strictObject({ scientific_name: z.string().max(120), words: z.string().max(300) })).max(MAX_NAMES),
+  sure: z.boolean(),
+});
+
+export type Why = "read" | "bad_reply" | "not_one_plant" | "not_sure" | "words_not_in_title" | "not_in_usda_list" | "more_than_one_plant";
+export interface Decision { taxon: Taxon | null; why: Why }
+
+const letters = (s: string): string => ` ${s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
+
+/** The one USDA plant a scientific name means, or null. An accepted name wins over the same words used as another plant's old name. */
+export function usdaPlant(name: string, index: NameIndex): Taxon | null {
+  const key = normalizeKey(name.replace(/✕/g, "×").replace(/['‘"“][^'’"”]*['’"”]/g, " "));
+  if (!key.includes(" ") || !index.sciKeys.has(key)) return null;
+  const hits = (index.byKey.get(key) ?? []).filter((h) => h.kind !== "common"), accepted = hits.filter((h) => h.kind === "accepted");
+  const found = accepted.length ? accepted : hits;
+  return found.length === 1 ? found[0].taxon : null;
+}
+
+export function decide(raw: unknown, title: string, index: NameIndex): Decision {
+  const no = (why: Why): Decision => ({ taxon: null, why });
+  const parsed = Reply.safeParse(raw);
+  if (!parsed.success) return no("bad_reply");
+  const { sells, names, sure } = parsed.data;
+  if (sells !== "one_plant") return no("not_one_plant");
+  if (!sure || !names.length) return no("not_sure");
+  const shown = letters(tidyTitle(title));
+  if (names.some((n) => !letters(n.words).trim() || !shown.includes(letters(n.words)))) return no("words_not_in_title");
+  const plants = names.map((n) => usdaPlant(n.scientific_name, index));
+  if (plants.some((p) => !p)) return no("not_in_usda_list");
+  if (new Set(plants.map((p) => p!.usda_symbol)).size > 1) return no("more_than_one_plant");
+  return { taxon: plants[0], why: "read" };
+}

@@ -1,0 +1,48 @@
+# AI reads, rules decide: 200 more sealed shop titles
+
+On the fresh 200 titles, plain Claude named 171 plants and my live reader 39 (paste box) and 29 (extension, title only). This folder tests a
+reader where Claude Haiku pulls the plant name out of the title and code decides everything else. These rules were pushed before the first
+model call and before any title was drawn. `RUNS.md` has the order.
+
+## The reader
+- The rule reader that is live today goes first. If it names one plant, that answer stands and the AI is never asked.
+- If it can't tell (also when the paste box asks about a title or splits it), Claude Haiku gets the title and nothing else.
+- Model `claude-haiku-5-5`, thinking on (its default), one request a title, no second try for a poor answer. A crash or a busy server is tried again.
+- The prompt and the answer format are in `lib/ai-reader/ask.ts`. The AI gives names, the words it read them from, and whether it is sure.
+- `lib/ai-reader/decide.ts` checks each answer in code. A name counts only if it is in the USDA list the app uses, it means one plant, and the title
+  holds the words. Anything else is "Can't tell". The AI is never asked if a plant is banned. The law lists decide that.
+
+## Tuning
+- The fresh 200 (with its 30 goods) is now the dev set. I may change the prompt, effort, thinking and the code checks by its counts, 10 rounds at most.
+  No title, answer or key is printed, and no title goes into the prompt.
+- Then I commit the reader, and that commit is the freeze. The sealed run checks it.
+
+## The sealed titles
+- Same pool, same code-made key and same marking as the fresh 200: the files in `../fresh-200` are imported, not changed. No AI writes or checks a key.
+- Taken out as well: all 230 fresh-200 titles, their pages, and any title that is one of them in another size or count.
+- Seed `bad-seed-sealed-ai-20261225`. Shops take turns, at most 2 titles per species. Shops' titles no reader of mine was run on go first.
+- Few titles of listed plants are left. The same 2-per-species rule gives 30 (17 plants), and I don't loosen it to reach 100.
+  The other 170 are plants on no list, and only species the fresh 200 didn't have. So the total is 200, but the mix isn't 100 and 100, and
+  this score must not be put next to the fresh-200 score as if the titles were the same. Every reader is scored again on these titles.
+- 30 more things that are not plants. There the right answer is "Can't tell".
+- `draw.mjs` runs once and refuses a second time. Titles, answers and the salt stay in a private folder. `manifest.json` gets keyed hashes.
+
+## Scoring, once
+- Right, other variety, wrong, can't tell: the same meanings as in `../fresh-200/README.md`, with 95% ranges by title (Wilson) and by shop.
+- Paste box and extension (title only) are scored apart.
+- Next to them, on the same titles: the reader live today, my next rule reader (branch `title-reading`, 80aebe3), plain Claude Opus 5.6 (medium effort,
+  the same one question as last time), and Claude Haiku 5.5 with that same plain question and no code checks.
+- Also given: the same saved AI answers behind the `title-reading` reader, because that reader may go live first.
+- One AI answer per title is saved and used for both surfaces.
+
+## Keep rule, per surface
+The AI reader is switched on for a surface only if all of these hold on the sealed titles:
+1. its wrong answers on the 200 plants are no more than plain Claude Opus's,
+2. its wrong answers on all 230 titles (naming a plant for a tool is wrong) are no more than plain Claude Opus's,
+3. it gets more of the 200 right than the reader live today, and more than the `title-reading` reader.
+"Other variety" is not counted as wrong or right, for any reader. If a surface fails, the AI stays off there and I say so. No second run, no change after the score.
+
+## Limits
+- Titles come from the same 8 shops as the fresh 200, so this says little about other shops.
+- Claude may have seen these shops' pages when it was trained. That helps both Claude rows.
+- The key's own limits are the same as in `../fresh-200/README.md`.
