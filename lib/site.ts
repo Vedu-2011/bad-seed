@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { loadBundle } from "./data";
-import { currentRows, todayISO } from "./dates";
 import { DEMO_PLANTS } from "./demo-shop";
 
 /** The live address. Always written out in full, so a preview or a local copy never names itself as the real page. */
@@ -36,8 +35,8 @@ export function pageMeta({ path, title, description }: PageMeta): Metadata {
 const FIXED_PAGES = ["/", "/audit", "/method", "/data", "/extension", "/demo-shop", "/privacy"];
 
 /** Every page a search engine may list. Answer pages stay out: the pasted list is in their address. */
-export function publicPaths(today: string = todayISO()): string[] {
-  const listed = new Set(currentRows(loadBundle().entries, today).map((e) => e.usda_symbol));
+export function publicPaths(): string[] {
+  const listed = new Set(loadBundle().entries.map((e) => e.usda_symbol));
   return [
     ...FIXED_PAGES,
     ...DEMO_PLANTS.map((p) => `/demo-shop/${p.slug}`),

@@ -49,7 +49,7 @@ describe("every page's tags", () => {
   it("a wrong plant or shop address claims no live address", async () => {
     const plant = await import("../app/plant/[symbol]/page");
     const shop = await import("../app/demo-shop/[slug]/page");
-    expect(await plant.generateMetadata({ params: Promise.resolve({ symbol: "NOPE" }) })).toEqual({});
+    expect(await plant.generateMetadata({ params: Promise.resolve({ symbol: "NOT-A-PLANT" }) })).toEqual({});
     expect(await shop.generateMetadata({ params: Promise.resolve({ slug: "nope" }) })).toEqual({});
   });
 
@@ -86,11 +86,10 @@ describe("robots.txt and the sitemap", () => {
     for (const u of urls) expect(u).toMatch(/^https:\/\/bad-seed\.vercel\.app\/[\w./-]*$/);
   });
 
-  it("every plant in it is a real plant on a list, and one that came off its list is left out", () => {
+  it("every plant in it is a real plant on a list", () => {
     const known = new Set(loadBundle().taxa.map((t) => t.usda_symbol));
     const plants = publicPaths().filter((p) => p.startsWith("/plant/")).map((p) => p.slice("/plant/".length));
     expect(plants.length).toBeGreaterThan(1000);
     for (const symbol of plants) expect(known.has(symbol)).toBe(true);
-    expect(publicPaths("2099-01-01").length).toBeLessThan(publicPaths("2026-12-24").length);
   });
 });

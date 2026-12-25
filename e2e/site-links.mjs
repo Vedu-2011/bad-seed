@@ -26,8 +26,7 @@ let pages = 0, slowest = [0, ""];
 function checkTags(address, html) {
   const path = address.split("?")[0];
   const canonicals = all(html, /<link[^>]*rel="canonical"[^>]*href="([^"]*)"/g);
-  // Next.js writes the home page's address without its last slash; both are the same address.
-  if (canonicals.length !== 1 || new URL(canonicals[0]).href !== `${LIVE}${path}`) fail(address, "canonical", canonicals);
+  if (canonicals.length !== 1 || canonicals[0] !== `${LIVE}${path}`) fail(address, "canonical", canonicals);
   if (all(html, /<title>([^<]+)<\/title>/g).length !== 1) fail(address, "needs one title");
   if (all(html, /<meta[^>]*name="description"[^>]*content="([^"]+)"/g).length !== 1) fail(address, "needs one description");
   for (const tag of ["title", "description", "url", "type", "image"]) if (all(html, new RegExp(`<meta[^>]*property="og:${tag}"[^>]*content="([^"]+)"`, "g")).length !== 1) fail(address, `needs one og:${tag}`);
@@ -64,7 +63,7 @@ async function worker() {
 while (queue.length) await Promise.all(Array.from({ length: AT_ONCE }, worker));
 for (const { to, part, from } of wanted) if (!seen.get(to)?.ids?.has(part)) fail(`${to}#${part}`, "has no such part, linked from", from);
 
-const wrong = await fetch(`${base}/plant/NOPE`);
+const wrong = await fetch(`${base}/plant/NOT-A-PLANT`);
 if (wrong.status !== 404 || /rel="canonical"/.test(await wrong.text())) fail("a wrong address must be a 404 with no canonical link");
 console.log(`${listed.length} in the sitemap, ${pages} pages read, ${seen.size} addresses opened, ${wanted.length} #part links, slowest ${Math.round(slowest[0])} ms (${slowest[1]}), ${bad} problems`);
 process.exit(bad ? 1 : 0);
