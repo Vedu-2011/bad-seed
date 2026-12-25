@@ -58,7 +58,7 @@ The four judging criteria (25% each), as named on the [CrackleHacks page](https:
 
 ## Inspiration
 **Some shops still offer plants to buyers in states that ban their sale, and the shop page may not tell you.**
-Researchers at UMass Amherst found 61% of 1,285 invasive plants in the U.S. still for sale
+Researchers at UMass Amherst looked for 1,285 invasive plants in U.S. sale offers from 2017 to 2019 and found 61% of them on offer
 ([Beaury, Patrick & Bradley 2021](https://doi.org/10.1002/fee.2392)), at 1,330 nurseries, garden centers and online retailers
 ([ESA press release](https://esa.org/?p=43430)). Online, a plant can be offered to buyers in a state that bans its sale.
 The rules differ from state to state, and the lists are spread over dozens of state websites, PDFs and laws. As Michigan
