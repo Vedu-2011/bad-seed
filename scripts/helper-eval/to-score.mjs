@@ -24,7 +24,7 @@ ids.forEach((id, n) => {
   const order = [...all].sort((a, b) => (rank(id + a.name) < rank(id + b.name) ? -1 : 1));
   key[id] = Object.fromEntries(order.map((r, i) => ["ABCDEF"[i], r.name]));
   const first = all[0].chats.find((c) => c.id === id);
-  const said = [`################ CHAT ${id}  (page open: ${first.page})`];
+  const said = [`################ CHAT ${id}  (page open: ${first.page}${first.start?.state ? `; state already picked: ${first.start.state}` : ""}${first.start?.list?.length ? `; plants already on their list: ${first.start.list.join(", ")}` : ""})`];
   order.forEach((r, i) => {
     said.push(`==== ${id}${all.length > 1 ? "ABCDEF"[i] : ""}`);
     r.chats.find((c) => c.id === id).steps.forEach((s, q) => said.push(`Q${q + 1} VISITOR: ${s.visitor}`, `Q${q + 1} CHAT: ${s.reply}`, ...s.cards.map(card)));

@@ -12,7 +12,7 @@ import { answer } from "@/lib/helper/answer";
 import { modelFrom, realCost, type Client } from "@/lib/helper/ai";
 import type { HelpReply, ListItem, Turn } from "@/lib/helper/types";
 
-interface Chat { id: number; who?: string; page?: string; state?: string; say: string[] }
+interface Chat { id: number; who?: string; page?: string; state?: string; list?: string[]; say?: string[]; turns?: string[] }
 const [file, out, which, costLog, most] = process.argv.slice(2);
 const model = modelFrom(which);
 const spentBefore = fs.existsSync(costLog) ? fs.readFileSync(costLog, "utf8").trim().split("\n").filter(Boolean).reduce((n, l) => n + Number(JSON.parse(l).micros), 0) : 0;
@@ -29,9 +29,9 @@ const gate = {
 
 async function one(chat: Chat) {
   const turns: Turn[] = [];
-  let state = chat.state ?? "", list: ListItem[] = [], listState = "";
+  let state = chat.state ?? "", list: ListItem[] = (chat.list ?? []).map((name) => ({ name })), listState = chat.list?.length ? state : "";
   const steps: unknown[] = [];
-  for (const text of chat.say) {
+  for (const text of chat.say ?? chat.turns ?? []) {
     turns.push({ role: "you", text });
     const codes: string[] = [];
     const tools: unknown[] = [];
@@ -48,7 +48,7 @@ async function one(chat: Chat) {
     turns.push({ role: "me", text: r.text + r.memo });
     steps.push({ visitor: text, reply: r.text, notice: r.notice, cards: r.blocks, ms: Date.now() - t, micros, mode: r.mode, codes, tools });
   }
-  return { id: chat.id, who: chat.who, page: chat.page ?? "/", steps };
+  return { id: chat.id, who: chat.who, page: chat.page ?? "/", start: { state: chat.state ?? "", list: chat.list ?? [] }, steps };
 }
 async function main() {
   const chats: Chat[] = JSON.parse(fs.readFileSync(file, "utf8"));
