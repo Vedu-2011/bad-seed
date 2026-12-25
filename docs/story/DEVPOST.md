@@ -60,7 +60,7 @@ The four judging criteria (25% each), as named on the [CrackleHacks page](https:
 | **Design & Presentation** | One card in plain words, this Try-it list, and [/method](https://bad-seed.vercel.app/method), which explains the words the app uses. The video. |
 
 ## Inspiration
-**[GAP, VEDHANTH: 1 or 2 sentences, in your own words. Why did you build this? What made you care about it? If this stays empty, delete this line before submitting.]**
+I built Bad Seed because people shouldn't have to know their state's weed law just to buy a plant.
 
 **Some shops still offer plants to people in states that ban selling them, and the shop page might not say so.**
 Researchers at UMass Amherst looked for 1,285 invasive plants in U.S. sale offers from 2017 to 2019 and found 61% of them on offer
