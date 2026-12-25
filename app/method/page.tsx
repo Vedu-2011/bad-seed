@@ -51,13 +51,13 @@ const HALVES_FILE = "/benchmark/shop-titles-halves.json";
 const loadShutHalf = () => z.object({ held_out_2: Half }).parse(JSON.parse(fs.readFileSync(path.join(process.cwd(), "public", HALVES_FILE), "utf8"))).held_out_2;
 /** 200 new shop titles, sealed before I finished the reader. The baselines and the finished reader each ran once (scripts/benchmark/fresh-200). */
 const FreshTotals = z.object({ total: z.number(), right: z.number(), variety: z.number(), wrong: z.number(), cant_tell: z.number(), range_95_by_title: z.object({ right: z.tuple([z.number(), z.number()]), wrong: z.tuple([z.number(), z.number()]) }) });
-const FreshReader = z.object({ plants: FreshTotals, goods: z.object({ total: z.number(), wrong: z.number() }), plants_never_run_by_my_readers: FreshTotals });
+const FreshReader = z.object({ plants: FreshTotals.extend({ of_wrong: z.object({ genus_only: z.number(), not_in_the_usda_list: z.number() }) }), goods: z.object({ total: z.number(), wrong: z.number() }), plants_never_run_by_my_readers: FreshTotals });
 const FRESH_FILES = { before: "/benchmark/fresh-200-baselines.json", after: "/benchmark/fresh-200-after.json" } as const;
 const FRESH_PLAN_URL = "https://github.com/Vedu-2011/bad-seed/blob/main/scripts/benchmark/fresh-200/README.md";
 const loadFresh = () => {
   const read = (file: string) => JSON.parse(fs.readFileSync(path.join(process.cwd(), "public", file), "utf8"));
   const before = z.object({ readers: z.object({ live_paste_box: FreshReader, live_extension_title_only: FreshReader, plain_claude: FreshReader }) }).parse(read(FRESH_FILES.before)).readers;
-  const after = z.object({ reader_commit: z.string(), run_started_at_utc: z.string(), readers: z.object({ paste_box: FreshReader, extension_title_only: FreshReader }) }).parse(read(FRESH_FILES.after));
+  const after = z.object({ reader_commit: z.string(), run_started_at_utc: z.string(), readers: z.object({ paste_box: FreshReader.extend({ split_into_several_plants: z.number() }), extension_title_only: FreshReader }) }).parse(read(FRESH_FILES.after));
   return { ...after, before };
 };
 const range = ([low, high]: [number, number]) => `${Math.round(low * 100)}–${Math.round(high * 100)}%`;
@@ -91,6 +91,7 @@ export default function Method() {
   const fresh = loadFresh();
   const freshBox = fresh.readers.paste_box;
   const claude = fresh.before.plain_claude;
+  const neverRun = freshBox.plants_never_run_by_my_readers;
   const [onSet1, onSet2] = [aiEffect(bench, v1Ai), aiEffect(sealedRules, sealedAi)];
   const missing = Object.keys(b.missing_lists ?? {}).map((st) => [st, missingFor(b, st)] as const).filter(([, ms]) => ms.length > 0).sort(([a], [c]) => stateName(a).localeCompare(stateName(c)));
   const coverage = coverageFor(b, todayISO());
@@ -134,7 +135,7 @@ export default function Method() {
       <p>Two programs read plant names here. One is in the paste box and the extension, the parts you use. The other did my shop audit. I tested both on made-up shop titles, {appSet1.paste_box.total} in each set. I also tested the paste box and the extension on real ones, {real.app_reader.total} at first and then {freshBox.plants.total} new ones.</p>
 
       <h3>The paste box and the extension</h3>
-      <p><strong>{freshBox.plants.total} new real titles, the reader you use now:</strong> on {formatAsOf(todayISO(new Date(fresh.run_started_at_utc)))} I ran the finished reader once on {freshBox.plants.total} plant titles from real shops. They were picked and sealed before I finished it. This is the test to trust most.</p>
+      <p><strong>{freshBox.plants.total} new real titles, the reader you use now:</strong> on {formatAsOf(todayISO(new Date(fresh.run_started_at_utc)))} I ran the finished reader once on {freshBox.plants.total} plant titles from real shops. They were picked and sealed before I finished it. This is my best test so far. Its fairest part is the {neverRun.total} titles no version had run on.</p>
       <table className={s.scores}>
         <thead><tr><th scope="col">The {freshBox.plants.total} new titles</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">Can't tell</th></tr></thead>
         {([["Paste box", fresh.before.live_paste_box.plants, freshBox.plants], ["Extension, from the title alone", fresh.before.live_extension_title_only.plants, fresh.readers.extension_title_only.plants]] as const).map(([who, before, now]) => (
@@ -150,9 +151,10 @@ export default function Method() {
           <tr><th scope="row">Claude Opus 5.6</th><td>{claude.plants.right}</td><td>{claude.plants.wrong}</td><td>{claude.plants.cant_tell}</td></tr>
         </tbody>
       </table>
-      <p>The table leaves out answers with the right species but another variety: {freshBox.plants.variety} for each of my readers now, and {claude.plants.variety} for Claude.</p>
-      <p>Claude knows far more plant names than my reader does. It also named the wrong plant {claude.plants.wrong} times, and named a plant for {claude.goods.wrong} of {claude.goods.total} things that aren't plants, like tools and soil. My reader did neither. A wrong name here can turn into a wrong answer about a law, so I would rather miss a plant than guess.</p>
-      <p>The limits: code took each answer from the scientific name in the shop's own text, and no botanist checked them. The titles come from 8 shops, and half were picked because the plant is on a list. An earlier version had already run on some of these titles while I was building. On the {freshBox.plants_never_run_by_my_readers.total} it had never run on, the paste box now gets {freshBox.plants_never_run_by_my_readers.right} right and {freshBox.plants_never_run_by_my_readers.wrong} wrong.</p>
+      <p>“Before” is the reader that was live when I picked these titles. It's newer than the “Before” in my second test. The table leaves out answers with the right species but another variety: {freshBox.plants.variety} for each of my readers now, and {claude.plants.variety} for Claude. My second test counted those as wrong. Counted that way, each of my readers has {freshBox.plants.wrong + freshBox.plants.variety} wrong here and Claude has {claude.plants.wrong + claude.plants.variety}.</p>
+      <p>Claude knows far more plant names than my reader does, and my reader still misses most of these plants. Claude also got {claude.plants.wrong} wrong: {claude.plants.wrong - claude.plants.of_wrong.genus_only - claude.plants.of_wrong.not_in_the_usda_list} were a different plant, {claude.plants.of_wrong.genus_only} gave only the genus, and {claude.plants.of_wrong.not_in_the_usda_list} gave a name the USDA list doesn't have, which can be a newer name. It named a plant for {claude.goods.wrong} of {claude.goods.total} things that aren't plants, like tools and soil. A wrong name here can turn into a wrong answer about a law, so I would rather miss a plant than guess.</p>
+      <p>When my reader gave one answer, it was never a different plant. But the paste box split {freshBox.split_into_several_plants} of the {freshBox.plants.total + freshBox.goods.total} titles into several plants. I count those as “Can't tell”, and some of the parts may name the wrong plant. For example, it reads “Mint, Apple” as mint and an apple tree.</p>
+      <p>The limits: an earlier version had already run on {freshBox.plants.total - neverRun.total} of these titles while I was building, and I had checked its answers against the shops' text. On the other {neverRun.total}, the paste box now gets {neverRun.right} right and {neverRun.wrong} wrong, and says “Can't tell” on {neverRun.cant_tell}. Code took each correct answer from the scientific name in the shop's own text, and no botanist checked them. Only listings that print one could be picked, so this isn't every title you'll meet. Half were picked because the plant is on a list. All of them come from 8 shops, and titles from one shop are alike, so the ranges should be wider than I show.</p>
       <p><strong>Real titles, first test:</strong> on December 23 I ran an older reader once on {real.app_reader.total} titles from real plant and seed shops. The paste box got <strong>{real.app_reader.right} right, {real.app_reader.wrong} wrong</strong>, and said “Can't tell” on {real.app_reader.cant_tell}. The extension got {real.extension_reader.right} right, {real.extension_reader.wrong} wrong and {real.extension_reader.cant_tell} “Can't tell” from the title alone. AI wrote the answers, and no botanist checked them. Half the titles were picked because the shop's text names a listed plant.</p>
       <p><strong>Real titles, second test:</strong> I split those titles in two. I worked on one half and kept the other {shut.titles} shut. On December 24 I ran the older reader and a newer one on the shut half.</p>
       <table className={s.scores}>
@@ -166,7 +168,7 @@ export default function Method() {
           </tbody>
         ))}
       </table>
-      <p>This is the second time I scored that half. The first was for an earlier try I never used, and from it I knew what kind of mistakes to expect, but not the titles. So it's a weaker test than titles nobody has scored. {shut.titles_that_name_no_single_plant} of the {shut.titles} don't name one plant, so “Can't tell” is right for those.</p>
+      <p>This is the second time I scored that half. The first was for an earlier try that never went live. I built this reader partly from it, and I knew what kind of mistakes to expect, but not the titles. So it's a weaker test than titles nobody has scored. {shut.titles_that_name_no_single_plant} of the {shut.titles} don't name one plant, so “Can't tell” is right for those.</p>
       <p>After the score was saved, I opened the {shut.paste_box.after.wrong} wrong titles. One is the right plant under another scientific name. The other is the right species, but the reader named a variety the answer doesn't have. Both still count as wrong. Neither one changed what the app tells you in any state. I then fixed the rules behind both, which is why I needed the new titles above.</p>
       <p><strong>Made-up titles:</strong></p>
       <table className={s.scores}>
