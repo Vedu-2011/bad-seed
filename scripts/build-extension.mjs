@@ -35,17 +35,16 @@ const dataAsText = {
   setup(b) { b.onLoad({ filter: /extension[\\/]bundle\.json$/ }, (args) => ({ contents: fs.readFileSync(args.path, "utf8"), loader: "text" })); },
 };
 await build({
-  entryPoints: { content: "extension/src/content.ts", popup: "extension/src/popup.ts", ...(aiUrl ? { worker: "extension/src/worker.ts" } : {}) },
+  entryPoints: { content: "extension/src/content.ts", popup: "extension/src/popup.ts" },
   bundle: true, minify: true, outdir, format: "iife", target: "chrome110", loader: { ".json": "json" }, plugins: [dataAsText],
   define: { __BS_STATES__: JSON.stringify(states), __BS_AI_URL__: JSON.stringify(aiUrl) }, legalComments: "none",
 });
 const NOTHING_SENT = "I only read the page you have open, on your computer. Nothing is sent anywhere.";
 const TITLE_SENT = "I only read the page you have open, on your computer. The plant's title is sent only if you press “Let AI read the title”: to my server, then to Anthropic.";
-const popup = fs.readFileSync("extension/popup.html", "utf8"), manifest = JSON.parse(fs.readFileSync("extension/manifest.json", "utf8"));
+const popup = fs.readFileSync("extension/popup.html", "utf8");
 if (!popup.includes(NOTHING_SENT)) throw new Error("popup.html no longer has the sentence about what is sent. Fix it here too.");
 fs.writeFileSync(`${outdir}/popup.html`, aiUrl ? popup.replace(NOTHING_SENT, TITLE_SENT) : popup);
-if (aiUrl) fs.writeFileSync(`${outdir}/manifest.json`, `${JSON.stringify({ ...manifest, background: { service_worker: "worker.js" } }, null, 2)}\n`);
-else fs.copyFileSync("extension/manifest.json", `${outdir}/manifest.json`);
+fs.copyFileSync("extension/manifest.json", `${outdir}/manifest.json`);
 // Icons are drawn from public/design/favicon.svg.
 fs.cpSync("extension/icons", `${outdir}/icons`, { recursive: true });
 const kb = (f) => `${(fs.statSync(f).size / 1024).toFixed(0)} KB`;

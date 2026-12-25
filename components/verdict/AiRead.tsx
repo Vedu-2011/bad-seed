@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { askServer, NO_READ, offWords } from "@/lib/ai-reader/client";
+import { MAX_TITLE_CHARS } from "@/lib/ai-reader/ask";
 import type { AiLine } from "@/lib/ai-reader/lines";
 import type { Off } from "@/lib/ai-reader/read";
 import s from "./verdict.module.css";
@@ -15,7 +16,7 @@ export function AiRead({ lines, state, list, pasted, read }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState("");
-  const many = lines.length > 1;
+  const many = lines.length > 1, cut = lines.some((l) => l.title.length >= MAX_TITLE_CHARS);
 
   async function ask() {
     setBusy(true);
@@ -37,7 +38,7 @@ export function AiRead({ lines, state, list, pasted, read }: Props) {
   return (
     <section className={s.panel} aria-labelledby="ai-read">
       <h2 id="ai-read">I couldn&apos;t read {many ? `${lines.length} of your lines` : "one of your lines"}</h2>
-      <p>AI can try. If you press the button, {many ? "those lines go" : "that line goes"} to my server and then to Anthropic, the company that makes the AI. AI only suggests the plant&apos;s name. My code checks it against the USDA list, and the law lists decide.</p>
+      <p>AI can try. If you press the button, {many ? "those lines go" : "that line goes"} to my server and then to Anthropic, the company that makes the AI.{cut && ` Only the first ${MAX_TITLE_CHARS} characters of a line go.`} AI only suggests the plant&apos;s name. My code checks it against the USDA list, and the law lists decide.</p>
       <div className={s.btns}>
         <button className={s.btn} type="button" onClick={ask} disabled={busy}>{busy ? "Reading…" : many ? `Let AI read ${lines.length} lines` : "Let AI read it"}</button>
       </div>

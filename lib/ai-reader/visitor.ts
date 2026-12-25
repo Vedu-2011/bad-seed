@@ -1,10 +1,11 @@
 import { isIP } from "node:net";
+import { localTest } from "./surfaces";
 
-/** The address the host itself saw. A header a visitor can write, like x-forwarded-for, is never read. */
+/** The address the host itself saw. A header a visitor can write, like x-forwarded-for, is never read. A host I don't know gives null, and then there is no AI. */
 export function addressOf(headers: Headers, env: Record<string, string | undefined>): string | null {
   if (env.NETLIFY || env.NETLIFY_BLOBS_CONTEXT) return headers.get("x-nf-client-connection-ip");
   if (env.VERCEL) return headers.get("x-real-ip");
-  return "local";
+  return localTest(env) ? "local" : null;
 }
 
 /**
@@ -15,11 +16,11 @@ export function networkOf(address: string, groups = 4): string {
   const plain = address.trim().toLowerCase().replace(/%.*$/, "");
   if (plain === "local" || isIP(plain) === 4) return plain;
   if (isIP(plain) !== 6) return "odd";
-  const v4 = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(plain), hex = /^::ffff:([\da-f]{1,4}):([\da-f]{1,4})$/.exec(plain);
-  if (v4) return v4[1];
+  const one = new URL(`http://[${plain}]`).hostname.slice(1, -1); // every way to write the same address comes out the same
+  const hex = /^::ffff:([\da-f]{1,4}):([\da-f]{1,4})$/.exec(one);
   if (hex) return hex.slice(1).flatMap((h) => { const n = parseInt(h, 16); return [n >> 8, n & 255]; }).join(".");
-  const [head, tail] = plain.split("::");
+  const [head, tail] = one.split("::");
   const front = head ? head.split(":") : [], back = tail ? tail.split(":") : [];
-  const full = plain.includes("::") ? [...front, ...Array(Math.max(0, 8 - front.length - back.length)).fill("0"), ...back] : front;
-  return full.slice(0, groups).map((p) => p.replace(/^0+(?=.)/, "")).join(":");
+  const full = one.includes("::") ? [...front, ...Array(Math.max(0, 8 - front.length - back.length)).fill("0"), ...back] : front;
+  return full.slice(0, groups).join(":");
 }

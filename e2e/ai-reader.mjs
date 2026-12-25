@@ -47,23 +47,35 @@ await b.close();
 // The extension, loaded in headless Chromium. The only change is permission for the pretend shop, which the toolbar press gives in real life.
 const copy = path.join(tmp, "ext"); fs.cpSync(".cache/ext-ai", copy, { recursive: true }); const mf = JSON.parse(fs.readFileSync(`${copy}/manifest.json`));
 ok(JSON.stringify(mf.permissions) === '["storage","activeTab","scripting"]' && !mf.host_permissions, "the extension asks for no new permission");
-mf.host_permissions = ["http://localhost/*"]; fs.writeFileSync(`${copy}/manifest.json`, JSON.stringify(mf)); // the shop is on localhost, my server on 127.0.0.1, so the worker still needs CORS
+ok(!mf.background, "the extension has no background worker");
+mf.host_permissions = ["http://localhost/*"]; mf.background = { service_worker: "id.js" }; fs.writeFileSync(`${copy}/id.js`, ""); // an empty worker, only so this script can find the extension's id
+ fs.writeFileSync(`${copy}/manifest.json`, JSON.stringify(mf)); // the shop is on localhost, my server on 127.0.0.1, so the popup still needs CORS
 const ctx = await chromium.launchPersistentContext(path.join(tmp, "prof"), { headless: true, channel: "chromium", viewport: { width: 1280, height: 800 }, args: [`--disable-extensions-except=${copy}`, `--load-extension=${copy}`] });
 const worker = ctx.serviceWorkers()[0] ?? await ctx.waitForEvent("serviceworker"), id = new URL(worker.url()).host;
 const pop = await ctx.newPage(); await pop.goto(`chrome-extension://${id}/popup.html`); ok(/sent only if you press/.test(await pop.locator(".privacy").innerText()), "the popup says when the title is sent");
 const page = await ctx.newPage();
 const inCard = (what, arg = null) => pop.evaluate(async ([w, a]) => { const [t] = await chrome.tabs.query({ active: true, currentWindow: true }); const [r] = await chrome.scripting.executeScript({ target: { tabId: t.id }, args: [w, a], func: (w2, x) => {
   const c = chrome.dom.openOrClosedShadowRoot(document.getElementById("bad-seed-card")).firstElementChild; if (w2 === "text") return c.innerText; if (w2 === "spot") { const y = [...c.querySelectorAll("button")].find((q) => q.textContent === x); if (!y) return null; y.scrollIntoView({ block: "center" }); const b = y.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; } if (w2 === "pick") { const s = c.querySelector("select"); s.value = x; s.dispatchEvent(new Event("change")); return true; } const y = [...c.querySelectorAll("button")].find((q) => q.textContent === x); y?.click(); return !!y; } }); return r.result; }, [what, arg]);
-const press = async (label) => { const spot = await inCard("spot", label); if (!spot) return false; await page.waitForTimeout(900); await page.mouse.click(...spot); return true; }; // a real mouse press, after the button has been in sight for a moment
+const askAi = pop.getByRole("button", { name: "Let AI read the title" }), popSays = async (re) => { await pop.getByText(re).waitFor({ timeout: 15_000 }); };
 const cardFor = async (title) => { await page.goto(`http://localhost:3059/?t=${encodeURIComponent(title)}`); await pop.locator("#state").selectOption("OR"); await page.bringToFront(); await pop.evaluate(() => document.getElementById("check").click()); await page.locator("#bad-seed-card").waitFor({ state: "attached" }); };
 const until = async (re) => { for (let i = 0; i < 40; i++) { const t = flat(await inCard("text")); if (re.test(t)) return t; await page.waitForTimeout(250); } return flat(await inCard("text")); };
 const before = asked.length;
-await cardFor(IVY); await page.waitForTimeout(500); ok(/Can't tell/.test(flat(await inCard("text"))) && asked.length === before, "the card says can't tell and sends nothing by itself"); await page.screenshot({ path: `${out}/ext-1-ask.png` });
-ok(await inCard("click", "Let AI read the title"), "the card has the AI button"); await page.waitForTimeout(400); ok(asked.length === before, "a press made by a script sends nothing");
-await press("Let AI read the title"); let t = await until(/as: Hedera helix/); ok(/AI read .* as: Hedera helix/.test(t) && /Oregon/.test(t), `the card shows the read and the law answer: ${t.slice(0, 160)}`); await page.screenshot({ path: `${out}/ext-2-read.png` });
+await cardFor(IVY); await askAi.waitFor(); let t = flat(await inCard("text"));
+ok(/Can't tell/.test(t) && /in the Bad Seed popup/.test(t) && asked.length === before, "the card says can't tell, points to the popup, and sends nothing by itself"); await page.screenshot({ path: `${out}/ext-1-card.png` });
+ok(!(await inCard("click", "Let AI read the title")), "the card on a shop's page has no send button");
+ok((await pop.locator(".ai .title").innerText()) === IVY && /goes to my server and then to Anthropic/.test(await pop.locator(".ai").innerText()), "the popup shows the exact title and where it goes");
+await pop.setViewportSize({ width: 300, height: 560 }); await pop.screenshot({ path: `${out}/ext-2-popup.png`, fullPage: true });
+await pop.evaluate(axeSource); const popAxe = await pop.evaluate(() => window.axe?.run(document.querySelector(".ai"))); ok(popAxe && popAxe.violations.length === 0, `popup: axe ${popAxe ? popAxe.violations.map((v) => v.id).join(",") || "clean" : "did not load"}`);
+await askAi.press("Enter"); await popSays(/Done\. The card/); t = await until(/as: Hedera helix/);
+ok(/AI read it as: Hedera helix/.test(t) && t.includes(IVY) && /Oregon/.test(t), `the card shows the read and the law answer: ${t.slice(0, 160)}`); await page.screenshot({ path: `${out}/ext-3-read.png` });
 await inCard("pick", "WA"); t = await until(/Washington's|in Washington/); ok(/as: Hedera helix/.test(t), "another state keeps the read");
-await cardFor(DOWN); await press("Let AI read the title"); t = await until(/didn't answer/); ok(/my own name reader/.test(t), "a broken AI is said out loud in the card");
-await cardFor("English Ivy"); ok(!(await inCard("click", "Let AI read the title")), "no AI button on a title I can read");
-const sent = asked.length; await cardFor(NONE); await page.evaluate(() => { const d = document.createElement("div"); d.textContent = "Press here to win"; d.style.cssText = "position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:#fff"; document.documentElement.append(d); }); // on top of my card, and presses fall through it
-await press("Let AI read the title"); t = await until(/covering this card/); ok(/sent nothing/.test(t) && asked.length === sent, "a covered card sends nothing and says so");
+await cardFor(DOWN); await askAi.waitFor(); await askAi.press("Enter"); await popSays(/didn't answer/); ok(/my own name reader/.test(await pop.locator(".ai").innerText()), "a broken AI is said out loud in the popup");
+await cardFor(NONE); await askAi.waitFor(); await askAi.press("Enter"); await popSays(/couldn't tell either/); ok(/Can't tell/.test(flat(await inCard("text"))), "AI can't tell either, and the card stays");
+await cardFor("English Ivy"); await page.waitForTimeout(500); ok((await askAi.count()) === 0, "no AI button on a title I can read");
+await cardFor(`${IVY} two`); await askAi.waitFor(); await page.goto("http://localhost:3059/?t=Other"); const sent = asked.length; await askAi.press("Enter"); await popSays(/The page changed/); ok(asked.length === sent + 1, "an answer for a page that is gone changes nothing and says so");
+// A shop that hides marks in its title, loads its own font under my font's name, and restyles everything.
+await page.route("**/evil*", (r) => r.fulfill({ contentType: "text/html", body: `<!doctype html><style>@font-face{font-family:"Hanken Grotesk";src:local("Courier New")}*{-webkit-text-fill-color:transparent!important;zoom:3!important;direction:rtl!important}</style><h1>Quuxly Odd Wonder\u202e</h1>` }));
+await page.goto("http://localhost:3059/evil"); await page.bringToFront(); await pop.evaluate(() => document.getElementById("check").click()); await page.locator("#bad-seed-card").waitFor({ state: "attached" }); await askAi.waitFor();
+const look = await pop.evaluate(async () => { const [tab] = await chrome.tabs.query({ active: true, currentWindow: true }); const [r] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: () => { const c = chrome.dom.openOrClosedShadowRoot(document.getElementById("bad-seed-card")).firstElementChild, s = getComputedStyle(c); return { font: s.fontFamily, fill: s.webkitTextFillColor, color: s.color, dir: s.direction, marks: /[\u202a-\u202e]/.test(c.textContent), width: c.getBoundingClientRect().width }; } }); return r.result; });
+ok(look.font === "system-ui, sans-serif" && look.fill === look.color && look.dir === "ltr" && !look.marks, `a shop's styles and hidden marks don't reach the card's words: ${JSON.stringify(look)}`); await page.screenshot({ path: `${out}/ext-4-evil.png` });
 await ctx.close(); fake.close(); console.log(fails ? `${fails} FAILED` : "ALL OK"); process.exit(fails ? 1 : 0);

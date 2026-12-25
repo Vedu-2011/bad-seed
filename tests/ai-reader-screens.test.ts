@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, test, vi } from "vitest";
@@ -7,7 +8,7 @@ import ResultPage from "@/app/result/page";
 import { answerPreflight, answerRequest } from "@/lib/ai-reader/answer";
 import { offWords, readAnswer } from "@/lib/ai-reader/client";
 import { linesForAi, movedReads, needsAi, parseReads, withVariety, writeReads } from "@/lib/ai-reader/lines";
-import { aiOn } from "@/lib/ai-reader/surfaces";
+import { AI_ON, aiOn } from "@/lib/ai-reader/surfaces";
 import { dataWith, verdictForAi } from "@/lib/ai-reader/verdict";
 import { checkList } from "@/lib/check";
 import { loadBundle, loadIndex } from "@/lib/data";
@@ -92,6 +93,15 @@ describe("the answer page", () => {
     expect(page).toContain('name="read" value="0-HEHE"');
     expect(page).not.toContain("Let AI read");
   });
+  it("keeps the AI button when the address names a plant that doesn't count", async () => {
+    vi.stubEnv("AI_READER_LOCAL", "on");
+    expect(words(await result({ ...query, read: "0-NOPE99" }))).toContain("Let AI read it");
+  });
+  it("says so when only the start of a long line is sent", async () => {
+    vi.stubEnv("AI_READER_LOCAL", "on");
+    expect(words(await result({ state: "OR", list: `Zorbly ${"wonder ".repeat(60)}` }))).toContain("Only the first 300 characters");
+    expect(words(await result(query))).not.toContain("Only the first");
+  });
   it("shows nothing for AI when every line was read", async () => {
     vi.stubEnv("AI_READER_LOCAL", "on");
     expect(await result({ state: "OR", list: "English ivy" })).not.toContain("Let AI read");
@@ -103,7 +113,7 @@ describe("what the texts say", () => {
   it("on: both pages say the title goes to my server and to Anthropic", () => {
     vi.stubEnv("AI_READER_LOCAL", "on");
     const [privacy, extension] = texts();
-    for (const line of ["When you let AI read a title", "Nothing goes to AI until you press it", "to Anthropic, the company that makes the AI", "saves the AI's answer for 30 days", "deleted within 2 days"]) expect(privacy).toContain(line);
+    for (const line of ["When you let AI read a title", "Nothing goes to AI until you press it", "to Anthropic, the company that makes the AI", "saves the AI's answer for 30 days", "deleted within 2 days", "which can be the whole title"]) expect(privacy).toContain(line);
     for (const page of [privacy, extension]) expect(page).not.toMatch(/sends nothing (?:anywhere|to me)|The extension sends nothing\.|no AI service/);
     expect(extension).toContain("Then the title goes to my server and to Anthropic");
   });
@@ -118,7 +128,9 @@ describe("what the texts say", () => {
     const local = [aiOn("paste"), aiOn("extension")];
     vi.stubEnv("VERCEL", "1");
     expect(local).toEqual([true, true]);
-    vi.stubEnv("AI_READER_LOCAL", "");
+    vi.stubEnv("VERCEL", ""); vi.stubEnv("NETLIFY_BLOBS_CONTEXT", "x");
+    expect(aiOn("paste")).toBe(AI_ON.paste);
+    vi.stubEnv("VERCEL", "1"); vi.stubEnv("AI_READER_LOCAL", "");
     const real = aiOn("paste");
     vi.stubEnv("AI_READER_LOCAL", "on");
     expect(aiOn("paste")).toBe(real);
@@ -133,6 +145,26 @@ describe("what comes back from the server", () => {
   });
   test("every reason says the old answer stays", () => {
     for (const off of [null, "off", "visitor_limit", "site_limit", "store", "ai_down"] as const) expect(offWords(off)).toContain("my own name reader");
+  });
+});
+
+describe("the extension on a shop's page", () => {
+  const card = readFileSync("extension/src/content.ts", "utf8"), popup = readFileSync("extension/src/popup.ts", "utf8"), build = readFileSync("scripts/build-extension.mjs", "utf8");
+  test("the page card can't send a title: only the popup can", () => {
+    expect(card.match(/askServer\([^)]*/g)).toEqual(['askServer("/api/read-title", [title]']); // my demo shop only
+    expect(card.indexOf("if (IN_SHOP) {")).toBeLessThan(card.indexOf("askServer(\"/api"));
+    expect(popup).toContain("askServer(__BS_AI_URL__, [title])");
+    expect(build).not.toMatch(/service_worker|worker\.ts/);
+  });
+  test("both sides check who is talking", () => {
+    expect(card).toContain("sender.id !== runtime.id");
+    expect(popup).toContain("sender.id === chromeApi.runtime.id && sender.frameId === 0 && tabId !== null && sender.tab?.id === tabId");
+  });
+  test("a page can't replace the card's fonts or reach its words with its own styles", () => {
+    for (const font of ["TEXT", "DISPLAY"]) expect(card).toContain(`const ${font} = IN_SHOP ? "system-ui,sans-serif"`);
+    expect(card).toContain('const MONO = IN_SHOP ? "monospace"');
+    expect(card.match(/font(?:-family)?:[^;`"]*(?:Menlo|Hanken|Bricolage|Avenir)/g)).toBeNull();
+    expect(card).toContain("const CARD_LOOK = `all:initial;display:block;direction:ltr;unicode-bidi:isolate;");
   });
 });
 

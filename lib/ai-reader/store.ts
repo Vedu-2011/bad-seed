@@ -1,12 +1,13 @@
 /** Where the counts and saved answers live: Upstash Redis, over its web address. Without one the AI stays off. */
 import type { Store } from "./limits";
+import { localTest } from "./surfaces";
 
 const PREFIX = "badseed:ai-reader:";
 const WAIT_MS = 1_500;
 const ADD_UP_TO = `local n = tonumber(redis.call("GET", KEYS[1]) or "0")
 if not n or n + tonumber(ARGV[1]) > tonumber(ARGV[2]) then return 0 end
 redis.call("INCRBY", KEYS[1], ARGV[1])
-redis.call("EXPIRE", KEYS[1], ARGV[3])
+if redis.call("TTL", KEYS[1]) < 0 then redis.call("EXPIRE", KEYS[1], ARGV[3]) end
 return 1`;
 const FIRST = `redis.call("SET", KEYS[1], ARGV[1], "NX", "EX", ARGV[2])
 return redis.call("GET", KEYS[1])`;
@@ -50,9 +51,10 @@ export function memoryStore(now: () => number = Date.now): Store {
     set: async (key, value, seconds) => write(key, value, seconds),
     first: async (key, value, seconds) => { const old = read(key); if (old !== null) return old; write(key, value, seconds); return value; },
     addUpTo: async (key, by, limit, seconds) => {
-      const total = Number(read(key) ?? 0) + by;
+      const old = read(key), total = Number(old ?? 0) + by;
       if (!(total <= limit)) return false;
-      write(key, String(total), seconds);
+      if (old === null) write(key, String(total), seconds);
+      else kept.set(key, { ...kept.get(key)!, value: String(total) });
       return true;
     },
     giveBack: async (key, by) => { const k = kept.get(key), n = Number(read(key) ?? 0); if (k && n > 0) kept.set(key, { ...k, value: String(Math.max(0, n - by)) }); },
@@ -63,7 +65,6 @@ let local: Store | null = null;
 export function storeFor(env: Record<string, string | undefined>): Store | null {
   const url = env.KV_REST_API_URL, token = env.KV_REST_API_TOKEN;
   if (url && token) return /^https:\/\//.test(url) ? redisStore(url, token) : null;
-  const hosted = env.VERCEL || env.NETLIFY || env.NETLIFY_BLOBS_CONTEXT;
-  if (hosted || env.AI_READER_LOCAL_COUNTS !== "yes") return null;
+  if (!localTest(env) || env.AI_READER_LOCAL_COUNTS !== "yes") return null;
   return (local ??= memoryStore());
 }

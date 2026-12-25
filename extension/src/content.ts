@@ -1,7 +1,8 @@
 /**
  * Bad Seed page card. Injected by the popup ("Check this page"), and loaded as a normal script on the demo shop.
  * Reads only this page. Builds everything with textContent (never innerHTML).
- * It sends nothing by itself. In a build with the AI reader, the title goes to my server only when you press that button.
+ * It sends nothing by itself. In a build with the AI reader, the title goes to my server only when you press the button in the popup
+ * (on my own demo shop, the button in the card).
  */
 import { labelledName, readPage, type PageRead } from "../../lib/pagename";
 import { verdictFor, rowsFor } from "../../lib/verdict";
@@ -15,9 +16,8 @@ import type { Verdict } from "../../lib/schema";
 import { swapNoteFor } from "../../lib/swap-notes";
 import { askServer, NO_READ, offWords } from "../../lib/ai-reader/client";
 import { tidyTitle } from "../../lib/ai-reader/ask";
-import type { Answer } from "../../lib/ai-reader/read";
 import { dataWith, verdictForAi, type AiPlant } from "../../lib/ai-reader/verdict";
-import { ASK_FOR_READ } from "./ai-message";
+import { AI_BUTTON, AI_NOTICE, isShowPlant, UNREAD } from "./ai-message";
 import raw from "../bundle.json";
 
 declare const __BS_AI_URL__: string | undefined; // set by the build; empty when the AI reader is off here
@@ -28,14 +28,17 @@ const PICKER = pickerStates(offeredStates(bundle.entries, (e) => !isSeedOnly(e))
 const STATES = PICKER.map(([s]) => s);
 const CARD_ID = "bad-seed-card";
 const MAX_HEADING = 2_000;
-/** The AI button must have been in plain sight this long before a press counts. */
-const SEEN_MS = 300;
 
 // Bad Seed's own colors (docs/DESIGN.md): paper, ink and field green; orange only for a plant a law lists (a light tint when it depends
 // on the variety or has conditions), soft yellow only for advice.
-// The fonts are the site's own where the page has them, and the closest ones on the computer everywhere else.
-const TEXT = "'Hanken Grotesk','Avenir Next',ui-sans-serif,system-ui,sans-serif";
-const DISPLAY = "'Bricolage Grotesque','Avenir Next Condensed','Arial Narrow',ui-sans-serif,sans-serif";
+const chromeApi = () => (globalThis as any).chrome;
+/** On a shop's page Chrome gives me extension storage. My demo shop runs this file as a normal script, so there it has none. */
+const IN_SHOP = Boolean(chromeApi()?.storage?.local);
+// My demo shop uses the site's own fonts. A shop's page could load its own font under any name I ask for and redraw the card's words with it,
+// so there I only use the computer's built-in fonts, which a page can't replace.
+const TEXT = IN_SHOP ? "system-ui,sans-serif" : "'Hanken Grotesk','Avenir Next',ui-sans-serif,system-ui,sans-serif";
+const DISPLAY = IN_SHOP ? "system-ui,sans-serif" : "'Bricolage Grotesque','Avenir Next Condensed','Arial Narrow',ui-sans-serif,sans-serif";
+const MONO = IN_SHOP ? "monospace" : "ui-monospace,Menlo,monospace";
 const TONE: Record<string, string> = {
   bad: "background:#FF5A36;color:#14180F", warn: "background:#FFB49F;color:#14180F", info: "background:#F0D27A;color:#14180F",
   ok: "background:#E6DDBC;color:#14180F", na: "background:#E6DDBC;color:#14180F",
@@ -53,8 +56,6 @@ const LINK = "padding:3px 0;color:#123A26;text-decoration:underline;text-underli
 const LINK_PHONE = "color:#123A26;text-decoration:underline;text-underline-offset:3px;padding:13px 0;position:relative";
 const lineRoom = () => (thumbs() ? ";padding:12px 0" : ""); // a line of its own for each link in a list
 const SMALL = "font-size:14px;margin-top:6px";
-
-const chromeApi = () => (globalThis as any).chrome;
 
 function el(tag: string, text = "", style = ""): HTMLElement {
   const e = document.createElement(tag);
@@ -141,7 +142,7 @@ function fixPanel(v: Verdict, swaps: SwapPick[]): HTMLElement {
   }
   const cart = fixCart([v], () => swaps);
   const text = `${cart.text}\n(instead of ${v.input_text})`;
-  const out = el("pre", text, "white-space:pre-wrap;margin:8px 0 0;font:13px/1.4 ui-monospace,Menlo,monospace");
+  const out = el("pre", text, "white-space:pre-wrap;margin:8px 0 0;font:13px/1.4 " + MONO);
   const status = el("span", "", "font-size:13px");
   status.setAttribute("role", "status");
   const copy = el("button", "Copy swap", BTN);
@@ -160,7 +161,7 @@ function reportPanel(v: Verdict, listing: string, pageUrl: string | undefined): 
     const id = `bad-seed-${labelText.toLowerCase()}`;
     const l = el("label", labelText, "display:block;font-weight:700;font-size:13px;margin-top:6px");
     l.setAttribute("for", id);
-    const f = el(tag, "", FIELD + (tag === "textarea" ? ";min-height:180px;font-family:ui-monospace,Menlo,monospace" + (isPhone() ? "" : ";font-size:12px") : "")) as HTMLInputElement;
+    const f = el(tag, "", FIELD + (tag === "textarea" ? ";min-height:180px;font-family:" + MONO + (isPhone() ? "" : ";font-size:12px") : "")) as HTMLInputElement;
     f.id = id;
     f.value = value;
     panel.append(l, f);
@@ -201,43 +202,26 @@ function toggle(card: HTMLElement, label: string, make: () => HTMLElement | null
   card.append(btn);
 }
 
-/** On a shop page the worker sends the title. My demo shop is on my own site, so there the page asks the server itself. */
-async function askAi(title: string): Promise<Answer | null> {
-  const runtime = chromeApi()?.storage?.local ? chromeApi().runtime : null;
-  if (!runtime) return askServer("/api/read-title", [title]);
-  try { return (await runtime.sendMessage({ type: ASK_FOR_READ, title })) ?? null; } catch { return null; }
-}
+/** The shop's own words in a block of their own, so a title can't pass for something Bad Seed says. */
+const titleBlock = (title: string): HTMLElement => el("div", title, "margin:4px 0;padding:6px 8px;border-radius:8px;background:#FBF6E3;font-weight:700;font-size:14px;unicode-bidi:isolate");
 
-/**
- * A shop page can fade the card out or put something over it, so that a press meant for the shop lands on my button. Chrome itself says if the
- * button is really on show. Returns a check to run at the press.
- */
-function watchSight(btn: HTMLElement): (press: Event) => boolean {
-  if (!chromeApi()?.storage?.local) return () => true; // my own demo page
-  let since = Number.POSITIVE_INFINITY;
-  const settings = { threshold: 1, trackVisibility: true, delay: 100 } as IntersectionObserverInit;
-  new IntersectionObserver((seen) => {
-    const visible = (seen.at(-1) as IntersectionObserverEntry & { isVisible?: boolean }).isVisible === true;
-    since = visible ? Math.min(since, performance.now()) : Number.POSITIVE_INFINITY;
-  }, settings).observe(btn);
-  return (press) => press.isTrusted && performance.now() - since >= SEEN_MS;
-}
-
-/** The button that lets AI try a title I couldn't read. If AI can't be used, the card stays as it is and says why. */
+/** For a title I couldn't read. On a shop's page the button is in the popup, and here I only say so. */
 function aiPanel(listing: string, onPlant: (plant: AiPlant) => void): HTMLElement {
   const panel = el("div", "", "margin-top:8px;padding:10px;border-radius:8px;background:#E6DDBC;font-size:14px");
+  if (IN_SHOP) {
+    panel.append(el("div", `AI can try this title. Press “${AI_BUTTON}” in the Bad Seed popup. If the popup is closed, open it from your toolbar and check this page again.`));
+    return panel;
+  }
   const title = tidyTitle(listing);
-  panel.append(el("div", "If you press this, the plant's title on this page goes to my server and then to Anthropic, the company that makes the AI. Nothing else goes. AI only suggests the name. The law lists decide."), el("div", `The title: “${title}”`, "margin-top:6px;font-weight:700"));
-  const btn = el("button", "Let AI read the title", BTN) as HTMLButtonElement;
+  panel.append(el("div", AI_NOTICE), titleBlock(title));
+  const btn = el("button", AI_BUTTON, BTN) as HTMLButtonElement;
   btn.setAttribute("type", "button");
   const status = el("div", "", "margin-top:6px");
   status.setAttribute("role", "status");
-  const inSight = watchSight(btn);
-  btn.addEventListener("click", async (press) => {
-    if (!inSight(press)) { status.textContent = "Something on this page is covering this card, so I sent nothing. Close it or scroll, then press again."; return; }
+  btn.addEventListener("click", async () => {
     btn.disabled = true;
     status.textContent = "Reading…";
-    const answer = await askAi(title), read = answer?.reads[0];
+    const answer = await askServer("/api/read-title", [title]), read = answer?.reads[0];
     if (read?.status === "plant") { onPlant(read.plant); return; }
     status.textContent = answer && !answer.off ? NO_READ : offWords(answer?.off ?? null);
     btn.disabled = false;
@@ -249,7 +233,8 @@ function aiPanel(listing: string, onPlant: (plant: AiPlant) => void): HTMLElemen
 const FROM: Record<PageRead["from"], string> = { title: "", label: " (from the botanical name on this page)", both: " (from the title and the botanical name on this page)" };
 
 // On a phone the card is a sheet along the bottom that takes under half the screen, so the shop page stays readable above it.
-const CARD_LOOK = `position:fixed;overflow:auto;box-sizing:border-box;z-index:2147483647;background:#F1EBD2;color:#14180F;font:15px/1.45 ${TEXT};text-align:left;overflow-wrap:anywhere;box-shadow:0 8px 28px rgba(0,0,0,.28);`;
+// It starts from a clean slate, so nothing the page set (its text color, zoom or reading direction) reaches the words.
+const CARD_LOOK = `all:initial;display:block;direction:ltr;unicode-bidi:isolate;position:fixed;overflow:auto;box-sizing:border-box;z-index:2147483647;background:#F1EBD2;color:#14180F;font:15px/1.45 ${TEXT};text-align:left;overflow-wrap:anywhere;box-shadow:0 8px 28px rgba(0,0,0,.28);`;
 const WIDE = CARD_LOOK + "right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:14px 16px;border-radius:14px";
 const PHONE = CARD_LOOK + "left:0;right:0;bottom:0;padding:0 16px 14px;border-radius:14px 14px 0 0;max-height:";
 const [SHORT, TALL] = ["42vh", "88vh"];
@@ -295,7 +280,12 @@ function buildCard({ name, from }: PageRead, state: string, listing: string, ai?
     head.append(brand, size, close);
     card.append(head);
   } else card.append(brand);
-  card.append(el("div", ai ? `AI read “${listing}” as: ${ai.name}. AI can be wrong, so make sure it's the plant you mean.` : `I read this as: ${name}${FROM[from]}`, "margin:4px 0"));
+  if (ai) card.append(el("div", "The shop's title:", "margin:4px 0 0"), titleBlock(tidyTitle(listing)), el("div", `AI read it as: ${ai.name}. AI can be wrong, so make sure it's the plant you mean.`, "margin:4px 0"));
+  else {
+    const line = el("div", "I read this as: ", "margin:4px 0");
+    line.append(el("bdi", name), el("span", FROM[from]));
+    card.append(line);
+  }
   if (v.usda_symbol) card.append(el("div", v.common_name ? `${cap(v.common_name)} (${v.name})` : v.name, "font-weight:700;margin:2px 0 6px"));
   card.append(el("div", `${RUNG_ICON[v.rung]} ${chipWords({ ...v, state })}`, `display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;${TONE[toneOf(v)]}`));
   if (v.reason) card.append(el("div", v.reason, "margin-top:6px;overflow-wrap:anywhere"));
@@ -322,7 +312,10 @@ function buildCard({ name, from }: PageRead, state: string, listing: string, ai?
     card.append(row);
   }
   if (v.rung === "NL" || v.rung === "ADV") for (const m of missingFor(bundle, state)) card.append(el("div", missingWords(state, m), SMALL));
-  if (AI_HERE && !ai && !v.usda_symbol) card.append(aiPanel(listing, (plant) => swapCard(card, { name, from }, state, listing, plant)));
+  if (AI_HERE && !ai && !v.usda_symbol) {
+    askable.add(card);
+    card.append(aiPanel(listing, (plant) => swapCard(card, { name, from }, state, listing, plant)));
+  }
   const listed = new Set(rowsFor(bundle, state).map((e) => e.usda_symbol));
   const swaps = swapsFor(v, swapsByState[state], index.bySymbol, listed);
   if (swaps.length) toggle(card, "Fix my cart", () => fixPanel(v, swaps));
@@ -343,7 +336,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string, ai?
 }
 
 /** What the page can see of the card on a real shop: an empty box, kept clear of the page's own styles. */
-const HOST = "all:initial;position:fixed;z-index:2147483647";
+const HOST = ["all:initial", "display:block", "direction:ltr", "unicode-bidi:isolate", "position:fixed", "z-index:2147483647"].map((s) => `${s}!important`).join(";");
 const hosts = new WeakMap<HTMLElement, HTMLElement>();
 /**
  * On a shop page the card sits in a closed shadow root, so the shop's scripts can't reach the parts of the card: the state picker, the
@@ -351,7 +344,7 @@ const hosts = new WeakMap<HTMLElement, HTMLElement>();
  * The demo shop runs this file as a normal script on my own page, so there it stays a plain part of the page.
  */
 function putOn(card: HTMLElement): void {
-  if (!chromeApi()?.storage?.local) { document.body.append(card); return; }
+  if (!IN_SHOP) { document.body.append(card); return; }
   const host = el("div", "", HOST);
   host.id = CARD_ID; // the popup takes the card off by this id
   card.removeAttribute("id");
@@ -374,19 +367,42 @@ function swapCard(card: HTMLElement, read: PageRead, state: string, listing: str
   return next;
 }
 
+/** The card on the page right now, so an answer from the popup lands only on the title it was asked for. */
+let now: { card: HTMLElement; read: PageRead; state: string; listing: string; unread: boolean } | null = null;
+/** Cards whose title I could not read. */
+const askable = new WeakSet<HTMLElement>();
+
+/** Tells the popup about a title I couldn't read, and waits for the plant. Web pages can't send these messages; only my own extension can. */
+function talkToPopup(): void {
+  const runtime = chromeApi().runtime;
+  runtime.onMessage.addListener((m: unknown, sender: { id?: string }, reply: (shown: boolean) => void) => {
+    if (sender.id !== runtime.id || !isShowPlant(m) || !now?.unread || !hosts.get(now.card)?.isConnected) return;
+    const { card, read, state, listing } = now;
+    if (tidyTitle(listing) !== m.title) { reply(false); return; }
+    swapCard(card, read, state, listing, m.plant);
+    reply(true);
+  });
+  if (now?.unread) runtime.sendMessage({ type: UNREAD, title: tidyTitle(now.listing) }).catch(() => { /* the popup was closed */ });
+}
+
 function show(read: PageRead, state: string, listing: string, ai?: AiPlant): HTMLElement {
   const card = buildCard(read, state, listing, ai);
+  now = { card, read, state, listing, unread: askable.has(card) };
   putOn(card);
   makeRoom(isPhone());
   return card;
 }
+
+/** Without the hidden marks that make a line read backwards, which could scramble the words around a title. */
+const straight = (t: string): string => t.replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "");
 
 async function run() {
   if (document.getElementById(CARD_ID)) return;
   const s = signals();
   const read = readPage(s, pageIndex);
   if (!read) return; // never a blank card
-  const listing = (s.h1 ?? s.ogTitle ?? read.name).trim();
-  show(read, await savedState(), listing);
+  const listing = straight(s.h1 ?? s.ogTitle ?? read.name).trim();
+  show({ ...read, name: straight(read.name) }, await savedState(), listing);
+  if (AI_HERE && IN_SHOP) talkToPopup();
 }
 run();

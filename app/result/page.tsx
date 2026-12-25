@@ -43,7 +43,7 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
     const next = replace(at, replacement), read = writeReads(movedReads(reads, line, lineCount(next) - lineCount(list)));
     return `/result?${new URLSearchParams({ state: r.state, list: next, ...(pasted ? { pasted: String(pasted) } : {}), ...(read ? { read } : {}) }).toString()}`;
   };
-  const askable = ai && !r.invalid ? linesForAi(list, loadIndex(), nameCheck).filter((l) => !reads.has(l.line)) : [];
+  const askable = ai && !r.invalid ? linesForAi(list, loadIndex(), nameCheck).filter((l) => !r.items.some((i) => i.ai && i.line === l.line)) : [];
   return (
     <>
       <PreloadFonts />

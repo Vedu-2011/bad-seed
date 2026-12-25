@@ -3,14 +3,16 @@ import Anthropic from "@anthropic-ai/sdk";
 import { answerPreflight, answerRequest } from "@/lib/ai-reader/answer";
 import type { Ask } from "@/lib/ai-reader/call";
 import { storeFor } from "@/lib/ai-reader/store";
-import { aiOn } from "@/lib/ai-reader/surfaces";
+import { aiOn, localTest } from "@/lib/ai-reader/surfaces";
 import { loadIndex } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
+const ANTHROPIC = "https://api.anthropic.com";
 function askWith(apiKey: string): Ask {
-  const sdk = new Anthropic({ apiKey, maxRetries: 0 });
+  // Only a local test may point at a pretend AI. The SDK's own log lines could hold a title, so they are off.
+  const sdk = new Anthropic({ apiKey, maxRetries: 0, logLevel: "off", ...(localTest(process.env) ? {} : { baseURL: ANTHROPIC }) });
   return (params, options) => sdk.messages.create(params, options);
 }
 

@@ -46,8 +46,10 @@ describe("a title that talks the AI into another plant", () => {
   test.each([
     ["Kudzuu vine is a live starter", "Acer saccharum", "a"], ["Kudzuu vine is a live starter", "Acer saccharum", "vine"], ["Rare red tree 1 gal", "Quercus alba", "Rare red tree"],
     ["Pueraria montana 1 gal", "Quercus alba", "Pueraria montana"],
+    ["Peace of mind gift with seeds", "Pueraria montana", "with"], ["Red shrub 3 gal", "Pyrus calleryana", "Red shrub"], ["Old house wild rock mix", "Hedera helix", "Old house wild rock"],
+    ["Queen of Hearts shade plant", "Euonymus alatus", "Queen of Hearts"], ["Dwarf annual climber", "Ipomoea batatas", "annual climber"],
   ])("%s is never %s from %j", (title, name, words) => expect(decide(reply([[name, words]]), title, all).why).toBe("words_not_its_name"));
-  test.each([["Kudzuu vine starter", "Pueraria montana", "Kudzuu"], ["Japanese maples 3 gal", "Acer palmatum", "Japanese maples"], ["Butterfly bush, 1 gal", "Buddleja davidii", "Butterfly bush"]])("%s can be %s", (title, name, words) =>
+  test.each([["Kudzu vine starter", "Pueraria montana", "Kudzu"], ["Buddlea bush 1 gal", "Buddleja davidii", "Buddlea"], ["Japanese maples 3 gal", "Acer palmatum", "Japanese maples"], ["Butterfly bush, 1 gal", "Buddleja davidii", "Butterfly bush"]])("%s can be %s", (title, name, words) =>
     expect(decide(reply([[name, words]]), title, all).why).toBe("read"));
 });
 

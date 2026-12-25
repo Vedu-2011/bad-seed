@@ -4,11 +4,12 @@ import { AI_MAX_TOKENS } from "../lib/ai-reader/ask";
 import { answerRequest } from "../lib/ai-reader/answer";
 import { worstCost, type Ask, type Reply } from "../lib/ai-reader/call";
 import { askParams } from "../lib/ai-reader/ask";
-import { CONNECTION_TITLES_A_DAY, countVisitor, dayOf, SITE_MICROS_A_DAY, SITE_TITLES_A_DAY, VISITOR_TITLES_A_DAY, type Store } from "../lib/ai-reader/limits";
+import { CONNECTION_TITLES_A_DAY, countVisitor, dayOf, SITE_MICROS_A_DAY, SITE_TITLES_A_DAY, holdSpend, VISITOR_MICROS_A_DAY, VISITOR_TITLES_A_DAY, type Store } from "../lib/ai-reader/limits";
 import { answerKey } from "../lib/ai-reader/read";
 import { memoryStore, redisStore, storeFor } from "../lib/ai-reader/store";
-import { networkOf } from "../lib/ai-reader/visitor";
+import { addressOf, networkOf } from "../lib/ai-reader/visitor";
 import { aiOn } from "../lib/ai-reader/surfaces";
+import { readFileSync } from "node:fs";
 
 const others: NameOnly[] = [["ZZAA", "Fakea rubra", [], ["sample maple"]]];
 const index = buildIndex([], others);
@@ -19,7 +20,7 @@ const SITE = "http://bad.test/api/read-title", AT = Date.parse("2026-12-25T12:00
 const own = { origin: "http://bad.test", host: "bad.test", "content-type": "application/json", "sec-fetch-site": "same-origin" };
 const post = (body: unknown, headers: Record<string, string> = own) => new Request(SITE, { method: "POST", headers, body: typeof body === "string" ? body : JSON.stringify(body) });
 
-function site({ store = memoryStore(() => AT) as Store | null, ask = vi.fn<Ask>(async () => says(maple)), on = true, env = {} as Record<string, string | undefined>, now = AT } = {}) {
+function site({ store = memoryStore(() => AT) as Store | null, ask = vi.fn<Ask>(async () => says(maple)), on = true, env = { AI_READER_LOCAL: "on" } as Record<string, string | undefined>, now = AT } = {}) {
   const logs: string[] = [];
   const send = async (body: unknown, headers?: Record<string, string>) => {
     const res = await answerRequest(post(body, headers), { on, env, log: (c) => logs.push(c), tools: () => (store ? { ask, store, index, now: () => now, newSalt: () => SALT } : null) });
@@ -176,8 +177,21 @@ describe("limits", () => {
     let last = "";
     for (let i = 0; i < VISITOR_TITLES_A_DAY; i++) last = (await send({ titles: [`Red maple ${i}`] }, { ...own, "x-real-ip": "10.0.0.1" })).body.off ?? "";
     expect(last).toBe("visitor_limit");
-    expect(Number(await store.get(`micros:${dayOf(AT)}`))).toBeLessThanOrEqual(SITE_MICROS_A_DAY / 10);
+    expect(Number(await store.get(`micros:${dayOf(AT)}`))).toBeLessThanOrEqual(VISITOR_MICROS_A_DAY);
     expect((await send({ titles: ["Red maple"] }, { ...own, "x-real-ip": "10.0.0.2" })).body.off).toBe("ai_down");
+  });
+  test("a neighbor on the same connection still gets a turn after one visitor's calls all failed", async () => {
+    const store = memoryStore(() => AT), { send } = site({ store, ask: vi.fn<Ask>(async () => { throw new Error("timeout"); }), env: { VERCEL: "1" } });
+    for (let i = 0; i < 60; i++) await send({ titles: [`Red maple ${i}`] }, { ...own, "x-real-ip": "2001:db8:1:1::1" });
+    expect((await send({ titles: ["Red maple x"] }, { ...own, "x-real-ip": "2001:db8:1:1::1" })).body.off).toBe("visitor_limit");
+    expect((await send({ titles: ["Red maple y"] }, { ...own, "x-real-ip": "2001:db8:1:2::1" })).body.off).toBe("ai_down");
+  });
+  test("a hundred normal titles fit in one visitor's share", () => expect(100 * (1500 * 0.1 + 300 * 0.5) + 10 * worstCost(askParams("x".repeat(300)))).toBeLessThan(VISITOR_MICROS_A_DAY + 20_000));
+  test("a hold a later limit refuses is given back everywhere", async () => {
+    const store = memoryStore(() => AT), day = dayOf(AT), payer = { visitor: "v", connection: "c" };
+    await store.addUpTo(`micros:${day}`, SITE_MICROS_A_DAY, SITE_MICROS_A_DAY, 60);
+    expect(await holdSpend(store, 2000, AT, payer)).toBe("site_limit");
+    for (const key of [`spent:${day}:v`, `spent:${day}:c`, `titles:${day}`]) expect(await store.get(key)).toBe("0");
   });
   test("a call that was turned away costs nothing; one with odd counts keeps its hold", async () => {
     const day = `micros:${dayOf(AT)}`, busy = memoryStore(() => AT);
@@ -190,9 +204,16 @@ describe("limits", () => {
     }
   });
   test("other ways to write an address don't give a second count", () => {
-    expect(networkOf("::ffff:0a00:0001")).toBe("10.0.0.1");
+    for (const same of ["::ffff:0a00:0001", "0:0:0:0:0:ffff:10.0.0.1", "0000:0000::ffff:a00:1", "::FFFF:10.0.0.1"]) expect(networkOf(same)).toBe("10.0.0.1");
+    expect(networkOf("2001:0db8:0:0:1::")).toBe(networkOf("2001:db8::9"));
     expect(networkOf("10.0.0.1:443")).toBe(networkOf("anything else"));
     expect(networkOf("fe80::1%en0")).toBe(networkOf("fe80::2"));
+  });
+  test("only my own computer's test switch gives the shared local address; a host I don't know gives none", () => {
+    const none = new Headers({ "x-forwarded-for": "10.0.0.1", "x-real-ip": "10.0.0.1" });
+    expect(addressOf(none, {})).toBeNull();
+    expect(addressOf(none, { AI_READER_LOCAL: "on" })).toBe("local");
+    for (const host of ["VERCEL", "NETLIFY", "NETLIFY_BLOBS_CONTEXT"]) expect(addressOf(new Headers(), { AI_READER_LOCAL: "on", [host]: "1" })).toBeNull();
   });
   test("one IPv6 home is one visitor", () => {
     expect(networkOf("2001:db8:1:2:3:4:5:6")).toBe(networkOf("2001:DB8:1:2::9"));
@@ -207,7 +228,8 @@ describe("the shared store", () => {
     expect(storeFor({ NETLIFY: "true", AI_READER_LOCAL_COUNTS: "yes" })).toBeNull();
     expect(storeFor({})).toBeNull();
     expect(storeFor({ KV_REST_API_URL: "http://plain.test", KV_REST_API_TOKEN: "t" })).toBeNull();
-    expect(storeFor({ AI_READER_LOCAL_COUNTS: "yes" })).not.toBeNull();
+    expect(storeFor({ AI_READER_LOCAL_COUNTS: "yes" })).toBeNull();
+    expect(storeFor({ AI_READER_LOCAL: "on", AI_READER_LOCAL_COUNTS: "yes" })).not.toBeNull();
   });
   test("every key carries this app's name, and an odd answer throws", async () => {
     const sent: string[][] = [];
@@ -221,6 +243,15 @@ describe("the shared store", () => {
     expect(await fake(null).get("a")).toBeNull();
     expect(sent.every((c) => c.some((p) => p === "badseed:ai-reader:a"))).toBe(true);
   });
+  test("a count's time starts at the first add, so it is gone when the privacy page says", async () => {
+    let now = AT;
+    const s = memoryStore(() => now);
+    await s.addUpTo("a", 1, 9, 100); now += 90_000; await s.addUpTo("a", 1, 9, 100); now += 20_000;
+    expect(await s.get("a")).toBeNull();
+    let script = "";
+    await redisStore("https://store.test", "t", (async (_: string, init: RequestInit) => { script = (JSON.parse(String(init.body)) as string[])[1]; return Response.json({ result: 1 }); }) as typeof fetch).addUpTo("a", 1, 2, 3);
+    expect(script).toMatch(/if redis\.call\("TTL", KEYS\[1\]\) < 0 then redis\.call\("EXPIRE"/);
+  });
   test("money given back never goes below zero", async () => {
     const s = memoryStore(() => AT);
     await s.addUpTo("a", 5, 10, 60); await s.giveBack("a", 9); await s.giveBack("b", 9);
@@ -229,3 +260,10 @@ describe("the shared store", () => {
 });
 
 test("a place that isn't switched on stays off", () => { for (const s of ["paste", "extension"] as const) expect(typeof aiOn(s)).toBe("boolean"); });
+
+test("the key can only go to Anthropic, and the SDK writes no log lines", () => {
+  const route = readFileSync("app/api/read-title/route.ts", "utf8");
+  expect(route).toContain('logLevel: "off"');
+  expect(route).toContain('localTest(process.env) ? {} : { baseURL: ANTHROPIC }');
+  expect(route).toContain('const ANTHROPIC = "https://api.anthropic.com";');
+});

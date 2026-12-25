@@ -44,7 +44,7 @@ describe("what the page says is what the code does", () => {
   it("two requests from my own code: an empty one that wakes my server, and the AI reader's, which only a button press sends", () => {
     expect(uses(/\bfetch\([^)]*/g)).toEqual(['components/design/Hero.tsx: fetch("/result", { priority: "low" }', "lib/ai-reader/client.ts: fetch(url, {\n      method: \"POST\", headers: { \"content-type\": \"application/json\" }, body: JSON.stringify({ titles }"]);
     expect(uses(/\baskServer\([^)]*/g).filter((u) => !u.startsWith("lib/"))).toEqual([
-      'components/verdict/AiRead.tsx: askServer("/api/read-title", part.map((l', 'extension/src/content.ts: askServer("/api/read-title", [title]', 'extension/src/worker.ts: askServer(__BS_AI_URL__, [message.title.slice(0, MAX_TITLE_CHARS',
+      'components/verdict/AiRead.tsx: askServer("/api/read-title", part.map((l', 'extension/src/content.ts: askServer("/api/read-title", [title]', 'extension/src/popup.ts: askServer(__BS_AI_URL__, [title]',
     ]);
   });
   it("the clipboard is only written, and nothing takes a file, a photo or a place", () => {
