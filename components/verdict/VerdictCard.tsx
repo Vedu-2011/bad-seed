@@ -6,6 +6,8 @@ import { stateEnd } from "@/lib/states";
 import { swapNoteFor, type SwapNote } from "@/lib/swap-notes";
 import { chipWords } from "@/lib/dates";
 import { ReportDraft } from "../actions/ReportDraft";
+import { needsName } from "@/lib/pick-rule";
+import { NamePick } from "./NamePick";
 import s from "./verdict.module.css";
 
 export function VerdictChip({ v }: { v: Verdict }) {
@@ -128,6 +130,7 @@ export function VerdictCard({ v, swaps, draft, missing, recheck }: VerdictCardPr
       {v.cultivar_note && <p className={s.small}>{v.cultivar_note}</p>}
       <NoteLinks v={v} />
       <TryInstead v={v} recheck={recheck} />
+      {needsName(v) && <NamePick state={v.state} />}
       {v.entries.length > 0 && <ul className={s.rows}>{v.entries.map((e, j) => <EntryRow e={e} key={j} />)}</ul>}
       {v.rung === "NL" && <NotAGuarantee state={v.state} />}
       {(v.rung === "NL" || v.rung === "ADV") && missing.map((m, i) => <p className={s.missing} key={i}>{m}</p>)}

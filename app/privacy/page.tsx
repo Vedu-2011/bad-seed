@@ -18,11 +18,12 @@ export default function Privacy() {
       <PreloadFonts />
       <h1>Privacy</h1>
       <p className="lead">There are no accounts, no ads and no tracking. The plant list you paste goes to my site to be checked, and I don't save it. The extension sends nothing.</p>
-      <p className="note">Last updated December 24, 2026.</p>
+      <p className="note">Last updated December 25, 2026.</p>
 
       <h2>When you paste a list</h2>
       <p>Your list and your state are put in the address of the answer page. That address goes to my site's server, which checks the names and sends back the answers. My code doesn't save the list, and no AI service or other company is asked about it.</p>
       <p>Because the list is in the address, it stays in your browser history, and anyone you send the link to can read it. It can also be in my host's records of page visits (more on that below). So paste plant names only. Leave out your name, address or order details.</p>
+      <p>When I can't tell, you can type a plant's name in the small box under the answer. Your browser gets my list of plant names, the same file for everyone, and checks the name on your device. What you type in that box isn't sent to my server and isn't saved.</p>
 
       <h2>The company that runs the server</h2>
       <p>This site is hosted by Vercel. Like any host, Vercel gets your IP address, the kind of browser you use and the address of each page you open, so it can send you the page and keep the site running. It keeps short-term records of page visits, which I can look at to fix problems. How long Vercel keeps things is up to Vercel: <a href={HOST_NOTICE} target="_blank" rel="noreferrer">read its privacy notice</a>.</p>

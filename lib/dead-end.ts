@@ -64,7 +64,7 @@ function askAboutSentence(v: Verdict, check: NameCheck): Verdict {
   const names = namesInSentence(v.input_text, check);
   const lead = "I read one plant name per line, not whole sentences.";
   const { suggestion: _, candidates: __, ...rest } = v;
-  if (names.length === 0) return { ...rest, reason: `${lead} Type just the plant's name.` };
+  if (names.length === 0) return { ...rest, reason: `${lead} Type just the plant's name.`, no_name: true };
   return { ...rest, reason: `${lead} Do you mean ${listed(names)}?`, ...(names.length === 1 ? { suggestion: names[0] } : { split: names }) };
 }
 

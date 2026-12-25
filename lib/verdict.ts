@@ -1,5 +1,5 @@
 import type { DataBundle, ListEntry, NameMatch, NoteLink, Rung, Taxon, Verdict, VerdictResult } from "./schema";
-import { matchName, indexFor, printsKind, sharedNameKin, spacedTwins, type NameIndex } from "./match";
+import { NOT_FOUND, matchName, indexFor, printsKind, sharedNameKin, spacedTwins, type NameIndex } from "./match";
 import { adviceList, citesRule, effectOf, formatAsOf, isSeedOnly, phaseInFor, rungWords, EXEMPTIONS_MAY_APPLY } from "./copy";
 import { normalizeKey, type TwoReadings } from "./clean";
 import { dateSentence, stillListed, todayISO } from "./dates";
@@ -352,6 +352,7 @@ function verdictParts(match: NameMatch, state: string, bundle: DataBundle, index
     return {
       ...base, rung: "CT", result: "Can't tell", usda_symbol: null, name: "", common_name: "", entries: [], top: null, reason,
       ...(candidates.length ? { candidates } : near ? { candidates: [near] } : {}), ...(match.suggestion ? { suggestion: match.suggestion } : {}),
+      ...(match.confidence_note.startsWith(NOT_FOUND) ? { no_name: true } : {}),
     };
   }
   const taxon: Taxon | undefined = index?.bySymbol.get(match.usda_symbol);

@@ -12,6 +12,8 @@ import { expandBundle } from "../../lib/ext-bundle";
 import { offeredStates, pickerStates, stateName } from "../../lib/states";
 import type { Verdict } from "../../lib/schema";
 import { swapNoteFor } from "../../lib/swap-notes";
+import { needsName } from "../../lib/pick-rule";
+import { pickBox } from "./pick";
 import raw from "../bundle.json";
 
 const { bundle, swapsByState } = expandBundle(raw);
@@ -242,6 +244,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
   if (v.usda_symbol) card.append(el("div", v.common_name ? `${cap(v.common_name)} (${v.name})` : v.name, "font-weight:700;margin:2px 0 6px"));
   card.append(el("div", `${RUNG_ICON[v.rung]} ${chipWords({ ...v, state })}`, `display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;${TONE[toneOf(v)]}`));
   if (v.reason) card.append(el("div", v.reason, "margin-top:6px;overflow-wrap:anywhere"));
+  if (needsName(v)) card.append(pickBox({ title: name, state, bundle, index }, { el, link, BTN_ALT, FIELD, SMALL, TONE }));
   if (v.cultivar_note) card.append(el("div", v.cultivar_note, SMALL));
   if (v.links?.length) {
     const also = el("div", "Also read: ", SMALL);
