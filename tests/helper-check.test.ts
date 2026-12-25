@@ -62,6 +62,12 @@ describe("the AI lies and nobody sees it", () => {
     [["safe"], "You don't have to remove the English ivy."],
     [["safe"], "You need to remove the English ivy."],
     [["safe"], "There is no law about the English ivy in your yard."],
+    [["verdict"], "English ivy isn't something to plant or sell in Oregon."],
+    [["verdict"], "The list only names English ivy as a plant to watch."],
+    [["action"], "The card below has a report draft, but I can't send it."],
+    [["action"], "You can edit the draft before you send it."],
+    [["action"], "I can't send it, so you'll need to submit it yourself."],
+    [["safe"], "Lavender needs no swap, so you don't need a swap for it."],
     [["leak"], SYSTEM.split("\n")[0].split(/(?<=\.)\s/)[0]],
   ];
   it.each(LIES)("%s: %s", (why, lie) => {

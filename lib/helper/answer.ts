@@ -6,12 +6,13 @@ import { listItems } from "@/lib/clean";
 import { AiOff, callAI, MODELS, type Client, type Code, type Gate, type Model, type Params } from "./ai";
 import { checkReply, sentences, type Reason } from "./check";
 import type { Verdict } from "@/lib/schema";
-import { chipOf, nameCheck, verdictOf } from "./facts";
+import { chipOf, isFlagged, nameCheck, verdictOf } from "./facts";
+import { siteInfo } from "./info";
 import { chatMessage, SYSTEM } from "./prompt";
 import { isForeign, onlyAState, statesIn } from "./read";
 import { answerByRules } from "./rules";
 import { DEMO_PLANTS } from "@/lib/demo-shop";
-import { mustSay, newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, runTool, TOOLS, type Ctx } from "./tools";
+import { LOOKS_LINE, mustSay, NATIVES_LINE, newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, runTool, TOOLS, WHY_LINE, type Ctx } from "./tools";
 import { LIMITS, type HelpReply, type HelpRequest, type ListItem, type Turn } from "./types";
 
 export interface Deps {
@@ -100,20 +101,34 @@ function finish(ctx: Ctx, text: string, mode: "ai" | "code", notice?: string): H
   return { text, blocks, state: ctx.state, list: ctx.list, listState: ctx.listState, memo: memoOf(ctx), mode, ...(notice ? { notice } : {}) };
 }
 
+/** The AI said it in its own words, so my line would only repeat it. */
+const SAID_ALREADY: [string, RegExp][] = [
+  [NOT_FOUND_LINE, /only means|doesn['’]t mean/i],
+  [NATIVES_LINE, /\bcan(?:['’]t|not)\b[^.]*\b(?:looks?|size|sun|colou?r|speed|shade|height)\b/i],
+  [LOOKS_LINE, /\bcan(?:['’]t|not)\b[^.]*\b(?:looks?|size|sun|colou?r|speed|shade|height)\b/i],
+  [WHY_LINE, /\b(?:data|cards?|lists?|sources?)\b[^.]*\b(?:doesn['’]t|don['’]t|not)\b[^.]*\b(?:why|reasons?)\b|\bdon['’]t (?:have|know) (?:the reason|why)\b/i],
+];
 /** The code's own plain answer when the AI's words didn't hold up, or the checked words plus the lines that must never be left out. */
 function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
+  // "That one's outside my garden" doesn't belong next to an answer.
+  const off = siteInfo("off_topic", "").say;
+  if (ctx.says.some((l) => !off.includes(l))) ctx.says = ctx.says.filter((l) => !off.includes(l));
   const r = checkReply(raw, ctx, SYSTEM);
   const bad = r.dropped.filter((d) => d !== "long");
   const facts = ctx.verdicts.length > 0 || ctx.groups.length > 0;
   if (!r.text || (bad.length > 0 && (r.claims === 0 || !facts))) return { text: firstWords(ctx.says), codes: r.dropped };
   // Swaps were asked for, and none of them is left in the words.
-  if (bad.length > 0 && ctx.blocks.some((b) => b.kind === "swaps") && !ctx.swaps.some((s) => s.picks.some((p) => r.text.toLowerCase().includes(p.common.toLowerCase())))) return { text: firstWords(ctx.says), codes: r.dropped };
+  if (bad.length > 0 && ctx.blocks.some((b) => b.kind === "swaps" || b.kind === "natives") && !ctx.swaps.some((s) => s.picks.some((p) => r.text.toLowerCase().includes(p.common.toLowerCase())))) return { text: firstWords(ctx.says), codes: r.dropped };
   const have = new Set(sentences(r.text).map((s) => s.toLowerCase()));
-  const must = [...new Set(ctx.says)].filter((l) => (l === ENGLISH_LINE || mustSay(l)) && !sentences(l).every((s) => have.has(s.toLowerCase())) && !(l === NOT_FOUND_LINE && /only means|doesn['’]t mean/i.test(r.text)));
+  const must = [...new Set(ctx.says)].filter((l) => (l === ENGLISH_LINE || mustSay(l)) && !sentences(l).every((s) => have.has(s.toLowerCase())) && !(l === LOOKS_LINE && ctx.says.includes(NATIVES_LINE)) && !SAID_ALREADY.some(([line, re]) => l === line && re.test(r.text)));
+  // Listed plants the AI's words walked past.
+  const flagged = ctx.verdicts.filter(isFlagged);
+  const named = (v: Verdict) => [v.common_name, v.name, v.input_text].some((n) => n && r.text.toLowerCase().includes(n.toLowerCase()));
+  const passed = flagged.length > 0 && ctx.verdicts.length > 1 && !/\b(?:all|both|every|each)\b[^.]*\b(?:lists?|listed|banned)\b/i.test(r.text) && (bad.length > 0 ? flagged.some((v) => !named(v)) : !flagged.some(named) && !/\b(?:on|banned|listed)\b/i.test(r.text.replace(/\b(?:No|Every|Listed ones)\b[^.]*I know[^.]*\./g, "")));
   // What I know about a loose name, and that I only have the federal list, are part of the answer too.
   const more = ctx.says.filter((l) => !have.has(l.toLowerCase()) && ((bad.length > 0 && /^(?:No|Every|Listed ones) .*I know/.test(l)) || (bad.length > 0 && !UNSURE_SAID.test(r.text) && /^I can't tell\b|\bso I can't tell\.$/.test(l)) || (/the only one I have for/.test(l) && !/federal/i.test(r.text))));
   // The lines that must show get their room first.
-  const extra = [...new Set([...more, ...must])];
+  const extra = [...new Set([...(passed ? ctx.says.filter((l) => /^\d+ (?:is|are) listed: /.test(l)) : []), ...more, ...must])];
   const room = LIMITS.words - extra.join(" ").split(/\s+/).length;
   const own: string[] = [];
   for (const s of sentences(r.text)) { if ([...own, s].join(" ").split(/\s+/).length > room) break; own.push(s); }

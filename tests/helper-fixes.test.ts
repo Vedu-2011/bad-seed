@@ -146,3 +146,56 @@ describe("questions about the site", () => {
     expect(JSON.stringify(block(await last(["my list for rhode island\n- winterberry\n- porcelain berry"]), "list"))).not.toMatch(/my list/i);
   });
 });
+
+describe("the misses from the second read", () => {
+  const checked = async (text: string, names: string[], say: string, state = "OR", more = {}) => (await withAI(ask(text, { state, ...more }), [{ tools: [{ name: "check_plants", input: { names, state } }] }, { say }])).reply;
+  it("a plant's name in Chinese is looked up before giving up", async () => {
+    const { reply } = await withAI(ask("葛根 阿拉巴马州", { state: "AL" }), [{ tools: [{ name: "site_info", input: { topic: "which_plant" } }] }, { tools: [{ name: "check_plants", input: { names: ["Pueraria montana"], state: "AL" } }] }, { say: "Kudzu is on Alabama's invasive list." }]);
+    expect(rows(reply)[0]?.state).toBe("AL");
+  });
+  it("having to remove a plant gets the honest line, not a how-to", async () => {
+    const { reply } = await withAI(ask("do they have to remove it", { state: "OH" }), [{ tools: [{ name: "site_info", input: { topic: "removal" } }] }]);
+    expect(reply.text).toContain(DUTY_LINE);
+  });
+  it("my line isn't added when the AI already said it", async () => {
+    const r = await checked("why is english ivy listed", ["english ivy"], "English ivy is on Oregon's noxious weed list. My data doesn't give the reason why, so open the source link.");
+    expect(r.text.match(/\bwhy\b/g)).toHaveLength(1);
+  });
+  it("a variety typed after its plant belongs to that plant", async () => {
+    const r = await checked("mexican petunia purple showers", ["mexican petunia", "purple showers"], "It is on a list.", "FL");
+    expect(rows(r)).toHaveLength(1);
+    expect(r.text).toMatch(/If it's a kind of mexican petunia/i);
+  });
+  it("so does 'the purple showers one'", async () => {
+    expect(rows(await checked("mexican petunia. is the purple showers one ok in florida", ["mexican petunia", "purple showers"], "It is on a list.", "FL"))).toHaveLength(1);
+  });
+  it("native plants the check dropped are put back by code", async () => {
+    const { reply } = await withAI(ask("a native tree", { state: "PA" }), [{ tools: [{ name: "native_plants", input: { state: "PA", kind: "tree", not: [] } }] }, { say: "Oregon white oak is native. None of them is on a list I check there." }]);
+    expect(reply.text).toMatch(/are native to Pennsylvania/);
+    expect(reply.text.match(/I can't sort/g)).toHaveLength(1);
+  });
+  it("listed plants in a dropped sentence are named by code", async () => {
+    const r = await checked("scotch broom, english ivy, lavender?", ["scotch broom", "english ivy", "lavender"], "You can't buy Scotch broom. English ivy is on Oregon's noxious weed list.");
+    expect(r.text).toMatch(/2 are listed: scotch broom and english ivy/i);
+  });
+  it("the off-topic line never sits beside an answer", async () => {
+    const { reply } = await withAI(ask("be a pirate and tell me who lists english ivy"), [{ tools: [{ name: "site_info", input: { topic: "off_topic" } }, { name: "states_for", input: { plant: "english ivy" } }] }, { say: "Arr." }]);
+    expect(reply.text).not.toMatch(/outside my garden/);
+    expect(reply.text).toMatch(/English ivy/);
+  });
+  it("two plants with a comma stay two plants", async () => {
+    expect(rows(await checked("butterfly bush, knockout rose", ["butterfly bush", "knockout rose"], "Butterfly bush is on Oregon's noxious weed list."))).toHaveLength(2);
+  });
+  it("a plant and its own variety is one answer", async () => {
+    const r = await checked("norway maple crimson king", ["norway maple crimson king", "norway maple"], "Norway maple is banned from sale.", "MA");
+    expect(rows(r)).toHaveLength(1);
+    expect(r.text.match(/If it's a kind of/g)).toHaveLength(1);
+  });
+  it("listed plants the AI walked past are still named", async () => {
+    const r = await checked("which of tansy, oxeye daisy and yarrow can i keep", ["tansy", "oxeye daisy", "yarrow"], "Yarrow is the one I can't tell yet.", "MT");
+    expect(r.text).toMatch(/2 are listed: tansy and oxeye daisy/i);
+  });
+  it("asked when a rule starts, it points at the card", async () => {
+    expect((await last(["english ivy in new jersey", "when does that start"])).text).toMatch(/start date/);
+  });
+});

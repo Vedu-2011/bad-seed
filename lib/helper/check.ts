@@ -16,6 +16,13 @@ import { LIMITS } from "./types";
 const ORDERS = /\b(?:asks?|tells?|wants?|requires?|orders?|expects?|urges?|warns?) (?:you|people|shops?|stores?|everyone|sellers|growers|nurseries|gardeners|homeowners)\b|\b(?:required|supposed|asked|told|ordered) (?:not )?to\b/i;
 /** A list names plants. It doesn't suggest, want or say to do anything, unless its own words are quoted. */
 const SUGGESTS = /\b(?:lists?|state|states|laws?|councils?|agenc(?:y|ies)|office|rules?|board|STATE)(?:'s)?\b[^.,;"]{0,40}\b(?:suggest|recommend|advis|encourag|discourag|asks?\b|asking|wants?\b|prefers?\b|says? (?:to|you|not|that you)\b)/i;
+/** "Not something to plant or sell there" is a rule nobody wrote down. */
+const NOT_FOR = /\b(?:not|isn't|aren't) (?:something|anything|one|ones|a plant|plants) (?:to|you|they|anyone|people|shops?|that (?:should|can|may)|for (?:sale|planting))\b/i;
+/** "A plant to watch": only a list with that in its name says so. */
+const WATCH = /\bto watch\b|\bwatch(?:ed|ing)?[- ]?(?:list|plant|species)\b|\bbeing watched\b|\bkeep an eye\b/i;
+/** Talks about a draft that is already there, not one I could write. */
+const HAS_DRAFT = /\b(?:the|this|your|a|has|have) (?:[a-z]+ )?draft\b|\b(?:card|below|above)\b[^.]*\b(?:draft|report|letter|email)\b|\b(?:send|submit) it\b/i;
+const OFFERS = /\bI (?:can|could) (?:write|draft|make|fill|put|help)|\b(?:want|would you like|if you(?:'d)? like|tell me|ask me)\b/i;
 /** What a person has to do about a plant, or gets away with, isn't in any list I read. */
 const DUTY = /\b(?:isn't|aren't|not|never|be|is|are) (?:breaking|violating)\b|\b(?:break|violate)s? (?:the|a|any) (?:law|rule)|\bin (?:any |legal )?trouble\b|\bnothing (?:here |there )?(?:requires|stops|says|forces|makes|prevents)\b|\b(?:doesn't|don't|won't|didn't|needn't|isn't|aren't|not) (?:have to|need to|required to|obligated)\b|\bno (?:rule|law|duty|legal|obligation|requirement)\b|\b(?:has|have|had|need|needs|must|should|ought)(?: to)? (?:be (?:removed|pulled|dug|cut)|remove|pull|dig|cut|get rid|rip|destroy|take (?:it|them|that|this|out|down))\b/i;
 const DUTY_OK = /\b(?:can't|cannot|can not|don't) (?:tell|say|know|promise)\b|\bnot sure\b/i;
@@ -63,7 +70,7 @@ const DRAFT_VERBS = /\bI(?:'ve| have)? (?:just |already |also )?(?:wrote|written
 const ON_TOPIC = /plant|list|state|garden|yard|swap|check|shop|note|report|nurser|neighbor|source|link|card|button|pick|name|label|office|copy|edit|variet|native|answer|date|start|rule|law|\bban|\bsale|which|below|above|these|those|them|it\b|help|question/i;
 /** Leans on the sentence before it. */
 const PRONOUN = /^(?:both|neither|they|they're|it|it's|its|these|those|each|that|that's|this|either|the first|the second)\b/i;
-const LEANS = /^(?:both|neither|they|they're|their|it|it's|its|these|those|each|that|that's|this|either|also|since|because|so|the (?:state|law|rule|other|others|rest))\b/i;
+const LEANS = /^(?:you can |just |please )?(?:pick|check|type|choose) (?:it|one|that one|them)\b|^(?:none of (?:them|these|those)|both|neither|they|they're|their|it|it's|its|these|those|each|that|that's|this|either|also|since|because|so|the (?:state|law|rule|other|others|rest))\b/i;
 const REST = /\b(?:the|your) (?:other|others|rest|remaining)\b/i;
 const ENGLISH = /\b(?:the|a|an|is|are|it|its|it's|i|i've|i'll|you|your|for|on|in|of|to|and|that|this|they|them|these|below|here|one|want|check|which|not|isn't|both|all)\b/i;
 /** Ordinary words the plant data also uses as a plant's last word. */
@@ -198,7 +205,11 @@ function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: str
   if (!/"/.test(low) && SUGGESTS.test(low.replace(STATE_WORDS, "STATE"))) return "verdict";
   if (DUTY.test(low) && !DUTY_OK.test(low.slice(0, low.search(DUTY)))) return "safe";
   if (LIST_VERBS.test(low) && !ctx.listChanged) return "action";
+  if (NOT_FOR.test(low)) return "verdict";
+  if (/\b(?:don't|doesn't|no) need (?:a |to )?(?:swap|worry|change|replace)/i.test(low) || /\bno need (?:to|for)\b/i.test(low)) return "safe";
+  if (WATCH.test(low) && !ctx.verdicts.some((v) => /\bwatch/i.test(`${v.top?.list_name ?? ""} ${chipOf(v).words}`))) return "verdict";
   if (DRAFT_VERBS.test(low) && !ctx.drafted) return "action";
+  if (!ctx.drafted && HAS_DRAFT.test(low) && !OFFERS.test(low)) return "action";
   if (ctx.drafted && (DRAFT_VERBS.test(low) || /\b(?:the|this|your) (?:note|letter|draft|message)\b/i.test(low)) && DRAFT_FOR.some(([who, kinds]) => who.test(low) && !kinds.includes(ctx.draftKind))) return "action";
   for (const [, q] of low.matchAll(/"([^"]+)"/g)) if (!shown.toLowerCase().includes(q.toLowerCase().replace(/[.,!?]$/, "")) && !said.includes(q.toLowerCase().replace(/[.,!?]$/, ""))) return "quote";
 
