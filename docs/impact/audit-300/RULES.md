@@ -100,4 +100,11 @@ Listed for sale is not a sale, a delivery or a broken law. A shop may stop an or
 
 ## Changes after the rules
 
-None yet.
+Added December 25, after the pages were read. None of these changes how a hit is decided.
+
+- **One more outcome.** 19 pages, all at one shop, say the shop can't sell the plant to anyone. The rules had no word for that, so it is its own outcome, "shop won't sell". These stay in n and are not hits. For reader agreement it counts as the same answer as "blocked". Without them the count is 11 of 173.
+- **Six pages were left out by hand.** Three are category pages that show several products, two are hybrids, and one names the plant only in passing. If all three category pages were counted as hits, it would be 14 of 195.
+- **What the second reader saw.** I gave it a cut of each page (the lines about shipping or selling, and the text around the plant's name) with the list of states and the saved rule texts. My script made that cut, so the second reader could not catch a state list my script missed. I looked through the counted pages for missed lists separately and found none.
+- **Agreement was total:** 71 of 71 outcomes, and the same open states on all 71. No outcome changed, so the first and final counts are the same. For the two California hits, the second reader's notes give other states' rules and don't discuss California's, so the count of 2 in California rests on the first reader alone.
+- **A second federal plant.** The list file ties velvet mesquite (*Prosopis velutina*) to the federal list, because 7 CFR 360.200 prints *Prosopis articulata* and USDA calls that a synonym. My first pass missed it. It gives no state list, so it is "can't tell".
+- **One more check.** I added a line that shows how many hits are left if I read any one state's rule wrong.
