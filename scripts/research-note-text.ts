@@ -40,7 +40,7 @@ ${table(["State", "Official list", "List date", "Listed plants", "Found for sale
 
 **Why three of these are ranges.** ${S.flatMap((s) => (s.open_question ? [`${s.state_name}: ${s.open_question.caveat}`] : [])).join(" ")} The higher number is my reading, and the rest of this note uses it.
 
-Don't add the states together: it is the same ${stats.sellers_checked} sellers, and one listing can count in more than one state. The lists also do different things. The rules in Oregon, Washington, Wisconsin and Pennsylvania bar sale. Michigan's law bars possession. California's list is not by itself a ban on sales. ${by.MN.plants_counted_by_kind["Specially regulated"] ?? 0} of Minnesota's ${by.MN.plants_counted} are "specially regulated" and can still be sold under the list's rules. ${by.NY.plants_counted_by_kind[NY_REGULATED] ?? 0} of New York's ${by.NY.plants_counted} are "regulated" and can be sold with a warning label. Wisconsin's list changes on January 1, 2027.
+Don't add the states together: it is the same ${stats.sellers_checked} sellers, and one listing can count in more than one state. The lists also do different things. Oregon, Washington, Wisconsin, Michigan and Pennsylvania bar sale of the plants counted here, with some exceptions. California's list is not by itself a ban on sales. ${by.MN.plants_counted_by_kind["Specially regulated"] ?? 0} of Minnesota's ${by.MN.plants_counted} are "specially regulated" and can still be sold under the list's rules. ${by.NY.plants_counted_by_kind[NY_REGULATED] ?? 0} of New York's ${by.NY.plants_counted} are "regulated" and can be sold with a warning label; the rest are barred from sale. Wisconsin's list changes on January 1, 2027.
 
 ## Method
 

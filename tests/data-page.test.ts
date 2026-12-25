@@ -117,6 +117,7 @@ describe("live check", () => {
     expect(liveSentence(settled)).not.toContain("All 2 matched");
     expect(liveTotal([l, settled, settled]).settled).toEqual({ row_ids: ["b", "b"], of: 4, how: "The packet was short. The packet was short." });
     expect(shippingTextSentence(l)).toBe("");
+    expect(shippingTextSentence({ ...l, other_shipping_text: { row_ids: ["MN-1"], excluded_states_row_ids: [] } })).toMatch(/^For one of the rows, .* It doesn't involve a list/);
     expect(shippingTextSentence({ ...l, other_shipping_text: { row_ids: ["MN-1", "OR-1"], excluded_states_row_ids: ["MN-1"] } })).toMatch(/^For 2 of the rows, .* In 1 of them \(Minnesota\)/);
   });
 });

@@ -129,7 +129,7 @@ export default function Data() {
       <Range st={pa} />
       <p>Pennsylvania’s agriculture department says its noxious weeds can’t be sold in the state. The list includes the federal noxious weeds, which are most of the names.</p>
       <Plants st={pa} />
-      <p>If I leave out the one shop that matters most, {pa.fewest_without_one_seller} plants are left. All the counted barberry listings are from one shop.</p>
+      <p>Using the higher count, if I leave out the one shop that matters most, {pa.fewest_without_one_seller} plants are left. All the counted barberry listings are from one shop.</p>
 
       <h2>How I did it</h2>
       <p>I read the public product lists of {stats.sellers_checked} online plant sellers, {n(stats.product_addresses_read)} product pages’ names and addresses in all, and opened the pages that could be a listed plant. I skipped {skipped} other sites because their rules don’t allow this kind of reading, their rules weren’t clear, or I couldn’t load or find them. That includes the big marketplaces.</p>

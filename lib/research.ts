@@ -300,8 +300,8 @@ export function shippingTextSentence(l: LiveRecheck): string {
   const all = l.other_shipping_text.row_ids.length, ex = l.other_shipping_text.excluded_states_row_ids;
   if (!all) return "";
   const where = stateList(Object.keys(STATE_NAMES).filter((s) => ex.some((id) => id.startsWith(s))));
-  const head = `For ${all} of the rows, the second reader relied on a different kind of shipping text than the first.`;
-  return ex.length ? `${head} In ${ex.length} of them (${where}) one reader used a list of excluded states and the other didn't, so ${where}'s count without those lists depends partly on the reader.` : `${head} None of them involve a list of excluded states.`;
+  const head = `For ${all === 1 ? "one" : all} of the rows, the second reader relied on a different kind of shipping text than the first.`;
+  return ex.length ? `${head} In ${ex.length} of them (${where}) one reader used a list of excluded states and the other didn't, so ${where}'s count without those lists depends partly on the reader.` : `${head} ${all === 1 ? "It doesn't" : "None of them"} involve a list of excluded states.`;
 }
 
 const SKIP_WORDS: Record<string, string> = {
