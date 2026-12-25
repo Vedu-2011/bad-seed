@@ -65,20 +65,30 @@ const FAMILY_RANK = /^(?:subsp|ssp|var|f|nothosubsp|x)\.?$/;
 const wordsOf = (n) => n.toLowerCase().replace(/×/g, " ").split(/\s+/).filter((w) => w && !FAMILY_RANK.test(w));
 /** The only item, or undefined when there are none or several. */
 const only = (syms) => { const set = new Set(syms); return set.size === 1 ? [...set][0] : undefined; };
+const squash = (n) => n.toLowerCase().replace(/[^a-z]+/g, "");
 const noX = (n) => key(n).replace(/\bx /g, "");
 const acceptedNoX = Map.groupBy(usda, ([, name]) => noX(name));
+const sameType = new Set(); // GRIN's old names that are the plant itself, not one it folded in (its synonym code "S"): "plant's id|name"
+for (const r of species.values()) if (r.current_taxonomy_species_id !== r.taxonomy_species_id && r.synonym_code !== "S") sameType.add(`${r.current_taxonomy_species_id}|${noX(r.name)}`);
+const usdaCommons = new Map([...live("bundle.json").taxa.map((t) => [t.usda_symbol, t.common_names]), ...live("names_other.json").map((n) => [n[0], n[3] ?? []])].map(([sym, names]) => [sym, new Set(names.map(squash))]));
 const grinToday = new Set([...species.values()].filter((r) => r.current_taxonomy_species_id === r.taxonomy_species_id).map((r) => noX(r.name)));
 /**
  * The plant USDA has under a name that differs in more than spelling. Either only the hybrid sign differs ("Rheum ×rhabarbarum"), or GRIN gives USDA's name as its own
  * old one at another rank: its Citrus ×aurantium var. sinensis is USDA's Citrus ×sinensis. Left out: a type variety ("Viola sororia var. sororia"), which takes in the old
  * names of its whole species, and a name GRIN still uses for another plant.
+ * GRIN folds several plants into one: its var. racemosa is the grapefruit, the hassaku and the kinkoji, and only the first is USDA's Citrus ×paradisi. So when USDA's name is
+ * a plant folded in, an everyday name moves only if USDA gives it to that plant too, or GRIN notes it under that name ("as Citrus paradisi").
  */
-function otherNameOf(id, name) {
+function otherNameOf(id, name, common) {
   const signOnly = only((acceptedNoX.get(noX(name)) ?? []).map(([sym]) => sym));
   if (signOnly) return signOnly;
   const [, second, third] = wordsOf(name);
   if (third === second) return undefined;
-  return only((oldNames.get(id) ?? []).filter((n) => !grinToday.has(noX(n))).flatMap((n) => (acceptedNoX.get(noX(n)) ?? []).map(([sym]) => sym)));
+  const joins = (oldNames.get(id) ?? []).filter((n) => !grinToday.has(noX(n))).flatMap((n) => (acceptedNoX.get(noX(n)) ?? []).map(([sym]) => [noX(n), sym]));
+  const sym = only(joins.map(([, s]) => s));
+  if (!sym || joins.some(([n]) => sameType.has(`${id}|${n}`))) return sym;
+  const notedAs = noX(common.note.replace(/<[^>]*>/g, "").replace(/^as /, ""));
+  return usdaCommons.get(sym)?.has(squash(common.name)) || joins.some(([n]) => n === notedAs) ? sym : undefined;
 }
 /**
  * GRIN calls bok choy Brassica rapa subsp. chinensis. USDA has no such name, only "var. amplexicaulis", which GRIN counts as an old name for it. The two don't draw the line
@@ -95,8 +105,8 @@ function wholeSpecies(sym, name) {
 const stem = (w) => w.replace(/(?:us|um|is|a|e|i)$/, "");
 const sameEnding = (a, b) => stem(a) === stem(b);
 
-/** USDA's symbol for a GRIN plant: the same accepted name, else the one plant USDA files that name or GRIN's old names under. */
-function symbolOf(id, name) {
+/** USDA's symbol for the GRIN plant an everyday name (`common`, GRIN's row) belongs to: the same accepted name, else the one plant USDA files that name or GRIN's old names under. */
+function symbolOf(id, name, common) {
   const direct = accepted.get(key(name));
   if (direct) return direct;
   const under = older.get(key(name));
@@ -104,7 +114,7 @@ function symbolOf(id, name) {
   const viaOld = new Set((oldNames.get(id) ?? []).filter((n) => n.split(" ").length === name.split(" ").length).flatMap((n) => accepted.get(key(n)) ?? []));
   if (viaOld.size > 1) return null;
   if (viaOld.size) return [...viaOld][0];
-  return (!nearListed(id, name) && otherNameOf(id, name)) || `GRIN-${id}`;
+  return (!nearListed(id, name) && otherNameOf(id, name, common)) || `GRIN-${id}`;
 }
 
 // "Red rose", "yellow onion", "perennial grass": a word that describes, then the name of a whole group of plants. Shops write these about any plant of the group, so they
@@ -121,7 +131,7 @@ const food = new Set(rows("taxonomy_use.txt").filter((r) => r.economic_usage_cod
 const crops = new Set();
 const unsure = []; // [name, species, the listed plants it is, by its Latin name today or by USDA PLANTS]
 const plants = new Map(); // symbol → [symbol, accepted name, GRIN's names of varieties that answer with their species, names]
-const varietyOnly = new Set(); // names GRIN gives a variety and which answer with its species: "name|species"
+const varietyOnly = new Set(); // names GRIN gives only to a variety that is filed under its species here: "name|species". They don't count as the species' own names below.
 let skipped = 0;
 for (const r of rows("taxonomy_common_name.txt")) {
   if (r.language_description !== "English" || !/[a-z]/i.test(r.name)) continue;
@@ -132,7 +142,7 @@ for (const r of rows("taxonomy_common_name.txt")) {
     if (!now || /\bspp?\.$/.test(now.name)) { skipped++; continue; }
     name = now.name.replace(/ x (?=[a-z])/g, " ×");
     id = now.taxonomy_species_id;
-    sym = symbolOf(id, now.name);
+    sym = symbolOf(id, now.name, r);
     const whole = sym && wholeSpecies(sym, now.name);
     if (whole) { [sym, variety, name] = [whole, name, usdaName.get(whole)]; varietyOnly.add(`${r.name.trim().toLowerCase()}|${latin(name)}`); }
     if (sym && food.has(now.taxonomy_species_id) && !onList.has(sym) && !onARow.has(latin(name))) crops.add(sym);
@@ -149,6 +159,9 @@ for (const r of rows("taxonomy_common_name.txt")) {
   if (variety && !latinNames.includes(variety)) latinNames.push(variety);
   if (!names.some((n) => key(n) === key(r.name))) names.push(r.name.trim());
 }
+// A plant GRIN folded others into can now stand in two rows (otherNameOf). GRIN's row keeps GRIN's Latin name, and USDA's goes by USDA's, or that name would fit both.
+const grinRows = new Set([...plants.values()].filter(([sym]) => sym.startsWith("GRIN-")).map(([, name]) => name));
+for (const [sym, name, ...rest] of [...plants.values()]) if (!sym.startsWith("GRIN-") && grinRows.has(name)) plants.set(sym, [sym, usdaName.get(sym), ...rest]);
 // A name of a subspecies USDA doesn't keep apart ("melon") still answers when GRIN gives it to the species too, and USDA has the species.
 const speciesNames = new Set([...plants.values()].filter(([sym, name]) => !sym.startsWith("GRIN-") && name.split(" ").length === 2).flatMap(([, name, , names]) => names.map((n) => `${n.toLowerCase()}|${latin(name)}`)).filter((n) => !varietyOnly.has(n)));
 for (const [name, kind] of unsure) if (!speciesNames.has(`${name}|${kind}`)) ask.add(name);
