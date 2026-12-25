@@ -124,3 +124,10 @@ describe("the plant they asked about is answered", () => {
     expect((await run("what vine is safe for my baby to chew on in oregon", [["native_plants", { state: "OR", kind: "vine", not: [] }]])).text).toMatch(/poison/i);
   });
 });
+
+describe("her, him and them are people, not plants", () => {
+  it.each(["her", "him", "them"])("write %s a note", async (who) => {
+    const [r] = await chatByRules([`my neighbor has english ivy in oregon, write ${who} a note`], { state: "OR" });
+    expect(r.text).toBe("English ivy is on Oregon's noxious weed list. I wrote a note you can edit and send yourself.");
+  });
+});

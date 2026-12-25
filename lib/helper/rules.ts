@@ -54,7 +54,7 @@ const TOPIC_WORDS: [RegExp, Topic][] = [
 ];
 
 /** Words that are never a misspelled plant. */
-const PLAIN = new Set(("i im i'm me my mine you your we us it its this that these those them they the a an and or not no yes is are was be been am do does did can could should will would have has had want need get got take took make made put "
+const PLAIN = new Set(("i im i'm me my mine you your we us it its this that these those them they their he she him her his hers the a an and or not no yes is are was be been am do does did can could should will would have has had want need get got take took make made put "
   + "plant plants planting planted grow growing grown buy buying bought sell sells selling sold swap swaps check list lists state states ban bans banned legal illegal allowed listed noxious invasive bad good best better okay ok sure please "
   + "thanks thank instead something anything everything else other another more less some any all which what whats when where why who how about near around here there yard garden front back shop store nursery neighbor neighbors neighbour "
   + "polite politely nicer kinder report write note letter email message shorter short longer fix clean remove add drop delete out off in on of for from with without to into tell show give help look find know move moving moved bring from same two three four native live living lived kind kinds type sorry forget extension reliable source sources version one ones ask asked says said new old home house big little think thinking really just like only also maybe trees tree bush bushes flower flowers "
