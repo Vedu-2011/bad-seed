@@ -5,9 +5,9 @@
   "answers_written_by": "AI labels: two AI labelers who worked apart and a third AI that settled the rest. No botanist checked them.",
   "note": "The reader was tuned on the tune half. held_out is the score of an earlier try that was never merged (December 23). held_out_2 is the same 50 titles, scored once more for the reader in this repo. The kinds of mistakes in the first score were known by then, the titles were not.",
   "tune": {
-    "scored_at_utc": "2026-12-25T01:20:12+00:00",
+    "scored_at_utc": "2026-12-25T02:18:14+00:00",
     "before_commit": "001220f39dae952ae6f0b689b7b17e8c8fb660f0",
-    "after_commit": "fd529b8261379248bb6b33edfe6930997bc3bd45",
+    "after_commit": "bd7dadcb57fa26b0f8ab97a6bfd02af4e4ae303b",
     "titles": 50,
     "titles_that_name_no_single_plant": 7,
     "paste_box": {
