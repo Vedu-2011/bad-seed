@@ -118,3 +118,26 @@ describe("a farm crop of the same species as a listed weed", () => {
     expect(verdict("Johnson Grass", "IL").rung).toBe("LAW");
   });
 });
+
+describe("the second reviewer's wrong reads", () => {
+  const asks = (title: string) => { const { usda_symbol, candidates } = matchName(title, site); return usda_symbol ? [] : (candidates ?? []).map((c) => site.bySymbol.get(c)?.accepted_name); };
+  it.each([
+    ["Flying Dragon Bitter Orange", ["Citrus ×aurantium", "Poncirus trifoliata"]], ["English Hawthorn", ["Crataegus monogyna", "Crataegus laevigata"]],
+    ["Naked Lady Bulbs", ["Amaryllis belladonna", "Lycoris squamigera", "Euphorbia tirucalli"]], ["Summer Cypress Burning Bush Seeds", ["Bassia scoparia", "Euonymus alatus"]],
+  ])("%s asks which plant it is", (title, names) => expect(asks(title)).toEqual(expect.arrayContaining(names)));
+  it.each(["Lemon Button Fern", "Chilean Potato Tree", "Chilean Potato Vine"])("%s gets no plant", (title) => expect(matchName(title, site).usda_symbol).toBeNull());
+  it("a vine that is the same plant as the plain name still reads", () => {
+    expect([pasted("Concord Grape Vine"), pasted("Coral Honeysuckle Vine")]).toEqual([["Vitis labrusca"], ["Lonicera sempervirens"]]);
+  });
+  it("one half of a name written back to front never gets an answer of its own", () => {
+    for (const title of ["Loosestrife, Yellow", "Pear, Prickly", "Potato, Sweet", "Sunflower, Mexican", "Hyacinth, Grape", "Hemp, False", "Apple, Custard"]) expect(pasted(title), title).toEqual([""]);
+  });
+  it("asks when both halves are plants and turned around they are a third", () => {
+    const [item, ...more] = listItems("Mustard, Garlic", 50, nameCheckFor(site));
+    expect(more).toEqual([]);
+    expect(item.readings?.plants.map((s) => site.bySymbol.get(s)?.accepted_name)).toEqual(["Alliaria petiolata"]);
+  });
+  it("a short list of plants is still a list", () => {
+    for (const title of ["Tomato, Basil", "Burning bush, Scotch broom", "Kudzu, English ivy"]) expect(pasted(title), title).toHaveLength(2);
+  });
+});

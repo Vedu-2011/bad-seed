@@ -3,6 +3,44 @@
  "shared": [
   {
    "names": [
+    "bitter orange"
+   ],
+   "symbols": [
+    "CIAU8",
+    "POTR4"
+   ]
+  },
+  {
+   "names": [
+    "naked lady",
+    "naked ladies"
+   ],
+   "symbols": [
+    "AMBE3",
+    "LYSQ",
+    "EUTI"
+   ]
+  },
+  {
+   "names": [
+    "button fern"
+   ],
+   "symbols": [
+    "NECO3",
+    "TECI"
+   ]
+  },
+  {
+   "names": [
+    "English hawthorn"
+   ],
+   "symbols": [
+    "CRMO3",
+    "CRLA80"
+   ]
+  },
+  {
+   "names": [
     "bush honeysuckle",
     "bush honeysuckles",
     "shrub honeysuckle"

@@ -42,6 +42,13 @@ const RealTitles = z.object({ app_reader: RealTotals, extension_reader: RealTota
 const REAL_FILE = "/benchmark/shop-titles.json";
 const REAL_PLAN_URL = "https://github.com/Vedu-2011/bad-seed/blob/main/scripts/benchmark/shop-titles/README.md";
 const loadRealTitles = () => RealTitles.parse(JSON.parse(fs.readFileSync(path.join(process.cwd(), "public", REAL_FILE), "utf8")));
+/** The same titles after I worked on the reader: half to work on, half kept shut, each scored beside the older reader (score_half.py). */
+const HalfTotals = z.object({ right: z.number(), wrong: z.number(), cant_tell: z.number(), range_95: z.object({ right: z.tuple([z.number(), z.number()]), wrong: z.tuple([z.number(), z.number()]) }) });
+const HalfReader = z.object({ before: HalfTotals, after: HalfTotals });
+const Half = z.object({ titles: z.number(), titles_that_name_no_single_plant: z.number(), scored_at_utc: z.string(), paste_box: HalfReader, extension: HalfReader });
+const HALVES_FILE = "/benchmark/shop-titles-halves.json";
+const loadShutHalf = () => z.object({ held_out_2: Half }).parse(JSON.parse(fs.readFileSync(path.join(process.cwd(), "public", HALVES_FILE), "utf8"))).held_out_2;
+const range = ([low, high]: [number, number]) => `${Math.round(low * 100)}–${Math.round(high * 100)}%`;
 const count = (n: number, one: string, many: string) => `${n === 0 ? "no" : n === 1 ? "one" : n} ${n === 1 ? one : many}`;
 /** What the AI step changed on a set, read from the two score files. */
 function aiEffect(rules: Score, ai: Score) {
@@ -64,6 +71,7 @@ export default function Method() {
   const sealedAi = loadBenchmark(BENCHMARK_FILES.sealedAi);
   const [appDev, appSet1] = [loadAppScore(APP_FILES.dev), loadAppScore(APP_FILES.set1)];
   const real = loadRealTitles();
+  const shut = loadShutHalf();
   const [onSet1, onSet2] = [aiEffect(bench, v1Ai), aiEffect(sealedRules, sealedAi)];
   const missing = Object.entries(b.missing_lists ?? {}).sort(([a], [c]) => stateName(a).localeCompare(stateName(c)));
   const coverage = coverageFor(b, todayISO());
@@ -98,7 +106,20 @@ export default function Method() {
       <p>Two programs read plant names here. One is in the paste box and the extension, the parts you use. The other did my shop audit. I tested both on made-up shop titles, {appSet1.paste_box.total} in each set. I also tested the paste box and the extension on {real.app_reader.total} real ones.</p>
 
       <h3>The paste box and the extension</h3>
-      <p><strong>Real titles:</strong> I ran both once on {real.app_reader.total} titles from real plant and seed shops, after I stopped changing the reader. The paste box got <strong>{real.app_reader.right} right, {real.app_reader.wrong} wrong</strong>, and said “Can't tell” on {real.app_reader.cant_tell}. The extension got {real.extension_reader.right} right, {real.extension_reader.wrong} wrong and {real.extension_reader.cant_tell} “Can't tell” from the title alone. “Can't tell” was the right answer for {real.titles_that_name_no_single_plant} of them. On {real.app_reader.missed_resolvable} the paste box missed the plant, so real titles are much harder for it than my made-up ones. AI wrote the answers, and no botanist checked them. Half the titles were picked because the shop's text names a listed plant. Since then I have added missing plants and names to the app and made small fixes to the reader, and I haven't run this test again.</p>
+      <p><strong>Real titles, first test:</strong> on December 23 I ran an older reader once on {real.app_reader.total} titles from real plant and seed shops. The paste box got <strong>{real.app_reader.right} right, {real.app_reader.wrong} wrong</strong>, and said “Can't tell” on {real.app_reader.cant_tell}. The extension got {real.extension_reader.right} right, {real.extension_reader.wrong} wrong and {real.extension_reader.cant_tell} “Can't tell” from the title alone. AI wrote the answers, and no botanist checked them. Half the titles were picked because the shop's text names a listed plant.</p>
+      <p><strong>Real titles, the reader you use now:</strong> I split those titles in two. I worked on one half and kept the other {shut.titles} shut. When I was done, I ran the older reader and this one on the shut half.</p>
+      <table className={s.scores}>
+        <thead><tr><th scope="col">The {shut.titles} shut titles</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">Can't tell</th></tr></thead>
+        {([["Paste box", shut.paste_box], ["Extension", shut.extension]] as const).map(([who, r]) => (
+          <tbody key={who}>
+            <tr><th scope="rowgroup" colSpan={4}>{who}<small>Now: right {range(r.after.range_95.right)}, wrong {range(r.after.range_95.wrong)} (95% ranges)</small></th></tr>
+            {([["Before", r.before], ["Now", r.after]] as const).map(([when, t]) => (
+              <tr key={when}><th scope="row">{when}</th><td>{t.right}</td><td>{t.wrong}</td><td>{t.cant_tell}</td></tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+      <p>This is the second time I scored that half. The first was for an earlier try I never used, and from it I knew what kind of mistakes to expect, but not the titles. So it's a weaker test than titles nobody has scored. {shut.titles_that_name_no_single_plant} of the {shut.titles} don't name one plant, so “Can't tell” is right for those.</p>
       <p><strong>Made-up titles:</strong></p>
       <table className={s.scores}>
         <thead><tr><th scope="col">Titles</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">Can't tell</th></tr></thead>
@@ -115,7 +136,8 @@ export default function Method() {
       <ul className={s.links}>
         <li><a href={APP_FILES.dev}>practice titles</a></li>
         <li><a href={APP_FILES.set1}>set 1, paste box and extension</a></li>
-        <li><a href={REAL_FILE}>real titles, paste box and extension</a></li>
+        <li><a href={REAL_FILE}>real titles, first test</a></li>
+        <li><a href={HALVES_FILE}>real titles, before and now</a></li>
         <li><a href={REAL_PLAN_URL} target="_blank" rel="noreferrer">how I ran the real titles, with the limits</a></li>
       </ul>
 

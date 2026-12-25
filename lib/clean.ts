@@ -36,6 +36,8 @@ export interface NameCheck {
   part(text: string): { symbol: string | null; named: boolean; cultivar?: string | null; variety?: string | null; scientific?: boolean; genus?: boolean };
   /** True when the text is close to a plant name I know ("Purple Loostrife"), so it may be a misspelled plant. */
   near?(text: string): boolean;
+  /** True when the whole text is a name shops or USDA use, even one several plants share ("yellow loosestrife"). */
+  isName?(text: string): boolean;
   /** True when the text is a known cultivar of this plant (lib/cultivars.json), in any letter case, quoted or not. */
   knownCultivar?(symbol: string, text: string): boolean;
 }
@@ -209,6 +211,15 @@ function groupParts(parts: string[], shopTitle: boolean, check: NameCheck): Part
   if (parts.length === 2 && !named.every((n) => n.named) && !parts.some(isQuotedOnly)) {
     const turned = check.part(parts.map(cleanPlantName).reverse().join(" "));
     if (turned.symbol && !turned.variety && !turned.cultivar) return all;
+  }
+  if (parts.length === 2) {
+    const [first, last] = parts.map(cleanPlantName);
+    const bare = [first, last].every((p) => p && !p.includes(" "));
+    // "Loosestrife, Yellow": one bare word names nothing and "yellow loosestrife" is a name, so the other word alone must not get an answer.
+    if (bare && !named.every((n) => n.named) && (/^(?:false|mock)$/i.test(last) || check.isName?.(`${last} ${first}`))) return all;
+    // "Mustard, Garlic": both words name plants, and turned around they are a third. It could be either, so ask.
+    const turned = bare ? check.part(`${last} ${first}`) : null;
+    if (turned?.symbol && !turned.variety && !turned.cultivar && !named.some((n) => n.symbol === turned.symbol)) return [{ at: all[0].at, ask: [turned.symbol] }];
   }
   if (!shopTitle) return each;
   return named.every((n) => n.named) ? each : all;

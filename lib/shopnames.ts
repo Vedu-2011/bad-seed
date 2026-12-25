@@ -199,6 +199,9 @@ export function withNextWord(words: string[], next: string | undefined, index: S
       const m = meaning([...words.slice(at), last].join(" "), index);
       if (!m?.symbol && !m?.elsewhere) continue;
       const plants = m.symbol ? [m.symbol] : m.kin ?? [];
+      // "Potato vine" is another nightshade than the potato, though both are Solanum. "Grape vine" is the grape itself.
+      const plain = meaning(words.slice(at).join(" "), index);
+      if (plain?.crop && plain.symbol && !plants.includes(plain.symbol)) return plants;
       return plants.some(isRead) ? null : plants;
     }
   }
