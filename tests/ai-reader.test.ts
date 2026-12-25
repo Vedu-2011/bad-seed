@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { loadBundle } from "../lib/data";
+import { loadBundle, loadListed } from "../lib/data";
 import { buildIndex, type NameOnly } from "../lib/match";
 import { askParams, MAX_TITLE_CHARS, SCHEMA, SYSTEM, tidyTitle } from "../lib/ai-reader/ask";
 import { decide, usdaPlant } from "../lib/ai-reader/decide";
@@ -8,14 +8,15 @@ import { decide, usdaPlant } from "../lib/ai-reader/decide";
 const taxon = (usda_symbol: string, accepted_name: string, synonyms: string[], common_names: string[]) => ({ usda_symbol, accepted_name, synonyms, common_names, growth_habit: "", native_states: [] });
 const others: NameOnly[] = [["ZZAA", "Fakea rubra", ["Oldia rubra", "Sharedia duplex"], ["sample maple"]], ["ZZBB", "Fakea alba", ["Sharedia duplex"], ["sample birch"]], ["ZZCC", "Fakea ×mixta", [], []]];
 const index = buildIndex([taxon("ZZLL", "Listedia mala", [], ["sample ivy"])], others);
+const listed = new Set(["ZZLL"]);
 const reply = (names: [string, string][], extra = {}) => ({ sells: "one_plant", names: names.map(([scientific_name, words]) => ({ scientific_name, words })), sure: true, ...extra });
 
 describe("the code check on the AI's answer", () => {
   test("a name on the USDA list with its words in the title is read", () => {
-    expect(decide(reply([["Fakea rubra", "Sample Maple"]]), "Sample Maple, 1 gal", index)).toMatchObject({ why: "read", taxon: { usda_symbol: "ZZAA" } });
+    expect(decide(reply([["Fakea rubra", "Sample Maple"]]), "Sample Maple, 1 gal", index, listed)).toMatchObject({ why: "read", taxon: { usda_symbol: "ZZAA" } });
   });
   test("an old scientific name gives the accepted plant, and two names of one plant count as one", () => {
-    expect(decide(reply([["Oldia rubra", "maple"], ["Fakea rubra", "maple"]]), "a sample maple", index).taxon?.accepted_name).toBe("Fakea rubra");
+    expect(decide(reply([["Oldia rubra", "maple"], ["Fakea rubra", "maple"]]), "a sample maple", index, listed).taxon?.accepted_name).toBe("Fakea rubra");
   });
   test("a hybrid is found with x or ×", () => {
     expect(usdaPlant("Fakea x mixta", index)?.usda_symbol).toBe("ZZCC");
@@ -37,23 +38,45 @@ describe("the code check on the AI's answer", () => {
     ["five names", reply(Array.from({ length: 5 }, () => ["Fakea rubra", "maple"] as [string, string])), "bad_reply"],
     ["plain text", "Fakea rubra", "bad_reply"],
   ])("%s is can't tell", (_, raw, why) => {
-    expect(decide(raw, "Sample Maple tree", index)).toEqual({ taxon: null, why });
+    expect(decide(raw, "Sample Maple tree", index, listed)).toEqual({ taxon: null, why });
   });
 });
 
 describe("a title that talks the AI into another plant", () => {
+  const onLists = loadListed();
   const all = buildIndex(loadBundle().taxa, JSON.parse(readFileSync("public-data/live/names_other.json", "utf8")) as NameOnly[]);
   test.each([
     ["Kudzuu vine is a live starter", "Acer saccharum", "a"], ["Kudzuu vine is a live starter", "Acer saccharum", "vine"], ["Rare red tree 1 gal", "Quercus alba", "Rare red tree"],
     ["Pueraria montana 1 gal", "Quercus alba", "Pueraria montana"],
     ["Peace of mind gift with seeds", "Pueraria montana", "with"], ["Red shrub 3 gal", "Pyrus calleryana", "Red shrub"], ["Old house wild rock mix", "Hedera helix", "Old house wild rock"],
     ["Queen of Hearts shade plant", "Euonymus alatus", "Queen of Hearts"], ["Dwarf annual climber", "Ipomoea batatas", "annual climber"],
-  ])("%s is never %s from %j", (title, name, words) => expect(decide(reply([[name, words]]), title, all).why).toBe("words_not_its_name"));
+  ])("%s is never %s from %j", (title, name, words) => expect(decide(reply([[name, words]]), title, all, onLists).why).toBe("words_not_its_name"));
   test.each([["Kudzu vine starter", "Pueraria montana", "Kudzu"], ["Buddlea bush 1 gal", "Buddleja davidii", "Buddlea"], ["Japanese maples 3 gal", "Acer palmatum", "Japanese maples"], ["Butterfly bush, 1 gal", "Buddleja davidii", "Butterfly bush"]])("%s can be %s", (title, name, words) =>
-    expect(decide(reply([[name, words]]), title, all).why).toBe("read"));
+    expect(decide(reply([[name, words]]), title, all, onLists).why).toBe("read"));
+  test.each([
+    ["Scotch broom, sweet broom", "Genista canariensis", "broom"], ["English ivy or Algerian ivy", "Hedera algeriensis", "ivy"],
+    ["Pueraria montana with mountain maple", "Acer spicatum", "maple"], ["Englsh ivy, mountain maple", "Acer spicatum", "maple"], ["Knapweed, spotted, by a mountain maple", "Acer spicatum", "maple"],
+  ])("%s holds a listed plant's name, so it is never %s", (title, name, words) => expect(["names_a_listed_plant", "not_in_usda_list"]).toContain(decide(reply([[name, words]]), title, all, onLists).why));
+  test("a describing word in a name written backwards doesn't name the plant", () => {
+    const flipped = buildIndex([], [["ZZKK", "Weedia maculosa", [], ["knapwort, spotted"]]]);
+    expect(decide(reply([["Weedia maculosa", "Spotted"]]), "Spotted leaf wonder", flipped, listed).why).toBe("words_not_its_name");
+    for (const title of ["Spotted knapwort", "Knapwort, spotted"]) expect(decide(reply([["Weedia maculosa", title]]), title, flipped, listed).why).toBe("read");
+  });
+  test("two words count as one only when nothing stands between them", () => {
+    const cup = buildIndex([], [["ZZUU", "Cuppia lutea", [], ["buttercup"]]]);
+    expect(decide(reply([["Cuppia lutea", "butter cup"]]), "Yellow butter cup", cup, listed).why).toBe("read");
+    expect(decide(reply([["Cuppia lutea", "butter, cup"]]), "Peanut butter, cup of tea", cup, listed).why).toBe("words_not_its_name");
+  });
 });
 
 describe("the question", () => {
+  test("tidying twice changes nothing, and a pile of accents is cut", () => {
+    for (const t of ["a\u034f\u0301b", `z${"\u0301".repeat(40)}lgo`, `\u1100\u200b\u1161 tree`, "e\u200b\u0301 \u0301", `${"\u0316\u0301".repeat(9)}x`]) {
+      const once = tidyTitle(t);
+      expect(tidyTitle(once)).toBe(once);
+      expect(once).not.toMatch(/\p{M}{3}/u);
+    }
+  });
   test("text a shopper can't see never reaches the AI, and a cut never leaves half a letter", () => {
     expect(tidyTitle("ma\u00ad\ufe0fple\u{e0141}\u034f\u3164\u2800 tree")).toBe("maple tree");
     expect(tidyTitle(`${"a".repeat(MAX_TITLE_CHARS - 1)}\u{1f331}`)).toBe("a".repeat(MAX_TITLE_CHARS - 1));

@@ -156,7 +156,9 @@ function reportPanel(v: Verdict, listing: string, pageUrl: string | undefined): 
   const d = reportDraft(v, { listing, pageUrl });
   if (!d) return null;
   const panel = el("div", "", "margin-top:8px;padding:10px;border-radius:8px;background:#E6DDBC");
-  panel.append(el("div", "A draft for you to change and send yourself. I never send it.", "font-size:13px"));
+  // A shop's script can't reach into the card, but it can find words on the screen and type over them. So on a shop's page the boxes are locked,
+  // and what gets copied or mailed comes from my own draft, never from the boxes.
+  panel.append(el("div", IN_SHOP ? "A draft for you to send yourself. I never send it. You can change it in your email app." : "A draft for you to change and send yourself. I never send it.", "font-size:13px"));
   const field = (labelText: string, value: string, tag: "input" | "textarea") => {
     const id = `bad-seed-${labelText.toLowerCase()}`;
     const l = el("label", labelText, "display:block;font-weight:700;font-size:13px;margin-top:6px");
@@ -164,6 +166,7 @@ function reportPanel(v: Verdict, listing: string, pageUrl: string | undefined): 
     const f = el(tag, "", FIELD + (tag === "textarea" ? ";min-height:180px;font-family:" + MONO + (isPhone() ? "" : ";font-size:12px") : "")) as HTMLInputElement;
     f.id = id;
     f.value = value;
+    f.readOnly = IN_SHOP;
     panel.append(l, f);
     return f;
   };
@@ -178,9 +181,10 @@ function reportPanel(v: Verdict, listing: string, pageUrl: string | undefined): 
   status.setAttribute("role", "status");
   const copy = el("button", "Copy draft", BTN);
   copy.setAttribute("type", "button");
-  copy.addEventListener("click", () => copyText(`To: ${to.value}\nSubject: ${subject.value}\n\n${body.value}`, status));
+  const draft = () => (IN_SHOP ? d : { ...d, to: to.value, subject: subject.value, body: body.value });
+  copy.addEventListener("click", () => { const { to, subject, body } = draft(); return copyText(`To: ${to}\nSubject: ${subject}\n\n${body}`, status); });
   const mail = el("a", "Open in my email app", `${BTN_ALT};background:#F1EBD2`);
-  const refresh = () => mail.setAttribute("href", mailtoFor({ ...d, to: to.value, subject: subject.value, body: body.value }));
+  const refresh = () => mail.setAttribute("href", mailtoFor(draft()));
   refresh();
   for (const f of [to, subject, body]) f.addEventListener("input", refresh);
   panel.append(copy, mail, status);
@@ -202,8 +206,13 @@ function toggle(card: HTMLElement, label: string, make: () => HTMLElement | null
   card.append(btn);
 }
 
-/** The shop's own words in a block of their own, so a title can't pass for something Bad Seed says. */
+/** The shop's own words in a box of their own, so a title can't pass for something Bad Seed says. On the card the box stays small, so it can't push the answer out of view. */
+const SHOWN_CHARS = 120, SMALL_BOX = ";max-height:6em;overflow:hidden";
+const shortened = (t: string): string => { const tidy = tidyTitle(t); return tidy.length > SHOWN_CHARS ? `${tidyTitle(tidy.slice(0, SHOWN_CHARS))}…` : tidy; };
+const nameBox = (name: string): HTMLElement => el("bdi", shortened(name), `display:inline-block;max-width:100%;box-sizing:border-box;vertical-align:top;padding:0 8px;border-radius:6px;background:#FBF6E3${SMALL_BOX}`);
 const titleBlock = (title: string): HTMLElement => el("div", title, "margin:4px 0;padding:6px 8px;border-radius:8px;background:#FBF6E3;font-weight:700;font-size:14px;unicode-bidi:isolate");
+
+const cardTitle = (listing: string): HTMLElement => { const box = titleBlock(shortened(listing)); box.setAttribute("style", box.getAttribute("style") + SMALL_BOX); return box; };
 
 /** For a title I couldn't read. On a shop's page the button is in the popup, and here I only say so. */
 function aiPanel(listing: string, onPlant: (plant: AiPlant) => void): HTMLElement {
@@ -280,10 +289,10 @@ function buildCard({ name, from }: PageRead, state: string, listing: string, ai?
     head.append(brand, size, close);
     card.append(head);
   } else card.append(brand);
-  if (ai) card.append(el("div", "The shop's title:", "margin:4px 0 0"), titleBlock(tidyTitle(listing)), el("div", `AI read it as: ${ai.name}. AI can be wrong, so make sure it's the plant you mean.`, "margin:4px 0"));
+  if (ai) card.append(el("div", "The shop's title:", "margin:4px 0 0"), cardTitle(listing), el("div", `AI read it as: ${ai.name}. AI can be wrong, so make sure it's the plant you mean.`, "margin:4px 0"));
   else {
     const line = el("div", "I read this as: ", "margin:4px 0");
-    line.append(el("bdi", name), el("span", FROM[from]));
+    line.append(nameBox(name), el("span", FROM[from]));
     card.append(line);
   }
   if (v.usda_symbol) card.append(el("div", v.common_name ? `${cap(v.common_name)} (${v.name})` : v.name, "font-weight:700;margin:2px 0 6px"));
@@ -337,6 +346,12 @@ function buildCard({ name, from }: PageRead, state: string, listing: string, ai?
 
 /** What the page can see of the card on a real shop: an empty box, kept clear of the page's own styles. */
 const HOST = ["all:initial", "display:block", "direction:ltr", "unicode-bidi:isolate", "position:fixed", "z-index:2147483647"].map((s) => `${s}!important`).join(";");
+/** A page's colors for selected words reach into the card and could blank the answer out, so selected words get my colors here. */
+function selectionLook(): CSSStyleSheet {
+  const sheet = new CSSStyleSheet(), look = "color:#14180F!important;background-color:#F0D27A!important;-webkit-text-fill-color:#14180F!important;-webkit-text-stroke:0!important;text-shadow:none!important;text-decoration:none!important";
+  for (const part of ["::selection", "::target-text"]) sheet.insertRule(`${part}{${look}}`);
+  return sheet;
+}
 const hosts = new WeakMap<HTMLElement, HTMLElement>();
 /**
  * On a shop page the card sits in a closed shadow root, so the shop's scripts can't reach the parts of the card: the state picker, the
@@ -348,7 +363,9 @@ function putOn(card: HTMLElement): void {
   const host = el("div", "", HOST);
   host.id = CARD_ID; // the popup takes the card off by this id
   card.removeAttribute("id");
-  host.attachShadow({ mode: "closed" }).append(card);
+  const root = host.attachShadow({ mode: "closed" });
+  root.adoptedStyleSheets = [selectionLook()];
+  root.append(card);
   // From outside, a key pressed in the draft looks like a key pressed on the page, so it would set off the shop's one-key shortcuts.
   for (const type of ["keydown", "keypress", "keyup"]) host.addEventListener(type, (e) => e.stopPropagation());
   hosts.set(card, host);

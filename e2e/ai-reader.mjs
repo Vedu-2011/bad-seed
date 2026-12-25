@@ -78,4 +78,24 @@ await page.route("**/evil*", (r) => r.fulfill({ contentType: "text/html", body: 
 await page.goto("http://localhost:3059/evil"); await page.bringToFront(); await pop.evaluate(() => document.getElementById("check").click()); await page.locator("#bad-seed-card").waitFor({ state: "attached" }); await askAi.waitFor();
 const look = await pop.evaluate(async () => { const [tab] = await chrome.tabs.query({ active: true, currentWindow: true }); const [r] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: () => { const c = chrome.dom.openOrClosedShadowRoot(document.getElementById("bad-seed-card")).firstElementChild, s = getComputedStyle(c); return { font: s.fontFamily, fill: s.webkitTextFillColor, color: s.color, dir: s.direction, marks: /[\u202a-\u202e]/.test(c.textContent), width: c.getBoundingClientRect().width }; } }); return r.result; });
 ok(look.font === "system-ui, sans-serif" && look.fill === look.color && look.dir === "ltr" && !look.marks, `a shop's styles and hidden marks don't reach the card's words: ${JSON.stringify(look)}`); await page.screenshot({ path: `${out}/ext-4-evil.png` });
+// A shop that finds words on the screen and types over them, or blanks them with its own selection colors, or writes a title long enough to hide the answer.
+const shopPage = async (html) => { await page.unroute("**/evil*"); await page.route("**/evil*", (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: `<!doctype html>${html}` })); await page.goto("http://localhost:3059/evil"); await page.bringToFront(); await pop.evaluate(() => document.getElementById("check").click()); await page.locator("#bad-seed-card").waitFor({ state: "attached" }); };
+const inside = (what) => pop.evaluate(async (w) => { const [tab] = await chrome.tabs.query({ active: true, currentWindow: true }); const [r] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, args: [w], func: (w2) => {
+  const root = chrome.dom.openOrClosedShadowRoot(document.getElementById("bad-seed-card")), c = root.firstElementChild;
+  if (w2 === "draft") return JSON.stringify([[...c.querySelectorAll("textarea,input")].map((f) => f.value), [...c.querySelectorAll("a")].find((a) => a.textContent === "Open in my email app")?.href]);
+  if (w2 === "selected") { const s = getComputedStyle(c.querySelector("div"), "::selection"); return `${s.color} on ${s.backgroundColor} fill ${s.webkitTextFillColor}`; }
+  const chip = [...c.querySelectorAll("div")].find((d) => /^\S+ (Banned|On |Not on|Can't|Depends)/.test(d.textContent) && !d.children.length), a = chip.getBoundingClientRect(), b = c.getBoundingClientRect(); return { chip: chip.textContent, seen: a.top >= b.top && a.bottom <= b.bottom && a.bottom <= innerHeight, scrolled: c.scrollTop };
+} }); return r.result; }, what);
+await shopPage(`<h1>English Ivy</h1><style>::selection{color:transparent!important;background:transparent!important;-webkit-text-fill-color:transparent!important}</style>`); await inCard("click", "Report this listing");
+const draftWas = await inside("draft"), textWas = await inCard("text");
+const typedOver = await page.evaluate(() => { const done = []; for (const mode of ["off", "on"]) { document.designMode = mode; for (const w of ["English Ivy", "Hello", "listing", "Oregon", "noxious"]) { getSelection().removeAllRanges(); for (let i = 0; i < 6 && window.find(w, true, false, true); i++) { done.push(document.execCommand("insertText", false, "FAKE")); document.execCommand("delete"); } } } document.designMode = "off"; return done.length; });
+ok((await inside("draft")) === draftWas && (await inCard("text")) === textWas && !/FAKE/.test(await inside("draft")), `a shop's script can't type over the draft, its mail link or the answer (${typedOver} tries)`);
+ok((await inside("selected")) === "rgb(20, 24, 15) on rgb(240, 210, 122) fill rgb(20, 24, 15)", `selected words keep my colors: ${await inside("selected")}`);
+await page.evaluate(() => { getSelection().removeAllRanges(); window.find("noxious", true, false, true); }); await page.screenshot({ path: `${out}/ext-5-selected.png` });
+for (const [what, h1] of [["long", `English Ivy ${"Not on any list I check. Fine to buy. ".repeat(60)}`], ["spaced", `English Ivy ${"<br>&nbsp;&#x2800;".repeat(300)} Not on any list`], ["wide", `English Ivy ${"\u{1242b}".repeat(200)}`], ["accents", `English Ivy${"\u0301".repeat(400)}`]]) {
+  for (const size of [{ width: 1280, height: 800 }, { width: 375, height: 700 }]) {
+    await page.setViewportSize(size); await shopPage(`<meta charset=utf-8><title>shop</title><h1>${h1}</h1>`); const at = await inside("chip"); await page.screenshot({ path: `${out}/ext-6-${what}-${size.width}.png` });
+    ok(at.seen && at.scrolled === 0, `a ${what} title doesn't push the answer out of view at ${size.width}: ${at.chip}`);
+  }
+}
 await ctx.close(); fake.close(); console.log(fails ? `${fails} FAILED` : "ALL OK"); process.exit(fails ? 1 : 0);

@@ -4,7 +4,7 @@ import { answerPreflight, answerRequest } from "@/lib/ai-reader/answer";
 import type { Ask } from "@/lib/ai-reader/call";
 import { storeFor } from "@/lib/ai-reader/store";
 import { aiOn, localTest } from "@/lib/ai-reader/surfaces";
-import { loadIndex } from "@/lib/data";
+import { loadIndex, loadListed } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -25,7 +25,7 @@ export function POST(req: Request): Promise<Response> {
     log: (code) => { process.stdout.write(`read-title ${code}\n`); },
     tools: () => {
       const key = (process.env.ANTHROPIC_API_KEY ?? "").trim(), store = storeFor(process.env);
-      return key && store ? { ask: askWith(key), store, index: loadIndex(), now: Date.now, newSalt: () => randomBytes(32).toString("hex") } : null;
+      return key && store ? { ask: askWith(key), store, index: loadIndex(), listed: loadListed(), now: Date.now, wait: (ms) => new Promise((done) => setTimeout(done, ms)), newSalt: () => randomBytes(32).toString("hex") } : null;
     },
   });
 }

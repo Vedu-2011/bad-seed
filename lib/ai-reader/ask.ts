@@ -44,7 +44,8 @@ export const SCHEMA = {
 
 /** Invisible and control characters can hide text from a shopper, so the AI doesn't see them either. */
 export const tidyTitle = (title: string): string =>
-  title.normalize("NFKC").replace(/[\p{Default_Ignorable_Code_Point}\u2800]+/gu, "").replace(/[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Zl}\p{Zp}]+/gu, " ").replace(/\s+/g, " ").trim()
+  title.normalize("NFKC").replace(/[\p{Default_Ignorable_Code_Point}\u2800]+/gu, "").normalize("NFKC").replace(/[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Zl}\p{Zp}]+/gu, " ").replace(/\s+/g, " ").trim()
+    .replace(/(\p{M}{2})\p{M}+/gu, "$1") // a pile of accents would draw over the lines above and below
     .slice(0, MAX_TITLE_CHARS).replace(/[\uD800-\uDBFF]$/, "");
 
 /** The whole request for one title. The title goes in as a JSON string, so its quotes and line breaks can't close it. */

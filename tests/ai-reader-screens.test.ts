@@ -64,6 +64,10 @@ describe("a line the AI read", () => {
   test("an address can't put a plant on a line that holds no name of it", () => {
     expect(by(new Map([[0, "ABCO"]])).items).toEqual(by(new Map()).items);
   });
+  test("an address can't hide a listed plant's name behind another plant", () => {
+    const line = `Zorbly Pueraria montana mountain maple ${ODD}`, spicatum = [...index.bySymbol.values()].find((t) => t.accepted_name === "Acer spicatum")!;
+    expect(checkList(line, "OR", check, new Map([[0, spicatum.usda_symbol]])).items).toEqual(checkList(line, "OR", check).items);
+  });
   test("the extension gives a plant it doesn't carry the not-listed answer", () => {
     const small = { ...loadBundle(), name_only: [] }, plant = { symbol: "ZZAA", name: "Fakea rubra" };
     const more = dataWith(plant, small);
@@ -159,6 +163,13 @@ describe("the extension on a shop's page", () => {
   test("both sides check who is talking", () => {
     expect(card).toContain("sender.id !== runtime.id");
     expect(popup).toContain("sender.id === chromeApi.runtime.id && sender.frameId === 0 && tabId !== null && sender.tab?.id === tabId");
+  });
+  test("a shop can't type over the report draft, blank the answer with its own selection colors, or push the answer down with a long title", () => {
+    expect(card).toContain("f.readOnly = IN_SHOP;");
+    expect(card).toContain("const draft = () => (IN_SHOP ? d : {");
+    expect(card).toContain("root.adoptedStyleSheets = [selectionLook()];");
+    expect(card).toContain("line.append(nameBox(name)");
+    expect(card.match(/titleBlock\(/g)).toHaveLength(2); // the demo shop's own panel, and inside the small box
   });
   test("a page can't replace the card's fonts or reach its words with its own styles", () => {
     for (const font of ["TEXT", "DISPLAY"]) expect(card).toContain(`const ${font} = IN_SHOP ? "system-ui,sans-serif"`);

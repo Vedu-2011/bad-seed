@@ -20,10 +20,10 @@ const SITE = "http://bad.test/api/read-title", AT = Date.parse("2026-12-25T12:00
 const own = { origin: "http://bad.test", host: "bad.test", "content-type": "application/json", "sec-fetch-site": "same-origin" };
 const post = (body: unknown, headers: Record<string, string> = own) => new Request(SITE, { method: "POST", headers, body: typeof body === "string" ? body : JSON.stringify(body) });
 
-function site({ store = memoryStore(() => AT) as Store | null, ask = vi.fn<Ask>(async () => says(maple)), on = true, env = { AI_READER_LOCAL: "on" } as Record<string, string | undefined>, now = AT } = {}) {
+function site({ store = memoryStore(() => AT) as Store | null, ask = vi.fn<Ask>(async () => says(maple)), on = true, env = { AI_READER_LOCAL: "on" } as Record<string, string | undefined>, now = AT, wait = async (_: number) => {}, newSalt = () => SALT } = {}) {
   const logs: string[] = [];
   const send = async (body: unknown, headers?: Record<string, string>) => {
-    const res = await answerRequest(post(body, headers), { on, env, log: (c) => logs.push(c), tools: () => (store ? { ask, store, index, now: () => now, newSalt: () => SALT } : null) });
+    const res = await answerRequest(post(body, headers), { on, env, log: (c) => logs.push(c), tools: () => (store ? { ask, store, index, listed: new Set<string>(), now: () => now, wait, newSalt } : null) });
     return { status: res.status, headers: res.headers, body: (await res.json()) as { reads: { status: string; plant?: unknown }[]; off: string | null; error?: string } };
   };
   return { send, ask, store, logs };
@@ -50,8 +50,10 @@ describe("a normal question", () => {
     expect(ask).toHaveBeenCalledTimes(1);
   });
   test.each([["a refusal", says(maple, { stop_reason: "refusal" })], ["a cut-off answer", says(maple, { stop_reason: "max_tokens" })], ["the wrong shape", says({ verdict: "legal" })]])("%s is can't tell and isn't saved", async (_, answer) => {
-    const { send, ask } = site({ ask: vi.fn<Ask>(async () => answer) });
+    let now = AT;
+    const { send, ask } = site({ store: memoryStore(() => now), ask: vi.fn<Ask>(async () => answer) });
     expect((await send({ titles: ["Red maple tree"] })).body.reads).toEqual([{ status: "cant_tell" }]);
+    now += 1_001; // the first one's turn is over
     await send({ titles: ["Red maple tree"] });
     expect(ask).toHaveBeenCalledTimes(2);
   });
@@ -60,12 +62,34 @@ describe("a normal question", () => {
     await store.set(answerKey("Blue oak tree"), JSON.stringify(maple), 60);
     expect((await site({ store }).send({ titles: ["Blue oak tree"] })).body.reads).toEqual([{ status: "cant_tell" }]);
   });
-  test("a slow second answer can't swap the first saved one", async () => {
+  test("many requests at once for a new title ask the AI once, and all get that answer", async () => {
     const store = memoryStore(() => AT), unclear = { sells: "unclear", names: [], sure: false };
-    let free = () => {};
-    const slow = site({ store, ask: vi.fn<Ask>(async () => { await new Promise<void>((ok) => { free = ok; }); return says(unclear); }) }).send({ titles: ["Red maple"] });
+    let n = 0, free = () => {};
+    let asks = 0;
+    const ask = vi.fn<Ask>(async () => { const mine = ++asks; await new Promise<void>((ok) => { free = ok; }); return says(mine === 1 ? maple : unclear); });
+    const wait = async () => { await new Promise((ok) => setTimeout(ok, 5)); free(); };
+    const all = await Promise.all(Array.from({ length: 8 }, () => site({ store, ask, wait, newSalt: () => `${n++}`.padStart(64, "s") }).send({ titles: ["Red maple"] })));
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(all.map((a) => a.body.reads[0].status)).toEqual(Array(8).fill("plant"));
+  });
+  test("someone who waits for an answer that never comes is told the AI is down, and a failed try lets the next one ask", async () => {
+    const store = memoryStore(() => AT), waits: number[] = [];
+    await store.first(`asking:${answerKey("Red maple")}`, "someone else", 12);
+    const stuck = site({ store, wait: async (ms) => { waits.push(ms); } });
+    expect((await stuck.send({ titles: ["Red maple"] })).body.off).toBe("ai_down");
+    expect(stuck.ask).not.toHaveBeenCalled();
+    expect(waits.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(8_000);
+    let now = AT; const clock = memoryStore(() => now);
+    expect((await site({ store: clock, ask: vi.fn<Ask>(async () => { throw new Error("down"); }) }).send({ titles: ["Red maple"] })).body.off).toBe("ai_down");
+    now += 1_001;
+    expect((await site({ store: clock, newSalt: () => "c".repeat(64) }).send({ titles: ["Red maple"] })).body.reads[0].status).toBe("plant");
+  });
+  test("a slow second answer can't swap the first saved one", async () => {
+    let now = AT, free = () => {}; const store = memoryStore(() => now), unclear = { sells: "unclear", names: [], sure: false };
+    const slow = site({ store, newSalt: () => "a".repeat(64), ask: vi.fn<Ask>(async () => { await new Promise<void>((ok) => { free = ok; }); return says(unclear); }) }).send({ titles: ["Red maple"] });
     await new Promise((ok) => setTimeout(ok, 5));
-    await site({ store }).send({ titles: ["Red maple"] });
+    now += 13_000; // the slow one's turn has run out
+    await site({ store, newSalt: () => "b".repeat(64) }).send({ titles: ["Red maple"] });
     free();
     expect((await slow).body.reads[0].status).toBe("plant");
     expect((await site({ store, ask: vi.fn<Ask>() }).send({ titles: ["Red maple"] })).body.reads[0].status).toBe("plant");

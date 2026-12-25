@@ -1,5 +1,5 @@
 /** Server side: check a pasted list for one state and build everything the result page shows. */
-import { loadBundle, loadIndex, loadSwaps, loadStates } from "./data";
+import { loadBundle, loadIndex, loadListed, loadSwaps, loadStates } from "./data";
 import { listItems, type ListItem, type NameCheck } from "./clean";
 import { splitByRead, type Reads } from "./ai-reader/lines";
 import { verdictForAi } from "./ai-reader/verdict";
@@ -35,7 +35,7 @@ function itemsWithReads(text: string, nameCheck: NameCheck, reads: Reads): Check
   let at = 0;
   return text.split(/\r?\n/).flatMap((l, line): CheckedItem[] => {
     const items = listItems(l, Number.POSITIVE_INFINITY, nameCheck).map((i) => ({ ...i, at: at++, line }));
-    const ai = reads.has(line) ? index.bySymbol.get(reads.get(line)!) : undefined, split = ai && splitByRead(l, items, ai, index);
+    const ai = reads.has(line) ? index.bySymbol.get(reads.get(line)!) : undefined, split = ai && splitByRead(l, items, ai, index, loadListed());
     if (!split) return items;
     const text = split.read.length ? split.unread.map((i) => i.text).join(", ") : l.trim();
     return [...split.read, { text, at: split.unread[0].at, line, ai }].sort((a, b) => a.at - b.at);

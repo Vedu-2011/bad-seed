@@ -4,16 +4,20 @@ import type { NameIndex } from "../match";
 import { askParams, tidyTitle } from "./ask";
 import { askTitle, type Ask } from "./call";
 import { decide } from "./decide";
+import type { Listed } from "./name-words";
 import { countVisitor, holdSpend, KEEP_ANSWERS, settleSpend, type Store } from "./limits";
 
 export interface ReadPlant { symbol: string; name: string }
 export type TitleRead = { status: "plant"; plant: ReadPlant } | { status: "cant_tell" } | { status: "not_read" };
 export type Off = "off" | "visitor_limit" | "site_limit" | "store" | "ai_down";
 export interface Answer { reads: TitleRead[]; off: Off | null }
-export interface Tools { ask: Ask; store: Store; index: NameIndex; address: string; now: () => number; newSalt: () => string }
+export interface Tools { ask: Ask; store: Store; index: NameIndex; listed: Listed; address: string; now: () => number; wait: (ms: number) => Promise<void>; newSalt: () => string }
 
 /** Saved under everything the AI was sent, so a new prompt or model never gets an old answer. The title itself is not saved. */
 export const answerKey = (title: string): string => `answer:${createHash("sha256").update(JSON.stringify(askParams(title))).digest("hex")}`;
+
+/** Only one visitor at a time asks about a title. The others wait for that answer, so many requests at once can't fish for the answer they like. */
+const CLAIM_SECONDS = 12, WAITS = [500, 1_000, 2_000, 2_000, 2_500];
 
 export const allOff = (titles: number, off: Off): Answer => ({ reads: Array.from({ length: titles }, () => ({ status: "not_read" as const })), off });
 
@@ -26,11 +30,21 @@ export async function readTitles(titles: string[], t: Tools): Promise<Answer> {
   const { payer } = counted, money = { hold: (m: number) => holdSpend(t.store, m, at, payer), settle: (h: number, u: number) => settleSpend(t.store, h, u, at, payer) };
   const one = async (title: string): Promise<{ read: TitleRead; off: Off | null }> => {
     const key = answerKey(title);
-    const usable = (reply: unknown): boolean => decide(reply, title, t.index).why !== "bad_reply";
-    let saved: string | null;
-    try { saved = await t.store.get(key); } catch { return { read: { status: "not_read" }, off: "store" }; }
-    let reply = saved === null ? null : parsed(saved);
-    if (!usable(reply)) {
+    const usable = (reply: unknown): boolean => decide(reply, title, t.index, t.listed).why !== "bad_reply";
+    const claim = `asking:${key}`, mine = t.newSalt();
+    let saved: string | null, reply: unknown, myTurn = false;
+    try {
+      for (let i = 0; ; i++) {
+        saved = await t.store.get(key);
+        reply = saved === null ? null : parsed(saved);
+        if (usable(reply)) break;
+        myTurn = (await t.store.first(claim, mine, CLAIM_SECONDS)) === mine;
+        if (myTurn) break;
+        if (i === WAITS.length) return { read: { status: "not_read" }, off: "ai_down" };
+        await t.wait(WAITS[i]);
+      }
+    } catch { return { read: { status: "not_read" }, off: "store" }; }
+    if (myTurn) try {
       const asked = await askTitle(title, t.ask, money);
       if (!asked.ok) return { read: { status: "not_read" }, off: asked.why };
       reply = asked.reply;
@@ -40,9 +54,11 @@ export async function readTitles(titles: string[], t: Tools): Promise<Answer> {
         if (saved === null) reply = parsed(await t.store.first(key, text, KEEP_ANSWERS)) ?? reply;
         else await t.store.set(key, text, KEEP_ANSWERS);
       } catch { /* it will be asked again */ }
+    } finally {
+      try { await t.store.set(claim, "done", 1); } catch { /* the claim runs out by itself */ }
     }
     // The saved reply goes through the same checks every time, so a new plant list counts at once.
-    const { taxon } = decide(reply, title, t.index);
+    const { taxon } = decide(reply, title, t.index, t.listed);
     return { read: taxon ? { status: "plant", plant: { symbol: taxon.usda_symbol, name: taxon.accepted_name } } : { status: "cant_tell" }, off: null };
   };
   // The same title twice is asked once.

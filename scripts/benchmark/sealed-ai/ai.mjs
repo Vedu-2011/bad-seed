@@ -26,8 +26,9 @@ export async function shipped() {
     bundle: true, platform: "node", format: "esm", outfile, logLevel: "error",
   });
   const code = await import(`${outfile}?${Date.now()}`), read = (f) => JSON.parse(fs.readFileSync(path.join(REPO, "public-data/live", f), "utf8"));
-  const index = code.buildIndex(read("bundle.json").taxa, read("names_other.json")), check = code.nameCheckFor(index);
-  return { ...code, index, pasteNames: (title, taxon) => taxon !== null && code.pasteNames(title, taxon, index, check) };
+  const bundle = read("bundle.json"), listed = new Set(bundle.entries.map((e) => e.usda_symbol));
+  const index = code.buildIndex(bundle.taxa, read("names_other.json")), check = code.nameCheckFor(index);
+  return { ...code, index, decide: (reply, title) => code.decide(reply, title, index, listed), pasteNames: (title, taxon) => taxon !== null && code.pasteNames(title, taxon, index, listed, check) };
 }
 
 /** The plain question, word for word the one from the fresh 200. Haiku gets it with its own thinking default, like Opus. */

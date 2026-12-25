@@ -3,7 +3,7 @@ import { listItems, quotedOf, type ListItem, type NameCheck } from "../clean";
 import { matchName, type NameIndex } from "../match";
 import type { Taxon } from "../schema";
 import { MAX_TITLE_CHARS } from "./ask";
-import { holdsNameOf } from "./name-words";
+import { holdsNameOf, namesListedOther, type Listed } from "./name-words";
 
 export interface AiLine { line: number; title: string }
 export const MAX_AI_LINES = 50;
@@ -20,16 +20,16 @@ export function needsAi(line: string, index: NameIndex, check: NameCheck): boole
 
 /**
  * One line with the plant the AI read for it. The AI only answers for the parts my own reader couldn't read: every part it did read keeps its
- * own answer. The address can be typed by anyone, so the line must also hold a name of that plant. Null means the read doesn't count.
+ * own answer. The address can be typed by anyone, so the line must also hold a name of that plant, and no whole name of another plant on my lists. Null means the read doesn't count.
  */
-export function splitByRead<I extends ListItem>(line: string, items: I[], plant: Taxon, index: NameIndex): { read: I[]; unread: I[] } | null {
+export function splitByRead<I extends ListItem>(line: string, items: I[], plant: Taxon, index: NameIndex, listed: Listed): { read: I[]; unread: I[] } | null {
   const unread = items.filter((i) => isUnread(i, index));
-  return unread.length && holdsNameOf(line, plant, index) ? { read: items.filter((i) => !unread.includes(i)), unread } : null;
+  return unread.length && holdsNameOf(line, plant, index) && !namesListedOther(line, plant, index, listed) ? { read: items.filter((i) => !unread.includes(i)), unread } : null;
 }
 
 /** For the sealed test: does the whole pasted title come out as this one plant? */
-export function pasteNames(title: string, plant: Taxon, index: NameIndex, check: NameCheck): boolean {
-  const split = splitByRead(title, listItems(title, Number.POSITIVE_INFINITY, check), plant, index);
+export function pasteNames(title: string, plant: Taxon, index: NameIndex, listed: Listed, check: NameCheck): boolean {
+  const split = splitByRead(title, listItems(title, Number.POSITIVE_INFINITY, check), plant, index, listed);
   return split !== null && split.read.every((i) => matchName(i.text, index).usda_symbol === plant.usda_symbol);
 }
 

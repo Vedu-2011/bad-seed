@@ -35,8 +35,8 @@ for (const [slug, st, want] of [["scotch-broom", "CA", "On California's noxious 
   await page.evaluate(() => { const h = document.getElementById("bad-seed-card"); const s = document.getElementById("bad-seed-state"); if (s) s.value = "TX"; for (const t of [h, s ?? h]) for (const type of ["input", "change"]) t.dispatchEvent(new Event(type, { bubbles: true, composed: true })); }); await settle();
   ok((await stateNow()) === "OR", "a change faked by the shop doesn't touch the saved state");
   await page.evaluate(() => { window.shopSaw = []; for (const type of ["keydown", "keypress", "keyup"]) document.addEventListener(type, (e) => { window.shopSaw.push(e.key); e.preventDefault(); }); });
-  await inCard("type at the end"); await page.keyboard.type("Ann 1/2"); const typed = (await inCard("draft")).slice(-7), saw = await page.evaluate(() => window.shopSaw.length);
-  ok(typed === "Ann 1/2" && saw === 0, "typing in the draft doesn't set off the shop's one-key shortcuts: " + JSON.stringify({ typed, saw }));
+  const draftBefore = await inCard("draft"); await inCard("type at the end"); await page.keyboard.type("Ann 1/2"); const kept = (await inCard("draft")) === draftBefore, saw = await page.evaluate(() => window.shopSaw.length);
+  ok(kept && saw === 0, "the draft is locked on a shop's page, and keys pressed in it don't set off the shop's one-key shortcuts: " + JSON.stringify({ kept, saw }));
   await inCard("pick", "CA"); await settle(); ok((await stateNow()) === "CA" && /On California's/.test((await inCard("text")).replace(/’/g, "'")), "picking a state in the card saves it and checks again");
   ok((await page.locator("#bad-seed-card").count()) === 1, "one card, not two"); await inCard("click", "Close"); await settle(); ok((await page.locator("#bad-seed-card").count()) === 0, "Close takes the card off"); }
 { await page.goto(`${BASE}/demo-shop/scotch-broom`); await page.evaluate(() => { document.documentElement.dataset.badSeedState = "OR"; }); await page.bringToFront();

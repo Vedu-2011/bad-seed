@@ -12,7 +12,7 @@ if (!Number.isInteger(round) || round < 1 || round > 10) throw new Error("Rounds
 const rows = freshRows(), names = loadNames(), app = await shipped();
 const saved = await askAll(rows, app.askParams, `dev-round-${round}.jsonl`, `dev round ${round}`);
 const replies = saved.map((s) => app.readReply(s.message));
-const decided = replies.map((r, i) => app.decide(r, rows[i].title, app.index));
+const decided = replies.map((r, i) => app.decide(r, rows[i].title));
 const ai = decided.map((d) => d.taxon?.accepted_name ?? null);
 const live = (f) => JSON.parse(fs.readFileSync(path.join(DATA, "titles-fresh-200", f), "utf8")).answers;
 const pasteNames = rows.map((r, i) => app.pasteNames(r.title, decided[i].taxon));
