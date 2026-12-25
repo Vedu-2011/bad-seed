@@ -63,7 +63,7 @@ Rules for the motion:
 
 ---
 
-# Older notes (ck2 job 020, Dec 20 2026). The palette, fonts and extension card still hold; the hero layout, "no GSAP/three" and motion notes do not.
+# Older notes (ck2 job 020, Dec 20 2026). History only: the palette, fonts, hero layout, "no GSAP/three" and motion notes below are replaced by the sections above and by `app/globals.css`.
 
 Read first: `_coord/design/VEDHANTH-TASTE.md`, `DESIGN-GUIDE.md` (section 5 slop check, section 6 row "Bad Seed"), `premium-ui`.
 Owner of the look: ck2 (branch `design-first-screen`). ck1 owns app logic. Files ck2 may edit: `app/page.tsx`, `app/globals.css`,
@@ -126,7 +126,7 @@ How ck1 uses it in `extension/src/content.ts` (no change to logic, replace only 
 ```ts
 import { buildSeedCard, kindFor, CARD_CSS } from "../../components/design/seed-card";
 const host = document.createElement("div"); host.id = "bad-seed-card";          // keep the id
-const root = host.attachShadow({ mode: "open" });                                // shop-page CSS cannot leak in
+const root = host.attachShadow({ mode: "closed" });                              // shop-page CSS cannot leak in, and shop scripts cannot reach in
 const style = document.createElement("style"); style.textContent = CARD_CSS; root.append(style);
 root.append(buildSeedCard(document, { kind: kindFor(v.result), plant: name, headline: RESULT_LABEL[v.result](stateName),
   reason: v.reason, notes: v.entries.map(e => LIST_KIND_WORDS[e.list_kind](...)), sample: bundle.is_sample, onClose: () => host.remove() }));
