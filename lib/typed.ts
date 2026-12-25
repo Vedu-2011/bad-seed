@@ -155,15 +155,28 @@ function startOf(line: string, room: number): string {
   }
   return [...line].slice(0, ENDLESS_WORD).join("");
 }
-/** The result page's address for a list too long to send whole: its start, and how many lines were pasted. */
-export function linkFor(state: string, list: string): string {
+/** The start of a list that fits in `max`, and how many lines there were, or "more" when it was cut inside one long line. */
+function startThatFits(list: string, max: number): { list: string; pasted: Pasted } {
   const lines = list.split(/\r?\n/).filter((l) => l.trim());
   const sizes = lines.map((l) => encoded(`${l}\n`));
   let size = 0;
-  const cut = sizes.findIndex((s) => (size += s) > MAX_LINK_LIST);
-  const address = (kept: string[], pasted: Pasted): string => `/result?${new URLSearchParams({ state, list: kept.join("\n"), pasted: String(pasted) })}`;
-  if (cut < 0) return address(lines, lines.length);
-  if (sizes[cut] <= LONG_LINE) return address(lines.slice(0, cut), lines.length);
-  const room = MAX_LINK_LIST - (size - sizes[cut]) - encoded("");
-  return address([...lines.slice(0, cut), startOf(lines[cut], room)], "more");
+  const cut = sizes.findIndex((s) => (size += s) > max);
+  if (cut < 0) return { list: lines.join("\n"), pasted: lines.length };
+  if (sizes[cut] <= LONG_LINE) return { list: lines.slice(0, cut).join("\n"), pasted: lines.length };
+  const room = max - (size - sizes[cut]) - encoded("");
+  return { list: [...lines.slice(0, cut), startOf(lines[cut], room)].join("\n"), pasted: "more" };
+}
+/** The result page's address for a list too long to send whole: its start, and how many lines were pasted. */
+export function linkFor(state: string, list: string): string {
+  const start = startThatFits(list, MAX_LINK_LIST);
+  return `/result?${new URLSearchParams({ state, list: start.list, pasted: String(start.pasted) })}`;
+}
+
+/** The most the server reads from an address someone else wrote. Over MAX_LINK_LIST, because a retry link can swap in a longer name. */
+export const MAX_READ_LIST = 8000;
+/** What the server checks: the list as it arrived, or its start when the address holds more than the site ever sends. */
+export function readableList(list: string): { list: string; pasted: Pasted | null } {
+  if (encoded(list) <= MAX_READ_LIST) return { list, pasted: null };
+  const start = startThatFits(list, MAX_READ_LIST);
+  return start.list.split("\n").length === start.pasted ? { ...start, pasted: null } : start; // only blank lines were dropped
 }

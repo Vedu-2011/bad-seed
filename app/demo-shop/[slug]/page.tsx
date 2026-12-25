@@ -11,7 +11,7 @@ export default async function DemoPlant({ params }: { params: Promise<{ slug: st
   const ld = { "@context": "https://schema.org", "@type": "Product", name: p.name };
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <p className="note">Demo Garden Shop — made up, not a real store.</p>
       <div className={css.plant}>
         <div>
