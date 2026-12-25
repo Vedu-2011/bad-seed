@@ -113,12 +113,13 @@ textarea { width:100%; min-height:180px; resize:vertical; }
   .top { gap:8px; padding-block:14px; }
   .mark { font-size:21px; gap:8px; }
   .mark i { width:20px; height:20px; box-shadow:inset 0 0 0 5px var(--field-2); }
-  .top nav { font-size:14.5px; gap:14px; }
+  .top nav { font-size:14.5px; gap:12px; }
+  .top nav a { min-width:44px; justify-content:center; }
   .top .wide { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
   .top .core { display:inline-block; }
   .top .core::first-letter { text-transform:uppercase; }
   select { max-width:100%; }
 }
 /* small phones (and pages zoomed in a lot): the whole menu still fits */
-@media (max-width:389px) { .mark i { display:none; } .top nav { gap:10px; } .top nav a { min-width:44px; justify-content:center; } }
+@media (max-width:389px) { .mark i { display:none; } .top nav { gap:10px; } }
 @media (max-width:359px) { .top { padding-inline:14px; gap:4px; } .mark { font-size:19px; } .top nav { font-size:14px; gap:6px; } }

@@ -73,7 +73,7 @@ h2.input { font-size: 17px; }
 .field { width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 14px; background: var(--tint, #F3ECD9); color: inherit; font: 16px/1.45 var(--text, system-ui, sans-serif); }
 textarea.field { min-height: 260px; font-family: ui-monospace, Menlo, monospace; box-shadow: none; }
 /* A link alone on its line: 44px tall for thumbs. */
-.tap { display: inline-block; padding: 8px 0; }
+.tap { display: inline-block; padding: 9px 0; }
 /* On a touch screen links in a list, or side by side in a sentence, get a 44px line each, so two never share the same spot. */
 @media (pointer: coarse) { .swaps li { padding: 9px 0; } .small.office { margin-top: 14px; } .fixes li { padding: 11px 0; } .each { display: block; padding: 11px 0; } .dot { display: none; } }
 .small { font-size: 15px; color: var(--mut, #4D5E53); margin: 10px 0 0; }

@@ -1,5 +1,5 @@
 /* A link alone on its line: 44px tall for thumbs. */
-.tap { display: inline-block; padding: 8px 0; }
+.tap { display: inline-block; padding: 9px 0; }
 /* In a list the link stays inline, so the bullet keeps to its first line. */
 .links li { margin: 20px 0; }
 .links a { padding: 11px 0; }
