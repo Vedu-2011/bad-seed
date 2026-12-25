@@ -14,7 +14,14 @@ From `science-full-text`:
 - `/method` has ten sources on invasive plants for sale: eight studies and two government pages. Each says how much of it was read and what it does not show.
 - Two sentences on the live `/method` page that the full papers proved wrong are fixed. Every change, old and new: `docs/biodiscovery/SENTENCE-CHECK.md`.
 
-From this job: the BioDiscovery write-up checked against this release, in `docs/biodiscovery/CHECK-810.md`.
+From this job:
+
+- The BioDiscovery write-up checked against this release, in `docs/biodiscovery/CHECK-810.md`.
+- Fixes from a fresh review, each with a test:
+  - A very long list on one line was cut in the middle of a name without a word about it. Now it is cut between two names and the page says it only checked the start.
+  - "1 Scotch broom 2 red maple" was answered as red maple, "not on any list". Now it offers both plants. In 107,306 checks before and after, only lines with two plants changed.
+  - Every Wyoming answer said I don't have Wyoming's weed list. I do, all 32 rows, so that line is gone. This one is on the live site today.
+  - `/method` and the cards give the reason a list is missing in plain words. "Its website would not open" was wrong for three states, so it now says I could not get it from its website.
 
 From `join-dec24`:
 
@@ -43,6 +50,9 @@ The extension changes too: "3 Indigo bush" is no longer read as 3 inches of "dig
 `Hero.tsx` handles a long pasted list instead of opening a blank page, and `StatePicker.tsx` carries that list along when you switch states. I compared the home page and the
 "Nothing is planted here" page with the live site at 375 and 1440, reduced motion on: every element has the same words, place, size and style, and the first-screen pictures are identical.
 
+Known and left: a variety name that starts with a question word ("What a Peach butterfly bush", "Can Can Scotch broom") is read as a question. It says "Can't tell" and offers
+the plant one tap away. My data can't tell those names from "Can I plant butterfly bush", so I kept the safe answer. The live site answers those lines directly.
+
 Kept on purpose: "kudzoo" still says "Can't tell". It is two letters away from kudzu, and I only fix one.
 
 ## What is not in it
@@ -60,7 +70,7 @@ I tested those joins on Dec 24 without saving them. Any join means running the g
 | Check | Result |
 | --- | --- |
 | Extension build, typecheck, `next build` | PASS |
-| Tests | 1,119 of 1,119 PASS, 47 files. No limit raised, no case dropped |
+| Tests | 1,136 of 1,136 PASS, 48 files. No limit raised, no case dropped |
 | "a variety is left out only when…" (limit 5 s) | 1.5 s before, 0.07 s now, same MacBook. It took 7 to 13 s on the Mac mini |
 | "never adds a whole genus…" (limit 120 s) | 34.4 s before, 4.4 s now, same MacBook. It took 142 to 154 s on the Mac mini |
 | Judge walk (`walk.mjs`), phone and laptop | PASS, 0 problems, 0 console errors. The laptop home page took 1.9 s; the check fails it at 2 s |
@@ -69,7 +79,7 @@ I tested those joins on Dec 24 without saving them. Any join means running the g
 | axe, 9 pages at 375 and 1440, home at 9 scroll depths | PASS, 52 scans, 0 problems |
 | Home page against the live site, 375 and 1440 | PASS, nothing differs |
 | Shop names in the diff from main | PASS, 0 hits |
-| Fresh Claude reviewer | Running. This line is filled in when it is done |
+| Fresh Claude reviewer (Opus) | Done: 6 findings. 5 fixed with tests, 1 small one left on purpose (see "Known and left"). The whole gate above was run again after the fixes |
 
 Not run: the new times on the Mac mini, the extension's real toolbar button (a script can't press it), a real phone, the real-title test, Codex review.
 
@@ -111,6 +121,7 @@ The Mac mini is not logged in to Vercel. Pushing main changes the repo only; ste
    - `/data`, `/method`, `/audit`, `/extension` and `/demo-shop` open, and the extension zip downloads.
    - `/method` lists ten sources under "What studies say about invasive plants for sale".
    - Paste 500 lines: it says it checked the first 50. Ask "Is English ivy banned?": it offers English ivy.
+   - Check red maple for Wyoming: nothing says a Wyoming list is missing.
 8. Move next to the same commit, so the next job starts from what is live: `git push git@github.com:Vedu-2011/bad-seed.git HEAD:next`.
    If that is refused, next has moved: merge main into it, don't force it. Release MAIN LOCK.
 
