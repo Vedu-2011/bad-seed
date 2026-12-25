@@ -128,7 +128,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="hm-foot"><div className="hm-w">Bad Seed · built by Vedhanth for CrackleHacks · <a href="/method">Method</a> · <a href="/method#sources">Sources</a> · <a href="/audit">Shop audit</a> · <a href="/privacy">Privacy</a></div></footer>
+      <footer className="hm-foot"><div className="hm-w">Bad Seed · built by Vedhanth · <a href="/method">Method</a> · <a href="/method#sources">Sources</a> · <a href="/audit">Shop audit</a> · <a href="/privacy">Privacy</a></div></footer>
     </div>
   );
 }
