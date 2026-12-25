@@ -42,11 +42,15 @@ export const SCHEMA = {
   additionalProperties: false,
 };
 
-/** Invisible and control characters can hide text from a shopper, so the AI doesn't see them either. */
-export const tidyTitle = (title: string): string =>
-  title.normalize("NFKC").replace(/[\p{Default_Ignorable_Code_Point}\u2800]+/gu, "").normalize("NFKC").replace(/[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Zl}\p{Zp}]+/gu, " ").replace(/\s+/g, " ").trim()
-    .replace(/(\p{M}{2})\p{M}+/gu, "$1") // a pile of accents would draw over the lines above and below
-    .slice(0, MAX_TITLE_CHARS).replace(/[\uD800-\uDBFF]$/, "");
+/** The whole title on one line. Invisible and control characters can hide text from a shopper, so nobody gets them, and half a character breaks a link. */
+export const oneLine = (title: string): string =>
+  title.replace(/\p{Cs}+/gu, "").normalize("NFKC").replace(/[\p{Default_Ignorable_Code_Point}\u2800]+/gu, "").normalize("NFKC").replace(/[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Zl}\p{Zp}]+/gu, " ").replace(/\s+/g, " ").trim()
+    .replace(/(\p{M}{2})\p{M}+/gu, "$1"); // a pile of accents would draw over the lines above and below
+
+/** What the AI gets. */
+export const tidyTitle = (title: string): string => oneLine(title).slice(0, MAX_TITLE_CHARS).replace(/[\uD800-\uDBFF]$/, "").trim();
+/** The AI would only see the start of it, and the rest could name another plant. */
+export const tooLong = (title: string): boolean => oneLine(title).length > MAX_TITLE_CHARS;
 
 /** The whole request for one title. The title goes in as a JSON string, so its quotes and line breaks can't close it. */
 export const askParams = (title: string) => ({

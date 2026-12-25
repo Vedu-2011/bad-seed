@@ -55,7 +55,8 @@ export async function readTitles(titles: string[], t: Tools): Promise<Answer> {
         else await t.store.set(key, text, KEEP_ANSWERS);
       } catch { /* it will be asked again */ }
     } finally {
-      try { await t.store.set(claim, "done", 1); } catch { /* the claim runs out by itself */ }
+      // Cleared at once, so someone who is over their limit can't hold a title up, and only if it is still mine.
+      try { await t.store.clear(claim, mine); } catch { /* the claim runs out by itself */ }
     }
     // The saved reply goes through the same checks every time, so a new plant list counts at once.
     const { taxon } = decide(reply, title, t.index, t.listed);

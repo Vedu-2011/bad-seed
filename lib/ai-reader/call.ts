@@ -24,7 +24,7 @@ export const realCost = (u: Reply["usage"] | null | undefined): number => !u || 
 
 /** The JSON the AI wrote, or null when it stopped early, said no, or wrote something else. */
 export function readReply(message: Reply): unknown {
-  if (message.stop_reason !== "end_turn") return null;
+  if (message?.stop_reason !== "end_turn" || !Array.isArray(message.content)) return null;
   const text = message.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
   try { return JSON.parse(text) as unknown; } catch { return null; }
 }
@@ -42,7 +42,7 @@ export async function askTitle(title: string, ask: Ask, money: Money, ms = CALL_
     if (TURNED_AWAY.has((e as { status?: number } | null)?.status ?? 0)) await money.settle(held, 0);
     return { ok: false, why: "ai_down" };
   }
-  const used = realCost(message.usage);
+  const used = realCost(message?.usage);
   if (Number.isFinite(used)) await money.settle(held, Math.min(held, used));
   return { ok: true, reply: readReply(message) };
 }

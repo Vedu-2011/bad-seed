@@ -3,7 +3,7 @@
  * for a word that names it: the genus in its Latin name, the naming word of an everyday name in that genus ("maple", "kudzu"), or a whole
  * everyday name ("butterfly bush"). A describing word ("Japanese", "old", "with") never counts.
  */
-import type { NameIndex } from "../match";
+import { matchName, type NameIndex } from "../match";
 import type { Taxon } from "../schema";
 
 /** A naming word used in more genera than this ("grass", "lily") says nothing about which plant it is. */
@@ -90,32 +90,44 @@ function listedByFirstWord(index: NameIndex, listed: Listed): Map<string, Listed
   return made;
 }
 
+const latinNames = (t: Taxon): string[][] => [t.accepted_name, ...t.synonyms].map(wordsOf).filter((w) => w.length > 1);
+const RANKS = new Set(["var", "ssp", "subsp", "variet", "varieti", "form", "forma"]);
 const under = (name: string, group: string): boolean => name.startsWith(`${group} `);
+/** True when my own reader takes the text for a listed plant that isn't this one or a kind of it, or can't choose and one of the choices is such a plant. */
+export function readsAsListed(text: string, plant: Taxon, index: NameIndex, listed: Listed): boolean {
+  const { usda_symbol, candidates = [] } = matchName(text, index);
+  return [usda_symbol, ...candidates].some((s) => {
+    const other = s && s !== plant.usda_symbol && listed.has(s) ? index.bySymbol.get(s) : undefined;
+    return other !== undefined && !under(other.accepted_name, plant.accepted_name);
+  });
+}
+
 /**
  * True when the title holds a whole name of a plant on my lists and the AI says it is some other plant. The AI may never talk a warning away, so
- * then the answer stays "Can't tell". A longer name of the AI's plant around it is fine ("eastern burning bush"), and so is its full Latin name
+ * then the answer stays as it was. That also goes for an everyday name both plants share, because the title doesn't say which one it is. A longer name of the AI's plant around it is fine ("eastern burning bush"), and so is its full Latin name
  * when both plants are in one genus ("Butterfly bush, Buddleja alternifolia").
  */
 export function namesListedOther(title: string, plant: Taxon, index: NameIndex, listed: Listed): boolean {
+  if (readsAsListed(title, plant, index, listed)) return true;
   const byFirst = listedByFirstWord(index, listed), { known } = nameWords(index), read = wordsOf(title);
   const same = (typed: string, word: string) => typed === word || (!known.has(typed) && oneSlip(typed, word));
   const at = (words: string[], from: number) => from + words.length <= read.length && words.every((w, i) => same(read[from + i], w));
-  const latin = [plant.accepted_name, ...plant.synonyms].map(wordsOf).filter((w) => w.length > 1);
+  const latin = latinNames(plant);
   const own = [...latin, ...plant.common_names.flatMap((n) => [wordsOf(n), wordsOf(forwards(n))])].flatMap((words) =>
     read.flatMap((_, from) => (words.length && at(words, from) ? [{ from, to: from + words.length }] : [])));
-  const itsNames = new Set([...latin, ...plant.common_names.flatMap((n) => [wordsOf(n), wordsOf(forwards(n))])].map((w) => w.join(" ")));
+  const itsLatin = new Set(latin.map((w) => w.join(" ")));
   const latinInTitle = latin.some((words) => read.some((_, from) => at(words, from)));
   return read.some((typed, from) => {
     const firsts = known.has(typed) || typed.length < TYPO_LETTERS ? [typed] : [...byFirst.keys()].filter((w) => same(typed, w));
     return firsts.flatMap((w) => byFirst.get(w) ?? []).some(({ words, taxon }) => {
-      if (taxon.usda_symbol === plant.usda_symbol || itsNames.has(words.join(" ")) || !at(words, from)) return false; // two plants can share one everyday name
+      if (taxon.usda_symbol === plant.usda_symbol || itsLatin.has(words.join(" ")) || !at(words, from)) return false;
       const to = from + words.length;
       if (own.some((o) => o.from <= from && o.to >= to && o.to - o.from > words.length)) return false;
-      if (latinInTitle && genusOf(taxon) === genusOf(plant) && !under(taxon.accepted_name, plant.accepted_name)) return wordsOf(taxon.accepted_name).every((w) => read.includes(w)) && !under(plant.accepted_name, taxon.accepted_name);
+      if (latinInTitle && genusOf(taxon) === genusOf(plant) && !under(taxon.accepted_name, plant.accepted_name)) return latinNames(taxon).some((name) => !itsLatin.has(name.join(" ")) && name.every((w) => read.includes(w))) && !under(plant.accepted_name, taxon.accepted_name);
       if (under(taxon.accepted_name, plant.accepted_name)) return false; // the verdict already says the list names some kinds of it
       if (!under(plant.accepted_name, taxon.accepted_name)) return true;
       // A kind of a listed plant. The verdict covers it, but some lists leave a kind out, so the title must say which kind it is.
-      const kind = wordsOf(plant.accepted_name).slice(2);
+      const kind = wordsOf(plant.accepted_name).slice(2).filter((w) => !RANKS.has(w));
       return kind.length > 0 && !kind.some((w) => read.includes(w));
     });
   });

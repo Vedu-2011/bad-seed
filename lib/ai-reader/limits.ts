@@ -26,6 +26,8 @@ export interface Store {
   /** Adds in one step, and only if the total stays at or under the limit. The time starts at the first add, so later ones never make a count live longer. */
   addUpTo(key: string, by: number, limit: number, seconds: number): Promise<boolean>;
   giveBack(key: string, by: number): Promise<void>;
+  /** Clears the key only if it still holds this value. */
+  clear(key: string, value: string): Promise<void>;
 }
 /** The scrambled names one visitor's money is counted under. */
 export interface Payer { visitor: string; connection: string }

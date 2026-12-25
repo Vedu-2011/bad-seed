@@ -20,7 +20,7 @@ export default function Privacy() {
     <>
       <PreloadFonts />
       <h1>Privacy</h1>
-      <p className="lead">There are no accounts, no ads and no tracking. The plant list you paste goes to my site to be checked, and I don't save it. {extension ? "The extension sends a plant's title only if you ask AI to read it." : "The extension sends nothing."}</p>
+      <p className="lead">There are no accounts, no ads and no tracking. The plant list you paste goes to my site to be checked, and I don't save the list. {paste && "If you ask AI to read a line, my site keeps the AI's answer for 30 days. "}{extension ? "The extension sends a plant's title only if you ask AI to read it." : "The extension sends nothing."}</p>
       <p className="note">Last updated {ai ? "December 25" : "December 24"}, 2026.</p>
 
       <h2>When you paste a list</h2>
@@ -30,7 +30,7 @@ export default function Privacy() {
       {ai && (
         <>
           <h2>When you let AI read a title</h2>
-          <p>{paste && "If I can't read a line of your list, the answer page has a button to let AI try. "}{extension && "If the extension can't read a plant's title, its popup has a button to let AI try. "}Nothing goes to AI until you press it. Then {paste && extension ? "those lines, or the title," : paste ? "those lines, as you pasted them," : "the title"} go to my server, and my server sends {paste ? "them" : "it"} to Anthropic, the company that makes the AI (Claude). Your state, the shop&apos;s address and your IP address are not sent to Anthropic. How long Anthropic keeps things is up to Anthropic: <a href={AI_NOTICE} target="_blank" rel="noreferrer">read its privacy policy</a>.</p>
+          <p>{paste && "If I can't read a line of your list, the answer page has a button to let AI try. "}{extension && "If the extension can't read a plant's title, its popup has a button to let AI try (on my demo shop, the button is on the card). "}Nothing goes to AI until you press it. Then {paste && extension ? "those lines, or the title," : paste ? "those lines, as you pasted them," : "the title"} go to my server, and my server sends {paste ? "them" : "it"} to Anthropic, the company that makes the AI (Claude). Your state, the shop&apos;s address and your IP address are not sent to Anthropic. How long Anthropic keeps things is up to Anthropic: <a href={AI_NOTICE} target="_blank" rel="noreferrer">read its privacy policy</a>.</p>
           <p>My server saves the AI&apos;s answer for 30 days, so the same title isn&apos;t asked twice. The answer has the plant names and the words of the title they came from, which can be the whole title. It isn&apos;t saved with anything about you. Someone who sends the exact same title could notice that it was asked before, but not who asked.</p>
           <p>To keep one person from using up the AI, my server counts how many titles came from your internet address today, and what they cost. It saves a scrambled form of the address, not the address itself, and the count is deleted within 2 days. The answers and counts sit in a database run by Upstash.</p>
         </>

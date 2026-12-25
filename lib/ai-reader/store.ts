@@ -16,6 +16,8 @@ const GIVE_BACK = `local n = tonumber(redis.call("GET", KEYS[1]) or "0")
 local by = math.min(n, tonumber(ARGV[1]))
 if by > 0 then redis.call("DECRBY", KEYS[1], by) end
 return 1`;
+const CLEAR = `if redis.call("GET", KEYS[1]) == ARGV[1] then redis.call("DEL", KEYS[1]) end
+return 1`;
 
 export function redisStore(url: string, token: string, ask: typeof fetch = fetch): Store {
   const run = async (...command: string[]): Promise<unknown> => {
@@ -37,6 +39,7 @@ export function redisStore(url: string, token: string, ask: typeof fetch = fetch
       if (v !== 0 && v !== 1) throw new Error("store");
       return v === 1;
     },
+    clear: async (key, value) => { await run("EVAL", CLEAR, "1", PREFIX + key, value); },
     giveBack: async (key, by) => { await run("EVAL", GIVE_BACK, "1", PREFIX + key, String(by)); },
   };
 }
@@ -57,6 +60,7 @@ export function memoryStore(now: () => number = Date.now): Store {
       else kept.set(key, { ...kept.get(key)!, value: String(total) });
       return true;
     },
+    clear: async (key, value) => { if (read(key) === value) kept.delete(key); },
     giveBack: async (key, by) => { const k = kept.get(key), n = Number(read(key) ?? 0); if (k && n > 0) kept.set(key, { ...k, value: String(Math.max(0, n - by)) }); },
   };
 }

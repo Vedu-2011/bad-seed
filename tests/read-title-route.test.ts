@@ -28,7 +28,7 @@ function site({ store = memoryStore(() => AT) as Store | null, ask = vi.fn<Ask>(
   };
   return { send, ask, store, logs };
 }
-const broken: Store = { get: async () => { throw new Error("down"); }, set: async () => { throw new Error("down"); }, first: async () => { throw new Error("down"); }, addUpTo: async () => { throw new Error("down"); }, giveBack: async () => { throw new Error("down"); } };
+const broken: Store = { get: async () => { throw new Error("down"); }, set: async () => { throw new Error("down"); }, first: async () => { throw new Error("down"); }, addUpTo: async () => { throw new Error("down"); }, giveBack: async () => { throw new Error("down"); }, clear: async () => { throw new Error("down"); } };
 afterEach(() => vi.restoreAllMocks());
 
 describe("a normal question", () => {
@@ -79,10 +79,28 @@ describe("a normal question", () => {
     expect((await stuck.send({ titles: ["Red maple"] })).body.off).toBe("ai_down");
     expect(stuck.ask).not.toHaveBeenCalled();
     expect(waits.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(8_000);
-    let now = AT; const clock = memoryStore(() => now);
+    const clock = memoryStore(() => AT);
     expect((await site({ store: clock, ask: vi.fn<Ask>(async () => { throw new Error("down"); }) }).send({ titles: ["Red maple"] })).body.off).toBe("ai_down");
-    now += 1_001;
     expect((await site({ store: clock, newSalt: () => "c".repeat(64) }).send({ titles: ["Red maple"] })).body.reads[0].status).toBe("plant");
+  });
+  test("a visitor with no share left doesn't hold a title up for the next one", async () => {
+    const inner = memoryStore(() => AT), full: Store = { ...inner, addUpTo: async () => false };
+    expect((await site({ store: full }).send({ titles: ["Red maple"] })).body.off).toBeTruthy();
+    expect(await inner.get(`asking:${answerKey("Red maple")}`)).toBeNull();
+    const next = site({ store: inner, newSalt: () => "c".repeat(64) });
+    expect((await next.send({ titles: ["Red maple"] })).body.reads[0].status).toBe("plant");
+  });
+  test("only the one who made a claim can clear it", async () => {
+    const s = memoryStore(() => AT);
+    await s.first("a", "mine", 12); await s.clear("a", "yours"); expect(await s.get("a")).toBe("mine");
+    await s.clear("a", "mine"); expect(await s.get("a")).toBeNull();
+    let sent: string[] = [];
+    await redisStore("https://store.test", "t", (async (_: string, init: RequestInit) => { sent = JSON.parse(String(init.body)) as string[]; return Response.json({ result: 0 }); }) as typeof fetch).clear("a", "mine");
+    expect(sent[1]).toMatch(/if redis\.call\("GET", KEYS\[1\]\) == ARGV\[1\] then/); expect(sent.slice(2)).toEqual(["1", "badseed:ai-reader:a", "mine"]);
+  });
+  test.each([[{}], [{ content: null }], [{ content: "text", usage: null }], [null]])("a reply that isn't in the usual form (%j) is told as an AI problem, not a crash", async (odd) => {
+    const { send } = site({ ask: vi.fn<Ask>(async () => odd as never) }), res = await send({ titles: ["Red maple"] });
+    expect(res.status).toBe(200); expect(res.body.reads[0]?.status).not.toBe("plant");
   });
   test("a slow second answer can't swap the first saved one", async () => {
     let now = AT, free = () => {}; const store = memoryStore(() => now), unclear = { sells: "unclear", names: [], sure: false };

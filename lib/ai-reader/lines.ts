@@ -3,7 +3,7 @@ import { listItems, quotedOf, type ListItem, type NameCheck } from "../clean";
 import { matchName, type NameIndex } from "../match";
 import type { Taxon } from "../schema";
 import { MAX_TITLE_CHARS } from "./ask";
-import { holdsNameOf, namesListedOther, type Listed } from "./name-words";
+import { holdsNameOf, namesListedOther, readsAsListed, type Listed } from "./name-words";
 
 export interface AiLine { line: number; title: string }
 export const MAX_AI_LINES = 50;
@@ -24,7 +24,8 @@ export function needsAi(line: string, index: NameIndex, check: NameCheck): boole
  */
 export function splitByRead<I extends ListItem>(line: string, items: I[], plant: Taxon, index: NameIndex, listed: Listed): { read: I[]; unread: I[] } | null {
   const unread = items.filter((i) => isUnread(i, index));
-  return unread.length && holdsNameOf(line, plant, index) && !namesListedOther(line, plant, index, listed) ? { read: items.filter((i) => !unread.includes(i)), unread } : null;
+  const warns = namesListedOther(line, plant, index, listed) || unread.some((i) => readsAsListed(i.text, plant, index, listed));
+  return unread.length && !warns && holdsNameOf(line, plant, index) ? { read: items.filter((i) => !unread.includes(i)), unread } : null;
 }
 
 /** For the sealed test: does the whole pasted title come out as this one plant? */

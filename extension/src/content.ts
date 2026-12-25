@@ -15,9 +15,10 @@ import { offeredStates, pickerStates, stateName } from "../../lib/states";
 import type { Verdict } from "../../lib/schema";
 import { swapNoteFor } from "../../lib/swap-notes";
 import { askServer, NO_READ, offWords } from "../../lib/ai-reader/client";
-import { tidyTitle } from "../../lib/ai-reader/ask";
+import { oneLine, tidyTitle, tooLong } from "../../lib/ai-reader/ask";
+import { readsAsListed } from "../../lib/ai-reader/name-words";
 import { dataWith, verdictForAi, type AiPlant } from "../../lib/ai-reader/verdict";
-import { AI_BUTTON, AI_NOTICE, isShowPlant, UNREAD } from "./ai-message";
+import { AI_BUTTON, AI_NOTICE, isShowPlant, NOT_THAT_PLANT, UNREAD } from "./ai-message";
 import raw from "../bundle.json";
 
 declare const __BS_AI_URL__: string | undefined; // set by the build; empty when the AI reader is off here
@@ -26,6 +27,8 @@ const { bundle, swapsByState } = expandBundle(raw);
 const pageIndex = indexFor(bundle);
 const PICKER = pickerStates(offeredStates(bundle.entries, (e) => !isSeedOnly(e)));
 const STATES = PICKER.map(([s]) => s);
+/** Every plant with a row in any state. */
+const ON_LISTS: ReadonlySet<string> = new Set(bundle.entries.map((e) => e.usda_symbol));
 const CARD_ID = "bad-seed-card";
 const MAX_HEADING = 2_000;
 
@@ -153,7 +156,7 @@ function fixPanel(v: Verdict, swaps: SwapPick[]): HTMLElement {
 }
 
 function reportPanel(v: Verdict, listing: string, pageUrl: string | undefined): HTMLElement | null {
-  const d = reportDraft(v, { listing, pageUrl });
+  const d = reportDraft(v, { listing: `“${shortened(listing).replace(/["“”„‟«»]/g, "'")}”`, pageUrl }); // the shop's words, on one short line and in quotes
   if (!d) return null;
   const panel = el("div", "", "margin-top:8px;padding:10px;border-radius:8px;background:#E6DDBC");
   // A shop's script can't reach into the card, but it can find words on the screen and type over them. So on a shop's page the boxes are locked,
@@ -214,8 +217,14 @@ const titleBlock = (title: string): HTMLElement => el("div", title, "margin:4px 
 
 const cardTitle = (listing: string): HTMLElement => { const box = titleBlock(shortened(listing)); box.setAttribute("style", box.getAttribute("style") + SMALL_BOX); return box; };
 
+/** The page can give me a name that isn't in the title the AI read. If that name could be a listed plant, the AI's plant may not take its warning away. */
+const keepsWarning = (name: string, ai: AiPlant): boolean => {
+  const { index } = dataWith(ai, bundle), plant = index.bySymbol.get(ai.symbol);
+  return plant !== undefined && !readsAsListed(name, plant, index, ON_LISTS);
+};
+
 /** For a title I couldn't read. On a shop's page the button is in the popup, and here I only say so. */
-function aiPanel(listing: string, onPlant: (plant: AiPlant) => void): HTMLElement {
+function aiPanel(listing: string, onPlant: (plant: AiPlant) => boolean): HTMLElement {
   const panel = el("div", "", "margin-top:8px;padding:10px;border-radius:8px;background:#E6DDBC;font-size:14px");
   if (IN_SHOP) {
     panel.append(el("div", `AI can try this title. Press “${AI_BUTTON}” in the Bad Seed popup. If the popup is closed, open it from your toolbar and check this page again.`));
@@ -231,7 +240,7 @@ function aiPanel(listing: string, onPlant: (plant: AiPlant) => void): HTMLElemen
     btn.disabled = true;
     status.textContent = "Reading…";
     const answer = await askServer("/api/read-title", [title]), read = answer?.reads[0];
-    if (read?.status === "plant") { onPlant(read.plant); return; }
+    if (read?.status === "plant" && onPlant(read.plant)) return;
     status.textContent = answer && !answer.off ? NO_READ : offWords(answer?.off ?? null);
     btn.disabled = false;
   });
@@ -262,7 +271,8 @@ function makeRoom(phone: boolean) {
 
 function buildCard({ name, from }: PageRead, state: string, listing: string, ai?: AiPlant): HTMLElement {
   const data = ai ? dataWith(ai, bundle) : { bundle, index: pageIndex }, index = data.index;
-  const v = ai ? verdictForAi(listing, ai, state, data.bundle, index) : verdictFor(name, state, bundle, index);
+  const found = ai ? verdictForAi(listing, ai, state, data.bundle, index) : verdictFor(name, state, bundle, index);
+  const v = { ...found, input_text: oneLine(found.input_text).slice(0, MAX_HEADING) }; // it goes into the swap and the report, where a line break could pass for words of mine
   const phone = isPhone(), roomy = thumbs(); // roomy: big links need big gaps, or they cover their neighbours
   const card = el("div", "", phone ? PHONE + SHORT : WIDE);
   card.id = CARD_ID;
@@ -321,9 +331,9 @@ function buildCard({ name, from }: PageRead, state: string, listing: string, ai?
     card.append(row);
   }
   if (v.rung === "NL" || v.rung === "ADV") for (const m of missingFor(bundle, state)) card.append(el("div", missingWords(state, m), SMALL));
-  if (AI_HERE && !ai && !v.usda_symbol) {
+  if (AI_HERE && !ai && !v.usda_symbol && !tooLong(listing)) {
     askable.add(card);
-    card.append(aiPanel(listing, (plant) => swapCard(card, { name, from }, state, listing, plant)));
+    card.append(aiPanel(listing, (plant) => { if (!keepsWarning(name, plant)) return false; swapCard(card, { name, from }, state, listing, plant); return true; }));
   }
   const listed = new Set(rowsFor(bundle, state).map((e) => e.usda_symbol));
   const swaps = swapsFor(v, swapsByState[state], index.bySymbol, listed);
@@ -366,7 +376,7 @@ function putOn(card: HTMLElement): void {
   const root = host.attachShadow({ mode: "closed" });
   root.adoptedStyleSheets = [selectionLook()];
   root.append(card);
-  // From outside, a key pressed in the draft looks like a key pressed on the page, so it would set off the shop's one-key shortcuts.
+  // The page can still see which keys are pressed. From outside, a key pressed in the card looks like a key pressed on the page, so it would set off the shop's one-key shortcuts.
   for (const type of ["keydown", "keypress", "keyup"]) host.addEventListener(type, (e) => e.stopPropagation());
   hosts.set(card, host);
   document.body.append(host);
@@ -392,10 +402,11 @@ const askable = new WeakSet<HTMLElement>();
 /** Tells the popup about a title I couldn't read, and waits for the plant. Web pages can't send these messages; only my own extension can. */
 function talkToPopup(): void {
   const runtime = chromeApi().runtime;
-  runtime.onMessage.addListener((m: unknown, sender: { id?: string }, reply: (shown: boolean) => void) => {
+  runtime.onMessage.addListener((m: unknown, sender: { id?: string }, reply: (shown: boolean | typeof NOT_THAT_PLANT) => void) => {
     if (sender.id !== runtime.id || !isShowPlant(m) || !now?.unread || !hosts.get(now.card)?.isConnected) return;
     const { card, read, state, listing } = now;
     if (tidyTitle(listing) !== m.title) { reply(false); return; }
+    if (!keepsWarning(read.name, m.plant)) { reply(NOT_THAT_PLANT); return; }
     swapCard(card, read, state, listing, m.plant);
     reply(true);
   });

@@ -59,7 +59,8 @@ describe("what the page says is what the code does", () => {
     expect(uses(/storage\.local\.set\([^)]*|store\.set\([^)]*/g).map((u) => u.replace(/^.*?: /, ""))).toEqual(expect.arrayContaining(["storage.local.set({ state: select.value }"]));
     // The other store is my server's: it keeps the AI's answers, and the page says so.
     // The claim is a random mark for the few seconds a title is being asked about; it holds nothing about the visitor.
-    expect(uses(/(?:storage\.local|store)\.set\((?!\{ state\b)[^)]*/g).sort()).toEqual(['lib/ai-reader/read.ts: store.set(claim, "done", 1', "lib/ai-reader/read.ts: store.set(key, text, KEEP_ANSWERS"]);
+    expect(uses(/(?:storage\.local|store)\.set\((?!\{ state\b)[^)]*/g).sort()).toEqual(["lib/ai-reader/read.ts: store.set(key, text, KEEP_ANSWERS"]);
+    expect(uses(/store\.clear\([^)]*/g)).toEqual(["lib/ai-reader/read.ts: store.clear(claim, mine"]);
     expect(uses(/store\.first\([^,)]*/g).sort()).toEqual(["lib/ai-reader/limits.ts: store.first(`salt:${day}`", "lib/ai-reader/read.ts: store.first(claim", "lib/ai-reader/read.ts: store.first(key"]);
     expect(said).toContain("It saves one thing in Chrome on your computer: the state you picked.");
   });

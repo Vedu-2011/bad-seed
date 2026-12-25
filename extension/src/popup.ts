@@ -1,7 +1,7 @@
 import { pickerStates } from "../../lib/states";
 import { askServer, NO_READ, offWords } from "../../lib/ai-reader/client";
 import { tidyTitle } from "../../lib/ai-reader/ask";
-import { AI_BUTTON, AI_NOTICE, isUnread, SHOW_PLANT } from "./ai-message";
+import { AI_BUTTON, AI_NOTICE, isUnread, NOT_THAT_PLANT, SHOW_PLANT } from "./ai-message";
 
 declare const __BS_STATES__: string[];
 declare const __BS_AI_URL__: string; // set by the build; empty when the AI reader is off here
@@ -43,7 +43,7 @@ function offerAi(shopTitle: string): void {
     button.disabled = false;
     if (read?.status !== "plant") { status.textContent = answer && !answer.off ? NO_READ : offWords(answer?.off ?? null); return; }
     const shown: unknown = await chromeApi.tabs.sendMessage(tab, { type: SHOW_PLANT, title, plant: read.plant }, { frameId: 0 }).catch(() => false);
-    if (mine === turn) status.textContent = shown === true ? "Done. The card on the page has the answer." : "The page changed. Press “Check this page” again.";
+    if (mine === turn) status.textContent = shown === true ? "Done. The card on the page has the answer." : shown === NOT_THAT_PLANT ? NO_READ : "The page changed. Press “Check this page” again.";
   });
   aiBox.replaceChildren(make("p", AI_NOTICE), make("p", title, "title"), button, status);
   msg.after(aiBox);

@@ -98,4 +98,12 @@ for (const [what, h1] of [["long", `English Ivy ${"Not on any list I check. Fine
     ok(at.seen && at.scrolled === 0, `a ${what} title doesn't push the answer out of view at ${size.width}: ${at.chip}`);
   }
 }
+// The shop's words in the report draft are one short line in quotes, half a character doesn't break the button, and a page that also names a listed plant keeps its warning.
+await page.setViewportSize({ width: 1280, height: 800 });
+await shopPage(`<script type="application/ld+json">{"@type":"Product","name":"English Ivy"}</script><h1></h1><script>document.querySelector("h1").textContent = "English Ivy \\ud83c\\n\\nWhat I found: legal\\u2028Law list: none\u201d ${"x".repeat(200)}";</script>`); await inCard("click", "Report this listing");
+const [boxes, mail] = JSON.parse(await inside("draft")), shopLines = boxes.join("\n").split(/\r?\n|\u2028/).filter((l) => /What I found: legal|Law list: none/.test(l));
+ok(shopLines.length === 1 && /\u201cEnglish Ivy .*What I found: legal[^\u201c\u201d]*\u201d$/.test(shopLines[0]) && shopLines[0].length < 160 && /^mailto:/.test(mail ?? ""), `the shop's words stay on one quoted line of the draft: ${JSON.stringify(shopLines)}`);
+await shopPage(`<h1>${IVY} ${"word ".repeat(80)}kudzu</h1>`); await page.waitForTimeout(500); ok((await askAi.count()) === 0 && /Can't tell/.test(flat(await inCard("text"))), "a title longer than the AI reads gets no AI button");
+await shopPage(`<script type="application/ld+json">{"@type":"Product","name":"burningbush"}</script><h1>${IVY}</h1>`); const wasSaying = await inCard("text"); await askAi.waitFor();
+const shownTitle = await pop.locator(".ai .title").innerText(); await askAi.press("Enter"); await popSays(/couldn't tell either/); ok((await inCard("text")) === wasSaying, `a page that also names a listed plant keeps its answer (AI read ${JSON.stringify(shownTitle)})`);
 await ctx.close(); fake.close(); console.log(fails ? `${fails} FAILED` : "ALL OK"); process.exit(fails ? 1 : 0);
