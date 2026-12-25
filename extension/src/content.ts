@@ -67,8 +67,8 @@ function signals() {
 
 async function savedState(): Promise<string> {
   const store = chromeApi()?.storage?.local;
-  const saved = store ? await store.get("state") : {};
-  const s: string = saved?.state ?? (document.documentElement.dataset.badSeedState || "CA");
+  // The page's own note counts only on my demo shop, where there is no extension storage. A real shop doesn't get to pick your state.
+  const s: string = store ? (await store.get("state"))?.state : document.documentElement.dataset.badSeedState || "CA";
   return STATES.includes(s) ? s : "CA";
 }
 async function saveState(s: string) {
