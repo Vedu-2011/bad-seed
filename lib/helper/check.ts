@@ -7,7 +7,7 @@ import { normalizeKey } from "@/lib/clean";
 import { namesInSentence, singulars } from "@/lib/typed";
 import { loadIndex } from "@/lib/data";
 import { STATE_NAMES } from "@/lib/states";
-import { chipOf, isFlagged, nameCheck, verdictOf } from "./facts";
+import { chipOf, isFlagged, nameCheck, PLACE_WORDS, verdictOf } from "./facts";
 import { statesIn } from "./read";
 import type { Ctx } from "./tools";
 import { LIMITS } from "./types";
@@ -103,7 +103,7 @@ export function kindWords(): Set<string> {
     if (genus.length > 4) kinds.add(genus);
   }
   for (const [w, n] of last) if (n > 1 && w.length > 2) kinds.add(w);
-  for (const w of NOT_A_PLANT) kinds.delete(w);
+  for (const w of [...NOT_A_PLANT, ...PLACE_WORDS]) kinds.delete(w);
   return kinds;
 }
 

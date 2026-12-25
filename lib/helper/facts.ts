@@ -159,6 +159,10 @@ export function picksFor(v: Verdict): Pick[] {
   return [...listed, ...near.filter((n) => !seen.has(n.send))].slice(0, MAX_PICKS);
 }
 
+/** Where a plant is from isn't a kind of plant: "japanese" would sum up everything with Japanese in its name. */
+export const PLACE_WORDS = new Set(("japanese chinese english american european african asian asiatic korean siberian norway norwegian indian mexican canadian australian himalayan persian turkish russian italian spanish french german dutch irish scotch "
+  + "scottish swedish danish oriental mediterranean caucasian brazilian chilean peruvian argentine hawaiian californian texan bermuda carolina egyptian arabian ethiopian manchurian mongolian tatarian northern southern eastern western").split(" "));
+
 const MAX_KINDS = 160;
 export interface Kinds { word: string; listed: Verdict[]; all: number }
 /** For a loose name like "lavender": every plant I know by that name, checked for this state. Null when there is nothing useful to add. */
@@ -166,7 +170,10 @@ export function kindsOf(v: Verdict): Kinds | null {
   if (v.rung !== "CT" || v.usda_symbol || v.suggestion) return null;
   const { word, found } = endsWith(v.input_text);
   if (word.length < 3) return null;
-  const ends = found.map((n) => n.latin);
+  if (PLACE_WORDS.has(word)) return null;
+  // The data spells one tulip tree "tuliptree", and that one is native.
+  const joined = word.includes(" ") ? (allNames().get(word.replace(/ /g, "")) ?? []).map((n) => n.latin) : [];
+  const ends = [...found.map((n) => n.latin), ...joined];
   const latin = [...new Set([...(v.candidates ?? []).map((c) => loadIndex().bySymbol.get(c.symbol)?.accepted_name ?? c.name), ...ends])];
   if (latin.length < 2 || latin.length > MAX_KINDS) return null;
   const vs = verdictsOf(latin, v.state);

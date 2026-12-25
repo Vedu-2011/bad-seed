@@ -14,7 +14,7 @@ import { swapNoteFor } from "@/lib/swap-notes";
 import { loadIndex } from "@/lib/data";
 import { isForeign, isSpanish, namedState, plantsIn, statesIn, typos } from "./read";
 import { baseOf, cap, chipOf, cousinsOf, gapsFor, kindsOf, nativesIn, noteOf, oneKindOnly, plantsListedIn, isFlagged, nameCheck, picksFor, rowOf, statesFor, swapPicks, verdictOf, verdictsOf, type NativeKind, type StateGroup } from "./facts";
-import { NO_PLAN, type Plan } from "./plan";
+import { NO_PLAN, takeKeeps, type Plan } from "./plan";
 import { looseplants } from "./rules";
 import { REMOVAL_LINE, siteInfo, TOPICS, type Topic } from "./info";
 import { canBeInNote, NOTE_KINDS, shortReport, writeNote, writeSighting, type NoteKind } from "./notes";
@@ -59,6 +59,8 @@ export interface Ctx {
   says: string[];
   /** What the last change did to their list, in my words. It has to be in the answer. */
   did: string[];
+  /** Lines that show even when the answer runs long: listed plants I left out, and how many didn't fit. */
+  owe: string[];
   blocks: Block[];
   /** Every string a tool gave the AI, for checking dates and quotes. */
   shown: string[];
@@ -80,7 +82,7 @@ export interface Ctx {
 export function newCtx(o: { state: string; allowed: Iterable<string>; said: string; last?: string; askedSeen?: boolean; earlier?: string[]; plan?: Plan; page: string; list: ListItem[]; listState?: string }): Ctx {
   return {
     ...o, last: o.last ?? "", plan: o.plan ?? NO_PLAN, earlier: o.earlier ?? [], listState: o.listState ?? "", allowed: new Set([...o.allowed, ...(o.state ? [o.state] : [])]), listChanged: false, verdicts: [], groups: [], swaps: [], pairs: [], counts: new Set(),
-    says: [], did: [], blocks: [], shown: [], topics: [], needState: false, drafted: false, draftKind: "", drafts: [], readState: "", untranslated: [], nudged: false,
+    says: [], did: [], owe: [], blocks: [], shown: [], topics: [], needState: false, drafted: false, draftKind: "", drafts: [], readState: "", untranslated: [], nudged: false,
   };
 }
 
@@ -184,14 +186,16 @@ export const READ_AS = "I read that as";
 export const LOOKS_LINE = "I can't sort swaps by looks, size or sun, so check each label.";
 const LOOKS = /\b(?:colou?rs?|red|pink|purple|white|yellow|orange|blue|flower\w*|bloom\w*|shad(?:e|y)|sun(?:ny)?|small\w*|big\w*|tall\w*|dwarf|compact|fast\w*|evergreen|hedge|privacy|pretty|similar|looks?)\b/i;
 
-const cleanNames = (all: string[]): string[] => {
+/** Every name a long message can hold, to count what doesn't fit. */
+const MANY = 400;
+const cleanNames = (all: string[], most: number = LIMITS.listLines): string[] => {
   const seen = new Set<string>();
   return all.map((n) => n.replace(/\s+/g, " ").trim().slice(0, LIMITS.name)).filter((n) => {
     const key = normalizeKey(n);
     if (!key || seen.has(key)) return false;
     seen.add(key);
     return true;
-  }).slice(0, LIMITS.listLines);
+  }).slice(0, most);
 };
 
 function pickState(ctx: Ctx, wanted: string): string | null {
@@ -382,11 +386,26 @@ const nextStep = (ctx: Ctx, picks: Pick[]) => { if (picks.length && !ctx.blocks.
 const needsGapNote = (v: Verdict) => v.rung === "NL" || v.rung === "ADV";
 const lastLine = (ctx: Ctx): string => ctx.said.split("\n").at(-1) ?? "";
 
+const some = (vs: Verdict[], most: number): string => { const all = [...new Set(vs.map(plantOf))]; return all.length > most ? `${all.slice(0, most).join(", ")} and ${all.length - most} more` : listed(all); };
+/** What didn't fit in one list, with the listed ones by name. */
+function overLines(ctx: Ctx, over: string[], state: string, verb: "check" | "keep"): string[] {
+  if (!over.length) return [];
+  const bad = verdictsOf(over, state).filter(isFlagged);
+  const lines = [`I can ${verb} ${LIMITS.listLines} plants at a time, so I left off ${over.length === 1 ? over[0] : `the last ${over.length}`}.`, ...(bad.length === 1 ? [listedLine(bad[0])] : bad.length ? [`Listed ones I left off: ${some(bad, 8)}.`] : [])];
+  for (const n of [LIMITS.listLines, over.length, bad.length, bad.length - 8]) ctx.counts.add(n);
+  ctx.owe = [...new Set([...ctx.owe, ...lines])];
+  return lines;
+}
+/** Listed plants I kept off their list, each with its answer, or all in one line when there are many. */
+const leftLines = (vs: Verdict[]): string[] => (!vs.length ? [] : vs.length > 3 ? [`These are listed, so I left them off your list: ${some(vs, 8)}. Type a name if you want it on there.`]
+  : [...vs.map(listedLine), vs.length > 1 ? "I left those off your list. Type a name if you want it on there." : "I left that off your list. Type its name if you want it on there."]);
+
 function checkPlants(ctx: Ctx, input: { names: string[]; state: string }): ToolResult {
-  const wanted = cleanNames(input.names);
+  const every = cleanNames(input.names, MANY), wanted = every.slice(0, LIMITS.listLines);
   if (wanted.length === 0) return info(ctx, "which_plant");
   const state = pickState(ctx, input.state);
   if (!state) return askState(ctx);
+  const over = overLines(ctx, every.slice(LIMITS.listLines), state, "check");
   const vs = verdictsOf(joinKinds(ctx, wanted, state).map((n) => sameName(sameAsBefore(ctx, n, state), state)), state).slice(0, LIMITS.listLines);
   if (vs.length === 0) return info(ctx, "which_plant");
   const foreign = isForeign(lastLine(ctx));
@@ -402,7 +421,7 @@ function checkPlants(ctx: Ctx, input: { names: string[]; state: string }): ToolR
   ctx.blocks.push({ kind: "verdicts", rows: vs.map(rowOf), ...(gaps && vs.some(needsGapNote) ? { note: gaps } : {}) });
   const hit = vs.filter(isFlagged);
   const asRead = read.length ? read : ctx.readState ? vs.filter((v) => v.usda_symbol) : [];
-  const say = [...(asRead.length ? [`${READ_AS} ${listed(asRead.map((v) => `${plantOf(v)} (${v.name})`))}${ctx.readState ? ` in ${stateName(ctx.readState)}` : ""}. Tell me if that's wrong.`] : []), ...[sameLine(ctx, vs)].filter(Boolean), ...summary(vs, state), ...limitsOf(ctx, vs)];
+  const say = [...(asRead.length ? [`${READ_AS} ${listed(asRead.map((v) => `${plantOf(v)} (${v.name})`))}${ctx.readState ? ` in ${stateName(ctx.readState)}` : ""}. Tell me if that's wrong.`] : []), ...[sameLine(ctx, vs)].filter(Boolean), ...summary(vs, state), ...limitsOf(ctx, vs), ...over];
   if (vs.length === 1 && hit.length === 1) {
     nextStep(ctx, [
       ...(swapPicks(hit[0]).length ? [{ label: "What can I plant instead?", send: `What can I plant instead of ${plantOf(hit[0])}?` }] : []),
@@ -416,8 +435,9 @@ const swapLabel = (s: SwapPick) => (normalizeKey(s.common) === normalizeKey(s.na
 
 /** The plants in "keep the periwinkle no matter what", or "". */
 function keepWords(m: string): string[] {
-  return [...m.matchAll(/(\b(?:don'?t|do not|not|to|can'?t|which (?:ones? )?(?:can|should|do) i)\s+)?\bkeep\b([^.;!?\n]*)/gi)]
-    .filter((x) => !/don|not|can|which/i.test(x[1] ?? "")).map((x) => normalizeKey(x[2].split(/\bbut\b|\bjust\b|\bno matter\b|\baway\b|\bfrom\b|\bout of\b/i)[0]).replace(/^(?:the|my|our|that|those|these) /, "")).filter(Boolean);
+  const all: string[] = [];
+  takeKeeps(m.replace(/[\u2018\u2019]/g, "'"), (names) => { all.push(normalizeKey(names.split(/\b(?:just|no matter)\b/i)[0]).replace(/^(?:the|my|our|that|those|these) /, "")); });
+  return all.filter(Boolean);
 }
 /** The plants in "don't add kudzu", "all" for "don't add it", or null when they said no such thing. */
 function leftOut(m: string): string[] | "all" | null {
@@ -458,12 +478,12 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
     input = { ...input, clear: false, remove: [], add: ctx.plan.list.map((n) => { const meant = verdictsOf([n], state)[0]?.suggestion; return (meant && input.add.find((a) => normalizeKey(a) === normalizeKey(meant))) || n; }) };
   }
   const moved = ctx.list.length > 0 && !!ctx.listState && ctx.listState !== state;
-  const hadSwaps = ctx.list.some((i) => i.was || i.out);
+  const hadSwaps = ctx.list.some((i) => (i.was && !i.own) || i.out);
   ctx.state = state;
   ctx.listState = state;
   // A new state has its own lists and its own natives, so start again from the plants the person typed.
   const asked = !fresh && !input.clear && ctx.list.length === 0 && (input.remove.length > 0 || input.swap.length > 0 || input.replace_listed) ? ctx.earlier.slice(0, LIMITS.listLines) : [];
-  let items: ListItem[] = input.clear ? [] : asked.length ? asked.map((name) => ({ name })) : moved ? ctx.list.map((i) => ({ name: i.was ?? i.name })) : ctx.list.map((i) => ({ ...i }));
+  let items: ListItem[] = input.clear ? [] : asked.length ? asked.map((name) => ({ name })) : moved ? ctx.list.map((i) => (i.own ? { name: i.name, own: true } : { name: i.was ?? i.name })) : ctx.list.map((i) => ({ ...i }));
   const symbolOf = (n: string) => verdictsOf([n], state)[0]?.usda_symbol ?? null;
   const inside = (name: string, n: string) => { const b = normalizeKey(n); return b !== "" && ` ${normalizeKey(name)} `.includes(` ${b} `); };
   const same = (name: string, n: string) => normalizeKey(name) === normalizeKey(n) || (!!symbolOf(n) && symbolOf(name) === symbolOf(n));
@@ -519,18 +539,19 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   const leftOff: Verdict[] = [];
   // "Don't add kudzu"
   const never = leftOut(lastLine(ctx).replace(/\u2019/g, "'"));
-  if (never) input = { ...input, add: never === "all" ? [] : cleanNames(input.add).flatMap((l) => listItems(l, LIMITS.listLines, nameCheck()).map((i) => i.text)).filter((n) => !never.some((o) => same(o, n) || inside(n, o) || inside(o, n))) };
-  for (const line of cleanNames(input.add)) for (const { text: read } of listItems(line, LIMITS.listLines, nameCheck())) {
+  if (never) input = { ...input, add: never === "all" ? [] : cleanNames(input.add, MANY).flatMap((l) => listItems(l, LIMITS.listLines, nameCheck()).map((i) => i.text)).filter((n) => !never.some((o) => same(o, n) || inside(n, o) || inside(o, n))) };
+  const over: string[] = [];
+  for (const line of cleanNames(input.add, MANY)) for (const { text: read } of listItems(line, LIMITS.listLines, nameCheck())) {
     const one = sameName(read, state);
     const bad = listedIn(one);
     if (bad && !fresh && ![...ctx.earlier, ...ctx.list.flatMap((i) => [i.was ?? i.name])].some((n) => same(n, one)) && !wants(one)) { leftOff.push(bad); continue; }
     // Its swap is in already, so it doesn't go in a second time, unless they ask for the plant itself back.
     if ((ctx.replanned || !/\b(?:add|back|keep|put)\b/i.test(lastLine(ctx))) && items.some((i) => !i.out && i.was && same(i.was, one))) continue;
     if (items.some((i) => !i.out && (asked.length ? same(i.name, one) : normalizeKey(i.name) === normalizeKey(one)))) continue;
+    if (items.length >= LIMITS.listLines) { over.push(one); continue; }
     items = [...items.filter((i) => !(i.out && normalizeKey(i.name) === normalizeKey(one))), { name: one.slice(0, LIMITS.name) }];
     added.push(one);
   }
-  const tooMany = items.length > LIMITS.listLines;
   items = items.slice(0, LIMITS.listLines);
   const used = () => new Set(items.flatMap((i) => symbolOf(i.name) ?? []));
   const freshSwap = (own: string, not?: string): SwapPick | null => {
@@ -560,8 +581,8 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
     // A listed plant goes in only when they asked, and then it is their plant, not my fix.
     if (typed && (asked || clear)) {
       if (items.some((i, n) => n !== at && !i.out && same(i.name, typed))) { gone.push(own); items = items.filter((_, n) => n !== at); continue; }
-      if (listedThere) { theirs.push({ name: typed, was: own }); items[at] = { name: typed }; }
-      else items[at] = { name: typed, was: own };
+      if (listedThere) { theirs.push({ name: typed, was: own }); items[at] = { name: typed, own: true }; }
+      else items[at] = { name: typed, was: own, ...(asked ? { own: true } : {}) };
       continue;
     }
     if (listedThere && !ctx.replanned && !trades.some((s) => same(s.from, typed)) && namedIn(ctx.said, typed)) leftOff.push(listedIn(typed)!);
@@ -575,7 +596,7 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
     for (let at = 0; at < items.length; at++) {
       // A swap that is on a list itself never stays, whoever made it.
       if (!all && !items[at].was) continue;
-      if (theirs.some((t) => t.name === items[at].name)) continue;
+      if (theirs.some((t) => t.name === items[at].name) || (items[at].own && !input.replace_listed)) continue;
       const v = verdictsOf([items[at].name], state)[0];
       if (items[at].out || !v || !isFlagged(v)) continue;
       if (mustKeep(items[at])) { keptOnPurpose.add(items[at].name); continue; }
@@ -585,6 +606,16 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
       else { items[at] = { name: own, out: true }; takenOut.push(own); }
     }
   }
+  // A listed plant they typed that went nowhere: they hear about it, whatever the AI passed on.
+  if (never !== "all" && !isForeign(whole)) {
+    const known = [...input.remove, ...missed, ...gone, ...over, ...input.swap.flatMap((s) => [s.from, s.to]), ...(never ?? []), ...keptOnPurpose, ...ctx.plan.swaps.flatMap((s) => [s.from, s.to]), ...items.flatMap((i) => [i.name, i.was ?? i.name]), ...leftOff.map((v) => v.name), ...notIn.map((v) => v.name)].filter(Boolean);
+    const seen = new Set(known.flatMap((n) => { const v = verdictsOf([n], state)[0]; return [normalizeKey(n), v?.usda_symbol ?? "", ...(v?.candidates ?? []).map((c) => c.symbol)]; }));
+    const aside = setAside(ctx);
+    for (const v of verdictsOf(cleanNames(looseplants(whole, nameCheck()), MANY), state)) if (v.usda_symbol && isFlagged(v) && !seen.has(v.usda_symbol) && !seen.has(normalizeKey(v.input_text)) && !aside(v)) { seen.add(v.usda_symbol); leftOff.push(v); }
+  }
+  const left_off = leftLines([...new Map(leftOff.map((v) => [plantOf(v), v])).values()]);
+  ctx.owe = [...left_off];
+  const tooMany = overLines(ctx, over, state, "keep");
   ctx.list = items;
   ctx.listChanged = true;
   const kept = items.filter((i) => !i.out);
@@ -593,7 +624,7 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   const newSays = (say: string[]) => { if (ctx.listSays) ctx.says = ctx.says.filter((l) => !ctx.listSays!.includes(l)); ctx.listSays = say; return say; };
   if (kept.length === 0) {
     ctx.did = [];
-    return reply(ctx, newSays([takenOut.length ? `I took out ${listed(takenOut)}, and that leaves your list empty.` : "Your list is empty. Tell me what you want to plant."]), { list: [], taken_out: items.filter((i) => i.out).map((i) => i.name) });
+    return reply(ctx, newSays([takenOut.length ? `I took out ${listed(takenOut)}, and that leaves your list empty.` : "Your list is empty. Tell me what you want to plant.", ...left_off]), { list: [], taken_out: items.filter((i) => i.out).map((i) => i.name) });
   }
   const now = kept.map((i) => verdictsOf([i.name], state)[0]!);
   // The person's own plants that were swapped or taken out are part of the answer too, so the cards can say why.
@@ -644,12 +675,11 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
     ...(unsure.length ? [`I can't tell on ${short([...new Set(unsure.map(plantOf))])}.`, ...kindsLines(unsure), ...(unsure.length > 1 || unsure.some((v) => picksFor(v).length) ? [PICK_LINE] : [])] : []),
     ...limitsOf(ctx, [...now, ...own]),
     ...(missed.length ? [`I didn't see ${short(missed)} on your list.`] : []),
-    ...[...new Map([...notIn, ...leftOff].map((v) => [plantOf(v), v])).values()].map(listedLine),
-    ...(leftOff.length ? [leftOff.length > 1 ? "I left those off your list. Type a name if you want it on there." : "I left that off your list. Type its name if you want it on there."] : []),
+    ...[...new Map(notIn.map((v) => [plantOf(v), v])).values()].map(listedLine),
+    ...left_off,
     ...(noSwap.length ? [`I don't have another native swap for ${short(noSwap)}.`] : []),
-    ...(tooMany ? [`I can keep ${LIMITS.listLines} plants here, so I stopped there.`] : []),
+    ...tooMany,
   ];
-  if (tooMany) ctx.counts.add(LIMITS.listLines);
   newSays(say);
   nextStep(ctx, flagged.length ? [{ label: "Swap the listed ones", send: "Swap the listed ones" }] : []);
   return reply(ctx, say, {
@@ -866,11 +896,13 @@ export function ownSentence(ctx: Ctx, extra: string): string {
   const s = extra.replace(/\s+/g, " ").trim();
   if (!s || s.length > 160 || /[<>@\d]|https?:|www\.|\.\w{2,4}\b(?=\/)/i.test(s)) return "";
   if (/\b(?:ban\w*|illegal\w*|legal\w*|law\w*|allowed|safe\w*|fine[sd]?|poison\w*|toxic|noxious|invasive|prohibit\w*|must|required?|(?:have|has|had|need|needs|got|ought|supposed|obligated|obliged|forced) to|gotta|sue|police|cops?|court|lawyer|report\w*|spray\w*|herbicide\w*|roundup|glyphosate|chemical\w*|bleach|salt|burn\w*|felon\w*|crimes?|criminal\w*|jail\w*|prison|arrest\w*|misdemeanor)\b/i.test(s)) return "";
+  // What a plant is like is for the lists to say, not for hearsay in a letter.
+  if (/\b(?:harmless|natives?|edible|non-?toxic|beneficial|medicinal|sterile|seedless|endangered|good for|(?:ok|okay|fine|good|great) to|(?:it'?s|it is|its|they'?re|they are) (?:ok|okay|fine|good|great)|(?:wo|does|do|ca|is|did) ?n'?t (?:even |really )?(?:spread\w*|hurt|harm)|(?:never|not) (?:spread\w*|hurt|harm))\b/i.test(s)) return "";
   if (statesIn(s).length) return "";
   // One piece of one sentence, in the same order. Words in any order once turned "I don't want them to remove it" into "I want you to remove it".
   const mine = toThem(s);
   if (mine.split(" ").length < 2 || DOUBT.test(s)) return "";
-  const from = saidLines(ctx.said).filter((l) => !LEAVE_OUT.test(l.line)).map((l) => ({ ...l, line: asked(toAdd(l.line.replace(/\boffer to\b/i, "say i could"))) })).filter((l) => ` ${toThem(l.line)} `.includes(` ${mine} `));
+  const from = saidLines(ctx.said).filter((l) => !LEAVE_OUT.test(l.line) && (TOLD_TO_ADD.test(l.line) || !HEARSAY.test(l.line))).map((l) => ({ ...l, line: asked(toAdd(l.line.replace(/\boffer to\b/i, "say i could"))) })).filter((l) => ` ${toThem(l.line)} `.includes(` ${mine} `));
   // "I can pay for half" isn't "I can pay".
   if (from.some((l) => /^(?:for|if|but|unless|when|once|after|only|with|as long|half|part|until|before)\b/.test(` ${toThem(l.line)} `.split(` ${mine} `)[1]?.trim() ?? ""))) return "";
   if (from.length === 0 || !from.every((l) => stands(l, ""))) return "";
@@ -880,6 +912,9 @@ export function ownSentence(ctx: Ctx, extra: string): string {
   if (/\byou (?:is|was|has|does)\b/i.test(s)) return "";
   return /[.!?]$/.test(s) ? cap(s) : `${cap(s)}.`;
 }
+/** Somebody else said it, so it isn't theirs to add unless they ask me to. */
+const HEARSAY = /\b(?:told|tells|says|said|thinks?|thought|heard|claim(?:s|ed)|swears?|swore|reckons?|insists?|insisted|according to|apparently|supposedly|read (?:that|online|somewhere))\b/i;
+const TOLD_TO_ADD = /\b(?:add|mention|include|put in|say|tell (?:them|him|her|my))\b/i;
 /** "Don't say I'd help" */
 const LEAVE_OUT = /\b(?:(?:do not|don'?t|never)(?! (?:forget|hesitate)\b)|without|no need to|rather not|instead of)\b[^,;]{0,20}\b(?:say\w*|add\w*|mention\w*|tell\w*|put\w*|includ\w*|writ\w*|offer\w*)\b/i;
 /** What comes after "add that" or "tell her". The rest of what they said is for me, not for the reader. */
@@ -961,6 +996,11 @@ function reportTool(ctx: Ctx, input: { plant: string; state: string; details: st
   return reply(ctx, [...(short ? [] : [sentenceFor(v)]), wrote, how], { plants: [forAI(v)], draft: true, office: draft.officeName });
 }
 
+/** They typed this plant's name. "Ivy" and "scoch brom" count: a loose or misspelled name still names it. */
+function namesIt(ctx: Ctx, v: Verdict): boolean {
+  const words = normalizeKey(ctx.said).split(/[ -]/).filter((w) => w.length > 2);
+  return words.includes(normalizeKey(v.name).split(" ")[0]) || [v.common_name ?? "", ...(loadIndex().bySymbol.get(v.usda_symbol ?? "")?.common_names ?? [])].map((n) => normalizeKey(n).split(/[ -]/).at(-1)!).some((w) => w.length > 2 && words.some((x) => x === w || x === `${w}s` || (x[0] === w[0] && x.length > 3 && typos(x, w) <= (w.length > 6 ? 2 : 1))));
+}
 /** They named a plant in this message, and the AI is writing about one that was never in the chat. It gets to try again. */
 function otherPlant(ctx: Ctx, vs: Verdict[]): ToolResult | null {
   const v0 = vs[0];
@@ -968,9 +1008,7 @@ function otherPlant(ctx: Ctx, vs: Verdict[]): ToolResult | null {
   const inText = (t: string) => verdictsOf(plantsIn(t, nameCheck()), v0.state);
   const lines = ctx.said.split("\n");
   const now = (lines.map(inText).filter((vs) => vs.length > 0).at(-1) ?? []).filter((v) => v.usda_symbol && isFlagged(v));
-  // "Ivy", "scoch brom": a loose or misspelled name still names it.
-  const words = normalizeKey(ctx.said).split(/[ -]/).filter((w) => w.length > 2);
-  const loose = (v: Verdict) => words.includes(normalizeKey(v.name).split(" ")[0]) || [v.common_name ?? "", ...(loadIndex().bySymbol.get(v.usda_symbol ?? "")?.common_names ?? [])].map((n) => normalizeKey(n).split(/[ -]/).at(-1)!).some((w) => w.length > 2 && words.some((x) => x === w || x === `${w}s` || (x[0] === w[0] && x.length > 3 && typos(x, w) <= (w.length > 6 ? 2 : 1))));
+  const loose = (v: Verdict) => namesIt(ctx, v);
   if (now.length === 0 || vs.some(loose)) return null;
   const all = [...now, ...ctx.said.split("\n").flatMap(inText), ...inText(ctx.page), ...verdictsOf(ctx.earlier, v0.state), ...verdictsOf(ctx.list.flatMap((i) => [i.name, ...(i.was ? [i.was] : [])]), v0.state)];
   const known = new Set(all.flatMap((v) => [v.usda_symbol, ...(v.candidates ?? []).map((c) => c.symbol), ...verdictsOf(picksFor(v).map((p) => p.send.replace(/^I mean /, "")), v0.state).map((k) => k.usda_symbol)]));
@@ -1000,10 +1038,15 @@ function readerOf(ctx: Ctx): NoteKind | "" {
 const NOTE_PLANTS = 12;
 const NOTE_LABEL: Record<NoteKind, string> = { nursery: "Note to the shop", neighbor: "Note to a neighbor", group: "Note to a group", sentence: "One line to share" };
 function noteTool(ctx: Ctx, input: { kind: NoteKind; plants: string[]; state: string; short: boolean; friendly: boolean; extra: string }): ToolResult {
-  const wanted = cleanNames(input.plants);
+  let wanted = cleanNames(input.plants);
   if (wanted.length === 0) return info(ctx, "which_plant");
   const state = pickState(ctx, input.state);
   if (!state) return askState(ctx);
+  // A letter names the plants they named. "Write about those" can mean ones I listed, so then all of them stay.
+  if (wanted.length > 1 && !isForeign(ctx.said) && !/\b(?:those|these|them|they|both|all|every|others?|rest|ones|list|listed|bad|plants)\b/i.test(ctx.said)) {
+    const theirs = wanted.filter((n) => namesIt(ctx, verdictsOf([n], state)[0]));
+    if (theirs.length) wanted = theirs;
+  }
   const read = wanted.map((n) => meant(ctx, n, state));
   const vs = verdictsOf(wanted, state).map((v) => { const r = read[wanted.indexOf(v.input_text)]; return r ? ("v" in r ? r.v : r.loose) : v; });
   const other = otherPlant(ctx, vs);
@@ -1044,6 +1087,11 @@ export const SHORTER = /\b(?:shorter|shorten|simpler|too long|(?:one|two|three|1
 export const WANTS_SWAP = /\binstead\b|\bwhat else\b|\b(?:what|which) (?:\w+ ){0,2}(?:can|could|should|would) i (?:plant|put|grow|get|buy|use)\b|\bwhat(?:'?s| is) an? (?:[\w-]+ ){0,4}(?:tree|shrub|bush|vine|plant|flower)\b|\bnative (?:one|ones|plants?|version)\b|\bsomething native\b|\b(?:looks?|looking) (?:the same|similar|like (?:it|this|that))\b/i;
 
 function info(ctx: Ctx, topic: Topic): ToolResult {
+  // Whether it is banned is for the lists to say, so a plant they named gets its answer first.
+  if (topic === "get_banned_plant") {
+    const here = looseplants(lastLine(ctx), nameCheck()), named = here.length ? here : (ctx.said.split("\n").map((t) => looseplants(t, nameCheck())).findLast((p) => p.length > 0) ?? []);
+    if (named.length && ctx.state && verdictsOf(named, ctx.state).every((v) => ["NL", "ADV", "CT"].includes(v.rung))) return checkPlants(ctx, { names: named, state: ctx.state });
+  }
   // "Does an AI read what I type in this chat" is about the chat.
   if (/^(?:paste_privacy|extension_reads)$/.test(topic) && /\bchat\b/i.test(lastLine(ctx)) && !/\b(?:paste\w*|extension)\b/i.test(lastLine(ctx))) topic = "privacy";
   const r = siteInfo(topic, ctx.state);

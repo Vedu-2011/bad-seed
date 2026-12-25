@@ -62,21 +62,25 @@ const PLAIN = new Set(("i im i'm me my mine you your we us it its this that thes
   + "now scared worried afraid nervous confused curious wondering problem problems question questions issue issues sir maam dude lol lmao omg haha btw asap today tomorrow yesterday week month year years "
   + "love hate like loves hates saw see seeing seen use used using kill killing remove removing replace replacing hoa along between next nice called named labeled is it's thats that's theres there's boss customer customers grandma mom dad thing things stuff idea ideas status rule rules system shade sun sunny mulch ship ships shipping shipped deliver delivery order ordering hedge windbreak pond border pots seed seeds potted pot pots gallon gal").split(" "));
 
+/** Garden plants with a state in their name that my plant data doesn't have, so "oregon grape" is not read as every grape. In "georgia kudzu" the state is only a place. */
+const STATE_NAMED = new Set(["oregon grape", "oregon grapes", "oregon boxwood", "oregon holly", "carolina allspice", "carolina jasmine", "carolina jessamine", "carolina cherry", "carolina laurel", "virginia sweetspire", "virginia rose", "virginia bluebell", "florida anise", "florida jasmine", "florida holly", "texas sage", "texas lilac", "texas lantana", "california lilac", "california holly", "california bay", "california pepper", "washington hawthorn"]);
+
 /** "callery pears" and "coral honeysuckle" are not every pear and every honeysuckle: keep the word in front of a loose name. */
 function withFront(text: string, name: string, check: NameCheck): string {
   if (name.includes(" ") || isForeign(text)) return name;
   const word = normalizeKey(name);
-  if (!kindWords().has(word) && (verdictOf(name, "CA").name ?? "").includes(" ")) return name;
   const words = normalizeKey(text.split(/[,;:?!.()\n]+/).find((p) => normalizeKey(p).split(" ").some((w) => w === word || w === `${word}s` || w.replace(/ies$/, "y") === word)) ?? "").split(" ");
   const at = words.findIndex((w) => w === word || w === `${word}s` || w.replace(/ies$/, "y") === word);
   if (at < 1) return name;
+  if (STATE_NAMED.has(`${words[at - 1]} ${word}`) && !/^(?:north|south|in|for|from|to|of|near|outside)$/.test(words[at - 2] ?? "")) return `${words[at - 1]} ${word}`;
+  if (!kindWords().has(word) && (verdictOf(name, "CA").name ?? "").includes(" ")) return name;
   for (const n of [2, 1]) {
     if (at < n) continue;
     const longer = `${words.slice(at - n, at).join(" ")} ${word}`;
     if (check.exact?.(longer) || (!words.slice(at - n, at).some((w) => PLAIN.has(w)) && picksFor(verdictOf(longer, "CA")).length === 1)) return longer;
   }
   const front = words[at - 1];
-  return PLAIN.has(front) || front.length < 3 || /\d/.test(front) || statesIn(front).length || /(?:ing|ly|ed)$/.test(front) ? name : `${front} ${word}`;
+  return PLAIN.has(front) || front === "carolina" || front.length < 3 || /\d/.test(front) || statesIn(front).length || /(?:ing|ly|ed)$/.test(front) ? name : `${front} ${word}`;
 }
 
 /** Plants in a message, with the loose words ("ivy", "lavender") and typos a sentence can hold. */
@@ -89,9 +93,11 @@ export function looseplants(typed: string, check: NameCheck): string[] {
   const isList = text.split(",").length > 2 || (parts.length > 1 && found.length > 0);
   const have = () => ` ${found.map(normalizeKey).join(" | ")} `;
   for (const part of parts) {
-    if (plantsIn(part, check).length || onlyAState(part)) continue;
+    if (plantsIn(part, check).length) continue;
     const gone = new Set(statesIn(part).flatMap((c) => stateName(c).toLowerCase().split(" ")));
     const words = normalizeKey(part).split(" ").filter((w) => w && !gone.has(w));
+    // "I'm in Oregon" is only a state. "Hosta in Oregon" is a plant too.
+    if (onlyAState(part) && !words.some((w) => w.length > 2 && !PLAIN.has(w) && kindWords().has(w.replace(/s$/, "")))) continue;
     const one = words.map((w) => [w, w.replace(/ies$/, "y"), w.replace(/s$/, "")].find((x) => kindWords().has(x))).filter((w): w is string => !!w);
     const fresh = one.filter((w) => !have().includes(` ${w} `));
     if (fresh.length) { found.push(withFront(part, fresh.at(-1)!, check)); continue; }
@@ -109,6 +115,13 @@ export function looseplants(typed: string, check: NameCheck): string[] {
 
 /** "it's growing up my oak" on a plant's page is about that plant, not the oak. */
 const ABOUT_PAGE = /^\s*(?:it|its|it's|this|these|they)\b(?!.*\b(?:or|vs|versus|same as|instead)\b)/i;
+/** Who a note is for, from the words that asked for it. */
+export const readerIn = (t: string): "group" | "neighbor" | "nursery" => (/\b(?:hoa|board|landlord|club|school|committee|council|apartments?|property manager|association)\b/i.test(t) ? "group" : /\bneighbou?r|\bnext door\b(?! (?:shop|store|nursery|garden cent))/i.test(t) ? "neighbor" : "nursery");
+/** "I pulled the ivy", "I finally got the ivy out": the plants are gone, so they come off the list. */
+const PULLED = /\b(?:pulled|yanked|killed|removed|(?:dug|ripped|tore|took|taken|got|gotten|cut|chopped|threw|tossed)\b.*\b(?:out|up|off|down|away|rid)|got rid)\b/;
+const NOT_PULLED = /\?|n't\b|\b(?:not|never|should|would|could|if|when|might|want|need|can|dont|havent|didnt|neighbou?rs?|instead|swap|replace|fix|clean|native)\b/;
+/** "Keep the rest" is the opposite of "delete the rest". */
+const SPARE_REST = /\b(?:keep|keeping|leave|leaving)\b (?:(?:all|everything|everyone|the|my|of) )*(?:else|rest|others?)\b/;
 /** Asks for a plant to grow, by its kind. */
 const WANTS_KIND = /\b(?:pick|recommend|suggest|give me|need|want|find me|looking for)\b.*\b(?:vines?|trees?|shrubs?|bush(?:es)?|flowers?|hedges?|grass(?:es)?|something)\b/;
 const NTH: [RegExp, number][] = [[/\b(?:first|1st|top) (?:one|plant)\b/, 0], [/\b(?:second|2nd) (?:one|plant)\b/, 1], [/\b(?:third|3rd) (?:one|plant)\b/, 2], [/\b(?:fourth|4th) (?:one|plant)\b/, 3], [/\b(?:last|bottom) (?:one|plant)\b/, -1]];
@@ -214,15 +227,15 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   if (/\bcommon names?\b/.test(m) && !known) return void topic("why_cant_tell");
   const wrote = [...turns].reverse().find((t) => t.role === "you" && /\b(?:write|note|letter|email|tell|report)\b/i.test(t.text));
   const adds = m.match(/\badd (?:that )?((?:i|we|my|if|she|he|they)\b.{4,140})$/);
-  if (adds && wrote && about.length) return void runTool(ctx, "write_note", { kind: /\bneighbou?r/i.test(wrote.text) ? "neighbor" : "nursery", plants: about, state, short: false, friendly: false, extra: adds[1].replace(/\b(?:her|him|them)\b/, "you").replace(/\bi\b/g, "I").replace(/\bi'/g, "I'") });
+  if (adds && wrote && about.length) return void runTool(ctx, "write_note", { kind: readerIn(wrote.text), plants: about, state, short: false, friendly: false, extra: adds[1].replace(/\b(?:her|him|them)\b/, "you").replace(/\bi\b/g, "I").replace(/\bi'/g, "I'") });
   const shorter = /\b(?:shorter|shorten|simpler|too long)\b/.test(m), nicer = /\b(?:nicer|kinder|friendl\w+|polite\w*|softer|less (?:harsh|mean|rude))\b/.test(m);
   if (wrote && !plants.length && (shorter || nicer) && about.length) {
     const nth = nthPlant(wrote.text, choices);
     if (/\breport\b/i.test(wrote.text)) return void runTool(ctx, "write_report", { plant: (nth.length ? nth : about)[0], state, details: "", seen: "", short: true });
-    return void runTool(ctx, "write_note", { kind: /\bneighbou?r/i.test(wrote.text) ? "neighbor" : "nursery", plants: nth.length ? nth : about, state, short: shorter, friendly: nicer });
+    return void runTool(ctx, "write_note", { kind: readerIn(wrote.text), plants: nth.length ? nth : about, state, short: shorter, friendly: nicer });
   }
   if (!known && /\b(?:leaf|leaves|petals?|stems?|thorns?|berries)\b/.test(m) && !/\b(?:swap|instead|native)/.test(m)) return void topic("identify");
-  const kind = /\b(?:hoa|board|landlord|club|school|committee|council|apartments?|property manager|association)\b/.test(m) ? "group" : /\bneighbou?r|\bnext door\b(?! (?:shop|store|nursery|garden cent))/.test(m) ? "neighbor" : "nursery";
+  const kind = readerIn(m);
   if (/\bone (?:sentence|line)\b|\bfor (?:the|my) (?:kids?|children|students?|class)\b/.test(m) && about.length) return void runTool(ctx, "write_note", { kind: "sentence", plants: about, state, short: true });
   const story = [m, ...spoken].join(" ").toLowerCase();
   // The plant I just asked about, the one named after "report", or the only listed one.
@@ -249,8 +262,12 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   }
   if (/\b(?:which|what|how many|other|any|all|every) (?:other )?states?\b|\bwhere (?:is|are|else)\b|\banywhere\b|\bstates? (?:ban|list)/.test(m) && about.length) return void runTool(ctx, "states_for", { plant: about[0] });
   if (hasList && !plants.length && /\b(?:empty|clear|new|blank) (?:out )?(?:my |the )?(?:whole )?list\b|\bstart (?:me |it |the list )?(?:over|fresh|again)\b/.test(m)) return void list({ clear: true });
+  if (hasList && PULLED.test(m) && !NOT_PULLED.test(m)) {
+    const mine = plants.filter((p) => onList(ctx, p));
+    if (mine.length) return void list({ remove: mine });
+  }
   // "Delete everything else" is about the plants they didn't name.
-  if (hasList && plants.length && /\b(?:everything|all) (?:else|the (?:rest|others?))\b|\bthe (?:rest|others)\b|\b(?:keep only|only keep|just keep|nothing but|everything (?:but|except))\b/.test(m) && /\b(?:remove|delete|drop|take|get rid|keep|clear)\b/.test(m)) {
+  if (hasList && plants.length && !SPARE_REST.test(m) && /\b(?:everything|all) (?:else|the (?:rest|others?))\b|\bthe (?:rest|others)\b|\b(?:keep only|only keep|just keep|nothing but|(?:everything|all|anything) (?:but|except))\b/.test(m) && /\b(?:remove|delete|drop|take|get rid|keep|clear)\b/.test(m)) {
     const stays = (n: string) => plants.some((p) => ` ${normalizeKey(n)} `.includes(` ${normalizeKey(p)} `) || ` ${normalizeKey(p)} `.includes(` ${normalizeKey(n)} `));
     const rest = ctx.list.filter((i) => !i.out && !stays(i.name) && !stays(i.was ?? i.name)).map((i) => i.name);
     if (rest.length < ctx.list.filter((i) => !i.out).length) return void list({ remove: rest });

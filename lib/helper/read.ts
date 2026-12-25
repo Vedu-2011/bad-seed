@@ -165,6 +165,7 @@ export function plantsIn(typed: string, check: NameCheck): string[] {
   const keys = found.map(normalizeKey);
   return found.filter((f, i) => keys.indexOf(keys[i]) === i && !STATE_WORD.has(normalizeKey(f)));
 }
-const LIMIT_LINES = 51;
+/** More than the list can keep, so the answer can say how many were left off. */
+const LIMIT_LINES = 400;
 const STATE_WORD = new Set(NAMES.map(([n]) => n));
 const statesOnly = (t: string) => STATE_WORD.has(t.trim().toLowerCase());

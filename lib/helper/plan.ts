@@ -30,12 +30,34 @@ const ASKS_IF = new RegExp(`\\b(?:should|would) (?:i|we)\\b|\\bis it\\b|\\bwhat 
 const CLAUSE = `([^.;:!?\\n]*?)(?=,?\\s*(?:\\b(?:and|but|then|just|please)\\s+)*\\b(?:${VERB}|fix|put|add|plant|use|i|i'd|i'll)\\b|\\s+but\\b|[.;:!?\\n]|$)`;
 /** "Don't swap the ivy", "all but the ivy", "keep the ivy". "Why not swap it" asks for a swap. */
 const LEAVE = new RegExp(`(?<!\\bwhy )\\b(?:do ?n'?t|do not|never|not) (?:want (?:you )?to )?(?:${VERB}|fix|touch|change)\\b${CLAUSE}`, "gi");
-const EXCEPT = new RegExp(`(?:,?\\s*\\b(?:except(?: for)?|but not|other than|apart from|besides)\\b|,\\s*not\\b)${CLAUSE}`, "gi");
-const KEEP = new RegExp(`(?<!\\b(?:do ?n'?t|do not|not|to|can'?t|should i|can i|do i) )\\bkeep\\b(?![^.;:!?\\n]*\\b(?:away|from|out of|off)\\b)${CLAUSE}`, "gi");
+const EXCEPT = new RegExp(`(?:,?\\s*\\b(?:(?:all|everything|everyone|anything|every one|each) but|except(?: for)?|but not|other than|apart from|besides)\\b|,\\s*not\\b)${CLAUSE}`, "gi");
+/** A "no" before the verb, in the same part of the sentence. */
+const NO_TO = /\b(?:do ?n'?t|do not|not|never|no (?:need|reason|point|way|use)|(?:wo|would|should|could|ca|does|did) ?n'?t|can ?not|why|rather not|stop|which|(?:should|can|could|do|would) (?:i|we))\b/i;
+/** The words before `at`, back to the start of that part of the sentence. */
+const before = (text: string, at: number): string => text.slice(0, at).split(/[.;:!?,\n]|\b(?:but|and|so|then)\b/i).at(-1) ?? "";
+/** "Keep the ivy". Not "keep in mind", and not "keep the ivy away from me". */
+const KEEP = new RegExp(`\\bkeep\\b(?! (?:in mind|track|up|an eye|me|you|us|(?!every|any|some)\\w+ing)\\b)(?![^.;:!?\\n]*\\b(?:away|from|out of|off)\\b)${CLAUSE}`, "gi");
+const WANTS_TO = /\b(?:want|like|love|going|need|plan|planning|prefer|hope|hoping|decided|have|got|gonna|wanna)(?: (?:you|me|us))?\s*(?:to )?$/i;
+const LEAVE_IN = /\bleave ([^.;:!?,\n]{2,80}?) (?:alone|be|as is|as it is|where it is|in|there|in place|on (?:my|the) list)\b/gi;
+const STAYS = /([^.;:!?,\n]{2,80}?) (?:stays?|can stay|should stay|has to stay|have to stay|needs? to stay|must stay|(?:is|are) staying)\b(?! (?:away|out|off|gone))/gi;
+/** Takes the "keep the ivy" parts out of a message and hands over the plant words in each. */
+export function takeKeeps(text: string, found: (names: string) => void): string {
+  const got = (names: string) => { found(names); return " "; };
+  return text.replace(KEEP, (all: string, names: string, at: number) => {
+    const front = before(text, at);
+    return NO_TO.test(front) || (/\bto\s*$/i.test(front) && !WANTS_TO.test(front)) ? all : got(names);
+  }).replace(LEAVE_IN, (all: string, names: string, at: number, now: string) => (NO_TO.test(before(now, at)) ? all : got(names)))
+    .replace(STAYS, (all: string, names: string) => {
+      const last = names.split(/\bbut\b|\bso\b/i).at(-1)!, own = FIXES.test(last) ? last.split(/\band\b/i).at(-1)! : last;
+      if (NO_TO.test(own) || FIXES.test(own) || /\bif\b/i.test(own)) return all;
+      found(own);
+      return `${names.slice(0, names.length - own.length)} `;
+    });
+}
 const PLANTING = /\b(?:plant(?:ing)?|plan(?:ning)?|redo(?:ing)?|thinking|want|buy(?:ing)?|getting|growing|have|garden|yard|list|order(?:ing)?)\b/i;
 const ADDING = /\b(?:add|adding|also|plus|too|as well|more|along with|put)\b/i;
 /** Words that make it a question, a letter or another change to the list, and not a list. */
-const NOT_A_LIST = /\?|\b(?:remove|drop|delete|take|keep|leave|without|except|do ?n'?t|not|no|never|nor|rid|gone|hate|dislike|dead|dying|died|sick|leaves|instead|report|note|write|tell|letter|email|message|neighbou?rs?'?s?|sells?|selling|sold|saw|know|check|same|difference|different|vs|versus|(?:what|how) about|what if|is|are|does|do|can|which|why)\b/i;
+const NOT_A_LIST = /\?|\b(?:remove|drop|delete|take|keep|leave|without|except|do ?n'?t|not|no|never|nor|rid|gone|pulled|took|taken|dug|ripped|tore|yanked|chopped|killed|lost|tossed|threw|gave|got\b.*\bout|hate|dislike|dead|dying|died|sick|leaves|instead|report|note|write|tell|letter|email|message|neighbou?rs?'?s?|sells?|selling|sold|saw|know|check|same|difference|different|vs|versus|(?:what|how) about|what if|is|are|does|do|can|which|why)\b/i;
 
 /** The plants in a text, in the order they were typed. */
 const plants = (text: string): string[] => {
@@ -79,7 +101,7 @@ export function planOf(message: string, had: string[], mine: string[] = had): Pl
   const old = new Set(had.map(symbol)), isMine = (n: string) => old.has(symbol(n));
   const keep: string[] = [];
   const spare = (_: string, names: string) => { keep.push(...plants(names.split(/\b(?:for|with|into)\b/i)[0])); return " "; };
-  const asks = text.replace(LEAVE, spare).replace(EXCEPT, spare).replace(KEEP, spare);
+  const asks = takeKeeps(text.replace(LEAVE, spare).replace(EXCEPT, spare), (names) => void spare("", names));
   const sentences = asks.split(/[.;!?\n]+/).filter((s) => s.trim());
   const trades = ASKS_IF.test(asks) ? [] : sentences.map((s) => swapsIn(s, isMine));
   const swaps = trades.flatMap((t) => t.swaps).filter((s) => !s.to || symbol(s.from) !== symbol(s.to)), more = trades.flatMap((t) => t.more);

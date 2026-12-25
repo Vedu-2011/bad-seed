@@ -9,7 +9,7 @@ const Body = z.strictObject({
   turns: z.array(z.strictObject({ role: z.enum(["you", "me"]), text: z.string().max(LIMITS.listText) })).min(1).max(LIMITS.turns),
   state: State,
   page: z.string().max(LIMITS.listText),
-  list: z.array(z.strictObject({ name: Name, was: Name.optional(), out: z.boolean().optional() })).max(LIMITS.listLines),
+  list: z.array(z.strictObject({ name: Name, was: Name.optional(), out: z.boolean().optional(), own: z.boolean().optional() })).max(LIMITS.listLines),
   listState: State.optional(),
 }).refine((b) => b.turns.at(-1)?.role === "you");
 

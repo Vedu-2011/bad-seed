@@ -38,6 +38,8 @@ export interface ListItem {
   was?: string;
   /** Taken out by me because it is listed and I have no swap. Kept so a new state can bring it back. */
   out?: boolean;
+  /** The person asked for this plant by name, so a new state doesn't undo it. */
+  own?: boolean;
 }
 export interface ListLine { text: string; chip?: Chip; was?: string }
 

@@ -72,13 +72,13 @@ export function readPage(address: string): Page {
 }
 
 const ENGLISH_LINE = "I can only write in English for now.";
-const firstWords = (says: string[]): string => {
-  const out: string[] = [];
-  for (const s of new Set(says)) {
-    if ([...out, s].join(" ").split(/\s+/).length > LIMITS.words) break;
-    out.push(s);
-  }
-  return out.join(" ") || (says[0] ?? "");
+/** The first lines that fit. The ones in `first` get their room before any other, and every line keeps its place. */
+const firstWords = (says: string[], first: string[] = []): string => {
+  const all = [...new Set(says)], take = new Set<string>();
+  const fits = (s: string) => [...take, s].join(" ").split(/\s+/).length <= LIMITS.words;
+  for (const s of all) if (first.includes(s) && fits(s)) take.add(s);
+  for (const s of all) { if (take.has(s)) continue; if (!fits(s)) break; take.add(s); }
+  return all.filter((s) => take.has(s)).join(" ") || (says[0] ?? "");
 };
 /** The words already own up to a plant I couldn't place. */
 const UNSURE_SAID = /can't (?:tell|say|confirm)|couldn't find|don't (?:know|have)|which (?:kind|one)|more than one|several|full name|need/i;
@@ -159,13 +159,13 @@ function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
   const busy = ctx.did.length > 0 || ctx.blocks.some((b) => ["draft", "list", "swaps", "natives"].includes(b.kind));
   const skipped = [...(ctx.verdicts.some((v) => v.rung === "NL") || (facts && !busy) ? notAnswered(ctx).slice(0, 2) : []), ...owed(ctx, r.text)];
   let unasked = [...new Set(skipped.map(sentenceFor))];
-  if (!r.text || (bad.length > 0 && (r.claims === 0 || !facts))) return { text: firstWords([...unasked, ...ctx.says]), codes: r.dropped };
-  if (strayed(ctx, r.text)) return { text: firstWords([...unasked, ...ctx.says]), codes: r.dropped };
+  if (!r.text || (bad.length > 0 && (r.claims === 0 || !facts))) return { text: firstWords([...unasked, ...ctx.says], ctx.owe), codes: r.dropped };
+  if (strayed(ctx, r.text)) return { text: firstWords([...unasked, ...ctx.says], ctx.owe), codes: r.dropped };
   // Swaps were asked for, and none of them is left in the words.
-  if (bad.length > 0 && ctx.blocks.some((b) => b.kind === "swaps" || b.kind === "natives") && !ctx.swaps.some((s) => s.picks.some((p) => r.text.toLowerCase().includes(p.common.toLowerCase())))) return { text: firstWords([...unasked, ...ctx.says]), codes: r.dropped };
+  if (bad.length > 0 && ctx.blocks.some((b) => b.kind === "swaps" || b.kind === "natives") && !ctx.swaps.some((s) => s.picks.some((p) => r.text.toLowerCase().includes(p.common.toLowerCase())))) return { text: firstWords([...unasked, ...ctx.says], ctx.owe), codes: r.dropped };
   const said = sentences(r.text);
   const have = new Set(said.map((s) => s.toLowerCase()));
-  const must = [...new Set(ctx.says)].filter((l) => (l === ENGLISH_LINE || mustSay(l)) && !sentences(l).every((s) => have.has(s.toLowerCase())) && !(l === LOOKS_LINE && ctx.says.includes(NATIVES_LINE)) && !SAID_ALREADY.some(([line, re]) => l === line && re.test(r.text)));
+  const must = [...new Set(ctx.says)].filter((l) => (l === ENGLISH_LINE || ctx.owe.includes(l) || mustSay(l)) && !sentences(l).every((s) => have.has(s.toLowerCase())) && !(l === LOOKS_LINE && ctx.says.includes(NATIVES_LINE)) && !SAID_ALREADY.some(([line, re]) => l === line && re.test(r.text)));
   // Listed plants the AI's words walked past.
   const flagged = ctx.verdicts.filter(isFlagged);
   const inLine = (v: Verdict, l: string) => [v.common_name, v.name, v.input_text].some((n) => n && l.toLowerCase().includes(n.toLowerCase()));
@@ -198,7 +198,7 @@ function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
   const room = LIMITS.words - [...did, ...extra].join(" ").split(/\s+/).length;
   const own: string[] = [];
   for (const s of said) { if (extra.includes(s)) continue; if ([...own, s].join(" ").split(/\s+/).length > room) break; own.push(s); }
-  return { text: firstWords([...did, ...own, ...extra]), codes: r.dropped };
+  return { text: firstWords([...did, ...own, ...extra], ctx.owe), codes: r.dropped };
 }
 
 export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
@@ -233,7 +233,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
     answerByRules(ctx, message, past, page);
     if (isForeign(message) && !ctx.topics.includes("other_language")) ctx.says.unshift(ENGLISH_LINE);
     if (!ctx.says.length) runTool(ctx, "site_info", { topic: "off_topic" });
-    return finish(ctx, firstWords(ctx.says), "code", code && NOTICES[code]);
+    return finish(ctx, firstWords(ctx.says, ctx.owe), "code", code && NOTICES[code]);
   };
   const plain = (text: string) => ({ ...finish(start(), text, "code"), memo: "" });
 
