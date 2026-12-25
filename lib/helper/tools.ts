@@ -470,11 +470,13 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   if (rows.length) { ctx.listRows = { kind: "verdicts", rows: rows.map(rowOf) }; ctx.blocks.push(ctx.listRows); }
   const gaps = gapsFor(state);
   ctx.blocks.push({ kind: "list", state, lines, out: items.filter((i) => i.out).map((i) => i.name), ...(gaps && [...now, ...own].some(needsGapNote) ? { note: gaps } : {}), href: linkFor(state, kept.map((i) => i.name).join("\n")) });
+  // Taken out and put back in the same step is not taken out.
+  const left = gone.filter((n) => !kept.some((i) => normalizeKey(i.name) === normalizeKey(n)));
   const short = (all: string[]) => (all.length > 5 ? `${listed(all.slice(0, 4))} and ${all.length - 4} more` : listed(all));
   const byWords = [...new Map(ownListed.map((v) => [chipOf(v).words, ownListed.filter((o) => chipOf(o).words === chipOf(v).words)])).values()];
   const wentIn = swapped.length && (input.replace_listed || input.swap.length || moved) ? [`I put in ${short(swapped.map((i) => `${i.name.replace(/ \([^)]*\)$/, "")} for ${i.was}`))}.`] : [];
   const cameOut = [
-    ...(gone.length ? [`I took out ${short(gone)}.`] : []),
+    ...(left.length ? [`I took out ${short(left)}.`] : []),
     ...wentIn,
     ...(takenOut.length ? [`I took out ${short(takenOut)} because I have no native swap for ${takenOut.length === 1 ? "it" : "them"}.`] : []),
   ];

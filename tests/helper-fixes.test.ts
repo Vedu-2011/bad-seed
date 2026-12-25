@@ -6,6 +6,7 @@ import { looseStates, onlyAState, statesIn } from "../lib/helper/read";
 import { BUY_LINE, DUTY_LINE, newCtx, ownSentence, NO_STATE, runTool } from "../lib/helper/tools";
 import { REMOVAL_LINE } from "../lib/helper/info";
 import type { Block, HelpReply, VerdictRow } from "../lib/helper/types";
+import { modelFrom } from "../lib/helper/ai";
 import { ask, chatByRules, everything, withAI } from "./helper-fake";
 
 // One test for each kind of miss the first sealed set found.
@@ -306,5 +307,32 @@ describe("the misses from the third sealed set", () => {
     expect((await last(["so who do i call if i want the real official answer? im in vermont"])).text).toMatch(/office on file for Vermont/);
     expect((await last(["who do i ask for the official answer in oregon"])).text).toMatch(/Oregon Department of Agriculture/);
     expect((await last(["im on a chromebook if that matters"])).text).toMatch(/Chromebook runs Chrome/);
+  });
+});
+
+describe("the one wrong answer from the sixth sealed set", () => {
+  const list = [{ name: "Chinese wisteria" }, { name: "Mimosa tree" }, { name: "Red maple" }];
+  const names = (r: HelpReply) => r.list.filter((i) => !i.out).map((i) => i.name);
+  it("a plant they want back is never said to be taken out", async () => {
+    const [, r] = await chatByRules(["undo", "i mean i just hit fix my cart and i want my chinese wisteria back"], { state: "NC", listState: "NC", list });
+    expect(names(r)).toContain("Chinese wisteria");
+    expect(r.text).not.toMatch(/took out/i);
+  });
+  it("a back yard, or a plant growing back, doesn't touch the list", async () => {
+    for (const q of ["can i put english ivy out back", "i want english ivy in the back", "i want to know if english ivy will grow back", "can i put english ivy in my back yard"]) {
+      const r = await last([q], { state: "NC", listState: "NC", list });
+      expect(names(r), q).not.toContain("English ivy");
+    }
+  });
+  it("taken out and put back in one step isn't called taken out, with the AI too", async () => {
+    const { reply } = await withAI(ask("redo the wisteria line", { state: "NC", listState: "NC", list }), [{ tools: [{ name: "update_list", input: { state: "NC", add: ["Chinese wisteria"], remove: ["Chinese wisteria"], swap: [], replace_listed: false, clear: false } }] }, { say: "I took out Chinese wisteria." }]);
+    expect(names(reply)).toContain("Chinese wisteria");
+    expect(reply.text).not.toMatch(/took out/i);
+  });
+});
+describe("the model", () => {
+  it("is Sonnet unless a known one is named", () => {
+    for (const n of [undefined, "", "gpt", "__proto__"]) expect(modelFrom(n)).toBe("claude-sonnet-5-6");
+    expect(modelFrom("claude-haiku-5-5")).toBe("claude-haiku-5-5");
   });
 });

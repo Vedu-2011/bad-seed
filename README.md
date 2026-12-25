@@ -143,7 +143,7 @@ To load the extension from source, run `npm run ext:build`, open `chrome://exten
 </details>
 
 ## Built with
-TypeScript, Next.js 16, React 19, Zod, esbuild, Vitest, a Manifest V3 Chrome extension, Python for the data and audit scripts, Claude Haiku 5.5 through the Anthropic API for the chat, Netlify Blobs for the preview's question counter, and Vercel.
+TypeScript, Next.js 16, React 19, Zod, esbuild, Vitest, a Manifest V3 Chrome extension, Python for the data and audit scripts, Claude Sonnet 5.6 through the Anthropic API for the chat, Netlify Blobs for the preview's question counter, and Vercel.
 
 **How AI helped:** I designed the app, chose the rules and checked the results. Claude Code wrote most of the code from my plans.
 OpenAI Codex wrote some of the data scripts and tests and reviewed changes. The paste box and the extension use no AI. In the chat, Claude picks which check to run and writes the short reply; plain code makes every match and every verdict and checks the reply before it shows.

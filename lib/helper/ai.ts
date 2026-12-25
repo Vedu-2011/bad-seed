@@ -8,7 +8,7 @@ export const MODELS = {
   "claude-sonnet-5-6": { input: 2, write: 2.5, read: 0.1, output: 10, forceTool: false, maxTokens: 2500 },
 } as const;
 export type Model = keyof typeof MODELS;
-export const DEFAULT_MODEL: Model = "claude-haiku-5-5";
+export const DEFAULT_MODEL: Model = "claude-sonnet-5-6";
 export const modelFrom = (name: string | undefined): Model => (name && Object.hasOwn(MODELS, name) ? (name as Model) : DEFAULT_MODEL);
 
 export type Params = Anthropic.MessageCreateParamsNonStreaming;
