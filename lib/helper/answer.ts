@@ -225,7 +225,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
     plan,
     state: here.length === 1 ? here[0] : req.state || page.state,
     allowed: [...(req.state ? [req.state] : []), ...(page.state ? [page.state] : []), ...spoken.flatMap((t) => statesIn(t, check))],
-    said: spoken.join("\n"), askedSeen: past.at(-1)?.role === "me" && /for sale, or growing somewhere\?|how you saw it/.test(past.at(-1)!.text), earlier, page: page.words,
+    said: spoken.join("\n"), last: message, askedSeen: past.at(-1)?.role === "me" && /for sale, or growing somewhere\?|how you saw it/.test(past.at(-1)!.text), earlier, page: page.words,
     list, listState: req.list.length ? req.listState : page.state,
   });
   const byRules = (code?: Code) => {

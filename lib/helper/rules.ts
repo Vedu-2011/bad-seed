@@ -191,11 +191,14 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   if (ctx.plan.list.length) return void list({ add: ctx.plan.list, swap: ctx.plan.swaps, replace_listed: !message.includes("\n") || ctx.plan.fix });
   if (hasList && message.includes("\n") && ctx.plan.swaps.some((s) => s.to)) return void list({ swap: ctx.plan.swaps, add: ctx.plan.more });
   if (message.includes("\n") && listItems(lines, 3, check).length > 1) return void list({ add: plants });
-  // "I don't want the ivy and the broom", "I want the ivy gone"
-  const letGo = /\b(?:do ?n'?t|do not|no longer|not) (?:want|like|plant|planting|buying|getting)\b(?! to\b)([^.,;:!?\n]*)/.exec(m)?.[1] ?? /([^.;:!?\n]*)\bgone\b/.exec(m)?.[1] ?? "";
-  if (hasList && !ctx.plan.swaps.length && !message.includes("?")) {
-    const off = letGo ? looseplants(letGo, check).filter((p) => onList(ctx, p)) : [];
-    if (off.length) return void list({ remove: off });
+  // "Swap the bad ones but keep the ivy"
+  if (hasList && ctx.plan.keep.length && ctx.plan.fix) return void list({ replace_listed: true });
+  // "I don't want the ivy and the broom, I want salal", "I want the ivy gone"
+  if (hasList && !ctx.plan.swaps.length && !ctx.plan.keep.length && !message.includes("?")) {
+    const no = /\b(?:do ?n'?t want|do not want|not planting|no longer (?:want|planting)|not (?:buying|getting))\b(?! to\b)([^.;:!?\n]*)/.exec(m)?.[1];
+    const [off, on = ""] = no === undefined ? [/\bwant\b([^.;:!?\n]*)\bgone\b/.exec(m)?.[1] ?? ""] : no.split(/\b(?:but|just|only|i want|i'd like|i'll)\b(.*)/);
+    const drop = off && !/\bto\b/.test(off) ? looseplants(off, check).filter((p) => onList(ctx, p)) : [];
+    if (drop.length) return void list({ remove: drop, add: on ? looseplants(on, check).filter((p) => !onList(ctx, p)) : [] });
   }
   // "Put red maple back on my list"
   if (hasList && plants.length && /\b(?:put|add)\b.*\bback (?:on|onto|in|to)(?: my| the)? list\b/.test(m)) return void list({ add: plants });

@@ -28,6 +28,8 @@ export interface Ctx {
   allowed: Set<string>;
   /** Everything the person typed in this chat. */
   said: string;
+  /** Their newest message, all of its lines. */
+  last: string;
   /** I just asked if they saw it for sale or growing. */
   askedSeen?: boolean;
   /** What their last message asks for: a trade they named, or their whole list typed again. */
@@ -75,9 +77,9 @@ export interface Ctx {
   nudged: boolean;
 }
 
-export function newCtx(o: { state: string; allowed: Iterable<string>; said: string; askedSeen?: boolean; earlier?: string[]; plan?: Plan; page: string; list: ListItem[]; listState?: string }): Ctx {
+export function newCtx(o: { state: string; allowed: Iterable<string>; said: string; last?: string; askedSeen?: boolean; earlier?: string[]; plan?: Plan; page: string; list: ListItem[]; listState?: string }): Ctx {
   return {
-    ...o, plan: o.plan ?? NO_PLAN, earlier: o.earlier ?? [], listState: o.listState ?? "", allowed: new Set([...o.allowed, ...(o.state ? [o.state] : [])]), listChanged: false, verdicts: [], groups: [], swaps: [], pairs: [], counts: new Set(),
+    ...o, last: o.last ?? "", plan: o.plan ?? NO_PLAN, earlier: o.earlier ?? [], listState: o.listState ?? "", allowed: new Set([...o.allowed, ...(o.state ? [o.state] : [])]), listChanged: false, verdicts: [], groups: [], swaps: [], pairs: [], counts: new Set(),
     says: [], did: [], blocks: [], shown: [], topics: [], needState: false, drafted: false, draftKind: "", drafts: [], readState: "", untranslated: [], nudged: false,
   };
 }
@@ -424,6 +426,23 @@ function leftOut(m: string): string[] | "all" | null {
   const names = hits.flatMap((h) => plantsIn(h[1].split(/\b(?:but|just|instead|only|add)\b/i)[0], nameCheck()));
   return names.length ? names : "all";
 }
+/** How many letters differ between two words. Stops caring past `most`. */
+function lettersOff(a: string, b: string, most: number): number {
+  if (Math.abs(a.length - b.length) > most) return most + 1;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
+}
+/** The words hold this plant's name, give or take a typo. */
+function typedIn(words: string, name: string): boolean {
+  const n = normalizeKey(name), size = n.split(" ").length, all = normalizeKey(words).split(" ");
+  const most = n.length < 5 ? 0 : Math.max(1, Math.floor(n.length / 7));
+  return n !== "" && all.some((_, i) => i + size <= all.length && lettersOff(all.slice(i, i + size).join(" "), n, most) <= most);
+}
 /** Words that ask for an empty list. */
 const WIPES = /\b(?:clear|empty|start|new|fresh|blank|reset|wipe|delete|erase|scratch|replace|everything|all|only|just|forget|remove|instead|whole)\b/i;
 function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: string[]; swap: { from: string; to: string }[]; replace_listed: boolean; clear: boolean }): ToolResult {
@@ -486,7 +505,15 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   }
   const added: string[] = [];
   /** The person's own words name this plant, spelled right or not. */
-  const namedIn = (words: string, n: string) => ` ${normalizeKey(words)} `.includes(` ${normalizeKey(n)} `) || looseplants(words, nameCheck()).some((w) => same(w, n) || verdictsOf([w], state)[0]?.suggestion === n);
+  const namedIn = (words: string, n: string) => typedIn(words, n) || looseplants(words, nameCheck()).some((w) => same(w, n) || verdictsOf([w], state)[0]?.suggestion === n);
+  const whole = ctx.last || lastLine(ctx);
+  /** They want this listed plant on the list: they just named it, or said "yes, add it" about one they named. */
+  const wants = (n: string) => {
+    const last = whole;
+    return isForeign(last) || namedIn(last, n) || (/\b(?:it|that|them|those|these|both|all|yes|yeah|ones?)\b/i.test(last) && namedIn(ctx.said, n));
+  };
+  /** The whole message is the plant, like "scotch broom please". */
+  const justNames = (n: string) => { const w = normalizeKey(whole).split(" ").filter((x) => !/^(?:please|the|a|an|some|ok|okay|yes|yeah|maybe|instead|then|try|use|with|i|want|d|like|id)$/.test(x)); return w.length <= normalizeKey(n).split(" ").length && namedIn(whole, n); };
   const listedIn = (n: string) => { const v = verdictsOf([n], state)[0]; return v && (isFlagged(v) || (kindsOf(v)?.listed.length ?? 0) > 0) ? v : null; };
   /** Listed plants that aren't theirs, so I left them off. */
   const leftOff: Verdict[] = [];
@@ -496,7 +523,7 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   for (const line of cleanNames(input.add)) for (const { text: read } of listItems(line, LIMITS.listLines, nameCheck())) {
     const one = sameName(read, state);
     const bad = listedIn(one);
-    if (bad && !fresh && ![...ctx.earlier, ...ctx.list.flatMap((i) => [i.was ?? i.name])].some((n) => same(n, one)) && !namedIn(ctx.said, one)) { leftOff.push(bad); continue; }
+    if (bad && !fresh && ![...ctx.earlier, ...ctx.list.flatMap((i) => [i.was ?? i.name])].some((n) => same(n, one)) && !wants(one)) { leftOff.push(bad); continue; }
     // Its swap is in already, so it doesn't go in a second time, unless they ask for the plant itself back.
     if ((ctx.replanned || !/\b(?:add|back|keep|put)\b/i.test(lastLine(ctx))) && items.some((i) => !i.out && i.was && same(i.was, one))) continue;
     if (items.some((i) => !i.out && (asked.length ? same(i.name, one) : normalizeKey(i.name) === normalizeKey(one)))) continue;
@@ -526,9 +553,9 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
     const typed = to.replace(/\s+/g, " ").trim().slice(0, LIMITS.name);
     if (ctx.plan.keep.some((k) => same(own, k)) && !ctx.plan.swaps.some((s) => same(s.from, own))) { if (!items[at].was) keptOnPurpose.add(own); continue; }
     const listedThere = typed !== "" && !!listedIn(typed);
-    const trades = ctx.plan.swaps, last = lastLine(ctx);
+    const trades = ctx.plan.swaps;
     // They named it to go in: in a trade, or as the answer when I asked what they'd like there.
-    const asked = typed !== "" && (trades.some((s) => s.to !== "" && same(s.to, typed)) || (!ctx.replanned && !ctx.plan.fix && !trades.some((s) => same(s.from, typed)) && namedIn(listedThere ? last : ctx.said, typed)));
+    const asked = typed !== "" && (trades.some((s) => s.to !== "" && (same(s.to, typed) || typedIn(s.to, typed))) || (!ctx.replanned && !ctx.plan.fix && !trades.some((s) => same(s.from, typed)) && (listedThere ? justNames(typed) : namedIn(ctx.said, typed))));
     const clear = typed !== "" && verdictsOf([typed], state)[0]?.rung === "NL" && !(ctx.replanned && items.some((i) => same(i.name, typed)));
     // A listed plant goes in only when they asked, and then it is their plant, not my fix.
     if (typed && (asked || clear)) {
@@ -537,6 +564,7 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
       else items[at] = { name: typed, was: own };
       continue;
     }
+    if (listedThere && !ctx.replanned && !trades.some((s) => same(s.from, typed)) && namedIn(ctx.said, typed)) leftOff.push(listedIn(typed)!);
     const pick = freshSwap(own, items[at].name);
     if (!pick) { noSwap.push(own); continue; }
     items[at] = { name: swapLabel(pick), was: own };

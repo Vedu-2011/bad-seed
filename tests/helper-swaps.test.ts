@@ -211,4 +211,35 @@ describe("what the review found", () => {
     expect(listOf(b)).toContain("scotch broom");
     expect(b.text).toMatch(/because you asked, but that doesn't fix your list/);
   });
+  it.each(["i hate scotch broom, swap the butterfly bush", "my neighbor has scotch broom. swap my butterfly bush", "swap the butterfly bush but not for scotch broom"])("a listed plant they only mention isn't one they asked for: %s", async (text) => {
+    const { reply } = await withAI(ask(text, more), call({ swap: [{ from: "butterfly bush", to: "scotch broom" }] }));
+    expect(listOf(reply).join()).not.toMatch(/broom/i);
+    expect(reply.text).not.toMatch(/because you asked/);
+  });
+  it.each(["my lavender is gone, what happened", "i dont want lavender to die", "is the ivy gone"])("nothing comes out: %s", async (text) => {
+    const [a, b] = await chatByRules([first, text]);
+    expect(b.list).toEqual(a.list);
+  });
+  it.each([
+    ["i dont want butterfly bush but i want english ivy", ["english ivy", "lavender"]], ["i dont want butterfly bush, english ivy or lavender", []], ["i dont want english ivy, i want salal", ["butterfly bush", "lavender", "salal"]],
+    ["swap the bad ones but keep butterfly bush", ["butterfly bush", "english ivy", "lavender"]], ["keep english ivy and swap the rest", ["butterfly bush", "english ivy", "lavender"]],
+  ])("%s", async (text, want) => {
+    const r = await then(text);
+    expect(own(r)).toEqual(want);
+    const kept = /keep (\w+ \w+)/.exec(text)?.[1];
+    if (kept) expect(listOf(r)).toContain(kept);
+  });
+  it.each([["don't change lavender, swap english ivy for salal", "english ivy"], ["besides english ivy, swap butterfly bush for salal", "butterfly bush"], ["why not swap english ivy for salal", "english ivy"]])("the swap after it still happens: %s", async (text, was) => {
+    const r = await then(text);
+    expect(r.list.find((i) => i.name === "salal")?.was).toBe(was);
+    expect(own(r)).toHaveLength(3);
+  });
+  it("never swap A for B changes nothing", async () => {
+    const [a, b] = await chatByRules([first, "never swap lavender for butterfly bush"]);
+    expect(b.list).toEqual(a.list);
+  });
+  it.each([["add skotch broom", "scotch broom"], ["add tree of heven", "tree of heaven"], ["add tulips and kudsu", "kudzu"], ["agrega retama negra a mi lista", "scotch broom"]])("a listed plant they asked for with a typo goes in: %s", async (text, name) => {
+    const { reply } = await withAI(ask(text, more), call({ add: [name] }));
+    expect(listOf(reply).map((n) => n.toLowerCase())).toContain(name);
+  });
 });

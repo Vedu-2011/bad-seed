@@ -64,8 +64,8 @@ export function statesIn(text: string, check?: NameCheck): string[] {
 
 /** The common signs of a message in another language: its alphabet, or a few everyday words. */
 export const isForeign = (m: string): boolean => /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]{2}/u.test(m) || /[¿¡ơưđạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữự]/i.test(m)
-  || /\b(?:hola|puedo|planta|plantar|quiero|gracias|por favor|esta prohibid[oa]|bonjour|puis-je|est-ce|merci|ich|kann|darf|posso|proibid[oa]|obrigad[oa]|ciao|grazie|vietat[oa]|pwede|bawal)\b/i.test(m);
-export const isSpanish = (m: string): boolean => /[¿¡ñ]|\b(?:hola|puedo|plantar|quiero|gracias|por favor|prohibid[oa])\b/i.test(m);
+  || /\b(?:hola|puedo|planta|plantar|quiero|agrega|agregar|mi lista|gracias|por favor|esta prohibid[oa]|bonjour|puis-je|est-ce|merci|ich|kann|darf|posso|proibid[oa]|obrigad[oa]|ciao|grazie|vietat[oa]|pwede|bawal)\b/i.test(m);
+export const isSpanish = (m: string): boolean => /[¿¡ñ]|\b(?:hola|puedo|plantar|quiero|agrega|agregar|mi lista|gracias|por favor|prohibid[oa])\b/i.test(m);
 
 /** Moving "from Oregon to Idaho" is a question about Idaho. */
 export function whereTo(text: string, states: string[]): string[] {

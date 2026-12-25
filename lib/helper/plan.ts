@@ -26,9 +26,12 @@ const BAD_ONES = /\b(?:bad|listed|banned|illegal|invasive|noxious|flagged) (?:on
 const ANY_PLANT = /\b(?:natives?|something|anything|better|another|different|other|good|legal|alternatives?)\b/i;
 /** "Should I swap A for B" wants an answer, not a change. "Can I swap A for B" is a polite way to ask for it. */
 const ASKS_IF = new RegExp(`\\b(?:should|would) (?:i|we)\\b|\\bis it\\b|\\bwhat (?:can|could|should|would)\\b|\\b(?:can|could|may) (?:i|we)\\b(?! (?:please |just )?${VERB}\\b)`, "i");
-/** "Don't swap the ivy", "all but the ivy". */
-const LEAVE = new RegExp(`\\b(?:do ?n'?t|do not|never|not) (?:want (?:you )?to )?(?:${VERB}|fix|touch|change)\\b([^.;:!?\\n]*)`, "gi");
-const EXCEPT = /,?\s*\b(?:except(?: for)?|but not|other than|apart from|besides)\b([^.;:!?\n]*)/gi;
+/** The rest of a clause, up to the next thing they ask for. */
+const CLAUSE = `([^.;:!?\\n]*?)(?=,?\\s*(?:\\b(?:and|but|then|just|please)\\s+)*\\b(?:${VERB}|fix|put|add|plant|use|i|i'd|i'll)\\b|\\s+but\\b|[.;:!?\\n]|$)`;
+/** "Don't swap the ivy", "all but the ivy", "keep the ivy". "Why not swap it" asks for a swap. */
+const LEAVE = new RegExp(`(?<!\\bwhy )\\b(?:do ?n'?t|do not|never|not) (?:want (?:you )?to )?(?:${VERB}|fix|touch|change)\\b${CLAUSE}`, "gi");
+const EXCEPT = new RegExp(`(?:,?\\s*\\b(?:except(?: for)?|but not|other than|apart from|besides)\\b|,\\s*not\\b)${CLAUSE}`, "gi");
+const KEEP = new RegExp(`(?<!\\b(?:do ?n'?t|do not|not|to|can'?t|should i|can i|do i) )\\bkeep\\b(?![^.;:!?\\n]*\\b(?:away|from|out of|off)\\b)${CLAUSE}`, "gi");
 const PLANTING = /\b(?:plant(?:ing)?|plan(?:ning)?|redo(?:ing)?|thinking|want|buy(?:ing)?|getting|growing|have|garden|yard|list|order(?:ing)?)\b/i;
 const ADDING = /\b(?:add|adding|also|plus|too|as well|more|along with|put)\b/i;
 /** Words that make it a question, a letter or another change to the list, and not a list. */
@@ -75,8 +78,8 @@ export function planOf(message: string, had: string[], mine: string[] = had): Pl
   const symbol = (n: string) => verdictOf(n, "CA").usda_symbol ?? n.toLowerCase();
   const old = new Set(had.map(symbol)), isMine = (n: string) => old.has(symbol(n));
   const keep: string[] = [];
-  const spare = (_: string, names: string) => { keep.push(...plants(names)); return " "; };
-  const asks = text.replace(LEAVE, spare).replace(EXCEPT, spare);
+  const spare = (_: string, names: string) => { keep.push(...plants(names.split(/\b(?:for|with|into)\b/i)[0])); return " "; };
+  const asks = text.replace(LEAVE, spare).replace(EXCEPT, spare).replace(KEEP, spare);
   const sentences = asks.split(/[.;!?\n]+/).filter((s) => s.trim());
   const trades = ASKS_IF.test(asks) ? [] : sentences.map((s) => swapsIn(s, isMine));
   const swaps = trades.flatMap((t) => t.swaps).filter((s) => !s.to || symbol(s.from) !== symbol(s.to)), more = trades.flatMap((t) => t.more);
