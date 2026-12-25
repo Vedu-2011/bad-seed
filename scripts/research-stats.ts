@@ -11,5 +11,5 @@ const dir = join(process.cwd(), "data/research");
 const read = (f: string) => readFileSync(join(dir, f), "utf8");
 const stats = computeStats(parseCsv(read("listings.csv")), parseCsv(read("state-lists.csv")), JSON.parse(read("method.json")));
 writeFileSync(join(dir, "stats.json"), JSON.stringify(stats, null, 2) + "\n");
-writeFileSync(join(dir, "CODEBOOK.md"), putNumbers(read("CODEBOOK.md"), codebookNumbers(stats, JSON.parse(read("recheck.json")), JSON.parse(read("recheck2.json")))));
+writeFileSync(join(dir, "CODEBOOK.md"), putNumbers(read("CODEBOOK.md"), codebookNumbers(stats, JSON.parse(read("recheck.json")), [JSON.parse(read("recheck2.json")), JSON.parse(read("recheck3.json"))])));
 for (const s of stats.states) console.log(s.headline, `(${s.listing_rows} rows, ${s.rows_counted} counted)`);

@@ -55,6 +55,8 @@ export const SEASONAL = "Sold by season; the price range can include multi-plant
 export const OREGON_SEED_NOTE = "Tree or shrub seed; Oregon exempts agricultural seed and I read that as not covering this. Noted on counted rows only.";
 export const FENNEL_NOTE = "Fennel sold for its leaves or as microgreens; the list exempts only bulbing fennel.";
 
+export const PA_SEED_NOTE = "Seed of a listed plant; Pennsylvania leaves noxious weed seed to its seed rule, which does not name this one. Noted on counted rows only.";
+
 /** Only these note sentences may appear in the anonymous copy. Anything else is dropped, so a new note can't leak a shop. */
 export const PUBLIC_NOTES = [
   "Page prints Acer tataricum ssp. ginnala, a USDA synonym.",
@@ -79,6 +81,15 @@ export const PUBLIC_NOTES = [
   "Bulbing fennel, which the list exempts.",
   FENNEL_NOTE,
   OREGON_SEED_NOTE,
+  PA_SEED_NOTE,
+  "Wisconsin lists only some forms of this plant, and this is not one of them.",
+  "It is a fruitless (male) form.",
+  "The page misspells the scientific name.",
+  "The page sells cuttings for grafting from several mulberry kinds together.",
+  "A variety the list does not name.",
+  "The page would not load for me, so the plant is known only from its web address and no stock or price is recorded.",
+  "The page describes a New Zealand clematis that shares an old name with the listed plant, so it is kept out of the counts.",
+  "The price is for the first of two sizes.",
 ];
 
 /** Letters only, with "subsp." read as "ssp.": pages and the USDA list write it both ways. */
@@ -118,7 +129,11 @@ export const SPECIAL_RULES: Record<string, string> = {
   "Sorbus aucuparia": "It’s in a three-year production phase-out. After that, its sale will be prohibited.",
 };
 
-export const STATE_NAMES: Record<string, string> = { MN: "Minnesota", CA: "California", OR: "Oregon", WA: "Washington" };
+export const STATE_NAMES: Record<string, string> = { MN: "Minnesota", CA: "California", OR: "Oregon", WA: "Washington", WI: "Wisconsin", MI: "Michigan", NY: "New York", PA: "Pennsylvania" };
+/** States whose list has sections with different rules, or that differ in how firm the ban is: say how many counted plants are in each. */
+export const BY_SECTION = ["MN", "WI", "NY", "PA"];
+/** New York's six regulated plants. They can still be sold, with the warning label 6 NYCRR 575 asks for. */
+export const NY_REGULATED = "Regulated (may be sold with a warning label)";
 /** Oregon and Washington each have a rule that names plants barred from sale (a quarantine) and a longer weed list. Only the rule's plants are in the headline. */
 export const isWeedListOnly = (listKind: string) => /no sale rule found/.test(listKind);
 const EXACT = new Set(["exact name", "exact synonym"]);
@@ -135,11 +150,15 @@ const isAre = (k: number) => (k === 1 ? "is" : "are");
 const OPEN_QUESTIONS: Record<string, { note: string; why: (q: Question) => string }> = {
   OR: { note: OREGON_SEED_NOTE, why: (q) => `${q.out.length} of the ${q.high} ${isAre(q.out.length)} sold as tree or shrub seed. Oregon's rule exempts "agricultural seed" (defined in ORS 633.511). If the state reads that to cover them, the count is ${q.low}.` },
   WA: { note: FENNEL_NOTE, why: (q) => `${q.out.length} of the ${q.high} ${isAre(q.out.length)} ${q.out.map((p) => p.list_common).join(", ")}, sold as seed for its leaves or for microgreens. The only fennel Washington's rule exempts is the bulbing kind. The microgreen pages don't say which kind theirs is. If the state exempts all of it, the count is ${q.low}.` },
+  PA: { note: PA_SEED_NOTE, why: (q) => `${q.out.length} of the ${q.high}, ${q.out.map((p) => p.list_common).join(", ")}, ${isAre(q.out.length)} in the count only because of seed. Pennsylvania's law (3 Pa.C.S. 1511(c)) sends the seed of noxious weeds to the state's seed rule, 7 Pa. Code Chapter 111, and that rule doesn't name ${q.out.length === 1 ? "this plant" : "these plants"}. If the state reads that to allow the seed, the count is ${q.low}.` },
 };
 export const span = (low: number, high: number) => (low === high ? `${high}` : `${low} to ${high}`);
 /** "3" for a firm count, "1 to 3" where a state has an open question. */
 export const plantSpan = (s: { plants_counted: number; open_question?: { plants_low: number } }) => span(s.open_question?.plants_low ?? s.plants_counted, s.plants_counted);
 export const sellerSpan = (s: { sellers_counted: number; open_question?: { sellers_low: number } }) => span(s.open_question?.sellers_low ?? s.sellers_counted, s.sellers_counted);
+
+/** "Oregon and Washington", "Wisconsin, Michigan, New York and Pennsylvania" */
+export const stateList = (codes: string[]) => codes.map((c) => STATE_NAMES[c] ?? c).join(", ").replace(/, ([^,]+)$/, " and $1");
 
 const uniq = (rows: Row[], key: string) => [...new Set(rows.map((r) => r[key]))].sort();
 const tally = (rows: Row[], key: string) =>
@@ -235,6 +254,8 @@ export function recheckSentence(r: Recheck): string {
   const what = r.what_the_errors_were ? ` ${r.what_the_errors_were}` : "";
   return `A second AI reader compared ${r.rows_checked} random rows of ${r.rows_total} with the saved pages and ${errors}. It also checked all ${r.counted_rows_checked} counted rows, ${counted}.${what}${fixed}`;
 }
+/** What the second reader's errors were, in short. recheck.json has the long version for each round, and the codebook prints it. */
+export const ERRORS_IN_SHORT = "Most were wrong prices, shipping lines or notes. Two changed a count: one New York row left it and one Wisconsin row joined it.";
 /** All rounds together. Each round drew its own random sample from its own rows. */
 export function recheckTotal(rounds: Recheck[]): Recheck {
   const sum = (k: "rows_total" | "rows_checked" | "rows_with_an_error" | "counted_rows_checked" | "counted_rows_with_an_error") => rounds.reduce((a, r) => a + r[k], 0);
@@ -250,21 +271,35 @@ export function recheckTotal(rounds: Recheck[]): Recheck {
  * Only row ids and outcomes. "changed" and "gone" say what the shop did after the first read. "first_read_wrong" says the first read was a mistake.
  */
 export type LiveOutcome = "same" | "changed" | "gone" | "first_read_wrong";
-export type LiveRecheck = { seed: number; date_pt: string; hours_after_first_read: { from: number; to: number }; counted_rows: number; rows_checked: number; pages_loaded: number; /** Rows where the second reader rested "ships to the state" on another kind of shipping text than the first, and the ones among them where either reader used a list of excluded states. */ other_shipping_text: { row_ids: string[]; excluded_states_row_ids: string[] }; rows: { row_id: string; outcome: LiveOutcome; what_changed?: string }[] };
+export type LiveRecheck = { /** The states this round drew from. */ states: string[]; seed: number; date_pt: string; hours_after_first_read: { from: number; to: number }; counted_rows: number; rows_checked: number; pages_loaded: number; /** Rows where the second reader rested "ships to the state" on another kind of shipping text than the first, and the ones among them where either reader used a list of excluded states. */ other_shipping_text: { row_ids: string[]; excluded_states_row_ids: string[] }; /** Rows where the blind reader and the first read did not agree by themselves, out of how many in that round, and how Claude settled them. */ settled?: { row_ids: string[]; of: number; how: string }; rows: { row_id: string; outcome: LiveOutcome; what_changed?: string }[] };
+/** Both live rounds together. Each drew its own random sample from its own states' counted rows. */
+export function liveTotal(rounds: LiveRecheck[]): LiveRecheck {
+  const sum = (k: "counted_rows" | "rows_checked" | "pages_loaded") => rounds.reduce((a, r) => a + r[k], 0);
+  const settled = rounds.flatMap((r) => r.settled ?? []);
+  return {
+    ...rounds[0], states: rounds.flatMap((r) => r.states), counted_rows: sum("counted_rows"), rows_checked: sum("rows_checked"), pages_loaded: sum("pages_loaded"),
+    hours_after_first_read: { from: Math.min(...rounds.map((r) => r.hours_after_first_read.from)), to: Math.max(...rounds.map((r) => r.hours_after_first_read.to)) },
+    other_shipping_text: { row_ids: rounds.flatMap((r) => r.other_shipping_text.row_ids), excluded_states_row_ids: rounds.flatMap((r) => r.other_shipping_text.excluded_states_row_ids) },
+    rows: rounds.flatMap((r) => r.rows),
+    ...(settled.length && { settled: { row_ids: settled.flatMap((s) => s.row_ids), of: settled.reduce((a, s) => a + s.of, 0), how: settled.map((s) => s.how).join(" ") } }),
+  };
+}
 export const liveCount = (l: LiveRecheck, o: LiveOutcome) => l.rows.filter((r) => r.outcome === o).length;
-export function liveSentence(l: LiveRecheck): string {
+export function liveSentence(l: LiveRecheck, named = false): string {
   const { from, to } = l.hours_after_first_read;
+  const where = named ? ` for ${stateList(l.states)}` : "";
   const [same, changed, gone, wrong] = (["same", "changed", "gone", "first_read_wrong"] as const).map((o) => liveCount(l, o));
   const what = [...new Set(l.rows.filter((r) => r.outcome === "changed").map((r) => r.what_changed ?? "see the file"))].join(", ");
   const rest = [changed && `${changed} had changed (${what})`, gone && `${gone} ${gone === 1 ? "was" : "were"} gone`, wrong && `${wrong} ${wrong === 1 ? "was" : "were"} wrong the first time and ${wrong === 1 ? "is" : "are"} fixed`].filter(Boolean);
-  const result = same === l.rows_checked ? `All ${same} matched: same plant, same price, still open to order, still shipping to the state.` : `${same} matched on plant, price, stock and shipping; ${rest.join("; ")}.`;
-  return `I also loaded ${l.rows_checked} of the ${l.counted_rows} rows behind the headline numbers again from the live shops, picked at random with at least two per state (${l.pages_loaded} listing pages, since one page can count in several states), ${from === to ? `about ${from}` : `${from} to ${to}`} hours after the first read. An AI reader that hadn't seen the first answers read them. ${result} This can't find plants I missed.`;
+  const open = l.settled?.row_ids.length ?? 0, round = l.settled && l.settled.of < l.rows_checked ? `, all in the newest round of ${l.settled.of},` : "";
+  const result = open ? `${same - open} of the ${l.rows_checked} matched outright: same plant, same price, still open to order, still shipping to the state. The other ${l.rows_checked - same + open}${round} did not. ${rest.length ? `${rest.join("; ")}. ` : ""}${l.settled!.how}` : same === l.rows_checked ? `All ${same} matched: same plant, same price, still open to order, still shipping to the state.` : `${same} matched on plant, price, stock and shipping; ${rest.join("; ")}.`;
+  return `I also loaded ${l.rows_checked} of the ${l.counted_rows} rows behind the headline numbers${where} again from the live shops, picked at random with at least two per state that has any (${l.pages_loaded} listing pages, since one page can count in several states), ${from === to ? `about ${from}` : `${from} to ${to}`} hours after the first read. An AI reader that hadn't seen the first answers read them. ${result} This can't find plants I missed.`;
 }
 /** How far the two readers differed on which shipping text settles it. Only lists of excluded states have their own row in the sensitivity numbers. */
 export function shippingTextSentence(l: LiveRecheck): string {
   const all = l.other_shipping_text.row_ids.length, ex = l.other_shipping_text.excluded_states_row_ids;
   if (!all) return "";
-  const where = Object.keys(STATE_NAMES).filter((s) => ex.some((id) => id.startsWith(s))).map((s) => STATE_NAMES[s]).join(" and ");
+  const where = stateList(Object.keys(STATE_NAMES).filter((s) => ex.some((id) => id.startsWith(s))));
   const head = `For ${all} of the rows, the second reader relied on a different kind of shipping text than the first.`;
   return ex.length ? `${head} In ${ex.length} of them (${where}) one reader used a list of excluded states and the other didn't, so ${where}'s count without those lists depends partly on the reader.` : `${head} None of them involve a list of excluded states.`;
 }
@@ -278,7 +313,7 @@ const SKIP_WORDS: Record<string, string> = {
 };
 
 /** The numbers block of CODEBOOK.md, so the codebook can't disagree with the data. */
-export function codebookNumbers(stats: Stats, rounds: Recheck[], live: LiveRecheck): string {
+export function codebookNumbers(stats: Stats, rounds: Recheck[], live: LiveRecheck[]): string {
   const kinds = (o: Record<string, number>) => Object.entries(o).map(([k, v]) => `${v} ${k}`).join(", ");
   const skipped = Object.entries(stats.sellers_skipped);
   return [
@@ -289,8 +324,8 @@ export function codebookNumbers(stats: Stats, rounds: Recheck[], live: LiveReche
         "", `**${s.headline}**`, "",
         ...(s.open_question ? [`- Why a range: ${s.open_question.caveat} The lines below use my reading, ${s.plants_counted}.`] : []),
         `- Read ${stats.read_date_pt}. ${s.listing_rows} rows, ${s.rows_counted} counted.`,
-        `- The plants: ${s.plants.map((p) => `${p.list_common} (${p.list_name})`).join(", ")}.`,
-        ...(s.state === "MN" ? [`- By list section: ${kinds(s.plants_counted_by_kind)}.`] : []),
+        `- The plants: ${s.plants.length ? s.plants.map((p) => `${p.list_common} (${p.list_name})`).join(", ") : "none"}.`,
+        ...(BY_SECTION.includes(s.state) && s.plants.length ? [`- By list section: ${kinds(s.plants_counted_by_kind)}.`] : []),
         `- Rows not counted: ${o.not_an_exact_match} not an exact name match, ${o.does_not_ship_to_state} from sellers that don't ship the plant to the state, ${o.shipping_cant_tell} where I can't tell about shipping, ${o.ships_but_not_in_stock} not open to order.`,
         `- Plants counted under a different rule: ${s.if_seasonal_not_counted.plants} without shops that sell by season, ${s.if_exclusion_lists_not_counted} without \`excluded_states_listed\` rows, ${s.if_sold_out_counted} with sold-out listings added, ${s.if_general_us_shipping_counted} with \`us_general\` rows added.`,
         ...(s.weed_list_only ? [`- Kept apart: ${s.weed_list_only.listed_plants} plant names are on ${s.state_name}'s weed list, but I found no sale rule for them. ${s.weed_list_only.plants.length ? `${s.weed_list_only.plants.length} of them passed the same counting rule: ${s.weed_list_only.plants.map((p) => `${p.list_common} (${p.list_name}), ${p.listings} ${p.listings === 1 ? "listing" : "listings"} from ${p.sellers} ${p.sellers === 1 ? "seller" : "sellers"}`).join("; ")}.` : "None of them passed the same counting rule."}${s.weed_list_only.listing_rows ? ` ${s.weed_list_only.listing_rows} rows are for these plants, and none is in the headline.` : " No row is for these plants."}`] : []),
@@ -299,10 +334,10 @@ export function codebookNumbers(stats: Stats, rounds: Recheck[], live: LiveReche
     "",
     `Sellers: ${stats.sellers_checked} read (${stats.product_addresses_read.toLocaleString("en-US")} product addresses), ${skipped.reduce((a, [, v]) => a + v, 0)} skipped: ${skipped.map(([k, v]) => `${v} because ${SKIP_WORDS[k] ?? k}`).join(", ")}.`,
     ...rounds.flatMap((r) => [
-      "", `Second check, ${r.states.map((c) => STATE_NAMES[c]).join(" and ")} (${r.date_pt}, random seed ${r.seed}): ${recheckSentence(r)}`,
+      "", `Second check, ${stateList(r.states)} (${r.date_pt}, random seed ${r.seed}): ${recheckSentence(r)}`,
       ...(r.changed_after.length ? ["", "Changed after the checks:", "", ...r.changed_after.map((f) => `- ${f}`)] : []),
     ]),
-    "", `Live check (${live.date_pt}, random seed ${live.seed}): ${[liveSentence(live), shippingTextSentence(live)].filter(Boolean).join(" ")}`,
+    ...live.flatMap((l) => ["", `Live check, ${stateList(l.states)} (${l.date_pt}, random seed ${l.seed}): ${[liveSentence(l, true), shippingTextSentence(l)].filter(Boolean).join(" ")}`]),
   ].join("\n");
 }
 
