@@ -97,9 +97,11 @@ function onePerPlant(names: string[], check: NameCheck): string[] {
 /** The plants named inside a sentence. Only offered to check, never answered: "yellow foxtail lily" holds another plant's name. */
 export const namesInSentence = (line: string, check: NameCheck): string[] => onePerPlant(namesIn(wordsOf(line).slice(0, MAX_SENTENCE_WORDS), check), check).slice(0, MAX_FOUND);
 
-/** The plants in a line that is nothing but plant names one after another, or [] when a word is left over. */
+/** "2", "2x" or "x2" between names: a list number or a count, not part of a name. */
+const COUNT = /^(?:[x×]?\d{1,3}|\d{1,3}[x×])$/i;
+/** The plants in a line that is nothing but plant names one after another, with or without numbers, or [] when a word is left over. */
 export function allPlants(line: string, check: NameCheck): string[] {
-  const all = wordsOf(line).slice(0, MAX_LIST_WORDS);
+  const all = wordsOf(line).filter((w) => !COUNT.test(w)).slice(0, MAX_LIST_WORDS);
   const names = namesIn(all, check);
   return names.length > 0 && names.join(" ") === all.join(" ") ? onePerPlant(names, check) : [];
 }
@@ -130,18 +132,38 @@ export function singulars(name: string): string[] {
 /** The list travels in the address, and servers refuse a very long one with a blank page. This much always fits. */
 export const MAX_LINK_LIST = 6000;
 const encoded = (list: string): number => new URLSearchParams({ list }).toString().length;
-/** How many lines were pasted, from the address: only a plain whole number that is more than what arrived counts. */
-export function pastedLines(param: unknown, arrived: number): number | null {
+/** What the address says about a list sent only in part: how many lines were pasted, or "more" when it was cut inside one long line. */
+export type Pasted = number | "more";
+/** Read from the address: "more", or a plain whole number that is more than what arrived. Anything else is ignored. */
+export function pastedLines(param: unknown, arrived: number): Pasted | null {
+  if (param === "more") return "more";
   const n = typeof param === "string" && /^\d{1,6}$/.test(param) ? Number(param) : 0;
   return n > arrived ? n : null;
 }
 export const fitsInLink = (list: string): boolean => encoded(list) <= MAX_LINK_LIST;
-/** The result page's address for a list too long to send whole: its first lines, and how many lines were pasted. */
+
+/** A line this long is a whole list by itself, not one plant. */
+const LONG_LINE = 500;
+const ENDLESS_WORD = 200;
+/** As many whole pieces of a long line as fit: cut after a comma or semicolon, else between words. */
+function startOf(line: string, room: number): string {
+  for (const gap of [/(?<=[,;])/, /(?<=\s)/]) {
+    let size = 0;
+    const pieces = line.split(gap);
+    const cut = pieces.findIndex((p) => (size += encoded(p) - encoded("")) > room);
+    if (cut > 0) return pieces.slice(0, cut).join("").trim();
+  }
+  return [...line].slice(0, ENDLESS_WORD).join("");
+}
+/** The result page's address for a list too long to send whole: its start, and how many lines were pasted. */
 export function linkFor(state: string, list: string): string {
   const lines = list.split(/\r?\n/).filter((l) => l.trim());
+  const sizes = lines.map((l) => encoded(`${l}\n`));
   let size = 0;
-  const cut = lines.findIndex((l) => (size += encoded(`${l}\n`)) > MAX_LINK_LIST);
-  // One line that is too long by itself is no plant name; its start is enough to say so.
-  const kept = cut < 0 ? lines : cut === 0 ? [[...lines[0]].slice(0, 200).join("")] : lines.slice(0, cut);
-  return `/result?${new URLSearchParams({ state, list: kept.join("\n"), pasted: String(lines.length) })}`;
+  const cut = sizes.findIndex((s) => (size += s) > MAX_LINK_LIST);
+  const address = (kept: string[], pasted: Pasted): string => `/result?${new URLSearchParams({ state, list: kept.join("\n"), pasted: String(pasted) })}`;
+  if (cut < 0) return address(lines, lines.length);
+  if (sizes[cut] <= LONG_LINE) return address(lines.slice(0, cut), lines.length);
+  const room = MAX_LINK_LIST - (size - sizes[cut]) - encoded("");
+  return address([...lines.slice(0, cut), startOf(lines[cut], room)], "more");
 }

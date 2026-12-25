@@ -4,7 +4,7 @@
  */
 import { labelledName, readPage, type PageRead } from "../../lib/pagename";
 import { verdictFor, rowsFor } from "../../lib/verdict";
-import { RUNG_ICON, dateWords, entryWords, isSeedOnly, missingWords, shownLimits, toneOf } from "../../lib/copy";
+import { RUNG_ICON, dateWords, entryWords, isSeedOnly, missingFor, missingWords, shownLimits, toneOf } from "../../lib/copy";
 import { chipWords } from "../../lib/dates";
 import { indexFor } from "../../lib/match";
 import { fixCart, reportDraft, swapsFor, mailtoFor, hasUsdaPage, usdaUrl, type SwapPick } from "../../lib/actions";
@@ -260,7 +260,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
     row.append(src);
     card.append(row);
   }
-  if (v.rung === "NL" || v.rung === "ADV") for (const m of bundle.missing_lists?.[state] ?? []) card.append(el("div", missingWords(state, m), SMALL));
+  if (v.rung === "NL" || v.rung === "ADV") for (const m of missingFor(bundle, state)) card.append(el("div", missingWords(state, m), SMALL));
   const listed = new Set(rowsFor(bundle, state).map((e) => e.usda_symbol));
   const swaps = swapsFor(v, swapsByState[state], index.bySymbol, listed);
   if (swaps.length) toggle(card, "Fix my cart", () => fixPanel(v, swaps));

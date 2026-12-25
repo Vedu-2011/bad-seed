@@ -313,3 +313,50 @@ describe("the second review of the release candidate", () => {
     expect(check("Rose blackberry lily", "WA")[0].rung).toBe("NL");
   });
 });
+
+// The review of final-dec24, Dec 24.
+describe("a list on one long line", () => {
+  const names = Array.from({ length: 700 }, (_, i) => ["Scotch broom", "English ivy", "red maple", "kudzu"][i % 4]);
+  const sentFor = (list: string) => new URL(linkFor("CA", list), "http://x").searchParams;
+  it.each([[", "], ["; "]])("with “%s” is cut between two names, never inside one, and says it was cut", (mark) => {
+    const sent = sentFor(names.join(mark));
+    expect(fitsInLink(sent.get("list")!)).toBe(true);
+    expect(sent.get("pasted")).toBe("more");
+    const got = sent.get("list")!.split(mark.trim()).map((n) => n.trim()).filter(Boolean);
+    expect(got.length).toBeGreaterThan(200);
+    expect(got).toEqual(names.slice(0, got.length));
+    expect(checkList(sent.get("list")!, "CA").items).toHaveLength(MAX_LINES);
+  });
+  it("keeps its start when a short line comes before it", () => {
+    const sent = sentFor(`English ivy\n${names.join(", ")}`);
+    expect(sent.get("pasted")).toBe("more");
+    expect(checkList(sent.get("list")!, "CA").items).toHaveLength(MAX_LINES);
+  });
+  it("with only spaces is cut between words, and one endless word is cut short", () => {
+    const spaced = sentFor(names.join(" "));
+    expect([spaced.get("pasted"), fitsInLink(spaced.get("list")!), /\S$/.test(spaced.get("list")!)]).toEqual(["more", true, true]);
+    expect(names.join(" ").startsWith(`${spaced.get("list")} `)).toBe(true);
+    const word = sentFor("a".repeat(9000));
+    expect([word.get("pasted"), word.get("list")!.length]).toEqual(["more", 200]);
+  });
+  it("the result page knows the list was cut, however much arrived", () => {
+    expect([pastedLines("more", 1), pastedLines("more", 900), pastedLines("More!", 1)]).toEqual(["more", "more", null]);
+  });
+});
+
+describe("a numbered list that lost its line breaks", () => {
+  it.each(["1 Scotch broom 2 red maple", "1. Scotch broom 2. red maple", "Scotch broom, 2 red maple, 1", "Scotch broom 2 red maple 1", "2x Scotch broom 1x red maple", "Scotch broom x2 red maple x1"])("%s offers both plants", (line) => {
+    const [v] = check(line, "OR");
+    expect([v.rung, v.usda_symbol]).toEqual(["CT", null]);
+    expect(v.split).toEqual(["Scotch broom", "red maple"]);
+  });
+  it("in brackets too", () => expect(check("(1) English ivy (2) red maple", "OR")[0].split).toEqual(["English ivy", "red maple"]));
+  it("a listed plant is never answered as the plant after it", () => {
+    const index = loadIndex();
+    const names = [...new Set(loadBundle().entries.filter((e) => e.state === "OR").flatMap((e) => index.bySymbol.get(e.usda_symbol)?.common_names[0] ?? []))]
+      .filter((n) => !n.includes(",") && ["BAN", "LAW"].includes(verdictFor(n, "OR", loadBundle(), index).rung));
+    const hidden = names.flatMap((n) => [`1 ${n} 2 red maple`, `1. ${n} 2. live oak`, `(1) ${n} (2) red maple`]).filter((line) => check(line, "OR").some((v) => v.rung === "NL"));
+    expect(names.length).toBeGreaterThan(50);
+    expect(hidden).toEqual([]);
+  });
+});

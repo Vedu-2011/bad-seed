@@ -43,7 +43,8 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
           <p><Link className={s.tap} href="/">Go back and paste a list</Link></p>
         </section>
       )}
-      {(r.capped || pasted) && !r.invalid && <p className={s.missing}>You pasted {(pasted ?? r.total).toLocaleString("en-US")} {pasted ? "lines" : "plants"}. I checked the first {r.items.length}{pasted ? " plants" : ""}. Check the rest in a second batch.</p>}
+      {pasted === "more" && !r.invalid && <p className={s.missing}>Your list was too long to read in one go, so I only checked the start of it. Check the rest in a second batch.</p>}
+      {(r.capped || pasted) && pasted !== "more" && !r.invalid && <p className={s.missing}>You pasted {(pasted ?? r.total).toLocaleString("en-US")} {pasted ? "lines" : "plants"}. I checked the first {r.items.length}{pasted ? " plants" : ""}. Check the rest in a second batch.</p>}
       <FixMyCart cart={r.cart} />
       {r.items.map(({ v, swaps, draft }, i) => (
         <VerdictCard key={i} v={v} swaps={swaps} draft={draft} missing={r.missing} recheck={recheckFor(i)} />

@@ -3,7 +3,7 @@ import { countStates, offeredStates, stateName } from "@/lib/states";
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { HACCP_URL, ISCC_URL, formatAsOf, readWords } from "@/lib/copy";
+import { HACCP_URL, ISCC_URL, formatAsOf, missingFor, missingWhy, readWords } from "@/lib/copy";
 import { CULTIVAR_LINE } from "@/lib/cultivars";
 import { todayISO } from "@/lib/dates";
 import { caLawSplit, coverageFor, splitFor } from "@/lib/stats";
@@ -65,7 +65,7 @@ export default function Method() {
   const [appDev, appSet1] = [loadAppScore(APP_FILES.dev), loadAppScore(APP_FILES.set1)];
   const real = loadRealTitles();
   const [onSet1, onSet2] = [aiEffect(bench, v1Ai), aiEffect(sealedRules, sealedAi)];
-  const missing = Object.entries(b.missing_lists ?? {}).sort(([a], [c]) => stateName(a).localeCompare(stateName(c)));
+  const missing = Object.keys(b.missing_lists ?? {}).map((st) => [st, missingFor(b, st)] as const).filter(([, ms]) => ms.length > 0).sort(([a], [c]) => stateName(a).localeCompare(stateName(c)));
   const coverage = coverageFor(b, todayISO());
   const split = splitFor(b, "CA", todayISO());
   const caSplit = caLawSplit(b, todayISO());
@@ -178,7 +178,7 @@ export default function Method() {
 
       <h2>Lists I don't have yet</h2>
       {missing.length === 0 ? <p>None.</p> : (
-        <ul>{missing.map(([st, ms]) => <li key={st}>{stateName(st)}: {ms.map((m) => `${m.kind === "water" ? "separate list of prohibited water plants" : m.kind === "invasive" ? "invasive council list" : "noxious weed list"} (${m.status.toLowerCase()})`).join("; ")}</li>)}</ul>
+        <ul>{missing.map(([st, ms]) => <li key={st}>{stateName(st)}: {ms.map((m) => `${m.kind === "water" ? "separate list of prohibited water plants" : m.kind === "invasive" ? "invasive council list" : "noxious weed list"}${m.status === "Partly loaded" ? " (I only have part of it)" : missingWhy(m.status) ? ` (${missingWhy(m.status)})` : ""}`).join("; ")}</li>)}</ul>
       )}
 
       <h2>Native swaps</h2>
