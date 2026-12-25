@@ -35,7 +35,7 @@ export default function Privacy() {
       <p>This site is hosted by Vercel. Like any host, Vercel gets your IP address, the kind of browser you use and the address of each page you open, so it can send you the page and keep the site running. It keeps short-term records of page visits, which I can look at to fix problems. How long Vercel keeps things is up to Vercel: <a href={HOST_NOTICE} target="_blank" rel="noreferrer">read its privacy notice</a>.</p>
 
       <h2>What stays on your device</h2>
-      <p>The site doesn't use cookies. The only thing it saves in your browser is the chat, and only until you close the tab. What else stays is what your browser keeps for any site: your history, and copies of pages and pictures so they open faster.</p>
+      <p>The site doesn't use cookies. It saves a few things in your browser, and only until you close the tab: the chat and its plant list, the state you picked, the address of your last answer page, and how far down the page you scrolled. What else stays is what your browser keeps for any site: your history, and copies of pages and pictures so they open faster.</p>
       <p>The site only puts something on your clipboard when you press a copy button. It never reads your clipboard. There is nowhere to upload a photo or a file.</p>
 
       <h2>The extension</h2>

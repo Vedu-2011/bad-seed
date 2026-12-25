@@ -39,7 +39,7 @@ describe("what the page says is what the code does", () => {
     const old = ["components/motion/HomeMotion.tsx", "lib/motion/home.ts"];
     expect(uses(/sessionStorage\.setItem/g).map((u) => u.split(": ")[0])).toEqual(["components/helper/memory.ts", ...old]);
     expect(uses(/(?:from |import\()"[^"]*motion\/(?:HomeMotion|home)"/g).filter((u) => !old.includes(u.split(": ")[0]))).toEqual([]);
-    expect(said).toContain("The site doesn't use cookies. The only thing it saves in your browser is the chat, and only until you close the tab.");
+    expect(said).toContain("The site doesn't use cookies. It saves a few things in your browser, and only until you close the tab: the chat and its plant list, the state you picked, the address of your last answer page, and how far down the page you scrolled.");
   });
   it("two requests from the page's own code: an empty one that wakes my server, and the chat's question", () => {
     // The question counter's store, on my server only.

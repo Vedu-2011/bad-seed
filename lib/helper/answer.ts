@@ -116,6 +116,8 @@ const LEANS = /^(?:it|its|it's|they|they're|them|both|neither|that|that's|this|t
 /** "3 of them are listed" covers the ones it didn't name. */
 const COUNTED = /\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten|others?|rest)\b[^.]*\b(?:lists?|listed|banned)\b/i;
 const EVERY = /\b(?:all|both|every|each)\b(?! (?:state|one|place)\b)[^.]*\b(?:lists?|listed|banned)\b/i;
+/** "I checked both plants against Oregon's lists" and "Want swaps for kudzu?" don't tell anyone what I found. */
+const tells = (l: string) => !/\?\s*$/.test(l) && !(/^(?:I(?:['’]ve| have)? (?:checked|looked|can|could)|(?:Each|Every|The|Its|Your) (?:plant['’]s )?cards?)\b/i.test(l) && !/\b(?:is|are|came up|isn['’]t|aren['’]t)\b/i.test(l));
 const NOT_THERE = /(?:n['’]t|\b(?:not|none|neither|no))\b[^.]*\b(?:lists?|listed|find|found|came up)\b/i;
 /** Listed plants from the last message, in the states named there, that this answer never says are listed. */
 function owed(ctx: Ctx, text: string): Verdict[] {
@@ -125,12 +127,25 @@ function owed(ctx: Ctx, text: string): Verdict[] {
   const m = ctx.said.split("\n").at(-1) ?? "", check = nameCheck(), aside = setAside(ctx);
   const named = statesIn(m, check), places = named.length ? named : ctx.state ? [ctx.state] : [];
   const pairs = places.slice(0, 3).flatMap((st) => verdictsOf(plantsIn(m, check), st)).filter((v) => v.usda_symbol && isFlagged(v) && !aside(v));
-  const listed = lines.filter((l) => !NOT_THERE.test(l));
+  const listed = lines.filter((l) => !NOT_THERE.test(l) && tells(l));
   const it = pairs.length === 1 && listed.some((l) => /\b(?:it|this one|that one|this plant)\b.*(?:\blists?\b|\blisted\b|\bbanned\b|\bvariety\b|\ballowed\b)/i.test(l));
   const checked = (v: Verdict) => ctx.verdicts.some((o) => o.usda_symbol === v.usda_symbol && o.state === v.state);
   const counted = listed.some((l) => COUNTED.test(l) || EVERY.test(l));
   return pairs.filter((v) => !((it || counted) && checked(v)) && !listed.some((l) => [v.common_name, v.name, v.input_text].some((n) => n && l.toLowerCase().includes(n.toLowerCase())) && (places.length < 2 || l.includes(stateName(v.state)) || (counted && checked(v))))).slice(0, 3);
 }
+/** "It" in a follow-up is the plant from before. When another plant or another state was checked, only my own lines name which. */
+function strayed(ctx: Ctx, text: string): boolean {
+  if (ctx.verdicts.length === 0 || ctx.did.length > 0 || ctx.drafted) return false;
+  const states = [...new Set(ctx.verdicts.map((v) => v.state))];
+  if (states.length === 1 && ctx.state && states[0] !== ctx.state && !text.includes(stateName(states[0]))) return true;
+  const turns = ctx.said.split("\n"), check = nameCheck();
+  if (isForeign(ctx.said) || plantsIn(turns.at(-1) ?? "", check).length > 0 || !sentences(text).some((l) => LEANS.test(straight(l)))) return false;
+  const known = verdictsOf([...turns.flatMap((t) => plantsIn(t, check)), ...plantsIn(ctx.page, check), ...ctx.earlier, ...ctx.list.flatMap((i) => [i.name, i.was ?? i.name])], states[0]).flatMap((v) => [v.usda_symbol, ...(v.candidates ?? []).map((c) => c.symbol)]);
+  return known.length > 0 && ctx.verdicts.every((v) => !v.usda_symbol || !known.includes(v.usda_symbol));
+}
+/** Asked if a plant is OK along with something else, and only the something else was looked up. */
+const ASKS_OK = /\b(?:can|could|should|is|are|am)\b.*\b(?:plant|buy|sell|ban\w*|legal|illegal|listed|allowed|invasive|ok|okay)\b/i;
+const alsoAsked = (ctx: Ctx): string[] => (ASKS_OK.test(ctx.said.split("\n").at(-1) ?? "") ? notAnswered(ctx).filter(isFlagged).slice(0, 2).map(sentenceFor).filter((l) => !ctx.says.includes(l)) : []);
 /** The code's own plain answer when the AI's words didn't hold up, or the checked words plus the lines that must never be left out. */
 function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
   // "That one's outside my garden" doesn't belong next to an answer.
@@ -144,6 +159,7 @@ function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
   const skipped = [...(ctx.verdicts.some((v) => v.rung === "NL") || (facts && !busy) ? notAnswered(ctx).slice(0, 2) : []), ...owed(ctx, r.text)];
   let unasked = [...new Set(skipped.map(sentenceFor))];
   if (!r.text || (bad.length > 0 && (r.claims === 0 || !facts))) return { text: firstWords([...unasked, ...ctx.says]), codes: r.dropped };
+  if (strayed(ctx, r.text)) return { text: firstWords([...unasked, ...ctx.says]), codes: r.dropped };
   // Swaps were asked for, and none of them is left in the words.
   if (bad.length > 0 && ctx.blocks.some((b) => b.kind === "swaps" || b.kind === "natives") && !ctx.swaps.some((s) => s.picks.some((p) => r.text.toLowerCase().includes(p.common.toLowerCase())))) return { text: firstWords([...unasked, ...ctx.says]), codes: r.dropped };
   const said = sentences(r.text);
@@ -152,9 +168,10 @@ function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
   // Listed plants the AI's words walked past.
   const flagged = ctx.verdicts.filter(isFlagged);
   const inLine = (v: Verdict, l: string) => [v.common_name, v.name, v.input_text].some((n) => n && l.toLowerCase().includes(n.toLowerCase()));
-  const named = (v: Verdict) => inLine(v, r.text);
-  const walked = flagged.length > 0 && ctx.verdicts.length > 1 && !EVERY.test(r.text) && !said.some((l) => COUNTED.test(l) && !NOT_THERE.test(l)) && flagged.some((v) => !named(v));
-  const passed = walked || flagged.length > 0 && ctx.verdicts.length > 1 && !EVERY.test(r.text) && (bad.length > 0 ? flagged.some((v) => !named(v)) : !flagged.some(named) && !/\b(?:on|banned|listed)\b/i.test(said.filter((l) => !NOT_THERE.test(l)).join(" ").replace(/\b(?:No|Every|Listed ones)\b[^.]*I know[^.]*\./g, "")));
+  const results = said.filter(tells), told = results.join(" ");
+  const named = (v: Verdict) => results.some((l) => inLine(v, l));
+  const walked = flagged.length > 0 && ctx.verdicts.length > 1 && !EVERY.test(told) && !results.some((l) => COUNTED.test(l) && !NOT_THERE.test(l)) && flagged.some((v) => !named(v));
+  const passed = walked || flagged.length > 0 && ctx.verdicts.length > 1 && !EVERY.test(told) && (bad.length > 0 ? flagged.some((v) => !named(v)) : !flagged.some(named) && !/\b(?:on|banned|listed)\b/i.test(said.filter((l) => !NOT_THERE.test(l)).join(" ").replace(/\b(?:No|Every|Listed ones)\b[^.]*I know[^.]*\./g, "")));
   // What I know about a loose name, and that I only have the federal list, are part of the answer too.
   const more = ctx.says.filter((l) => !have.has(l.toLowerCase()) && ((bad.length > 0 && /^(?:No|Every|Listed ones) .*I know/.test(l)) || (bad.length > 0 && !UNSURE_SAID.test(r.text) && /^I can't tell\b|\bso I can't tell\.$/.test(l)) || (/the only one I have for/.test(l) && !/federal/i.test(r.text))));
   // "That only means I didn't find it" goes right after a line that says so, or brings its own.
@@ -204,7 +221,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   const start = () => newCtx({
     state: here.length === 1 ? here[0] : req.state || page.state,
     allowed: [...(req.state ? [req.state] : []), ...(page.state ? [page.state] : []), ...spoken.flatMap((t) => statesIn(t, check))],
-    said: spoken.join("\n"), earlier: req.list.length ? [] : listBefore(spoken.slice(0, -1)), page: page.words,
+    said: spoken.join("\n"), askedSeen: past.at(-1)?.role === "me" && /for sale, or growing somewhere\?|how you saw it/.test(past.at(-1)!.text), earlier: req.list.length ? [] : listBefore(spoken.slice(0, -1)), page: page.words,
     list: req.list.length ? req.list : page.list, listState: req.list.length ? req.listState : page.state,
   });
   const byRules = (code?: Code) => {
@@ -246,7 +263,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
         return { type: "tool_result", tool_use_id: c.id, content: JSON.stringify(r.data), ...(r.ok ? {} : { is_error: true }) };
       });
       // Nothing left for the AI to write: my own fixed lines are the answer. This also means it can't be used to chat about anything else.
-      if (ctx.says.length > 0 && ctx.verdicts.length === 0 && ctx.groups.length === 0 && !ctx.listChanged) return finish(ctx, firstWords(ctx.says), "ai");
+      if (ctx.says.length > 0 && ctx.verdicts.length === 0 && ctx.groups.length === 0 && !ctx.listChanged) return finish(ctx, firstWords([...alsoAsked(ctx), ...ctx.says]), "ai");
       base.messages = [...base.messages, { role: "assistant", content: res.content }, { role: "user", content: results }];
     }
     // No tool was used, so there is nothing to check the words against.

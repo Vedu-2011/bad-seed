@@ -5,7 +5,8 @@ import { isFlagged, nameCheck, picksFor, swapPicks, verdictOf } from "./facts";
 import type { Topic } from "./info";
 import { stateName } from "@/lib/states";
 import { isForeign, looseStates, onlyAState, plantsIn, statesIn, whereTo } from "./read";
-import { GROWING, runTool, SELLING, WANTS_SWAP, type Ctx } from "./tools";
+import { saysWhere } from "./seen";
+import { runTool, WANTS_SWAP, type Ctx } from "./tools";
 import type { Page } from "./answer";
 import type { Turn } from "./types";
 
@@ -184,7 +185,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   const topic = (t: Topic) => runTool(ctx, "site_info", { topic: t });
 
   if (called) return void runTool(ctx, "check_plants", { names: plants, state });
-  if (!known && /\bmulch\b|\bhome depot\b|\blowe'?s\b|\bcoupon/.test(m)) return void topic("prices_and_shops");
+  if (!known && !ctx.askedSeen && /\bmulch\b|\bhome depot\b|\blowe'?s\b|\bcoupon/.test(m)) return void topic("prices_and_shops");
   if (!known && /\b(?:find|have|know|has) my plant\b/.test(m)) return void topic("which_plant");
   if (message.includes("\n") && listItems(lines, 3, check).length > 1) return void list({ add: plants });
   // "Put red maple back on my list"
@@ -205,7 +206,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   const shorter = /\b(?:shorter|shorten|simpler|too long)\b/.test(m), nicer = /\b(?:nicer|kinder|friendl\w+|polite\w*|softer|less (?:harsh|mean|rude))\b/.test(m);
   if (wrote && !plants.length && (shorter || nicer) && about.length) {
     const nth = nthPlant(wrote.text, choices);
-    if (/\breport\b/i.test(wrote.text)) return void runTool(ctx, "write_report", { plant: (nth.length ? nth : about)[0], state, details: "", seen: GROWING.test(wrote.text.toLowerCase()) && !SELLING.test(wrote.text.toLowerCase()) ? "growing" : "for_sale", short: true });
+    if (/\breport\b/i.test(wrote.text)) return void runTool(ctx, "write_report", { plant: (nth.length ? nth : about)[0], state, details: "", seen: "", short: true });
     return void runTool(ctx, "write_note", { kind: /\bneighbou?r/i.test(wrote.text) ? "neighbor" : "nursery", plants: nth.length ? nth : about, state, short: shorter, friendly: nicer });
   }
   if (!known && /\b(?:leaf|leaves|petals?|stems?|thorns?|berries)\b/.test(m) && !/\b(?:swap|instead|native)/.test(m)) return void topic("identify");
@@ -213,7 +214,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   if (/\bone (?:sentence|line)\b|\bfor (?:the|my) (?:kids?|children|students?|class)\b/.test(m) && about.length) return void runTool(ctx, "write_note", { kind: "sentence", plants: about, state, short: true });
   const story = [m, ...spoken].join(" ").toLowerCase();
   const WHO = /\bwho (?:do|should|can|would) i (?:tell|call|contact|report|talk|email)\b/;
-  if ((/\breport\b/.test(m) && !/\breport card\b/.test(m)) || WHO.test(m) || (/\bwrite it\b/.test(m) && WHO.test(story))) return void (about.length ? runTool(ctx, "write_report", { plant: about[0], state, details: "", seen: GROWING.test(story) && !SELLING.test(story) ? "growing" : "for_sale" }) : topic("which_plant"));
+  if ((ctx.askedSeen && !plants.length && !/\?/.test(m) && saysWhere(m)) || (/\breport\b/.test(m) && !/\breport card\b/.test(m)) || WHO.test(m) || (/\bwrite it\b/.test(m) && WHO.test(story))) return void (about.length ? runTool(ctx, "write_report", { plant: about[0], state, details: "", seen: "" }) : topic("which_plant"));
   if (/\b(?:write|note|letter|email|message|draft)\b|\btell (?:them|him|her|my neighbou?r|the (?:shop|store|nursery))\b(?! apart| from)/.test(m) && !/\bmessage me\b/.test(m)) {
     return void (about.length ? runTool(ctx, "write_note", { kind, plants: about, state, short: /\bshort/.test(m), friendly: nicer || /\bnice\b/.test(m) }) : topic("which_plant"));
   }
