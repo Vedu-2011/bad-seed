@@ -47,5 +47,7 @@ A one-time test of plant-name readers on real shop titles nobody has used before
 - `names.mjs`: turns a scientific name into the USDA accepted name and marks an answer · `key.mjs`: the key rule · `pool.mjs`: the unused titles
 - `draw.mjs`: the draw · `count-pool.mjs`: counts before the draw · `check-key-rule.mjs`: the test on my old 100
 - `ask-claude.mjs`: plain Claude Opus 5.6, one request per title with one plain question, medium effort. The prompt was pushed before the first request
+- `score.mjs`: runs and marks a reader · `baselines.mjs`: the baselines and the live reader, once · `speed.mjs`: how long the reader takes
+- `exact_same_names.py` and `page-asks.mjs`: from my last shop-title test, unchanged. The first is exact matching on the app's names, the second sees when the paste box asks or splits
 - `check-overlap.mjs`: proves no sealed title was used before
 - `check-push.mjs`: looks for shop names, links and titles in what I'm about to push · `fresh-200.test.mjs`: `node --test scripts/benchmark/fresh-200/*.test.mjs`

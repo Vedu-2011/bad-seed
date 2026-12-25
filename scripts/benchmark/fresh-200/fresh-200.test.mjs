@@ -4,6 +4,7 @@ import { PROMPT, body, readReply } from "./ask-claude.mjs";
 import { groupMaker, keyMaker } from "./key.mjs";
 import { SEED, rowHash, takeTurns } from "./draw.mjs";
 import { loadNames, mark, normal } from "./names.mjs";
+import { byShop, table, wilson } from "./score.mjs";
 import { PhraseFinder, plain } from "./pool.mjs";
 
 const names = loadNames(), { keyFor } = keyMaker(names), groupOf = groupMaker(names);
@@ -73,4 +74,18 @@ test("plain Claude sees the question and the title, nothing else, and can say it
   assert.deepEqual(body("Red maple").messages, [{ role: "user", content: `${PROMPT}\n\nTitle: Red maple` }]);
   for (const no of ["can't tell", "Can\u2019t tell.", "I can't tell", "cannot tell", ""]) assert.equal(readReply(no), null);
   assert.equal(readReply(" Acer rubrum "), "Acer rubrum");
+});
+
+test("every row adds up, and a genus or an unknown name is counted on its own", () => {
+  const rows = [["Acer rubrum", "listed"], ["Acer rubrum", "listed"], ["Acer rubrum", "not_listed"], ["Acer rubrum", "not_listed"], [null, "goods"]].map(([key, group], i) => ({ key, group, shop: `s${i % 2}` }));
+  const { marks, result } = table(rows, ["Acer rubrum", "Acer", "Madeupus plantus", null, null], names);
+  assert.deepEqual(marks, ["right", "wrong", "wrong", "cant_tell", "cant_tell"]);
+  assert.deepEqual(result.plants.of_wrong, { genus_only: 1, not_in_the_usda_list: 1 });
+  assert.equal(result.goods.cant_tell, 1);
+  assert.throws(() => table(rows, ["Acer rubrum"], names));
+});
+
+test("the Wilson range matches the worked example, and one shop gives no spread", () => {
+  assert.deepEqual(wilson(50, 100), [0.4038, 0.5962]);
+  assert.deepEqual(byShop([{ shop: "a", hit: true }, { shop: "a", hit: false }]), [0.5, 0.5]);
 });
