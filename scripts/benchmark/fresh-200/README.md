@@ -37,7 +37,7 @@ A one-time test of plant-name readers on real shop titles nobody has used before
 - Each reader sees the title only and runs once.
 
 ## Scoring the finished reader
-Run once, from this folder's repo, after the reader is finished and committed:
+Run once, from this folder's repo, after the reader is finished and committed (its checkout needs `npm ci` first):
 ```bash
 node scripts/benchmark/fresh-200/score_after.mjs --reader READER_CHECKOUT --check   # every check, and a trial on dev.csv
 node scripts/benchmark/fresh-200/score_after.mjs --reader READER_CHECKOUT           # the one run

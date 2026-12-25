@@ -84,7 +84,7 @@ export async function runReader([command, ...args], titles, cwd) {
     if (code === 0 && lines.length === titles.length) return lines.map((l) => JSON.parse(l));
     why = `exit ${code}, ${lines.length} answers`;
   }
-  throw new Error(`${path.basename(args.find((a) => /\.(mjs|py)$/.test(a)) ?? command)} gave no usable answers: ${why}`);
+  throw new Error(`${path.basename(args.find((a) => /\.(mjs|py)$/.test(a)) ?? command)} gave no usable answers: ${why}. If this checkout has no node_modules, run npm ci there first`);
 }
 export function namesFrom(lines, titles) {
   if (lines.some((l, i) => l.input !== titles[i] || !(l.accepted_name === null || typeof l.accepted_name === "string"))) throw new Error("A reader's answers don't line up with the titles");
