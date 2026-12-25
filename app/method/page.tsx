@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/site";
 import { loadBundle } from "@/lib/data";
 import { countStates, offeredStates, stateName } from "@/lib/states";
 import fs from "node:fs";
@@ -51,7 +52,11 @@ function aiEffect(rules: Score, ai: Score) {
   return { right, wrong, words: right === 0 && wrong === 0 ? "No change." : `${right} more right, ${wrong} more wrong.` };
 }
 
-export const metadata = { title: "How Bad Seed decides" };
+export const metadata = pageMeta({
+  path: "/method",
+  title: "How Bad Seed decides",
+  description: "Where the plant lists come from, how a name is matched, how often the check was right in my tests, and what it can miss.",
+});
 
 export default function Method() {
   const b = loadBundle();

@@ -1,15 +1,16 @@
-import type { Metadata } from "next";
 import { preload } from "react-dom";
 import { CheckForm } from "@/components/design/Hero";
 import { OwnListLink, SampleLink } from "@/components/design/CheckActions";
 import { SAMPLE_PRICE } from "@/lib/demo-shop";
+import { pageMeta } from "@/lib/site";
 import { SAMPLE_GARDEN, homeData, resultHref } from "./home-data";
 import "./home.css";
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
+  path: "/",
   title: "Bad Seed — catch the bad plant before you buy it",
   description: "Paste your plant list, or open a shop's plant page, and see which ones are on your state's noxious or invasive lists.",
-};
+});
 
 const Arrow = () => <span aria-hidden="true">→</span>;
 
@@ -127,7 +128,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="hm-foot"><div className="hm-w">Bad Seed · built by Vedhanth for CrackleHacks · <a href="/method">Method</a> · <a href="/method#sources">Sources</a> · <a href="/audit">Shop audit</a></div></footer>
+      <footer className="hm-foot"><div className="hm-w">Bad Seed · built by Vedhanth for CrackleHacks · <a href="/method">Method</a> · <a href="/method#sources">Sources</a> · <a href="/audit">Shop audit</a> · <a href="/privacy">Privacy</a></div></footer>
     </div>
   );
 }

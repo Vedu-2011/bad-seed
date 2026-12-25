@@ -23,7 +23,7 @@ export function SiteFrame({ checked, isSample, children }: { checked: string; is
       {banner}
       <main>{children}</main>
       <footer className="foot">
-        <p>Lists checked: {isSample ? "SAMPLE data" : checked}. <a href="/method#sources">Sources</a></p>
+        <p>Lists checked: {isSample ? "SAMPLE data" : checked}. <a href="/method#sources">Sources</a> · <a href="/privacy">Privacy</a></p>
         <p>Not legal advice. Check with your state agriculture office before you buy or sell.</p>
       </footer>
     </>

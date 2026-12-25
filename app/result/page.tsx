@@ -1,10 +1,11 @@
+import { pageMeta } from "@/lib/site";
 import Link from "next/link";
 import { loadStates } from "@/lib/data";
 import { checkList } from "@/lib/check";
-import { replaceItem } from "@/lib/clean";
+import { replacerFor } from "@/lib/clean";
 import { loadIndex } from "@/lib/data";
 import { nameCheckFor } from "@/lib/match";
-import { pastedLines } from "@/lib/typed";
+import { pastedLines, readableList } from "@/lib/typed";
 import { pickerStates, stateName } from "@/lib/states";
 import { VerdictCard } from "@/components/verdict/VerdictCard";
 import { FixMyCart } from "@/components/actions/FixMyCart";
@@ -13,22 +14,28 @@ import { PreloadFonts } from "@/components/design/PreloadFonts";
 import { PageHead } from "@/components/design/Page";
 import s from "@/components/verdict/verdict.module.css";
 
-export const metadata = { title: "Your plant check — Bad Seed" };
+// The list is in the address, so a shared link should not end up in a search engine.
+export const metadata = {
+  ...pageMeta({ path: "/result", title: "Your plant check — Bad Seed", description: "A pasted plant list, up to 50 plants at a time, checked against one state's noxious and invasive lists, with the source for every match." }),
+  robots: { index: false },
+};
 
 export default async function Result({ searchParams }: { searchParams: Promise<{ state?: string; list?: string; pasted?: string }> }) {
   const sp = await searchParams;
-  const list = typeof sp.list === "string" ? sp.list : "";
+  const sent = typeof sp.list === "string" ? sp.list : "";
+  const { list, pasted: cut } = readableList(sent);
   // One name check for the whole request: the retry links below reuse the answers the list check already found.
   const nameCheck = nameCheckFor(loadIndex());
   const r = checkList(list, typeof sp.state === "string" ? sp.state : undefined, nameCheck);
   // Set when the list was too long to send whole and only its start arrived.
-  const pasted = pastedLines(sp.pasted, list.split("\n").length);
+  const pasted = pastedLines(sp.pasted, sent.split("\n").length) ?? cut;
   const name = r.invalid ? "" : stateName(r.state);
   // Every state + DC, so a shopper can always recover from a bad link; states with no lists of their own are labelled.
   const states = Object.fromEntries(pickerStates(loadStates()));
+  const replace = replacerFor(list, nameCheck);
   /** The same check, with item number `at` swapped for another name. */
   const recheckFor = (at: number) => (replacement: string) => {
-    return `/result?${new URLSearchParams({ state: r.state, list: replaceItem(list, at, replacement, nameCheck), ...(pasted ? { pasted: String(pasted) } : {}) }).toString()}`;
+    return `/result?${new URLSearchParams({ state: r.state, list: replace(at, replacement), ...(pasted ? { pasted: String(pasted) } : {}) }).toString()}`;
   };
   return (
     <>

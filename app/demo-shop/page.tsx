@@ -1,8 +1,13 @@
+import { pageMeta } from "@/lib/site";
 import { DEMO_PLANTS, SAMPLE_PRICE } from "@/lib/demo-shop";
 import { PageHead } from "@/components/design/Page";
 import css from "./shop.module.css";
 
-export const metadata = { title: "Demo Garden Shop — not a real store" };
+export const metadata = pageMeta({
+  path: "/demo-shop",
+  title: "Demo Garden Shop — not a real store",
+  description: "A made-up plant shop with sample prices. Open a plant to see the Bad Seed card work.",
+});
 
 /* Plain links on purpose: the extension script only runs on a full page load. */
 export default function DemoShop() {

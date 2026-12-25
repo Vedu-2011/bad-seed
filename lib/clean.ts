@@ -307,10 +307,20 @@ const SHOP_BITS = NOISE.slice(0, 7); // price, size, #N, pack of N, pots, N-pack
 const shopBits = (line: string): string[] => SHOP_BITS.flatMap((re) => line.match(re) ?? []).map((x) => x.trim()).filter(Boolean);
 
 export function replaceItem(text: string, at: number, replacement: string, check?: NameCheck): string {
-  let n = 0;
-  return text.split(/\r?\n/).map((line) => {
-    const parts = itemsOfLine(line, check);
-    const places = parts.map((p) => (itemName(p, check).length > 0 ? n++ : -1));
+  return replacerFor(text, check)(at, replacement);
+}
+
+/** replaceItem for many swaps of one paste. The paste is read once, on the first swap, not again for every link on the page. */
+export function replacerFor(text: string, check?: NameCheck): (at: number, replacement: string) => string {
+  let read: { line: string; parts: string[]; places: number[] }[] | undefined;
+  const readAll = () => {
+    let n = 0;
+    return text.split(/\r?\n/).map((line) => {
+      const parts = itemsOfLine(line, check);
+      return { line, parts, places: parts.map((p) => (itemName(p, check).length > 0 ? n++ : -1)) };
+    });
+  };
+  return (at, replacement) => (read ??= readAll()).map(({ line, parts, places }) => {
     if (!places.includes(at)) return line;
     if (parts.length === 1) return replacement;
     // Each item of the line goes on its own line, so the items around the one replaced keep their answers (codex review 050 round 6).

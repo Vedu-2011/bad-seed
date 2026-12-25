@@ -1,0 +1,75 @@
+// /privacy has to stay true. These tests fail when the code starts to store, send or read something the page doesn't mention.
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import Home from "@/app/page";
+import Privacy from "@/app/privacy/page";
+import { SiteFrame } from "@/components/design/SiteFrame";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/method" }));
+
+const words = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+const page = renderToStaticMarkup(createElement(Privacy));
+const said = words(page);
+const footerOf = (html: string) => html.slice(html.lastIndexOf("<footer"));
+
+const filesIn = (dir: string): string[] => readdirSync(dir).flatMap((f) => {
+  const path = join(dir, f);
+  return statSync(path).isDirectory() ? filesIn(path) : /\.(tsx?|js)$/.test(f) ? [path] : [];
+});
+const code = ["app", "components", "lib", "extension/src", "public/design"].flatMap(filesIn).filter((f) => f !== "app/privacy/page.tsx");
+/** Every "file: what it calls" in the shipped code that matches. */
+const uses = (re: RegExp) => [...new Set(code.flatMap((f) => (readFileSync(f, "utf8").match(re) ?? []).map((m) => `${f}: ${m}`)))].sort();
+
+describe("the privacy page is one tap from every page", () => {
+  it("home footer", () => expect(footerOf(renderToStaticMarkup(createElement(Home)))).toContain('<a href="/privacy">Privacy</a>'));
+  it("the footer every other page shares", () => {
+    const frame = renderToStaticMarkup(createElement(SiteFrame, { checked: "today", isSample: false, children: null }));
+    expect(footerOf(frame)).toContain('<a href="/privacy">Privacy</a>');
+  });
+});
+
+describe("what the page says is what the code does", () => {
+  it("no cookies, no long-term storage, no trackers", () => {
+    expect(uses(/document\.cookie|\bcookies\(|localStorage|indexedDB|sendBeacon|XMLHttpRequest|WebSocket|EventSource|google-analytics|gtag\(|@vercel\/(?:analytics|speed-insights)/g)).toEqual([]);
+  });
+  it("nothing saved in the browser: the only code that would is the old opening animation, which no page loads", () => {
+    const old = ["components/motion/HomeMotion.tsx", "lib/motion/home.ts"];
+    expect(uses(/sessionStorage\.setItem/g).map((u) => u.split(": ")[0])).toEqual(old);
+    expect(uses(/(?:from |import\()"[^"]*motion\/(?:HomeMotion|home)"/g).filter((u) => !old.includes(u.split(": ")[0]))).toEqual([]);
+    expect(said).toContain("doesn't use cookies, and it doesn't save anything in your browser");
+  });
+  it("one request from the page's own code: an empty one that wakes my server", () => {
+    expect(uses(/\bfetch\([^)]*/g)).toEqual(['components/design/Hero.tsx: fetch("/result", { priority: "low" }']);
+  });
+  it("the clipboard is only written, and nothing takes a file, a photo or a place", () => {
+    expect(uses(/clipboard\.\w+/g).every((u) => u.endsWith("clipboard.writeText"))).toBe(true);
+    expect(uses(/type="file"|getUserMedia|geolocation|\.readText\(|FileReader/g)).toEqual([]);
+  });
+  it("no log lines, so a list can't end up in one", () => expect(uses(/console\.\w+\(/g)).toEqual([]));
+  it("the extension asks for three permissions, saves only the state, and has no way to reach a site", () => {
+    const manifest = JSON.parse(readFileSync("extension/manifest.json", "utf8"));
+    expect(manifest.permissions).toEqual(["storage", "activeTab", "scripting"]);
+    for (const key of ["host_permissions", "content_scripts", "background", "optional_permissions", "externally_connectable"]) expect(manifest).not.toHaveProperty(key);
+    expect(uses(/storage\.local\.set\([^)]*|store\.set\([^)]*/g).map((u) => u.replace(/^.*?: /, ""))).toEqual(expect.arrayContaining(["storage.local.set({ state: select.value }"]));
+    expect(uses(/(?:storage\.local|store)\.set\((?!\{ state\b)[^)]*/g)).toEqual([]);
+    expect(said).toContain("It saves one thing in Chrome on your computer: the state you picked.");
+  });
+  it("the card is on the shop's page, so the page never says the shop can't read it", () => {
+    expect(said).toContain("a shop that tried hard could work out what it says, including your state");
+    expect(said).not.toMatch(/shop[^.]*(?:can't|cannot|can not) (?:read|see|know)/i);
+  });
+});
+
+describe("the page itself", () => {
+  it("says the list travels in the address, who hosts the site, and how to ask", () => {
+    for (const line of ["put in the address of the answer page", "stays in your browser history", "Vercel gets your IP address", "Last updated"]) expect(said).toContain(line);
+    expect(page).toContain('href="https://github.com/Vedu-2011/bad-seed/issues"');
+  });
+  it("makes no promise nobody can keep, and gives no private contact", () => {
+    expect(said).not.toMatch(/unhackable|100%|bank-grade|military|GDPR|CCPA|COPPA|HIPAA|complian|lawyer|\bwe\b|\bour\b/i);
+    expect(page).not.toMatch(/mailto:|[\w.]+@[\w.]+\.\w+/);
+  });
+});

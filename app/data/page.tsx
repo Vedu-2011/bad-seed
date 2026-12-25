@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/site";
 import { formatAsOf } from "@/lib/copy";
 import raw from "@/data/research/stats.json";
 import recheck from "@/data/research/recheck.json";
@@ -6,7 +7,11 @@ import { EVIDENCE_WORDS, liveSentence, recheckSentence, recheckTotal, SPECIAL_RU
 import { PageHead, Section } from "@/components/design/Page";
 import s from "./data.module.css";
 
-export const metadata = { title: "Plant listing data — Bad Seed", description: "Online listings for plants on official weed and quarantine lists in Minnesota, California, Oregon and Washington, as a file you can download." };
+export const metadata = pageMeta({
+  path: "/data",
+  title: "Plant listing data — Bad Seed",
+  description: "Online listings for plants on official weed and quarantine lists in Minnesota, California, Oregon and Washington, as a file you can download.",
+});
 
 const ISSUES_URL = "https://github.com/Vedu-2011/bad-seed/issues";
 const stats = raw as unknown as Stats;
