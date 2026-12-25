@@ -19,6 +19,9 @@ const rungOf = (symbol: string, state: string): string => {
 };
 
 // A shared name used to offer the same 4 plants in every state, so the one a state lists could be left out (release check, Dec 23).
+/** Lets the test worker answer vitest between names, so a long check isn't taken for a hang. */
+const breathe = () => new Promise<void>((done) => setImmediate(done));
+
 describe("a name several plants share offers the plants this state lists first", () => {
   it.each([
     ["Spurge", "UT", "Euphorbia myrsinites: banned from sale in Utah"],
@@ -57,12 +60,13 @@ describe("a name several plants share offers the plants this state lists first",
     expect(answer("Spurge", "UT").reason).not.toMatch(/more plants? with that name/);
   });
 
-  it("in every state, no name hides a plant that state lists while it shows one it doesn't", () => {
+  it("in every state, no name hides a plant that state lists while it shows one it doesn't", async () => {
     const hidden: string[] = [];
     for (const [key, hits] of index.byKey) {
       if (hits.length < 2) continue;
       const m = matchName(key, index);
       if (m.usda_symbol || !m.candidates?.length) continue;
+      await breathe();
       for (const state of states) {
         const v = verdictFromMatch(m, state, bundle, index);
         const shown = v.candidates ?? [];
@@ -179,7 +183,7 @@ describe("a shared name also offers same-genus plants whose name ends with it", 
   });
 
   // Review, Dec 24: a whole-genus row ("Tamarix") came in through a list's description of it and said Georgia lists the genus. It doesn't.
-  it("never adds a whole genus, and never adds a plant this state doesn't list", () => {
+  it("never adds a whole genus, and never adds a plant this state doesn't list", async () => {
     expect(answer("Tamarisk", "GA").reason).not.toContain("Tamarix:");
     expect((answer("Tamarisk", "GA").candidates ?? []).map((c) => c.name)).toContain("Tamarix gallica");
     expect(answer("Johnsongrass", "NC").reason).not.toContain("Sorghum:");
@@ -190,6 +194,7 @@ describe("a shared name also offers same-genus plants whose name ends with it", 
       if (hits.length < 2) continue;
       const m = matchName(key, index);
       if (m.usda_symbol || !m.candidates?.length) continue;
+      await breathe();
       for (const state of states) for (const c of answer(key, state).candidates ?? []) {
         if (m.candidates.includes(c.symbol)) continue;
         if (!c.name.includes(" ") || c.words.includes("not on any list")) bad.push(`${key} ${state}: ${c.name}: ${c.words}`);
@@ -198,7 +203,7 @@ describe("a shared name also offers same-genus plants whose name ends with it", 
     expect(bad.slice(0, 10)).toEqual([]);
   }, 120_000);
 
-  it("for every shared name and state, no listed same-genus plant with that name is left out without saying so", () => {
+  it("for every shared name and state, no listed same-genus plant with that name is left out without saying so", async () => {
     const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
     const genus = (name: string) => name.split(" ")[0];
     const taxa = [...index.bySymbol.values()];
@@ -207,6 +212,7 @@ describe("a shared name also offers same-genus plants whose name ends with it", 
       if (hits.length < 2) continue;
       const m = matchName(key, index);
       if (m.usda_symbol || !m.candidates?.length) continue;
+      await breathe();
       const genera = new Set(m.candidates.map((s) => genus(index.bySymbol.get(s)!.accepted_name)));
       // Species and below only: a whole genus is never added (see the next test).
       const kin = taxa.filter((t) => t.accepted_name.includes(" ") && genera.has(genus(t.accepted_name)) && t.common_names.some((c) => norm(c).endsWith(` ${key}`)));
