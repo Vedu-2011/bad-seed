@@ -5,7 +5,7 @@
 Only the picture before CUT (v3's second keyframe, 8.33 s) is made again. From CUT on, the picture is v3's own stream,
 copied, and so is the whole sound track, so his voice, the music and the caption times cannot change.
 Needs clips/s1-home-v4.mp4 (BASE=https://bad-seed.vercel.app TAG=-v4 node video/record.mjs s1-home), clips/s2-flag-v3.mp4
-and the caption pictures v3 was made with (tmp-compose/caps).
+and open-v4/, a copy of the caption pictures v3 was made with (compose.py empties its own folder on every run).
 
   0.0 - 3.6   the home page
   3.6 - 6.0   the demo shop clip from 1.2 s (the click, then the flag card)
@@ -53,9 +53,9 @@ def keyframes(video: Path) -> list[int]:
 def opening(srt: Path, dst: Path) -> None:
     caps = [c for c in caption_times(srt)[:3]]
     ox = ["-i", DATA / "clips/s1-home-v4.mp4", "-i", DATA / "clips/s2-flag-v3.mp4",
-          "-loop", "1", "-framerate", FPS, "-i", DATA / "tmp-compose/caps/panel-457.png"]
+          "-loop", "1", "-framerate", FPS, "-i", DATA / "open-v4/panel-457.png"]
     for i in range(len(caps)):
-        ox += ["-loop", "1", "-framerate", FPS, "-i", DATA / f"tmp-compose/caps/c{i + 1:02d}.png"]
+        ox += ["-loop", "1", "-framerate", FPS, "-i", DATA / f"open-v4/c{i + 1:02d}.png"]
     end = CUT_FRAME / FPS
     g = [f"[0:v]{NORM},trim=end={HOME_END},setpts=PTS-STARTPTS[h]",
          f"[1:v]{NORM},split[x][y]",

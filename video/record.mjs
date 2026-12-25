@@ -206,7 +206,7 @@ const SCENES = {
     await page.addInitScript(CURSOR_JS);
     await page.goto(BASE + "/", { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
-    await page.evaluate(() => scrollTo(0, 22));   // puts the whole yellow button behind the caption box
+    await page.evaluate(() => scrollTo(0, 17));   // puts the whole yellow button behind the caption box
     await wait(2000);
     const r = new Recorder(page, "s1-home");
     r.pos = { x: 720, y: 560 };
@@ -214,7 +214,7 @@ const SCENES = {
     await wait(300);
     await r.start();
     await r.until(1.1);
-    await r.moveTo(1180, 362, 1300);   // the tail of the red flag's words
+    await r.moveTo(1205, 393, 1300);   // under the red flag, in the empty part of the card, so no word is covered
     await r.stop(HOME_LEN);
     await page.close();
   },
