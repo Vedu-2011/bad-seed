@@ -914,7 +914,7 @@ export function ownSentence(ctx: Ctx, extra: string): string {
 }
 /** Somebody else said it, so it isn't theirs to add unless they ask me to. */
 const HEARSAY = /\b(?:told|tells|says|said|thinks?|thought|heard|claim(?:s|ed)|swears?|swore|reckons?|insists?|insisted|according to|apparently|supposedly|read (?:that|online|somewhere))\b/i;
-const TOLD_TO_ADD = /\b(?:add|mention|include|put in|say|tell (?:them|him|her|my))\b/i;
+const TOLD_TO_ADD = /\b(?:add|mention|include|put in|say|that says|saying|tell (?:them|him|her|my))\b/i;
 /** "Don't say I'd help" */
 const LEAVE_OUT = /\b(?:(?:do not|don'?t|never)(?! (?:forget|hesitate)\b)|without|no need to|rather not|instead of)\b[^,;]{0,20}\b(?:say\w*|add\w*|mention\w*|tell\w*|put\w*|includ\w*|writ\w*|offer\w*)\b/i;
 /** What comes after "add that" or "tell her". The rest of what they said is for me, not for the reader. */
@@ -1044,7 +1044,7 @@ function noteTool(ctx: Ctx, input: { kind: NoteKind; plants: string[]; state: st
   if (!state) return askState(ctx);
   // A letter names the plants they named. "Write about those" can mean ones I listed, so then all of them stay.
   if (wanted.length > 1 && !isForeign(ctx.said) && !/\b(?:those|these|them|they|both|all|every|others?|rest|ones|list|listed|bad|plants)\b/i.test(ctx.said)) {
-    const theirs = wanted.filter((n) => namesIt(ctx, verdictsOf([n], state)[0]));
+    const theirs = wanted.filter((n) => normalizeKey(ctx.said).includes(normalizeKey(n)) || namesIt(ctx, verdictsOf([n], state)[0]));
     if (theirs.length) wanted = theirs;
   }
   const read = wanted.map((n) => meant(ctx, n, state));
