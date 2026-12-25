@@ -1,0 +1,77 @@
+/** Reads what a person typed: the state they name and the plants they name. Plain words, no AI. */
+import { STATE_NAMES } from "@/lib/states";
+import { listItems, normalizeKey, type NameCheck } from "@/lib/clean";
+import { allPlants, namesInSentence, singulars } from "@/lib/typed";
+
+/** Short names people type, and big cities that sit in only one state worth guessing. Portland and Springfield are left out on purpose. */
+const ALSO: Record<string, string> = {
+  calif: "CA", cali: "CA", "norcal": "CA", "socal": "CA", "bay area": "CA", "los angeles": "CA", "san diego": "CA", "san francisco": "CA", "san jose": "CA", sacramento: "CA", fremont: "CA",
+  "d.c.": "DC", dc: "DC", "washington dc": "DC", "washington d.c.": "DC", nyc: "NY", brooklyn: "NY", "long island": "NY", jersey: "NJ", philly: "PA", philadelphia: "PA", pittsburgh: "PA",
+  austin: "TX", houston: "TX", dallas: "TX", "san antonio": "TX", seattle: "WA", tacoma: "WA", spokane: "WA", eugene: "OR", chicago: "IL", boston: "MA", denver: "CO", phoenix: "AZ", tucson: "AZ",
+  "las vegas": "NV", miami: "FL", tampa: "FL", orlando: "FL", atlanta: "GA", charlotte: "NC", raleigh: "NC", nashville: "TN", memphis: "TN", detroit: "MI", minneapolis: "MN", milwaukee: "WI",
+  baltimore: "MD", "salt lake city": "UT", boise: "ID", honolulu: "HI", anchorage: "AK", "new orleans": "LA", cleveland: "OH", cincinnati: "OH", omaha: "NE", tulsa: "OK", albuquerque: "NM",
+  minn: "MN", wisc: "WI",
+};
+const NAMES: [string, string][] = [...Object.entries(STATE_NAMES).map(([c, n]): [string, string] => [n.toLowerCase(), c]), ...Object.entries(ALSO)]
+  .sort((a, b) => b[0].length - a[0].length);
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const NAME_RE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${NAMES.map(([n]) => esc(n)).join("|")})(?![\\p{L}\\p{N}])`, "giu");
+const CODE_OF = new Map(NAMES);
+/** Codes that are also everyday words, so they only count after "in" or a comma, or as the whole message. */
+const WORDY = new Set("AL CO DE HI ID IN LA MA ME MI MO MS MT OH OK OR PA".split(" "));
+
+/** Every state a message names, in order. A plant name that holds a state ("Oregon grape", "Virginia creeper") doesn't count. */
+export function statesIn(text: string, check?: NameCheck): string[] {
+  let left = text.replace(/david austin/gi, "_"); // the rose grower, not the city
+  if (check) {
+    for (const plant of namesInSentence(text, check)) {
+      if (plant.includes(" ") && !CODE_OF.has(plant.toLowerCase())) left = left.replace(new RegExp(esc(plant).replace(/ /g, "\\s+"), "gi"), (m) => "_".repeat(m.length));
+    }
+  }
+  const found: { at: number; code: string }[] = [];
+  left = left.replace(NAME_RE, (m, at: number) => { found.push({ at, code: CODE_OF.get(m.toLowerCase())! }); return "_".repeat(m.length); });
+  const shouting = left === left.toUpperCase() && left.trim().length > 3;
+  for (const m of left.matchAll(/(?<![\p{L}\p{N}'’])([A-Za-z]{2})(?![\p{L}\p{N}'’])/gu)) {
+    const code = m[1].toUpperCase();
+    if (!STATE_NAMES[code]) continue;
+    const before = left.slice(0, m.index);
+    const placed = /(?:\bin|,)\s*$/i.test(before);
+    const alone = left.replace(/[^A-Za-z]/g, "").length === 2;
+    const typedCaps = m[1] === code && !shouting;
+    if (alone || (placed && (typedCaps || !WORDY.has(code))) || (!WORDY.has(code) && typedCaps)) found.push({ at: m.index, code });
+  }
+  return [...new Set(found.sort((a, b) => a.at - b.at).map((f) => f.code))];
+}
+
+/** True when a message is only a state: the answer to "which state are you in?". */
+export function onlyAState(text: string): string | null {
+  const states = statesIn(text);
+  if (states.length !== 1) return null;
+  const rest = text.replace(NAME_RE, " ").replace(/\b(?:i'?m|im|i|am|live|we|are|in|from|its|it'?s|the|state|of|my|is|please|sorry|oh)\b/gi, " ").replace(/[^\p{L}]/gu, "");
+  return rest.length <= 2 ? states[0] : null;
+}
+
+/** Words in front of a plant that belong to the sentence, not the name. */
+const LEAD = /^(?:(?:and|or|also|maybe|some|a|an|the|my|our|plus|have|got|get|want|wanted|buy|buying|plant|planting|add|adding|thinking|about|of|with|like|is|are|can|i|im|i'm|to|then|remove|swap|check|do|does|what|whats|what's|take|out|put|in|few|couple|two|three|for|on|me|new|more|lots|neighbors?|neighbor's)\s+)+/i;
+/** The plants a message names. A pasted list gives every line; a sentence gives the names the data knows, longest first. */
+export function plantsIn(text: string, check: NameCheck): string[] {
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (lines.length > 1) return listItems(text, LIMIT_LINES, check).map((i) => i.text).filter((t) => !statesOnly(t));
+  const whole = allPlants(text, check);
+  if (whole.length > 0) return whole;
+  const found: string[] = [];
+  for (const part of text.split(/[,;:?!.()]+|\s+(?:and|or|vs|versus|to|with)\s+/i)) {
+    const names = namesInSentence(part, check);
+    if (names.length > 0) { found.push(...names); continue; }
+    const bare = part.trim().replace(LEAD, "").replace(/\s+(?:please|pls|too|instead|there|here|ok|okay|legal|illegal|banned|allowed)$/i, "").trim();
+    // "roses", "ivies": the plural of a name the data has.
+    const last = bare.split(/\s+/).slice(-2).join(" ");
+    const one = [bare, last].flatMap(singulars).find((s) => check.exact?.(s));
+    if (one) found.push(one);
+  }
+  const keys = found.map(normalizeKey);
+  return found.filter((f, i) => keys.indexOf(keys[i]) === i && !STATE_WORD.has(normalizeKey(f)));
+}
+const LIMIT_LINES = 51;
+const STATE_WORD = new Set(NAMES.map(([n]) => n));
+const statesOnly = (t: string) => STATE_WORD.has(t.trim().toLowerCase());

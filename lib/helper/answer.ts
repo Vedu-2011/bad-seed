@@ -1,0 +1,168 @@
+/** One question in, one checked answer out. The AI picks the steps and writes a line or two; code runs the steps, draws the cards and reads the line. */
+import type Anthropic from "@anthropic-ai/sdk";
+import { todayISO } from "@/lib/dates";
+import { STATE_NAMES, stateName } from "@/lib/states";
+import { listItems } from "@/lib/clean";
+import { AiOff, callAI, MODELS, type Client, type Code, type Gate, type Model, type Params } from "./ai";
+import { checkReply, sentences, type Reason } from "./check";
+import { chipOf, nameCheck } from "./facts";
+import { chatMessage, SYSTEM } from "./prompt";
+import { onlyAState, statesIn } from "./read";
+import { answerByRules } from "./rules";
+import { newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, runTool, TOOLS, YARD_LINE, type Ctx } from "./tools";
+import { LIMITS, type HelpReply, type HelpRequest, type ListItem, type Turn } from "./types";
+
+export interface Deps {
+  client: Client | null;
+  model: Model;
+  gate: Gate;
+  /** Set when this visitor can't use the AI now: over a limit, no key, no counter. */
+  off?: Code;
+  now?: () => number;
+  /** Gets reason codes only, never anyone's words. */
+  log?: (codes: string[]) => void;
+}
+const MAX_ROUNDS = 3;
+const MAX_MS = 25_000;
+
+const NOTICES: Record<Code, string> = {
+  visitor_day: "You've used today's AI questions, so my rules are answering now.",
+  too_fast: "That was quick, so my rules answered this one without the AI.",
+  site_day: "The AI has hit today's spending limit, so my rules are answering now.",
+  site_total: "The AI has hit its spending limit, so my rules are answering now.",
+  store: "The AI is off right now, so my rules are answering.",
+  no_key: "The AI is off right now, so my rules are answering.",
+  ai_down: "The AI isn't answering, so my rules took this one.",
+  ai_slow: "The AI was too slow, so my rules took this one.",
+  ai_stop: "The AI got stuck, so my rules took this one.",
+};
+
+interface Page { words: string; plant: string; state: string; list: ListItem[] }
+/** What page the person is on, read from its address alone. A made-up address gives nothing. */
+export function readPage(address: string): Page {
+  const none: Page = { words: "", plant: "", state: "", list: [] };
+  let url: URL;
+  try { url = new URL(address, "http://x"); } catch { return none; }
+  const symbol = /^\/plant\/([A-Za-z0-9]{2,12})\/?$/.exec(url.pathname)?.[1]?.toUpperCase();
+  const taxon = symbol ? plantBySymbol(symbol) : null;
+  if (taxon) return { ...none, plant: taxon.accepted_name, words: `The page about ${taxon.common_names[0] ? `${taxon.common_names[0]} (${taxon.accepted_name})` : taxon.accepted_name}. "This plant" means that one.` };
+  if (/^\/result\/?$/.test(url.pathname)) {
+    const code = (url.searchParams.get("state") ?? "").toUpperCase();
+    const state = Object.hasOwn(STATE_NAMES, code) ? code : "";
+    const list = listItems((url.searchParams.get("list") ?? "").slice(0, LIMITS.listText), LIMITS.listLines, nameCheck()).map((i) => ({ name: i.text.slice(0, LIMITS.name) }));
+    if (list.length) return { ...none, state, list, words: "The result page for the list below. \"My list\" means that one." };
+  }
+  if (/^\/extension\/?$/.test(url.pathname)) return { ...none, words: "The page about the Chrome extension." };
+  return none;
+}
+
+const firstWords = (says: string[]): string => {
+  const out: string[] = [];
+  for (const s of new Set(says)) {
+    if ([...out, s].join(" ").split(/\s+/).length > LIMITS.words) break;
+    out.push(s);
+  }
+  return out.join(" ");
+};
+const MEMO = 420;
+/** What the cards showed, in a line the next question can lean on. */
+function memoOf(ctx: Ctx): string {
+  const rows = [...new Map(ctx.verdicts.map((v) => [`${plantOf(v)}|${v.state}`, `${plantOf(v)}: ${chipOf(v).words}`])).values()];
+  const parts = [
+    ...(ctx.groups.length ? [`showed the states for ${ctx.groups.map((g) => plantOf(g.plant)).join(", ")}`] : []),
+    ...(rows.length ? [`${ctx.verdicts[0] ? stateName(ctx.verdicts[0].state) : ""} ${rows.join("; ")}`] : []),
+    ...(ctx.drafted ? ["wrote a draft"] : []),
+  ];
+  return parts.length ? ` [cards: ${parts.join(". ").slice(0, MEMO)}]` : "";
+}
+
+function finish(ctx: Ctx, text: string, mode: "ai" | "code", notice?: string): HelpReply {
+  // Two tools can ask for the same card.
+  const seen = new Set<string>();
+  const blocks = ctx.blocks.filter((b) => { const k = JSON.stringify(b); return !seen.has(k) && !!seen.add(k); });
+  return { text, blocks, state: ctx.state, list: ctx.list, listState: ctx.listState, memo: memoOf(ctx), mode, ...(notice ? { notice } : {}) };
+}
+
+/** The code's own plain answer when the AI's words didn't hold up, or the checked words plus the lines that must never be left out. */
+function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
+  const r = checkReply(raw, ctx, SYSTEM);
+  const bad = r.dropped.filter((d) => d !== "long");
+  const facts = ctx.verdicts.length > 0 || ctx.groups.length > 0;
+  if (!r.text || (bad.length > 0 && (r.claims === 0 || !facts))) return { text: firstWords(ctx.says), codes: r.dropped };
+  const have = new Set(sentences(r.text).map((s) => s.toLowerCase()));
+  const must = [YARD_LINE, NO_STATE, NOT_FOUND_LINE].filter((l) => ctx.says.includes(l) && !have.has(l.toLowerCase()) && !(l === NOT_FOUND_LINE && /only means|doesn['’]t mean/i.test(r.text)));
+  return { text: firstWords([...sentences(r.text), ...must]), codes: r.dropped };
+}
+
+export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
+  const now = deps.now ?? Date.now;
+  const started = now();
+  const log = deps.log ?? (() => {});
+  const past: Turn[] = req.turns.slice(0, -1).slice(-(LIMITS.turns - 1));
+  let message = req.turns.at(-1)?.text.trim() ?? "";
+  const page = readPage(req.page);
+  const check = nameCheck();
+
+  // "oregon", after I asked which state: put it with the question I couldn't answer yet.
+  const only = onlyAState(message);
+  const asked = [...past].reverse().find((t) => t.role === "me")?.text ?? "";
+  const before = [...past].reverse().find((t) => t.role === "you")?.text ?? "";
+  if (only && before && asked.includes(NO_STATE)) message = `${before}${before.includes("\n") ? "\n" : " "}(in ${stateName(only)})`;
+
+  const spoken = [...past.filter((t) => t.role === "you").map((t) => t.text), message];
+  const here = only ? [only] : statesIn(message, check);
+  const start = () => newCtx({
+    state: here.length === 1 ? here[0] : req.state || page.state,
+    allowed: [...(req.state ? [req.state] : []), ...(page.state ? [page.state] : []), ...spoken.flatMap((t) => statesIn(t, check))],
+    said: spoken.join("\n"), page: page.words,
+    list: req.list.length ? req.list : page.list, listState: req.list.length ? req.listState : page.state,
+  });
+  const byRules = (code?: Code) => {
+    const ctx = start();
+    answerByRules(ctx, message, past, page.plant);
+    return finish(ctx, firstWords(ctx.says), "code", code && NOTICES[code]);
+  };
+  const plain = (text: string) => ({ ...finish(start(), text, "code"), memo: "" });
+
+  if (!message) return plain("Type a plant and your state, and I'll check it.");
+  if (message.length > LIMITS.message) {
+    if (!message.includes("\n")) return plain(`That's a lot for me to read at once. Keep it under ${LIMITS.message} characters, or paste your plants one on each line.`);
+    return byRules();
+  }
+  if (deps.off || !deps.client) { log([deps.off ?? "no_key"]); return byRules(deps.off ?? "no_key"); }
+
+  try {
+    const ctx = start();
+    const m = MODELS[deps.model];
+    const base: Params = {
+      model: deps.model, max_tokens: m.maxTokens, output_config: { effort: "low" }, tools: TOOLS,
+      system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
+      messages: [{ role: "user", content: chatMessage({ today: todayISO(new Date(started)), state: ctx.state, page: ctx.page, list: ctx.list, listState: ctx.listState, turns: past, message }) }],
+    };
+    let raw = "";
+    for (let round = 1; round <= MAX_ROUNDS; round++) {
+      const last = round === MAX_ROUNDS;
+      const res = await callAI(deps.client, deps.gate, deps.model, { ...base, tool_choice: last ? { type: "none" } : { type: round === 1 && m.forceTool ? "any" : "auto" } }, MAX_MS - (now() - started));
+      if (res.stop_reason === "end_turn") { raw = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n"); break; }
+      if (res.stop_reason !== "tool_use" || last) throw new AiOff("ai_stop");
+      const calls = res.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use").slice(0, 6);
+      if (calls.length === 0) throw new AiOff("ai_stop");
+      const results = res.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use").map((c): Anthropic.ToolResultBlockParam => {
+        const r = calls.includes(c) ? runTool(ctx, c.name, c.input) : { ok: false, data: { error: "too many steps at once" } };
+        return { type: "tool_result", tool_use_id: c.id, content: JSON.stringify(r.data), ...(r.ok ? {} : { is_error: true }) };
+      });
+      // Nothing left for the AI to write: my own fixed lines are the answer. This also means it can't be used to chat about anything else.
+      if (ctx.verdicts.length === 0 && ctx.groups.length === 0 && !ctx.listChanged) return finish(ctx, firstWords(ctx.says), "ai");
+      base.messages = [...base.messages, { role: "assistant", content: res.content }, { role: "user", content: results }];
+    }
+    // No tool was used, so there is nothing to check the words against.
+    if (ctx.says.length === 0) { log(["no_tool"]); return byRules(); }
+    const { text, codes } = wordsFor(ctx, raw);
+    if (codes.length) log(codes);
+    return finish(ctx, text, "ai");
+  } catch (e) {
+    const code = e instanceof AiOff ? e.code : "ai_down";
+    log([code]);
+    return byRules(code);
+  }
+}
