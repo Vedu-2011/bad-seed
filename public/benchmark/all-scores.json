@@ -2409,5 +2409,24 @@
     }
    }
   }
- ]
+ ],
+ "notes": {
+  "set1_by_plant": {
+   "source": "scripts/benchmark/ranges-audit-set1.json",
+   "plants": 18,
+   "titles_per_plant": 5,
+   "titles_with_no_plant": 10,
+   "audit_right_range_95": [
+    49,
+    83
+   ]
+  },
+  "newer_draft_had_run_on": 119,
+  "plain_claude": {
+   "source": "public/benchmark/fresh-200-speed.json",
+   "titles": 230,
+   "middle_seconds": 1.02,
+   "cents_per_title": 0.24
+  }
+ }
 }

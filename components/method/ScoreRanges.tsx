@@ -1,8 +1,11 @@
 import { readerRow, SCORES, SCORES_FILE, type ScoreCount, type ScoreShare } from "@/lib/scores";
+import { AUDIT_COUNTS } from "@/lib/audit";
 import s from "@/app/method/method.module.css";
 
 const range = (r: readonly [number, number]) => `${r[0]}–${r[1]}`;
-const liveBox = readerRow("fresh200-box");
+const liveBox = readerRow("fresh200-box"), newerBox = readerRow("fresh200-newer-box");
+const { set1_by_plant: byPlant, newer_draft_had_run_on: draftSaw, plain_claude: claude } = SCORES.notes;
+const read = AUDIT_COUNTS;
 
 /** Whole percent, with its 95% range under it. */
 function Whole({ v }: { v: ScoreShare | null }) {
@@ -29,8 +32,10 @@ export function ScoreRanges() {
     <>
       <h3 id="ranges">Every score, with its size and range</h3>
       <p>A score means little without how many titles it used and how often the reader gave an answer. The small numbers under each percent are its 95% range (Wilson method): how far the score could move just because of which titles I happened to use. A reader that says “Can't tell” a lot can look very accurate on the few it names, so read the three columns together. “Right, of all” counts every “Can't tell” as not right, even on the few titles that name no single plant.</p>
-      <p>These ranges treat each title as separate, but one shop's titles are alike. If I redraw whole shops instead, the range for the paste box on the 200 titles goes from {range(liveBox.right_of_all.whole.range_95)}% to {range(liveBox.right_range_by_shop!)}%.</p>
-      <p>“Live on Dec 25” is the version that was on this site that day. “Newer version” is one I finished later that day{SCORES.newer_is_live ? "" : ", and it isn't on the site or in the extension yet"}. “Plain Claude” is the AI model Claude Opus 5.6, given the same titles and one simple question.</p>
+      <p>These ranges treat each title as separate, but one shop's titles are alike. If I redraw whole shops instead, the range for the paste box on the 200 titles goes from {range(liveBox.right_of_all.whole.range_95)}% to {range(liveBox.right_range_by_shop!)}%, and the newer version's goes from {range(newerBox.right_of_all.whole.range_95)}% to {range(newerBox.right_range_by_shop!)}%.</p>
+      <p>The made-up titles have the same problem. Set 1 has only {byPlant.plants} plants with {byPlant.titles_per_plant} titles each, plus {byPlant.titles_with_no_plant} titles that name no plant, and one plant's titles tend to pass or fail together. Counted plant by plant, the range for the audit reader's {readerRow("set1-audit").right_of_all.whole.pct}% on set 1 is about {range(byPlant.audit_right_range_95)}%.</p>
+      <p>“Live on Dec 25” is the version that was on this site that day. “Newer version” is one I finished later that day{SCORES.newer_is_live ? "" : ", and it isn't on the site or in the extension yet"}. “Plain Claude” is the AI model Claude Opus 5.6, given the same titles and one simple question. It took about {Math.round(claude.middle_seconds)} second a title (the middle of {claude.titles}) and cost about {claude.cents_per_title} cents each. The site and the extension don't use it.</p>
+      <p>An earlier draft of the newer version had already run on {draftSaw} of the 200 titles while I was building it. That's why the other {readerRow("fresh81-newer-box").n} have their own row.</p>
       <table className={s.scores} aria-label="Reader scores. The small numbers under each percent are its 95% range.">
         <thead><tr><th scope="col">Reader</th><th scope="col">Named a plant</th><th scope="col">Right, of all</th><th scope="col">Right, when it named one</th></tr></thead>
         {SCORES.titles.map((t) => (
@@ -57,7 +62,8 @@ export function ScoreRanges() {
           </tbody>
         ))}
       </table>
-      <p><strong>My two shop checks.</strong> “Could settle” is how many pages, shops or listings gave a clear answer. For the states, that's out of the listings that print the exact listed name. In the first check I count a page I couldn't settle as “not open”, so the real count could be higher. The state rows count every plant on the list, so their range is only a rough guide. If two counts are shown, it depends on how the state reads its own rule. See <a href="/audit">the shop check</a> and <a href="/data">the state data</a>.</p>
+      <p><strong>My two shop checks.</strong> For the first one, a script read {read.listings_read.toLocaleString("en-US")} listings at {read.sellers_read} shops. It followed each shop's robots.txt, waited 2 seconds between pages, and never logged in or ordered. {read.matched_to_usda_plant.toLocaleString("en-US")} listings matched a USDA plant and {read.on_a_state_law_list_by_resolver} of those were on a state's law list. I kept the {read.page_confirms_species} whose pages name the same species.</p>
+      <p>“Could settle” is how many pages, shops or listings gave a clear answer. For the states, that's out of the listings that print the exact listed name. In the first check I count a page I couldn't settle as “not open”, so the real count could be higher. The state rows count every plant on the list, so their range is only a rough guide. If two counts are shown, it depends on how the state reads its own rule. See <a href="/audit">the shop check</a> and <a href="/data">the state data</a>.</p>
       <table className={s.scores} aria-label="Shop check and state counts, with 95% ranges.">
         <thead><tr><th scope="col">What I counted</th><th scope="col">Percent</th><th scope="col">Could settle</th></tr></thead>
         {([["The shop check", SCORES.audit], ["Plants for sale in four states", SCORES.states]] as const).map(([name, rows]) => (

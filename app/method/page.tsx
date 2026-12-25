@@ -1,5 +1,5 @@
 import { pageMeta } from "@/lib/site";
-import { loadBundle } from "@/lib/data";
+import { loadBundle, loadSwaps } from "@/lib/data";
 import { countStates, offeredStates, stateName } from "@/lib/states";
 import fs from "node:fs";
 import path from "node:path";
@@ -77,6 +77,7 @@ export default function Method() {
   const coverage = coverageFor(b, todayISO());
   const split = splitFor(b, "CA", todayISO());
   const caSplit = caLawSplit(b, todayISO());
+  const swapPlants = new Set(Object.values(loadSwaps()).flatMap((x) => Object.keys(x))).size;
   const federalOnly = coverage.filter((c) => c.law + c.advice === 0);
   return (
     <>
@@ -204,7 +205,7 @@ export default function Method() {
       )}
 
       <h2>Native swaps</h2>
-      <p>Swaps come from USDA PLANTS: I only suggest a plant USDA lists as native to your state, and never one that is on your state's lists. I don't check sun, soil or water needs, so I don't claim a swap fits your yard.</p>
+      <p>Swaps come from USDA PLANTS: I only suggest a plant USDA lists as native to your state, and never one that is on your state's lists. I don't check sun, soil or water needs, so I don't claim a swap fits your yard. So far I have swaps for {swapPlants} plants, mostly common garden ones, so most listed plants don't have one yet.</p>
 
       <h2>Limits</h2>
       <p>Lists change, and I may be behind. This is not legal advice. Check the linked source before you act.</p>

@@ -15,6 +15,11 @@ const Scores = z.object({
   cant_tell: z.array(z.object({ id: z.string(), what: z.string(), reader: z.string(), right: Share })),
   audit: z.array(Count).min(1),
   states: z.array(Count),
+  notes: z.object({
+    set1_by_plant: z.object({ plants: z.number().int(), titles_per_plant: z.number().int(), titles_with_no_plant: z.number().int(), audit_right_range_95: Range }),
+    newer_draft_had_run_on: z.number().int(),
+    plain_claude: z.object({ titles: z.number().int(), middle_seconds: z.number(), cents_per_title: z.number() }),
+  }),
 });
 
 export type ScoreShare = z.infer<typeof Share>;

@@ -117,6 +117,7 @@ export default function Data() {
         <li>It doesn’t say any seller broke a law. It shows what a state list prints and what a shop page prints.</li>
         <li>I bought nothing, so I can’t say what would arrive or what a checkout would block.</li>
         <li>It’s a sample of sellers on one day. Listings may have changed since.</li>
+        <li>The states can’t be added together. It’s the same {stats.sellers_checked} sellers, and one listing can count in more than one state.</li>
       </ul>
 
       <h2>For researchers</h2>

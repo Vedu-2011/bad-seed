@@ -126,6 +126,10 @@ describe("sentences typed by hand on the data page and in the codebook", () => {
     expect(at).toEqual([...at].sort((a, b) => a - b));
     expect(page).not.toMatch(/\{(or|wa)\.(headline|plants_counted)\}/);
   });
+  it("tells readers not to add the states together", () => {
+    const page = readFileSync(join(process.cwd(), "app/data/page.tsx"), "utf8");
+    expect(page).toContain("The states can’t be added together. It’s the same {stats.sellers_checked} sellers, and one listing can count in more than one state.");
+  });
   const rows = parseCsv(read("listings.csv"));
   const counted = (st: string) => rows.filter((r) => r.state === st && r.match_confidence !== "other" && r.ships_to_state === "yes" && r.available_when_checked === "yes" && !r.list_kind.includes("no sale rule"));
   it("Oregon's counted plants are the ones the seed and butterfly bush notes talk about", () => {

@@ -13,6 +13,9 @@ const AuditData = z.object({
   read_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   counts: z.object({
     sellers_read: z.number().int().positive(),
+    listings_read: z.number().int().positive(),
+    matched_to_usda_plant: z.number().int().positive(),
+    on_a_state_law_list_by_resolver: z.number().int().positive(),
     page_confirms_species: z.number().int().positive(),
     page_gives_no_state_list: z.number().int().nonnegative(),
     open_and_sale_ban_in_force: z.number().int().nonnegative(),
@@ -23,6 +26,8 @@ const AuditData = z.object({
 });
 const data = AuditData.parse(raw);
 const c = data.counts;
+/** How the 6-shop check got from every listing it read down to the pages it counts. Used on /method. */
+export const AUDIT_COUNTS = c;
 
 /** The plants behind the sale-ban count, by the common names in the approved sentence. */
 const SALE_BAN_PLANTS: Record<string, string> = {

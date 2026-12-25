@@ -100,6 +100,29 @@ describe("/method", () => {
     }
   });
 
+  it("says how much wider the ranges get, and what the newer version had already seen", () => {
+    const range = (r: readonly [number, number]) => `${r[0]}–${r[1]}%`;
+    for (const [id, who] of [["fresh200-box", "the paste box on the 200 titles"], ["fresh200-newer-box", "the newer version's"]]) {
+      const r = row(id), wider = r.right_range_by_shop!;
+      expect(wider[0], id).toBeLessThan(r.right_of_all.whole.range_95[0]);
+      expect(wider[1], id).toBeGreaterThan(r.right_of_all.whole.range_95[1]);
+      expect(page).toContain(`${who} goes from ${range(r.right_of_all.whole.range_95)} to ${range(wider)}`);
+    }
+    const plants = json("scripts/benchmark/ranges-audit-set1.json"), key = json("public/benchmark/app-heldout.json").paste_box;
+    expect(plants.right.count).toBe(row("set1-audit").right);
+    expect(page).toContain(`Set 1 has only ${plants.plants} plants with ${key.expected_resolvable / plants.plants} titles each, plus ${key.total - key.expected_resolvable} titles that name no plant`);
+    expect(page).toContain(`the audit reader's ${plants.right.count}% on set 1 is about ${range(plants.right.by_plant)}`);
+    expect(page).toContain(`had already run on ${row("fresh200-newer-box").n - row("fresh81-newer-box").n} of the 200 titles`);
+    const speed = json("public/benchmark/fresh-200-speed.json").plain_claude;
+    expect(page).toContain(`about ${Math.round(speed.seconds_per_title.middle)} second a title (the middle of ${speed.titles}) and cost about ${(speed.usd_per_title * 100).toFixed(2)} cents each`);
+  });
+
+  it("says how the shop check got from every listing down to the pages it counts", () => {
+    const c = json("public/data/audit-public.json").counts, n = (x: number) => x.toLocaleString("en-US");
+    expect(page).toContain(`read ${n(c.listings_read)} listings at ${c.sellers_read} shops`);
+    expect(page).toContain(`${n(c.matched_to_usda_plant)} listings matched a USDA plant and ${c.on_a_state_law_list_by_resolver} of those were on a state's law list. I kept the ${c.page_confirms_species} whose pages name the same species`);
+  });
+
   it("does not call a shop settled when its pages could still be open", () => {
     expect(countRow("audit-shops").coverage).toMatchObject({ count: 4, of: 6 });
     expect(countRow("audit-shops-without-biggest").coverage).toMatchObject({ count: 3, of: 5 });

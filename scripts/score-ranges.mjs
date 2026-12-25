@@ -1,6 +1,6 @@
 // The one place every score on /method and in docs/story/DEVPOST.md gets its size, its 95% Wilson range and its coverage.
 //   node scripts/score-ranges.mjs             reads the score files and writes public/benchmark/all-scores.json
-//   node scripts/score-ranges.mjs --devpost   prints the tables docs/story/DEVPOST.md must hold (tests/score-ranges.test.ts checks them)
+//   node scripts/score-ranges.mjs --devpost   prints the table docs/story/DEVPOST.md must hold (tests/score-ranges.test.ts checks them)
 // Every count is read from a saved file. Nothing is typed in here.
 import fs from "node:fs";
 import path from "node:path";
@@ -27,6 +27,8 @@ const FILES = {
   fresh: `${BENCH}/fresh-200-baselines.json`,
   freshNewer: `${BENCH}/fresh-200-after.json`,
   states: "data/research/stats.json",
+  set1ByPlant: "scripts/benchmark/ranges-audit-set1.json",
+  speed: `${BENCH}/fresh-200-speed.json`,
 };
 const Z = 1.959964; // 95%
 
@@ -159,6 +161,19 @@ function auditRows(files = AUDIT_FILES, id = "audit") {
   ];
 }
 
+/** Three facts /method prints beside the score table: the wider range for set 1, how many of the 200 an earlier draft had seen, and what plain Claude cost. */
+function notes() {
+  const byPlant = json(FILES.set1ByPlant), audit = json(FILES.set1Audit), claude = json(FILES.speed).plain_claude;
+  if (byPlant.right.count !== audit.right || byPlant.titles !== audit.total) throw new Error(`${FILES.set1ByPlant} is about another run`);
+  const named = json(FILES.onSite).paste_box.expected_resolvable;
+  const newer = json(FILES.freshNewer).readers.paste_box;
+  return {
+    set1_by_plant: { source: FILES.set1ByPlant, plants: byPlant.plants, titles_per_plant: named / byPlant.plants, titles_with_no_plant: byPlant.titles - named, audit_right_range_95: byPlant.right.by_plant.map(Math.round) },
+    newer_draft_had_run_on: newer.plants.total - newer.plants_never_run_by_my_readers.total,
+    plain_claude: { source: FILES.speed, titles: claude.titles, middle_seconds: claude.seconds_per_title.middle, cents_per_title: Math.round(claude.usd_per_title * 10000) / 100 },
+  };
+}
+
 /** Coverage here: of the listings under the exact listed name, how many settled whether they ship to the state. */
 function stateRows() {
   return json(FILES.states).states.map((s) => {
@@ -174,7 +189,7 @@ export function build() {
     what: "Every score on /method and in the write-up, with its size, 95% Wilson range and coverage. Made by scripts/score-ranges.mjs from the files named in each row.",
     words: { coverage: "How often the reader named a plant, or how many pages or listings I could settle.", right_of_all: "Right answers out of every title, with Can't tell counted as not right.", right_of_answered: "Right answers out of only the titles where it named a plant." },
     titles: titleTests(), newer_is_live: json(FILES.onSite).reader_commit === json(FILES.set1Newer).reader_commit,
-    cant_tell: cantTellTests(), audit: auditRows(), states: stateRows(),
+    cant_tell: cantTellTests(), audit: auditRows(), states: stateRows(), notes: notes(),
   };
 }
 
@@ -182,16 +197,25 @@ const whole = (s) => (s ? `${s.whole.pct}% (${s.whole.range_95[0]} to ${s.whole.
 const tenth = (s) => `${s.pct.toFixed(1)}% (${s.range_95[0].toFixed(1)} to ${s.range_95[1].toFixed(1)})`;
 
 /** The write-up's tables, one string per table. */
+/** The one small table in docs/story/DEVPOST.md. Every other score stays on /method. Each caveat a row needs is counted from the same files. */
 export function devpostTables(all = build()) {
-  const table = (head, rows) => [`| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`, ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n");
-  const byId = new Map(all.titles.map((t) => [t.id, t]));
-  const cells = (r) => [`${r.right} / ${r.variety ? `${r.variety} variety / ` : ""}${r.wrong} / ${r.cant_tell}`, whole(r.coverage), whole(r.right_of_all), whole(r.wrong_of_all), whole(r.right_of_answered)];
-  const readerHead = ["Right / wrong / can't tell", "Named a plant", "Right, of all titles", "Wrong, of all titles", "Right, when it named one"];
-  const main = ["real100", "set1", "set2"].flatMap((id) => byId.get(id).rows.filter((r) => !r.id.endsWith("-ai")).map((r) => [`${byId.get(id).name}: ${r.reader}`, ...cells(r)]));
-  const fresh = ["fresh200", "fresh81"].flatMap((id) => byId.get(id).rows.map((r) => [id === "fresh81" ? `${r.reader}, only the ${r.n} titles I hadn't run while building it` : r.reader, ...cells(r)]));
-  const counts = [...all.audit, ...all.states].map((r) => [r.what, `${r.rate_if_strict ? `${r.rate_if_strict.count} to ` : ""}${r.rate.count} of ${r.rate.of}`,
-    r.rate_if_strict ? `${r.rate_if_strict.pct.toFixed(1)}% to ${r.rate.pct.toFixed(1)}% (${r.rate_if_strict.range_95[0].toFixed(1)} to ${r.rate.range_95[1].toFixed(1)})` : tenth(r.rate), r.coverage ? `${r.coverage.count} of ${r.coverage.of} (${r.coverage.whole.pct}%)` : "all"]);
-  return { main: table(["Test and reader", ...readerHead], main), fresh: table(["Reader", ...readerHead], fresh), counts: table(["What I counted", "Count", "Percent and 95% range", "Could settle"], counts) };
+  const readers = new Map(all.titles.flatMap((t) => t.rows).map((r) => [r.id, r])), counts = new Map([...all.audit, ...all.states].map((r) => [r.id, r]));
+  const size = { real200: readers.get("fresh200-box").n, real100: readers.get("real100-box").n };
+  const said = (r) => `${r.right} right, ${r.variety ? `${r.variety} right plant but wrong variety, ` : ""}${r.wrong} wrong, ${r.cant_tell} "Can't tell"`;
+  const reader = (id, what) => { const r = readers.get(id); return [what, said(r), `${r.right_of_all.whole.pct}% right (${r.right_of_all.whole.range_95[0]} to ${r.right_of_all.whole.range_95[1]})`]; };
+  const count = (id, what) => { const { rate } = counts.get(id); return [what, `${rate.count} of ${rate.of}`, tenth(rate)]; };
+  const soldOut = counts.get("audit-sold-out").rate, shops = counts.get("audit-shops").rate.of;
+  const states = json(FILES.states), stillLegal = states.states.find((s) => s.state === "MN").plants_counted_by_kind["Specially regulated"];
+  const rows = [
+    reader("fresh200-box", `**Bad Seed's paste box** on ${size.real200} fresh real shop titles`),
+    reader("fresh200-claude", `**Plain Claude** on the same ${size.real200}`),
+    reader("fresh200-newer-box", `Bad Seed's newer paste box on the same ${size.real200}`),
+    reader("real100-box", `Bad Seed's paste box on ${size.real100} earlier real titles (an AI wrote the answer key)`),
+    count("audit-open", `Pages at ${shops} shops I picked that name a regulated plant and leave open a state where selling it is banned (${soldOut.count} of the ${soldOut.of} were sold out that day)`),
+    count("state-MN", `Minnesota's listed plants I found for sale with shipping there, at ${states.sellers_checked} sellers (${stillLegal} of them can still be sold, with extra rules)`),
+    count("state-CA", `California's listed plants I found the same way (all sold as seed, and I couldn't settle whether the sales rule covers seed)`),
+  ];
+  return { results: ["| What I measured | Result | Percent (95% range) |", "|---|---|---|", ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n") };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
