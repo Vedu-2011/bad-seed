@@ -96,12 +96,12 @@ export function Panel({ mem, change, close, page, focusFirst }: PanelProps) {
 
   return (
     <section className={s.panel} hidden={!mem.open} role="dialog" aria-label="Plant chat">
-      <header className={s.head}>
+      <div className={s.head}>
         <svg className={s.badge} viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#f2c230" /><circle cx="22" cy="22" r="10" fill="#14180f" stroke="#f6efdc" strokeWidth="4" /></svg>
         <h2>Ask Bad Seed</h2>
         {mem.items.length > 0 && <button type="button" className={s.clear} onClick={clear}>Clear</button>}
         <button type="button" className={s.x} aria-label="Close the chat" onClick={close}><X /></button>
-      </header>
+      </div>
       <div className={s.state}>
         <label htmlFor="helper-state">Checking for</label>
         <select id="helper-state" value={mem.state} disabled={busy} onChange={(e) => { const state = e.target.value; change((m) => ({ ...m, state })); }}>
