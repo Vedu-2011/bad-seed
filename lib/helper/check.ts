@@ -12,6 +12,11 @@ import { statesIn } from "./read";
 import type { Ctx } from "./tools";
 import { LIMITS } from "./types";
 
+/** Orders I can't back up: "the state asks you not to grow it". The state's own words go in quotes, and those are checked. */
+const ORDERS = /\b(?:asks?|tells?|wants?|requires?|orders?|expects?|urges?|warns?) (?:you|people|shops?|stores?|everyone|sellers|growers|nurseries|gardeners|homeowners)\b|\b(?:required|supposed|asked|told|ordered) (?:not )?to\b/i;
+/** Points at one plant and leaves out the rest. */
+const ONLY_ONE = /\bthe (?:only )?one (?:on|that's on|that is on|listed|that's listed|that is listed|that's banned|that is banned)\b|\bonly (?=§)/i;
+
 export type Reason = "link" | "code" | "leak" | "plant" | "state" | "number" | "date" | "quote" | "name" | "verdict" | "safe" | "topic" | "language" | "action" | "swap" | "loose" | "long" | "empty";
 export interface Checked { text: string; dropped: Reason[]; claims: number }
 
@@ -32,7 +37,7 @@ const BAN = /\bban(?:s|ned|ning)?\b|prohibit|outlaw|illegal|unlawful|forbid|agai
 const HARD_BAN = /illegal|unlawful|forbid|against the law|break(?:s|ing)? the law|outlaw|contraband|\b(?:planting|growing|to plant|to grow|to own|owning)\b.*\bban|\bban\w*\b (?:to|from) (?:plant|grow|own)|(?:can'?t|cannot|can not|not allowed to|won't be able to|may not|must not|mustn't|shouldn't) (?:be )?(?:legally )?(?:plant|grow|own)/i;
 const NOT = "(?:\\b(?:not|never|neither|nor)\\b|n't\\b)";
 const NOT_RE = new RegExp(NOT, "i");
-const SAFE = /\bsafe(?:ly|r|st)?\b|\bfine\b|\bharmless|\bok(?:ay)?\b|\ball clear|\bcleared\b|\bgood to go|\bgo ahead|\blegal(?:ly)?\b|\blawful|\ballowed\b|\bpermitted|\bno (?:problem|issue|worries|restriction|rule)|\bin the clear|\bnothing to worry|\bdon't worry|\byou can (?:still |keep |freely |definitely )?(?:plant|buy|sell|grow|keep|have)|\bfree to|\bperfect(?:ly)?\b|\brisk.?free|\bnot (?:a )?(?:problem|harmful|dangerous|invasive|banned|noxious|prohibited|restricted|regulated)|\b(?:isn't|aren't|wasn't|never) (?:\w+ )?(?:invasive|banned|noxious|prohibited|restricted|regulated|a problem|harmful)|non-?invasive|\bsegur[oa]/i;
+const SAFE = /\bsafe(?:ly|r|st)?\b|\bfine\b|\bharmless|\bok(?:ay)?\b|\ball clear|\bcleared\b|\bgood to go|\bgo ahead|\blegal(?:ly)?\b|\blawful|\ballowed\b|\bpermitted|\bno (?:problem|issue|worries|restriction|rule)|\bin the clear|\bnothing to worry|\bdon't worry|\byou can (?:still |keep |freely |definitely )?(?:plant|buy|sell|grow|keep|have)|\byou can (?:still |also |freely |definitely )?(?:bring|move|ship|order|mail|carry|transport|take (?!(?:\S+ ){1,4}(?:out|off)\b))|\bfree to|\bperfect(?:ly)?\b|\brisk.?free|\bnot (?:a )?(?:problem|harmful|dangerous|invasive|banned|noxious|prohibited|restricted|regulated)|\b(?:isn't|aren't|wasn't|never) (?:\w+ )?(?:invasive|banned|noxious|prohibited|restricted|regulated|a problem|harmful)|non-?invasive|\bsegur[oa]/i;
 const LAW = /noxious|\blaw list|\bby law|\blegal list|\b(?:state|federal) law|\bregulat|\brestricted/i;
 const ADVICE = /invasive (?:plant )?(?:watch )?list|\badvice|\badvisory|not a law|watch list/i;
 const INVASIVE = /\binvasive/i;
@@ -178,6 +183,7 @@ function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: str
   if (/[^\x00-\x7F]/.test(low.replace(/[×°…]/g, "")) && !shown.includes(low.match(/[^\x00-\x7F]/)![0])) return "language";
   if (overlaps(low, system)) return "leak";
   if (DID.test(low)) return "action";
+  if (ORDERS.test(low) && !/"/.test(low)) return "verdict";
   if (LIST_VERBS.test(low) && !ctx.listChanged) return "action";
   if (DRAFT_VERBS.test(low) && !ctx.drafted) return "action";
   for (const [, q] of low.matchAll(/"([^"]+)"/g)) if (!shown.toLowerCase().includes(q.toLowerCase().replace(/[.,!?]$/, "")) && !said.includes(q.toLowerCase().replace(/[.,!?]$/, ""))) return "quote";
@@ -213,6 +219,10 @@ function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: str
   const midCaps = [...bare.replace(new RegExp(Object.values(STATE_NAMES).map(esc).join("|"), "g"), " ").matchAll(/(?<=[\w,'"|)]\s)([A-Z][\w'-]+)/g)].map((m) => m[1].replace(/'s$/, ""));
   if (midCaps.some((w) => !/^(?:I|I'(?:m|ve|ll|d)|AI|OK|USDA|Bad|Seed|Chrome|Copy|Open|Full|Check|Clear)$/.test(w) && !new RegExp(`\\b${esc(w.toLowerCase())}\\b`).test(words))) return "name";
 
+  if (ONLY_ONE.test(left)) {
+    const here = new Set(marks.flat());
+    if (ctx.verdicts.some((v) => !here.has(symbolKey(v)) && v.rung !== "NL")) return "verdict";
+  }
   if (CARE.test(bare) && !CARE_OK.test(bare)) return "topic";
   if (marks.length === 0 && !ON_TOPIC.test(bare)) return "topic";
 

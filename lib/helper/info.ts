@@ -11,7 +11,7 @@ import { LIMITS } from "./types";
 export const TOPICS = [
   "how_it_decides", "word_meanings", "accuracy", "states_and_lists", "missing_lists", "privacy", "extension", "cost", "who_made_it", "this_chat",
   "extension_reads", "extension_safe", "extension_phone", "list_dates", "bulk_or_api", "compare_chatbots",
-  "poison", "plant_care", "identify", "get_banned_plant", "table_or_print", "removal", "prices_and_shops", "photos", "legal_advice", "which_plant", "other_language", "off_topic", "greeting",
+  "poison", "plant_care", "identify", "get_banned_plant", "table_or_print", "sources_on_cards", "removal", "prices_and_shops", "photos", "legal_advice", "which_plant", "other_language", "off_topic", "greeting",
 ] as const;
 export type Topic = (typeof TOPICS)[number];
 export interface Info { say: string[]; links: { label: string; href: string }[] }
@@ -130,6 +130,11 @@ export function siteInfo(topic: Topic, state: string): Info {
         say: ["I can't make a table or a file here.", "Each card has the plant's Latin name and a link to its source.", "The full check puts a list on one page you can print."],
         links: [{ label: "Paste a list", href: "/#my-list" }],
       };
+    case "sources_on_cards":
+      return {
+        say: ["Every plant card links to the list it came from, with the date I read it.", "Each native swap links to the page it came from."],
+        links: [{ label: "All my sources", href: "/method#sources" }],
+      };
     case "identify":
       return {
         say: ["I can't tell plants apart by how they look.", "Your local extension office can name a plant from a photo or a cutting.", "Once you have the name, I'll check it for your state."],
@@ -149,7 +154,7 @@ export function siteInfo(topic: Topic, state: string): Info {
     case "which_plant":
       return { say: ["Which plant do you mean?", "Type the name from its label and I'll check it."], links: [] };
     case "other_language":
-      return { say: ["I can only write in English for now.", "Puedo revisar una planta si me escribe su nombre y su estado."], links: [] };
+      return { say: ["I can only write in English for now.", "Puedo revisar una planta si me escribe su nombre y su estado.", "A plant's Latin name works in any language."], links: [] };
     case "greeting":
       return { say: ["Hi! Tell me your state and what you want to plant.", "I'll check each plant and find native swaps for the listed ones."], links: [] };
     case "off_topic":

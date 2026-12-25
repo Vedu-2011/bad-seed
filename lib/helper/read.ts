@@ -36,11 +36,22 @@ export function statesIn(text: string, check?: NameCheck): string[] {
     if (!STATE_NAMES[code]) continue;
     const before = left.slice(0, m.index);
     const placed = /(?:\bin|,)\s*$/i.test(before);
-    const alone = left.replace(/[^A-Za-z]/g, "").length === 2;
+    const alone = text.replace(/[^A-Za-z]/g, "").length === 2;
     const typedCaps = m[1] === code && !shouting;
     if (alone || (placed && (typedCaps || !WORDY.has(code))) || (!WORDY.has(code) && typedCaps)) found.push({ at: m.index, code });
   }
   return [...new Set(found.sort((a, b) => a.at - b.at).map((f) => f.code))];
+}
+
+/** The common signs of a message in Spanish, French or German. */
+export const isForeign = (m: string): boolean => /[¿¡]|\b(?:hola|puedo|planta|plantar|quiero|gracias|por favor|esta prohibid[oa]|bonjour|puis-je|est-ce|ich|kann|darf)\b/i.test(m);
+export const isSpanish = (m: string): boolean => /[¿¡ñ]|\b(?:hola|puedo|plantar|quiero|gracias|por favor|prohibid[oa])\b/i.test(m);
+
+/** Moving "from Oregon to Idaho" is a question about Idaho. */
+export function whereTo(text: string, states: string[]): string[] {
+  if (states.length < 2 || !/\bfrom\b/i.test(text)) return states;
+  const to = states.filter((c) => NAMES.some(([n, code]) => code === c && new RegExp(`\\b(?:to|into)\\s+${esc(n)}(?!\\p{L})`, "iu").test(text)) || new RegExp(`\\b(?:to|into)\\s+${c}\\b`, "i").test(text));
+  return to.length === 1 ? to : states;
 }
 
 /** Two-letter codes that are plain English words almost every time. */
@@ -80,6 +91,8 @@ export function looseStates(text: string, check?: NameCheck): string[] {
   const left = text.replace(NOT_STATES, " ");
   return Object.keys(STATE_NAMES).filter((c) => {
     const low = c.toLowerCase();
+    // "ct", "nj" and "tx" are nothing else in English.
+    if (!WORDY.has(c) && new RegExp(`(?<![\\p{L}'])${low}(?![\\p{L}'])`, "u").test(left)) return true;
     if (new RegExp(`(?:\\bin|\\bfor|,)\\s+${low}\\s*(?:[,.?!]|$|and\\b)`, "i").test(left)) return true;
     return !new RegExp(`(?<!\\p{L})${low}(?!\\p{L})`, "iu").test(left) && namedState(left, c);
   }).slice(0, 2);
@@ -109,6 +122,10 @@ export function plantsIn(text: string, check: NameCheck): string[] {
   const found: string[] = [];
   for (const part of text.split(/[,;:?!.()]+|\s+(?:and|or|vs|versus|to|with)\s+/i)) {
     const names = namesInSentence(part, check);
+    // "callery pears" is Callery pear, not every pear.
+    const tail = (n: number) => part.trim().replace(/[^\p{L}\p{N}'’ -]/gu, "").split(/\s+/).slice(-n).join(" ");
+    const longer = names.length === 1 && !names[0].includes(" ") ? [3, 2].flatMap((n) => singulars(tail(n))).find((s) => s.includes(" ") && s.toLowerCase().endsWith(singulars(names[0]).at(-1)?.toLowerCase() ?? names[0].toLowerCase()) && check.exact?.(s)) : undefined;
+    if (longer) { found.push(longer); continue; }
     if (names.length > 0) { found.push(...names); continue; }
     const bare = part.trim().replace(LEAD, "").replace(/\s+(?:please|pls|too|instead|there|here|ok|okay|legal|illegal|banned|allowed)$/i, "").trim();
     // "roses", "ivies": the plural of a name the data has.

@@ -8,9 +8,9 @@ import { checkReply, sentences, type Reason } from "./check";
 import type { Verdict } from "@/lib/schema";
 import { chipOf, nameCheck, verdictOf } from "./facts";
 import { chatMessage, SYSTEM } from "./prompt";
-import { onlyAState, statesIn } from "./read";
-import { answerByRules, isForeign } from "./rules";
-import { newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, runTool, TOOLS, YARD_LINE, type Ctx } from "./tools";
+import { isForeign, onlyAState, statesIn } from "./read";
+import { answerByRules } from "./rules";
+import { LOOKS_LINE, newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, READ_AS, runTool, TOOLS, YARD_LINE, type Ctx } from "./tools";
 import { LIMITS, type HelpReply, type HelpRequest, type ListItem, type Turn } from "./types";
 
 export interface Deps {
@@ -94,10 +94,15 @@ function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
   const facts = ctx.verdicts.length > 0 || ctx.groups.length > 0;
   if (!r.text || (bad.length > 0 && (r.claims === 0 || !facts))) return { text: firstWords(ctx.says), codes: r.dropped };
   const have = new Set(sentences(r.text).map((s) => s.toLowerCase()));
-  const must = [ENGLISH_LINE, YARD_LINE, NO_STATE, NOT_FOUND_LINE].filter((l) => ctx.says.includes(l) && !have.has(l.toLowerCase()) && !(l === NOT_FOUND_LINE && /only means|doesn['’]t mean/i.test(r.text)));
+  const must = [ENGLISH_LINE, ...ctx.says.filter((l) => l.startsWith(READ_AS)), LOOKS_LINE, YARD_LINE, NO_STATE, NOT_FOUND_LINE].filter((l) => ctx.says.includes(l) && !have.has(l.toLowerCase()) && !(l === NOT_FOUND_LINE && /only means|doesn['’]t mean/i.test(r.text)));
   // What I know about a loose name, and that I only have the federal list, are part of the answer too.
   const more = ctx.says.filter((l) => !have.has(l.toLowerCase()) && ((bad.length > 0 && /^(?:No|Every|Listed ones) .*I know/.test(l)) || (/the only one I have for/.test(l) && !/federal/i.test(r.text))));
-  return { text: firstWords([...sentences(r.text), ...more, ...must]), codes: r.dropped };
+  // The lines that must show get their room first.
+  const extra = [...new Set([...more, ...must])];
+  const room = LIMITS.words - extra.join(" ").split(/\s+/).length;
+  const own: string[] = [];
+  for (const s of sentences(r.text)) { if ([...own, s].join(" ").split(/\s+/).length > room) break; own.push(s); }
+  return { text: firstWords([...own, ...extra]), codes: r.dropped };
 }
 
 export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
@@ -158,7 +163,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
         return { type: "tool_result", tool_use_id: c.id, content: JSON.stringify(r.data), ...(r.ok ? {} : { is_error: true }) };
       });
       // Nothing left for the AI to write: my own fixed lines are the answer. This also means it can't be used to chat about anything else.
-      if (ctx.verdicts.length === 0 && ctx.groups.length === 0 && !ctx.listChanged) return finish(ctx, firstWords(ctx.says), "ai");
+      if (ctx.says.length > 0 && ctx.verdicts.length === 0 && ctx.groups.length === 0 && !ctx.listChanged) return finish(ctx, firstWords(ctx.says), "ai");
       base.messages = [...base.messages, { role: "assistant", content: res.content }, { role: "user", content: results }];
     }
     // No tool was used, so there is nothing to check the words against.
