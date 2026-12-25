@@ -130,7 +130,7 @@ export function VerdictCard({ v, swaps, draft, missing, recheck }: VerdictCardPr
       {v.cultivar_note && <p className={s.small}>{v.cultivar_note}</p>}
       <NoteLinks v={v} />
       <TryInstead v={v} recheck={recheck} />
-      {needsName(v) && <NamePick state={v.state} />}
+      {needsName(v) && <NamePick key={`${v.state} ${v.input_text}`} state={v.state} />}
       {v.entries.length > 0 && <ul className={s.rows}>{v.entries.map((e, j) => <EntryRow e={e} key={j} />)}</ul>}
       {v.rung === "NL" && <NotAGuarantee state={v.state} />}
       {(v.rung === "NL" || v.rung === "ADV") && missing.map((m, i) => <p className={s.missing} key={i}>{m}</p>)}

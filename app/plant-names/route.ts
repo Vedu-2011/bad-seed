@@ -9,5 +9,5 @@ export const dynamic = "force-static";
 
 export function GET() {
   const data = compactBundle({ ...loadBundle(), name_only: loadOtherNames() }, {});
-  return Response.json(data, { headers: { "Cache-Control": "public, max-age=3600", "X-Robots-Tag": "noindex" } });
+  return Response.json(data, { headers: { "Cache-Control": "public, max-age=0, must-revalidate", "X-Robots-Tag": "noindex" } });
 }

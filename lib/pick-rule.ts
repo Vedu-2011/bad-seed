@@ -13,3 +13,4 @@ export const PICK_NOTE = "This answer is for the plant you picked, not for what 
 export const NOTHING_TYPED = "Type a plant's name first.";
 export const ONE_AT_A_TIME = "That looks like more than one plant. Type one plant's name.";
 export const NOT_IN_DATA = "I don't have a plant by that name, so I still can't tell. Check the spelling, or try its scientific name.";
+export const SPELLING = "I don't have that spelling. Pick one only if it's the plant you mean.";

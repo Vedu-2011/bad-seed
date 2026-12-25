@@ -7,7 +7,7 @@ import { loadBundle, loadIndex, loadOtherNames } from "@/lib/data";
 import { compactBundle, expandBundle } from "@/lib/ext-bundle";
 import { indexFor, nameOnlyFor } from "@/lib/match";
 import { answerPick, answerTyped, countWords, findPlants, SHOWN, suggestPlants, type PickReply } from "@/lib/pick";
-import { MAX_NAME, needsName, NOT_IN_DATA, NOTHING_TYPED, ONE_AT_A_TIME, PICK_NOTE } from "@/lib/pick-rule";
+import { MAX_NAME, needsName, NOT_IN_DATA, NOTHING_TYPED, ONE_AT_A_TIME, SPELLING, PICK_NOTE } from "@/lib/pick-rule";
 import { offeredStates, STATE_NAMES } from "@/lib/states";
 import { isSeedOnly } from "@/lib/copy";
 import { verdictFor } from "@/lib/verdict";
@@ -34,8 +34,9 @@ describe("the box shows only when a name would help", () => {
     expect(needsName(kind)).toBe(false);
   });
   it("stays away when the card already offers the plants the line could be", () => {
-    const several = checkList("cedar", "NY").items.map((i) => i.v).find((v) => v.candidates && !v.no_name);
-    if (several) expect(needsName(several)).toBe(false);
+    const several = verdictFor("salt cedar", "NY", bundle, index);
+    expect(several.candidates?.length).toBeGreaterThan(1);
+    expect(needsName(several)).toBe(false);
     expect(needsName({ rung: "CT", no_name: true, split: ["kudzu", "ivy"] })).toBe(false);
   });
   it("a state without its own list: a known plant gets no box, and it is no name problem", () => {
@@ -69,6 +70,14 @@ describe.each(both)("a found name, %s data", (_, b, ix) => {
     expect(answerPick(option, "CA", b, ix).v.rung).toBe("NL");
     expect(answerPick(option, "NH", b, ix).v).toMatchObject({ state: "NH", rung: verdictFor("Euonymus alatus", "NH", b, ix).rung });
   });
+  it("a typed cultivar still counts after the state changes and changes back", () => {
+    const typed = "Frangula alnus 'Fine Line'";
+    const first = answered(answerTyped(typed, "PA", b, ix));
+    expect(first.v).toEqual(verdictFor(typed, "PA", b, ix));
+    const away = answerPick(first.option, "NY", b, ix);
+    expect(away.v).toEqual(verdictFor(typed, "NY", b, ix));
+    expect(answerPick(away.option, "PA", b, ix)).toEqual(first);
+  });
   it("a state without its own lists says so", () => {
     for (const s of NO_LISTS) expect(answered(answerTyped("burning bush", s, b, ix)).v).toMatchObject({ rung: "NL", federal_only: true });
   });
@@ -84,10 +93,25 @@ describe("one name for several plants", () => {
       const typing = suggestPlants(name, index).options.map((o) => o.symbol);
       for (const p of plants) expect(typing).toContain(p);
       const r = answerTyped(name, "NY", bundle, index);
-      if (r.kind === "answer") expect(index.byKey.get(name)!.some((h) => h.kind === "accepted")).toBe(true);
-      else if (r.kind === "choose") expect(new Set(r.options.map((o) => o.symbol))).toEqual(plants);
-      else throw new Error(`${name}: ${r.say}`);
+      if (r.kind !== "choose") throw new Error(`${name} was not left to the reader`);
+      const offered = r.options.map((o) => o.symbol);
+      for (const p of plants) expect(offered).toContain(p);
     }
+  });
+  it.each(["wisteria", "phragmites", "sorghum", "alyssum"])("%s is a scientific name and other plants' everyday name, so the reader picks", (t) => {
+    for (const [b, ix] of [[bundle, index], ...both.map(([, b2, ix2]) => [b2, ix2] as const)] as const) {
+      const r = answerTyped(t, "NY", b, ix);
+      if (findPlants(t, ix).exact > 1) expect(r.kind).toBe("choose");
+    }
+    expect(answerTyped(t, "NY", bundle, index).kind).toBe("choose");
+  });
+  it("iris offers the irises that lists name, not only the two hybrids USDA calls iris", () => {
+    for (const r of [answerTyped("iris", "NY", bundle, index), suggestPlants("iris", index)]) expect(("options" in r ? r.options : []).map((o) => o.name)).toContain("Iris pseudacorus");
+    expect(answerTyped("iris", "NY", bundle, index)).toMatchObject({ kind: "choose", say: expect.stringMatching(/^“iris” fits \d+ plants\. Here are \d+\. Pick the one you mean/) });
+  });
+  it("a close spelling is offered, never answered", () => {
+    expect(answerTyped("kudzuu", "NY", bundle, index)).toMatchObject({ kind: "choose", say: SPELLING });
+    expect(answerTyped("kudzuu", "NY", bundle, index)).toHaveProperty("options.0.name", expect.stringMatching(/^Pueraria/));
   });
   it("part of a name lists plants to pick from, with a count of the rest", () => {
     const found = findPlants("maple", index);
@@ -124,7 +148,7 @@ describe.each(both)("names I can't use, %s data", (_, b, ix) => {
     expect(r.kind).not.toBe("answer");
     expect(suggestPlants(t, ix).options.every((o) => ix.bySymbol.has(o.symbol))).toBe(true);
   });
-  it.each(["kudzu, burning bush", "kudzu and burning bush"])("two plants on one line are not answered as one: %s", (t) => expect(ask(t)).toEqual({ kind: "none", say: ONE_AT_A_TIME }));
+  it.each(["kudzu, burning bush", "kudzu and burning bush", "burning bush red maple"])("two plants on one line are not answered as one: %s", (t) => expect(ask(t)).toEqual({ kind: "none", say: ONE_AT_A_TIME }));
 });
 
 describe("a pick stays apart from the card's own answer", () => {

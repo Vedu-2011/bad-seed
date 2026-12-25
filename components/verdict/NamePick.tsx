@@ -6,6 +6,7 @@ import type { PickTools } from "./pick-data";
 import s from "./verdict.module.css";
 
 const LOADING = "Getting my plant names…";
+const CHECK_FAILED = "I couldn't check that name, so I still can't tell. Try its scientific name.";
 const LOAD_FAILED = "My plant names didn't load. Check your connection and try again.";
 
 /** One download for every box on the page. A failed one is forgotten, so the next try starts over. */
@@ -31,13 +32,15 @@ export function NamePick({ state }: { state: string }) {
 
   async function withTools(run: (t: PickTools, typed: string) => void) {
     const mine = ++turn.current;
+    if (!ready) setSay(LOADING);
+    const t = ready ?? await loadTools().catch(() => null);
+    if (t) setReady(t);
+    if (mine !== turn.current) return;
+    if (!t) return setSay(LOAD_FAILED);
     try {
-      if (!ready) setSay(LOADING);
-      const t = ready ?? await loadTools();
-      setReady(t);
-      if (mine === turn.current) run(t, input.current?.value ?? "");
+      run(t, input.current?.value ?? "");
     } catch {
-      if (mine === turn.current) setSay(LOAD_FAILED);
+      show(null, [], CHECK_FAILED);
     }
   }
   const show = (next: PickAnswer | null, list: PickOption[], words: string) => { setAnswer(next); setOptions(list); setSay(words); };
