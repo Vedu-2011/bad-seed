@@ -7,6 +7,8 @@ model call and before any title was drawn. `RUNS.md` has the order.
 ## The reader
 - The rule reader that is live today goes first. If it names one plant, that answer stands and the AI is never asked.
 - If it can't tell (also when the paste box asks about a title or splits it), Claude Haiku gets the title and nothing else.
+- In the paste box that means: some part of the title was left without a plant, or the box asked. If it split a title into parts and knew a plant for
+  every part, the site doesn't offer the AI, so the score doesn't use it either (`needsAi` in `lib/ai-reader/lines.ts`; added before the first model call).
 - Model `claude-haiku-5-5`, thinking on (its default), one request a title, no second try for a poor answer. A crash or a busy server is tried again.
 - The prompt and the answer format are in `lib/ai-reader/ask.ts`. The AI gives names, the words it read them from, and whether it is sure.
 - `lib/ai-reader/decide.ts` checks each answer in code. A name counts only if it is in the USDA list the app uses, it means one plant, and the title

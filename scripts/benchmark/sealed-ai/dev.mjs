@@ -15,12 +15,13 @@ const replies = saved.map((s) => app.readReply(s.message));
 const decided = replies.map((r, i) => app.decide(r, rows[i].title, app.index));
 const ai = decided.map((d) => d.taxon?.accepted_name ?? null);
 const live = (f) => JSON.parse(fs.readFileSync(path.join(DATA, "titles-fresh-200", f), "utf8")).answers;
+const pasteAsks = rows.map((r) => app.pasteAsks(r.title));
 const show = (label, answers) => {
   const m = rows.map((r, i) => mark(answers[i], r.key, names)), of = (k, plants) => m.filter((x, i) => x === k && (rows[i].key !== null) === plants).length;
   console.log(label.padEnd(26), `right ${of("right", true)} · variety ${of("variety", true)} · wrong ${of("wrong", true)} · can't tell ${of("cant_tell", true)} · goods named ${of("wrong", false)}`);
 };
 show("AI alone", ai);
-for (const [label, f] of [["live paste + AI", "answers-live_paste_box.json"], ["live extension + AI", "answers-live_extension_title_only.json"], ["title-reading paste + AI", "after-paste_box-80aebe329693.json"], ["title-reading ext + AI", "after-extension_title_only-80aebe329693.json"]]) show(label, live(f).map((a, i) => a ?? ai[i]));
+for (const [label, f] of [["live paste + AI", "answers-live_paste_box.json"], ["live extension + AI", "answers-live_extension_title_only.json"], ["title-reading paste + AI", "after-paste_box-80aebe329693.json"], ["title-reading ext + AI", "after-extension_title_only-80aebe329693.json"]]) show(label, live(f).map((a, i) => a ?? (label !== "live paste + AI" || pasteAsks[i] ? ai[i] : null)));
 show("plain Claude", live("answers-plain_claude.json"));
 // Why the code said can't tell, and what the AI's first name would have been worth.
 const tally = {};

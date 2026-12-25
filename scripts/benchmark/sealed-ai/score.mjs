@@ -4,15 +4,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import { HERE as FRESH, git, loadNames, sha256, REPO } from "../fresh-200/names.mjs";
-import { parseCsv } from "../fresh-200/pool.mjs";
+import { DATA, parseCsv } from "../fresh-200/pool.mjs";
 import { appReaders, table } from "../fresh-200/score.mjs";
 import { askAll, mustBePushed, plainAnswer, plainParams, readLines, shipped, speed, spent } from "./ai.mjs";
 import { HERE } from "./draw.mjs";
-import { PRIVATE } from "./pool.mjs";
+import { freshRows, PRIVATE } from "./pool.mjs";
 
 const TITLE_READING = "80aebe3", RESULT = path.join(HERE, "result.json"), STARTED = path.join(PRIVATE, "SCORE-STARTED.json");
-/** The reader that is live today. My branch may add the AI next to it, but may not change it before the score. */
-const LIVE_READER = ["lib", "public-data", "scripts/benchmark/app-names.mjs", "scripts/ext-names.mjs", ":(exclude)lib/ai-reader"];
+/** The reader that is live today. My branch may add the AI next to it, but may not change it before the score. lib/check.ts calls the reader for the site; --check shows its answers stay the same. */
+const LIVE_READER = ["lib", "public-data", "scripts/benchmark/app-names.mjs", "scripts/ext-names.mjs", ":(exclude)lib/ai-reader", ":(exclude)lib/check.ts"];
 const flag = process.argv.indexOf("--title-reading"), titleReading = flag > 0 ? path.resolve(process.argv[flag + 1]) : null, check = process.argv.includes("--check");
 if (!titleReading) throw new Error("Give the title-reading checkout");
 if (fs.existsSync(RESULT)) throw new Error("These titles were already scored");
@@ -26,6 +26,9 @@ const app = await shipped(), names = loadNames(), live = appReaders(REPO), next 
 if (check) {
   const trial = parseCsv(fs.readFileSync(path.join(FRESH, "../dev.csv"), "utf8")).slice(0, 5).map((r) => r.input);
   for (const reader of [live, next]) for (const run of Object.values(reader)) if ((await run(trial)).answers.length !== trial.length) throw new Error("A reader lost a title");
+  // On the dev titles my branch without the AI must give the saved answers of the live reader, one by one.
+  const dev = freshRows().map((r) => r.title), saved = (f) => JSON.parse(fs.readFileSync(path.join(DATA, "titles-fresh-200", f), "utf8")).answers;
+  for (const [run, f] of [[live.paste_box, "answers-live_paste_box.json"], [live.extension_title_only, "answers-live_extension_title_only.json"]]) if (JSON.stringify((await run(dev)).answers) !== JSON.stringify(saved(f))) throw new Error(`The live reader changed: ${f}`);
   console.log("every check passed; nothing sealed was read by a reader or sent anywhere");
   process.exit(0);
 }
@@ -40,7 +43,8 @@ const aiSaved = await askAll(rows, app.askParams, "sealed-ai.jsonl", "sealed ai 
 const opus = await askAll(rows, plainParams("claude-opus-5-6"), "sealed-plain-opus.jsonl", "sealed plain opus");
 const haiku = await askAll(rows, plainParams("claude-haiku-5-5"), "sealed-plain-haiku.jsonl", "sealed plain haiku");
 const ai = aiSaved.map((s, i) => app.decide(app.readReply(s.message), titles[i], app.index).taxon?.accepted_name ?? null);
-const behind = (k) => readers[k].map((a, i) => a ?? ai[i]);
+const pasteAsks = titles.map(app.pasteAsks);
+const behind = (k) => readers[k].map((a, i) => a ?? (k !== "live_paste" || pasteAsks[i] ? ai[i] : null)); // the site only offers the AI for lines it couldn't read
 Object.assign(readers, {
   ai_paste: behind("live_paste"), ai_extension: behind("live_extension"), ai_behind_title_reading_paste: behind("title_reading_paste"), ai_behind_title_reading_extension: behind("title_reading_extension"),
   plain_opus: opus.map((s) => plainAnswer(s.message)), plain_haiku: haiku.map((s) => plainAnswer(s.message)),

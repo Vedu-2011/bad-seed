@@ -1,13 +1,15 @@
 /** Server side: check a pasted list for one state and build everything the result page shows. */
 import { loadBundle, loadIndex, loadSwaps, loadStates } from "./data";
-import { listItems, type NameCheck } from "./clean";
+import { listItems, type ListItem, type NameCheck } from "./clean";
+import { needsAi, type Reads } from "./ai-reader/lines";
+import { verdictForAi } from "./ai-reader/verdict";
 import { verdictFor, verdictForReadings, rowsFor } from "./verdict";
 import { nameCheckFor } from "./match";
 import { fixCart, reportDraft, swapsFor, type SwapPick } from "./actions";
 import { withNextStep } from "./dead-end";
 import { missingFor, missingWords } from "./copy";
 import { STATE_NAMES, stateName } from "./states";
-import type { Verdict } from "./schema";
+import type { Taxon, Verdict } from "./schema";
 
 export const MAX_LINES = 50;
 
@@ -24,14 +26,28 @@ export function federalOnlyNotice(st: string, hasSeedLaw: boolean): string {
     : `I don't have ${st}'s own lists loaded yet, so this only checks the federal noxious weed list. A plant can still be on ${st}'s lists.`;
 }
 
+/** One line of the answer: the item, its place in the pasted list, and the plant the AI read when my own reader couldn't. */
+interface CheckedItem extends ListItem { at: number; line: number; ai?: Taxon }
+
+/** Every item of the paste. A line the AI read as one plant is one item; a line my own reader understood is never changed by `reads`. */
+function itemsWithReads(text: string, nameCheck: NameCheck, reads: Reads): CheckedItem[] {
+  const index = loadIndex();
+  let at = 0;
+  return text.split(/\r?\n/).flatMap((l, line): CheckedItem[] => {
+    const items = listItems(l, Number.POSITIVE_INFINITY, nameCheck).map((i) => ({ ...i, at: at++, line }));
+    const ai = items.length && reads.has(line) ? index.bySymbol.get(reads.get(line)!) : undefined;
+    return ai && needsAi(l, index, nameCheck) ? [{ text: l.trim(), at: items[0].at, line, ai }] : items;
+  });
+}
+
 /**
  * A valid state with no rows loaded stays that state and gets the federal check only (review finding 4).
  * An unknown code gets a friendly message and no verdicts. No state at all → the default.
  */
-export function checkList(text: string, wanted: string | undefined, nameCheck: NameCheck = nameCheckFor(loadIndex())) {
+export function checkList(text: string, wanted: string | undefined, nameCheck: NameCheck = nameCheckFor(loadIndex()), reads: Reads = new Map()) {
   const states = loadStates();
   const code = (wanted ?? "").trim().toUpperCase();
-  const all = listItems(text, Number.POSITIVE_INFINITY, nameCheck);
+  const all = itemsWithReads(text, nameCheck, reads);
   if (code && !STATE_NAMES[code]) {
     const shown = (wanted ?? "").trim().slice(0, MAX_CODE_SHOWN);
     return {
@@ -47,7 +63,7 @@ export function checkList(text: string, wanted: string | undefined, nameCheck: N
   const swapsState = loadSwaps()[state];
   const listed = new Set(rowsFor(bundle, state).map((e) => e.usda_symbol));
   const lines = all.slice(0, MAX_LINES);
-  const verdicts = lines.map((l) => (l.readings
+  const verdicts = lines.map((l) => (l.ai ? verdictForAi(l.text, { symbol: l.ai.usda_symbol, name: l.ai.accepted_name }, state, loadBundle(), loadIndex()) : l.readings
     ? verdictForReadings(l.text, l.readings, state, bundle, index)
     : withNextStep(verdictFor(l.text, state, bundle, index), bundle, index, nameCheck)));
   const swapsOf = (v: Verdict): SwapPick[] => swapsFor(v, swapsState, index.bySymbol, listed);
@@ -60,7 +76,7 @@ export function checkList(text: string, wanted: string | undefined, nameCheck: N
     total: all.length,
     capped: all.length > MAX_LINES,
     missing,
-    items: verdicts.map((v) => ({ v, swaps: swapsOf(v), draft: reportDraft(v) })),
+    items: verdicts.map((v, i) => ({ v, swaps: swapsOf(v), draft: reportDraft(v), at: lines[i].at, line: lines[i].line, ai: lines[i].ai?.accepted_name })),
     // A line that reads two ways goes into the fixed cart as typed, commas kept, so pasting it back still asks (codex review 060 round 2).
     cart: fixCart(verdicts.map((v, i) => (lines[i].raw ? { ...v, input_text: lines[i].raw } : v)), swapsOf),
   };

@@ -22,11 +22,12 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 export async function shipped() {
   const outfile = path.join(REPO, ".cache/sealed-ai-reader.mjs");
   await build({
-    stdin: { contents: 'export { buildIndex } from "./lib/match"; export { askParams } from "./lib/ai-reader/ask"; export { decide, usdaPlant } from "./lib/ai-reader/decide"; export { readReply } from "./lib/ai-reader/call";', resolveDir: REPO, loader: "ts" },
+    stdin: { contents: 'export { buildIndex, nameCheckFor } from "./lib/match"; export { needsAi } from "./lib/ai-reader/lines"; export { askParams } from "./lib/ai-reader/ask"; export { decide, usdaPlant } from "./lib/ai-reader/decide"; export { readReply } from "./lib/ai-reader/call";', resolveDir: REPO, loader: "ts" },
     bundle: true, platform: "node", format: "esm", outfile, logLevel: "error",
   });
   const code = await import(`${outfile}?${Date.now()}`), read = (f) => JSON.parse(fs.readFileSync(path.join(REPO, "public-data/live", f), "utf8"));
-  return { ...code, index: code.buildIndex(read("bundle.json").taxa, read("names_other.json")) };
+  const index = code.buildIndex(read("bundle.json").taxa, read("names_other.json")), check = code.nameCheckFor(index);
+  return { ...code, index, pasteAsks: (title) => code.needsAi(title, index, check) };
 }
 
 /** The plain question, word for word the one from the fresh 200. Haiku gets it with its own thinking default, like Opus. */

@@ -1,6 +1,7 @@
 import { pageMeta } from "@/lib/site";
 import { PreloadFonts } from "@/components/design/PreloadFonts";
 import Link from "next/link";
+import { aiOn } from "@/lib/ai-reader/surfaces";
 
 export const metadata = pageMeta({
   path: "/privacy",
@@ -9,20 +10,31 @@ export const metadata = pageMeta({
 });
 
 const ISSUES = "https://github.com/Vedu-2011/bad-seed/issues";
+const AI_NOTICE = "https://www.anthropic.com/legal/privacy";
 const HOST_NOTICE = "https://vercel.com/legal/privacy-notice";
 
 /* Every line here is something the code does. tests/privacy-page.test.ts fails if the code starts doing something this page doesn't say. */
 export default function Privacy() {
+  const paste = aiOn("paste"), extension = aiOn("extension"), ai = paste || extension;
   return (
     <>
       <PreloadFonts />
       <h1>Privacy</h1>
-      <p className="lead">There are no accounts, no ads and no tracking. The plant list you paste goes to my site to be checked, and I don't save it. The extension sends nothing.</p>
-      <p className="note">Last updated December 24, 2026.</p>
+      <p className="lead">There are no accounts, no ads and no tracking. The plant list you paste goes to my site to be checked, and I don't save it. {extension ? "The extension sends a plant's title only if you ask AI to read it." : "The extension sends nothing."}</p>
+      <p className="note">Last updated {ai ? "December 25" : "December 24"}, 2026.</p>
 
       <h2>When you paste a list</h2>
-      <p>Your list and your state are put in the address of the answer page. That address goes to my site's server, which checks the names and sends back the answers. My code doesn't save the list, and no AI service or other company is asked about it.</p>
+      <p>Your list and your state are put in the address of the answer page. That address goes to my site's server, which checks the names and sends back the answers. My code doesn't save the list{paste ? ". No AI sees it unless you press the AI button." : ", and no AI service or other company is asked about it."}</p>
       <p>Because the list is in the address, it stays in your browser history, and anyone you send the link to can read it. It can also be in my host's records of page visits (more on that below). So paste plant names only. Leave out your name, address or order details.</p>
+
+      {ai && (
+        <>
+          <h2>When you let AI read a title</h2>
+          <p>{paste && "If I can't read a line of your list, the answer page has a button to let AI try. "}{extension && "If the extension can't read a plant's title, the card has a button to let AI try. "}Nothing goes to AI until you press it. Then {paste && extension ? "those lines, or the title," : paste ? "those lines, as you pasted them," : "the title"} go to my server, and my server sends {paste ? "them" : "it"} to Anthropic, the company that makes the AI (Claude). Your state, the shop&apos;s address and your IP address are not sent to Anthropic. How long Anthropic keeps things is up to Anthropic: <a href={AI_NOTICE} target="_blank" rel="noreferrer">read its privacy policy</a>.</p>
+          <p>My server saves the AI&apos;s answer for 30 days, so the same title isn&apos;t asked twice. The answer has the plant names and can repeat a few words of the title. It isn&apos;t saved with anything about you.</p>
+          <p>To keep one person from using up the AI, my server counts how many titles came from your internet address today. It saves a scrambled form of the address, not the address itself, and the count is deleted within 2 days. The answers and counts sit in a database run by Upstash.</p>
+        </>
+      )}
 
       <h2>The company that runs the server</h2>
       <p>This site is hosted by Vercel. Like any host, Vercel gets your IP address, the kind of browser you use and the address of each page you open, so it can send you the page and keep the site running. It keeps short-term records of page visits, which I can look at to fix problems. How long Vercel keeps things is up to Vercel: <a href={HOST_NOTICE} target="_blank" rel="noreferrer">read its privacy notice</a>.</p>
@@ -32,7 +44,7 @@ export default function Privacy() {
       <p>The site only puts something on your clipboard when you press a copy button. It never reads your clipboard. There is nowhere to upload a photo or a file.</p>
 
       <h2>The extension</h2>
-      <p>The extension reads the page you have open only when you press “Check this page”. It looks at the plant name and the words around it, on your computer, and checks them against lists that came with the download. It sends nothing to me or to anyone else.</p>
+      <p>The extension reads the page you have open only when you press “Check this page”. It looks at the plant name and the words around it, on your computer, and checks them against lists that came with the download. {extension ? "It sends nothing by itself. If you press “Let AI read the title”, the title goes to my server and then to Anthropic, as it says above." : "It sends nothing to me or to anyone else."}</p>
       <p>It saves one thing in Chrome on your computer: the state you picked. It doesn't keep a history of the pages you check. The card sits on top of the shop's page. The shop can tell it is there, and a shop that tried hard could work out what it says, including your state.</p>
 
       <h2>Reports to a state office</h2>
@@ -45,7 +57,7 @@ export default function Privacy() {
       <p>Bad Seed never asks for your name, age, school or email. If you are a kid, ask a grown-up before you send a report or post on GitHub.</p>
 
       <h2>How to remove your information</h2>
-      <p>I have no saved lists or accounts to delete. To remove what is on your own device, clear the page from your browser history. To remove the state the extension saved, remove the extension from Chrome.</p>
+      <p>I have no saved lists or accounts to delete.{ai && " AI answers and counts delete themselves, and I can't tell which came from you."} To remove what is on your own device, clear the page from your browser history. To remove the state the extension saved, remove the extension from Chrome.</p>
 
       <h2>Questions</h2>
       <p>Ask on <a href={ISSUES} target="_blank" rel="noreferrer">the project's GitHub page</a>. You need a GitHub account, and anyone can read what you post there, so leave out anything private.</p>

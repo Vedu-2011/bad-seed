@@ -1,0 +1,140 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, describe, expect, it, test, vi } from "vitest";
+import ExtensionPage from "@/app/extension/page";
+import Privacy from "@/app/privacy/page";
+import ResultPage from "@/app/result/page";
+import { answerPreflight, answerRequest } from "@/lib/ai-reader/answer";
+import { offWords, readAnswer } from "@/lib/ai-reader/client";
+import { linesForAi, movedReads, needsAi, parseReads, withVariety, writeReads } from "@/lib/ai-reader/lines";
+import { aiOn } from "@/lib/ai-reader/surfaces";
+import { dataWith, verdictForAi } from "@/lib/ai-reader/verdict";
+import { checkList } from "@/lib/check";
+import { loadBundle, loadIndex } from "@/lib/data";
+import { indexFor, nameCheckFor } from "@/lib/match";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/result", useRouter: () => ({ push: () => {} }) }));
+afterEach(() => vi.unstubAllEnvs());
+
+const index = loadIndex(), check = nameCheckFor(index);
+const ODD = "Zorbly Quux Wonder Thing", ivy = index.bySymbol.get("HEHE")!;
+const words = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ");
+const result = async (query: Record<string, string>) => renderToStaticMarkup(await ResultPage({ searchParams: Promise.resolve(query) }));
+
+describe("which lines the AI may be asked about", () => {
+  test("only lines my own reader couldn't read", () => {
+    expect(needsAi("English ivy", index, check)).toBe(false);
+    expect(needsAi(ODD, index, check)).toBe(true);
+    expect(needsAi("  123 ", index, check)).toBe(false);
+    expect(linesForAi(`English ivy\n\n${ODD}`, index, check)).toEqual([{ line: 2, title: ODD }]);
+  });
+  test("reads go in the address and come back; junk is dropped", () => {
+    expect([...parseReads("2-HEHE.7-ZZ9")]).toEqual([[2, "HEHE"], [7, "ZZ9"]]);
+    expect(writeReads(parseReads("7-ZZ9.2-HEHE"))).toBe("2-HEHE.7-ZZ9");
+    for (const junk of [undefined, ["1-HEHE"], "", "x-HEHE", "1-hehe", "1-<b>", "1-HEHE<", "99999-HEHE"]) expect(parseReads(junk).size).toBe(0);
+  });
+  test("swapping a line drops its read and moves the ones below", () => {
+    expect([...movedReads(new Map([[0, "A1"], [1, "B1"], [2, "C1"]]), 1, 2)]).toEqual([[0, "A1"], [4, "C1"]]);
+  });
+  test("a quoted variety is kept", () => expect(withVariety("Buddleja davidii", "Big bush 'Black Knight' 2 gal")).toBe("Buddleja davidii 'Black Knight'"));
+});
+
+describe("a line the AI read", () => {
+  const by = (reads: Map<number, string>, list = `${ODD}\nEnglish ivy`) => checkList(list, "OR", check, reads);
+  test("gets the same verdict as the plant's own name", () => {
+    const [item] = by(new Map([[0, "HEHE"]])).items, typed = checkList(ivy.accepted_name, "OR", check).items[0];
+    expect(item).toMatchObject({ ai: ivy.accepted_name, at: 0, line: 0 });
+    expect({ ...item.v, input_text: "" }).toEqual({ ...typed.v, input_text: "" });
+    expect(item.v.input_text).toBe(ODD);
+  });
+  test("an address someone made up can't change a line I read myself, or name a plant that isn't on the USDA list", () => {
+    const plain = by(new Map());
+    expect(by(new Map([[1, "ACRU"]])).items).toEqual(plain.items);
+    expect(by(new Map([[0, "NOPE99"]])).items).toEqual(plain.items);
+    expect(by(new Map([[40, "HEHE"]])).items).toEqual(plain.items);
+  });
+  test("the extension gives a plant it doesn't carry the not-listed answer", () => {
+    const small = { ...loadBundle(), name_only: [] }, plant = { symbol: "ZZAA", name: "Fakea rubra" };
+    const more = dataWith(plant, small);
+    expect(verdictForAi(ODD, plant, "OR", more.bundle, more.index)).toMatchObject({ usda_symbol: "ZZAA", rung: "NL", input_text: ODD });
+    expect(dataWith({ symbol: "HEHE", name: ivy.accepted_name }, small).index).toBe(indexFor(small));
+  });
+});
+
+describe("the answer page", () => {
+  const query = { state: "OR", list: `${ODD}\nEnglish ivy` };
+  it("has no AI button and ignores reads while the AI reader is off", async () => {
+    const page = await result({ ...query, read: "0-HEHE" });
+    if (aiOn("paste")) return;
+    expect(page).not.toMatch(/Let AI|Anthropic|AI read/);
+  });
+  it("offers AI for the lines it couldn't read, and says where they go before the press", async () => {
+    vi.stubEnv("AI_READER_LOCAL", "on");
+    const page = words(await result(query));
+    expect(page).toContain("Let AI read it");
+    expect(page).toContain("to my server and then to Anthropic");
+  });
+  it("says the AI read it, keeps the pasted words, and passes the read on to the state menu", async () => {
+    vi.stubEnv("AI_READER_LOCAL", "on");
+    const page = await result({ ...query, read: "0-HEHE" });
+    expect(words(page)).toMatch(/AI read this line as Hedera helix \. AI can be wrong/);
+    expect(words(page)).toContain(ODD);
+    expect(page).toContain('name="read" value="0-HEHE"');
+    expect(page).not.toContain("Let AI read");
+  });
+  it("shows nothing for AI when every line was read", async () => {
+    vi.stubEnv("AI_READER_LOCAL", "on");
+    expect(await result({ state: "OR", list: "English ivy" })).not.toContain("Let AI read");
+  });
+});
+
+describe("what the texts say", () => {
+  const texts = () => [Privacy, ExtensionPage].map((p) => words(renderToStaticMarkup(createElement(p))));
+  it("on: both pages say the title goes to my server and to Anthropic", () => {
+    vi.stubEnv("AI_READER_LOCAL", "on");
+    const [privacy, extension] = texts();
+    for (const line of ["When you let AI read a title", "Nothing goes to AI until you press it", "to Anthropic, the company that makes the AI", "saves the AI's answer for 30 days", "deleted within 2 days"]) expect(privacy).toContain(line);
+    for (const page of [privacy, extension]) expect(page).not.toMatch(/sends nothing (?:anywhere|to me)|The extension sends nothing\.|no AI service/);
+    expect(extension).toContain("Then the title goes to my server and to Anthropic");
+  });
+  it("off: neither page mentions AI reading", () => {
+    if (aiOn("paste") || aiOn("extension")) return;
+    const [privacy, extension] = texts();
+    expect(privacy).toContain("no AI service or other company is asked about it");
+    expect(extension).toContain("It sends nothing anywhere.");
+  });
+  it("a hosted copy never listens to the local test switch", () => {
+    vi.stubEnv("AI_READER_LOCAL", "on");
+    const local = [aiOn("paste"), aiOn("extension")];
+    vi.stubEnv("VERCEL", "1");
+    expect(local).toEqual([true, true]);
+    vi.stubEnv("AI_READER_LOCAL", "");
+    const real = aiOn("paste");
+    vi.stubEnv("AI_READER_LOCAL", "on");
+    expect(aiOn("paste")).toBe(real);
+  });
+});
+
+describe("what comes back from the server", () => {
+  const plant = { status: "plant", plant: { symbol: "HEHE", name: "Hedera helix" } };
+  test("only a full answer counts", () => {
+    expect(readAnswer({ reads: [plant], off: null }, 1)).toEqual({ reads: [plant], off: null });
+    for (const bad of [null, {}, { reads: [] }, { reads: [{ status: "plant" }] }, { reads: [{ status: "banned" }] }]) expect(readAnswer(bad, 1)).toBeNull();
+  });
+  test("every reason says the old answer stays", () => {
+    for (const off of [null, "off", "visitor_limit", "site_limit", "store", "ai_down"] as const) expect(offWords(off)).toContain("my own name reader");
+  });
+});
+
+describe("the extension's requests", () => {
+  const id = `chrome-extension://${"a".repeat(32)}`, url = "http://bad.test/api/read-title";
+  const allow = (origin: string, method = "OPTIONS") => new Request(url, { method, headers: { origin, host: "bad.test" } });
+  test("an extension may read the answer; another site may not", async () => {
+    expect(answerPreflight(allow(id)).headers.get("access-control-allow-origin")).toBe(id);
+    for (const other of ["https://evil.test", "null", `${id}.evil.test`, "chrome-extension://short"]) {
+      expect(answerPreflight(allow(other)).headers.get("access-control-allow-origin")).toBeNull();
+      const res = await answerRequest(allow(other, "POST"), { on: true, env: {}, log: () => {}, tools: () => null });
+      expect([res.status, res.headers.get("access-control-allow-origin")]).toEqual([403, null]);
+    }
+  });
+});

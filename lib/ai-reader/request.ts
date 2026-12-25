@@ -9,11 +9,24 @@ const Body = z.strictObject({ titles: z.array(z.string().max(MAX_TITLE_CHARS).re
 export type Read = { ok: true; titles: string[] } | { ok: false; status: number; error: string };
 const no = (status: number, error: string): Read => ({ ok: false, status, error });
 
+const EXTENSION = /^chrome-extension:\/\/[a-p]{32}$/;
+
+/**
+ * Lets a browser extension read the answer. My extension has no permission for any website, so the browser asks the server first.
+ * An unpacked copy gets a new id on every computer, so any extension is let in. The limits are the same for everyone.
+ */
+export function crossOriginHeaders(headers: Headers): Record<string, string> {
+  const origin = headers.get("origin") ?? "";
+  return EXTENSION.test(origin)
+    ? { vary: "Origin", "access-control-allow-origin": origin, "access-control-allow-methods": "POST", "access-control-allow-headers": "content-type", "access-control-max-age": "600" }
+    : { vary: "Origin" };
+}
+
 /** My own pages, or a browser extension. A browser writes Origin itself, so another website can't fake it for its visitors. */
 export function allowedOrigin(headers: Headers): boolean {
   const origin = headers.get("origin");
   if (!origin) return false;
-  if (/^chrome-extension:\/\/[a-p]{32}$/.test(origin)) return true;
+  if (EXTENSION.test(origin)) return true;
   const site = headers.get("sec-fetch-site");
   if (site && site !== "same-origin") return false;
   try { return new URL(origin).host === headers.get("host"); } catch { return false; }

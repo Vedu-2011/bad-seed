@@ -1,6 +1,7 @@
 /**
  * Bad Seed page card. Injected by the popup ("Check this page"), and loaded as a normal script on the demo shop.
- * Reads only this page. Builds everything with textContent (never innerHTML). Never sends anything.
+ * Reads only this page. Builds everything with textContent (never innerHTML).
+ * It sends nothing by itself. In a build with the AI reader, the title goes to my server only when you press that button.
  */
 import { labelledName, readPage, type PageRead } from "../../lib/pagename";
 import { verdictFor, rowsFor } from "../../lib/verdict";
@@ -12,10 +13,17 @@ import { expandBundle } from "../../lib/ext-bundle";
 import { offeredStates, pickerStates, stateName } from "../../lib/states";
 import type { Verdict } from "../../lib/schema";
 import { swapNoteFor } from "../../lib/swap-notes";
+import { askServer, NO_READ, offWords } from "../../lib/ai-reader/client";
+import { MAX_TITLE_CHARS } from "../../lib/ai-reader/ask";
+import type { Answer } from "../../lib/ai-reader/read";
+import { dataWith, verdictForAi, type AiPlant } from "../../lib/ai-reader/verdict";
+import { ASK_FOR_READ } from "./ai-message";
 import raw from "../bundle.json";
 
+declare const __BS_AI_URL__: string | undefined; // set by the build; empty when the AI reader is off here
+const AI_HERE = typeof __BS_AI_URL__ === "string" && __BS_AI_URL__ !== "";
 const { bundle, swapsByState } = expandBundle(raw);
-const index = indexFor(bundle);
+const pageIndex = indexFor(bundle);
 const PICKER = pickerStates(offeredStates(bundle.entries, (e) => !isSeedOnly(e)));
 const STATES = PICKER.map(([s]) => s);
 const CARD_ID = "bad-seed-card";
@@ -190,6 +198,33 @@ function toggle(card: HTMLElement, label: string, make: () => HTMLElement | null
   card.append(btn);
 }
 
+/** On a shop page the worker sends the title. My demo shop is on my own site, so there the page asks the server itself. */
+async function askAi(title: string): Promise<Answer | null> {
+  const runtime = chromeApi()?.storage?.local ? chromeApi().runtime : null;
+  if (!runtime) return askServer("/api/read-title", [title]);
+  try { return (await runtime.sendMessage({ type: ASK_FOR_READ, title })) ?? null; } catch { return null; }
+}
+
+/** The button that lets AI try a title I couldn't read. If AI can't be used, the card stays as it is and says why. */
+function aiPanel(listing: string, onPlant: (plant: AiPlant) => void): HTMLElement {
+  const panel = el("div", "", "margin-top:8px;padding:10px;border-radius:8px;background:#E6DDBC;font-size:14px");
+  panel.append(el("div", "If you press this, the plant's title on this page goes to my server and then to Anthropic, the company that makes the AI. Nothing else goes. AI only suggests the name. The law lists decide."));
+  const btn = el("button", "Let AI read the title", BTN) as HTMLButtonElement;
+  btn.setAttribute("type", "button");
+  const status = el("div", "", "margin-top:6px");
+  status.setAttribute("role", "status");
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    status.textContent = "Reading…";
+    const answer = await askAi(listing.slice(0, MAX_TITLE_CHARS)), read = answer?.reads[0];
+    if (read?.status === "plant") { onPlant(read.plant); return; }
+    status.textContent = answer && !answer.off ? NO_READ : offWords(answer?.off ?? null);
+    btn.disabled = false;
+  });
+  panel.append(btn, status);
+  return panel;
+}
+
 const FROM: Record<PageRead["from"], string> = { title: "", label: " (from the botanical name on this page)", both: " (from the title and the botanical name on this page)" };
 
 // On a phone the card is a sheet along the bottom that takes under half the screen, so the shop page stays readable above it.
@@ -210,8 +245,9 @@ function makeRoom(phone: boolean) {
   else if (!phone && pagePadding !== null) { style.paddingBottom = pagePadding; pagePadding = null; }
 }
 
-function buildCard({ name, from }: PageRead, state: string, listing: string): HTMLElement {
-  const v = verdictFor(name, state, bundle, index);
+function buildCard({ name, from }: PageRead, state: string, listing: string, ai?: AiPlant): HTMLElement {
+  const data = ai ? dataWith(ai, bundle) : { bundle, index: pageIndex }, index = data.index;
+  const v = ai ? verdictForAi(listing, ai, state, data.bundle, index) : verdictFor(name, state, bundle, index);
   const phone = isPhone(), roomy = thumbs(); // roomy: big links need big gaps, or they cover their neighbours
   const card = el("div", "", phone ? PHONE + SHORT : WIDE);
   card.id = CARD_ID;
@@ -238,7 +274,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
     head.append(brand, size, close);
     card.append(head);
   } else card.append(brand);
-  card.append(el("div", `I read this as: ${name}${FROM[from]}`, "margin:4px 0"));
+  card.append(el("div", ai ? `AI read “${listing}” as: ${ai.name}. AI can be wrong, so make sure it's the plant you mean.` : `I read this as: ${name}${FROM[from]}`, "margin:4px 0"));
   if (v.usda_symbol) card.append(el("div", v.common_name ? `${cap(v.common_name)} (${v.name})` : v.name, "font-weight:700;margin:2px 0 6px"));
   card.append(el("div", `${RUNG_ICON[v.rung]} ${chipWords({ ...v, state })}`, `display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;${TONE[toneOf(v)]}`));
   if (v.reason) card.append(el("div", v.reason, "margin-top:6px;overflow-wrap:anywhere"));
@@ -265,6 +301,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
     card.append(row);
   }
   if (v.rung === "NL" || v.rung === "ADV") for (const m of missingFor(bundle, state)) card.append(el("div", missingWords(state, m), SMALL));
+  if (AI_HERE && !ai && !v.usda_symbol) card.append(aiPanel(listing, (plant) => swapCard(card, { name, from }, state, listing, plant)));
   const listed = new Set(rowsFor(bundle, state).map((e) => e.usda_symbol));
   const swaps = swapsFor(v, swapsByState[state], index.bySymbol, listed);
   if (swaps.length) toggle(card, "Fix my cart", () => fixPanel(v, swaps));
@@ -272,10 +309,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
   if (reportDraft(v)) toggle(card, "Report this listing", () => reportPanel(v, listing, pageUrl));
   card.append(statePicker(state, async (s) => {
     await saveState(s);
-    const wasOpen = card.querySelector(`#${SIZE_ID}`)?.getAttribute("aria-expanded") === "true";
-    takeOff(card);
-    const next = show({ name, from }, s, listing);
-    if (wasOpen) (next.querySelector(`#${SIZE_ID}`) as HTMLElement | null)?.click(); // an open sheet stays open
+    const next = swapCard(card, { name, from }, s, listing, ai);
     (next.querySelector(`#${STATE_ID}`) as HTMLElement | null)?.focus({ preventScroll: true }); // the same picker, so a keyboard keeps its place and the answer stays in view
   }));
   if (v.usda_symbol && hasUsdaPage(v.usda_symbol)) {
@@ -310,8 +344,17 @@ function takeOff(card: HTMLElement): void {
   (hosts.get(card) ?? card).remove();
 }
 
-function show(read: PageRead, state: string, listing: string): HTMLElement {
-  const card = buildCard(read, state, listing);
+/** A new card in the place of the old one. An open sheet stays open. */
+function swapCard(card: HTMLElement, read: PageRead, state: string, listing: string, ai?: AiPlant): HTMLElement {
+  const wasOpen = card.querySelector(`#${SIZE_ID}`)?.getAttribute("aria-expanded") === "true";
+  takeOff(card);
+  const next = show(read, state, listing, ai);
+  if (wasOpen) (next.querySelector(`#${SIZE_ID}`) as HTMLElement | null)?.click();
+  return next;
+}
+
+function show(read: PageRead, state: string, listing: string, ai?: AiPlant): HTMLElement {
+  const card = buildCard(read, state, listing, ai);
   putOn(card);
   makeRoom(isPhone());
   return card;
@@ -320,7 +363,7 @@ function show(read: PageRead, state: string, listing: string): HTMLElement {
 async function run() {
   if (document.getElementById(CARD_ID)) return;
   const s = signals();
-  const read = readPage(s, index);
+  const read = readPage(s, pageIndex);
   if (!read) return; // never a blank card
   const listing = (s.h1 ?? s.ogTitle ?? read.name).trim();
   show(read, await savedState(), listing);

@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import Anthropic from "@anthropic-ai/sdk";
-import { answerRequest } from "@/lib/ai-reader/answer";
+import { answerPreflight, answerRequest } from "@/lib/ai-reader/answer";
 import type { Ask } from "@/lib/ai-reader/call";
 import { storeFor } from "@/lib/ai-reader/store";
 import { aiOn } from "@/lib/ai-reader/surfaces";
@@ -13,6 +13,8 @@ function askWith(apiKey: string): Ask {
   const sdk = new Anthropic({ apiKey, maxRetries: 0 });
   return (params, options) => sdk.messages.create(params, options);
 }
+
+export const OPTIONS = (req: Request): Response => answerPreflight(req);
 
 export function POST(req: Request): Promise<Response> {
   return answerRequest(req, {
