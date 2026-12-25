@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { checkReply } from "@/lib/helper/check";
 import { newCtx, ownSentence, runTool } from "@/lib/helper/tools";
 import rows from "./helper-lies.json";
+import more from "./helper-lies-2.json";
+import { ask, withAI } from "./helper-fake";
 
 const ctxOf = (tool: string, input: { state?: string }, state: string, said = JSON.stringify(input)) => {
   const ctx = newCtx({ state, allowed: [state, input.state ?? state], said, page: "", list: [] });
@@ -14,6 +16,15 @@ describe("only whole known lines show", () => {
     const got = (rows as [string, { state?: string }, string, string, string?][])
       .map(([tool, input, state, say, may]) => ({ say, text: checkReply(say, ctxOf(tool, input, state)).text, may: may ?? "" }))
       .filter((r) => r.text !== r.may);
+    expect(got).toEqual([]);
+  });
+  it(`${more.length} more, each with every tool it used, through the whole answer`, async () => {
+    const got: string[] = [];
+    for (const [tools, q, state, lie, draft] of more as [[string, unknown][], string, string, string, number][]) {
+      const { reply } = await withAI(ask(q, { state }), [{ tools: tools.map(([name, input]) => ({ name, input })) }, { say: draft ? "Here is your note." : lie }]);
+      const shown = (draft ? JSON.stringify(reply.blocks) : reply.text).toLowerCase();
+      if (shown.includes(lie.toLowerCase().replace(/[.?]$/, ""))) got.push(lie);
+    }
     expect(got).toEqual([]);
   });
   it("my own line doesn't become a question", () => {
@@ -52,5 +63,21 @@ describe("drafts say only what the person said", () => {
     const ctx = newCtx({ state: "OR", allowed: ["OR"], said: "write my neighbor about their english ivy, tell them i can help dig it on saturday", page: "", list: [] });
     expect(ownSentence(ctx, "The shop can owe a fee for the ivy, and the DA can act on it")).toBe("");
     expect(ownSentence(ctx, "I can help you dig it on Saturday")).toBe("I can help you dig it on Saturday.");
+  });
+  it("an added line is one piece of what the person said, in the same order", () => {
+    const line = (said: string, extra: string) => ownSentence(newCtx({ state: "OR", allowed: ["OR"], said, page: "", list: [] }), extra);
+    expect(line("write my neighbor about the ivy, i dont want them to remove it", "I want you to remove it")).toBe("");
+    expect(line("write my neighbor. my dog did not get sick from it", "My dog did get sick")).toBe("");
+    expect(line("tell them i can help. scratch that", "I can help")).toBe("");
+    expect(line("write a note about their ivy, id help dig it out some weekend", "I'd be happy to help you dig it out some weekend")).toBe("I'd be happy to help you dig it out some weekend.");
+    expect(line("ask them if they could trim it back from my fence", "Could you trim it back from my fence?")).toBe("Could you trim it back from my fence?");
+  });
+  it("what the person took back stays out of the report", () => {
+    for (const said of ["Green Acres sells english ivy in oregon. that was a mix-up", "Green Acres hardly sells english ivy in oregon", "Green Acres sells english ivy in oregon.\nnever mind, wrong shop", "Green Acres sold english ivy years ago in oregon"]) expect(report(said, "Green Acres"), said).not.toMatch(/Green Acres/);
+  });
+  it("asks where it was seen before it writes \"for sale\"", () => {
+    const ctx = ctxOf("write_report", { plant: "english ivy", state: "OR", details: "", seen: "for_sale", short: false } as never, "OR", "report english ivy in oregon");
+    expect(ctx.says.join(" ")).toMatch(/for sale, or growing somewhere\?/);
+    expect(JSON.stringify(ctx.blocks)).not.toMatch(/I saw a plant for sale/);
   });
 });

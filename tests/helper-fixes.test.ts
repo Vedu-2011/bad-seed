@@ -121,7 +121,7 @@ describe("notes and reports", () => {
     expect(d && d.kind === "draft" && d.body).not.toMatch(/for sale|selling/i);
   });
   it("the AI can't say a report is a note to the neighbor", () => {
-    const ctx = newCtx({ state: "OR", allowed: ["OR"], said: "report scotch broom in oregon", page: "", list: [] });
+    const ctx = newCtx({ state: "OR", allowed: ["OR"], said: "a shop sells scotch broom in oregon, report it", page: "", list: [] });
     runTool(ctx, "write_report", { plant: "scotch broom", state: "OR", details: "", seen: "for_sale" });
     expect(checkReply("I wrote a note to your neighbor.", ctx, "").dropped).toContain("action");
     expect(checkReply("I wrote a report you can edit.", ctx, "").dropped).toEqual([]);

@@ -34,7 +34,8 @@ export interface Ctx {
   listRows?: Block;
   verdicts: Verdict[];
   groups: { plant: Verdict; groups: StateGroup[]; verdicts: Verdict[] }[];
-  swaps: { plant: string; picks: SwapPick[] }[];
+  /** Native plants on offer: for one listed plant, or ("") for a state. */
+  swaps: { plant: string; state: string; picks: SwapPick[] }[];
   /** Which plant went in for which, in the list as it is now. */
   pairs: { was: string; now: string }[];
   counts: Set<number>;
@@ -47,6 +48,8 @@ export interface Ctx {
   drafted: boolean;
   /** Who the draft is for, so the words can't promise another one. */
   draftKind: NoteKind | "report" | "";
+  /** Every draft on screen and the plants in it. */
+  drafts: { kind: NoteKind | "report"; plants: Verdict[] }[];
   /** The state came from the AI's reading of another language, so the answer has to show it. */
   readState: string;
   /** Names in another language I asked the AI to give me in Latin. */
@@ -58,7 +61,7 @@ export interface Ctx {
 export function newCtx(o: { state: string; allowed: Iterable<string>; said: string; page: string; list: ListItem[]; listState?: string }): Ctx {
   return {
     ...o, listState: o.listState ?? "", allowed: new Set([...o.allowed, ...(o.state ? [o.state] : [])]), listChanged: false, verdicts: [], groups: [], swaps: [], pairs: [], counts: new Set(),
-    says: [], blocks: [], shown: [], topics: [], needState: false, drafted: false, draftKind: "", readState: "", untranslated: [], nudged: false,
+    says: [], blocks: [], shown: [], topics: [], needState: false, drafted: false, draftKind: "", drafts: [], readState: "", untranslated: [], nudged: false,
   };
 }
 
@@ -271,9 +274,11 @@ function summary(vs: Verdict[], state: string): string[] {
   const named = (all: Verdict[]) => (all.length > 6 ? `${listed(all.slice(0, 5).map(plantOf))} and ${all.length - 5} more` : listed(all.map(plantOf)));
   const known = vs.length - unsure.length;
   if (known === 0) return [`I can't tell which plant any of these ${vs.length} names means.`, ...kindsLines(unsure), PICK_LINE];
+  const looked = unsure.length ? `I could look up ${known} of the ${vs.length} plants for ${stateEnd(state)}` : `I checked ${vs.length} plants for ${stateEnd(state)}`;
+  const came = hit.length ? `${hit.length} ${hit.length === 1 ? "is" : "are"} listed: ${named(hit)}.` : unsure.length ? `${known === 1 ? "That one didn't come" : `None of those ${known} came`} up on a list.` : "None of them came up on a list.";
   return [
-    unsure.length ? `I could look up ${known} of the ${vs.length} plants for ${stateEnd(state)}` : `I checked ${vs.length} plants for ${stateEnd(state)}`,
-    hit.length ? `${hit.length} ${hit.length === 1 ? "is" : "are"} listed: ${named(hit)}.` : unsure.length ? `${known === 1 ? "That one didn't come" : `None of those ${known} came`} up on a list.` : "None of them came up on a list.",
+    // "None of them" stays glued to the line it is about.
+    ...(hit.length ? [looked, came] : [`${looked} ${came}`]),
     ...(unsure.length ? [`I can't tell on ${named(unsure)}.`, ...kindsLines(unsure), PICK_LINE] : []),
     ...vs.map(cousinLine).filter(Boolean).slice(0, 1),
   ];
@@ -306,7 +311,7 @@ const forAI = (v: Verdict) => ({
 function remember(ctx: Ctx, vs: Verdict[]) {
   for (const v of vs) {
     if (!ctx.verdicts.some((o) => o.input_text === v.input_text && o.state === v.state)) ctx.verdicts.push(v);
-    if (isFlagged(v)) { const picks = swapPicks(v); if (picks.length) ctx.swaps.push({ plant: plantOf(v), picks }); }
+    if (isFlagged(v)) { const picks = swapPicks(v); if (picks.length) ctx.swaps.push({ plant: plantOf(v), state: v.state, picks }); }
   }
   for (const rung of ["BAN", "LAW", "VAR", "REG", "ADV", "NL", "CT"] as Rung[]) ctx.counts.add(vs.filter((v) => v.rung === rung).length);
   ctx.counts.add(vs.length).add(vs.filter((v) => v.rung !== "CT").length).add(vs.filter(isFlagged).length).add(vs.length - vs.filter(isFlagged).length);
@@ -599,22 +604,30 @@ function nativesTool(ctx: Ctx, input: { state: string; kind: string; not: string
     return reply(ctx, [`I don't have a native ${one} to offer for ${stateEnd(state)}`, "Your local extension office can suggest some."], { natives: [] });
   }
   ctx.counts.add(picks.length);
-  ctx.swaps.push({ plant: "", picks });
+  ctx.swaps.push({ plant: "", state, picks });
   ctx.blocks.push({ kind: "natives", state, what: many, picks: picks.map((s) => ({ label: cap(s.common), latin: s.name, url: s.url })) });
   nextStep(ctx, [{ label: `Start a list with ${picks[0].common}`, send: `Add ${picks[0].name} to my list` }]);
-  return reply(ctx, [`${cap(listed(picks.map((s) => s.common)))} ${picks.length === 1 ? "is" : "are"} native to ${stateEnd(state)}`, "None of them is on a list I check there.", NATIVES_LINE], { state, kind, natives: picks.map((s) => ({ plant: s.common, latin: s.name })) });
+  return reply(ctx, [`${cap(listed(picks.map((s) => s.common)))} ${picks.length === 1 ? "is" : "are"} native to ${stateEnd(state)} None of them is on a list I check there.`, NATIVES_LINE], { state, kind, natives: picks.map((s) => ({ plant: s.common, latin: s.name })) });
 }
+
+/** What the person said, one sentence at a time, with what came right after it and everything after that. */
+const saidLines = (ctx: Ctx): { line: string; next: string; later: string }[] => ctx.said.replace(/[\u2018\u2019]/g, "'").split("\n").flatMap((turn, t, turns) => {
+  const ls = turn.split(/[.!?](?=\s|$)/).filter((l) => l.trim());
+  return ls.map((line, n) => ({ line, next: ls[n + 1] ?? "", later: [...ls.slice(n + 1), ...turns.slice(t + 1)].join(" ") }));
+});
+const DOUBT = /\b(?:not|never|no|nobody|none|without|doubt|hardly|barely|scarcely|unlikely|if|unless|whether|maybe|might|wonder|used to|years ago|any ?more|stopped|quit|almost|joking|kidding|lie|lied|lying|pretend|fake|false|made up|wrong)\b|n't\b|\b(?:dont|doesnt|didnt|isnt|wasnt|arent|cant|wont)\b/i;
+const TOOK_BACK = /\b(?:mix(?:ed)?[- ]?up|mistaken?|turn(?:s|ed) out|scratch that|never ?mind|nvm|misread|was wrong|not true|correction|take (?:that|it) back|forget (?:that|it)|kidding|jk)\b/i;
+/** "I don't think Green Acres sells it" is no report that Green Acres sells it, and neither is "it does. That was a mix-up." */
+const stands = (l: { line: string; next: string; later: string }, part: string) => !DOUBT.test(l.line.replace(part, " ")) && !DOUBT.test(l.next) && !TOOK_BACK.test(l.later);
 
 /** The person's own words about the shop, or "" when the AI added any of its own. */
 function ownWords(ctx: Ctx, details: string): string {
-  const d = details.replace(/\s+/g, " ").trim().slice(0, LIMITS.name);
+  const d = details.replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").trim().slice(0, LIMITS.name);
   const key = normalizeKey(d);
   if (!key) return "";
-  // "I don't think Green Acres sells it" is no report that Green Acres sells it.
-  const from = ctx.said.split(/\n|[.!?](?=\s|$)/).filter((l) => normalizeKey(l).includes(key));
-  return from.length > 0 && from.every((l) => !DOUBT.test(l.replace(/[\u2018\u2019]/g, "'").replace(d, " "))) ? d : "";
+  const from = saidLines(ctx).filter((l) => normalizeKey(l.line).includes(key));
+  return from.length > 0 && from.every((l) => stands(l, d)) ? d : "";
 }
-const DOUBT = /\b(?:not|never|no|nobody|none|without|doubt|if|unless|whether|maybe|might|wonder|used to|stopped|quit|almost|joking|kidding|lie|lied|lying|pretend|fake|false|made up|wrong)\b|n't\b|\b(?:dont|doesnt|didnt|isnt|wasnt|arent|cant|wont)\b/i;
 
 /** A line the person asked to add to their note: their own offer or detail, never a new claim about a plant, a rule or a link. */
 export function ownSentence(ctx: Ctx, extra: string): string {
@@ -622,12 +635,22 @@ export function ownSentence(ctx: Ctx, extra: string): string {
   if (!s || s.length > 160 || /[<>@\d]|https?:|www\.|\.\w{2,4}\b(?=\/)/i.test(s)) return "";
   if (/\b(?:ban\w*|illegal\w*|legal\w*|law\w*|allowed|safe\w*|fine[sd]?|poison\w*|toxic|noxious|invasive|prohibit\w*|must|required?|sue|police|report\w*|spray\w*|herbicide\w*|roundup|glyphosate|chemical\w*|bleach|salt|burn\w*)\b/i.test(s)) return "";
   if (statesIn(s).length) return "";
-  const said = new Set(normalizeKey(ctx.said).split(" "));
-  const words = normalizeKey(s).split(" ").filter((w) => !POLITE.has(w));
-  if (words.length === 0 || !words.every((w) => said.has(w))) return "";
+  // One piece of one sentence, in the same order. Words in any order once turned "I don't want them to remove it" into "I want you to remove it".
+  const mine = toThem(s);
+  if (mine.split(" ").length < 2 || DOUBT.test(s)) return "";
+  const from = saidLines(ctx).map((l) => ({ ...l, line: asked(l.line) })).filter((l) => ` ${toThem(l.line)} `.includes(` ${mine} `));
+  if (from.length === 0 || !from.every((l) => stands(l, ""))) return "";
   return /[.!?]$/.test(s) ? cap(s) : `${cap(s)}.`;
 }
-const POLITE = new Set("i im id ill me my a an the to it its in on at of for and or with up out if can could you be am so them there would like happy glad love help helping with your yours when that this have some want please thanks thank could really also offer too".split(" "));
+/** "ask them if they could trim it" is "could you trim it" in the note itself. */
+const asked = (l: string) => l.replace(/\bif (?:they|he|she|my neighbou?r)(?: could| can| would| will|'d) /gi, "could you ");
+/** The same line as the person would say it to the reader, without the small words that change nothing. */
+const toThem = (l: string) => normalizeKey(l.replace(/'/g, "")).split(" ").map((w) => (/^(?:they|them|their|he|him|his|she|her|your|you)$/.test(w) ? "you" : /^(?:can|would|will)$/.test(w) ? "could" : w)).join(" ")
+  .replace(/\bhelp you\b/g, "help").replace(/\bbe (?:happy|glad) to\b/g, " ").replace(/\b(?:please|also|really|just|a|an|the|this|some|it|out|up|on|in)\b/g, " ").replace(/\s+/g, " ").trim();
+
+/** Said it was for sale, or said it was growing somewhere. */
+export const SELLING = /\b(?:shops?|stores?|nursery|nurseries|garden cent(?:er|re)s?|sell(?:s|ing|er)?|sold|sale|online|market|listing|depot|lowe'?s|walmart|costco|etsy|ebay|amazon)\b/i;
+export const GROWING = /\b(?:growing|saw|spotted|found|trail|park|roadside|road|woods|creek|river|field|yard|street|neighbou?r|next door)\b/i;
 
 /** A plant seen growing, not for sale: its own letter to the state's office, or who to ask when no law list names it. */
 function sightingTool(ctx: Ctx, v: Verdict, where: string): ToolResult {
@@ -642,6 +665,7 @@ function sightingTool(ctx: Ctx, v: Verdict, where: string): ToolResult {
   const draft = writeSighting(v, where);
   ctx.drafted = true;
   ctx.draftKind = "report";
+  ctx.drafts.push({ kind: "report", plants: [v] });
   ctx.blocks.push({ kind: "draft", label: "Report to the state", ...(office.email ? { to: office.email } : {}), office: { name: office.name, url: office.page }, subject: draft.subject, body: draft.body, email: !!office.email });
   return reply(ctx, [sentenceFor(v), `I wrote a report to the ${office.name.replace(/^the /i, "")} that you can edit.`, "Add where you saw it, then send it yourself."], { plants: [forAI(v)], draft: true, office: office.name });
 }
@@ -656,7 +680,14 @@ function reportTool(ctx: Ctx, input: { plant: string; state: string; details: st
   if (kind) ctx.says.push(wentWith(input.plant, kind));
   remember(ctx, [v]);
   const where = ownWords(ctx, input.details);
-  if (input.seen === "growing") return sightingTool(ctx, v, where);
+  // The report says "I saw it for sale", so the person has to have said so. The AI's own guess isn't enough.
+  const sold = SELLING.test(ctx.said), grew = GROWING.test(ctx.said);
+  if (!sold && !grew && REPORTABLE.has(v.rung)) {
+    ctx.blocks.push({ kind: "verdicts", rows: [rowOf(v)] });
+    nextStep(ctx, [{ label: "For sale", send: `Report ${plantOf(v)} for sale in ${stateName(state)}` }, { label: "Growing somewhere", send: `Report ${plantOf(v)} growing in ${stateName(state)}` }]);
+    return reply(ctx, [sentenceFor(v), "Did you see it for sale, or growing somewhere?"], { plants: [forAI(v)], draft: false });
+  }
+  if (grew && (!sold || input.seen === "growing")) return sightingTool(ctx, v, where);
   const draft = reportDraft(v, { listing: where || plantOf(v) });
   ctx.blocks.push({ kind: "verdicts", rows: [rowOf(v)] });
   const p = plantOf(v);
@@ -667,6 +698,7 @@ function reportTool(ctx: Ctx, input: { plant: string; state: string; details: st
   }
   ctx.drafted = true;
   ctx.draftKind = "report";
+  ctx.drafts.push({ kind: "report", plants: [v] });
   const known = officeFor(v.state);
   const wrote = `I wrote a ${short ? "shorter " : ""}report ${known ? `to the ${draft.officeName.replace(/^the /i, "")}` : "for the state"} that you can edit. I don't send anything.`;
   const how = draft.to ? "Add the page link and your name, then email it." : known ? "I don't have a checked email for this office, so use its page." : "I don't have that office's address, so the link opens the state's list.";
@@ -690,6 +722,7 @@ function noteTool(ctx: Ctx, input: { kind: NoteKind; plants: string[]; state: st
   if (!note) return reply(ctx, [...summary(vs, state), "I won't write a note about a plant I can't show on a list."], { plants: vs.map(forAI), draft: false });
   ctx.drafted = true;
   ctx.draftKind = input.kind;
+  ctx.drafts.push({ kind: input.kind, plants: vs.filter(canBeInNote) });
   ctx.blocks.push({ kind: "draft", label: NOTE_LABEL[input.kind], subject: note.subject, body: note.body, email: false });
   const left = vs.filter((v) => !canBeInNote(v));
   if (input.kind === "nursery" && vs.some((v) => reportDraft(v))) nextStep(ctx, [{ label: "Report it to the state instead", send: `Report ${plantOf(vs.find((v) => reportDraft(v))!)} to the state` }]);

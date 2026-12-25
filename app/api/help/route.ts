@@ -34,7 +34,7 @@ export async function POST(req: Request): Promise<Response> {
     const off = await whyOff(key, store, req.headers);
     return json(await answer(read.value, {
       client: off ? null : clientFor(key), model: modelFrom(process.env.HELPER_MODEL), off: off ?? undefined, log,
-      gate: { reserve: (m) => (store ? reserve(store, m) : Promise.resolve("store" as const)), settle: async (h, u) => { if (store) await settle(store, h, u); } },
+      gate: { reserve: (m, at) => (store ? reserve(store, m, at) : Promise.resolve("store" as const)), settle: async (h, u, at) => { if (store) await settle(store, h, u, at); } },
     }));
   } catch {
     log(["broke"]);

@@ -110,6 +110,7 @@ const SAID_ALREADY: [string, RegExp][] = [
   [BUY_LINE, /\bstill (?:be )?(?:sell|sold|buy|bought)\b/i],
   [WHY_LINE, /\b(?:data|cards?|lists?|sources?)\b[^.]*\b(?:doesn['’]t|don['’]t|not)\b[^.]*\b(?:why|reasons?)\b|\bdon['’]t (?:have|know) (?:the reason|why)\b/i],
 ];
+const NOT_THERE = /(?:n['’]t|\b(?:not|none|neither|no))\b[^.]*\b(?:lists?|listed|find|found|came up)\b/i;
 /** The code's own plain answer when the AI's words didn't hold up, or the checked words plus the lines that must never be left out. */
 function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
   // "That one's outside my garden" doesn't belong next to an answer.
@@ -129,11 +130,14 @@ function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
   const passed = flagged.length > 0 && ctx.verdicts.length > 1 && !/\b(?:all|both|every|each)\b[^.]*\b(?:lists?|listed|banned)\b/i.test(r.text) && (bad.length > 0 ? flagged.some((v) => !named(v)) : !flagged.some(named) && !/\b(?:on|banned|listed)\b/i.test(r.text.replace(/\b(?:No|Every|Listed ones)\b[^.]*I know[^.]*\./g, "")));
   // What I know about a loose name, and that I only have the federal list, are part of the answer too.
   const more = ctx.says.filter((l) => !have.has(l.toLowerCase()) && ((bad.length > 0 && /^(?:No|Every|Listed ones) .*I know/.test(l)) || (bad.length > 0 && !UNSURE_SAID.test(r.text) && /^I can't tell\b|\bso I can't tell\.$/.test(l)) || (/the only one I have for/.test(l) && !/federal/i.test(r.text))));
+  // "That only means I didn't find it" goes right after a line that says so, or brings its own.
+  const at = must.indexOf(NOT_FOUND_LINE), about = ctx.says[ctx.says.indexOf(NOT_FOUND_LINE) - 1];
+  if (at >= 0 && about && !NOT_THERE.test(sentences(r.text).at(-1) ?? "")) must.splice(at, 0, about);
   // The lines that must show get their room first.
   const extra = [...new Set([...(passed ? ctx.says.filter((l) => /^\d+ (?:is|are) listed: /.test(l)) : []), ...more, ...must])];
   const room = LIMITS.words - extra.join(" ").split(/\s+/).length;
   const own: string[] = [];
-  for (const s of sentences(r.text)) { if ([...own, s].join(" ").split(/\s+/).length > room) break; own.push(s); }
+  for (const s of sentences(r.text)) { if (extra.includes(s)) continue; if ([...own, s].join(" ").split(/\s+/).length > room) break; own.push(s); }
   return { text: firstWords([...own, ...extra]), codes: r.dropped };
 }
 

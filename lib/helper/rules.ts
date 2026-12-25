@@ -5,7 +5,7 @@ import { isFlagged, nameCheck, picksFor, swapPicks, verdictOf } from "./facts";
 import type { Topic } from "./info";
 import { stateName } from "@/lib/states";
 import { isForeign, looseStates, onlyAState, plantsIn, statesIn, whereTo } from "./read";
-import { runTool, WANTS_SWAP, type Ctx } from "./tools";
+import { GROWING, runTool, SELLING, WANTS_SWAP, type Ctx } from "./tools";
 import type { Page } from "./answer";
 import type { Turn } from "./types";
 
@@ -126,8 +126,6 @@ function isHeading(line: string): boolean {
 }
 const NATIVE_KIND: [RegExp, string][] = [[/\bvines?\b|\bclimb/, "vine"], [/\btrees?\b/, "tree"], [/\b(?:shrubs?|bush(?:es)?|hedges?)\b/, "shrub"], [/\bgrass(?:es)?\b/, "grass"], [/\bflowers?\b|\bflowering\b/, "flower"]];
 const nativeKind = (m: string): string => NATIVE_KIND.find(([re]) => re.test(m))?.[1] ?? "any";
-const GROWING = /\b(?:growing|saw|spotted|found|trail|park|roadside|road|woods|creek|river|field|yard|street|neighbou?r|next door)\b/;
-const SELLING = /\b(?:shops?|stores?|nursery|sell(?:s|ing|er)?|sold|sale|online|market|listing)\b/;
 
 /** The plants the chat was last about, newest message first, then the page. */
 function lastPlants(ctx: Ctx, turns: Turn[], pagePlant: string): string[] {

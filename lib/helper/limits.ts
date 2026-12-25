@@ -39,7 +39,7 @@ async function saltFor(store: CounterStore, day: string): Promise<string> {
 }
 /** The first question of a new day deletes every older day's scrambled addresses and salts. */
 async function forget(store: CounterStore, day: string): Promise<void> {
-  const old = [...(await store.list(SALT)).filter((k) => k !== SALT + day), ...(await store.list(VISIT)).filter((k) => !k.startsWith(`${VISIT}${day}/`))];
+  const old = [...(await store.list(SALT)).filter((k) => k < SALT + day), ...(await store.list(VISIT)).filter((k) => k < `${VISIT}${day}/`)];
   await Promise.allSettled(old.map((k) => store.remove(k)));
 }
 
@@ -60,14 +60,15 @@ export async function reserve(store: CounterStore, micros: number, now: number =
   const day = todayISO(new Date(now));
   try {
     return await change(store, SPEND, Spend, NOTHING, (s) => {
-      const today = s.day === day ? s.dayMicros : 0;
+      // A call that started just before midnight counts for the new day, and never starts the old one again.
+      const today = s.day >= day ? s.dayMicros : 0;
       if (s.totalMicros + micros > CAPS.totalMicros) return "site_total";
       if (today + micros > CAPS.dayMicros) return "site_day";
-      return { day, dayMicros: today + micros, totalMicros: s.totalMicros + micros };
+      return { day: s.day > day ? s.day : day, dayMicros: today + micros, totalMicros: s.totalMicros + micros };
     });
   } catch { return "store"; }
 }
-/** Gives back what the call didn't use. If this fails the full amount stays counted, so the count is never too low. */
+/** Gives back what the call didn't use, to the day it was held (`now` is when that was). If this fails the full amount stays counted, so the count is never too low. */
 export async function settle(store: CounterStore, held: number, used: number, now: number = Date.now()): Promise<void> {
   const back = held - used;
   if (back === 0) return;

@@ -76,6 +76,27 @@ describe.each([["memory", memoryStore], ["Netlify Blobs", netlify]])("limits on 
   });
 });
 
+describe("a call that runs over midnight", () => {
+  const spend = async (s: CounterStore) => (await s.read("spend"))!.value as { day: string; dayMicros: number; totalMicros: number };
+  it("gives its unused money back to the day it was held, not the new one", async () => {
+    const s = memoryStore();
+    await reserve(s, 1000, NOON);
+    await reserve(s, 500, NOON + DAY);
+    await settle(s, 1000, 100, NOON);
+    expect(await spend(s)).toMatchObject({ dayMicros: 500, totalMicros: 600 });
+  });
+  it("an old clock can't start a used-up day again, or delete today's counts", async () => {
+    const s = memoryStore();
+    expect(await reserve(s, CAPS.dayMicros, NOON + DAY)).toBeNull();
+    expect(await reserve(s, 1, NOON)).toBe("site_day");
+    expect(await reserve(s, 1, NOON + DAY)).toBe("site_day");
+    await countVisit(s, "1.2.3.4", NOON + DAY);
+    const today = await s.list("visit/");
+    await countVisit(s, "5.6.7.8", NOON);
+    expect(await s.list("visit/")).toEqual(expect.arrayContaining(today));
+  });
+});
+
 describe("when the counter can't be trusted the AI stays off", () => {
   const broken = (bad: Partial<CounterStore>): CounterStore => ({ ...memoryStore(), ...bad });
   it("store down, store lying, someone always first", async () => {

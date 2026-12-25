@@ -76,6 +76,8 @@ const LIST_VERBS = /\bI(?:'ve| have)? (?:just |already |also )?(?:took|taken|rem
 const DRAFT_VERBS = /\bI(?:'ve| have)? (?:just |already |also )?(?:wrote|written|drafted|filled|prepared)\b|\bhere'?s (?:a|the|your) (?:short |polite |quick )?(?:note|report|draft|email|letter)/i;
 const ON_TOPIC = /plant|list|state|garden|yard|swap|check|shop|note|report|nurser|neighbor|source|link|card|button|pick|name|label|office|copy|edit|variet|native|answer|date|start|rule|law|\bban|\bsale|which|below|above|these|those|them|it\b|help|question/i;
 /** Leans on the sentence before it. */
+/** One of my own lines about lists that needs the line before it. */
+const SAYS_LEANS = /^(?=.*\b(?:lists?|listed|law|advice|native|banned|came up|find|found)\b)(?:.*\b(?:it|they|them|these|those|both|neither|none|there|the rest|others?)\b|(?:that|this)\b)/i;
 const PRONOUN = /^(?:both|neither|they|they're|it|it's|its|these|those|each|that|that's|this|either|the first|the second)\b/i;
 const LEANS = /^(?:you can |just |please )?(?:pick|check|type|choose) (?:it|one|that one|them)\b|^(?:none of (?:them|these|those)|both|neither|they|they're|their|it|it's|its|these|those|each|that|that's|this|either|also|since|because|so|the (?:state|law|rule|other|others|rest))\b/i;
 const REST = /\b(?:the|your) (?:other|others|rest|remaining)\b/i;
@@ -105,7 +107,8 @@ export function kindWords(): Set<string> {
   return kinds;
 }
 
-interface Entity { alias: string; keys: string[] }
+/** `short`: one word for a longer name, so it needs "the" or "your" in front. */
+interface Entity { alias: string; keys: string[]; short: boolean }
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** A name and its plural, as a pattern: "English ivy" also matches "English ivies". */
 const pattern = (alias: string) => `${esc(alias).replace(/\\?[- ]/g, "[- ]").replace(/y$/, "(?:y|ies)")}(?:s|es)?`;
@@ -113,6 +116,7 @@ const pattern = (alias: string) => `${esc(alias).replace(/\\?[- ]/g, "[- ]").rep
 const symbolKey = (v: Verdict) => v.usda_symbol ?? `?${normalizeKey(v.input_text)}`;
 function entitiesOf(ctx: Ctx): Entity[] {
   const byAlias = new Map<string, Set<string>>();
+  const shorts = new Map<string, Set<string>>();
   const add = (alias: string | undefined, key: string) => {
     const a = straight(alias ?? "").toLowerCase().replace(/[()]/g, "").trim();
     if (a.length > 2) byAlias.set(a, (byAlias.get(a) ?? new Set()).add(key));
@@ -126,13 +130,14 @@ function entitiesOf(ctx: Ctx): Entity[] {
   const vs = [...ctx.verdicts, ...ctx.groups.map((g) => g.plant)];
   for (const v of vs) {
     addPlant(symbolKey(v), [v.input_text, v.common_name, v.name]);
-    // "the ivy" for English ivy, when no other plant here ends the same way.
+    // "The ivy" for English ivy, when no other plant here ends the same way. Never for a plant that isn't listed: "ivy isn't on a list" says more than I know.
     const last = normalizeKey(v.common_name || v.input_text).split(" ").at(-1)!;
-    if (!NOT_A_PLANT.has(last) && new Set(vs.filter((o) => normalizeKey(o.common_name || o.input_text).split(" ").at(-1) === last).map(symbolKey)).size === 1) add(last, symbolKey(v));
+    if (!NOT_A_PLANT.has(last) && last.length > 2 && vs.every((o) => symbolKey(o) !== symbolKey(v) || o.rung !== "NL") && new Set(vs.filter((o) => normalizeKey(o.common_name || o.input_text).split(" ").at(-1) === last).map(symbolKey)).size === 1) shorts.set(last, new Set([symbolKey(v)]));
   }
   for (const s of ctx.swaps) for (const p of s.picks) addPlant(p.symbol, [p.common, p.name]);
   for (const v of ctx.verdicts) for (const c of v.candidates ?? []) addPlant(c.symbol, [c.name]);
-  return [...byAlias].map(([alias, keys]) => ({ alias, keys: [...keys] })).sort((a, b) => b.alias.length - a.alias.length);
+  for (const alias of byAlias.keys()) shorts.delete(alias);
+  return [...[...byAlias].map(([alias, keys]) => ({ alias, keys: [...keys], short: false })), ...[...shorts].map(([alias, keys]) => ({ alias, keys: [...keys], short: true }))].sort((a, b) => b.alias.length - a.alias.length);
 }
 
 const STATE_WORDS = new RegExp(`\\b(?:${Object.values(STATE_NAMES).map(esc).join("|")})\\b`, "g");
@@ -142,7 +147,12 @@ export function checkReply(raw: string, ctx: Ctx, system = ""): Checked {
   const dropped: Reason[] = [];
   const kept: string[] = [];
   let claims = 0;
-  const says = new Set(ctx.says.flatMap(sentences).map(keyOf));
+  const order = ctx.says.flatMap(sentences).map(keyOf);
+  const says = new Set(order);
+  const now = statesIn(ctx.said.split("\n").at(-1) ?? "");
+  const home = now.length > 1 ? "" : ctx.state;
+  const placed = new Set<string>();
+  let previous = "";
   const entities = entitiesOf(ctx);
   // A list down the page becomes one sentence with commas.
   const plain = raw.replace(/\*\*|__|`/g, "").replace(/([^.!?\s])[ \t]*\n+[ \t]*(?:[-*•]|\d+\.)[ \t]+/g, (_, c: string) => (c === ":" ? ": " : `${c}, `)).replace(/^\s*(?:[-*•]|\d+\.)\s+/gm, "").replace(/[—–]/g, ", ").replace(/ ,/g, ",");
@@ -152,6 +162,8 @@ export function checkReply(raw: string, ctx: Ctx, system = ""): Checked {
   const keep = (line: string, n: number) => {
     claims += n;
     kept.push(cap(line));
+    previous = keyOf(line);
+    for (const c of statesIn(line)) placed.add(c);
     broken = false;
     const named = markPlants(straight(line), entities).marks;
     if (named.length) last = named;
@@ -163,11 +175,11 @@ export function checkReply(raw: string, ctx: Ctx, system = ""): Checked {
     // "That only means..." makes no sense once the line before it is gone.
     if (broken && LEANS.test(line)) { dropped.push("loose"); continue; }
     // My own line with a question mark on it is a different line.
-    if (says.has(keyOf(line)) && (!/\?/.test(line) || ctx.says.some((x) => x.includes("?")))) { keep(line, markPlants(straight(line), entities).marks.length || statesIn(line).length ? 1 : 0); continue; }
+    // One that leans on the line before it ("None of them came up") has to come right after that same line.
+    if (says.has(keyOf(line)) && (!/\?/.test(line) || ctx.says.some((x) => x.includes("?"))) && (!SAYS_LEANS.test(line) || order.some((k, n) => k === keyOf(line) && n > 0 && order[n - 1] === previous))) { keep(line, markPlants(straight(line), entities).marks.length || statesIn(line).length ? 1 : 0); continue; }
     const judge = (part: string): Reason | number => {
-      const all = sentenceProblem(part, ctx, entities, system, [], seen);
-      if (typeof all === "number" || !last.length || !PRONOUN.test(straight(part))) return all;
-      return sentenceProblem(part, ctx, entities, system, last, seen);
+      // "It" is the plant named just before, never another one that would make the sentence true.
+      return sentenceProblem(part, ctx, entities, system, { last, placed, home }, seen);
     };
     const r = judge(line);
     if (typeof r === "number") { keep(line, r); continue; }
@@ -195,12 +207,13 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 function markPlants(line: string, entities: Entity[]): { left: string; marks: string[][] } {
   const marks: string[][] = [];
   let left = line;
-  for (const e of entities) left = left.replace(new RegExp(`(?<![\\p{L}\\p{N}§])${pattern(e.alias)}(?![\\p{L}\\p{N}§])`, "giu"), () => `§${marks.push(e.keys) - 1}§`);
+  for (const e of entities) left = left.replace(new RegExp(`${e.short ? "(?<=\\b(?:the|this|that|your|their|his|her) )" : ""}(?<![\\p{L}\\p{N}§])${pattern(e.alias)}(?![\\p{L}\\p{N}§])`, "giu"), () => `§${marks.push(e.keys) - 1}§`);
   return { left, marks };
 }
 
 /** The reason a sentence can't be shown, or how many verdict claims in it were checked and right. */
-function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: string, carried: string[][], seen: Set<string>): Reason | number {
+function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: string, near: { last: string[][]; placed: Set<string>; home: string }, seen: Set<string>): Reason | number {
+  const carried = PRONOUN.test(straight(line)) ? near.last : [];
   const said = straight(ctx.said).toLowerCase();
   const shown = straight(ctx.shown.join(" ").replace(/\\"/g, "\""));
   const low = straight(line);
@@ -279,7 +292,7 @@ function sentenceProblem(line: string, ctx: Ctx, entities: Entity[], system: str
   }
   if ([...left.matchAll(NUDGE)].some((m) => !NUDGE_OK.test(left.slice(0, m.index + m[0].search(/(?:buy|plant|grow|keep|sell|order|get|have|leave|enjoy|use) (?!or\b)/i))))) return "safe";
   // Everything above says why a line is wrong. This one says it is right, first word to last.
-  if (!wholeLine({ left, marks, before: carried, keyOf: symbolKey }, ctx)) return "shape";
+  if (!wholeLine({ left, marks, before: near.last, placed: new Set([...near.placed, ...statesIn(line)]), home: near.home, keyOf: symbolKey }, ctx)) return "shape";
   return good;
 }
 

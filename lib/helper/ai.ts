@@ -13,7 +13,7 @@ export const modelFrom = (name: string | undefined): Model => (name && Object.ha
 
 export type Params = Anthropic.MessageCreateParamsNonStreaming;
 export type Client = { create(params: Params, options: { timeout: number; signal?: AbortSignal }): Promise<Anthropic.Message> };
-export interface Gate { reserve(micros: number): Promise<Stop | null>; settle(held: number, used: number): Promise<void> }
+export interface Gate { reserve(micros: number, at: number): Promise<Stop | null>; settle(held: number, used: number, at: number): Promise<void> }
 export type Code = Stop | "ai_down" | "ai_slow" | "ai_stop" | "no_key";
 export class AiOff extends Error { constructor(readonly code: Code) { super(code); } }
 
@@ -30,7 +30,8 @@ export function realCost(u: Anthropic.Usage, model: Model): number {
 export async function callAI(client: Client, gate: Gate, model: Model, params: Params, msLeft: number): Promise<Anthropic.Message> {
   if (msLeft < 1_000) throw new AiOff("ai_slow");
   const held = worstCost(params, model);
-  const stop = await gate.reserve(held);
+  const at = Date.now();
+  const stop = await gate.reserve(held, at);
   if (stop) throw new AiOff(stop);
   let message: Anthropic.Message;
   try {
@@ -39,6 +40,6 @@ export async function callAI(client: Client, gate: Gate, model: Model, params: P
     // I can't know what a failed call cost, so the whole amount stays counted.
     throw new AiOff(e instanceof Error && /timeout|timed out|abort/i.test(`${e.name} ${e.message}`) ? "ai_slow" : "ai_down");
   }
-  if (message.usage) await gate.settle(held, Math.min(held, realCost(message.usage, model)));
+  if (message.usage) await gate.settle(held, Math.min(held, realCost(message.usage, model)), at);
   return message;
 }
