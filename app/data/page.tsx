@@ -3,13 +3,14 @@ import { formatAsOf } from "@/lib/copy";
 import raw from "@/data/research/stats.json";
 import recheck from "@/data/research/recheck.json";
 import live from "@/data/research/recheck2.json";
-import { EVIDENCE_WORDS, liveSentence, recheckSentence, recheckTotal, SPECIAL_RULES, type LiveRecheck, type Stats } from "@/lib/research";
+import live2 from "@/data/research/recheck3.json";
+import { BY_SECTION, ERRORS_IN_SHORT, EVIDENCE_WORDS, liveSentence, liveTotal, NY_REGULATED, recheckSentence, recheckTotal, SPECIAL_RULES, stateList, type LiveRecheck, type Stats } from "@/lib/research";
 import s from "./data.module.css";
 
 export const metadata = pageMeta({
   path: "/data",
   title: "Plant listing data — Bad Seed",
-  description: "Online listings for plants on official weed and quarantine lists in Minnesota, California, Oregon and Washington, as a file you can download.",
+  description: "Online listings for plants on official weed, invasive species and quarantine lists in eight states, as a file you can download.",
 });
 
 const ISSUES_URL = "https://github.com/Vedu-2011/bad-seed/issues";
@@ -45,7 +46,7 @@ function Plants({ st }: { st: State }) {
       {st.plants.map((p) => (
         <li key={p.list_name}>
           <p className={s.plant}>{cap(p.list_common)} <em>{p.list_name}</em></p>
-          <p className={s.how}>{st.state === "MN" && `${p.list_kind}. ${p.list_kind === "Specially regulated" ? `${SPECIAL_RULES[p.list_name] ?? ""} ` : ""}`}{p.listings} {p.listings === 1 ? "listing" : "listings"} from {p.sellers} {p.sellers === 1 ? "seller" : "sellers"}. {p.evidence.map((e) => shipping(e, st.state_name)).join(" Or: ")}{st.open_question?.plants.includes(p.list_name) && " Counts only on my reading of the rule."}</p>
+          <p className={s.how}>{BY_SECTION.includes(st.state) && `${p.list_kind}. ${p.list_kind === "Specially regulated" ? `${SPECIAL_RULES[p.list_name] ?? ""} ` : ""}`}{p.listings} {p.listings === 1 ? "listing" : "listings"} from {p.sellers} {p.sellers === 1 ? "seller" : "sellers"}. {p.evidence.map((e) => shipping(e, st.state_name)).join(" Or: ")}{st.open_question?.plants.includes(p.list_name) && " Counts only on my reading of the rule."}</p>
         </li>
       ))}
     </ul>
@@ -65,8 +66,9 @@ function Range({ st }: { st: State }) {
 }
 
 export default function Data() {
-  const [mn, ca, or, wa] = stats.states;
+  const [mn, ca, or, wa, wi, mi, ny, pa] = stats.states;
   const weeds = wa.weed_list_only!;
+  const labeled = ny.plants_counted_by_kind[NY_REGULATED] ?? 0;
   const special = mn.plants_counted_by_kind["Specially regulated"] ?? 0;
   return (
     <>
@@ -75,7 +77,7 @@ export default function Data() {
       <Tray st={mn} />
       <p className={`lead ${s.lead}`}>{ca.headline}</p>
       <Tray st={ca} />
-      <p className="note">Each seed is one plant on the state’s noxious weed list. Gold means I found it for sale. Read {formatAsOf(stats.read_date_pt)}.</p>
+      <p className="note">Each seed is one plant on the state’s noxious weed list. Gold means I found it for sale. Read {formatAsOf(stats.read_date_pt)}. Further down: {stateList(stats.states.slice(2).map((x) => x.state))}.</p>
       <p className={s.get}>
         <a className="btn" href="/data/listings.csv" download>Download the listings (CSV)</a>
         <a href="/data/methods-note.pdf">Methods note (PDF, 2 pages)</a>
@@ -106,11 +108,34 @@ export default function Data() {
       <Plants st={wa} />
       <p>Another {weeds.listed_plants} plant names are on Washington’s weed list, but I found no rule against selling them. {weeds.plants.length ? <>{weeds.plants.length} of those {weeds.plants.length === 1 ? "is" : "are"} for sale with shipping to Washington: {weeds.plants.map((p) => p.list_common).join(", ")}. {weeds.plants.length === 1 ? "It’s" : "They’re"} not in the number above.</> : "I found none of those for sale with shipping to Washington."}</p>
 
+      <h2>Wisconsin</h2>
+      <Range st={wi} />
+      <p>Wisconsin’s rule on invasive species bars selling both its prohibited and its restricted plants, seeds included. Some are prohibited in some counties and restricted in the rest. The state’s list changes on January 1, 2027, and this count uses the one from before.</p>
+      <Plants st={wi} />
+      <p>If I leave out listings where I worked out shipping from a list of other states, {wi.if_exclusion_lists_not_counted} plants are left. If I also counted shops that only say they ship in the U.S., it would be {wi.if_general_us_shipping_counted}.</p>
+
+      <h2>Michigan</h2>
+      <Range st={mi} />
+      <p>Michigan’s list is short, and most of it is water plants. The state says it’s unlawful to possess, import or sell a live plant on it, with some exceptions. {mi.plants_counted === 0 && "None of these shops had a listed plant open to order with shipping to Michigan that I could confirm. Zero found doesn’t mean zero sold. "}Callery pear, two buckthorns and Japanese barberry join the list on January 1, 2028, so they aren’t counted here.</p>
+      {mi.plants_counted > 0 && <Plants st={mi} />}
+
+      <h2>New York</h2>
+      <Range st={ny} />
+      <p>{ny.plants_counted - labeled} of the {ny.plants_counted} are prohibited, so they can’t be sold in the state. The other {labeled} are regulated: they can still be sold, with a label that warns they’re invasive.</p>
+      <Plants st={ny} />
+      <p>If I leave out the one shop that matters most, {ny.fewest_without_one_seller} plants are left. All the counted barberry listings are from one shop.</p>
+
+      <h2>Pennsylvania</h2>
+      <Range st={pa} />
+      <p>Pennsylvania’s agriculture department says its noxious weeds can’t be sold in the state. The list includes the federal noxious weeds, which are most of the names.</p>
+      <Plants st={pa} />
+      <p>Using the higher count, if I leave out the one shop that matters most, {pa.fewest_without_one_seller} plants are left. All the counted barberry listings are from one shop.</p>
+
       <h2>How I did it</h2>
       <p>I read the public product lists of {stats.sellers_checked} online plant sellers, {n(stats.product_addresses_read)} product pages’ names and addresses in all, and opened the pages that could be a listed plant. I skipped {skipped} other sites because their rules don’t allow this kind of reading, their rules weren’t clear, or I couldn’t load or find them. That includes the big marketplaces.</p>
       <p>To count, a page had to print the plant’s listed scientific name or a listed synonym, show shipping to the state, and let you order it that day. The file has {n(stats.states.reduce((a, st) => a + st.listing_rows, 0))} rows, and most don’t meet all three. They stay in, with the reason.</p>
-      <p>Claude, an AI assistant, read the saved pages and matched the plants, following the rules in the codebook. {curly(recheckSentence(recheckTotal(recheck)))} No botanist has checked the rows.</p>
-      <p>{curly(liveSentence(live as LiveRecheck))}</p>
+      <p>Claude, an AI assistant, read the saved pages and matched the plants, following the rules in the codebook. {curly(recheckSentence({ ...recheckTotal(recheck), what_the_errors_were: ERRORS_IN_SHORT }))} No botanist has checked the rows.</p>
+      <p>{curly(liveSentence(liveTotal([live, live2] as LiveRecheck[])))}</p>
 
       <h2>What this doesn’t show</h2>
       <ul className={s.list}>

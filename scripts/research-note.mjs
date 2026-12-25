@@ -9,7 +9,7 @@ import { build } from "esbuild";
 const dir = "data/research", json = (f) => JSON.parse(readFileSync(join(dir, f), "utf8"));
 const { outputFiles } = await build({ entryPoints: ["scripts/research-note-text.ts"], bundle: true, format: "esm", platform: "node", write: false });
 const { methodsNote } = await import("data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64"));
-const md = methodsNote(json("stats.json"), json("recheck.json"), json("recheck2.json"), existsSync(join(dir, "LICENSE-DATA.md")));
+const md = methodsNote(json("stats.json"), json("recheck.json"), [json("recheck2.json"), json("recheck3.json")], existsSync(join(dir, "LICENSE-DATA.md")));
 writeFileSync(join(dir, "methods-note.md"), md);
 
 const inline = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;")

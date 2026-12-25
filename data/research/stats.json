@@ -359,6 +359,413 @@
         "caveat": "1 of the 4 is common fennel, sold as seed for its leaves or for microgreens. The only fennel Washington's rule exempts is the bulbing kind. The microgreen pages don't say which kind theirs is. If the state exempts all of it, the count is 3."
       },
       "headline": "3 to 4 of 132 plants on Washington's quarantine list found for sale with shipping to Washington from 3 to 4 sellers, out of 19 I checked."
+    },
+    {
+      "state": "WI",
+      "state_name": "Wisconsin",
+      "listed_plants": 145,
+      "listed_by_kind": {
+        "Prohibited": 68,
+        "Prohibited or restricted, by county": 14,
+        "Restricted": 63
+      },
+      "listing_rows": 163,
+      "rows_counted": 18,
+      "plants_counted": 14,
+      "sellers_counted": 9,
+      "sellers_with_any_row": 17,
+      "plants_counted_by_kind": {
+        "Prohibited": 3,
+        "Prohibited or restricted, by county": 1,
+        "Restricted": 10
+      },
+      "plants": [
+        {
+          "list_name": "Acer tataricum ssp. ginnala",
+          "list_common": "Amur maple",
+          "list_kind": "Restricted",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "excluded_states_listed"
+          ]
+        },
+        {
+          "list_name": "Ailanthus altissima",
+          "list_common": "Tree of heaven",
+          "list_kind": "Restricted",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "excluded_states_listed"
+          ]
+        },
+        {
+          "list_name": "Caragana arborescens",
+          "list_common": "Siberian peashrub",
+          "list_kind": "Restricted",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "names_state"
+          ]
+        },
+        {
+          "list_name": "Coronilla varia",
+          "list_common": "Crown vetch",
+          "list_kind": "Restricted",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "excluded_states_listed"
+          ]
+        },
+        {
+          "list_name": "Cytisus scoparius",
+          "list_common": "Scotch broom",
+          "list_kind": "Prohibited",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "excluded_states_listed"
+          ]
+        },
+        {
+          "list_name": "Elaeagnus umbellata",
+          "list_common": "Autumn olive",
+          "list_kind": "Restricted",
+          "listings": 3,
+          "sellers": 1,
+          "evidence": [
+            "names_state"
+          ]
+        },
+        {
+          "list_name": "Hesperis matronalis",
+          "list_common": "Dame’s rocket",
+          "list_kind": "Restricted",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "all_lower_48"
+          ]
+        },
+        {
+          "list_name": "Leymus arenarius",
+          "list_common": "Lyme grass or sand ryegrass",
+          "list_kind": "Prohibited or restricted, by county",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "names_state"
+          ]
+        },
+        {
+          "list_name": "Morus alba",
+          "list_common": "White mulberry",
+          "list_kind": "Restricted",
+          "listings": 2,
+          "sellers": 1,
+          "evidence": [
+            "names_state"
+          ]
+        },
+        {
+          "list_name": "Myosotis sylvatica",
+          "list_common": "Woodland forget-me-not",
+          "list_kind": "Restricted",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "all_lower_48"
+          ]
+        },
+        {
+          "list_name": "Quercus acutissima",
+          "list_common": "Sawtooth oak",
+          "list_kind": "Prohibited",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "excluded_states_listed"
+          ]
+        },
+        {
+          "list_name": "Robinia pseudoacacia",
+          "list_common": "Black locust",
+          "list_kind": "Restricted",
+          "listings": 2,
+          "sellers": 2,
+          "evidence": [
+            "excluded_states_listed",
+            "names_state"
+          ]
+        },
+        {
+          "list_name": "Valeriana officinalis",
+          "list_common": "Garden heliotrope",
+          "list_kind": "Restricted",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "all_lower_48"
+          ]
+        },
+        {
+          "list_name": "Wisteria sinensis",
+          "list_common": "Chinese wisteria",
+          "list_kind": "Prohibited",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "all_lower_48"
+          ]
+        }
+      ],
+      "rows_by_outcome": {
+        "counted": 18,
+        "not_an_exact_match": 73,
+        "does_not_ship_to_state": 13,
+        "shipping_cant_tell": 57,
+        "ships_but_not_in_stock": 2
+      },
+      "if_general_us_shipping_counted": 26,
+      "if_sold_out_counted": 16,
+      "if_seasonal_not_counted": {
+        "plants": 11,
+        "sellers": 8
+      },
+      "if_exclusion_lists_not_counted": 9,
+      "fewest_without_one_seller": 11,
+      "headline": "14 of 145 Wisconsin-listed plants found for sale with shipping to Wisconsin from 9 sellers, out of 19 I checked."
+    },
+    {
+      "state": "MI",
+      "state_name": "Michigan",
+      "listed_plants": 23,
+      "listed_by_kind": {
+        "Prohibited": 17,
+        "Restricted": 6
+      },
+      "listing_rows": 5,
+      "rows_counted": 0,
+      "plants_counted": 0,
+      "sellers_counted": 0,
+      "sellers_with_any_row": 3,
+      "plants_counted_by_kind": {},
+      "plants": [],
+      "rows_by_outcome": {
+        "counted": 0,
+        "not_an_exact_match": 0,
+        "does_not_ship_to_state": 3,
+        "shipping_cant_tell": 2,
+        "ships_but_not_in_stock": 0
+      },
+      "if_general_us_shipping_counted": 0,
+      "if_sold_out_counted": 0,
+      "if_seasonal_not_counted": {
+        "plants": 0,
+        "sellers": 0
+      },
+      "if_exclusion_lists_not_counted": 0,
+      "fewest_without_one_seller": 0,
+      "headline": "0 of 23 Michigan-listed plants found for sale with shipping to Michigan from 0 sellers, out of 19 I checked."
+    },
+    {
+      "state": "NY",
+      "state_name": "New York",
+      "listed_plants": 75,
+      "listed_by_kind": {
+        "Prohibited": 69,
+        "Regulated (may be sold with a warning label)": 6
+      },
+      "listing_rows": 121,
+      "rows_counted": 31,
+      "plants_counted": 6,
+      "sellers_counted": 5,
+      "sellers_with_any_row": 16,
+      "plants_counted_by_kind": {
+        "Prohibited": 2,
+        "Regulated (may be sold with a warning label)": 4
+      },
+      "plants": [
+        {
+          "list_name": "Berberis thunbergii",
+          "list_common": "Japanese Barberry",
+          "list_kind": "Prohibited",
+          "listings": 5,
+          "sellers": 1,
+          "evidence": [
+            "names_state"
+          ]
+        },
+        {
+          "list_name": "Clematis terniflora",
+          "list_common": "Japanese Virgin's Bower",
+          "list_kind": "Regulated (may be sold with a warning label)",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "excluded_states_listed"
+          ]
+        },
+        {
+          "list_name": "Euonymus fortunei",
+          "list_common": "Winter Creeper",
+          "list_kind": "Regulated (may be sold with a warning label)",
+          "listings": 4,
+          "sellers": 1,
+          "evidence": [
+            "excluded_states_listed"
+          ]
+        },
+        {
+          "list_name": "Miscanthus sinensis",
+          "list_common": "Chinese Silver Grass",
+          "list_kind": "Regulated (may be sold with a warning label)",
+          "listings": 16,
+          "sellers": 3,
+          "evidence": [
+            "all_lower_48",
+            "excluded_states_listed",
+            "names_state"
+          ]
+        },
+        {
+          "list_name": "Phyllostachys aurea",
+          "list_common": "Golden Bamboo",
+          "list_kind": "Prohibited",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "all_lower_48"
+          ]
+        },
+        {
+          "list_name": "Robinia pseudoacacia",
+          "list_common": "Black Locust",
+          "list_kind": "Regulated (may be sold with a warning label)",
+          "listings": 4,
+          "sellers": 3,
+          "evidence": [
+            "excluded_states_listed",
+            "names_state"
+          ]
+        }
+      ],
+      "rows_by_outcome": {
+        "counted": 31,
+        "not_an_exact_match": 26,
+        "does_not_ship_to_state": 29,
+        "shipping_cant_tell": 18,
+        "ships_but_not_in_stock": 17
+      },
+      "if_general_us_shipping_counted": 8,
+      "if_sold_out_counted": 8,
+      "if_seasonal_not_counted": {
+        "plants": 6,
+        "sellers": 4
+      },
+      "if_exclusion_lists_not_counted": 4,
+      "fewest_without_one_seller": 4,
+      "headline": "6 of 75 New York-listed plants found for sale with shipping to New York from 5 sellers, out of 19 I checked."
+    },
+    {
+      "state": "PA",
+      "state_name": "Pennsylvania",
+      "listed_plants": 164,
+      "listed_by_kind": {
+        "Noxious weed, Class A": 22,
+        "Noxious weed, Class B": 38,
+        "Noxious weed, Class C": 1,
+        "Noxious weed, Class C (federal noxious weed list)": 103
+      },
+      "listing_rows": 83,
+      "rows_counted": 10,
+      "plants_counted": 5,
+      "sellers_counted": 3,
+      "sellers_with_any_row": 12,
+      "plants_counted_by_kind": {
+        "Noxious weed, Class A": 1,
+        "Noxious weed, Class B": 4
+      },
+      "plants": [
+        {
+          "list_name": "Ailanthus altissima",
+          "list_common": "Tree-of-heaven",
+          "list_kind": "Noxious weed, Class B",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "excluded_states_listed"
+          ]
+        },
+        {
+          "list_name": "Berberis thunbergii",
+          "list_common": "Japanese Barberry",
+          "list_kind": "Noxious weed, Class B",
+          "listings": 5,
+          "sellers": 1,
+          "evidence": [
+            "names_state"
+          ]
+        },
+        {
+          "list_name": "Ligustrum japonicum",
+          "list_common": "Japanese privet",
+          "list_kind": "Noxious weed, Class A",
+          "listings": 2,
+          "sellers": 2,
+          "evidence": [
+            "all_lower_48",
+            "names_state"
+          ]
+        },
+        {
+          "list_name": "Ligustrum sinense",
+          "list_common": "Chinese privet",
+          "list_kind": "Noxious weed, Class B",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "names_state"
+          ]
+        },
+        {
+          "list_name": "Pyrus calleryana",
+          "list_common": "Callery pear",
+          "list_kind": "Noxious weed, Class B",
+          "listings": 1,
+          "sellers": 1,
+          "evidence": [
+            "all_lower_48"
+          ]
+        }
+      ],
+      "rows_by_outcome": {
+        "counted": 10,
+        "not_an_exact_match": 20,
+        "does_not_ship_to_state": 27,
+        "shipping_cant_tell": 15,
+        "ships_but_not_in_stock": 11
+      },
+      "if_general_us_shipping_counted": 8,
+      "if_sold_out_counted": 6,
+      "if_seasonal_not_counted": {
+        "plants": 5,
+        "sellers": 3
+      },
+      "if_exclusion_lists_not_counted": 4,
+      "fewest_without_one_seller": 3,
+      "open_question": {
+        "plants_low": 4,
+        "sellers_low": 2,
+        "plants": [
+          "Ailanthus altissima"
+        ],
+        "caveat": "1 of the 5, Tree-of-heaven, is in the count only because of seed. Pennsylvania's law (3 Pa.C.S. 1511(c)) sends the seed of noxious weeds to the state's seed rule, 7 Pa. Code Chapter 111, and that rule doesn't name this plant. If the state reads that to allow the seed, the count is 4."
+      },
+      "headline": "4 to 5 of 164 Pennsylvania-listed plants found for sale with shipping to Pennsylvania from 2 to 3 sellers, out of 19 I checked."
     }
   ]
 }
