@@ -47,7 +47,7 @@ function shopData(plants: Plant[], shop: ShopNames, nameOf: ShopData["nameOf"]):
   };
   const add = (sym: string, commons: string[]) => { for (const c of commons) { const w = name(c, sym); for (let i = 1; i < w.length; i++) put(endings, w.slice(i).join(""), sym); } };
   for (const p of plants) add(p.usda_symbol, p.common_names);
-  for (const [sym, accepted, , commons] of shop.plants) { add(sym, commons); for (const c of commons) put(grin, squash(c), sym); if (accepted.includes(" ")) name(accepted, sym); }
+  for (const [sym, accepted, varieties, commons] of shop.plants) { add(sym, commons); for (const c of commons) put(grin, squash(c), sym); for (const n of [accepted, ...varieties]) if (n.includes(" ")) name(n, sym); }
   // "Golden alexander" and "golden alexanders" are one name, whichever plant the data gives each to.
   for (const [key, syms] of names) { const one = key.endsWith("s") && (spelled.get(key)?.length ?? 0) > 1 && names.get(key.slice(0, -1)); if (one) for (const sym of [...syms, ...one]) { syms.add(sym); one.add(sym); } }
   const genera = new Set([...plants.map((p) => p.accepted_name), ...shop.plants.map((p) => p[1])].map((n) => normalizeKey(n).split(" ")[0]));

@@ -116,9 +116,9 @@ export function buildIndex(taxa: Taxon[], extra: NameOnly[] = [], cultivars: Cul
   }
   // Plants only GRIN has. They get no names in the index above, so nothing but the shop step can answer with one.
   const latin: NameIndex["latin"] = new Map();
-  for (const [usda_symbol, accepted_name] of [...(shop?.plants ?? []), ...(shop && "others" in shop ? shop.others ?? [] : [])]) {
+  for (const [usda_symbol, accepted_name, varieties] of [...(shop?.plants ?? []), ...(shop && "others" in shop ? shop.others ?? [] : [])]) {
     if (!bySymbol.has(usda_symbol)) bySymbol.set(usda_symbol, { usda_symbol, accepted_name, synonyms: [], common_names: [], growth_habit: "", native_states: [] });
-    if (accepted_name.includes(" ")) latin.set(latinKey(accepted_name), usda_symbol);
+    for (const name of [accepted_name, ...(Array.isArray(varieties) ? varieties : [])]) if (name.includes(" ")) latin.set(latinKey(name), usda_symbol);
   }
   for (const [key, cross] of crossOnlyNames(all.slice(taxa.length), bySymbol, shop)) if (!sureNames.has(key) && byKey.get(key)?.every((h) => h.taxon.usda_symbol === cross)) byKey.delete(key);
   // Names GRIN gives to another plant than USDA PLANTS does ("star jasmine"): offer them all, never pick.
