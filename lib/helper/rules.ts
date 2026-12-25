@@ -213,6 +213,14 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
     return void (about.length ? runTool(ctx, "write_note", { kind, plants: about, state, short: /\bshort/.test(m), friendly: nicer || /\bnice\b/.test(m) }) : topic("which_plant"));
   }
   if (/\b(?:which|what|how many|other|any|all|every) (?:other )?states?\b|\bwhere (?:is|are|else)\b|\banywhere\b|\bstates? (?:ban|list)/.test(m) && about.length) return void runTool(ctx, "states_for", { plant: about[0] });
+  if (hasList && !plants.length && /\b(?:empty|clear|new|blank) (?:out )?(?:my |the )?(?:whole )?list\b|\bstart (?:me |it |the list )?(?:over|fresh|again)\b/.test(m)) return void list({ clear: true });
+  // "Delete everything else" is about the plants they didn't name.
+  if (hasList && plants.length && /\b(?:everything|all) (?:else|the (?:rest|others?))\b|\bthe (?:rest|others)\b|\b(?:keep only|only keep|just keep|nothing but|everything (?:but|except))\b/.test(m) && /\b(?:remove|delete|drop|take|get rid|keep|clear)\b/.test(m)) {
+    const stays = (n: string) => plants.some((p) => ` ${normalizeKey(n)} `.includes(` ${normalizeKey(p)} `) || ` ${normalizeKey(p)} `.includes(` ${normalizeKey(n)} `));
+    const rest = ctx.list.filter((i) => !i.out && !stays(i.name) && !stays(i.was ?? i.name)).map((i) => i.name);
+    if (rest.length < ctx.list.filter((i) => !i.out).length) return void list({ remove: rest });
+  }
+  if (hasList && !plants.length && !states.length && /\b(?:final|finished|whole|full|new|updated|current) list\b|\bin one piece\b|\b(?:show|see|give|get|copy|check|recheck|read) (?:me |back )?(?:my|the) list\b|\bcheck (?:what'?s|what is|whats) left\b|\bwhat'?s (?:left|on my list)\b/.test(m)) return void list({});
   if (/\b(?:take|get|leave) (?:\S+ ){0,4}(?:out|off)\b|\b(?:remove|drop|delete|without)\b/.test(m) && hasList && !/\byard\b/.test(m)) {
     if (plants.length) return void list({ remove: plants });
     if (/\b(?:bad|listed|banned|flagged)\b/.test(m)) return void list({ replace_listed: true });

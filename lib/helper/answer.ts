@@ -140,12 +140,14 @@ function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
   // Two states were checked, and a plant listed in one was only named for the other, or not at all.
   const states = new Set(ctx.verdicts.map((v) => v.state));
   const missed = states.size < 2 || EVERY.test(r.text) ? [] : flagged.filter((v) => !said.some((l) => inLine(v, l) && l.includes(stateName(v.state)))).slice(0, 3).map(sentenceFor);
+  // They asked me to change their list, so say what changed before anything else.
+  const did = ctx.did.length && !/\bI(?:['’]ve| have)? (?:just |also )?(?:took|taken|removed|put|swapped|replaced|dropped)\b/i.test(r.text) ? ctx.did : [];
   // The lines that must show get their room first.
   const extra = [...new Set([...missed, ...(passed && !missed.length ? ctx.says.filter((l) => /^\d+ (?:is|are) listed: /.test(l)) : []), ...more, ...must])];
-  const room = LIMITS.words - extra.join(" ").split(/\s+/).length;
+  const room = LIMITS.words - [...did, ...extra].join(" ").split(/\s+/).length;
   const own: string[] = [];
   for (const s of said) { if (extra.includes(s)) continue; if ([...own, s].join(" ").split(/\s+/).length > room) break; own.push(s); }
-  return { text: firstWords([...own, ...extra]), codes: r.dropped };
+  return { text: firstWords([...did, ...own, ...extra]), codes: r.dropped };
 }
 
 export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {

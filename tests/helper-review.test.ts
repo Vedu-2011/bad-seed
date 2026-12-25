@@ -106,3 +106,37 @@ it("\"this plant\" on a plant's own page is that plant, whatever the chat was ab
   const [, r] = await chatByRules(["what can i plant instead of scotch broom in oregon", "which states list this plant?"], { page: "/plant/HEHE" });
   expect(r.text).toMatch(/English ivy/);
 });
+
+describe("says what it did to the list", () => {
+  const YARD = { state: "OR", list: [{ name: "butterfly bush" }, { name: "English ivy" }, { name: "lavender" }], listState: "OR" };
+  const change = (o: object) => ({ tools: [{ name: "update_list", input: { state: "OR", add: [], remove: [], swap: [], replace_listed: false, clear: false, ...o } }] });
+  it("adds the change when the AI only repeats the verdicts", async () => {
+    const { reply } = await withAI(ask("just swap the bad ones", YARD), [change({ replace_listed: true }), { say: "Butterfly bush and English ivy are both on Oregon's noxious weed list." }]);
+    expect(reply.text).toMatch(/^I put in \S.* for butterfly bush and \S.* for English ivy\. Butterfly bush/);
+    const out = await withAI(ask("take out the ivy", YARD), [change({ remove: ["English ivy"] }), { say: "Butterfly bush is on Oregon's noxious weed list." }]);
+    expect(out.reply.text).toMatch(/^I took out English ivy\./);
+  });
+  it("doesn't say it twice, and doesn't say it when nothing changed", async () => {
+    const said = await withAI(ask("take out the ivy", YARD), [change({ remove: ["English ivy"] }), { say: "I took out English ivy." }]);
+    expect(said.reply.text.match(/took out/g)).toHaveLength(1);
+    const same = await withAI(ask("show me the final list", YARD), [change({}), { say: "Butterfly bush and English ivy are both on Oregon's noxious weed list." }]);
+    expect(same.reply.text).not.toMatch(/took out|put in/);
+    expect(same.reply.blocks.some((b) => b.kind === "list")).toBe(true);
+  });
+  it("with the AI off: the final list, only one plant kept, an empty list", async () => {
+    const listOf = (r: { list: { name: string; out?: boolean }[] }) => r.list.filter((i) => !i.out).map((i) => i.name);
+    const [all] = await chatByRules(["and can i get the final list in one piece so i can text it to her"], YARD);
+    expect(all.blocks.some((b) => b.kind === "list")).toBe(true);
+    const [left] = await chatByRules(["now check whats left"], YARD);
+    expect(left.blocks.some((b) => b.kind === "list")).toBe(true);
+    const [one] = await chatByRules(["keep the lavender and delete everything else"], YARD);
+    expect(listOf(one)).toEqual(["lavender"]);
+    const [none] = await chatByRules(["actually just start me over with an empty list"], YARD);
+    expect(listOf(none)).toEqual([]);
+  });
+  it("two or three sentences makes the note short even when the AI forgets to ask for it", async () => {
+    const note = { name: "write_note", input: { kind: "nursery", plants: ["Scotch broom"], state: "OR", short: false, friendly: false, extra: "" } };
+    const body = async (t: string) => { const { reply } = await withAI(ask(t, { state: "OR" }), [{ tools: [note] }, { say: "Scotch broom is on Oregon's noxious weed list." }]); const d = reply.blocks.find((b) => b.kind === "draft"); return d?.kind === "draft" ? d.body : ""; };
+    expect((await body("shorter. two or three sentences tops")).length).toBeLessThan((await body("write them a note about scotch broom")).length * 0.75);
+  });
+});

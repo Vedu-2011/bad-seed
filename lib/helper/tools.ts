@@ -40,6 +40,8 @@ export interface Ctx {
   pairs: { was: string; now: string }[];
   counts: Set<number>;
   says: string[];
+  /** What the last change did to their list, in my words. It has to be in the answer. */
+  did: string[];
   blocks: Block[];
   /** Every string a tool gave the AI, for checking dates and quotes. */
   shown: string[];
@@ -61,7 +63,7 @@ export interface Ctx {
 export function newCtx(o: { state: string; allowed: Iterable<string>; said: string; page: string; list: ListItem[]; listState?: string }): Ctx {
   return {
     ...o, listState: o.listState ?? "", allowed: new Set([...o.allowed, ...(o.state ? [o.state] : [])]), listChanged: false, verdicts: [], groups: [], swaps: [], pairs: [], counts: new Set(),
-    says: [], blocks: [], shown: [], topics: [], needState: false, drafted: false, draftKind: "", drafts: [], readState: "", untranslated: [], nudged: false,
+    says: [], did: [], blocks: [], shown: [], topics: [], needState: false, drafted: false, draftKind: "", drafts: [], readState: "", untranslated: [], nudged: false,
   };
 }
 
@@ -466,13 +468,18 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   ctx.blocks.push({ kind: "list", state, lines, out: items.filter((i) => i.out).map((i) => i.name), ...(gaps && [...now, ...own].some(needsGapNote) ? { note: gaps } : {}), href: linkFor(state, kept.map((i) => i.name).join("\n")) });
   const short = (all: string[]) => (all.length > 5 ? `${listed(all.slice(0, 4))} and ${all.length - 4} more` : listed(all));
   const byWords = [...new Map(ownListed.map((v) => [chipOf(v).words, ownListed.filter((o) => chipOf(o).words === chipOf(v).words)])).values()];
+  const wentIn = swapped.length && (input.replace_listed || input.swap.length || moved) ? [`I put in ${short(swapped.map((i) => `${i.name.replace(/ \([^)]*\)$/, "")} for ${i.was}`))}.`] : [];
+  const cameOut = [
+    ...(gone.length ? [`I took out ${short(gone)}.`] : []),
+    ...wentIn,
+    ...(takenOut.length ? [`I took out ${short(takenOut)} because I have no native swap for ${takenOut.length === 1 ? "it" : "them"}.`] : []),
+  ];
+  ctx.did = cameOut;
   const say = [
     ...(moved ? [`I rechecked your list for ${stateEnd(state)}`] : []),
     ...(ownListed.length > 0 && ownListed.length <= 4 && (added.length || moved || input.replace_listed)
       ? byWords.map((g) => (g.length === 1 ? sentenceFor(g[0]) : `${cap(listed(g.map(plantOf)))} are ${chipOf(g[0]).words.charAt(0).toLowerCase()}${chipOf(g[0]).words.slice(1)}.`)) : []),
-    ...(gone.length ? [`I took out ${short(gone)}.`] : []),
-    ...(swapped.length && (input.replace_listed || input.swap.length || moved) ? [`I put in ${short(swapped.map((i) => `${i.name.replace(/ \([^)]*\)$/, "")} for ${i.was}`))}.`] : []),
-    ...(takenOut.length ? [`I took out ${short(takenOut)} because I have no native swap for ${takenOut.length === 1 ? "it" : "them"}.`] : []),
+    ...cameOut,
     ...(keptOnPurpose.size ? [`I kept ${short([...keptOnPurpose])}, like you asked.`] : []),
     ...(flagged.length ? [`Still listed: ${short(flagged.map(plantOf))}.`] : []),
     ...(!ownListed.length && !flagged.length && now.some((v) => v.rung === "NL") ? [
@@ -710,7 +717,7 @@ function reportTool(ctx: Ctx, input: { plant: string; state: string; details: st
   const draft = reportDraft(v, { listing: where || plantOf(v) });
   ctx.blocks.push({ kind: "verdicts", rows: [rowOf(v)] });
   const p = plantOf(v);
-  const short = input.short || /\b(?:short|simpl|nice|kind|polite|friendl)(?:er|ier)\b|\btoo long\b/i.test(lastLine(ctx));
+  const short = input.short || SHORTER.test(lastLine(ctx)) || /\b(?:short|simpl|nice|kind|polite|friendl)(?:er|ier)\b|\btoo long\b/i.test(lastLine(ctx));
   if (!draft) {
     if (canBeInNote(v)) nextStep(ctx, [{ label: "Write to the shop instead", send: `Write a note to the shop about ${p}` }]);
     return reply(ctx, [sentenceFor(v), v.rung === "ADV" ? "An advice list isn't something to report." : `I don't have an office in ${stateName(v.state)} to send a report to.`, ...(canBeInNote(v) ? ["I can write a polite note to the shop instead."] : [])], { plants: [forAI(v)], draft: false });
@@ -739,7 +746,7 @@ function noteTool(ctx: Ctx, input: { kind: NoteKind; plants: string[]; state: st
   wanted.forEach((n, k) => { const g = guesses[k]; if (g) ctx.says.push(wentWith(n, g)); });
   remember(ctx, vs);
   const extra = ownSentence(ctx, input.extra);
-  const note = writeNote(input.kind, used, swapPicks, input.short, input.friendly, extra);
+  const note = writeNote(input.kind, used, swapPicks, input.short || SHORTER.test(lastLine(ctx)), input.friendly, extra);
   ctx.blocks.push({ kind: "verdicts", rows: vs.map(rowOf) });
   if (!note) return reply(ctx, [...summary(vs, state), "I won't write a note about a plant I can't show on a list."], { plants: vs.map(forAI), draft: false });
   ctx.drafted = true;
@@ -752,6 +759,8 @@ function noteTool(ctx: Ctx, input: { kind: NoteKind; plants: string[]; state: st
 }
 
 /** Asks for something to plant, not for facts about it. */
+/** "Shorter", "two sentences tops". The AI sometimes forgets to pass it on. */
+export const SHORTER = /\b(?:shorter|shorten|simpler|too long|(?:one|two|three|1|2|3|a (?:couple|few))(?: or (?:two|three|2|3))?(?: of)? (?:short )?(?:sentences?|lines?))\b/i;
 export const WANTS_SWAP = /\binstead\b|\bwhat else\b|\b(?:what|which) (?:\w+ ){0,2}(?:can|could|should|would) i (?:plant|put|grow|get|buy|use)\b|\bwhat(?:'?s| is) an? (?:[\w-]+ ){0,4}(?:tree|shrub|bush|vine|plant|flower)\b|\bnative (?:one|ones|plants?|version)\b|\bsomething native\b|\b(?:looks?|looking) (?:the same|similar|like (?:it|this|that))\b/i;
 
 function info(ctx: Ctx, topic: Topic): ToolResult {
