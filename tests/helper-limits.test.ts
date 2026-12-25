@@ -1,11 +1,11 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { getStore } from "@netlify/blobs";
 import { BlobsServer } from "@netlify/blobs/server";
 import { CAPS, countVisit, reserve, settle } from "../lib/helper/limits";
-import { blobStore, memoryStore, storeFor, type CounterStore } from "../lib/helper/store";
+import { blobStore, memoryStore, storeFor, wholeFetch, type CounterStore } from "../lib/helper/store";
 import { addressOf, networkOf, visitorId } from "../lib/helper/visitor";
 
 const NOON = Date.parse("2026-12-26T20:00:00Z");
@@ -73,6 +73,24 @@ describe.each([["memory", memoryStore], ["Netlify Blobs", netlify]])("limits on 
     await settle(s, 1000, 400, NOON + 9 * DAY);
     expect(await reserve(s, 600, NOON + 9 * DAY)).toBeNull();
     expect(await reserve(s, 1, NOON + 9 * DAY)).toBe("site_total");
+  });
+});
+
+describe("Next's fetch on the real host", () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
+  const real = (fetcher?: typeof fetch) => blobStore(getStore({ name: `n${n++}`, edgeURL: `http://127.0.0.1:${port}`, uncachedEdgeURL: `http://127.0.0.1:${port}`, token: "test", siteID: "site", consistency: "strong", fetch: fetcher }));
+  it("a counter that doesn't exist yet doesn't hang, even when Next keeps a copy of the answer", async () => {
+    const plain = globalThis.fetch, copies: Response[] = [];
+    vi.stubGlobal("fetch", async (...a: Parameters<typeof fetch>) => { const r = await plain(...a); copies.push(r.clone()); return r; });
+    expect(await real(wholeFetch).read("not-there")).toBeNull();
+    expect(copies.length).toBeGreaterThan(0);
+  });
+  it("a store that never answers stops the AI after 3 seconds", async () => {
+    const s = real((() => new Promise(() => {})) as typeof fetch);
+    vi.useFakeTimers();
+    const got = reserve(s, 100, NOON);
+    await vi.advanceTimersByTimeAsync(3_100);
+    expect(await got).toBe("store");
   });
 });
 

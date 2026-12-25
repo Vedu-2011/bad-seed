@@ -26,18 +26,34 @@ export function memoryStore(): CounterStore {
   };
 }
 
+/**
+ * Next keeps a second copy of every response, and then the Blobs library waits forever to throw one away: it does that each time a
+ * counter doesn't exist yet. Reading the whole answer first and handing on a fresh one avoids that.
+ */
+export const wholeFetch: typeof fetch = async (url, init) => {
+  const res = await fetch(url, { ...init, cache: "no-store" });
+  const body = await res.arrayBuffer();
+  return new Response(body.byteLength ? body : null, { status: res.status, statusText: res.statusText, headers: res.headers });
+};
+const STORE_MS = 3_000;
+/** A store that doesn't answer in 3 seconds counts as down, and that keeps the AI off. */
+async function soon<T>(work: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try { return await Promise.race([work, new Promise<never>((_, no) => { timer = setTimeout(() => no(new Error("the store is slow")), STORE_MS); })]); }
+  finally { clearTimeout(timer); }
+}
 type Blobs = import("@netlify/blobs").Store;
 export function blobStore(blobs: Blobs): CounterStore {
   return {
     async read(key) {
-      const hit = await blobs.getWithMetadata(key, { type: "json", consistency: "strong" });
+      const hit = await soon(blobs.getWithMetadata(key, { type: "json", consistency: "strong" }));
       if (!hit) return null;
       if (!hit.etag) throw new Error("no etag"); // without it a write can't be conditional
       return { value: hit.data, tag: hit.etag };
     },
-    async write(key, value, tag) { return (await blobs.setJSON(key, value, tag === null ? { onlyIfNew: true } : { onlyIfMatch: tag })).modified; },
-    async list(prefix) { return (await blobs.list({ prefix })).blobs.map((b) => b.key); },
-    async remove(key) { await blobs.delete(key); },
+    async write(key, value, tag) { return (await soon(blobs.setJSON(key, value, tag === null ? { onlyIfNew: true } : { onlyIfMatch: tag }))).modified; },
+    async list(prefix) { return (await soon(blobs.list({ prefix }))).blobs.map((b) => b.key); },
+    async remove(key) { await soon(blobs.delete(key)); },
   };
 }
 
@@ -45,7 +61,7 @@ let local: CounterStore | null = null;
 export async function storeFor(env: Record<string, string | undefined> = process.env): Promise<CounterStore | null> {
   if (env.NETLIFY_BLOBS_CONTEXT || env.NETLIFY) {
     const { getStore } = await import("@netlify/blobs");
-    return blobStore(getStore({ name: "helper-limits", consistency: "strong" }));
+    return blobStore(getStore({ name: "helper-limits", consistency: "strong", fetch: wholeFetch }));
   }
   // One process on my own computer, for tests and the demo build. Hosts run many copies, so it is never picked there.
   if (env.HELPER_STORE === "memory" && !env.VERCEL) return (local ??= memoryStore());
