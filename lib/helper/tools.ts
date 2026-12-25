@@ -474,6 +474,9 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
     ...wentIn,
     ...(takenOut.length ? [`I took out ${short(takenOut)} because I have no native swap for ${takenOut.length === 1 ? "it" : "them"}.`] : []),
   ];
+  // Nothing was asked to change: they want to see it.
+  const show = !moved && !cameOut.length && !input.add.length && !input.remove.length && !input.swap.length && !input.replace_listed;
+  if (show) cameOut.push("Your list is on the card below, with a Copy button.");
   ctx.did = cameOut;
   const say = [
     ...(moved ? [`I rechecked your list for ${stateEnd(state)}`] : []),

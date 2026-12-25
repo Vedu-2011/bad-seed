@@ -121,6 +121,7 @@ describe("says what it did to the list", () => {
     expect(said.reply.text.match(/took out/g)).toHaveLength(1);
     const same = await withAI(ask("show me the final list", YARD), [change({}), { say: "Butterfly bush and English ivy are both on Oregon's noxious weed list." }]);
     expect(same.reply.text).not.toMatch(/took out|put in/);
+    expect(same.reply.text).toMatch(/^Your list is on the card below/);
     expect(same.reply.blocks.some((b) => b.kind === "list")).toBe(true);
   });
   it("with the AI off: the final list, only one plant kept, an empty list", async () => {
