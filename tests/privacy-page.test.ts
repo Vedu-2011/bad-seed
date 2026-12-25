@@ -62,7 +62,7 @@ describe("what the page says is what the code does", () => {
     expect(uses(/(?:storage\.local|store)\.set\((?!\{ state\b)[^)]*/g).sort()).toEqual(["lib/ai-reader/read.ts: store.set(key, text, KEEP_ANSWERS"]);
     expect(uses(/store\.clear\([^)]*/g)).toEqual(["lib/ai-reader/read.ts: store.clear(claim, mine"]);
     expect(uses(/store\.first\([^,)]*/g).sort()).toEqual(["lib/ai-reader/limits.ts: store.first(`salt:${day}`", "lib/ai-reader/read.ts: store.first(claim", "lib/ai-reader/read.ts: store.first(key"]);
-    expect(said).toContain("It saves one thing in Chrome on your computer: the state you picked.");
+    expect(said).toContain("It saves one thing in Chrome on your computer: the state picked in its menu.");
   });
   it("the card is on the shop's page, so the page never says the shop can't read it", () => {
     expect(said).toContain("a shop that tried hard could work out what it says, including your state");

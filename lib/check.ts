@@ -3,6 +3,7 @@ import { loadBundle, loadIndex, loadSwaps, loadStates } from "./data";
 import { listItems, type ListItem, type NameCheck } from "./clean";
 import { splitByRead, type Reads } from "./ai-reader/lines";
 import { loadListed } from "./ai-reader/listed";
+import { plainLine, quoted } from "./ai-reader/quoted";
 import { verdictForAi } from "./ai-reader/verdict";
 import { verdictFor, verdictForReadings, rowsFor } from "./verdict";
 import { nameCheckFor } from "./match";
@@ -79,7 +80,7 @@ export function checkList(text: string, wanted: string | undefined, nameCheck: N
     total: all.length,
     capped: all.length > MAX_LINES,
     missing,
-    items: verdicts.map((v, i) => ({ v, swaps: swapsOf(v), draft: reportDraft(v), at: lines[i].at, line: lines[i].line, ai: lines[i].ai?.accepted_name })),
+    items: verdicts.map((v, i) => ({ v: { ...v, input_text: plainLine(v.input_text) }, swaps: swapsOf(v), draft: reportDraft(v, { listing: quoted(v.input_text) }), at: lines[i].at, line: lines[i].line, ai: lines[i].ai?.accepted_name })),
     // A line that reads two ways goes into the fixed cart as typed, commas kept, so pasting it back still asks (codex review 060 round 2).
     cart: fixCart(verdicts.map((v, i) => (lines[i].raw ? { ...v, input_text: lines[i].raw } : v)), swapsOf),
   };

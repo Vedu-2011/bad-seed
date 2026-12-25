@@ -19,8 +19,11 @@ export type Ask = (params: Params, options: { timeout: number; signal: AbortSign
 /** A token is at least one byte, so counting bytes is never too low. */
 export const worstCost = (p: Params): number => Math.ceil((Buffer.byteLength(JSON.stringify(p)) + HIDDEN_TOKENS) * PRICE.write + p.max_tokens * PRICE.output);
 /** NaN when the counts are missing or odd, and then the whole hold stays counted. */
-export const realCost = (u: Reply["usage"] | null | undefined): number => !u || !(u.input_tokens > 0) || !(u.output_tokens > 0) ? Number.NaN
-  : Math.ceil(u.input_tokens * PRICE.input + (u.cache_creation_input_tokens ?? 0) * PRICE.write + (u.cache_read_input_tokens ?? 0) * PRICE.read + u.output_tokens * PRICE.output);
+export function realCost(u: Reply["usage"] | null | undefined): number {
+  const [input, output, write, read] = [u?.input_tokens, u?.output_tokens, u?.cache_creation_input_tokens ?? 0, u?.cache_read_input_tokens ?? 0].map(Number);
+  if (![input, output, write, read].every((n) => Number.isSafeInteger(n) && n >= 0) || !input || !output) return Number.NaN;
+  return Math.ceil(input * PRICE.input + write * PRICE.write + read * PRICE.read + output * PRICE.output);
+}
 
 /** The JSON the AI wrote, or null when it stopped early, said no, or wrote something else. */
 export function readReply(message: Reply): unknown {

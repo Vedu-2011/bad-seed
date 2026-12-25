@@ -16,7 +16,8 @@ import type { Verdict } from "../../lib/schema";
 import { swapNoteFor } from "../../lib/swap-notes";
 import { askServer, NO_READ, offWords } from "../../lib/ai-reader/client";
 import { oneLine, tidyTitle, tooLong } from "../../lib/ai-reader/ask";
-import { readsAsListed } from "../../lib/ai-reader/name-words";
+import { namesListedOther } from "../../lib/ai-reader/name-words";
+import { quoted, shortAddress, shortened } from "../../lib/ai-reader/quoted";
 import { dataWith, verdictForAi, type AiPlant } from "../../lib/ai-reader/verdict";
 import { AI_BUTTON, AI_NOTICE, isShowPlant, NOT_THAT_PLANT, UNREAD } from "./ai-message";
 import raw from "../bundle.json";
@@ -144,7 +145,7 @@ function fixPanel(v: Verdict, swaps: SwapPick[]): HTMLElement {
     panel.append(box);
   }
   const cart = fixCart([v], () => swaps);
-  const text = `${cart.text}\n(instead of ${v.input_text})`;
+  const text = `${cart.text}\n(instead of ${quoted(v.input_text)})`;
   const out = el("pre", text, "white-space:pre-wrap;margin:8px 0 0;font:13px/1.4 " + MONO);
   const status = el("span", "", "font-size:13px");
   status.setAttribute("role", "status");
@@ -156,7 +157,7 @@ function fixPanel(v: Verdict, swaps: SwapPick[]): HTMLElement {
 }
 
 function reportPanel(v: Verdict, listing: string, pageUrl: string | undefined): HTMLElement | null {
-  const d = reportDraft(v, { listing: `“${shortened(listing).replace(/["“”„‟«»]/g, "'")}”`, pageUrl }); // the shop's words, on one short line and in quotes
+  const d = reportDraft(v, { listing: quoted(listing), pageUrl: pageUrl && shortAddress(pageUrl) }); // the shop's words, on one short line and in quotes
   if (!d) return null;
   const panel = el("div", "", "margin-top:8px;padding:10px;border-radius:8px;background:#E6DDBC");
   // A shop's script can't reach into the card, but it can find words on the screen and type over them. So on a shop's page the boxes are locked,
@@ -210,17 +211,16 @@ function toggle(card: HTMLElement, label: string, make: () => HTMLElement | null
 }
 
 /** The shop's own words in a box of their own, so a title can't pass for something Bad Seed says. On the card the box stays small, so it can't push the answer out of view. */
-const SHOWN_CHARS = 120, SMALL_BOX = ";max-height:6em;overflow:hidden";
-const shortened = (t: string): string => { const tidy = tidyTitle(t); return tidy.length > SHOWN_CHARS ? `${tidyTitle(tidy.slice(0, SHOWN_CHARS))}…` : tidy; };
+const SMALL_BOX = ";max-height:6em;overflow:hidden";
 const nameBox = (name: string): HTMLElement => el("bdi", shortened(name), `display:inline-block;max-width:100%;box-sizing:border-box;vertical-align:top;padding:0 8px;border-radius:6px;background:#FBF6E3${SMALL_BOX}`);
 const titleBlock = (title: string): HTMLElement => el("div", title, "margin:4px 0;padding:6px 8px;border-radius:8px;background:#FBF6E3;font-weight:700;font-size:14px;unicode-bidi:isolate");
 
 const cardTitle = (listing: string): HTMLElement => { const box = titleBlock(shortened(listing)); box.setAttribute("style", box.getAttribute("style") + SMALL_BOX); return box; };
 
-/** The page can give me a name that isn't in the title the AI read. If that name could be a listed plant, the AI's plant may not take its warning away. */
+/** The page can give me a name that isn't in the title the AI read. If that name holds a listed plant's name, or is too long to check, the AI's plant may not take its warning away. */
 const keepsWarning = (name: string, ai: AiPlant): boolean => {
   const { index } = dataWith(ai, bundle), plant = index.bySymbol.get(ai.symbol);
-  return plant !== undefined && !readsAsListed(name, plant, index, ON_LISTS);
+  return plant !== undefined && !tooLong(name) && !namesListedOther(oneLine(name), plant, index, ON_LISTS);
 };
 
 /** For a title I couldn't read. On a shop's page the button is in the popup, and here I only say so. */
@@ -429,7 +429,7 @@ async function run() {
   const s = signals();
   const read = readPage(s, pageIndex);
   if (!read) return; // never a blank card
-  const listing = straight(s.h1 ?? s.ogTitle ?? read.name).trim();
+  const listing = [s.h1, s.ogTitle, read.name].map((t) => straight(t ?? "").trim()).find((t) => oneLine(t)) ?? ""; // some shops leave the heading empty
   show({ ...read, name: straight(read.name) }, await savedState(), listing);
   if (AI_HERE && IN_SHOP) talkToPopup();
 }

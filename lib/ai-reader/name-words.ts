@@ -21,7 +21,7 @@ slipper snow snowball snowflake soap soldier spear spider spike spp spring star 
 variety varieties velvet vine wand water wax weed wheel white wick wing winter wood wool wreath yellow`.split(/\s+/).flatMap((w) => wordsOf(w)));
 
 export function wordsOf(s: string): string[] {
-  return s.normalize("NFKD").replace(/[\u0300-\u036f'’]/g, "").toLowerCase().split(/[^\p{L}]+/u).filter((w) => w.length >= MIN_LETTERS).map((w) => (w.length > 4 ? w.replace(/(?:ies|y)$/, "i").replace(/([^s])s$/, "$1") : w));
+  return s.normalize("NFKD").replace(/[\u0300-\u036f'’]/g, "").toLowerCase().split(/[^\p{L}]+/u).filter((w) => w.length >= MIN_LETTERS).map((w) => (w.length > 4 ? w.replace(/(?:ies|y)$/, "i").replace(/sses$/, "ss").replace(/([^s])s$/, "$1") : w));
 }
 const latinGenus = (name: string): string => name.replace(/^[×x]\s*/, "").split(" ")[0];
 const genusOf = (t: Taxon): string => latinGenus(t.accepted_name).toLowerCase();
@@ -103,32 +103,37 @@ export function readsAsListed(text: string, plant: Taxon, index: NameIndex, list
 }
 
 /**
- * True when the title holds a whole name of a plant on my lists and the AI says it is some other plant. The AI may never talk a warning away, so
- * then the answer stays as it was. That also goes for an everyday name both plants share, because the title doesn't say which one it is. A longer name of the AI's plant around it is fine ("eastern burning bush"), and so is its full Latin name
- * when both plants are in one genus ("Butterfly bush, Buddleja alternifolia").
+ * True when the title holds a whole name of a plant on my lists, in any word order, and the AI says it is some other plant. The AI may never talk
+ * a warning away, so then the answer stays as it was. That also goes for a name both plants share, because the title doesn't say which one it is;
+ * only the current Latin name of the AI's plant settles that. A longer name of the AI's plant around it is fine ("eastern burning bush"), and so
+ * is its full Latin name when both plants are in one genus ("Butterfly bush, Buddleja alternifolia").
  */
 export function namesListedOther(title: string, plant: Taxon, index: NameIndex, listed: Listed): boolean {
   if (readsAsListed(title, plant, index, listed)) return true;
   const byFirst = listedByFirstWord(index, listed), { known } = nameWords(index), read = wordsOf(title);
   const same = (typed: string, word: string) => typed === word || (!known.has(typed) && oneSlip(typed, word));
   const at = (words: string[], from: number) => from + words.length <= read.length && words.every((w, i) => same(read[from + i], w));
-  const latin = latinNames(plant);
+  const latin = latinNames(plant), current = wordsOf(plant.accepted_name).join(" ");
   const own = [...latin, ...plant.common_names.flatMap((n) => [wordsOf(n), wordsOf(forwards(n))])].flatMap((words) =>
-    read.flatMap((_, from) => (words.length && at(words, from) ? [{ from, to: from + words.length }] : [])));
-  const itsLatin = new Set(latin.map((w) => w.join(" ")));
+    read.flatMap((_, from) => (words.length && at(words, from) ? [read.slice(from, from + words.length).map((__, i) => from + i)] : [])));
+  /** Every word of the name is in the title, outside a longer name of the AI's own plant that already holds them all. */
+  const holds = (words: string[]): boolean => {
+    const covered = new Set(own.filter((o) => o.length > words.length && words.every((w) => o.some((i) => same(read[i], w)))).flat());
+    return words.every((w) => read.some((typed, i) => !covered.has(i) && same(typed, w)));
+  };
   const latinInTitle = latin.some((words) => read.some((_, from) => at(words, from)));
-  return read.some((typed, from) => {
-    const firsts = known.has(typed) || typed.length < TYPO_LETTERS ? [typed] : [...byFirst.keys()].filter((w) => same(typed, w));
-    return firsts.flatMap((w) => byFirst.get(w) ?? []).some(({ words, taxon }) => {
-      if (taxon.usda_symbol === plant.usda_symbol || itsLatin.has(words.join(" ")) || !at(words, from)) return false;
-      const to = from + words.length;
-      if (own.some((o) => o.from <= from && o.to >= to && o.to - o.from > words.length)) return false;
-      if (latinInTitle && genusOf(taxon) === genusOf(plant) && !under(taxon.accepted_name, plant.accepted_name)) return latinNames(taxon).some((name) => !itsLatin.has(name.join(" ")) && name.every((w) => read.includes(w))) && !under(plant.accepted_name, taxon.accepted_name);
-      if (under(taxon.accepted_name, plant.accepted_name)) return false; // the verdict already says the list names some kinds of it
-      if (!under(plant.accepted_name, taxon.accepted_name)) return true;
-      // A kind of a listed plant. The verdict covers it, but some lists leave a kind out, so the title must say which kind it is.
-      const kind = wordsOf(plant.accepted_name).slice(2).filter((w) => !RANKS.has(w));
-      return kind.length > 0 && !kind.some((w) => read.includes(w));
-    });
-  });
+  const isOther = ({ words, taxon }: ListedName): boolean => {
+    if (taxon.usda_symbol === plant.usda_symbol || !holds(words)) return false;
+    const itsOwn = (name: string[]) => name.join(" ") === current && current !== wordsOf(taxon.accepted_name).join(" ");
+    if (itsOwn(words)) return false;
+    const kindOfListed = under(plant.accepted_name, taxon.accepted_name);
+    if (under(taxon.accepted_name, plant.accepted_name)) return false; // the verdict already says the list names some kinds of it
+    if (latinInTitle && !kindOfListed && genusOf(taxon) === genusOf(plant)) return latinNames(taxon).some((name) => !itsOwn(name) && holds(name));
+    if (!kindOfListed) return true;
+    // A kind of a listed plant. The verdict covers it, but some lists leave a kind out, so the title must say which kind it is.
+    const kind = wordsOf(plant.accepted_name).slice(2).filter((w) => !RANKS.has(w));
+    return kind.length > 0 && !kind.some((w) => read.includes(w));
+  };
+  const firsts = new Set(read.flatMap((typed) => (known.has(typed) || typed.length < TYPO_LETTERS ? [typed] : [...byFirst.keys()].filter((w) => same(typed, w)))));
+  return [...firsts].flatMap((w) => byFirst.get(w) ?? []).some(isOther);
 }

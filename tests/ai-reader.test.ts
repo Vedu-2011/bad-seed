@@ -62,6 +62,14 @@ describe("a title that talks the AI into another plant", () => {
     ["Johnsongrass seed 1 lb", "Sorghum almum", "Johnsongrass"], ["Salt-cedar 3 gal", "Tamarix parviflora", "Salt-cedar"], ["burningbush 3 gal", "Euonymus occidentalis", "burningbush"],
     ["Winged Burning Bush zorb", "Euonymus occidentalis", "Burning Bush"], ["Salvinia rotundifolia, Salvinia natans", "Salvinia natans", "Salvinia natans"],
   ])("%s is a name of a listed plant too, or its old name, so it is never %s", (title, name, words) => expect(decide(reply([[name, words]]), title, all, onLists).taxon).toBeNull());
+  test.each([
+    ["Pear Callery 3 gal", "Pyrus communis", "Pear"], ["Euonymus Winged 3 gal", "Euonymus americanus", "Euonymus"], ["Hyacinth, Water, 3 plugs", "Hyacinthus orientalis", "Hyacinth"],
+    ["Salvinia, Giant", "Salvinia natans", "Salvinia"], ["Festuca filiformis plugs", "Leptochloa panicea subsp. brachiata", "Festuca filiformis"], ["Prosopis juliflora seed", "Prosopis velutina", "Prosopis juliflora"],
+    ["Ravenna grasses 1 gal", "Saccharum officinarum", "Ravenna grasses"],
+  ])("%s holds a listed plant's name turned round, or its current name, so it is never %s", (title, name, words) => expect(decide(reply([[name, words]]), title, all, onLists).taxon).toBeNull());
+  test("a title longer than the AI reads is can't tell", () => {
+    expect(decide(reply([["Fakea rubra", "maple"]]), `Sample maple ${"zorb ".repeat(70)}`, index, listed).why).toBe("title_too_long");
+  });
   test("\"var.\" alone doesn't say which kind of a listed plant it is", () => {
     const kinds = buildIndex([taxon("ZZLL", "Listedia mala", [], ["sample ivy"])], [["ZZLA", "Listedia mala var. alba", [], []]]);
     expect(decide(reply([["Listedia mala var. alba", "Listedia mala"]]), "Listedia mala var. 1 gal", kinds, listed).taxon).toBeNull();

@@ -41,7 +41,7 @@ export async function countVisitor(store: Store, address: string, titles: number
   if (!goodCount(titles)) return { stop: "store" };
   try {
     const day = dayOf(at);
-    // The salt is random and gone after the day, so a saved count can't be turned back into an address.
+    // The salt is random and deleted with the counts, within 2 days. After that a count can't be tied to an address. Until then the owner of the database could check one address against it.
     const salt = await store.first(`salt:${day}`, newSalt(), KEEP_COUNTS);
     if (salt.length < 32) return { stop: "store" };
     const scramble = (network: string) => createHash("sha256").update(`${salt}|${network}`).digest("hex").slice(0, 32);

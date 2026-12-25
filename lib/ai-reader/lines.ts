@@ -2,7 +2,7 @@
 import { listItems, quotedOf, type ListItem, type NameCheck } from "../clean";
 import { matchName, type NameIndex } from "../match";
 import type { Taxon } from "../schema";
-import { MAX_TITLE_CHARS } from "./ask";
+import { oneLine, tidyTitle, tooLong } from "./ask";
 import { holdsNameOf, namesListedOther, readsAsListed, type Listed } from "./name-words";
 
 export interface AiLine { line: number; title: string }
@@ -11,9 +11,9 @@ export const MAX_AI_LINES = 50;
 /** My own reader found no plant for this item, or asks which of two readings was meant. */
 const isUnread = (i: ListItem, index: NameIndex): boolean => i.readings !== undefined || !matchName(i.text, index).usda_symbol;
 
-/** True when my own reader left some of the line without a plant, or asks which of two readings was meant. A line it read is never sent. */
+/** True when my own reader left some of the line without a plant, or asks which of two readings was meant. A line it read is never sent, and neither is one too long for the AI to see all of it. */
 export function needsAi(line: string, index: NameIndex, check: NameCheck): boolean {
-  if (!/\p{L}/u.test(line)) return false;
+  if (!/\p{L}/u.test(line) || tooLong(line)) return false;
   const items = listItems(line, Number.POSITIVE_INFINITY, check);
   return items.some((i) => isUnread(i, index));
 }
@@ -23,9 +23,10 @@ export function needsAi(line: string, index: NameIndex, check: NameCheck): boole
  * own answer. The address can be typed by anyone, so the line must also hold a name of that plant, and no whole name of another plant on my lists. Null means the read doesn't count.
  */
 export function splitByRead<I extends ListItem>(line: string, items: I[], plant: Taxon, index: NameIndex, listed: Listed): { read: I[]; unread: I[] } | null {
-  const unread = items.filter((i) => isUnread(i, index));
-  const warns = namesListedOther(line, plant, index, listed) || unread.some((i) => readsAsListed(i.text, plant, index, listed));
-  return unread.length && !warns && holdsNameOf(line, plant, index) ? { read: items.filter((i) => !unread.includes(i)), unread } : null;
+  if (tooLong(line)) return null;
+  const shown = oneLine(line), unread = items.filter((i) => isUnread(i, index)); // checked the way the AI saw it, without hidden marks
+  const warns = namesListedOther(shown, plant, index, listed) || unread.some((i) => readsAsListed(oneLine(i.text), plant, index, listed));
+  return unread.length && !warns && holdsNameOf(shown, plant, index) ? { read: items.filter((i) => !unread.includes(i)), unread } : null;
 }
 
 /** For the sealed test: does the whole pasted title come out as this one plant? */
@@ -35,7 +36,7 @@ export function pasteNames(title: string, plant: Taxon, index: NameIndex, listed
 }
 
 export const linesForAi = (text: string, index: NameIndex, check: NameCheck): AiLine[] =>
-  text.split(/\r?\n/).flatMap((l, line) => (needsAi(l, index, check) ? [{ line, title: l.trim().slice(0, MAX_TITLE_CHARS) }] : [])).slice(0, MAX_AI_LINES);
+  text.split(/\r?\n/).flatMap((l, line) => (needsAi(l, index, check) ? [{ line, title: tidyTitle(l) }] : [])).slice(0, MAX_AI_LINES);
 
 /** Line number → USDA symbol. The address can be typed by anyone, so checkList still decides which of these count. */
 export type Reads = ReadonlyMap<number, string>;

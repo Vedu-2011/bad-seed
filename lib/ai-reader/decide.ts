@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { NameIndex } from "../match";
 import type { Taxon } from "../schema";
 import { normalizeKey } from "../clean";
-import { MAX_NAMES, tidyTitle } from "./ask";
+import { MAX_NAMES, tidyTitle, tooLong } from "./ask";
 import { holdsNameOf, namesListedOther, type Listed } from "./name-words";
 
 const Reply = z.strictObject({
@@ -12,7 +12,7 @@ const Reply = z.strictObject({
   sure: z.boolean(),
 });
 
-export type Why = "read" | "bad_reply" | "not_one_plant" | "not_sure" | "words_not_in_title" | "not_in_usda_list" | "more_than_one_plant" | "words_not_its_name" | "names_a_listed_plant";
+export type Why = "read" | "bad_reply" | "title_too_long" | "not_one_plant" | "not_sure" | "words_not_in_title" | "not_in_usda_list" | "more_than_one_plant" | "words_not_its_name" | "names_a_listed_plant";
 export interface Decision { taxon: Taxon | null; why: Why }
 
 const letters = (s: string): string => ` ${s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
@@ -30,6 +30,7 @@ export function decide(raw: unknown, title: string, index: NameIndex, listed: Li
   const no = (why: Why): Decision => ({ taxon: null, why });
   const parsed = Reply.safeParse(raw);
   if (!parsed.success) return no("bad_reply");
+  if (tooLong(title)) return no("title_too_long"); // the site and the extension don't ask about these
   const { sells, names, sure } = parsed.data;
   if (sells !== "one_plant") return no("not_one_plant");
   if (!sure || !names.length) return no("not_sure");

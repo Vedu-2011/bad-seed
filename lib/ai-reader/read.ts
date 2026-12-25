@@ -32,12 +32,15 @@ export async function readTitles(titles: string[], t: Tools): Promise<Answer> {
     const key = answerKey(title);
     const usable = (reply: unknown): boolean => decide(reply, title, t.index, t.listed).why !== "bad_reply";
     const claim = `asking:${key}`, mine = t.newSalt();
-    let saved: string | null, reply: unknown, myTurn = false;
+    let saved: string | null = null, reply: unknown = null, myTurn = false;
+    const answered = async (): Promise<boolean> => {
+      saved = await t.store.get(key);
+      reply = saved === null ? null : parsed(saved);
+      return usable(reply);
+    };
     try {
       for (let i = 0; ; i++) {
-        saved = await t.store.get(key);
-        reply = saved === null ? null : parsed(saved);
-        if (usable(reply)) break;
+        if (await answered()) break;
         myTurn = (await t.store.first(claim, mine, CLAIM_SECONDS)) === mine;
         if (myTurn) break;
         if (i === WAITS.length) return { read: { status: "not_read" }, off: "ai_down" };
@@ -45,11 +48,14 @@ export async function readTitles(titles: string[], t: Tools): Promise<Answer> {
       }
     } catch { return { read: { status: "not_read" }, off: "store" }; }
     if (myTurn) try {
-      const asked = await askTitle(title, t.ask, money);
-      if (!asked.ok) return { read: { status: "not_read" }, off: asked.why };
-      reply = asked.reply;
+      // Someone may have finished between my look and my turn, so I look once more before paying for a second answer.
+      let ready: boolean;
+      try { ready = await answered(); } catch { return { read: { status: "not_read" }, off: "store" }; }
+      const asked = ready ? null : await askTitle(title, t.ask, money);
+      if (asked && !asked.ok) return { read: { status: "not_read" }, off: asked.why };
+      if (asked) reply = asked.reply;
       // The first answer saved for a title is the one everyone gets, so a slow second answer can't swap it. Only a broken one is written over.
-      if (usable(reply)) try {
+      if (asked && usable(reply)) try {
         const text = JSON.stringify(reply);
         if (saved === null) reply = parsed(await t.store.first(key, text, KEEP_ANSWERS)) ?? reply;
         else await t.store.set(key, text, KEEP_ANSWERS);

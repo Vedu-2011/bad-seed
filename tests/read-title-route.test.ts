@@ -102,6 +102,14 @@ describe("a normal question", () => {
     const { send } = site({ ask: vi.fn<Ask>(async () => odd as never) }), res = await send({ titles: ["Red maple"] });
     expect(res.status).toBe(200); expect(res.body.reads[0]?.status).not.toBe("plant");
   });
+  test("an answer saved between the look and the turn is used, not paid for again", async () => {
+    const inner = memoryStore(() => AT);
+    const store: Store = { ...inner, first: async (key, value, seconds) => { if (key.startsWith("asking:")) await inner.set(answerKey("Red maple"), JSON.stringify(maple), 60); return inner.first(key, value, seconds); } };
+    const { send, ask } = site({ store });
+    expect((await send({ titles: ["Red maple"] })).body.reads[0].status).toBe("plant");
+    expect(ask).not.toHaveBeenCalled();
+    expect(await inner.get(`asking:${answerKey("Red maple")}`)).toBeNull();
+  });
   test("a slow second answer can't swap the first saved one", async () => {
     let now = AT, free = () => {}; const store = memoryStore(() => now), unclear = { sells: "unclear", names: [], sure: false };
     const slow = site({ store, newSalt: () => "a".repeat(64), ask: vi.fn<Ask>(async () => { await new Promise<void>((ok) => { free = ok; }); return says(unclear); }) }).send({ titles: ["Red maple"] });
@@ -239,7 +247,7 @@ describe("limits", () => {
     const day = `micros:${dayOf(AT)}`, busy = memoryStore(() => AT);
     await site({ store: busy, ask: vi.fn<Ask>(async () => { throw Object.assign(new Error("busy"), { status: 529 }); }) }).send({ titles: ["Red maple"] });
     expect(await busy.get(day)).toBe("0");
-    for (const odd of [undefined, { ...usage, input_tokens: null }, { ...usage, output_tokens: 0 }]) {
+    for (const odd of [undefined, { ...usage, input_tokens: null }, { ...usage, output_tokens: 0 }, { ...usage, cache_read_input_tokens: -1_000_000 }, { ...usage, input_tokens: 0.5 }]) {
       const store = memoryStore(() => AT), got = await site({ store, ask: vi.fn<Ask>(async () => says(maple, { usage: odd as Reply["usage"] })) }).send({ titles: ["Red maple"] });
       expect(got.status).toBe(200);
       expect(Number(await store.get(day))).toBe(worstCost(askParams("Red maple")));
@@ -306,6 +314,7 @@ test("a place that isn't switched on stays off", () => { for (const s of ["paste
 test("the key can only go to Anthropic, and the SDK writes no log lines", () => {
   const route = readFileSync("app/api/read-title/route.ts", "utf8");
   expect(route).toContain('logLevel: "off"');
+  expect(route).toContain('fetchOptions: { redirect: "error" }');
   expect(route).toContain('localTest(process.env) ? {} : { baseURL: ANTHROPIC }');
   expect(route).toContain('const ANTHROPIC = "https://api.anthropic.com";');
 });

@@ -12,8 +12,8 @@ export const maxDuration = 30;
 
 const ANTHROPIC = "https://api.anthropic.com";
 function askWith(apiKey: string): Ask {
-  // Only a local test may point at a pretend AI. The SDK's own log lines could hold a title, so they are off.
-  const sdk = new Anthropic({ apiKey, maxRetries: 0, logLevel: "off", ...(localTest(process.env) ? {} : { baseURL: ANTHROPIC }) });
+  // Only a local test may point at a pretend AI. The SDK's own log lines could hold a title, so they are off. A redirect would carry the title somewhere else.
+  const sdk = new Anthropic({ apiKey, maxRetries: 0, logLevel: "off", fetchOptions: { redirect: "error" }, ...(localTest(process.env) ? {} : { baseURL: ANTHROPIC }) });
   return (params, options) => sdk.messages.create(params, options);
 }
 

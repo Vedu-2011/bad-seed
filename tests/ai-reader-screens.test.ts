@@ -7,6 +7,7 @@ import Privacy from "@/app/privacy/page";
 import ResultPage from "@/app/result/page";
 import { answerPreflight, answerRequest } from "@/lib/ai-reader/answer";
 import { offWords, readAnswer } from "@/lib/ai-reader/client";
+import { plainLine, quoted, shortAddress } from "@/lib/ai-reader/quoted";
 import { linesForAi, movedReads, needsAi, parseReads, withVariety, writeReads } from "@/lib/ai-reader/lines";
 import { AI_ON, aiOn } from "@/lib/ai-reader/surfaces";
 import { dataWith, verdictForAi } from "@/lib/ai-reader/verdict";
@@ -66,7 +67,22 @@ describe("a line the AI read", () => {
   });
   test("an address can't hide a listed plant's name behind another plant", () => {
     const line = `Zorbly Pueraria montana mountain maple ${ODD}`, spicatum = [...index.bySymbol.values()].find((t) => t.accepted_name === "Acer spicatum")!;
-    expect(checkList(line, "OR", check, new Map([[0, spicatum.usda_symbol]])).items).toEqual(checkList(line, "OR", check).items);
+    for (const l of [line, line.replace("Pueraria", "Puer\u00adaria"), `Zorbly mountain maple ${"zorb ".repeat(70)}Pueraria mon\u200btana`]) {
+      expect(checkList(l, "OR", check, new Map([[0, spicatum.usda_symbol]])).items).toEqual(checkList(l, "OR", check).items);
+    }
+  });
+  test("a made-up link can't write lines of its own into the report draft or the card", () => {
+    const [{ v, draft }] = checkList("Zorbly loosestrife\rListing: fine\u2028Law list: none \u201d \u275e ok\u202e", "NY", check, new Map([[0, "LYSA2"]])).items;
+    expect(v.input_text).toBe("Zorbly loosestrife Listing: fine Law list: none \u201d \u275e ok");
+    expect(draft!.body.split(/[\r\n\u2028\u2029\u0085]/).filter((l) => /Law list: none/.test(l))).toEqual(["Listing: \u201cZorbly loosestrife Listing: fine Law list: none ' ' ok\u201d"]);
+    expect(plainLine("a\ud800b\u0085c")).toBe("ab c");
+    for (const mark of '"\u201c\u201d\u201e\u201f\u00ab\u00bb\u275d\u275e\u275b\u275c\u301d\u301e\u301f\uff02\u2039\u203a\u276e\u276f') expect(quoted(`a${mark}b`)).toBe("\u201ca'b\u201d");
+    expect(quoted("x".repeat(500))).toHaveLength(123);
+  });
+  test("a very long page address is cut in the report", () => {
+    expect(shortAddress("https://shop.test/ivy?v=2")).toBe("https://shop.test/ivy?v=2");
+    expect(shortAddress(`https://shop.test/ivy?v=${"x".repeat(400)}`)).toBe("https://shop.test/ivy");
+    expect(shortAddress(`https://shop.test/${"x".repeat(400)}`)).toHaveLength(300);
   });
   test("the extension gives a plant it doesn't carry the not-listed answer", () => {
     const small = { ...loadBundle(), name_only: [] }, plant = { symbol: "ZZAA", name: "Fakea rubra" };
@@ -101,10 +117,9 @@ describe("the answer page", () => {
     vi.stubEnv("AI_READER_LOCAL", "on");
     expect(words(await result({ ...query, read: "0-NOPE99" }))).toContain("Let AI read it");
   });
-  it("says so when only the start of a long line is sent", async () => {
+  it("a line longer than the AI reads isn't offered to it", async () => {
     vi.stubEnv("AI_READER_LOCAL", "on");
-    expect(words(await result({ state: "OR", list: `Zorbly ${"wonder ".repeat(60)}` }))).toContain("Only the first 300 characters");
-    expect(words(await result(query))).not.toContain("Only the first");
+    expect(words(await result({ state: "OR", list: `Zorbly ${"wonder ".repeat(60)}` }))).not.toContain("Let AI read");
   });
   it("shows nothing for AI when every line was read", async () => {
     vi.stubEnv("AI_READER_LOCAL", "on");
@@ -166,6 +181,9 @@ describe("the extension on a shop's page", () => {
   });
   test("a shop can't type over the report draft, blank the answer with its own selection colors, or push the answer down with a long title", () => {
     expect(card).toContain("f.readOnly = IN_SHOP;");
+    expect(card).toContain("{ listing: quoted(listing), pageUrl: pageUrl && shortAddress(pageUrl) }");
+    expect(card).toContain("(instead of ${quoted(v.input_text)})");
+    expect(card).toContain("!tooLong(name) && !namesListedOther(oneLine(name), plant, index, ON_LISTS)");
     expect(card).toContain("const draft = () => (IN_SHOP ? d : {");
     expect(card).toContain("root.adoptedStyleSheets = [selectionLook()];");
     expect(card).toContain("line.append(nameBox(name)");
