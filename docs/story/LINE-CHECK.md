@@ -159,7 +159,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 31 | 39 | **Switch back to California and press "Fix my cart".** | walked in a browser Dec 23, `docs/JUDGE-WALK.md:82` | kept |
 | 32 | 39 | You'll see 5 trees USDA lists as native to California (boxelder, Pacific dogwood, ponderosa pine, quaking aspen, western redcedar) and a note from a USDA Forest Service botanist about the cut wood. | walked in a browser Dec 23, `docs/JUDGE-WALK.md:82`; note `lib/swap-notes.ts:29` | kept |
 | 33 | 41 | "Report this listing" opens a draft to California's agriculture office that you send yourself. | `lib/offices.ts:8`; walked in a browser Dec 23, `docs/JUDGE-WALK.md:82` | kept |
-| 34 | 42 | **Paste a list on the home page** (https://bad-seed.vercel.app): up to 50 plant names, one per line, pick a state, press "Check my plants". | `lib/check.ts:11` (50 lines); walked in a browser Dec 23, `docs/JUDGE-WALK.md:82` | kept |
+| 34 | 42 | **Paste a list on the home page** (https://bad-seed.vercel.app): press "Check my own list", paste up to 50 plant names, one per line, pick a state, press "Check my plants". | `lib/check.ts:11` (50 lines); clicked in a browser Dec 24, `scripts/home-clicks.mjs` | changed |
 | 35 | 43 | Try "Butterfly Bush #2 container", "Tree of Heaven 5 Gal." and "Pacific Ninebark 1 Gal." for Oregon: the first two are on Oregon's noxious weed list, the ninebark is on none of my lists. | `tests/live.test.ts:32`, `tests/demo-shop.test.ts:18`; walked in a browser Dec 23, `docs/JUDGE-WALK.md:82` | kept |
 | 36 | 46 | **The real extension:** download https://bad-seed.vercel.app/bad-seed-extension.zip, unzip it, open `chrome://extensions`, turn on Developer mode, click "Load unpacked" and pick the folder. | `app/extension/page.tsx:15`; zip opened in the Dec 23 walk | kept |
 | 37 | 47 | On any plant page, click the Bad Seed icon, pick your state and press "Check this page". | `app/extension/page.tsx:21`; `extension/src/popup.ts:23` | kept |
@@ -357,7 +357,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 229 | 238 | Dr. Bethany Bradley (University of Massachusetts Amherst) told me to also check the states next door. | `docs/experts/EXPERTS.md`: permission YES; `lib/experts.ts:65` | kept |
 | 230 | 239 | `/method` says plainly that neither is built yet. | `tests/experts.test.ts:47` | kept |
 | 231 | 241 | ## Built with | Heading or label, no claim | kept |
-| 232 | 242 | TypeScript · Next.js 16 · React 19 · Zod · Chrome Extension (Manifest V3) · esbuild · Vitest · three.js, GSAP and Lenis (home page motion) · Python (data and audit scripts) · Vercel · USDA PLANTS Database · 7 CFR 360.200 federal noxious weed list · state noxious weed laws and state invasive-plant council lists for 48 states and Washington, D.C. (each one linked in the README) · Claude Code (built most of the code from my plans) · OpenAI Codex (code reviews, some data scripts and tests) | `package.json`; `README.md`; `public-data/live/bundle.json` | kept |
+| 232 | 242 | TypeScript · Next.js 16 · React 19 · Zod · Chrome Extension (Manifest V3) · esbuild · Vitest · Python (data and audit scripts) · Vercel · USDA PLANTS Database · 7 CFR 360.200 federal noxious weed list · state noxious weed laws and state invasive-plant council lists for 48 states and Washington, D.C. (each one linked in the README) · Claude Code (built most of the code from my plans) · OpenAI Codex (code reviews, some data scripts and tests) | `package.json`; `README.md`; `public-data/live/bundle.json` | kept |
 | 233 | 247 | ## Links | Heading or label, no claim | kept |
 | 234 | 248 | Site: https://bad-seed.vercel.app | Link; site opened Dec 23 | kept |
 | 235 | 249 | Demo shop (made up, not a real store): https://bad-seed.vercel.app/demo-shop | Link; site opened Dec 23 | kept |
@@ -380,7 +380,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 5 | 9 | ## Try it | Heading or label, no claim | kept |
 | 6 | 10 | **No install:** open the [made-up demo shop](https://bad-seed.vercel.app/demo-shop) and click a plant. | `app/demo-shop`; walked in a browser Dec 23, `docs/JUDGE-WALK.md:82` | kept |
 | 7 | 10 | Change the state in the card. | walked in a browser Dec 23, `docs/JUDGE-WALK.md:82` | kept |
-| 8 | 11 | **Paste a list:** put up to 50 plant names into the [home page](https://bad-seed.vercel.app) and pick your state. | `lib/check.ts:11` | kept |
+| 8 | 11 | **Paste a list:** press "Check my own list" on the [home page](https://bad-seed.vercel.app), put in up to 50 plant names and pick your state. | `lib/check.ts:11`; `scripts/home-clicks.mjs` | changed |
 | 9 | 12 | **Get the extension:** [download and install steps](https://bad-seed.vercel.app/extension). | `app/extension/page.tsx:16` | kept |
 | 10 | 13 | **See how it decides:** [/method](https://bad-seed.vercel.app/method). | `app/method/page.tsx` | kept |
 | 11 | 15 | ## What it does | Heading or label, no claim | kept |
@@ -425,7 +425,7 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 139 | 151 | ## License | Heading or label, no claim | kept |
 | 140 | 152 | The code is under the [MIT License](LICENSE). | `LICENSE` | kept |
 | 141 | 152 | The listing data in `data/research/` is under [CC BY 4.0](data/research/LICENSE-DATA.md). | `data/research/LICENSE-DATA.md` | kept |
-| 142 | 153 | Not mine: the fonts Bricolage Grotesque and Hanken Grotesk (SIL Open Font License, texts in `public/design/fonts/`), the old plant pictures (public domain, sources in `docs/DESIGN.md`), plant names from the USDA PLANTS database, and the words of the official lists. | Font licences in `public/design/fonts`; sources named in the line | kept |
+| 142 | 153 | Not mine: the fonts Anton, Bricolage Grotesque and Hanken Grotesk (SIL Open Font License, texts in `public/design/fonts/`), the old plant pictures (public domain, sources in `docs/DESIGN.md`), plant names from the USDA PLANTS database, and the words of the official lists. | Font licences in `public/design/fonts`; sources named in the line | kept |
 
 ## /method, line by line
 

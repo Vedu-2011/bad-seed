@@ -54,11 +54,10 @@ const shots={
     const t=await p.locator('details table').first().evaluate((e)=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y+scrollY,width:r.width,rows:[...e.rows].slice(0,13).at(-1).getBoundingClientRect().bottom-r.y};});
     await p.screenshot({...file('coverage'),fullPage:true,clip:{x:Math.max(0,t.x),y:t.y,width:t.width,height:t.rows}});},
   // no pictures: the numbers the live pages print must be the numbers on the cards
-  pages:async()=>{const h=await open('/',1440,900); await h.waitForTimeout(3000); const n=(await h.locator('.hm-num').innerText()).trim(); if(n!==N.plants) throw new Error(`home shows ${n}`);
-    await must(h.locator('main'),`${N.split.own} are on ${N.stateName}'s own lists. ${N.split.federalOnly} more count because of the federal list.`,`I left out ${N.watchOnly} plants that are only named on a watch list.`);
+  pages:async()=>{const h=await open('/',1440,900); await h.waitForTimeout(3000); const n=(await h.locator('.hm-fact b').innerText()).trim(); if(n!==N.plants) throw new Error(`home shows ${n}`);
     const a=N.audit, p=await open('/audit'); await p.evaluate(()=>document.querySelectorAll('details').forEach((d)=>{d.open=true;}));
     await must(p.locator('main'),`${a.found} of ${a.of}`,`${a.atShops} of ${a.shops} shops`,`${a.soldOut} of the ${a.found} were sold out`,`${a.rest.found} of ${a.rest.of}`,`${a.rest.atShops} of ${a.rest.shops} shops`);
-    const m=await open('/method'); await must(m.locator('main'),`${N.rows} list rows from ${N.lists} lists`,`Right now that's ${N.saleBanStates} states`,`I don't count the ${N.watchOnly} plants that are only named there`); const t=N.madeUpTitles; await must(m.locator('main'),`${t.right} ${t.wrong} ${t.cantTell}`);
+    const m=await open('/method'); await must(m.locator('main'),`${N.split.own} are on ${N.stateName}'s own lists.`,`+ ${N.split.federalOnly} more count because of the federal list.`,`I left out ${N.watchOnly} plants that are only named on a watch list.`,`${N.rows} list rows from ${N.lists} lists`,`Right now that's ${N.saleBanStates} states`,`I don't count the ${N.watchOnly} plants that are only named there`); const t=N.madeUpTitles; await must(m.locator('main'),`${t.right} ${t.wrong} ${t.cantTell}`);
     console.log('home, /audit and /method print the same numbers');},
 };
 const want=process.argv.slice(2), names=want.length?want:Object.keys(shots); let bad=0;

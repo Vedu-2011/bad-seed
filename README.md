@@ -8,7 +8,7 @@ Made by Vedhanth Mellamputi for CrackleHacks 2026.
 
 ## Try it
 - **No install:** open the [made-up demo shop](https://bad-seed.vercel.app/demo-shop) and click a plant. Change the state in the card.
-- **Paste a list:** put up to 50 plant names into the [home page](https://bad-seed.vercel.app) and pick your state.
+- **Paste a list:** press "Check my own list" on the [home page](https://bad-seed.vercel.app), put in up to 50 plant names and pick your state.
 - **Get the extension:** [download and install steps](https://bad-seed.vercel.app/extension).
 - **See how it decides:** [/method](https://bad-seed.vercel.app/method).
 
@@ -150,5 +150,5 @@ OpenAI Codex wrote some of the data scripts and tests and reviewed changes. No A
 
 ## License
 The code is under the [MIT License](LICENSE). The listing data in `data/research/` is under [CC BY 4.0](data/research/LICENSE-DATA.md).
-Not mine: the fonts Bricolage Grotesque and Hanken Grotesk (SIL Open Font License, texts in `public/design/fonts/`), the old plant pictures (public
+Not mine: the fonts Anton, Bricolage Grotesque and Hanken Grotesk (SIL Open Font License, texts in `public/design/fonts/`), the old plant pictures (public
 domain, sources in `docs/DESIGN.md`), plant names from the USDA PLANTS database, and the words of the official lists.

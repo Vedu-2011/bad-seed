@@ -40,7 +40,7 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
         <section className={s.panel}>
           <h2>I didn't see any plants</h2>
           <p>Paste one plant name per line, like “Burning bush” or “Scotch broom 1 gal.”</p>
-          <p><Link className={s.tap} href="/">Go back and paste a list</Link></p>
+          <p><a className={s.tap} href="/#my-list">Go back and paste a list</a></p>
         </section>
       )}
       {pasted === "more" && !r.invalid && <p className={s.missing}>Your list was too long to read in one go, so I only checked the start of it. Check the rest in a second batch.</p>}
@@ -49,7 +49,7 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
       {r.items.map(({ v, swaps, draft }, i) => (
         <VerdictCard key={i} v={v} swaps={swaps} draft={draft} missing={r.missing} recheck={recheckFor(i)} />
       ))}
-      <p><Link className={s.tap} href="/">Check another list</Link> · <Link className={s.tap} href="/method">How I decide</Link></p>
+      <p><a className={s.tap} href="/#my-list">Check another list</a> · <Link className={s.tap} href="/method">How I decide</Link></p>
     </>
   );
 }

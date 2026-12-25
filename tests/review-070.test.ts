@@ -70,7 +70,7 @@ describe("swaps", () => {
 
 describe("demo shop", () => {
   it("uses full page loads, so the extension script runs on every plant", () => {
-    for (const f of ["app/layout.tsx", "app/demo-shop/page.tsx", "app/demo-shop/[slug]/page.tsx"]) expect(fs.readFileSync(f, "utf8")).not.toContain("next/link");
+    for (const f of ["app/layout.tsx", "components/design/SiteFrame.tsx", "app/demo-shop/page.tsx", "app/demo-shop/[slug]/page.tsx"]) expect(fs.readFileSync(f, "utf8")).not.toContain("next/link");
   });
 });
 
