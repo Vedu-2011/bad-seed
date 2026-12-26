@@ -237,6 +237,8 @@ describe("the extension on a shop's page", () => {
     expect(card).toContain("{ listing: quoted(listing), pageUrl: pageUrl && shortAddress(pageUrl) }");
     expect(card).toContain("(instead of ${quoted(v.input_text)})");
     expect(card).toContain("!tooLong(name) && !namesListedOther(oneLine(name), plant, index, ON_LISTS)");
+    expect(card).toContain("&& printed.every((p) => namesThis(p, plant, index));"); // another plant's botanical name on the page beats the AI
+    expect(card.match(/!keepsWarning\(read, /g)).toHaveLength(2); // the card's button and the popup's
     expect(card).toContain("const draft = () => (IN_SHOP ? d : {");
     expect(card).toContain("root.adoptedStyleSheets = [selectionLook()];");
     expect(card).toContain("c.removedNodes).some((n) => n.contains(host))"); // a card moved to another document and back would lose those colors

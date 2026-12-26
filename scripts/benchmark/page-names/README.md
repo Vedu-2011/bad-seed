@@ -9,10 +9,11 @@ On a trap page the right answer is "Can't tell".
 | | Right | Wrong | Can't tell |
 |---|---|---|---|
 | Title first (before Dec 25) | 34 of 55 (49 to 73%) | 10 of 55 (10 to 30%) | 11 |
-| Printed name first (now) | 51 of 55 (83 to 97%) | 0 of 55 (0 to 7%) | 4 |
+| Printed name first (now) | 50 of 55 (80 to 96%) | 0 of 55 (0 to 7%) | 5 |
 
-A printed name fills in a title I can't read only when it stands in the product's own part of the page. That rule came after a break-in test on Dec 25, and the counts
-above were run again after it and stayed the same.
+A printed name fills in a title I can't read only when it stands in the product's own part of the page, where a shopper can see it. If the page's
+heading and its data for search engines name different plants, the answer is "Can't tell". Those rules came after break-in tests on Dec 25. After them
+one page that was right before (51 of 55) became "Can't tell", because the checks on a title's other words are stricter now.
 
 I wrote these pages together with the code, so this shows what the rule does. It is not a fair accuracy test. It says nothing about how often
 real shops print a botanical name, and it is never added to the sealed titles' score, which has titles only.

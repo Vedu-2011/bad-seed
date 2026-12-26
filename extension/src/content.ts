@@ -5,7 +5,7 @@
  * (on my own demo shop, the button in the card).
  */
 import type { PageRead } from "../../lib/pagename";
-import { printedNames, readShopPage, type Clash, type ShopRead } from "./printed-name";
+import { namesThis, printedNames, readShopPage, type Clash, type ShopRead } from "./printed-name";
 import { verdictFor, rowsFor } from "../../lib/verdict";
 import { RUNG_ICON, dateWords, entryWords, isSeedOnly, missingFor, missingWords, shownLimits, toneOf } from "../../lib/copy";
 import { chipWords } from "../../lib/dates";
@@ -77,11 +77,17 @@ function link(text: string, href: string, style = thumbs() ? LINK_PHONE : LINK):
 }
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
+/** The first page heading the shopper can see. Some shops keep a second, hidden one for phones. */
+function heading(): string | null {
+  const all = Array.from(document.querySelectorAll("h1")), seen = all.find((h) => h.textContent?.trim() && (typeof h.checkVisibility !== "function" || h.checkVisibility({ visibilityProperty: true, opacityProperty: true })));
+  return (seen ?? all[0])?.textContent?.slice(0, MAX_HEADING) ?? null; // a page with a giant heading can't freeze the reader
+}
+
 function signals() {
   return {
     jsonLd: Array.from(document.querySelectorAll('script[type="application/ld+json"]')).map((n) => n.textContent ?? ""),
     ogTitle: document.querySelector('meta[property="og:title"]')?.getAttribute("content") ?? null,
-    h1: document.querySelector("h1")?.textContent?.slice(0, MAX_HEADING) ?? null, // a page with a giant heading can't freeze the reader
+    h1: heading(),
   };
 }
 
@@ -217,10 +223,10 @@ const titleBlock = (title: string): HTMLElement => el("div", title, "margin:4px 
 
 const cardTitle = (listing: string): HTMLElement => { const box = titleBlock(shortened(listing)); box.setAttribute("style", box.getAttribute("style") + SMALL_BOX); return box; };
 
-/** The page can give me a name that isn't in the title the AI read. If that name holds a listed plant's name, or is too long to check, the AI's plant may not take its warning away. */
-const keepsWarning = (name: string, ai: AiPlant): boolean => {
+/** The page can give me a name that isn't in the title the AI read. If that name holds a listed plant's name, or is too long to check, the AI's plant may not take its warning away. The same when the page prints another plant's botanical name. */
+const keepsWarning = ({ name, printed = [] }: ShopRead, ai: AiPlant): boolean => {
   const { index } = dataWith(ai, bundle), plant = index.bySymbol.get(ai.symbol);
-  return plant !== undefined && !tooLong(name) && !namesListedOther(oneLine(name), plant, index, ON_LISTS);
+  return plant !== undefined && !tooLong(name) && !namesListedOther(oneLine(name), plant, index, ON_LISTS) && printed.every((p) => namesThis(p, plant, index));
 };
 
 /** For a title I couldn't read. On a shop's page the button is in the popup, and here I only say so. */
@@ -298,7 +304,8 @@ function clashLines(clash: Clash, state: string): HTMLElement {
   return box;
 }
 
-function buildCard({ name, from, clash }: ShopRead, state: string, listing: string, ai?: AiPlant): HTMLElement {
+function buildCard(read: ShopRead, state: string, listing: string, ai?: AiPlant): HTMLElement {
+  const { name, from, clash } = read;
   const data = ai ? dataWith(ai, bundle) : { bundle, index: pageIndex }, index = data.index;
   const found = ai ? verdictForAi(listing, ai, state, data.bundle, index) : clash ? clashVerdict(clash, listing, state) : verdictFor(name, state, bundle, index);
   const v = { ...found, input_text: oneLine(found.input_text).slice(0, MAX_HEADING) }; // it goes into the swap and the report, where a line break could pass for words of mine
@@ -364,7 +371,7 @@ function buildCard({ name, from, clash }: ShopRead, state: string, listing: stri
   if (v.rung === "NL" || v.rung === "ADV") for (const m of missingFor(bundle, state)) card.append(el("div", missingWords(state, m), SMALL));
   if (AI_HERE && !ai && !clash && !v.usda_symbol && !tooLong(listing)) {
     askable.add(card);
-    card.append(aiPanel(listing, (plant) => { if (!card.isConnected) return true; if (!keepsWarning(name, plant)) return false; swapCard(card, { name, from }, state, listing, plant); return true; }));
+    card.append(aiPanel(listing, (plant) => { if (!card.isConnected) return true; if (!keepsWarning(read, plant)) return false; swapCard(card, read, state, listing, plant); return true; }));
   }
   const listed = new Set(rowsFor(bundle, state).map((e) => e.usda_symbol));
   const swaps = swapsFor(v, swapsByState[state], index.bySymbol, listed);
@@ -373,7 +380,7 @@ function buildCard({ name, from, clash }: ShopRead, state: string, listing: stri
   if (reportDraft(v)) toggle(card, "Report this listing", () => reportPanel(v, listing, pageUrl));
   card.append(statePicker(state, async (s) => {
     await saveState(s);
-    const next = swapCard(card, { name, from, clash }, s, listing, ai);
+    const next = swapCard(card, read, s, listing, ai);
     (next.querySelector(`#${STATE_ID}`) as HTMLElement | null)?.focus({ preventScroll: true }); // the same picker, so a keyboard keeps its place and the answer stays in view
   }));
   if (v.usda_symbol && hasUsdaPage(v.usda_symbol)) {
@@ -444,7 +451,7 @@ function talkToPopup(): void {
     if (sender.id !== runtime.id || !isShowPlant(m) || !now?.unread || !hosts.get(now.card)?.isConnected) return;
     const { card, read, state, listing } = now;
     if (tidyTitle(listing) !== m.title) { reply(false); return; }
-    if (!keepsWarning(read.name, m.plant)) { reply(NOT_THAT_PLANT); return; }
+    if (!keepsWarning(read, m.plant)) { reply(NOT_THAT_PLANT); return; }
     swapCard(card, read, state, listing, m.plant);
     reply(true);
   });
@@ -475,10 +482,10 @@ async function run() {
   if (IN_SHOP) { mine.badSeedTakeOff?.(); for (const old of document.querySelectorAll(`#${CARD_ID}`)) old.remove(); } // so the new state shows
   else if (document.getElementById(CARD_ID)) return;
   const s = signals();
-  const read = readShopPage(s, printedHere(), pageIndex, ON_LISTS); // the printed botanical name first, then the title
+  const printed = printedHere(), read = readShopPage(s, printed, pageIndex, ON_LISTS); // the printed botanical name first, then the title
   if (!read) return; // never a blank card
   const listing = [s.h1, s.ogTitle, read.name].map((t) => straight(t ?? "").trim()).find((t) => oneLine(t)) ?? ""; // some shops leave the heading empty
-  show({ ...read, name: straight(read.name) }, await savedState(), listing);
+  show({ ...read, name: straight(read.name), printed: printed.map((p) => p.name) }, await savedState(), listing);
   if (AI_HERE && IN_SHOP) talkToPopup();
 }
 run();

@@ -8,7 +8,7 @@ import { indexFor, matchName, nameOnlyFor } from "../../lib/match";
 import { labelledName, readPage, type PageNode, type PageSignals } from "../../lib/pagename";
 import { DataBundle } from "../../lib/schema";
 import { verdictFor } from "../../lib/verdict";
-import { printedNames, readShopPage } from "../../extension/src/printed-name";
+import { namesThis, printedNames, readShopPage } from "../../extension/src/printed-name";
 // @ts-expect-error Plain JavaScript, shared with the page test's own script.
 import { PAGES } from "../../scripts/benchmark/page-names/pages.mjs";
 
@@ -171,6 +171,48 @@ describe("a name printed somewhere else on the page", () => {
     const many = [...index.bySymbol.values()].slice(0, 5000).map((t) => `<div class="botanical-name">${t.accepted_name}</div>`).join(""), doc = docOf(shop("English Ivy", many)), t0 = performance.now();
     expect(printedNames(bodyOf(doc), index).length).toBeLessThanOrEqual(40);
     expect(performance.now() - t0).toBeLessThan(3000);
+  });
+});
+
+describe("the heading, the page's data and what a shopper can see", () => {
+  const plantOf = (html: string) => { const r = readHtml(html); return r.clash ? null : matchName(r.name, index).usda_symbol; };
+  const ld = (name: string) => `<script type="application/ld+json">${JSON.stringify({ "@type": "Product", name })}</script>`;
+  const page = (h1: string, data: string) => `<html><head></head><body><main><h1>${h1}</h1></main>${data}</body></html>`;
+  it("another plant in the page's data is a clash, and the heading's plant comes first", () => {
+    expect(readHtml(page("English Ivy", ld("Red Maple"))).clash).toEqual({ why: "several", plants: ["Hedera helix", "Acer rubrum"] });
+    expect(readHtml(page("Red Maple", ld("English Ivy"))).clash).toEqual({ why: "several", plants: ["Acer rubrum", "Hedera helix"] });
+    expect(readHtml(`<html><head><meta property="og:title" content="Red Maple"></head><body><h1>English Ivy</h1></body></html>`).clash?.plants).toEqual(["Hedera helix", "Acer rubrum"]);
+  });
+  it("a heading that names a plant I can't read isn't answered from the page's data", () => {
+    expect(plantOf(page("Crimson King Maple", ld("Red Maple")))).toBeNull();
+  });
+  it("the same plant, or a shop's own name in the heading, changes nothing", () => {
+    expect(readHtml(page("English Ivy", ld("English Ivy, 1 gal"))).clash).toBeUndefined();
+    expect(plantOf(page("Zorbly Shop", ld("English Ivy")))).toBe("HEHE");
+  });
+  it("names after a hidden first heading are read from the one in sight", () => {
+    const html = `<html><body><div hidden><h1>Red Maple</h1></div><main><h1>English Ivy</h1>${label("Hedera helix")}</main></body></html>`;
+    expect(printedNames(bodyOf(docOf(html)), index)).toEqual([{ name: "Hedera helix", own: true }]);
+  });
+  it.each([
+    ["a line I don't know", `<p>You might also enjoy</p>${label("Acer rubrum")}`], ["often mistaken for", `<p>Often mistaken for</p>${label("Acer rubrum")}`], ["a long line", `<p>Please do not get this one confused with the native tree, which has small red flowers.</p>${label("Acer rubrum")}`],
+    ["an aside", `<aside>${label("Acer rubrum")}</aside>`], ["a card", `<div class="slider"><div class="card"><p>$19</p>${label("Acer rubrum")}</div></div>`], ["suggestions", `<div class="suggestions">${label("Acer rubrum")}</div>`],
+    ["another part of the line", "<p>Native swap | Botanical Name: Acer rubrum</p>"], ["rootstock", "<p>Rootstock: Botanical Name: Acer rubrum</p>"], ["try this one", "<p>Try this one: Botanical Name: Acer rubrum</p>"],
+    ["details under related", `<h3>Related</h3><p>Sunset tree</p><h3>Details</h3>${label("Acer rubrum")}`],
+  ])("%s never fills a title in", (_what, body) => {
+    expect(plantOf(shop("Crimson King Maple", body))).toBeNull();
+  });
+  it("facts between the title and the name don't stop it", () => {
+    for (const body of ["<p>$12.99</p>", "<p>Ships in spring</p>", "<p>Pick a size</p>", "<p>Mature height: 40 ft</p>", "<h2>Description</h2><p>A nice tree.</p>"]) expect([body, plantOf(shop("Crimson King Maple", body + label("Acer platanoides")))]).toEqual([body, matchName("Acer platanoides", index).usda_symbol]);
+    expect(plantOf(shop("Crimson King Maple", "<p>Zone: 5 | Botanical Name: Acer platanoides</p>"))).toBe(matchName("Acer platanoides", index).usda_symbol);
+  });
+  it("a planting guide is about the plant on sale", () => {
+    expect(readHtml(shop("Red Maple", `<h2>Planting Guide</h2>${label("Acer platanoides")}`)).clash?.why).toBe("differ");
+  });
+  it("tells whether a printed name is the AI's plant", () => {
+    const ivy = index.bySymbol.get("HEHE")!;
+    expect(["Hedera helix", "Hedera helix 'Baltica'", "Hedera spp"].map((n) => namesThis(n, ivy, index))).toEqual([true, true, true]);
+    expect(["Acer rubrum", "Zorblya fakeus", "Hedera zorblyi"].map((n) => namesThis(n, ivy, index))).toEqual([false, false, false]);
   });
 });
 
