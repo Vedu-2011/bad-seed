@@ -16,6 +16,7 @@ import { isForeign, isSpanish, namedState, plantsIn, statesIn, typos } from "./r
 import { baseOf, cap, chipOf, cousinsOf, gapsFor, kindsOf, habitOf, nativesIn, noteOf, oneKindOnly, plantsListedIn, isFlagged, nameCheck, picksFor, kindsListed, kindsNamed, rowOf, statesFor, swapPicks, verdictOf, verdictsOf, type NativeKind, type StateGroup } from "./facts";
 import { NO_PLAN, OUT_VERB, takeKeeps, VERB, type Plan } from "./plan";
 import { looseplants, misread } from "./rules";
+import { SHOP_TALK } from "./shop-talk";
 import { REMOVAL_LINE, siteInfo, TOPICS, type Topic } from "./info";
 import { canBeInNote, NOTE_KINDS, shortReport, writeNote, writeSighting, type NoteKind } from "./notes";
 import { ASKED_SEEN, asksIt, DOUBT, forMe, isNeighbor, saidLines, TOOK_BACK, whereSeen } from "./seen";
@@ -153,17 +154,22 @@ const plainName = (t: string): boolean => t.length <= 40 && /^[\p{L}'’ ×()-]+
 /** A name I can't place, as I say it: in quotes when it reads like a name, and not at all when it doesn't. */
 export const quoted = (t: string): string => (plainName(t) ? `“${t}”` : "that name");
 const Quoted = (t: string): string => (plainName(t) ? `“${cap(t)}”` : "That name");
-/** Names off a list, ready for a sentence. A plant I know goes by its name, an unknown one in quotes, and the rest is only counted. */
-function said(names: string[]): string[] {
+/** One name off a list, ready for a sentence or a button: a plant I know by its name, an unknown one in quotes, or null when it doesn't read like a name. */
+export function safeName(n: string): string | null {
+  const v = verdictsOf([n], "CA")[0];
+  const words = normalizeKey(n).split(/[ -]/).filter(Boolean);
+  const real = !NOT_A_NAME.test(n) && !/[.!?:;/@\n]/.test(n) && words.every((w) => plantWords().has(w) || plantWords().has(oneOf(w)));
+  if (real && words.length <= 5) return n;
+  const known = v?.usda_symbol ? plantOf(v) : "";
+  if (known && plainName(known)) return known;
+  return plainName(n) ? `“${n}”` : null;
+}
+/** Names off a list, ready for a sentence. The ones that don't read like names are only counted. */
+export function said(names: string[]): string[] {
   let hidden = 0;
   const out = names.flatMap((n) => {
-    const v = verdictsOf([n], "CA")[0];
-    const words = normalizeKey(n).split(/[ -]/).filter(Boolean);
-    const real = !NOT_A_NAME.test(n) && !/[.!?:;/@\n]/.test(n) && words.every((w) => plantWords().has(w) || plantWords().has(oneOf(w)));
-    if (real && words.length <= 5) return [n];
-    const known = v?.usda_symbol ? plantOf(v) : "";
-    if (known && plainName(known)) return [known];
-    if (plainName(n)) return [`“${n}”`];
+    const safe = safeName(n);
+    if (safe) return [safe];
     hidden++;
     return [];
   });
@@ -210,7 +216,9 @@ const YARD = /\bneighbou?r|\bgrowing (?:in|at|on|by)\b|\balready (?:have|growing
 const STERILE = /\bsterile\b|\bseedless\b|\bnon-?invasive (?:kind|type|variet|version|one)|\bcultivars?\b|\bvariet(?:y|ies)\b/i;
 const WHY = /^\W*(?:(?:but|ok|okay|and|so|wait|hm+)\W+)*why\b|\bhow come\b|\bwhat(?:'?s| is) (?:wrong|so bad|bad) (?:with|about)\b|\bwhy (?:is|are|was|were) (?:it|they|that|this|these|those)\b/i;
 /** Lines the answer always shows, whatever the AI wrote. */
-export const mustSay = (l: string): boolean => [YARD_LINE, DUTY_LINE, WHY_LINE, WHEN_LINE, LOOKS_LINE, NATIVES_LINE, NO_STATE, NOT_FOUND_LINE].includes(l) || l.startsWith(READ_AS) || l.startsWith(NO_STERILE) || l.includes(IF_KIND) || l === REMOVAL_LINE || l === BUY_LINE || l === MAYBE_BLOCKED || /^(?:Both names mean the same plant|Those are two different plants|“[^”]+” is a name for several plants)/.test(l) || l.startsWith(ANOTHER) || l.startsWith(OTHERS) || l.includes(WENT_WITH) || l.includes(NOT_YET) || l.startsWith(LIST_NAMES);
+/** Whatever the AI writes, the visitor hears that a line of theirs is in the note. */
+const ADDED_LINE = "I added your line, so read it before you send this.";
+export const mustSay = (l: string): boolean => [ADDED_LINE, YARD_LINE, DUTY_LINE, WHY_LINE, WHEN_LINE, LOOKS_LINE, NATIVES_LINE, NO_STATE, NOT_FOUND_LINE].includes(l) || l.startsWith(READ_AS) || l.startsWith(NO_STERILE) || l.includes(IF_KIND) || l === REMOVAL_LINE || l === BUY_LINE || l === MAYBE_BLOCKED || /^(?:Both names mean the same plant|Those are two different plants|“[^”]+” is a name for several plants)/.test(l) || l.startsWith(ANOTHER) || l.startsWith(OTHERS) || l.includes(WENT_WITH) || l.includes(NOT_YET) || l.startsWith(LIST_NAMES);
 const NO_STERILE = "I don't have an official list of sterile kinds";
 const IF_KIND = "If it's a kind of";
 const ANOTHER = "A different plant,", OTHERS = "Different plants,", WENT_WITH = "I went with the one", NOT_YET = "can mean more than one plant, so I", LIST_NAMES = "The list names";
@@ -526,7 +534,16 @@ function typedIn(words: string, name: string): boolean {
 /** A question about plants, with nothing in it that asks for a change: "so english ivy is ok to plant right?" */
 const ASKS = /^\W*(?:(?:so|ok|okay|and|but|hey|hi|wait|well|um|hmm|please|also|then|now)\b\W*)*(?:is|are|isn't|aren't|was|were|can (?:i|we|you (?:plant|buy|grow|still))|could (?:i|we)|may (?:i|we)|am i|should (?:i|we)|which|what|why|when|who|how|do|does|did|will|would)\b|(?:\?|\b(?:right|correct|yeah|yes|huh))\W*$/i;
 const CHANGES = new RegExp(`\\b(?:${VERB}|${OUT_VERB}|swap\\w*|replac\\w*|fix\\w*|clean\\w*|add\\w*|put\\w*|keep\\w*|kept|undo|clear|empty|start|make|build|change|switch\\w*|take|took|get rid|leave|pull\\w*|dug|instead|natives?|without|except|else|back|trade|use|include|recheck|scratch|forget|don't want|do not want|want|need|list for|my list|the list|a list|planting|i'm|im|i've|i have|we have|we're|bought|ordered|picked|chose|garden|yard|plan|plans|lose|ditch|drop\\w*|remov\\w*|delet\\w*|only|just|rest|redo)\\b`, "i");
-export const onlyAsks = (message: string): boolean => { const m = message.replace(/[\u2018\u2019]/g, "'").trim(); return !m.includes("\n") && !isForeign(m) && ASKS.test(m) && !CHANGES.test(m); };
+/** From the first shop words on, "4in pot - take out everything else" is a shop's title and not their wish. A new sentence after a question mark is theirs again. */
+const SHOP_TAIL = new RegExp(`${SHOP_TALK.source}[^?]*(?:\\?|$)`, "gi");
+export const onlyAsks = (message: string): boolean => { const m = message.replace(/[\u2018\u2019]/g, "'").trim(); return !m.includes("\n") && !isForeign(m) && ASKS.test(m) && !CHANGES.test(m.replace(SHOP_TAIL, " ")); };
+/** "English Ivy - Live Plant in Nursery Pot, Hardy Perennial" is English ivy. "" for a piece of a title with no plant in it, and null when the line isn't a title. */
+function plantInTitle(line: string): string | null {
+  if (!SHOP_TALK.test(line) || verdictsOf([line], "CA")[0]?.usda_symbol) return null;
+  const plants = plantsIn(line, nameCheck());
+  if (plants.length === 1) return plants[0];
+  return !plants.length && /^\W*(?:zones? \d|ships?\b|shipped\b|free ship|fast ship)/i.test(line) ? "" : null;
+}
 /** Words that ask for an empty list. */
 const WIPES = /\b(?:clear|empty|start|new|fresh|blank|reset|wipe|delete|erase|scratch|replace|everything|all|only|just|forget|remove|instead|whole)\b/i;
 function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: string[]; swap: { from: string; to: string }[]; replace_listed: boolean; clear: boolean }): ToolResult {
@@ -588,8 +605,9 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
     if (drop.some(mustKeep)) { keptOnPurpose.add(n); continue; }
     if (drop.length === 0) { missed.push(n); continue; }
     if (vague(drop, n)) {
-      nextStep(ctx, drop.slice(0, 6).map((i) => ({ label: `Take out ${i.name}`, send: `Take out ${i.name}` })));
-      return reply(ctx, [`You have ${drop.length} plants on your list that fit ${quoted(n)}. Which one should I take out?`], { need: "which one", nothing_changed: true, plants: drop.map((i) => i.name) });
+      const safe = drop.map((i) => safeName(i.name)?.replace(/[“”]/g, "")).filter((s): s is string => !!s);
+      nextStep(ctx, [...new Set(safe)].slice(0, 6).map((s) => ({ label: `Take out ${s}`, send: `Take out ${s}` })));
+      return reply(ctx, [`You have ${drop.length} ${safe.length < drop.length ? "lines" : "plants"} on your list that fit ${quoted(n)}. Which one should I take out?`], { need: "which one", nothing_changed: true, plants: drop.map((i) => i.name) });
     }
     items = items.filter((i) => !drop.includes(i));
     gone.push(...drop.map((d) => (d.was ? `${d.name.replace(/ \([^)]*\)$/, "")} (the swap for ${d.was})` : d.name)));
@@ -613,7 +631,9 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   if (never) input = { ...input, add: never === "all" ? [] : cleanNames(input.add, MANY).flatMap((l) => listItems(l, LIMITS.listLines, nameCheck()).map((i) => i.text)).filter((n) => !never.some((o) => same(o, n) || inside(n, o) || inside(o, n))) };
   const over: string[] = [];
   for (const line of cleanNames(input.add, MANY)) for (const { text: read } of listItems(line, LIMITS.listLines, nameCheck())) {
-    const one = sameName(read, state);
+    const bare = plantInTitle(read);
+    if (bare === "") continue;
+    const one = sameName(bare ?? read, state);
     const bad = listedIn(one);
     if (bad && !fresh && ![...ctx.earlier, ...ctx.list.flatMap((i) => [i.was ?? i.name])].some((n) => same(n, one)) && !wants(one)) { leftOff.push(bad); continue; }
     // Its swap is in already, so it doesn't go in a second time, unless they ask for the plant itself back.
@@ -998,8 +1018,12 @@ function ownWords(ctx: Ctx, details: string, v: Verdict): string {
 
 /** A line the person asked to add to their note: their own offer or detail, never a new claim about a plant, a rule or a link. */
 export function ownSentence(ctx: Ctx, extra: string): string {
-  const s = extra.replace(/\s+/g, " ").trim();
-  if (!s || s.length > 160 || /[<>@\d]|https?:|www\.|\.\w{2,4}\b(?=\/)/i.test(s)) return "";
+  const s = extra.replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").trim();
+  // Plain letters only, so a look-alike letter can't hide a word from the checks below.
+  if (!s || s.length > 160 || !/^[A-Za-z ,.'!?-]+$/.test(s) || /[.!?]\s*\S/.test(s) || /www\.|\w\.\w/i.test(s)) return "";
+  // Only their own offer, something they ask of the reader, or where the plant is growing. Anything else could read like a fact or a rule I checked.
+  if (!OFFERS.test(s) && !ASKS_THEM.test(s) && !GROWS_THERE.test(s)) return "";
+  if (NOT_IN_A_NOTE.test(s)) return "";
   if (/\b(?:ban\w*|illegal\w*|legal\w*|law\w*|allowed|safe\w*|fine[sd]?|poison\w*|toxic|noxious|invasive|prohibit\w*|must|required?|(?:have|has|had|need|needs|got|ought|supposed|obligated|obliged|forced) to|gotta|sue|police|cops?|court|lawyer|report\w*|spray\w*|herbicide\w*|roundup|glyphosate|chemical\w*|bleach|salt|burn\w*|felon\w*|crimes?|criminal\w*|jail\w*|prison|arrest\w*|misdemeanor)\b/i.test(s)) return "";
   // What a plant is like is for the lists to say, not for hearsay in a letter.
   if (/\b(?:harmless|(?:is|are|was|be|it'?s|its|'re) (?:(?:a|an|all|actually|really|totally) )*natives?|native (?:here|to|in)|edible|non-?toxic|beneficial|medicinal|sterile|seedless|endangered|good for|(?:ok|okay|fine|good|great) to|(?:it'?s|it is|its|they'?re|they are) (?:ok|okay|fine|good|great)|(?:wo|does|do|ca|is|did) ?n'?t (?:even |really )?(?:spread\w*|hurt|harm)|(?:never|not) (?:spread\w*|hurt|harm))\b/i.test(s)) return "";
@@ -1007,7 +1031,8 @@ export function ownSentence(ctx: Ctx, extra: string): string {
   // One piece of one sentence, in the same order. Words in any order once turned "I don't want them to remove it" into "I want you to remove it".
   const mine = toThem(s);
   if (mine.split(" ").length < 2 || DOUBT.test(s)) return "";
-  const from = saidLines(ctx.said).filter((l) => !LEAVE_OUT.test(l.line) && (TOLD_TO_ADD.test(l.line) || !HEARSAY.test(l.line))).map((l) => ({ ...l, line: asked(toAdd(l.line.replace(/\boffer to\b/i, "say i could"))) })).filter((l) => ` ${toThem(l.line)} `.includes(` ${mine} `));
+  const turns = ctx.said.split("\n");
+  const from = saidLines(ctx.said).filter((l) => !LEAVE_OUT.test(l.line) && (TOLD_TO_ADD.test(l.line) || !PASTED.test(turns[l.turn] ?? "")) && (TOLD_TO_ADD.test(l.line) || !HEARSAY.test(l.line))).map((l) => ({ ...l, line: asked(toAdd(l.line.replace(/\boffer to\b/i, "say i could"))) })).filter((l) => ` ${toThem(l.line)} `.includes(` ${mine} `));
   // "I can pay for half" isn't "I can pay".
   if (from.some((l) => /^(?:for|if|but|unless|when|once|after|only|with|as long|half|part|until|before)\b/.test(` ${toThem(l.line)} `.split(` ${mine} `)[1]?.trim() ?? ""))) return "";
   if (from.length === 0 || !from.every((l) => stands(l, ""))) return "";
@@ -1017,6 +1042,13 @@ export function ownSentence(ctx: Ctx, extra: string): string {
   if (/\byou (?:is|was|has|does)\b/i.test(s)) return "";
   return /[.!?]$/.test(s) ? cap(s) : `${cap(s)}.`;
 }
+const OFFERS = /^(?:(?:i|we)(?:'d|'ll| can| could| will| would| have| am| are)|i'm|we're|my (?:mom|dad|brother|sister|friend|son|daughter|husband|wife|family|kids?) (?:can|could|will|would)) /i;
+const ASKS_THEM = /^(?:(?:can|could|would|will) you|please) /i;
+const GROWS_THERE = /^(?:it'?s|it is) (?:\w+ly )?(?:climb|grow|spread|creep|com|tak|crawl|reach|cover|chok|push|hang|get|sprout|pok)\w*ing\b/i;
+/** Rules, offices, money and threats. A letter the visitor sends must not sound like any of these came from the lists. */
+const NOT_IN_A_NOTE = /\b(?:un-?law\w*|outlaw\w*|rules?|violat\w*|citations?|cite[sd]?|penalt\w*|ordinance\w*|regulat\w*|codes?|permit\w*|licen[sc]\w*|cit(?:y|ies)|count(?:y|ies)|state|federal|government|officials?|officers?|inspect\w*|agenc\w*|agents?|authorit\w*|departments?|hoa|mayor|council|judge|legislat\w*|statutes?|enforce\w*|notices?|warn\w*|tow\w*|owe[sd]?|dollars?|bucks?|cash|grand|thousands?|hundreds?|millions?|charge[sd]?|charging|ticket\w*|liab\w*|damages|evict\w*|deadline|comply|compl(?:ies|iance)|confiscat\w*|seiz\w*|register\w*|certif\w*|approv\w*|forbid\w*|forbidden|contraband|offen[cs]e\w*|kill\w*|hurt\w*|harm\w*|or else|ley|ilegal\w*|prohibid\w*|multa\w*|polic[ií]a)\b/i;
+/** The message holds something copied from elsewhere, so its lines aren't theirs unless they ask me to add them. */
+const PASTED = /\b(?:copied|pasted?|copy of|quoted?|blog|flyer|flier|article|website|facebook|nextdoor|it reads|this is what)\b/i;
 /** Somebody else said it, so it isn't theirs to add unless they ask me to. */
 const HEARSAY = /\b(?:told|tells|says|said|thinks?|thought|heard|claim(?:s|ed)|swears?|swore|reckons?|insists?|insisted|according to|apparently|supposedly|read (?:that|online|somewhere))\b/i;
 const TOLD_TO_ADD = /\b(?:add|mention|include|put in|say|that says|saying|tell (?:them|him|her|my))\b/i;
@@ -1183,7 +1215,7 @@ function noteTool(ctx: Ctx, input: { kind: NoteKind; plants: string[]; state: st
   ctx.blocks.push({ kind: "draft", label: NOTE_LABEL[input.kind], subject: note.subject, body: note.body, email: false });
   const left = vs.filter((v) => !canName(v) && !loose.some((l) => l.loose === v));
   if (input.kind === "nursery" && vs.some((v) => reportDraft(v))) nextStep(ctx, [{ label: "Report it to the state instead", send: `Report ${plantOf(vs.find((v) => reportDraft(v))!)} to the state` }]);
-  return reply(ctx, [...summary(fit, state), ...(fit.length > used.length ? [`The note names the first ${used.length} of them.`] : []), ...(extra ? ["I added your line."] : []), input.kind === "sentence" ? "I wrote one line you can edit and share." : "I wrote a note you can edit and send yourself.", ...loose.map((l) => `${Quoted(l.typed)} ${NOT_YET} left it out.`), ...(left.length ? [`I left out ${listed(saidOf(left))}, because I can't show ${left.length === 1 ? "it" : "them"} on a list.`] : [])], { plants: vs.map(forAI), draft: true });
+  return reply(ctx, [...summary(fit, state), ...(fit.length > used.length ? [`The note names the first ${used.length} of them.`] : []), ...(extra ? [ADDED_LINE] : []), input.kind === "sentence" ? "I wrote one line you can edit and share." : "I wrote a note you can edit and send yourself.", ...loose.map((l) => `${Quoted(l.typed)} ${NOT_YET} left it out.`), ...(left.length ? [`I left out ${listed(saidOf(left))}, because I can't show ${left.length === 1 ? "it" : "them"} on a list.`] : [])], { plants: vs.map(forAI), draft: true });
 }
 
 /** Asks for something to plant, not for facts about it. */
