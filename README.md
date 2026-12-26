@@ -143,10 +143,10 @@ To load the extension from source, run `npm run ext:build`, open `chrome://exten
 </details>
 
 ## Built with
-TypeScript, Next.js 16, React 19, Zod, GSAP, Lenis, three.js, esbuild, Vitest, a Manifest V3 Chrome extension, Python for the data and audit scripts, and Vercel.
+TypeScript, Next.js 16, React 19, Zod, GSAP, Lenis, three.js, esbuild, Vitest, a Manifest V3 Chrome extension, Python for the data and audit scripts, Claude Sonnet 5.6 through the Anthropic API for the chat when its AI is on, a small question counter for it (Upstash Redis, or Netlify Blobs on previews), and Vercel.
 
 **How AI helped:** I designed the app, chose the rules and checked the results. Claude Code wrote most of the code from my plans.
-OpenAI Codex wrote some of the data scripts and tests and reviewed changes. No AI runs in the app or the extension: plain code makes every match and every verdict.
+OpenAI Codex wrote some of the data scripts and tests and reviewed changes. The paste box and the extension use no AI. In the chat, when its AI is on, Claude picks which check to run and writes the short reply. When it's off, my rules answer. Plain code makes every match and every verdict and checks the reply before it shows.
 
 ## License
 The code is under the [MIT License](LICENSE). The listing data in `data/research/` is under [CC BY 4.0](data/research/LICENSE-DATA.md).
