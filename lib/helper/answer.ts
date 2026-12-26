@@ -10,6 +10,7 @@ import { chipOf, isFlagged, nameCheck, verdictOf, verdictsOf } from "./facts";
 import { siteInfo } from "./info";
 import { chatMessage, SYSTEM } from "./prompt";
 import { isForeign, onlyAState, plantsIn, statesIn } from "./read";
+import { titleOnly } from "./title";
 import { planOf } from "./plan";
 import { answerByRules, listBefore } from "./rules";
 import { everyday } from "./everyday";
@@ -253,10 +254,10 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   const now = deps.now ?? Date.now;
   const started = now();
   const log = deps.log ?? (() => {});
-  const past: Turn[] = req.turns.slice(0, -1).slice(-(LIMITS.turns - 1));
-  let message = req.turns.at(-1)?.text.trim() ?? "";
-  const page = readPage(req.page);
   const check = nameCheck();
+  const past: Turn[] = req.turns.slice(0, -1).slice(-(LIMITS.turns - 1)).map((t) => (t.role === "you" ? { ...t, text: titleOnly(t.text, check) } : t));
+  let message = titleOnly(req.turns.at(-1)?.text.trim() ?? "", check);
+  const page = readPage(req.page);
 
   // "oregon", after I asked which state: put it with the question I couldn't answer yet.
   const asked = [...past].reverse().find((t) => t.role === "me")?.text ?? "";
