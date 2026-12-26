@@ -8,7 +8,7 @@ import { matchName, namesKind, type NameIndex } from "../../lib/match";
 import { readPage, type PageNode, type PageRead, type PageSignals } from "../../lib/pagename";
 import type { Taxon } from "../../lib/schema";
 import { isShopWord, isSlip, meansOtherAfter, meansOtherBefore } from "../../lib/title";
-import { holdsNameOf, namesListedOther, nameWords, usdaPlant, wordsOf, type Listed } from "../../lib/ai-reader/name-words";
+import { holdsNameOf, namesListedOther, nameWords, ORDINARY, usdaPlant, wordsOf, type Listed } from "../../lib/ai-reader/name-words";
 import { GOODS, OTHER_THING } from "../../lib/ai-reader/title-says";
 
 const QUOTE = "['‘’\"“”]";
@@ -238,6 +238,9 @@ function linesAfterTitle(root: PageNode, heading: PageNode | null, index: NameIn
     else if (text) {
       if (OTHER_LINE.test(text) && text.length < SHORT_LINE && !otherLevel) otherLevel = 2;
       lines.push({ ...line, text: text.slice(0, MAX_LINE), other: line.other || otherLevel > 0, broken });
+      // "Botanical Name:" further on in a long text.
+      const later = text.length > MAX_LINE ? text.search(LONG_LABEL) : -1;
+      if (later > 0) lines.push({ ...line, text: text.slice(later, later + MAX_LINE), other: line.other || otherLevel > 0, apart: true });
       broken = false;
     }
     line = blank();
@@ -372,19 +375,24 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
       if (!skipped) take(name, { ...lines[i], apart: true });
     }
   };
-  /** A description that opens with the plant on sale: "The Red Maple (Acer platanoides) is a shade tree", "Acer platanoides is a shade tree". */
+  /** A description that starts with a Latin name, or has one right after the title's own words: "Our Red Maples (Acer platanoides) are shade trees". */
   const opening = (i: number): void => {
-    const { text } = lines[i], [first] = latinAnywhere(text, index);
-    if (!first) return;
-    const before = text.slice(0, first.from), after = text.slice(first.from + first.name.length), called = /^(?:(?:the|our|this|a|an) )?([^.;:()]{3,60}?)\s*(?:\(|,|, or|[-–—])\s*$/i.exec(before)?.[1];
-    if ((called ? heading !== "" && sameWords(called, heading) : !before.trim()) && (called || /^\W*(?:['‘"“][^'’"”]*['’"”]\W*)?(?:\([^)]*\)\W*)?(?:is|are|was|has|grows?|makes?|forms?|produces?|commonly|also|or)\b/i.test(after)) && !NOT_NAME.test(before) && !NOT_NAME_AFTER.test(after)) take(first.name, { ...lines[i], apart: true });
+    const { text } = lines[i];
+    for (const { name, from } of latinAnywhere(text, index)) {
+      const before = text.slice(0, from), called = keysOf(before.split(/[.;:!?]\s/).at(-1)!).map((w) => w.replace(/s$/, ""));
+      const own = headingKeys.length > 0 && called.length >= headingKeys.length && called.slice(-headingKeys.length).every((w, j) => w === headingKeys[j]);
+      if ((own || !/[\p{L}\p{N}]/u.test(before)) && !NOT_NAME.test(before) && !NOT_NAME_AFTER.test(text.slice(from + name.length))) take(name, { ...lines[i], apart: true });
+    }
   };
-  /** A long line of facts: "Zone 3-9 • Full sun • 40-60 ft tall • Acer platanoides • Fast growth". A part that is a Latin name and no more counts. */
+  /** A long line of facts: "Zone 3-9 • Full sun • 40-60 ft tall • Acer platanoides • Fast growth". A part that is a Latin name, or an everyday name with one in brackets, and no more counts. */
   const facts = (i: number): void => {
     const { text } = lines[i];
-    for (const m of text.matchAll(/[^,;|•·]+/g)) {
-      const before = text.slice(0, m.index), name = latinCase(unbracket(m[0].trim().replace(/\.$/, "")), index);
-      if (LATIN.test(name) && namedPlant(name, index) && binomial(name) === normalizeKey(name) && !NOT_NAME.test(before) && !(before.endsWith(",") && BESIDE.test(before.split(/[;|•·.]/).at(-1)!.replace(/\b(?:and|or)\b/gi, "")))) take(name, { ...lines[i], apart: true });
+    let from = 0;
+    for (const part of text.split(FACT_ENDS)) {
+      const at = text.indexOf(part, from), before = text.slice(0, at), both = /^\s*([\p{L}'’ -]{3,40}?)\s*[([]([^)\]]+)[)\]]\W*$/u.exec(part);
+      from = at + part.length;
+      const name = latinCase(unbracket((both?.[2] ?? part).trim().replace(/\.$/, "")), index), bare = name.replace(new RegExp(`\\s*${QUOTE}[^'‘’"“”]+${QUOTE}\\s*$`), "");
+      if (LATIN.test(bare) && namedPlant(bare, index) && binomial(bare) === normalizeKey(bare) && !NOT_NAME.test(before + (both?.[1] ?? "")) && !BESIDE.test(both?.[1] ?? "") && !(/,\s*$/.test(before) && BESIDE.test(before.split(/[;|•·.]/).at(-1)!.replace(/\b(?:and|or)\b/gi, "")))) take(name, { ...lines[i], apart: true });
     }
   };
   /** A labelled name in a place that may not be about this plant. It can only make the answer "Can't tell". */
@@ -393,7 +401,7 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
     const { text } = lines[i], said = BARE_LABEL.test(text) ? (lines.slice(i + 1, i + 1 + MAX_COLUMNS).find((l) => namedPlant(l.text, index)) ?? lines[i + 1])?.text : (LABEL.exec(text) ?? SPECIES.exec(text) ?? LABEL_NO_COLON.exec(text) ?? (NAMING.test(text) ? LOOSE_LABEL.exec(text) : null))?.[1], name = said && latinIn(said);
     if (name) take(name, { ...lines[i], apart: true });
   };
-  const heading = squash(title ?? smaller ? textOf((title ?? smaller)!) : "");
+  const headingKeys = keysOf(squash(title ?? smaller ? textOf((title ?? smaller)!) : "")).map((w) => w.replace(/s$/, ""));
   const start = lines.findIndex((l) => !l.before), unsure: number[] = [];
   let genus = "", epithet = "";
   for (const [i, line] of lines.entries()) {
@@ -410,7 +418,7 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
     if (row) genus = row[1] ?? oneWord;
     if (kindRow) epithet = kindRow[1] ?? nextText;
     if (both[0] && both[1]) [genus, epithet] = both as [string, string];
-    if (genus && epithet && (row || kindRow || both[1])) { const name = startsWith(latinCase(`${genus} ${epithet.toLowerCase()}`, index), index); if (name) take(name, { ...line, apart: true }); }
+    if (genus && epithet && (row || kindRow || both[1])) { const both = `${genus} ${epithet.toLowerCase()}`, name = startsWith(latinCase(both, index), index) ?? strangeLatin(both, true, index); if (name) take(name, { ...line, apart: true }); }
     if (!bare && SHORT_LABEL.test(text)) for (const { name } of latinAnywhere(nextText, index)) take(name, { ...lines[i + 1], apart: true });
     if (bare || said !== undefined) {
       const whole = said || nextText.replace(/^:\s*/, "");
@@ -438,6 +446,8 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
       // "Acer platanoides - Norway Maple" right under the title.
       else if (near) for (const part of text.split(/\s[-–—|]\s|[()]/).slice(0, 4)) if (LATIN.test(part.trim()) && namedPlant(part.trim(), index)) take(part.trim(), { ...line, apart: true });
     }
+    const strange = linked || before ? null : strangeLatin(text, named, index) ?? (kind ? strangeLatin(kind[1], true, index) : null);
+    if (strange && (named || kind || i - start < NEAR_TITLE)) { take(strange, { ...line, apart: true }); continue; }
     if (named || (!linked && text.length < SHORT_LINE) || ((title ?? smaller) && !before && i - start < NEAR_TITLE)) mentions(i);
     else if (!linked) { facts(i); opening(i); }
     if (before) continue;
@@ -483,6 +493,15 @@ function latinAnywhere(text: string, index: NameIndex): { name: string; from: nu
   });
 }
 const LATIN_ALL = /[A-Z][a-z-]+ (?:[x×] ?)?[a-z-]{3,}(?: (?:var|subsp|ssp)\.? [a-z-]+)?/g, LATIN_IN = new RegExp(LATIN_ALL.source), NAMING = /botanic|scientific|latin|binomial|taxonomic|species|\b(?:bot|sci)\.? name/i;
+const FACT_ENDS = /[,;|•·*▪●◦]|\s[-–—/]\s|\.\s/;
+/** A label anywhere in a long text. */
+const LONG_LABEL = /(?<!\p{L})(?:botanical|botanic|scientific|latin) names?\s*(?::|[-–—]\s)/iu;
+/** "Fatsia japonica": the shape of a Latin name, also when my data has no such genus. Only used where a shop marks a botanical name, or right under the title, and only to say "Can't tell". */
+const strangeLatin = (text: string, marked: boolean, index: NameIndex): string | null => {
+  const m = /^([A-Z][a-z]{3,}) ((?:[x×] ?)?)([a-z-]{4,})$/.exec(tidyName(unbracket(text.trim())).split(new RegExp(QUOTE))[0].trim());
+  return m && !index.species.has(m[1].toLowerCase()) && !NO_SPECIES.test(m[3]) && !isShopWord(m[1]) && !ORDINARY.has(m[1].toLowerCase()) && !hasGroupWord(m[1], index) && (marked || (SPECIES_LOOK.test(m[3]) && GENUS_LOOK.test(m[1]) && !hasGroupWord(m[3], index))) ? `${m[1]} ${m[2] ? "x " : ""}${m[3]}` : null;
+};
+const GENUS_LOOK = /(?:a|us|um|is|on|es|ys|ax|ix|yx|go|os)$/;
 const MAX_COLUMNS = 8, MAX_NAME_WORDS = 4;
 /** Every plant a line names with a whole name of two words or more, longest names first. Each entry holds the plants that one name can mean. */
 function plantsNamed(text: string, index: NameIndex): Set<string>[] {
@@ -583,6 +602,8 @@ function titleOf(page: ShopSignals, index: NameIndex): Title {
 const OTHER_KIND = /^(?:native|american|sterile|seedless|noninvasive)$/;
 const JOINS = /[&+/]|\b(?:and|or|with|plus|vs|versus|spp?)\b/i;
 const MAX_EXTRA_WORDS = 4;
+/** "Japanese Barberry for Sale": these alone are no variety's name. */
+const FILLER = /^(?:for|the|an?|in|of|by|to|from|on|at|your|our|trees?|shrubs?|bush(?:es)?|vines?)$/i;
 
 /** One letter off, like "Buddleia" for "Buddleja". "Fatsia" and "Lonicera" are two plants that only share a species word. */
 const nearSpelling = (typed: string, right: string): boolean => typed === right || isSlip(typed, right)
@@ -601,7 +622,7 @@ function extraWords(title: string, plant: Taxon, index: NameIndex): string | nul
   const keys = extra.flatMap((w) => normalizeKey(w).split(" ")), typed = normalizeKey(title).split(" ");
   const genera = keys.some((k) => index.species.has(k)), otherPlant = keys.some((k) => index.plantWords.has(k) || index.plantWords.has(k.replace(/s$/, "")));
   if (GOODS.test(title) || JOINS.test(title) || meansOtherBefore(title) || meansOtherAfter(title) || genera || otherPlant) return null;
-  return typed.some((w) => OTHER_KIND.test(w)) || extra.length > MAX_EXTRA_WORDS ? null : extra.join(" ").replace(new RegExp(QUOTE, "g"), "");
+  return typed.some((w) => OTHER_KIND.test(w)) || extra.length > MAX_EXTRA_WORDS ? null : extra.every((w) => FILLER.test(w)) ? "" : extra.join(" ").replace(new RegExp(QUOTE, "g"), "");
 }
 
 /**
