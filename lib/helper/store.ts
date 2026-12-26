@@ -8,7 +8,14 @@ export interface CounterStore {
   write(key: string, value: unknown, tag: string | null): Promise<boolean>;
   list(prefix: string): Promise<string[]>;
   remove(key: string): Promise<void>;
+  /** The newest spend count this running copy of the server has seen in this store. A lower one later means the store lost some of it. */
+  seen: Seen;
 }
+export type Seen = { spend?: { n: number; totalMicros: number } };
+
+export const SPEND = "spend";
+/** `n` goes up by one at every save, so it never goes down even when unused money is given back. */
+export const NEW_SPEND = { n: 0, day: "", dayMicros: 0, totalMicros: 0 };
 
 export function memoryStore(): CounterStore {
   const data = new Map<string, { value: string; tag: number }>();
@@ -23,6 +30,7 @@ export function memoryStore(): CounterStore {
     },
     async list(prefix) { return [...data.keys()].filter((k) => k.startsWith(prefix)); },
     async remove(key) { data.delete(key); },
+    seen: {},
   };
 }
 
@@ -43,7 +51,7 @@ async function soon<T>(work: Promise<T>): Promise<T> {
   finally { clearTimeout(timer); }
 }
 type Blobs = import("@netlify/blobs").Store;
-export function blobStore(blobs: Blobs): CounterStore {
+export function blobStore(blobs: Blobs, seen: Seen = {}): CounterStore {
   return {
     async read(key) {
       const hit = await soon(blobs.getWithMetadata(key, { type: "json", consistency: "strong" }));
@@ -54,6 +62,7 @@ export function blobStore(blobs: Blobs): CounterStore {
     async write(key, value, tag) { return (await soon(blobs.setJSON(key, value, tag === null ? { onlyIfNew: true } : { onlyIfMatch: tag }))).modified; },
     async list(prefix) { return (await soon(blobs.list({ prefix }))).blobs.map((b) => b.key); },
     async remove(key) { await soon(blobs.delete(key)); },
+    seen,
   };
 }
 
@@ -69,7 +78,7 @@ end
 redis.call('SET', KEYS[1], ARGV[2])
 return 1`;
 /** Upstash Redis over plain web requests. A value is saved as a new 36-letter tag, then the value itself. */
-export function redisStore(url: string, token: string): CounterStore {
+export function redisStore(url: string, token: string, seen: Seen = {}): CounterStore {
   const run = async (...command: (string | number)[]): Promise<unknown> => {
     // A redirect is refused, so the token never goes to another address.
     const res = await soon(fetch(url, { method: "POST", cache: "no-store", redirect: "error", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify(command), signal: AbortSignal.timeout(STORE_MS) }));
@@ -96,19 +105,26 @@ export function redisStore(url: string, token: string): CounterStore {
       return [...found];
     },
     async remove(key) { await run("DEL", REDIS_PREFIX + key); },
+    seen,
   };
 }
 
 let local: CounterStore | null = null;
+/** One memory for each real store, kept between questions. A new store object is made for every question. */
+const SEEN = new Map<string, Seen>();
+const seenAt = (where: string): Seen => { const s = SEEN.get(where) ?? {}; SEEN.set(where, s); return s; };
 export async function storeFor(env: Record<string, string | undefined> = process.env): Promise<CounterStore | null> {
   if (env.NETLIFY_BLOBS_CONTEXT || env.NETLIFY) {
     const { getStore } = await import("@netlify/blobs");
-    return blobStore(getStore({ name: "helper-limits", consistency: "strong", fetch: wholeFetch }));
+    return blobStore(getStore({ name: "helper-limits", consistency: "strong", fetch: wholeFetch }), seenAt("netlify"));
   }
   // Vercel's Upstash add-on sets the KV_ names. Upstash's own page gives the UPSTASH_ ones.
   const url = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL, token = env.KV_REST_API_URL ? env.KV_REST_API_TOKEN : env.UPSTASH_REDIS_REST_TOKEN;
-  if (url && token && url.startsWith("https://")) return redisStore(url, token);
+  if (url && token && url.startsWith("https://")) return redisStore(url, token, seenAt(url));
   // One process on my own computer, for tests and the demo build. Hosts run many copies, so it is never picked there.
-  if (env.HELPER_STORE === "memory" && !env.VERCEL) return (local ??= memoryStore());
+  if (env.HELPER_STORE === "memory" && !env.VERCEL) {
+    if (!local) { local = memoryStore(); await local.write(SPEND, NEW_SPEND, null); }
+    return local;
+  }
   return null;
 }

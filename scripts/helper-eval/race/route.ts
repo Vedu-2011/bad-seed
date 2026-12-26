@@ -4,7 +4,7 @@
  */
 import { getStore } from "@netlify/blobs";
 import { CAPS, countVisit, reserve, settle } from "@/lib/helper/limits";
-import { blobStore, storeFor, wholeFetch } from "@/lib/helper/store";
+import { blobStore, NEW_SPEND, SPEND, storeFor, wholeFetch } from "@/lib/helper/store";
 import { addressOf } from "@/lib/helper/visitor";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +36,7 @@ export async function GET(req: Request) {
       await step("read again", () => raw.getWithMetadata("k", { type: "json", consistency: "strong" }));
       return Response.json(out);
     }
-    case "start": return Response.json({ stop: await reserve(store, CAPS.dayMicros - 500) });
+    case "start": await store.write(SPEND, NEW_SPEND, null); return Response.json({ stop: await reserve(store, CAPS.dayMicros - 500) });
     case "reserve": return Response.json({ stop: await reserve(store, 100) });
     case "settle": await settle(store, 100, 40); return Response.json({ ok: true });
     case "visit": return Response.json({ stop: await countVisit(store, who) });

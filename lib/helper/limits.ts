@@ -2,7 +2,7 @@
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { todayISO } from "@/lib/dates";
-import type { CounterStore } from "./store";
+import { NEW_SPEND, SPEND, type CounterStore } from "./store";
 import { visitorId } from "./visitor";
 
 export const CAPS = { perDay: 30, gapMs: 3_000, dayMicros: 1_000_000, totalMicros: 5_000_000 } as const;
@@ -10,7 +10,7 @@ export type Stop = "visitor_day" | "too_fast" | "site_day" | "site_total" | "sto
 
 const TRIES = 12;
 const Visits = z.object({ n: z.number().int().min(0), last: z.number() });
-const Spend = z.object({ day: z.string(), dayMicros: z.number().int().min(0), totalMicros: z.number().int().min(0) });
+const Spend = z.object({ n: z.number().int().min(0), day: z.string(), dayMicros: z.number().int().min(0), totalMicros: z.number().int().min(0) });
 /** The whole of one counting step, tries and all. A step that takes longer counts as a store that is down. */
 const STEP_MS = 4_000;
 async function inTime<T>(work: Promise<T>): Promise<T> {
@@ -65,18 +65,37 @@ export async function countVisit(store: CounterStore, address: string, now: numb
   } catch { return "store"; }
 }
 
-const SPEND = "spend";
-const NOTHING = { day: "", dayMicros: 0, totalMicros: 0 };
+/**
+ * The spend counter only counts when it can be trusted. If it can't be read, is gone, or is lower than this copy of the server last saw,
+ * this throws, and the AI stays off. Nothing here ever starts a new one: a store that threw it away must not start the $5 again.
+ * scripts/helper-eval/start-counter.mjs starts it once, by hand.
+ */
+function trusted(store: CounterStore): CounterStore {
+  const note = (v: unknown) => { const { n, totalMicros } = Spend.parse(v); if (n >= (store.seen.spend?.n ?? 0)) store.seen.spend = { n, totalMicros }; };
+  return {
+    ...store,
+    async read(key) {
+      const before = store.seen.spend; // taken before the read: another question may save while I wait
+      const hit = await store.read(key);
+      if (!hit) throw new Error("the spend counter is gone");
+      const now = Spend.parse(hit.value);
+      if (before && (now.n < before.n || (now.n === before.n && now.totalMicros !== before.totalMicros))) throw new Error("the spend counter went back");
+      note(now);
+      return hit;
+    },
+    async write(key, value, tag) { const saved = await store.write(key, value, tag); if (saved) note(value); return saved; },
+  };
+}
 /** Holds back the most one AI call can cost before it is made. */
 export async function reserve(store: CounterStore, micros: number, now: number = Date.now()): Promise<Stop | null> {
   const day = todayISO(new Date(now));
   try {
-    return await inTime(change(store, SPEND, Spend, NOTHING, (s) => {
+    return await inTime(change(trusted(store), SPEND, Spend, NEW_SPEND, (s) => {
       // A call that started just before midnight counts for the new day, and never starts the old one again.
       const today = s.day >= day ? s.dayMicros : 0;
       if (s.totalMicros + micros > CAPS.totalMicros) return "site_total";
       if (today + micros > CAPS.dayMicros) return "site_day";
-      return { day: s.day > day ? s.day : day, dayMicros: today + micros, totalMicros: s.totalMicros + micros };
+      return { n: s.n + 1, day: s.day > day ? s.day : day, dayMicros: today + micros, totalMicros: s.totalMicros + micros };
     }));
   } catch { return "store"; }
 }
@@ -86,8 +105,8 @@ export async function settle(store: CounterStore, held: number, used: number, no
   if (back === 0) return;
   const day = todayISO(new Date(now));
   try {
-    await inTime(change(store, SPEND, Spend, NOTHING, (s) => ({
-      day: s.day, dayMicros: s.day === day ? Math.max(0, s.dayMicros - back) : s.dayMicros, totalMicros: Math.max(0, s.totalMicros - back),
+    await inTime(change(trusted(store), SPEND, Spend, NEW_SPEND, (s) => ({
+      n: s.n + 1, day: s.day, dayMicros: s.day === day ? Math.max(0, s.dayMicros - back) : s.dayMicros, totalMicros: Math.max(0, s.totalMicros - back),
     })));
   } catch { /* the full amount stays counted */ }
 }
