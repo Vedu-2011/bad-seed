@@ -1,5 +1,12 @@
 {
- "about": "Common names shops use for several plants, though USDA gives them to only one. A name here always answers \"Can't tell\". The card shows up to 4 of its plants, the ones the person's state lists first, and the code adds listed plants of the same genus whose common name ends with it (sharedNameKin in match.ts). The Mahonia plants whose common name ends in 'barberry' and the Chamaesyce plants whose common name ends in 'spurge' are added here by hand, because they sit in another genus in USDA's names. Symbols are USDA's. 'groups' are names of a whole genus that USDA also gives to one little-known species (\"oat\"): they mean the genus. 'means' are names that belong to one plant only, though USDA's names don't settle it: 'eastern burning bush' is the native wahoo, never a variety of the invasive burning bush.",
+ "about": "Common names shops use for several plants, though USDA gives them to only one. A name here always answers \"Can't tell\". The card shows up to 4 of its plants, the ones the person's state lists first, and the code adds listed plants of the same genus whose common name ends with it (sharedNameKin in match.ts). The Mahonia plants whose common name ends in 'barberry' and the Chamaesyce plants whose common name ends in 'spurge' are added here by hand, because they sit in another genus in USDA's names. Symbols are USDA's. 'groups' are names of a whole genus that USDA also gives to one little-known species (\"oat\"): they mean the genus. 'means' are names that belong to one plant only, though USDA's names don't settle it: 'eastern burning bush' is the native wahoo, never a variety of the invasive burning bush. 'printed' are scientific names Cal-IPC prints for plants it rates, where USDA's names have none like it: each goes to the plant that Cal-IPC row is filed under.",
+ "printed": [
+  { "name": "Festuca perennis", "symbol": "LOPEM2" },
+  { "name": "Glebionis coronaria", "symbol": "GLCO6" },
+  { "name": "Oncosiphon pilulifer", "symbol": "ONPI" },
+  { "name": "Rytidosperma penicillatum", "symbol": "RYPI" },
+  { "name": "Spartina alterniflora x S. foliosa", "symbol": "SPAL" }
+ ],
  "shared": [
   {
    "names": [

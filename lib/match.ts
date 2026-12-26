@@ -74,6 +74,12 @@ export function buildIndex(taxa: Taxon[], extra: NameOnly[] = [], cultivars: Cul
       if (!list.includes(t.usda_symbol)) commaNames.set(key, [...list, t.usda_symbol]);
     }
   }
+  // Scientific names a list prints that USDA's names don't have ("Festuca perennis"): the plant that list row is filed under.
+  for (const { name, symbol } of SHARED.printed) {
+    const taxon = bySymbol.get(symbol);
+    const key = normalizeKey(name);
+    if (taxon && !byKey.has(key)) { add(key, taxon, "synonym"); sciKeys.add(key); }
+  }
   // Names people use for several plants though USDA gives them to one ("bush honeysuckle"): offer them all, never pick.
   for (const { names, symbols } of SHARED.shared) {
     const taxaFor = symbols.flatMap((s) => bySymbol.get(s) ?? []);

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import type { ListEntry, Verdict } from "@/lib/schema";
 import { HACCP_URL, ISCC_URL, RUNG_ICON, dateWords, entryWords, quoteLead, shownLimits, toneOf } from "@/lib/copy";
@@ -19,14 +20,15 @@ export function VerdictChip({ v }: { v: Verdict }) {
   );
 }
 
-/** One list row: its words, any limits, the law's quote, and the source link with its date. */
-export function EntryRow({ e }: { e: ListEntry }) {
+/** One list row: its words, any limits, the law's quote, anything more a page adds, and the source link with its date. */
+export function EntryRow({ e, children }: { e: ListEntry; children?: ReactNode }) {
   const limits = shownLimits(e);
   return (
     <li className={s.row}>
       <p><strong>{entryWords(e)}</strong>{e.listed_as ? <> as “{e.listed_as}”</> : null}</p>
       {limits.length > 0 && <ul>{limits.map((l, i) => <li key={i}>{l}</li>)}</ul>}
       {e.sale_quote && <p className={s.quote}>{quoteLead(e)}: “{e.sale_quote}”{e.sale_quote_where ? ` (${e.sale_quote_where})` : ""}{rowQuoteUrl(e) !== e.source_url && <> <a href={rowQuoteUrl(e)} target="_blank" rel="noreferrer">Read the rule</a></>}</p>}
+      {children}
       <p className={s.src}>Source: <a href={e.source_url} target="_blank" rel="noreferrer">{e.list_name}</a>, {dateWords(e)}</p>
     </li>
   );
