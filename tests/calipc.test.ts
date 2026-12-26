@@ -74,6 +74,8 @@ describe("what a plant's page says", () => {
       const own = bundle.entries.some((x) => x.usda_symbol === e.usda_symbol && ["CA", "US"].includes(x.state) && effectOf(x) !== "advisory");
       if (own) expect(isAdviceOnly(t, bundle, index), t.accepted_name).toBe(false);
     }
+    // FEEDBACK.md and DEVPOST.md say 151 of the 225.
+    expect(rows.filter((x) => calIpcFor(x) && isAdviceOnly(taxon(x.usda_symbol), bundle, index))).toHaveLength(151);
     // Scotch thistle has no line of its own, but the law list names its whole genus.
     expect(isAdviceOnly(taxon(rows.find((e) => e.listed_as === "Onopordum acanthium")!.usda_symbol), bundle, index)).toBe(false);
     expect(isAdviceOnly(taxon(rows.find((e) => e.listed_as === "Vinca major")!.usda_symbol), bundle, index)).toBe(true);

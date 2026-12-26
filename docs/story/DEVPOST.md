@@ -98,6 +98,12 @@ than its parent plant and to be easy to tell apart from it. **What I changed:** 
 assessment list (like UF/IFAS's) documents that cultivar as sterile and easy to tell apart, or the state's list leaves it out. For a trade name I don't know, the app says
 "Depends on the variety" when a law list names the plant.
 
+**A university invasive plant scientist** told me state noxious weed lists miss many plants that are invasive in wild areas, and
+that the California Invasive Plant Council's inventory is the better source there. Bad Seed already used it, so I checked that nothing was left out:
+all 225 plants it rates are in the California answer. **What I changed:** a test now fails if one goes missing, five names from that list that got
+"Can't tell" now work, and each of the 225 plant pages shows the rating and what the council's assessment found, like whether it makes a
+lot of seed. For the 151 that no California or federal law list names, the page says "Invasive in wild areas, not a sales ban."
+
 **An invasive species specialist at a university Sea Grant program** told me a list only fully works as one part of a bigger defense. **What I changed:** every clean result now says a list check is not a guarantee, because a
 list can't catch bugs, snails or weed seeds riding along in the pot. `/method` links the U.S. Fish and Wildlife Service's
 hitchhiker planning (HACCP).
