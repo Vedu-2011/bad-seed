@@ -6,7 +6,7 @@ import ExtensionPage from "@/app/extension/page";
 import Privacy from "@/app/privacy/page";
 import ResultPage from "@/app/result/page";
 import { answerPreflight, answerRequest } from "@/lib/ai-reader/answer";
-import { offWords, readAnswer } from "@/lib/ai-reader/client";
+import { NO_READ, offWords, readAnswer, readWords } from "@/lib/ai-reader/client";
 import { plainLine, quoted, shortAddress } from "@/lib/ai-reader/quoted";
 import { linesForAi, movedReads, needsAi, parseReads, withVariety, writeReads } from "@/lib/ai-reader/lines";
 import { AI_ON, aiOn } from "@/lib/ai-reader/surfaces";
@@ -39,6 +39,18 @@ describe("which lines the AI may be asked about", () => {
     expect([...movedReads(new Map([[0, "A1"], [1, "B1"], [2, "C1"]]), 1, 2)]).toEqual([[0, "A1"], [4, "C1"]]);
   });
   test("a quoted variety is kept", () => expect(withVariety("Buddleja davidii", "Big bush 'Black Knight' 2 gal")).toBe("Buddleja davidii 'Black Knight'"));
+});
+
+describe("what the page says after the AI was asked", () => {
+  const asked = (found: number[], of: number, failed = false) => ({ failed, off: null, found, of });
+  test("an answer the page's own checks dropped is not counted as read", () => {
+    expect(readWords(asked([4], 1), [])).toBe("");
+    expect(readWords(asked([4], 1), [4])).toBe(NO_READ);
+    expect(readWords(asked([1, 4], 3), [4])).toBe("AI read 1 of 3 lines. The rest stay “Can't tell.”");
+    expect(readWords(asked([4], 12, true), [4])).toBe(offWords(null));
+    expect(readWords(asked([], 2), [])).toBe(NO_READ);
+    expect([readWords(null, []), readWords(null, [2])]).toEqual(["", NO_READ]);
+  });
 });
 
 describe("a line the AI read", () => {

@@ -1,5 +1,5 @@
 // One tuning round on the dev set (the fresh 200): node scripts/benchmark/sealed-ai/dev.mjs ROUND
-// ROUND is a number from 1 to 10. A round's answers are saved, so running it again with changed code checks costs nothing. Counts only, never a title.
+// ROUND is a number from 1 to 10. A round's answers are saved, so running it again with changed code checks costs nothing. A changed question needs a new round. Counts only, never a title.
 import path from "node:path";
 import fs from "node:fs";
 import { DATA } from "../fresh-200/pool.mjs";

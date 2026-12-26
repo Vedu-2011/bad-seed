@@ -7,7 +7,7 @@ import { cleanPlantName, normalizeKey } from "../../lib/clean";
 import { matchName, namesKind, type NameIndex } from "../../lib/match";
 import { readPage, type PageNode, type PageRead, type PageSignals } from "../../lib/pagename";
 import type { Taxon } from "../../lib/schema";
-import { isShopWord, meansOtherAfter, meansOtherBefore } from "../../lib/title";
+import { isShopWord, isSlip, meansOtherAfter, meansOtherBefore } from "../../lib/title";
 import { holdsNameOf, namesListedOther, usdaPlant, wordsOf, type Listed } from "../../lib/ai-reader/name-words";
 import { GOODS } from "../../lib/ai-reader/title-says";
 
@@ -37,7 +37,7 @@ const SERVICE_LINK = /\b(?:reviews?|ratings?|sizes?|sizing|guide|shipping|delive
 /** A closed tab or accordion hides the product's own facts until it is opened, so hidden text there is still read. */
 const OPENS = /(?:^|[-_\s])(?:tabs?|tab-?panel|accordion|collaps\w*)(?:$|[-_\s])/i;
 const OWN_LINES = 25, SHORT_LINE = 60;
-const MAX_LABELS = 40, MAX_LINES = 20_000, MAX_DEPTH = 400, MAX_LINE = 300, MAX_VALUE = 100, NEAR_TITLE = 3;
+const MAX_NAMES = 40, MAX_LINES = 20_000, MAX_DEPTH = 400, MAX_LINE = 300, MAX_VALUE = 100, NEAR_TITLE = 3;
 
 const tagOf = (n: PageNode): string => (n.tagName ?? "").toUpperCase();
 const attr = (n: PageNode, name: string): string => n.getAttribute?.(name) ?? "";
@@ -136,7 +136,7 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
   const lines = linesAfterTitle(root), found: Printed[] = [];
   // The product's own part starts at the title. It stops at a heading, a link or a plant's name, because another product may start there,
   // and starts again at a heading like "Details".
-  let labels = 0, own = true, stoppedBy = 0, since = 0, value = -1;
+  let own = true, stoppedBy = 0, since = 0, value = -1;
   const stop = (level: number) => { if (own) { own = false; stoppedBy = level; } else stoppedBy = Math.min(stoppedBy, level); };
   const latin = (raw: string): string | null => {
     const name = latinCase(raw.replace(NEXT_LABEL, "").replace(/\.\s+[A-Z][a-z]+ .*$/, "").trim(), index);
@@ -147,19 +147,16 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
     if (old) old.own ||= own; else if (name) found.push({ name, own });
   };
   for (const [i, { text, other, named, linked, level }] of lines.entries()) {
-    if (i === value) continue; // the value of the label above it
+    if (i === value || other) continue; // the value of the label above it, or another product's part
+    if (found.length >= MAX_NAMES) break; // a page with this many names is "several plants" already
     if (own && i - since > OWN_LINES) stop(2);
     const bare = BARE_LABEL.test(text), said = bare ? "" : (LABEL.exec(text) ?? LABEL_LATER.exec(text))?.[1];
     if (bare || said !== undefined) {
-      if (++labels > MAX_LABELS) return [];
-      if (other) continue;
       if (said) take(said);
       else if (lines[i + 1] && !lines[i + 1].other) { value = i + 1; take(lines[value].text.replace(/^:\s*/, "")); }
       continue;
     }
-    if (other) continue;
     if (!linked && (named || i < NEAR_TITLE) && text.length <= MAX_VALUE) {
-      if (named && ++labels > MAX_LABELS) return [];
       const name = latinCase(text, index);
       if (usdaPlant(tidyName(name).split(new RegExp(QUOTE))[0], index)) { take(name); continue; }
     }
@@ -179,6 +176,9 @@ const OTHER_KIND = /^(?:native|american|sterile|seedless|noninvasive)$/;
 const JOINS = /[&+/]|\b(?:and|or|with|plus|vs|versus|spp?)\b/i;
 const MAX_EXTRA_WORDS = 4;
 
+/** One letter off, like "Buddleia" for "Buddleja". "Fatsia" and "Lonicera" are two plants that only share a species word. */
+const nearSpelling = (typed: string, right: string): boolean => typed === right || isSlip(typed, right)
+  || (typed.length === right.length && typed[0] === right[0] && [...typed].filter((c, i) => c !== right[i]).length === 1);
 const binomial = (name: string): string => normalizeKey(name).replace(/ ?[x×] ?/, " ").split(" ").slice(0, 2).join(" ");
 /** Every plant one printed value names. "Hedera helix, Lobelia cardinalis" names two. */
 function plantsIn(value: string, index: NameIndex): string[] {
@@ -219,9 +219,9 @@ export function readShopPage(s: PageSignals, printed: Printed[], index: NameInde
   }
   if (titlePlant) {
     const own = index.bySymbol.get(titlePlant)!, names = [own.accepted_name, ...own.synonyms].map(binomial);
-    // A name my data doesn't have still agrees when only the genus is spelled the shop's own way ("Buddleia davidii"), or it stops at the genus.
+    // A name my data doesn't have still agrees when only the genus is spelled one letter off ("Buddleia davidii"), or it stops at the genus.
     const [genus, word] = binomial(label).split(" "), cross = / [x×] |\b[x×] ?[A-Z]/.test(label);
-    const agrees = symbol ? symbol === titlePlant : !cross && names.some((n) => { const [g, w] = n.split(" "); return w === word || (g === genus && /^(?:spp?|species|hybrids?|cultivars?)$/.test(word)); });
+    const agrees = symbol ? symbol === titlePlant : !cross && names.some((n) => { const [g, w] = n.split(" "); return (w === word && nearSpelling(genus, g)) || (g === genus && /^(?:spp?|species|hybrids?|cultivars?)$/.test(word)); });
     if (!agrees) return { ...alone, clash: { why: "differ", plants: [own.accepted_name, nameOf(symbol, label)] } };
     const varieties = new Set(printed.map((p) => normalizeKey(tidyName(p.name))).filter((k) => k !== binomial(k)));
     const m = symbol && first.own && varieties.size < 2 ? find(label) : null;

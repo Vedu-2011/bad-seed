@@ -12,6 +12,14 @@ export const FALLBACK = "So I used my own name reader, and its answer stays as i
 export const offWords = (off: Off | null): string => `${off ? OFF_WORDS[off] : "The AI reader didn't answer."} ${FALLBACK}`;
 /** Some lines got their answer before the AI stopped, so only the rest keep mine. */
 export const partWords = (off: Off | null, found: number, of: number): string => `${off ? OFF_WORDS[off] : "The AI reader didn't answer."} It read ${found} of ${of} lines before that. The other lines keep my own name reader's answer.`;
+export interface Asked { failed: boolean; off: Off | null; found: number[]; of: number }
+/** What to say after the AI was asked. `dropped`: lines whose answer the page didn't take, because it failed the page's own checks. */
+export function readWords(asked: Asked | null, dropped: number[]): string {
+  if (!asked) return dropped.length ? NO_READ : "";
+  const kept = asked.found.filter((l) => !dropped.includes(l)).length;
+  if (asked.failed) return kept ? partWords(asked.off, kept, asked.of) : offWords(asked.off);
+  return kept === 0 ? NO_READ : kept < asked.of ? `AI read ${kept} of ${asked.of} lines. The rest stay “Can't tell.”` : "";
+}
 export const NO_READ = "The AI couldn't tell, or its answer didn't pass my checks. So this stays “Can't tell.”";
 
 const isRead = (r: unknown): r is TitleRead => {

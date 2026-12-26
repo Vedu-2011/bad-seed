@@ -75,11 +75,18 @@ describe("which printed names count", () => {
     expect(names(label("HEDERA HELIX"))).toEqual(["Hedera helix"]);
     expect(names(label("hedera helix"))).toEqual(["Hedera helix"]);
   });
-  it("reads nothing from a page stuffed with labels, and stays quick", () => {
-    expect(names(label("Hedera helix").repeat(40))).toEqual(["Hedera helix"]);
-    expect(names(label("Hedera helix").repeat(41))).toEqual([]);
+  it("reads the plant's own name after many other products' names, and never gives up on a page full of labels", () => {
+    const others = `<div class="related">${label("Lobelia cardinalis").repeat(60)}</div>`;
+    expect(names(others + label("Hedera helix"))).toEqual(["Hedera helix"]);
+    expect(readHtml(shop("English Ivy", others + label("Lobelia cardinalis"))).clash?.why).toBe("differ");
+    expect(names(label("Hedera helix").repeat(60) + label("Lobelia cardinalis"))).toEqual(["Hedera helix", "Lobelia cardinalis"]);
+  });
+  it("stays quick on a page stuffed with labels", () => {
     const t0 = performance.now();
-    expect(names(label("Hedera helix").repeat(5000))).toEqual([]);
+    expect(names(label("Hedera helix").repeat(5000))).toEqual(["Hedera helix"]);
+    const many = Array.from({ length: 5000 }, (_, i) => label(`Fakeus plant${String.fromCharCode(97 + (i % 26), 97 + (Math.floor(i / 26) % 26), 97 + Math.floor(i / 676))}`)).join("");
+    expect(names(many).length).toBeLessThanOrEqual(40);
+    expect(readHtml(shop("English Ivy", many)).clash?.why).toBe("several");
     expect(names(`${"<div>".repeat(600)}${label("Hedera helix")}${"</div>".repeat(600)}`)).toEqual([]); // too deep to follow
     names(`<p>${"Botanical Name ".repeat(20_000)}</p>`);
     expect(performance.now() - t0).toBeLessThan(3000);
@@ -96,6 +103,10 @@ describe("the printed name and the title", () => {
     expect(read("English Ivy", "Lobelia cardinalis").clash).toEqual({ why: "differ", plants: ["Hedera helix", "Lobelia cardinalis"] });
     expect(read("Lobelia cardinalis", "Hedera helix").clash).toEqual({ why: "differ", plants: ["Lobelia cardinalis", "Hedera helix"] });
     expect(read("English Ivy", "Fakeus plantus").clash?.why).toBe("differ");
+  });
+  it("two plants that only share a species word differ, even when my data doesn't have the printed one", () => {
+    for (const [title, printed] of [["Japanese Honeysuckle", "Fatsia japonica"], ["Japanese Barberry", "Spiraea thunbergii"], ["English Ivy", "Hosta helix"], ["Butterfly Bush", "Aucuba davidii"]]) expect(read(title, printed).clash?.why, printed).toBe("differ");
+    for (const printed of ["Buddleia davidii", "Buddleja davidii", "Budleja davidii"]) expect(read("Butterfly Bush", printed).clash, printed).toBeUndefined();
   });
   it("several plants: Can't tell, on one line or on two", () => {
     expect(read("English Ivy", "Hedera helix", "Lobelia cardinalis").clash?.why).toBe("several");
@@ -150,7 +161,7 @@ describe("a name printed somewhere else on the page", () => {
   });
   it("a page with thousands of marked names stays quick", () => {
     const many = [...index.bySymbol.values()].slice(0, 5000).map((t) => `<div class="botanical-name">${t.accepted_name}</div>`).join(""), doc = docOf(shop("English Ivy", many)), t0 = performance.now();
-    expect(printedNames(bodyOf(doc), index)).toEqual([]);
+    expect(printedNames(bodyOf(doc), index).length).toBeLessThanOrEqual(40);
     expect(performance.now() - t0).toBeLessThan(3000);
   });
 });

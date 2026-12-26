@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { askServer, NO_READ, offWords, partWords } from "@/lib/ai-reader/client";
+import { askServer, readWords, type Asked } from "@/lib/ai-reader/client";
 import type { AiLine } from "@/lib/ai-reader/lines";
+import { parseReads, writeReads } from "@/lib/ai-reader/reads";
 import type { Off } from "@/lib/ai-reader/read";
 import s from "./verdict.module.css";
 
@@ -14,27 +15,28 @@ interface Props { lines: AiLine[]; state: string; list: string; pasted: string; 
 export function AiRead({ lines, state, list, pasted, read }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [said, setSaid] = useState("");
+  const [asked, setAsked] = useState<Asked | null>(null);
   const here = useRef(true);
   useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
   const many = lines.length > 1;
+  // A line that has an answer in the address and is still here: the page's own checks didn't take that answer.
+  const reads = parseReads(read), dropped = lines.filter((l) => reads.has(l.line)).map((l) => l.line);
 
   async function ask() {
     setBusy(true);
-    setSaid("");
-    const found: string[] = [];
+    setAsked(null);
+    const found = new Map<number, string>();
     let off: Off | null = null, failed = false;
     for (let i = 0; i < lines.length && !failed; i += AT_A_TIME) {
       const part = lines.slice(i, i + AT_A_TIME), answer = await askServer("/api/read-title", part.map((l) => l.title));
-      answer?.reads.forEach((r, j) => { if (r.status === "plant") found.push(`${part[j].line}-${r.plant.symbol}`); });
+      answer?.reads.forEach((r, j) => { if (r.status === "plant") found.set(part[j].line, r.plant.symbol); });
       off = answer?.off ?? off;
       failed = !answer || answer.off !== null;
     }
     if (!here.current) return; // they went to another page, so don't pull them back
     setBusy(false);
-    const rest = lines.length - found.length;
-    setSaid(failed ? (found.length ? partWords(off, found.length, lines.length) : offWords(off)) : found.length === 0 ? NO_READ : rest > 0 ? `AI read ${found.length} of ${lines.length} lines. The rest stay “Can't tell.”` : "");
-    if (found.length) router.push(`/result?${new URLSearchParams({ state, list, ...(pasted ? { pasted } : {}), read: [read, ...found].filter(Boolean).join(".") }).toString()}`, { scroll: false });
+    setAsked({ failed, off, found: [...found.keys()], of: lines.length });
+    if (found.size) router.push(`/result?${new URLSearchParams({ state, list, ...(pasted ? { pasted } : {}), read: writeReads(new Map([...reads, ...found])) }).toString()}`, { scroll: false });
   }
 
   return (
@@ -44,7 +46,7 @@ export function AiRead({ lines, state, list, pasted, read }: Props) {
       <div className={s.btns}>
         <button className={s.btn} type="button" onClick={ask} disabled={busy}>{busy ? "Reading…" : many ? `Let AI read ${lines.length} lines` : "Let AI read it"}</button>
       </div>
-      <p className={s.status} role="status">{said}</p>
+      <p className={s.status} role="status">{busy ? "" : readWords(asked, dropped)}</p>
     </section>
   );
 }

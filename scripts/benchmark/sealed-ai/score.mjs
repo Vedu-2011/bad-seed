@@ -6,7 +6,7 @@ import path from "node:path";
 import { HERE as FRESH, git, loadNames, sha256, REPO } from "../fresh-200/names.mjs";
 import { DATA, parseCsv } from "../fresh-200/pool.mjs";
 import { appReaders, table } from "../fresh-200/score.mjs";
-import { askAll, mustBePushed, plainAnswer, plainParams, readLines, shipped, speed, spent } from "./ai.mjs";
+import { askAll, calls, mustBePushed, plainAnswer, plainParams, shipped, speed, spent } from "./ai.mjs";
 import { HERE } from "./draw.mjs";
 import { freshRows, PRIVATE } from "./pool.mjs";
 
@@ -68,4 +68,4 @@ const keep = Object.fromEntries(["paste", "extension"].map((s) => {
 }));
 fs.writeFileSync(RESULT, `${JSON.stringify({ commit, scored_at: new Date().toISOString(), titles: { plants: 200, goods: 30 }, keep, speed_of_the_ai_calls: speed(aiSaved), scores }, null, 1)}\n`);
 for (const [k, s] of Object.entries(scores)) console.log(k.padEnd(36), `right ${s.plants.right} · variety ${s.plants.variety} · wrong ${s.plants.wrong} · can't tell ${s.plants.cant_tell} · goods named ${s.goods.wrong}`);
-console.log(keep, speed(aiSaved), { usd_so_far: Number(spent().toFixed(3)), calls: readLines(path.join(PRIVATE, "costs.jsonl")).length });
+console.log(keep, speed(aiSaved), { usd_so_far: Number(spent().toFixed(3)), calls: calls() });

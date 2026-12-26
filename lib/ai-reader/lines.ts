@@ -2,12 +2,14 @@
 import { listItems, quotedOf, type ListItem, type NameCheck } from "../clean";
 import { matchName, type NameIndex } from "../match";
 import type { Taxon } from "../schema";
+import { MAX_AI_LINES, type Reads } from "./reads";
 import { oneLine, tidyTitle, tooLong } from "./ask";
 import { holdsNameOf, namesListedOther, readsAsListed, type Listed } from "./name-words";
 import { titleAgainst } from "./title-says";
 
+export { parseReads, writeReads, type Reads } from "./reads";
+
 export interface AiLine { line: number; title: string }
-export const MAX_AI_LINES = 50;
 
 /** My own reader found no plant for this item, or asks which of two readings was meant. */
 const isUnread = (i: ListItem, index: NameIndex): boolean => i.readings !== undefined || !matchName(i.text, index).usda_symbol;
@@ -45,15 +47,6 @@ export function linesForAi(text: string, index: NameIndex, check: NameCheck, mos
     return plants <= most && needsAi(l, index, check) ? [{ line, title: tidyTitle(l) }] : [];
   }).slice(0, MAX_AI_LINES);
 }
-
-/** Line number → USDA symbol. The address can be typed by anyone, so checkList still decides which of these count. */
-export type Reads = ReadonlyMap<number, string>;
-export function parseReads(param: unknown): Reads {
-  if (typeof param !== "string") return new Map();
-  const pairs = param.split(".", MAX_AI_LINES).flatMap((p) => { const m = /^(\d{1,4})-([A-Z0-9]{2,12})$/.exec(p); return m ? [[Number(m[1]), m[2]] as const] : []; });
-  return new Map(pairs);
-}
-export const writeReads = (reads: Reads): string => [...reads].sort((a, b) => a[0] - b[0]).map(([l, s]) => `${l}-${s}`).join(".");
 
 /** The same reads after line `at` was swapped for other words: that line loses its read, and the ones below move if it became more lines. */
 export const movedReads = (reads: Reads, at: number, extraLines: number): Reads =>
