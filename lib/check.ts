@@ -5,6 +5,7 @@ import { verdictFor, verdictForReadings, rowsFor } from "./verdict";
 import { nameCheckFor } from "./match";
 import { fixCart, reportDraft, swapsFor, type SwapPick } from "./actions";
 import { withNextStep } from "./dead-end";
+import { ownName } from "./own-name";
 import { missingFor, missingWords } from "./copy";
 import { STATE_NAMES, stateName } from "./states";
 import type { Verdict } from "./schema";
@@ -53,9 +54,8 @@ export function checkList(text: string, wanted: string | undefined, nameCheck: N
   const swapsOf = (v: Verdict): SwapPick[] => swapsFor(v, swapsState, index.bySymbol, listed);
   /** The report names the plant, and repeats a pasted line only when it is one of the plant's own names. The list is in the page's address, so anyone's link could put other words there. */
   const listingFor = (v: Verdict): string => {
-    const t = v.usda_symbol ? index.bySymbol.get(v.usda_symbol) : undefined, key = normalizeKey(v.input_text);
-    const own = [v.common_name, v.name, ...(t ? [t.accepted_name, ...t.common_names, ...t.synonyms] : [])].find((n) => n && normalizeKey(n) === key);
-    if (own) return /^[\w ,.'()-]+$/.test(v.input_text) ? v.input_text : own;
+    const own = ownName(v.input_text, v.usda_symbol);
+    if (own) return /^[\p{L} '×-]+$/u.test(v.input_text) ? v.input_text : own;
     const plant = v.common_name || v.name;
     return `${plant.charAt(0).toUpperCase()}${plant.slice(1)} (paste the shop's title here)`;
   };

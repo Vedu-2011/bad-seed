@@ -106,7 +106,7 @@ describe("a link opened in the same tab can't lose their list", () => {
     expect(back.state).toBe("TX");
   });
   it("a second link keeps the same way back", () => {
-    expect(arrive(arrive(had, link), "/result?state=WA&list=ivy").undo).toEqual({ list: had.list, listState: "TX" });
+    expect(arrive(arrive(had, link), "/result?state=WA&list=ivy").undo).toEqual({ list: had.list, listState: "TX", mine: true });
   });
   it("a page with no list doesn't claim one", () => expect(arrive(had, "/result?state=OR").items.at(-1)!.text).toMatch(/Oregon has no list.*“undo”/));
   it("an empty chat says nothing", () => expect(arrive(EMPTY, link).items).toEqual([]));

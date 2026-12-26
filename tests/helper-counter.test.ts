@@ -2,10 +2,10 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { CAPS, reserve, settle } from "@/lib/helper/limits";
+import { CAPS, ONE_CALL_MICROS, reserve, settle } from "@/lib/helper/limits";
 import { memoryStore, NEW_SPEND, REDIS_PREFIX, redisStore, SPEND } from "@/lib/helper/store";
 import { fakeUpstash } from "./helper-fake-redis";
-import { ask } from "./helper-fake";
+import { ask, withAI } from "./helper-fake";
 
 const { create } = vi.hoisted(() => ({ create: vi.fn() }));
 vi.mock("@anthropic-ai/sdk", () => ({ default: class { messages = { create }; } }));
@@ -86,6 +86,51 @@ describe("the AI is off and the rules answer", () => {
 });
 
 describe("the counter itself", () => {
+  const look = { tools: [{ name: "check_plants", input: { names: Array.from({ length: 40 }, () => "Dwarf English ivy ".repeat(11)), state: "OR" } }] };
+  const holds = async (text: string, name: string) => {
+    const held: number[] = [], gate = { reserve: async (m: number) => { held.push(m); return null; }, settle: async () => {} };
+    const { reply } = await withAI(ask(text, { state: "OR", list: Array.from({ length: 50 }, () => ({ name })), listState: "OR" }), [look, look, { say: "English ivy is on Oregon's noxious weed list." }], { model: "claude-sonnet-5-6", gate });
+    return { held, reply };
+  };
+  it("the biggest everyday question fits in what one call may hold", async () => {
+    const { held, reply } = await holds(`is english ivy ok ${"x".repeat(550)}`, "Dwarf English ivy ".repeat(11));
+    expect(held).toHaveLength(3);
+    expect(Math.max(...held)).toBeLessThan(ONE_CALL_MICROS);
+    expect(reply.notice).toBeUndefined();
+  });
+  it("a question that would hold more never reaches the AI, and the rules answer it", async () => {
+    const { held, reply } = await holds("is english ivy ok", "\ufdfa".repeat(60));
+    expect(held).toEqual([]);
+    expect(reply.mode).toBe("code");
+    expect(reply.text).toContain("noxious weed list");
+  });
+  const seen = { n: 40, day: "2026-12-25", dayMicros: 900_000, totalMicros: 4_900_000 };
+  it.each([
+    ["the day's money is lower", { ...seen, dayMicros: 0 }], ["the day's money is lower at a later save", { ...seen, n: 41, dayMicros: 0 }],
+    ["the day is older", { ...seen, n: 41, day: "2026-12-24" }], ["the total fell by more than one call holds", { ...seen, n: 41, dayMicros: 400_000, totalMicros: 4_400_000 }],
+    ["the total fell by more than a day's money", { n: 90, day: "2026-12-26", dayMicros: 0, totalMicros: 3_000_000 }], ["the day holds more than the total", { ...seen, n: 50, totalMicros: 800_000, dayMicros: 900_000 }],
+  ])("is refused when %s", async (_, now) => {
+    const s = memoryStore();
+    await s.write(SPEND, seen, null);
+    expect(await reserve(s, 1000, Date.parse("2026-12-25T20:00:00Z"))).toBeNull();
+    const at = (await s.read(SPEND))!;
+    await s.write(SPEND, { ...now, n: now.n + 1 }, at.tag);
+    expect(await reserve(s, 1000, Date.parse("2026-12-25T20:00:00Z"))).toBe("store");
+    expect(await reserve(s, 1000, Date.parse("2026-12-25T20:00:00Z"))).toBe("store");
+  });
+  it("another copy of the server holding, giving back and passing midnight is not a counter that went back", async () => {
+    const s = await good(), other = { ...s, seen: {} }, day = 86_400_000;
+    for (const held of [200_000, 90_000]) expect(await reserve(s, held, NOON)).toBeNull();
+    expect(await reserve(other, 150_000, NOON)).toBeNull();
+    await settle(other, 150_000, 4_000, NOON);
+    await settle(other, 200_000, 9_000, NOON);
+    expect(await reserve(s, 10_000, NOON)).toBeNull();
+    expect(await reserve(other, 70_000, NOON + day)).toBeNull();
+    await settle(other, 90_000, 0, NOON); // held the day before
+    expect(await reserve(s, 10_000, NOON + day)).toBeNull();
+    await settle(s, 10_000, 0, NOON);
+    expect(await reserve(other, 10_000, NOON + day)).toBeNull();
+  });
   const good = async () => { const s = memoryStore(); await s.write(SPEND, NEW_SPEND, null); return s; };
   it("money given back is not a counter that went back", async () => {
     const s = await good();

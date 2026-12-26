@@ -134,6 +134,8 @@ function notTheirState(message: string): string {
 }
 /** What "undo" goes back to: the list before this answer, or the older one when nothing changed. */
 function before(ctx: Ctx, from: Undo, older?: Undo): Undo | undefined {
+  // Only looking at a page's list, or checking it for another state, changes nothing of theirs.
+  if (older?.mine && showList(from.list) === showList(ctx.list)) return older;
   if (showList(from.list) === showList(ctx.list) && (from.listState === ctx.listState || !ctx.list.length)) return older;
   if (from.list.length || !ctx.list.length) return from.list.length ? from : older;
   // A new list came with my swaps already in it. Undoing those leaves the plants they typed.
@@ -169,8 +171,10 @@ const NOT_THERE = /(?:n['’]t|\b(?:not|none|neither|no))\b[^.]*\b(?:lists?|list
 /** Listed plants from the last message, in the states named there, that this answer never says are listed. */
 function owed(ctx: Ctx, text: string): Verdict[] {
   const lines = sentences(text), clears = lines.some((l) => /n['’]t on (?:any|a) list/i.test(l));
-  // A changed list, a draft or a swap card answers something else.
-  if (!clears && (ctx.did.length > 0 || ctx.blocks.some((b) => ["draft", "list", "swaps", "natives"].includes(b.kind)))) return [];
+  // A changed list or a draft answers something else. So does a swap card, once the words name the plant or a swap: "Check the label for sun" alone doesn't say why.
+  const swaps = ctx.blocks.some((b) => b.kind === "swaps" || b.kind === "natives"), low = text.toLowerCase();
+  const about = swaps && ctx.verdicts.flatMap((v) => [v.common_name, v.name]).concat(ctx.swaps.flatMap((s) => [s.plant, ...s.picks.flatMap((p) => [p.common, p.name])])).some((n) => n && low.includes(n.toLowerCase()));
+  if (!clears && (ctx.did.length > 0 || ctx.blocks.some((b) => b.kind === "draft" || b.kind === "list") || about)) return [];
   const m = ctx.said.split("\n").at(-1) ?? "", check = nameCheck(), aside = setAside(ctx);
   const named = statesIn(m, check), places = named.length ? named : ctx.state ? [ctx.state] : [];
   const pairs = places.slice(0, 3).flatMap((st) => verdictsOf(plantsIn(m, check), st)).filter((v) => v.usda_symbol && isFlagged(v) && !aside(v));

@@ -9,7 +9,8 @@ import { loadIndex } from "@/lib/data";
 import { STATE_NAMES } from "@/lib/states";
 import { chipOf, isFlagged, nameCheck, PLACE_WORDS, verdictOf } from "./facts";
 import { statesIn } from "./read";
-import type { Ctx } from "./tools";
+import { isPlantName } from "@/lib/own-name";
+import { safeName, type Ctx } from "./tools";
 import { LIMITS } from "./types";
 import { wholeLine } from "./lines";
 
@@ -131,7 +132,9 @@ function entitiesOf(ctx: Ctx): Entity[] {
   };
   const vs = [...ctx.verdicts, ...ctx.groups.map((g) => g.plant)];
   for (const v of vs) {
-    addPlant(symbolKey(v), [v.input_text, v.common_name, v.name], v.rung === "NL" && !!v.usda_symbol);
+    // The words around a name in a shop's title or a link aren't the plant's name, so a sentence can't use them as one.
+    const typed = v.usda_symbol ? isPlantName(v.input_text, v.usda_symbol) : safeName(v.input_text) !== null;
+    addPlant(symbolKey(v), [typed ? v.input_text : undefined, v.common_name, v.name], v.rung === "NL" && !!v.usda_symbol);
     // "The ivy" for English ivy, when no other plant here ends the same way. Never for a plant that isn't listed: "ivy isn't on a list" says more than I know.
     const last = normalizeKey(v.common_name || v.input_text).split(" ").at(-1)!;
     if (!NOT_A_PLANT.has(last) && last.length > 2 && vs.every((o) => symbolKey(o) !== symbolKey(v) || o.rung !== "NL") && new Set(vs.filter((o) => normalizeKey(o.common_name || o.input_text).split(" ").at(-1) === last).map(symbolKey)).size === 1) shorts.set(last, new Set([symbolKey(v)]));
@@ -145,6 +148,7 @@ function entitiesOf(ctx: Ctx): Entity[] {
 const STATE_WORDS = new RegExp(`\\b(?:${Object.values(STATE_NAMES).map(esc).join("|")})\\b`, "g");
 const wordCount = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
+const READ_CHARS = 4000, READ_LINES = 40;
 export function checkReply(raw: string, ctx: Ctx, system = ""): Checked {
   const dropped: Reason[] = [];
   const kept: string[] = [];
@@ -160,13 +164,14 @@ export function checkReply(raw: string, ctx: Ctx, system = ""): Checked {
   let previous = "";
   const entities = entitiesOf(ctx);
   // A list down the page becomes one sentence with commas.
-  const plain = raw.replace(/\*\*|__|`/g, "").replace(/([^.!?\s])[ \t]*\n+[ \t]*(?:[-*•]|\d+\.)[ \t]+/g, (_, c: string) => (c === ":" ? ": " : `${c}, `)).replace(/^\s*(?:[-*•]|\d+\.)\s+/gm, "").replace(/[—–]/g, ", ").replace(/ ,/g, ",");
+  // A reply is a few short sentences. One long run of names would take many seconds to read and could never be shown anyway.
+  const plain = raw.slice(0, READ_CHARS).replace(/\*\*|__|`/g, "").replace(/([^.!?\s])[ \t]*\n+[ \t]*(?:[-*•]|\d+\.)[ \t]+/g, (_, c: string) => (c === ":" ? ": " : `${c}, `)).replace(/^\s*(?:[-*•]|\d+\.)\s+/gm, "").replace(/[—–]/g, ", ").replace(/ ,/g, ",");
   let last: string[][] = [];
   let broken = false;
   const seen = new Set<string>();
   const keep = (line: string, n: number) => {
     claims += n;
-    kept.push(cap(line));
+    kept.push(cap(inQuotes(line, entities)));
     previous = keyOf(line);
     for (const c of statesIn(line)) placed.add(c);
     broken = false;
@@ -174,7 +179,8 @@ export function checkReply(raw: string, ctx: Ctx, system = ""): Checked {
     if (named.length) last = named;
     for (const k of named.flat()) seen.add(k);
   };
-  for (const s of sentences(plain)) {
+  for (const s of sentences(plain).slice(0, READ_LINES)) {
+    if (wordCount(s) > LIMITS.words) { dropped.push("long"); continue; }
     const line = s.replace(/^(?:yes|yep|yeah|no|nope|sure|correct|right|exactly|ok|okay|great|good news|got it|done|absolutely|of course)\b\s*[,.!:]?\s*/i, "");
     if (!line) continue;
     // "That only means..." makes no sense once the line before it is gone.
@@ -190,7 +196,7 @@ export function checkReply(raw: string, ctx: Ctx, system = ""): Checked {
     if (typeof r === "number") { keep(line, r); continue; }
     dropped.push(r);
     // The front half may still be right: "X is on the list, so it spreads fast."
-    const front = [...line.matchAll(/,? (?:so|but|and|since|which|though|because|while) |; /gi)].map((m) => `${line.slice(0, m.index)}.`).reverse()
+    const front = [...line.matchAll(/,? (?:so|but|and|since|which|though|because|while) |; /gi)].slice(0, 6).map((m) => `${line.slice(0, m.index)}.`).reverse()
       .map((part) => ({ part, n: judge(part) })).find((x) => typeof x.n === "number" && x.n > 0);
     if (front) keep(front.part, front.n as number);
     broken = !front;
@@ -205,6 +211,11 @@ export function checkReply(raw: string, ctx: Ctx, system = ""): Checked {
   // A quote mark whose other half was dropped.
   const text = out.join(" ");
   return { text: (straight(text).match(/"/g) ?? []).length % 2 ? cap(text.replace(/["“”]/g, "")) : text, dropped, claims };
+}
+/** A longer name I don't know goes in quotes, so it reads as what was typed and not as my own words. */
+function inQuotes(line: string, entities: Entity[]): string {
+  for (const e of entities) if (e.keys.every((k) => k.startsWith("?")) && e.alias.includes(" ")) line = line.replace(new RegExp(`(?<![\\p{L}\\p{N}"“'‘-])${pattern(e.alias)}(?![\\p{L}\\p{N}"”'’-])`, "giu"), (m) => `“${m}”`);
+  return line;
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
