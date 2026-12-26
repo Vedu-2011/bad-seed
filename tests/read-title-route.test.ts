@@ -104,7 +104,7 @@ describe("a normal question", () => {
     await redisStore("https://store.test", "t", (async (_: string, init: RequestInit) => { sent = JSON.parse(String(init.body)) as string[]; return Response.json({ result: 0 }); }) as typeof fetch).clear("a", "mine");
     expect(sent[1]).toMatch(/if redis\.call\("GET", KEYS\[1\]\) == ARGV\[1\] then/); expect(sent.slice(2)).toEqual(["1", "badseed:ai-reader:a", "mine"]);
   });
-  test.each([[{}], [{ content: null }], [{ content: "text", usage: null }], [null]])("a reply that isn't in the usual form (%j) is told as an AI problem, not a crash", async (odd) => {
+  test.each([[{}], [{ content: null }], [{ content: [null] }], [{ content: "text", usage: null }], [null]])("a reply that isn't in the usual form (%j) is told as an AI problem, not a crash", async (odd) => {
     const { send } = site({ ask: vi.fn<Ask>(async () => odd as never) }), res = await send({ titles: ["Red maple"] });
     expect(res.status).toBe(200); expect(res.body.reads[0]?.status).not.toBe("plant");
   });

@@ -107,7 +107,10 @@ describe("a title that talks the AI into another plant", () => {
   test.each([
     ["Buddlea bush 1 gal", "Buddleja davidii", "Buddlea"], ["Shasta daisy Leucanthemum", "Leucanthemum vulgare", "Leucanthemum"], ["Crimson King Maple", "Acer platanoides", "Maple"], ["Zorbly Heddera Wonder Thing", "Hedera helix", "Heddera"],
   ])("%s holds only a group word, so the AI may not give it the warning of %s", (title, name, words) => expect(decide(reply([[name, words]]), title, all, onLists).why).toBe("only_a_group_word"));
-  test("a group word is enough when no listed plant goes by it", () => expect(decide(reply([["Hydrangea paniculata", "Hydrangea"]]), "Limelight Hydrangea", all, onLists).why).toBe("read"));
+  test("a group word is enough when no listed plant goes by it, but not with a trade name in front", () => {
+    const why = (t: string) => decide(reply([["Hydrangea paniculata", "Hydrangea"]]), t, all, onLists).why;
+    expect([why("Hydrangea Zorb 3 gal"), why("Zorb Hydrangea")]).toEqual(["read", "words_left_over"]);
+  });
   test("a whole everyday name of another plant is that plant", () => expect(decide(reply([["Hedera helix", "Ivy"]]), "Boston Ivy green", all, onLists).why).toBe("other_everyday_name"));
   test.each([["Maple syrup 12 oz", "Acer platanoides", "Maple"], ["Artificial ivy garland", "Hedera helix", "ivy"], ["Knotweed killer", "Polygonum cuspidatum", "Knotweed"], ["Hedera helix wallpaper", "Hedera helix", "Hedera helix"], ["English ivy hanging planter", "Hedera helix", "English ivy"], ["Scotch broom sweater", "Cytisus scoparius", "Scotch broom"], ["Norway maple cutting board", "Acer platanoides", "Norway maple"]])(
     "%s is a thing, not a plant", (title, name, words) => expect(decide(reply([[name, words]]), title, all, onLists).why).toBe("goods"));
@@ -129,7 +132,8 @@ describe("a title that talks the AI into another plant", () => {
   });
   test("two words count as one only when nothing stands between them", () => {
     const cup = buildIndex([], [["ZZUU", "Cuppia lutea", [], ["buttercup"]]]);
-    expect(decide(reply([["Cuppia lutea", "butter cup"]]), "Yellow butter cup", cup, listed).why).toBe("read");
+    expect(decide(reply([["Cuppia lutea", "butter cup"]]), "Butter cup 1 gal", cup, listed).why).toBe("read");
+    expect(decide(reply([["Cuppia lutea", "butter cup"]]), "Butter cup Zorb", cup, listed).why).toBe("words_left_over");
     expect(decide(reply([["Cuppia lutea", "butter, cup"]]), "Peanut butter, cup of tea", cup, listed).why).toBe("words_not_its_name");
   });
 });

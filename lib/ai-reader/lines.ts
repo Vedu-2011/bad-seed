@@ -35,6 +35,9 @@ const hasPlantWord = (text: string, index: NameIndex): boolean => {
  */
 export function splitByRead<I extends ListItem>(line: string, items: I[], plant: Taxon, index: NameIndex, listed: Listed): { read: I[]; unread: I[] } | null {
   if (tooLong(line) || !plant.accepted_name.includes(" ")) return null; // a genus alone is no plant to check
+  // The AI saw the line on one row. If a tab or a wide comma makes it another number of parts than the page shows, its answer may be about a part of its own.
+  const parts = (t: string) => t.split(/[,，、;；\t]/).filter((p) => /\p{L}/u.test(p)).length;
+  if (/\S\s*\t\s*\S/.test(line) || parts(line.normalize("NFKC")) !== parts(oneLine(line))) return null;
   const shown = oneLine(line), open = items.filter((i) => isUnread(i, index)); // checked the way the AI saw it, without hidden marks
   const warns = namesListedOther(shown, plant, index, listed) || open.some((i) => readsAsListed(oneLine(i.text), plant, index, listed));
   if (warns || titleAgainst(shown, plant, index, listed)) return null;

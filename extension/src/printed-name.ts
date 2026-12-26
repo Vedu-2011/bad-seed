@@ -22,6 +22,8 @@ const LABEL_NO_COLON = /^[^\p{L}\p{N}]*(?:botanical|botanic|scientific|latin) na
 const LABEL_LATER = /^[A-Z][\w ]{0,24}:[^.]*\s(?:Botanical|Scientific|Latin) [Nn]ame\s*:\s*(.*)$/;
 /** A label with no colon counts only when it is the whole line, as in a table. */
 const BARE_LABEL = /^[^\p{L}\p{N}]*(?:plant )?(?:botanical|botanic|scientific|latin)(?:\s*(?:[/&-]|or|and)?\s*(?:botanical|botanic|scientific|latin))* names?(?:\s*\([^)]{0,20}\)|\s*\?)?$/iu;
+/** A label in other words, or further along its line: "Quick Facts Botanical Name:", "Common Name (Botanical Name):", "Genus/Species:", "Plant Name =". Counts only when a Latin name of a plant follows, and only to say "Can't tell". */
+const LOOSE_LABEL = /(?:\b(?:botanical|botanic|bot\.?|scientific|sci\.?|latin|binomial|taxonomic)(?: names?)?(?: (?:of|for) (?:the |this )?[a-z]+)?|^[^:=]{1,40}?)[^\p{L}\p{N}:=]{0,4}\s*[:=]\s*(.*)$/iu;
 const NEXT_LABEL = /\s+(?:[A-Z][\w-]*\s+){0,2}[A-Z][\w-]*\s*:.*$/;
 const NAME_CLASS = /(?:botanical|scientific|latin)(?:[-_ ]?name)?(?:$|[-_ ])/i;
 const PRODUCT_LINK = /\/(?:products?|items?|p|plants?|shop|catalog)\//i;
@@ -33,7 +35,7 @@ const OTHER_ROLES = /^(?:navigation|banner|contentinfo|dialog|menu|menubar|searc
 const OTHER_CLASS = /(?:^|[-_\s])(?:reviews?|testimonials?|comments?|related|recommend\w*|similar|upsells?|cross-?sells?|also|recent\w*|blogs?|articles?|posts?|menus?|nav\w*|footer|header|(?:mini-?)?(?:cart|bag|basket)|quick-?(?:view|shop|buy|add)|wish-?list|drawer|modal|popup|questions?|faqs?|companions?|collections?|carousel|bundles?)(?:$|[-_\s])/i;
 /** A box that may hold another product, or this one. A name in it can make the answer "Can't tell", but never fills a title in. */
 const APART_CLASS = /(?:^|[-_\s])(?:cards?|sliders?|slides?|swiper\w*|tiles?|grid-?items?|suggest\w*|like|likes|love|enjoy|seen|viewed|visited|ugc|photos?|customers?|shoppers|community|compar\w*|alternatives?|swaps?|rootstocks?|parents?|promo\w*|ads?|advert\w*|sponsored|featured|trending|sellers|deals?|offers?|pairs?|pairings?)(?:$|[-_\s])/i;
-const OTHER_THING_TYPE = /\/(?:Review|Product|Article|BlogPosting|Question|Comment)\b/i;
+const OTHER_THING_TYPE = /\/(?:Review|Product|Article|BlogPosting|Question|Comment)\b/i, SPEECH_TYPE = /\/(?:Review|Question|Comment)\b/i;
 const OTHER_HEADING = /also (?:like|bought|viewed|love)|(?:might|may|you'?ll|you will) (?:like|love)|\bgoes? \w+ with|works? well with|complete (?:the|your)|\bother \w+|people (?:say|love)|shoppers|bought\b|instead\b|more (?!info|detail|about)\w+|related|recommend|similar|recent|bought together|pairs? (?:\w+ )?with|companion|compare|reviews?\b|customers?\b|comments?\b|questions?\b|blog|article|read more|learn more|(?<!\b(?:planting|planter'?s|care|growing|growers?'?|size|sizing) )guide\b|more (?:from|plants)|featured|arrivals|best ?sellers|trending|popular/i;
 /** A heading that can stand over this product's own facts too: "Why you'll love it", "Learn more", "Plant guide". What is under it is read, but only to say "Can't tell". */
 const SOFT_HEADING = /\b(?:why|reasons?)\b.*\blove\b|you'?ll love (?:it|this)\b|^(?:read|learn|see|know) more\b|\bmore (?:info\w*|details?|about)\b|\bguide\b|\bso popular\b|\bdetails$|makes (?:it|this)\b/i;
@@ -123,8 +125,8 @@ export function unseen(at: PageNode): boolean {
   return !pictures && Math.abs(text[0] - behind[0]) + Math.abs(text[1] - behind[1]) + Math.abs(text[2] - behind[2]) < MIN_CONTRAST;
 }
 
-/** `broken`: a link or a picture of another product stands before it or in it. `level`: the size of the heading the line is in, or 0. `at`: where its last words stand. `apart`: it is in a box that may be about another product. */
-interface Line { text: string; other: boolean; named: boolean; linked: boolean; level: number; at: PageNode | null; apart: boolean; before: boolean; broken: boolean }
+/** `broken`: a link or a picture of another product stands before it or in it. `level`: the size of the heading the line is in, or 0. `at`: where its last words stand. `apart`: it is in a box that may be about another product. `guess`: only a class, a heading or a line of text says it is about something else, so a labelled name in it can still make the answer "Can't tell". */
+interface Line { text: string; other: boolean; guess: boolean; named: boolean; linked: boolean; level: number; at: PageNode | null; apart: boolean; before: boolean; broken: boolean }
 
 const MAX_HEADINGS = 20, MAX_HEADING = 2000;
 /** What an element says, without the parts a shopper can't see, and with a space where a line breaks. */
@@ -199,6 +201,7 @@ function showsOther(n: PageNode, title: string, index: NameIndex): boolean {
   return !own.length || !own.every((w) => has.includes(w));
 }
 
+const holds = (n: PageNode, tags: RegExp, depth = 0): boolean => { if (depth < MAX_DEPTH) for (let i = 0; i < n.childNodes.length; i++) if (tags.test(tagOf(n.childNodes[i])) || holds(n.childNodes[i], tags, depth + 1)) return true; return false; };
 /** The page's lines around its title. `before`: it stands above the title. `other` is true for a line in a part about something else. */
 function linesAfterTitle(root: PageNode, heading: PageNode | null, index: NameIndex): Line[] {
   if (!heading) return [];
@@ -212,14 +215,14 @@ function linesAfterTitle(root: PageNode, heading: PageNode | null, index: NameIn
   if (!find(root, 0)) return [];
 
   const lines: Line[] = [], titleText = squash(textOf(heading)), closedPanels = panelsOf(root);
-  const blank = (): Line => ({ text: "", other: false, named: false, linked: false, level: 0, at: null, apart: false, before: !started, broken: false });
-  let started = false, otherLevel = 0, broken = false, line = blank();
+  const blank = (): Line => ({ text: "", other: false, guess: true, named: false, linked: false, level: 0, at: null, apart: false, before: !started, broken: false });
+  let started = false, otherLevel = 0, cards = false, broken = false, line = blank();
   const end = () => {
     const text = squash(line.text);
-    if (text && !started) { if (BARE_LABEL.test(text) || LABEL.test(text) || LABEL_NO_COLON.test(text) || BARE_LABEL.test(lines.at(-1)?.text ?? "")) lines.push({ ...line, text: text.slice(0, MAX_LINE), before: true }); }
+    if (text && !started) { if (BARE_LABEL.test(text) || LABEL.test(text) || LABEL_NO_COLON.test(text) || BARE_LABEL.test(lines.at(-1)?.text ?? "") || (!line.linked && LOOSE_LABEL.test(text) && LATIN_IN.test(text)) || (!line.linked && text.length <= MAX_VALUE && namedPlant(unbracket(text), index))) lines.push({ ...line, text: text.slice(0, MAX_LINE), before: true }); }
     else if (text) {
-      if (OTHER_LINE.test(text) && text.length < SHORT_LINE) otherLevel ||= 2;
-      lines.push({ ...line, text: text.slice(0, MAX_LINE), other: line.other || otherLevel > 0, broken });
+      if (OTHER_LINE.test(text) && text.length < SHORT_LINE && !otherLevel) { otherLevel = 2; cards = false; }
+      lines.push({ ...line, text: text.slice(0, MAX_LINE), other: line.other || otherLevel > 0, guess: line.guess && !(otherLevel > 0 && cards), broken });
       broken = false;
     }
     line = blank();
@@ -236,16 +239,25 @@ function linesAfterTitle(root: PageNode, heading: PageNode | null, index: NameIn
     if (depth < MAX_DEPTH) for (let i = 0; i < n.childNodes.length && found.size < 2; i++) productLinks(n.childNodes[i], found, depth + 1);
     return found;
   };
+  /** Another product's card: a link to a product with a picture or a heading in it, or in a heading. */
+  const isCard = (n: PageNode, inHeading = false, depth = 0): boolean => {
+    const link = tagOf(n) === "A" && PRODUCT_LINK.test(attr(n, "href")), head = inHeading || /^H[1-6]$/.test(tagOf(n));
+    if (link && (head || holds(n, /^(?:IMG|PICTURE|H[1-6])$/))) return true;
+    if (depth < MAX_DEPTH) for (let i = 0; i < n.childNodes.length; i++) if (isCard(n.childNodes[i], head, depth + 1)) return true;
+    return false;
+  };
   const aboutOther = (n: PageNode): boolean => OTHER_TAGS.has(tagOf(n)) || OTHER_ROLES.test(attr(n, "role")) || OTHER_CLASS.test(words(n))
     || OTHER_THING_TYPE.test(attr(n, "itemtype")) || /review/i.test(attr(n, "itemprop"));
-  const walk = (n: PageNode, other: boolean, named: boolean, linked: boolean, inHeading: number, inTab: boolean, apart: boolean, depth: number) => {
+  /** More than a guess: the site's menu, someone's own words about a product, or cards of other products. */
+  const surely = (n: PageNode): boolean => /^(?:NAV|FOOTER|DIALOG)$/.test(tagOf(n)) || OTHER_ROLES.test(attr(n, "role")) || SPEECH_TYPE.test(attr(n, "itemtype")) || /review/i.test(attr(n, "itemprop")) || isCard(n);
+  const walk = (n: PageNode, other: boolean, sure: boolean, named: boolean, linked: boolean, inHeading: number, inTab: boolean, apart: boolean, depth: number) => {
     for (let i = 0; i < n.childNodes.length && lines.length < MAX_LINES; i++) {
       const c = n.childNodes[i], tag = tagOf(c);
       if (c.nodeType === 3) {
         const text = c.textContent ?? "";
         for (const [k, piece] of (keepsLines(n, text) ? text.split(/\r?\n/) : [text]).entries()) {
           if (k) end();
-          if (piece.trim()) line = { before: !started, text: `${line.text} ${piece}`, other: line.other || other, named: line.named || named, linked: line.linked || linked, level: line.level || inHeading, at: n, apart: line.apart || apart, broken: false };
+          if (piece.trim()) line = { before: !started, text: `${line.text} ${piece}`, other: line.other || other, guess: line.guess && !sure, named: line.named || named, linked: line.linked || linked, level: line.level || inHeading, at: n, apart: line.apart || apart, broken: false };
         }
         continue;
       }
@@ -254,24 +266,26 @@ function linesAfterTitle(root: PageNode, heading: PageNode | null, index: NameIn
       const isHidden = !inTab && hidden(c), closed = isHidden && !opens(c) && (TOGGLES.test(words(c)) || closedPanels.has(attr(c, "id")));
       const tab = inTab || closed || opens(c);
       if (!title && !tab && isHidden) continue;
-      if (c === heading) { end(); started = true; otherLevel = 0; continue; } // the title itself is read elsewhere
+      if (c === heading) { end(); started = true; otherLevel = 0; cards = false; continue; } // the title itself is read elsewhere
       const inline = INLINE.has(tag) && !ownLine(c);
       if (!inline) end();
       if (started && !broken && !title && !other && otherLevel === 0 && !aboutOther(c)) broken = leadsAway(c) || showsOther(c, titleText, index);
+      if (otherLevel && !cards && tag === "A" && isCard(c, inHeading > 0)) cards = true;
       const level = /^H[1-6]$/.test(tag) ? Number(tag[1]) : 0;
       if (level && started) {
         // "You may also like" covers everything under it, up to a heading as big as itself. A second h1 is another page's title.
         const says = squash(c.textContent ?? ""), soft = SOFT_HEADING.test(says);
-        if (!soft && ((level === 1 && !DETAILS.test(says)) || OTHER_HEADING.test(says))) otherLevel = otherLevel ? Math.min(otherLevel, level) : level;
+        if (!soft && ((level === 1 && !DETAILS.test(says)) || OTHER_HEADING.test(says))) { if (!otherLevel) cards = false; otherLevel = otherLevel ? Math.min(otherLevel, level) : level; }
         else if (otherLevel && level <= otherLevel) otherLevel = 0;
       }
       // A part outside the title's own boxes that links to a product is a list of other products.
       const links = holdsTitle.has(n) && !title && started ? productLinks(c).size : 0, outside = links > 1 || (links === 1 && linksOther(c));
-      walk(c, other || (!title && (aboutOther(c) || outside)), named || NAME_CLASS.test(`${attr(c, "class")} ${attr(c, "itemprop")}`), linked || tag === "A", level || inHeading, tab, apart || closed || links === 1 || (!title && ((tag === "ASIDE" && !tab) || APART_CLASS.test(words(c)))), depth + 1);
+      const elsewhere = !title && (aboutOther(c) || outside);
+      walk(c, other || elsewhere, sure || (elsewhere && surely(c)), named || NAME_CLASS.test(`${attr(c, "class")} ${attr(c, "itemprop")}`), linked || tag === "A", level || inHeading, tab, apart || closed || links === 1 || (!title && ((tag === "ASIDE" && !tab) || APART_CLASS.test(words(c)))), depth + 1);
       if (!inline) end();
     }
   };
-  walk(root, false, false, false, 0, false, false, 0);
+  walk(root, false, false, false, false, 0, false, false, 0);
   end();
   return lines;
 }
@@ -295,7 +309,7 @@ export interface Printed { name: string; own: boolean }
 
 /** Every botanical name printed for the plant on sale: a "Botanical Name:" line, a part of the page marked as one, or a line of its own right under the title. */
 export function printedNames(root: PageNode, index: NameIndex): Printed[] {
-  const lines = linesAfterTitle(root, headings(root, index).title, index), found: Printed[] = [], plants = new Set<string>();
+  const lines = linesAfterTitle(root, headings(root, index).title, index), found: Printed[] = [], plants = new Set<string>(), above = new Set<string>(); // `above`: printed only over the title
   const told: Set<string>[] = []; // the plants each line of the product's own part names
   let carts = 0, price = -1;
   // The product's own part starts at the title. It stops at a heading, a link or a plant's name, because another product may start there,
@@ -309,16 +323,26 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
   const take = (raw: string, { at, apart, before, broken }: Line, lead = ""): void => {
     const name = latin(raw), old = found.find((f) => f.name === name), symbol = name === null ? null : matchName(tidyName(name), index, { suggest: false }).usda_symbol;
     const mine = own && !before && !apart && !broken && (!lead || isFact(lead)) && name !== null && !old?.own && told.every((t) => symbol !== null && t.has(symbol)) && !(at && unseen(at));
+    if (!before) above.delete(name ?? "");
+    else if (name && !old) above.add(name);
     if (old) old.own ||= mine;
     // Past the limit only a plant not seen yet counts, so forty varieties of one plant can't hide a second plant.
     else if (name && (found.length < MAX_NAMES || !plants.has(binomial(name)))) { found.push({ name, own: mine }); plants.add(binomial(name)); }
   };
-  const start = lines.findIndex((l) => !l.before);
+  /** The Latin names in what a label says: the value itself, or the one in it: "Norway Maple (Acer platanoides)". */
+  const latinIn = (said: string): string | undefined => [said, ...(said.match(LATIN_ALL) ?? [])].map((t) => unbracket(t.trim())).find((t) => namedPlant(t, index));
+  /** A labelled name in a place that may not be about this plant. It can only make the answer "Can't tell". */
+  const doubtful = (i: number): void => {
+    const { text } = lines[i], said = BARE_LABEL.test(text) ? lines[i + 1]?.text : (LABEL.exec(text) ?? SPECIES.exec(text) ?? LABEL_NO_COLON.exec(text) ?? (NAMING.test(text) ? LOOSE_LABEL.exec(text) : null))?.[1], name = said && latinIn(said);
+    if (name) take(name, { ...lines[i], apart: true });
+  };
+  const start = lines.findIndex((l) => !l.before), unsure: number[] = [];
   for (const [i, line] of lines.entries()) {
     const { text, other, named, linked, level, before } = line;
     if (line.broken) stop(1);
     if (other && level && OTHER_HEADING.test(text)) stop(level - 1); // "Details" under "Related" may be about the related plant
-    if (i === value || other) continue; // the value of the label above it, or another product's part
+    if (i === value) continue; // the value of the label above it
+    if (other) { if (line.guess) unsure.push(i); continue; } // another product's part, or what looks like one
     if (found.length >= MAX_NAMES && plants.size > 1) break; // "several plants" already
     if (own && i - since > OWN_LINES) stop(2);
     const bare = BARE_LABEL.test(text), plain = LABEL_NO_COLON.exec(text), follows = plain && namedPlant(plain[1], index) ? plain : null, kind = SPECIES.exec(text), species = kind && namedPlant(kind[1], index) ? kind : null, label = bare ? null : LABEL.exec(text) ?? LABEL_LATER.exec(text) ?? follows ?? species, said = bare ? "" : label?.[1];
@@ -336,11 +360,15 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
       }
       continue;
     }
-    if (before) continue;
-    if (!linked && (named || i - start < NEAR_TITLE) && text.length <= MAX_VALUE) {
-      const name = latinCase(unbracket(text), index);
-      if (namedPlant(name, index)) { take(name, line); continue; }
+    const loose = LOOSE_LABEL.exec(text), value2 = loose && !NOT_THIS.test(text.slice(0, text.length - loose[1].length)) ? latinIn(loose[1]) : undefined;
+    if (value2) { take(value2, { ...line, apart: true }); continue; }
+    if (!linked && text.length <= MAX_VALUE) {
+      const name = latinCase(unbracket(text), index), near = before || named || i - start < NEAR_TITLE;
+      if (namedPlant(name, index) && (near || name.length === unbracket(text).length)) { take(name, near ? line : { ...line, apart: true }); if (near) continue; }
+      // "Acer platanoides - Norway Maple" right under the title.
+      else if (near) for (const part of text.split(/\s[-–—|]\s|[()]/).slice(0, 4)) if (LATIN.test(part.trim()) && namedPlant(part.trim(), index)) take(part.trim(), { ...line, apart: true });
     }
+    if (before) continue;
     if (level) {
       const title = text.replace(/[:\s]+$/, "");
       if (!DETAILS.test(title)) stop(BETWEEN.test(title) ? level : level - 1);
@@ -359,10 +387,14 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
     else if (!service && ((linked && text.length < SHORT_LINE) || !staysOwn(text) || (text.length < SHORT_LINE && namesAPlant(text, index)))) stop(2);
     else told.push(...names);
   }
+  // With a name printed in the product's own part, one in a menu over the title or in a card is another product's.
+  if (found.some((f) => f.own)) return found.filter((f) => !above.has(f.name));
+  unsure.forEach(doubtful);
   return found;
 }
 /** The plant a text starts with when it is a Latin name. */
 const namedPlant = (text: string, index: NameIndex): Taxon | null => usdaPlant(tidyName(latinCase(text, index)).split(new RegExp(QUOTE))[0], index);
+const LATIN_ALL = /[A-Z][a-z-]+ (?:[x×] ?)?[a-z-]{3,}(?: (?:var|subsp|ssp)\.? [a-z-]+)?/g, LATIN_IN = new RegExp(LATIN_ALL.source), NAMING = /botanic|scientific|latin|binomial|taxonomic|species|\b(?:bot|sci)\.? name/i;
 const MAX_COLUMNS = 8, MAX_NAME_WORDS = 4;
 /** Every plant a line names with a whole name of two words or more, longest names first. Each entry holds the plants that one name can mean. */
 function plantsNamed(text: string, index: NameIndex): Set<string>[] {

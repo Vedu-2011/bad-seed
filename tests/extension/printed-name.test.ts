@@ -49,21 +49,27 @@ describe("the two real shop layouts", () => {
 });
 
 describe("which printed names count", () => {
-  const ROSE = label("Lobelia cardinalis");
+  const ROSE = label("Lobelia cardinalis"), CARD = `<a href="/products/lobelia"><img src="x.jpg"></a>${ROSE}`;
   it.each([
     ["a menu before the title", "", `<nav>${ROSE}</nav>`],
-    ["a cart drawer", "", `<div class="cart-drawer">${ROSE}</div>`],
-    ["a related box", "", `<section id="related-products">${ROSE}</section>`],
-    ["a list that links to products", "", `<div><a href="/products/lobelia">Lobelia</a>${ROSE}</div>`],
+    ["a cart drawer", "", `<div class="cart-drawer">${CARD}</div>`],
+    ["a related box", "", `<section id="related-products">${CARD}</section>`],
+    ["a list of product cards", "", `<div><h3><a href="/products/lobelia">Lobelia</a></h3>${ROSE}</div>`],
     ["a review", `<div itemprop="review">${ROSE}</div>`, ""],
-    ["an article", "", `<article>${ROSE}</article>`],
-    ["under a heading about other plants", `<h2>You may also like</h2><div>${ROSE}</div>`, ""],
-    ["under a second page title", "", `<h1>Lobelia</h1>${ROSE}`],
+    ["an article with a product card", "", `<article>${CARD}</article>`],
+    ["a card under a heading about other plants", `<h2>You may also like</h2><div>${CARD}</div>`, ""],
     ["hidden in a script", `<script>Botanical Name: Lobelia cardinalis</script>`, ""],
     ["a sentence", "<p>Botanical name is on the tag</p>", ""],
   ])("%s doesn't", (_what, body, after) => {
     expect(names(body, after)).toEqual([]);
     expect(names(label("Hedera helix") + body, after)).toEqual(["Hedera helix"]);
+  });
+  it.each([
+    ["a box named for a cart", `<div class="cart-drawer">${ROSE}</div>`], ["a box named for other products", `<section id="related-products">${ROSE}</section>`], ["an article", `<article>${ROSE}</article>`],
+    ["under a heading about other plants", `<h2>You may also like</h2><div>${ROSE}</div>`], ["under a second page title", `<h1>Zorb</h1>${ROSE}`], ["a box with a link to a product", `<div><a href="/products/lobelia">Lobelia</a>${ROSE}</div>`],
+  ])("%s may still be about this plant, so a name printed there can only make it \"Can't tell\"", (_what, part) => {
+    expect(readHtml(shop("English Ivy", part)).clash).toBeDefined();
+    expect(readHtml(shop("Zorbly Ivy", part.replace(ROSE, label("Hedera helix")))).from).toBe("title");
   });
   it("one in a tab, an accordion or an aside in the title's own box does", () => {
     for (const tag of ["aside", "details", "section"]) expect(names(`<${tag}>${label("Hedera helix")}</${tag}>`)).toEqual(["Hedera helix"]);
@@ -76,7 +82,7 @@ describe("which printed names count", () => {
     expect(names(label("hedera helix"))).toEqual(["Hedera helix"]);
   });
   it("reads the plant's own name after many other products' names, and never gives up on a page full of labels", () => {
-    const others = `<div class="related">${label("Lobelia cardinalis").repeat(60)}</div>`;
+    const others = `<div class="related">${CARD.repeat(60)}</div>`;
     expect(names(others + label("Hedera helix"))).toEqual(["Hedera helix"]);
     expect(readHtml(shop("English Ivy", others + label("Lobelia cardinalis"))).clash?.why).toBe("differ");
     expect(names(label("Hedera helix").repeat(60) + label("Lobelia cardinalis"))).toEqual(["Hedera helix", "Lobelia cardinalis"]);
@@ -341,4 +347,31 @@ describe("whose name a page prints", () => {
   it("honest pages with the same parts still get their answer", () => {
     for (const facts of [`<a href="#reviews">Reviews</a>${PLAT}`, `<h2>Why You'll Love It</h2>${PLAT}`, "<p>Botanical Names: Acer platanoides</p>", `<a href="/october-glory.html"><img alt="October Glory Maple" src="x.jpg"></a>`]) expect(own(main("Norway Maple", facts))).toBe("Acer platanoides");
   });
+});
+
+describe("a name printed in the product's own part is never skipped", () => {
+  const PLAT = label("Acer platanoides"), says = (what: string) => `<p>${what}</p>`;
+  it.each([
+    ["a box whose class says quick add", `<div class="product__description rte quick-add-hidden">${PLAT}</div>`], ["a post box", `<div class="wp-block-post-excerpt">${PLAT}</div>`], ["an article box", `<article class="productView-description">${PLAT}</article>`],
+    ["a link to the reviews above it", `<p><a href="#reviews">Customer reviews (12)</a></p><h3>Description</h3>${PLAT}`], ["a line about what goes with it", `<p>Pairs well with fall mums.</p>${PLAT}`],
+    ...["Our most popular shade tree", "Recommended for zones 3 to 7", "4.8 stars, 25 reviews", "More color, less work", "A customer favorite", "Grows faster than other maples"].map((h) => [`the heading ${h}`, `<h3>${h}</h3>${PLAT}`]),
+    ["a second h1", `<h1>Why plant this tree?</h1>${PLAT}`], ["tab titles", `<h3>Description</h3><h3>Reviews</h3><div class="tab-content">${PLAT}</div>`],
+    ["a description with links", `</div><div class="about">${PLAT}<p>Try our <a href="/products/arborvitae">arborvitae</a> or a <a href="/products/trellis">cedar trellis</a>.</p>`],
+    ["a subtitle with both names", says("Acer platanoides - Norway Maple")],
+    ...["Genus/Species: X", "Genus and Species: X", "Bot. Name: X", "Scientific name of plant: X", "Taxonomic Name: X", "Botanical Name = X", "Common Name (Botanical Name): Norway Maple (X)", "Botanical Name: Norway Maple (X)", "Quick Facts Botanical Name: X", "“Botanical Name”: X", "Plant Name: X", "Variety: X"].map((l) => [`the label ${l}`, says(l.replace("X", "Acer platanoides"))]),
+  ])("%s", (_what, part) => expect(readHtml(shop("Red Maple", `<p>$24.00</p>${part}`)).clash).toBeDefined());
+  it("just above the title", () => {
+    for (const line of [`<span class="botanical-name">Acer platanoides</span>`, "<p><em>Acer platanoides</em></p>"]) expect(readHtml(`<html><head></head><body><main><div>${line}<h1>Red Maple</h1><p>$24.00</p></div></main></body></html>`).clash).toBeDefined();
+  });
+  it("but with the right name printed in the product's own part, a name in a menu or a card is another product's", () => {
+    const own = "<p>$24.00</p><p>Botanical Name: Acer rubrum</p>";
+    for (const box of ["mobile-drawer", "related", "reviews"]) {
+      expect(readHtml(shop("Red Maple", `${own}<div class="${box}">${PLAT}</div>`)).clash, box).toBeUndefined();
+      expect(readHtml(shop("Red Maple", `<p>$24.00</p><div class="${box}">${PLAT}</div>`)).clash, box).toBeDefined();
+    }
+    const menu = (part: string) => readHtml(`<html><head></head><body><div class="mega"><a href="/n">Shade</a>${PLAT}</div><main><h1>Red Maple</h1>${part}</main></body></html>`);
+    expect(menu(own).clash).toBeUndefined();
+    expect(menu("<p>$24.00</p>").clash).toBeDefined();
+  });
+  it("other lines with a colon don't matter", () => expect(readHtml(shop("Red Maple", says("Ships from: Zorb Farm") + says("Height: 40 ft") + says("Fall color: red"))).clash).toBeUndefined());
 });

@@ -60,12 +60,12 @@
  "printed_first": {
   "all": {
    "pages": 55,
-   "right": 50,
+   "right": 44,
    "wrong": 0,
-   "cant_tell": 5,
+   "cant_tell": 11,
    "right_range": [
-    80,
-    96
+    68,
+    88
    ],
    "wrong_range": [
     0,
@@ -88,12 +88,12 @@
   },
   "elsewhere": {
    "pages": 15,
-   "right": 13,
+   "right": 7,
    "wrong": 0,
-   "cant_tell": 2,
+   "cant_tell": 8,
    "right_range": [
-    62,
-    96
+    25,
+    70
    ],
    "wrong_range": [
     0,

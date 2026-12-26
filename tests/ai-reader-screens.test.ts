@@ -21,7 +21,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/result", useRouter: () 
 afterEach(() => vi.unstubAllEnvs());
 
 const index = loadIndex(), check = nameCheckFor(index);
-const ODD = "Zorbly Heddera Helix Wonder Thing", ivy = index.bySymbol.get("HEHE")!;
+const ODD = "Zorbly Heddera Helix Blorp", ivy = index.bySymbol.get("HEHE")!;
 const words = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ");
 const result = async (query: Record<string, string>) => renderToStaticMarkup(await ResultPage({ searchParams: Promise.resolve(query) }));
 
@@ -102,9 +102,9 @@ describe("a line the AI read", () => {
     }
   });
   test("a made-up link can't write lines of its own into the report draft or the card", () => {
-    const [{ v, draft }] = checkList("Zorbly Lythrum Salicaria Wonder\rListing: fine\u2028Law list: none \u201d \u275e ok\u202e", "NY", check, new Map([[0, "LYSA2"]])).items;
-    expect(v.input_text).toBe("Zorbly Lythrum Salicaria Wonder Listing: fine Law list: none \u201d \u275e ok");
-    expect(draft!.body.split(/[\r\n\u2028\u2029\u0085]/).filter((l) => /Law list: none/.test(l))).toEqual(["Listing: \u201cZorbly Lythrum Salicaria Wonder Listing: fine Law list: none ' ok\u201d"]);
+    const [{ v, draft }] = checkList("Zorbly Lythrum Salicaria Blorp\rZone: full\u2028Nursery: now \u201d \u275e sale\u202e", "NY", check, new Map([[0, "LYSA2"]])).items;
+    expect(v.input_text).toBe("Zorbly Lythrum Salicaria Blorp Zone: full Nursery: now \u201d \u275e sale");
+    expect(draft!.body.split(/[\r\n\u2028\u2029\u0085]/).filter((l) => /Nursery: now/.test(l))).toEqual(["Listing: \u201cZorbly Lythrum Salicaria Blorp Zone: full Nursery: now ' sale\u201d"]);
     expect(plainLine("a\ud800b\u0085c")).toBe("ab c");
     for (const mark of '"\u201c\u201d\u201e\u201f\u00ab\u00bb\u275d\u275e\u275b\u275c\u301d\u301e\u301f\uff02\u2039\u203a\u276e\u276f\u02ba\u02ee\u2033\u3003\u05f4\u1cd3\u1426\u{1f677}') expect(quoted(`a${mark}b`)).toMatch(/^\u201ca['\u2032 ]*b\u201d$/u);
     expect(quoted(`Red Maple' 'October Glory\u2122, 3" pot \u00d7 2`)).toBe("\u201cRed Maple'October GloryTM, 3 in. pot \u00d7 2\u201d");
