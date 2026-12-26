@@ -47,7 +47,7 @@ export default async function Plant({ params }: { params: Promise<{ symbol: stri
       <p>Lists that name a whole group, like a genus, show on your check, not here.</p>
       <ul className={`${s.rows} ${s.onField}`}>{entries.map((e, i) => {
         const p = calIpcFor(e);
-        return <EntryRow e={e} key={i}>{p && <CalIpcNote p={p} adviceOnly={isAdviceOnly(taxon, loadBundle(), loadIndex())} relatives={listedRelatives(taxon, loadBundle())} />}</EntryRow>;
+        return <EntryRow e={e} key={i}>{p && <CalIpcNote p={p} adviceOnly={isAdviceOnly(taxon, p.name, loadBundle(), loadIndex())} relatives={listedRelatives(taxon, loadBundle())} />}</EntryRow>;
       })}</ul>
       <p><a className={s.tap} href="/#my-list">Check a list</a></p>
     </>

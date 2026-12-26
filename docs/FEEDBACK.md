@@ -36,8 +36,8 @@ Nobody here endorses Bad Seed.
   California answer, and a test now fails if one goes missing (`tests/calipc.test.ts`). Typing five of the names the way
   Cal-IPC prints them gave "Can't tell". They work now.
 - What changed: the plant page of each of the 225 now shows Cal-IPC's rating, what its assessment found about those traits,
-  and what it marked unknown. 151 of them are on no California or federal law list, and those say "Invasive in wild areas, not
-  a sales ban."
+  and what it marked unknown. 150 of them are on no California or federal law list, and those say "Invasive in wild areas, not
+  a sales ban in California."
 - Not built: most of the nursery questions, such as how widely a plant is sold or whether it survives without watering. I
   don't have that data.
 
