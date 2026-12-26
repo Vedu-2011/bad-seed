@@ -55,7 +55,7 @@ describe("the second shop check stays beside the first one", () => {
     expect(second).toBeGreaterThan(first);
   });
   it("neither page adds the two checks together", () => {
-    for (const page of [audit, method]) expect(words(page)).not.toMatch(/\b17 of 266\b/);
+    for (const page of [audit, method]) expect(words(page)).not.toMatch(/\b266\b/); // 74 + 192, however it is worded
   });
   it("/audit dates the second check only", () => {
     expect(audit.split(ADDED)).toHaveLength(2);

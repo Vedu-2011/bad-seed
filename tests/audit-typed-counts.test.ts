@@ -17,6 +17,7 @@ const bansSale = (name: string, state: string) => {
 };
 
 describe("the counts typed by hand on /audit", () => {
+  // That these pages leave Utah open is only written down in SHOP-RESULT.md. This counts the pages and checks Utah's ban; it does not read the pages again.
   it("the Scotch broom pages: counted from the listing table, all of them already finds, Utah not in the count", () => {
     const rows = read("docs/impact/audit-listings.csv").trim().split("\n").slice(1).map((l) => l.split(","));
     const broom = rows.filter((r) => r[2] === "Cytisus scoparius"), finds = rows.filter((r) => r[3] === "open_sale_ban_in_force");
