@@ -309,3 +309,36 @@ describe("the card when the page and the title don't agree", () => {
     expect(text).toContain("This page names more than one plant: Hedera helix; Lobelia cardinalis.");
   });
 });
+
+describe("whose name a page prints", () => {
+  const page = (body: string, head = "") => readHtml(`<html><head>${head}</head><body>${body}</body></html>`);
+  const main = (title: string, body: string) => page(`<main><h1>${title}</h1><p>$40</p><button>Add to cart</button>${body}</main>`);
+  const own = (r: ReturnType<typeof readHtml>) => r.clash ? "clash" : { ACRU: "Acer rubrum", ACPL: "Acer platanoides" }[matchName(r.name, index).usda_symbol ?? ""] ?? "other";
+  const og = (t: string) => `<meta property="og:title" content="${t}">`, data = (t: string) => `<script type="application/ld+json">${JSON.stringify({ "@type": "Product", name: t })}</script>`;
+  const PLAT = label("Acer platanoides"), RUB = label("Acer rubrum");
+  it.each([
+    ["a picture link to another page", `<div class="item"><a href="/october-glory.html"><img alt="October Glory Maple" src="x.jpg"></a><p>$35</p>${RUB}</div>`],
+    ["a second price", `<div class="item"><p>$35</p>${RUB}</div>`],
+    ["a picture of another plant", `<div class="item"><img alt="October Glory Maple" src="x.jpg">${RUB}</div>`],
+  ])("a label after %s isn't this product's", (_what, card) => expect(own(main("Crimson King Maple", card))).not.toBe("Acer rubrum"));
+  it("a shop's name in a heading isn't the product", () => {
+    expect(own(page(`<header><h1>Red Maple Nursery</h1></header><main><h1>Crimson King</h1><p>$40</p></main>`, og("Crimson King") + data("Crimson King")))).not.toBe("Acer rubrum");
+    expect(own(page(`<header><h1>Red Maple Nursery</h1></header><main><h2>Norway Maple</h2><p>$40</p></main>`))).not.toBe("Acer rubrum");
+    expect(page(`<h1>Red Maple Nursery</h1><p>$40</p>`).clash).toEqual({ why: "shop", plants: [] });
+  });
+  it("page data about another plant doesn't beat a heading I can't read", () => {
+    expect(own(page(`<main><h1>Crimson King</h1><p>$40</p></main>`, og("Crimson King | Green Acres Nursery") + data("Red Maple")))).not.toBe("Acer rubrum");
+    expect(own(page(`<main><h1>Crimson King</h1><p>$40</p></main>`, og("Red Maple") + data("Red Maple")))).not.toBe("Acer rubrum");
+    expect(own(page(`<main><h1>Autumn Blaze</h1><p>$40</p></main>`, og("Norway Maple")))).not.toBe("Acer platanoides");
+  });
+  it.each([
+    ["under a Reviews link", `<a href="#reviews">Reviews</a>${PLAT}`], ["under a rating", `<p>Reviews: 4.8 out of 5</p>${PLAT}`],
+    ["under Why You'll Love It", `<h2>Why You'll Love It</h2>${PLAT}`], ["under Learn More", `<h2>Learn More</h2>${PLAT}`], ["under Plant Guide", `<h2>Plant Guide</h2>${PLAT}`],
+    ["in a closed panel a button opens", `<button aria-controls="facts">Facts</button><div id="facts" style="display:none">${PLAT}</div>`],
+    ["as Botanical Names", "<p>Botanical Names: Acer platanoides</p>"], ["as Botanical/Latin Name", "<p>Botanical/Latin Name: Acer platanoides</p>"], ["as Plant Botanical Name", "<p>Plant Botanical Name: Acer platanoides</p>"], ["as Species", "<p>Species: Acer platanoides</p>"],
+    ["after a star", "<p>\u2605 Botanical Name: Acer platanoides</p>"], ["in brackets", "<p>Botanical Name: (Acer platanoides)</p>"], ["in kept lines", "<pre>Zone: 4\nBotanical Name: Acer platanoides\nSun: full</pre>"],
+  ])("a label %s that disagrees with the title is noticed", (_where, facts) => expect(own(main("Red Maple", facts))).toBe("clash"));
+  it("honest pages with the same parts still get their answer", () => {
+    for (const facts of [`<a href="#reviews">Reviews</a>${PLAT}`, `<h2>Why You'll Love It</h2>${PLAT}`, "<p>Botanical Names: Acer platanoides</p>", `<a href="/october-glory.html"><img alt="October Glory Maple" src="x.jpg"></a>`]) expect(own(main("Norway Maple", facts))).toBe("Acer platanoides");
+  });
+});

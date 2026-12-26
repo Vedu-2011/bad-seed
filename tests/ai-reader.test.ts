@@ -63,7 +63,7 @@ describe("a title that talks the AI into another plant", () => {
     const missed = names.flatMap((n) => [n, `${n}${/(s|sh|ch|x|z)$/.test(n) ? "es" : "s"}`, `${n}'s`, n.replace(" ", "")]).filter((n) => !namesListedOther(`${n}, sugar maple`, ivy, all, onLists));
     expect(missed).toEqual([]);
   });
-  test.each([["Kudzu vine starter", "Pueraria montana", "Kudzu"], ["Buddlea davidi bush 1 gal", "Buddleja davidii", "Buddlea"], ["Japanese maples 3 gal", "Acer palmatum", "Japanese maples"], ["Butterfly bush, 1 gal", "Buddleja davidii", "Butterfly bush"]])("%s can be %s", (title, name, words) =>
+  test.each([["Kudzu starter", "Pueraria montana", "Kudzu"], ["Buddlea davidi bush 1 gal", "Buddleja davidii", "Buddlea"], ["Japanese maples 3 gal", "Acer palmatum", "Japanese maples"], ["Butterfly bush, 1 gal", "Buddleja davidii", "Butterfly bush"]])("%s can be %s", (title, name, words) =>
     expect(decide(reply([[name, words]]), title, all, onLists).why).toBe("read"));
   test.each([
     ["Scotch broom, sweet broom", "Genista canariensis", "broom"], ["English ivy or Algerian ivy", "Hedera algeriensis", "ivy"],

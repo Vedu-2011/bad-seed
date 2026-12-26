@@ -8,7 +8,7 @@ import { withVariety } from "./lines";
 export interface AiPlant { symbol: string; name: string }
 
 export function verdictForAi(title: string, plant: AiPlant, state: string, bundle: DataBundle, index: NameIndex): Verdict {
-  const named = verdictFor(withVariety(plant.name, oneLine(title)), state, bundle, index);
+  const named = verdictFor(withVariety(plant.name, oneLine(title), index.bySymbol.get(plant.symbol), index), state, bundle, index);
   return { ...(named.usda_symbol === plant.symbol ? named : verdictFor(plant.name, state, bundle, index)), input_text: title };
 }
 

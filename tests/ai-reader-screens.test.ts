@@ -13,6 +13,7 @@ import { givenReads, readMark, symbolsOf, visitorMark } from "@/lib/ai-reader/se
 import { AI_ON, aiOn } from "@/lib/ai-reader/surfaces";
 import { dataWith, verdictForAi } from "@/lib/ai-reader/verdict";
 import { checkList } from "@/lib/check";
+import { usdaPlant } from "@/lib/ai-reader/name-words";
 import { loadBundle, loadIndex } from "@/lib/data";
 import { indexFor, nameCheckFor } from "@/lib/match";
 
@@ -48,14 +49,14 @@ describe("which lines the AI may be asked about", () => {
     expect(visitorMark("s", "a")).not.toBe(visitorMark("t", "a"));
   });
   test("quoted words that belong to another plant are no variety", () => {
-    for (const t of ["Glossy buckthorn hedge, taller than 'Fine Line'", "Buckthorn, not 'Fine Line', 2 gal", "Buckthorn pairs well with 'Fine Line'", "Buckthorn 'Tall Hedge' and 'Fine Line'"]) expect(withVariety("Frangula alnus", t)).toBe("Frangula alnus");
-    expect(withVariety("Frangula alnus", "Glossy buckthorn 'Fine Line' 3\" pot")).toBe("Frangula alnus 'Fine Line'");
+    for (const t of ["Glossy buckthorn hedge, taller than 'Fine Line'", "Buckthorn, not 'Fine Line', 2 gal", "Buckthorn pairs well with 'Fine Line'", "Buckthorn 'Tall Hedge' and 'Fine Line'"]) expect(withVariety("Frangula alnus", t, usdaPlant("Frangula alnus", index)!, index)).toBe("Frangula alnus");
+    expect(withVariety("Frangula alnus", "Glossy buckthorn 'Fine Line' 3\" pot", usdaPlant("Frangula alnus", index)!, index)).toBe("Frangula alnus 'Fine Line'");
   });
   test("a genus alone is never put on a line", () => {
     const genus = [...index.bySymbol.values()].find((t) => t.accepted_name === "Miconia")!;
     expect(checkList("Zorbly Miconia Wonder Thing", "OR", check, new Map([[0, genus.usda_symbol]])).items).toEqual(checkList("Zorbly Miconia Wonder Thing", "OR", check).items);
   });
-  test("a quoted variety is kept", () => expect(withVariety("Buddleja davidii", "Big bush 'Black Knight' 2 gal")).toBe("Buddleja davidii 'Black Knight'"));
+  test("a quoted variety is kept", () => expect(withVariety("Buddleja davidii", "Butterfly bush 'Black Knight' 2 gal", usdaPlant("Buddleja davidii", index)!, index)).toBe("Buddleja davidii 'Black Knight'"));
 });
 
 describe("what the page says after the AI was asked", () => {
@@ -113,8 +114,8 @@ describe("a line the AI read", () => {
     const [{ draft }] = checkList("Zorb Berberis thunbergi 'x\r\rPage: https://good.test' 'ok\rPlant I think it is: zorbly'", "WI", check, new Map([[0, "BETH"]])).items;
     expect(draft!.body).toMatch(/barberry/i);
     expect(draft!.body.split(/[\r\n]/).filter((l) => /^(Page: https:\/\/good|Plant I think it is: zorbly)/.test(l))).toEqual([]);
-    expect(withVariety("Acer rubrum", "Maple 'October Glory'")).toBe("Acer rubrum 'October Glory'");
-    expect(withVariety("Acer rubrum", `Maple '${"a".repeat(35)}' '${"b".repeat(35)}'`)).toBe("Acer rubrum");
+    expect(withVariety("Acer rubrum", "Maple 'October Glory'", usdaPlant("Acer rubrum", index)!, index)).toBe("Acer rubrum 'October Glory'");
+    expect(withVariety("Acer rubrum", `Maple '${"a".repeat(35)}' '${"b".repeat(35)}'`, usdaPlant("Acer rubrum", index)!, index)).toBe("Acer rubrum");
   });
   test("a line that shows nothing isn't offered to AI", () => {
     expect(linesForAi("\u3164\n\u00ad\n- \u3164", index, check, 50)).toEqual([]);

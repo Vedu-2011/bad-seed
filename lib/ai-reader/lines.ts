@@ -6,7 +6,7 @@ import { meansOtherBefore } from "../title";
 import { MAX_AI_LINES, type Reads } from "./reads";
 import { oneLine, tidyTitle, tooLong } from "./ask";
 import { holdsNameOf, namesListedOther, nameWords, plainLetters, readsAsListed, wordsOf, type Listed } from "./name-words";
-import { OTHER_THING, titleAgainst } from "./title-says";
+import { LIST_PARTS, naming, OTHER_THING, titleAgainst } from "./title-says";
 
 export { parseReads, writeReads, type Reads } from "./reads";
 
@@ -38,8 +38,10 @@ export function splitByRead<I extends ListItem>(line: string, items: I[], plant:
   const shown = oneLine(line), open = items.filter((i) => isUnread(i, index)); // checked the way the AI saw it, without hidden marks
   const warns = namesListedOther(shown, plant, index, listed) || open.some((i) => readsAsListed(oneLine(i.text), plant, index, listed));
   if (warns || titleAgainst(shown, plant, index, listed)) return null;
-  const itsName = open.filter((i) => holdsNameOf(oneLine(i.text), plant, index));
+  // On a line of several parts each one has to name the plant by itself. "Crimson King maple" can't borrow the name from "Red maple" next to it.
+  const itsName = open.filter((i) => holdsNameOf(oneLine(i.text), plant, index) && (items.length === 1 || titleAgainst(oneLine(i.text), plant, index, listed) === null));
   if (!itsName.length) return null;
+  if (open.some((i) => !itsName.includes(i) && holdsNameOf(oneLine(i.text), plant, index))) return null; // another kind of the same group on the line
   const unread = open.length < items.length ? itsName : open.filter((i) => itsName.includes(i) || !hasPlantWord(oneLine(i.text), index));
   return { read: items.filter((i) => !unread.includes(i)), unread };
 }
@@ -65,7 +67,17 @@ export const movedReads = (reads: Reads, at: number, extraLines: number): Reads 
   new Map([...reads].flatMap(([l, s]) => (l === at ? [] : [[l > at ? l + extraLines : l, s] as const])));
 
 const MAX_VARIETY = 60, QUOTED = /['‘’"“”][^'‘’"“”]{1,40}['‘’"“”]/;
+const QUOTED_ALL = new RegExp(QUOTED.source, "g");
+const withoutInches = (part: string): string => part.replace(/\d+(?:\.\d+)?\s?["'”’″]/g, " ");
 /** The words in quotes belong to something else: "taller than 'Fine Line'", "not 'Sunshine'". */
 const quotesOther = (title: string): boolean => title.split(QUOTED).slice(0, -1).some((before) => meansOtherBefore(before) || OTHER_THING.test(before));
+/** The part of the title the quoted words stand in, or stand alone in. In another plant's part they are that plant's variety: "Japanese barberry • Weigela 'Aurea'". */
+function quotedByIt(title: string, plant: Taxon | undefined, index: NameIndex): boolean {
+  const parts = title.replace(QUOTED_ALL, (q) => q.replace(/[^\p{L}'‘’"“”\s]/gu, " ")).split(LIST_PARTS), its = parts.filter((p) => QUOTED.test(withoutInches(p)));
+  return parts.length < 2 || its.every((p) => { const rest = withoutInches(p).replace(QUOTED_ALL, " "); return !naming(rest).length || (plant !== undefined && holdsNameOf(rest, plant, index)); });
+}
 /** The plant's name with the variety the shop put in quotes, because some laws leave a variety out. Without it the plain name keeps its law. Longer words in quotes are no variety's name, and they would be repeated in the report. */
-export const withVariety = (name: string, title: string): string => { const variety = quotedOf(title); return variety && variety.length <= MAX_VARIETY && !quotesOther(title) ? `${name} ${variety}` : name; };
+export function withVariety(name: string, title: string, plant: Taxon | undefined, index: NameIndex): string {
+  const variety = quotedOf(title);
+  return variety && variety.length <= MAX_VARIETY && !quotesOther(title) && quotedByIt(title, plant, index) ? `${name} ${variety}` : name;
+}

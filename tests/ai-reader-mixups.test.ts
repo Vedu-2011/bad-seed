@@ -42,3 +42,32 @@ describe("a line with a part the AI didn't speak about", () => {
     expect(split("English ivy, moonglow delight", "Hedera helix") ?? []).toEqual([]);
   });
 });
+
+describe("one word of a title that is another plant's name", () => {
+  test.each([
+    ["Paperbark Maple Tree", "Melaleuca quinquenervia"], ["Tansy Aster", "Tanacetum vulgare"], ["Fennel Leaf Peony", "Foeniculum vulgare"], ["Peppermint Peach Tree", "Mentha x piperita"], ["Snowdrop Tree", "Galanthus nivalis"],
+    ["Cornflower Aster", "Centaurea cyanus"], ["Lacebark Elm", "Hoheria populnea"], ["Lemon Balm", "Citrus x limon"], ["Pineapple Sage", "Ananas comosus"], ["Olive Leaf Holly", "Olea europaea"], ["Hemp Agrimony", "Cannabis sativa"],
+    ["Seven Sisters Rose", "Crinum americanum"], ["Yellow Trumpet Vine", "Sarracenia alata"], ["Kudzu vine starter", "Pueraria montana"],
+  ])("%s goes on after that word, so it isn't %s", (title, name) => expect(why(title, name)).not.toBe("read"));
+  test.each([["Eastern Redbud Tree", "Cercis canadensis"], ["Oleander Tree", "Nerium oleander"], ["Kudzu starter", "Pueraria montana"]])("%s is still %s", (title, name) => expect(why(title, name)).toBe("read"));
+  test("letters from two alphabets in one word are turned down, a word in another script isn't", () => {
+    expect(why("B\u057drning B\u057dsh Eastern Redbud", "Cercis canadensis")).toBe("mixed_letters");
+    expect(why("Eastern redbud Bu\u0280ning", "Cercis canadensis")).toBe("mixed_letters");
+    expect(why("Eastern redbud \u94f6\u674f", "Cercis canadensis")).toBe("read");
+  });
+});
+
+describe("a line that sells several plants keeps the answer it had", () => {
+  test.each([
+    ["VT", "Red maple, Crimson King maple", "Acer rubrum"], ["CA", "Tree of heaven, Gro-Low sumac", "Ailanthus altissima"], ["CA", "English ivy, Persian ivy", "Hedera helix"], ["VT", "Japanese barberry, William Penn barberry", "Berberis thunbergii"],
+    ["VT", "Burning bush, Manhattan euonymus", "Euonymus alatus"], ["VT", "Acer rubrum, Crimson King maple", "Acer rubrum"], ["VT", "Eastern redbud 1 gal, dog strangling vine 1 gal", "Cercis canadensis"], ["VT", "Eastern redbud 1 gal \u2022 dog strangling vine 1 gal", "Cercis canadensis"],
+    ["OR", "English ivy 1 gal, ZZ plant 1 gal", "Hedera helix"], ["CA", "2 English ivy 3 Persian ivy", "Hedera helix"], ["VT", "Eastern redbud $12.99, Pampas $4.99", "Cercis canadensis"],
+  ])("in %s: %s", (state, line, name) => {
+    const answers = (ai: Map<number, string>) => checkList(line, state, check, ai).items.map((i) => [i.v.usda_symbol, i.v.rung]);
+    expect(answers(new Map([[0, plant(name).usda_symbol]]))).toEqual(answers(new Map()));
+  });
+  test("a variety beside another plant isn't given to the plant the AI named", () => {
+    for (const line of ["Japanese barberry \u2022 Weigela 'Aurea'", "Japanese barberry 1 gal, mock orange 'Aurea' 1 gal"])
+      for (const i of checkList(line, "NJ", check, new Map([[0, plant("Berberis thunbergii").usda_symbol]])).items) expect(i.v.reason).not.toContain("Aurea");
+  });
+});

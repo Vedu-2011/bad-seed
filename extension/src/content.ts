@@ -93,6 +93,7 @@ function signals() {
     ogTitle: cut(document.querySelector('meta[property="og:title"]')?.getAttribute("content")),
     h1: tops.title ? said(tops.title) : cut(document.querySelector("h1")?.textContent),
     others: tops.others.flatMap((n) => said(n) ?? []),
+    shop: [cut(document.querySelector('meta[property="og:site_name"]')?.getAttribute("content")), globalThis.location?.hostname].flatMap((n) => n ?? []),
   };
 }
 
@@ -282,12 +283,14 @@ function makeRoom(phone: boolean) {
 
 /** The page names more than one plant. The answer is "Can't tell", and the card says what I'd answer for each one, so a wrong label can't hide a warning. */
 function clashVerdict(clash: Clash, listing: string, state: string): Verdict {
+  const said = (reason: string): Verdict => ({ input_text: listing, state, rung: "CT", result: "Can't tell", usda_symbol: null, name: "", common_name: "", entries: [], top: null, reason });
+  if (clash.why === "shop") return said("That looks like the shop's own name, and I found no plant in the page's title. Open one plant's page, then check again.");
   // A name my list doesn't have is the page's own words, so it goes in quotes.
   const { shown, more } = clashPlants(clash, state), names = shown.map((p) => (verdictFor(p, state, bundle, pageIndex).usda_symbol ? shortened(p) : quoted(shortened(p))));
   const reason = clash.why === "differ"
     ? `The title names ${names[0]}. The botanical name on this page is ${names[1]}. I can't tell which one you'd get.`
     : `This page names more than one plant: ${names.join("; ")}${more ? `; and ${more} more` : ""}. I can't tell which one you'd get.`;
-  return { input_text: listing, state, rung: "CT", result: "Can't tell", usda_symbol: null, name: "", common_name: "", entries: [], top: null, reason };
+  return said(reason);
 }
 const MAX_CLASH_NAMES = 5;
 /** The title's plant (or the first one) stays first. After it come the plants this state lists, so the ones I leave out are not on its lists unless there are more than fit. */
@@ -350,7 +353,7 @@ function buildCard(read: ShopRead, state: string, listing: string, ai?: AiPlant)
   if (v.usda_symbol) card.append(el("div", v.common_name ? `${cap(v.common_name)} (${v.name})` : v.name, "font-weight:700;margin:2px 0 6px"));
   card.append(el("div", `${RUNG_ICON[v.rung]} ${chipWords({ ...v, state })}`, `display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;${TONE[toneOf(v)]}`));
   if (v.reason) card.append(el("div", v.reason, "margin-top:6px;overflow-wrap:anywhere"));
-  if (clash && !ai) card.append(clashLines(clash, state));
+  if (clash?.plants.length && !ai) card.append(clashLines(clash, state));
   if (v.cultivar_note) card.append(el("div", v.cultivar_note, SMALL));
   if (v.links?.length) {
     const also = el("div", "Also read: ", SMALL);

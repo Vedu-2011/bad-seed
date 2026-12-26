@@ -15,11 +15,31 @@ totes? toys? vases?(?![-\\s]*shaped) wallpaper weaving wreaths?`.split(/\s+/).jo
 export const OTHER_THING = /\b(?:alternatives?|replac(?:e|es|ing|ements?)|substitutes?|instead|look[- ]?a?likes?|unlike|resembl(?:es?|ing)|similar|mistaken|confused|companions?|pairs? (?:\w+ )?with|not|non|never|isn['’]?t|aren['’]?t)\b|(?<![-\p{L}])like\b|\brather than\b/iu;
 /** Words for another kind of a listed plant, one a list may leave out or never meant. */
 const OTHER_KIND = /^(?:native|american|sterile|seedless|noninvasive)$/;
-const JOINS = /[&+,;/|]|\b(?:and|or|with|plus|vs|versus)\b/i;
+const JOINS = /[&+,;/|[\]•·\t]|\b(?:and|or|with|plus|vs|versus)\b/i;
 /** Where one plant's words may stop and another's start. */
 const PARTS = /[&+,;/|()[\]•·]|\s[-–—]+\s|\b(?:and|or|with|plus|vs|versus)\b/i;
 /** Sizes and counts: "1 gal", "3 pack". */
 const SIZE_WORD = /^(?:gal|gallons?|qt|quarts?|pint|pot|pots|inch|inches|in|ft|feet|cm|pack|packs|count|ct|plugs?|trees?|shrubs?|bush|bushes|vines?|seeds?|seedlings?|bulbs?|bare|roots?|x)$/;
+/** What stands between the things in a list. A dash or round brackets can also stand between two names of one plant. */
+const LIST = /[&+,;/|[\]•·\t]|\b(?:and|or|with|plus|vs|versus)\b/i;
+export const LIST_PARTS = new RegExp(LIST.source, "gi");
+/** A size, a price or a count of its own: "1 gal", "$12", "2 x". */
+const SIZED = /[$€£]\s?\d|\d\s*(?:"|”|″|gal|gallons?|qt|quarts?|pints?|pots?|inch(?:es)?|in|ft|feet|cm|packs?|count|ct|plugs?|plants?|trees?|shrubs?|bush(?:es)?|vines?|bulbs?|x)(?!\p{L})|^\s*\d+\s+\p{L}/iu;
+/** Words about the plant that is on sale, which make no plant of their own: "shade tree", "2 ft tall". */
+const ABOUT = /^(?:tall|wide|high|height|width|zones?|usda|hardy|hardiness|shade|sun|full|part|partial|flowering|blooming|climbing|deciduous|ornamental|privacy|fast|growing|grower|fruit|fruiting|outdoor|indoor|garden|landscape|landscaping|ground|cover|groundcover|dwarf|mature|established|healthy|starter|nursery|grown|container|containers|pack|each|per|for|sale|free|shipping|ships?|shipped|now|your|yard|to|of|in|a|an|beautiful|showy|fragrant|deer|resistant|drought|tolerant|low|maintenance|easy|care|and|with|green|red|white|pink|purple|blue|yellow|orange|foliage|flowers?|blooms?|blossoms?|leaf|leaves|fall|spring|summer|winter|color|colour)$/;
+const KIND_OF_PLANT = /^(?:vines?|plants?|weeds?|grass(?:es)?|ferns?|trees?|shrubs?|bush(?:es)?|flowers?|lil(?:y|ies)|palms?|cactus|moss)$/;
+/** The words of a part that could name something: no sizes, no shop words, nothing about the plant on sale. */
+export const naming = (part: string): string[] => plainLetters(part).split(/[^\p{L}]+/u).filter((w) => w && !SHOP_WORDS.test(w) && !SIZE_WORD.test(w) && !ABOUT.test(w));
+
+/** The title is a list of more than one thing: two parts with a size of their own, two counts, or a part that says what kind of plant it is and isn't this one ("dog strangling vine"). */
+function isList(title: string, isIts: (part: string) => boolean): boolean {
+  const parts = title.split(LIST).filter((p) => /\p{L}/u.test(p));
+  if ((title.match(/(?<![\p{L}\p{N}.$#-])\d+\s*(?:x\s+)?(?=\p{L}{3,})/giu) ?? []).filter((m) => !SIZE_WORD.test(plainLetters(title.slice(title.indexOf(m) + m.length)).split(/[^\p{L}]+/u)[0])).length > 1) return true;
+  if (parts.length < 2) return false;
+  if (parts.filter((p) => SIZED.test(p) && naming(p).length).length > 1) return true;
+  return parts.some((p) => { const all = plainLetters(p).split(/[^\p{L}]+/u).filter(Boolean), last = all.filter((w) => !SIZE_WORD.test(w) || KIND_OF_PLANT.test(w)).at(-1); return last !== undefined && KIND_OF_PLANT.test(last) && naming(p).length > 0 && all.length > 1 && !isIts(p); });
+}
+
 /** Words a shop puts in front of any plant. */
 const SHOP_WORDS = /^(?:live|fresh|organic|potted|plants?|large|small|big|young|rare|perennial|annual|evergreen|the|new)$/;
 /** Latin words that are also sold as a variety's name ("Variegata"). They speak against a plant only when its genus has a species called that. */
@@ -61,9 +81,13 @@ function namesOtherAlone(title: string, isKin: (t: Taxon) => boolean, ownGenera:
   });
 }
 
+/** Letters that aren't ours but may look like ours: "Bսrning" with an Armenian u. Whole words in Chinese, Japanese, Korean, Arabic, Hebrew, Thai or Hindi can't be taken for one, so they are fine. */
+const OWN_SCRIPT = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Thai}\p{Script=Devanagari}\p{M}ー]+$/u;
+const oddLetters = (title: string): boolean => title.normalize("NFKD").split(/[^\p{L}\p{M}]+/u).some((w) => !/^[a-zæœøßłðþ\p{M}]*$/iu.test(w) && !OWN_SCRIPT.test(w));
+
 /** The first thing in the title that speaks against this plant, or null. */
 export function titleAgainst(title: string, plant: Taxon, index: NameIndex, listed: Listed): Against | null {
-  if (title.normalize("NFKD").split(/[^\p{L}\p{M}]+/u).some((w) => /\p{Script=Latin}/u.test(w) && /[\p{Script=Cyrillic}\p{Script=Greek}]/u.test(w))) return "mixed_letters";
+  if (oddLetters(title)) return "mixed_letters";
   if (GOODS.test(title)) return "goods";
   if (OTHER_THING.test(title)) return "about_something_else";
   const ownWords = new Set([plant.accepted_name, ...plant.synonyms, ...plant.common_names].flatMap(wordsOf));
@@ -86,6 +110,12 @@ export function titleAgainst(title: string, plant: Taxon, index: NameIndex, list
   // "Boston ivy" is a whole name of its own, so it isn't English ivy.
   const words = plainLetters(title).split(/[^\p{L}-]+/u).filter(Boolean), latinInTitle = typed.some((w, i) => typed[i + 1] !== undefined && usdaPlant(`${w} ${typed[i + 1]}`, index)?.usda_symbol === plant.usda_symbol);
   const kin = (t: Taxon) => t.usda_symbol === plant.usda_symbol || t.accepted_name.startsWith(`${plant.accepted_name} `) || plant.accepted_name.startsWith(`${t.accepted_name} `);
+  // "Seven Sisters Rose" is no seven sisters, and "Paperbark Maple" no paperbark: the name goes on when a word after it, in the same part, names other plants.
+  const otherNaming = (w: string): boolean => { const g = genera.get(single(w)); return !ownWords.has(single(w)) && !ownGenera.has(w) && (index.species.has(w) || (g !== undefined && !ORDINARY.has(single(w)) && ![...ownGenera].some((o) => g.has(o)))); };
+  const goesOn = (rest: string[], short: boolean): boolean => rest.some(otherNaming) || (rest.length > 0 && /^(?:vines?|flowers?|weeds?)$/.test(rest[0]) && !ownWords.has(single(rest[0]))) || (short && rest.length > 0 && known.has(single(rest[0])) && !ownWords.has(single(rest[0])) && !SHOP_WORDS.test(rest[0]));
+  const line = plainLetters(title), spots = [...line.matchAll(/[\p{L}-]+/gu)];
+  /** The words after word `i` up to the next comma, number or bracket. Words in quotes are a variety's name. */
+  const restAfter = (i: number): string[] => (spots[i] ? line.slice(spots[i].index + spots[i][0].length).split(/[^\p{L}\p{M}\s-]|\s-+\s/u)[0].split(/[^\p{L}-]+/u).filter(Boolean) : []);
   let ownName = false;
   const ownAt = new Set<number>(), others: number[][] = [];
   for (let from = 0; from < words.length; from++) for (let n = 1; n <= 4 && from + n <= words.length; n++) {
@@ -94,15 +124,23 @@ export function titleAgainst(title: string, plant: Taxon, index: NameIndex, list
     if (!hits.some((h) => kin(h.taxon))) { if (n > 1) others.push(at); continue; }
     // "Willow" is the whole group's name, and "water cabbage" may be another plant than cabbage.
     const alone = () => hits.every((h) => kin(h.taxon) && h.taxon.accepted_name.includes(" ")) && !index.species.has(words[from]) && !(from > 0 && known.has(single(words[from - 1])) && !SHOP_WORDS.test(words[from - 1]));
-    if (n > 1 || alone()) ownName = true;
+    if ((n > 1 || alone()) && !goesOn(restAfter(from + n - 1), n === 1)) ownName = true;
     for (const i of at) ownAt.add(i);
   }
   // Written backwards in the data ("knapweed, spotted"), or typed as two words ("butter cup").
-  const run = wordsOf(title), has = (name: string[]) => name.length > 1 && ` ${run.join(" ")} `.includes(` ${name.join(" ")} `);
-  ownName ||= plant.common_names.some((c) => has(wordsOf(c)) || has(wordsOf(forwards(c))) || (!/[\s,-]/.test(c) && run.some((w, i) => run[i + 1] !== undefined && w + run[i + 1] === single(plainLetters(c)))));
+  const runs = title.split(PARTS).map(wordsOf), short = (c: string) => !/[\s,-]/.test(c);
+  const has = (name: string[]) => name.length > 1 && runs.some((run) => run.some((_, i) => name.every((w, j) => run[i + j] === w) && !goesOn(run.slice(i + name.length), false)));
+  const glued = (c: string) => short(c) && runs.some((run) => run.some((w, i) => run[i + 1] !== undefined && w + run[i + 1] === single(plainLetters(c)) && !goesOn(run.slice(i + 2), true)));
+  ownName ||= plant.common_names.some((c) => has(wordsOf(c)) || has(wordsOf(forwards(c))) || glued(c));
   if (others.length && !ownName && !latinInTitle) return "other_everyday_name";
   if (JOINS.test(title) && others.some((at) => !at.some((i) => ownAt.has(i)))) return "two_plants";
   if (namesOtherAlone(title, kin, ownGenera, index)) return "two_plants";
+  const ownNaming = (w: string): boolean => ownGenera.has(w) || (genera.get(single(w)) !== undefined && [...ownGenera].some((g) => genera.get(single(w))!.has(g)));
+  if (isList(title, (part) => wordsOf(part).some((w) => ownWords.has(w) && !ORDINARY.has(w)))) return "two_plants";
+  // "Red maple, Crimson King maple" and "English ivy Persian ivy": the group's name stands there again, outside the plant's own name.
+  const partAt = (i: number): string => { const at = spots[i]?.index ?? 0; let from = 0; for (const p of line.split(LIST_PARTS)) { const start = line.indexOf(p, from); from = start + p.length; if (at >= start && at < from) return p; } return ""; };
+  const itsWords = new Set(words.filter((_, i) => ownAt.has(i)).map(single)), isJoined = LIST.test(title);
+  if (ownName && !latinInTitle && words.some((w, i) => ownNaming(w) && !ownAt.has(i) && (itsWords.has(single(w)) || (isJoined && naming(partAt(i)).length > 1)))) return "two_plants";
   if (JOINS.test(title) && wordsOf(title).some((w) => { const g = genera.get(w); return g && !ORDINARY.has(w) && ![...ownGenera].some((o) => g.has(o)); })) return "two_plants";
 
   // Neither a species word nor a whole name of the plant. A naming word alone ("maple", "elder") is in too many plants' names, and one of them may be
