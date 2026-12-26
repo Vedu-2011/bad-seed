@@ -72,13 +72,22 @@ describe("what a plant's page says", () => {
     for (const e of rows.filter((x) => calIpcFor(x))) {
       const t = taxon(e.usda_symbol);
       const own = bundle.entries.some((x) => x.usda_symbol === e.usda_symbol && ["CA", "US"].includes(x.state) && effectOf(x) !== "advisory");
-      if (own) expect(isAdviceOnly(t, bundle, index), t.accepted_name).toBe(false);
+      if (own) expect(isAdviceOnly(t, e.listed_as!, bundle, index), t.accepted_name).toBe(false);
     }
-    // FEEDBACK.md and DEVPOST.md say 151 of the 225.
-    expect(rows.filter((x) => calIpcFor(x) && isAdviceOnly(taxon(x.usda_symbol), bundle, index))).toHaveLength(151);
+    // FEEDBACK.md and DEVPOST.md say 150 of the 225.
+    expect(rows.filter((x) => calIpcFor(x) && isAdviceOnly(taxon(x.usda_symbol), x.listed_as!, bundle, index))).toHaveLength(150);
     // Scotch thistle has no line of its own, but the law list names its whole genus.
-    expect(isAdviceOnly(taxon(rows.find((e) => e.listed_as === "Onopordum acanthium")!.usda_symbol), bundle, index)).toBe(false);
-    expect(isAdviceOnly(taxon(rows.find((e) => e.listed_as === "Vinca major")!.usda_symbol), bundle, index)).toBe(true);
+    expect(isAdviceOnly(taxon(rows.find((e) => e.listed_as === "Onopordum acanthium")!.usda_symbol), "Onopordum acanthium", bundle, index)).toBe(false);
+    expect(isAdviceOnly(taxon(rows.find((e) => e.listed_as === "Vinca major")!.usda_symbol), "Vinca major", bundle, index)).toBe(true);
+  });
+  it("meadow knapweed is on the law list under the name Cal-IPC prints, so its page never says it isn't a ban", () => {
+    const row = rows.find((e) => e.listed_as === "Centaurea jacea ssp. pratensis")!;
+    expect(isAdviceOnly(taxon(row.usda_symbol), row.listed_as!, bundle, index)).toBe(false);
+  });
+  it("a score Cal-IPC left blank isn't called unknown, and the review year is the newest one", () => {
+    expect(plant("Euphorbia virgata").answers.elsewhere).toBe("");
+    expect(traitWords(plant("Euphorbia virgata")).unknown).not.toContain("whether it has invaded other places");
+    expect(plant("Ligustrum lucidum").reviewed).toBe("2017");
   });
   it("says the rating in plain words, with the Alert when there is one", () => {
     expect(ratingWords(plant("Vinca major"))).toBe("Cal-IPC rates it Moderate: clear harm to wild areas, but usually not severe.");

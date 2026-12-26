@@ -8,7 +8,7 @@ import { verdictFor } from "./verdict";
 
 /** Cal-IPC's rating and assessment answers for the plants it rates High, Moderate or Limited. Made by scripts/calipc-ratings.mjs. Server only. */
 const YesNo = z.enum(["Yes", "No", "Unknown"]);
-const Score = z.enum(["A", "B", "C", "D", "U"]);
+const Score = z.enum(["A", "B", "C", "D", "U", ""]); // blank = Cal-IPC gave no score
 export const CalIpcPlant = z.object({
   name: z.string().min(1), // as printed, the same words as the list row's listed_as
   rating: z.enum(["High", "Moderate", "Limited"]),
@@ -40,9 +40,10 @@ const MEANS: Record<CalIpcPlant["rating"], string> = {
 export const ratingWords = (p: CalIpcPlant): string =>
   `Cal-IPC rates it ${p.rating}: ${MEANS[p.rating]}.${p.alert ? " It also has an Alert: it isn't in many places in California yet, but it may spread much further." : ""}`;
 
-/** Only for a plant whose whole California answer is advice: no California or federal law list names it or its group. */
-export const NOT_A_BAN = "Invasive in wild areas, not a sales ban.";
-export const isAdviceOnly = (t: Taxon, bundle: DataBundle, index: NameIndex): boolean => verdictFor(t.accepted_name, "CA", bundle, index).rung === "ADV";
+/** Only for a plant whose whole California answer is advice: no California or federal law list names it or its group, under USDA's name or the one Cal-IPC prints. */
+export const NOT_A_BAN = "Invasive in wild areas, not a sales ban in California.";
+export const isAdviceOnly = (t: Taxon, printed: string, bundle: DataBundle, index: NameIndex): boolean =>
+  [t.accepted_name, printed].every((name) => verdictFor(name, "CA", bundle, index).rung === "ADV");
 
 /** What the assessment found, and what it marked unknown. A "no" or a low score is left out. */
 export function traitWords(p: CalIpcPlant): { found: string[]; unknown: string[] } {

@@ -41,8 +41,9 @@ export function calIpcData(csv) {
     const name = r["Latin binomial"].replace(/\s+/g, " ");
     const answers = {};
     for (const [key, n] of Object.entries(YES_NO)) answers[key] = r[`Worksheet A Question ${n}`];
-    for (const [key, n] of Object.entries(SCORES)) answers[key] = r[`Question ${n} Score`] || "U";
-    const reviewed = /^(20\d\d)\d{4}$/.exec(r["Committee Review Date"])?.[1];
+    for (const [key, n] of Object.entries(SCORES)) answers[key] = r[`Question ${n} Score`];
+    // The newest of the committee's review and re-evaluation. A blank score stays blank: that isn't the same as "U", unknown.
+    const reviewed = ["Committee Review Date", "Committee Re-Evaluation Date"].map((c) => /^(20\d\d)\d{4}$/.exec(r[c])?.[1]).filter(Boolean).sort().at(-1);
     return { name, rating: r.Rating, ...(r.Alert === "Alert" ? { alert: true } : {}), ...(reviewed ? { reviewed } : {}), profile: r["Link to Cal-IPC Plant Profile"], answers };
   });
   return { source: "https://www.cal-ipc.org/paf-csv/", read_on: "2026-12-20", source_sha256: createHash("sha256").update(csv).digest("hex"), counts, plants };
