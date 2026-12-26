@@ -62,7 +62,7 @@ To load the extension from source, run `npm run ext:build`, open `chrome://exten
 - Arkansas: [Arkansas 2 CAR § 50-101(f) Prohibited Plants](https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F2CARpt50.pdf)
 - California: [CDFA CCR 4500 Noxious Weeds](https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf)
 - California: [CDFA Weed Pest Ratings](https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf)
-- California: [Cal-IPC Inventory and Watch List](https://www.cal-ipc.org/paf-csv/)
+- California: [Cal-IPC Inventory and Watch List](https://www.cal-ipc.org/paf-csv/), by the [California Invasive Plant Council](https://www.cal-ipc.org/plants/inventory/). Its ratings and assessment answers on the plant pages come from the same file.
 - Colorado: [Colorado 8 CCR 1206-2 Noxious Weed Lists A, B and C](https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=8+CCR+1206-2&ruleVersionId=11948)
 - Connecticut: [Connecticut Invasive Plants Council Invasive Plant List](https://cipwg.media.uconn.edu/wp-content/uploads/sites/244/2025/09/CT-Invasive-Plant-List-2025_Scientific-Name-3-pager.pdf)
 - Connecticut: [Connecticut Invasive Plants Council Invasive Plant List — Prohibited by Statute](https://cipwg.media.uconn.edu/wp-content/uploads/sites/244/2025/09/CT-Invasive-Plant-List-2025_Scientific-Name-3-pager.pdf)
