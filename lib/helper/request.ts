@@ -4,7 +4,7 @@ import { STATE_NAMES } from "@/lib/states";
 import { LIMITS, type HelpRequest } from "./types";
 
 /** A long run of spaces, or one word of a thousand letters, says nothing and takes long to read. A few of each are kept. */
-export const squeeze = (text: string): string => text.replace(/([ \t])\1{3,}/g, "$1$1$1").replace(/(\p{L}{60})\p{L}+/gu, "$1");
+export const squeeze = (text: string): string => text.toWellFormed().replace(/([ \t])\1{3,}/g, "$1$1$1").replace(/(\p{L}{60})\p{L}+/gu, "$1");
 
 const State = z.string().max(2).refine((s) => s === "" || Object.hasOwn(STATE_NAMES, s));
 const Name = z.string().min(1).max(LIMITS.name);

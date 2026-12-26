@@ -10,12 +10,13 @@ import { chipOf, isFlagged, nameCheck, verdictOf, verdictsOf } from "./facts";
 import { siteInfo } from "./info";
 import { chatMessage, SYSTEM } from "./prompt";
 import { isForeign, onlyAState, plantsIn, statesIn } from "./read";
+import { shorten } from "./shorten";
 import { titleOnly } from "./title";
 import { planOf } from "./plan";
 import { answerByRules, listBefore } from "./rules";
 import { everyday } from "./everyday";
 import { DEMO_PLANTS } from "@/lib/demo-shop";
-import { BUY_LINE, LOOKS_LINE, mustSay, notAnswered, NATIVES_LINE, setAside, newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, runTool, TOOLS, TRAIT_LINE, WHY_LINE, sentenceFor, type Ctx } from "./tools";
+import { BUY_LINE, LOOKS_LINE, mustSay, notAnswered, NATIVES_LINE, setAside, newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, inOrder, runTool, TOOLS, TRAIT_LINE, WHY_LINE, sentenceFor, type Ctx } from "./tools";
 import { LIMITS, type HelpReply, type HelpRequest, type ListItem, type Turn, type Undo } from "./types";
 
 export interface Deps {
@@ -255,8 +256,9 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   const started = now();
   const log = deps.log ?? (() => {});
   const check = nameCheck();
-  const past: Turn[] = req.turns.slice(0, -1).slice(-(LIMITS.turns - 1)).map((t) => (t.role === "you" ? { ...t, text: titleOnly(t.text, check) } : t));
+  const past: Turn[] = req.turns.slice(0, -1).slice(-(LIMITS.turns - 1)).map((t) => (t.role === "you" ? { ...t, text: shorten(titleOnly(t.text, check)) } : t));
   let message = titleOnly(req.turns.at(-1)?.text.trim() ?? "", check);
+  if (message.includes("\n")) message = shorten(message);
   const page = readPage(req.page);
 
   // "oregon", after I asked which state: put it with the question I couldn't answer yet.
@@ -276,7 +278,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
     plan,
     state: here.length === 1 ? here[0] : req.state || page.state,
     allowed: [...(req.state ? [req.state] : []), ...(page.state ? [page.state] : []), ...spoken.flatMap((t) => statesIn(t, check))],
-    said: spoken.join("\n"), last: message, askedSeen: past.at(-1)?.role === "me" && /for sale, or growing somewhere\?|how you saw it/.test(past.at(-1)!.text), earlier, page: page.words,
+    said: spoken.join("\n"), heard: past.filter((t) => t.role === "me").map((t) => t.text).join("\n"), last: message, askedSeen: past.at(-1)?.role === "me" && /for sale, or growing somewhere\?|how you saw it/.test(past.at(-1)!.text), earlier, page: page.words,
     list, listState: req.list.length ? req.listState : page.state,
   });
   const from: Undo = { list, listState: (req.list.length ? req.listState : page.state) ?? "" };
@@ -322,8 +324,9 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
       if (res.stop_reason !== "tool_use" || last) throw new AiOff("ai_stop");
       const calls = res.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use").slice(0, 6);
       if (calls.length === 0) throw new AiOff("ai_stop");
+      const ran = new Map(inOrder(ctx, calls).map((c) => [c, runTool(ctx, c.name, c.input)]));
       const results = res.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use").map((c): Anthropic.ToolResultBlockParam => {
-        const r = calls.includes(c) ? runTool(ctx, c.name, c.input) : { ok: false, data: { error: "too many steps at once" } };
+        const r = ran.get(c) ?? { ok: false, data: { error: "too many steps at once" } };
         return { type: "tool_result", tool_use_id: c.id, content: JSON.stringify(r.data), ...(r.ok ? {} : { is_error: true }) };
       });
       // Nothing left for the AI to write: my own fixed lines are the answer. This also means it can't be used to chat about anything else.

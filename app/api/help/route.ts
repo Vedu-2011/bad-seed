@@ -15,8 +15,8 @@ const log = (codes: string[]) => { process.stdout.write(`help ${codes.join(",")}
 
 /** Chat words go to Anthropic itself, as /privacy says. A host can set ANTHROPIC_BASE_URL to send them through its own servers, so only a test copy on this computer may change the address. */
 const baseURL = () => { const set = process.env.ANTHROPIC_BASE_URL ?? ""; return /^http:\/\/(?:127\.0\.0\.1|localhost):\d+$/.test(set) ? set : "https://api.anthropic.com"; };
-/** The off switch, however it's written: off, OFF, false, no, 0. */
-const switchedOff = () => /^(?:off|false|no|0)$/i.test((process.env.HELPER_AI ?? "").trim());
+/** The off switch, however it's written. Only nothing at all, on, true, yes or 1 leaves the AI on, so a slip like "of" turns it off. */
+const switchedOff = () => !/^(?:|on|true|yes|1)$/i.test((process.env.HELPER_AI ?? "").trim());
 function clientFor(key: string): Client {
   const sdk = new Anthropic({ apiKey: key, baseURL: baseURL(), maxRetries: 0 });
   return { create: (params, options) => sdk.messages.create(params, options) };

@@ -11,7 +11,7 @@ import type { Page } from "./answer";
 import type { Turn } from "./types";
 
 const TOPIC_WORDS: [RegExp, Topic][] = [
-  [/\b(?:in|to|from|for|about|across) (?:mexico|canada|baja california|british columbia|quebec|alberta|manitoba|saskatchewan|nova scotia|ontario(?!,? (?:ca|cal|calif|california)\b))\b/, "states_and_lists"],
+  [/\b(?:in|to|from|for|about|across|if i(?:'m| am| live) in|what about) (?:the )?(?:guam|puerto rico|(?:u\.?s\.? )?virgin islands|american samoa|northern mariana(?: islands)?|saipan|uk|u\.k\.|united kingdom|england|scotland|wales|ireland|london|europe|france|germany|spain|italy|netherlands|australia|new zealand|india|china|japan|philippines|south africa|brazil|mexico|canada|toronto|vancouver(?!,? wa)|baja california|british columbia|quebec|alberta|manitoba|saskatchewan|nova scotia|ontario(?!,? (?:ca|cal|calif|california)\b))\b/, "states_and_lists"],
   [/\b(?:phone|email|number|address|contact)\b.*\b(?:plant|weed|agriculture|state)\b.{0,12}\b(?:office|board|department|agency)\b/, "state_office"],
   [/\bip address\b/, "privacy"],
   [/\bpoison|\btoxic|\bedible\b|\bcan (?:i|you|we) eat|\bsafe (?:for|around|to eat)|\bate\b|\brash\b|\b(?:chew|swallow|lick|nibbl)(?:e?d|s|ing)?\b/, "poison"],
@@ -35,7 +35,7 @@ const TOPIC_WORDS: [RegExp, Topic][] = [
   [/\b(?:firefox|safari|edge|brave|iphone|ipad|android|phone|mobile)\b/, "extension_phone"],
   [/\bextension\b.*\b(?:see|read|watch|track|history|everything|collect|send)\b|\bread (?:every|all)/, "extension_reads"],
   [/\b(?:extension|chrome|install|add.?on|browser)\b/, "extension"],
-  [/\bapi\b|\bbulk\b|\bcsv\b|\bspreadsheet|\bupload|\bexcel\b|\bhow many plants\b/, "bulk_or_api"],
+  [/\bapi\b|\bbulk\b|\bcsv\b|\bspreadsheet|\bupload|\bexcel\b|\bhow many plants (?:can|could|may|at once)\b/, "bulk_or_api"],
   [/\b(?:up to date|last updated|how (?:old|recent|fresh|current)|outdated|when (?:did|were|was) .*(?:list|updat|check|read))\b/, "list_dates"],
   [/\bdemo\b|\ban? (?:real|actual|fake) (?:store|shop|site|website)\b/, "demo_shop"],
   [/\bwhy\b.*\b(?:so many|so much|so often|always|keep)\b.*\btell\b/, "why_cant_tell"],
@@ -57,7 +57,7 @@ const TOPIC_WORDS: [RegExp, Topic][] = [
 ];
 
 /** Words that are never a misspelled plant. */
-const PLAIN = new Set(("i im i'm me my mine you your we us it its this that these those them they their he she him her his hers the a an and or not no yes is are was be been am do does did can could should will would have has had want need get got take took make made put "
+const PLAIN = new Set(("i im i'm me my mine you your we us our it its this that these those them they their he she him her his hers the a an and or not no yes is are was be been am do does did can could should will would have has had want need get got take took make made put "
   + "plant plants planting planted grow growing grown buy buying bought sell sells selling sold swap swaps check list lists state states ban bans banned legal illegal allowed listed noxious invasive bad good best better okay ok sure please "
   + "thanks thank instead something anything everything else other another more less some any all which what whats when where why who how about near around here there yard garden front back shop store nursery neighbor neighbors neighbour "
   + "polite politely nicer kinder report write note letter email message shorter short longer fix clean remove add drop delete out off in on of for from with without to into tell show give help look find know move moving moved bring from same two three four native live living lived kind kinds type sorry forget extension reliable source sources version one ones ask asked says said new old home house big little think thinking really just like only also maybe trees tree bush bushes flower flowers "
@@ -329,7 +329,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
     }
     if (/\b(?:bad|listed|banned|flagged)\b/.test(m)) return void list({ replace_listed: true });
   }
-  if (!plants.length && states.length && /\b(?:what|which|name|list|examples?|some|any|\d+)\b.*\b(?:ban|illegal|noxious|invasive|listed|worst|bad plants?|avoid|not (?:to )?(?:buy|plant))/.test(m) && !/\b(?:mean|difference|this plant|it)\b/.test(m)) {
+  if (!plants.length && states.length && /\b(?:what|which|how many|name|list|examples?|some|any|\d+)\b.*\b(?:ban|illegal|noxious|invasive|listed|worst|bad plants?|avoid|not (?:to )?(?:buy|plant))/.test(m) && !/\b(?:mean|difference|this plant|it)\b/.test(m)) {
     return void runTool(ctx, "state_list", { state, kind: /\bban|illegal/.test(m) ? "banned" : "any", count: Number(/\b(\d{1,2})\b/.exec(m)?.[1] ?? 5) });
   }
   // "and pennsylvania", "same three for wisconsin", "what if i lived in ohio": the last plants again, for the new state.
