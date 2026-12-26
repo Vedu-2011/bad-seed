@@ -41,6 +41,8 @@ const IF_OUT = new RegExp(`\\b(?:(?:should|must|shall|do|would) (?:i|we)|if (?:i
 const CANT_OUT = new RegExp(`\\b(?:i|we) (?:(?:ca|could) ?n'?t|can ?not|could not) (?:\\w+ )?(?:${OUT_VERB}|${OUT_AROUND}|get [^.;:!?\\n]{2,60}? out)\\b(?!.*\\b(?:please|you|for me|do it|help|add|put|fix|${VERB})\\b)`, "i");
 /** Two other ways to say "don't take out the ivy". */
 const plainNot = (text: string): string => text
+  .replace(new RegExp(`\\bi (?:did ?n'?t|did not|never) (?:ask|tell|want|say|said|asked|told|wanted)(?: you)?(?: to)? (?=${OUT_VERB}\\b)`, "gi"), "don't ")
+  .replace(new RegExp(`\\b(${OUT_VERB} [^.;:!?,\\n]{2,60}?)[,.;]*\\s+(?:(?:oh|no|wait|actually|hold on|sorry|never ?mind)[,.]*\\s+)+(?:just )?(?:keep|leave) (?:it|them|that|those)\\b(?! (?:out|off))`, "gi"), "don't $1")
   .replace(/\b(?:do ?n'?t|do not) want ([^.;:!?,\n]{2,60}?) (?:taken (?:out|off)|removed|deleted|dropped)\b/gi, "don't remove $1")
   .replace(new RegExp(`(^|[.,;!?]\\s*)not ((?:the|my) [^.;:!?,\\n]{2,60}?)(?=,\\s*(?:(?:just|please)\\s+)?${OUT_VERB}\\b)`, "gi"), "$1don't remove $2");
 /** "Don't remove the ivy, remove the broom": the broom is not spared. */

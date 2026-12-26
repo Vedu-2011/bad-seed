@@ -7,7 +7,7 @@
 import type { Rung, Verdict } from "@/lib/schema";
 import { STATE_NAMES } from "@/lib/states";
 import { citesRule } from "@/lib/copy";
-import { chipOf, isFlagged } from "./facts";
+import { chipOf, isFlagged, statesFor } from "./facts";
 import { notAnswered, plantOf, theyMean, type Ctx } from "./tools";
 
 export interface Line {
@@ -109,6 +109,10 @@ const onLaw = (l: Look) => {
 };
 const has = (l: Look, ...kinds: string[]) => l.ctx.blocks.some((b) => kinds.includes(b.kind));
 
+/** "On any list" with no state in it speaks for every state, so it takes a plant that no state lists. */
+const nowhere = (name: string) => statesFor(name).groups.every((g) => g.rung === "NL");
+const onNone = (vs: Verdict[], at: string) => same(vs, (v) => v.rung === "NL" && (at !== "" || nowhere(v.name)));
+
 const LIST = "((?:state |official )?(?:noxious weed|invasive(?: plants?| species)?|prohibited(?: plants?| species| noxious weed)?|noxious)(?: watch)?)";
 const TAIL_LAW = "(,? (?:which|and that|and that list) is (?:a |the )?law(?: list(?:ing)?)?)?";
 const TAIL_ADV = "((?:,? which is advice, not (?:a )?law)|(?: \\(advice, not a law\\))|(?:,? which is an? advice list(?:, not a law)?))?";
@@ -121,15 +125,19 @@ const FACTS: Rule[] = [
     return same(answersFor(l, subject(l, m[2]), at), (v) => (at || /^state /.test(m[4]) ? ownList(v) : isFlagged(v)) && callsIt(v, m[4]) && (!m[6] || LAW.includes(v.rung)) && (!m[7] || onlyAdvice(v)));
   }],
   [new RegExp(`^(?:in (${S}), )?(${PL}|${PRO}) (?:is|are) (?:both |all |also )*banned from sale(?: in (${S})| there)?$`), (m, l) => !/^neither/.test(m[2]) && same(answersFor(l, subject(l, m[2]), code(m[1] ?? m[3])), (v) => v.rung === "BAN")],
-  [new RegExp(`^(?:in (${S}), )?(${PL}|${PRO}) (?:isn't|aren't|is not|are not) on (?:any|a) (?:(${S}) )?lists?(?: i check| i have)?(?: (?:in|for) (${S}))?(?: either)?$`), (m, l) => !/^(?:both|neither|all)/.test(m[2]) && same(answersFor(l, subject(l, m[2]), code(m[1] ?? m[3] ?? m[4])), (v) => v.rung === "NL")],
-  [new RegExp(`^(${PRO}) (?:is|are) on (?:a|any) (?:(${S}) )?lists?(?: i check| i have)?(?: (?:in|for) (${S}))?$`), (m, l) => same(answersFor(l, subject(l, m[1]), code(m[2] ?? m[3])), (v) => (/^neither/.test(m[1]) ? v.rung === "NL" : m[2] ?? m[3] ? ownList(v) : isFlagged(v) && v.rung !== "VAR"))],
-  [new RegExp(`^none of (?:them|these) (?:is|are|came up) on (?:a|any) (?:(${S}) )?list(?: i check)?(?: there)?$`), (m, l) => {
+  [new RegExp(`^(?:in (${S}), )?(${PL}|${PRO}) (?:isn't|aren't|is not|are not) on (?:any|a) (?:(${S}) )?lists?(?: i check| i have)?(?: (?:in|for) (${S}))?(?: either)?$`), (m, l) => { const at = code(m[1] ?? m[3] ?? m[4]); return !/^(?:both|neither|all)/.test(m[2]) && onNone(answersFor(l, subject(l, m[2]), at), at); }],
+  [new RegExp(`^(${PRO}) (?:is|are) on (?:a|any) (?:(${S}) )?lists?(?: i check| i have)?(?: (?:in|for) (${S}))?$`), (m, l) => {
+    const at = code(m[2] ?? m[3]), vs = answersFor(l, subject(l, m[1]), at);
+    return /^neither/.test(m[1]) ? onNone(vs, at) : same(vs, (v) => (at ? ownList(v) : isFlagged(v) && v.rung !== "VAR"));
+  }],
+  [new RegExp(`^none of (?:them|these) (?:is|are|came up) on (?:a|any) (?:(${S}) )?list(?: i check)?( there)?$`), (m, l) => {
+    const at = code(m[1]) || (m[2] ? "there" : "");
     const them = l.line.before.length ? l.line.before : subject(l, "they");
-    return them.length > 1 && (same(answersFor(l, them, code(m[1])), (v) => v.rung === "NL") || (!m[1] && offered(l, them, (s) => here(l, s.state))));
+    return them.length > 1 && (onNone(answersFor(l, them, code(m[1])), at) || (!m[1] && offered(l, them, (s) => here(l, s.state) && (at !== "" || s.picks.every((p) => !them.some((k) => k.includes(p.symbol)) || nowhere(p.name))))));
   }],
   [new RegExp(`^(${PL}|${PRO}) (?:is|are) (?:both |all |also )*listed in (${S})$`), (m, l) => !/^neither/.test(m[1]) && same(answersFor(l, subject(l, m[1]), code(m[2])), ownList)],
   [new RegExp(`^(${S}) (?:lists|has listed|also lists) (${PL})$`), (m, l) => same(answersFor(l, l.plants(m[2]), code(m[1])), ownList)],
-  [new RegExp(`^i (?:didn't|did not) find (${PL}|${PRO}) on (?:any|a) (?:(${S}) )?lists?(?: i check| i have)?(?: (?:in|for) (${S}))?$`), (m, l) => !/^(?:both|neither|all)/.test(m[1]) && same(answersFor(l, subject(l, m[1]), code(m[2] ?? m[3])), (v) => v.rung === "NL")],
+  [new RegExp(`^i (?:didn't|did not) find (${PL}|${PRO}) on (?:any|a) (?:(${S}) )?lists?(?: i check| i have)?(?: (?:in|for) (${S}))?$`), (m, l) => { const at = code(m[2] ?? m[3]); return !/^(?:both|neither|all)/.test(m[1]) && onNone(answersFor(l, subject(l, m[1]), at), at); }],
   [new RegExp(`^i (?:can't|cannot) tell (?:on |about |yet for |for |yet on )(${PL}|it)(?: yet)?(?: in (${S}))?$`), (m, l) => same(answersFor(l, subject(l, m[1]), code(m[2])), (v) => v.rung === "CT" || v.rung === "VAR")],
   [new RegExp(`^(${PL}|it) depends? on the variety(?: in (${S}))?$`), (m, l) => same(answersFor(l, subject(l, m[1]), code(m[2])), (v) => v.rung === "VAR")],
   [new RegExp(`^(${PL}) (?:is|are) (?:both |all )?native to (${S})$`), (m, l) => offered(l, l.plants(m[1]), (s) => s.state === code(m[2]))],
