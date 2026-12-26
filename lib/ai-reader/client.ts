@@ -23,8 +23,8 @@ export function readWords(asked: Asked | null, dropped: number[]): string {
 export const NO_READ = "The AI couldn't tell, or its answer didn't pass my checks. So this stays “Can't tell.”";
 
 const isRead = (r: unknown): r is TitleRead => {
-  const x = r as { status?: unknown; plant?: { symbol?: unknown; name?: unknown } } | null;
-  return x?.status === "cant_tell" || x?.status === "not_read" || (x?.status === "plant" && typeof x.plant?.symbol === "string" && typeof x.plant.name === "string");
+  const x = r as { status?: unknown; plant?: { symbol?: unknown; name?: unknown; mark?: unknown } } | null;
+  return x?.status === "cant_tell" || x?.status === "not_read" || (x?.status === "plant" && typeof x.plant?.symbol === "string" && typeof x.plant.name === "string" && typeof x.plant.mark === "string");
 };
 /** Null when the answer isn't one, so the caller falls back to the old reader. */
 export function readAnswer(body: unknown, titles: number): Answer | null {

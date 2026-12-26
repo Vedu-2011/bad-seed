@@ -46,6 +46,6 @@ export async function askTitle(title: string, ask: Ask, money: Money, ms = CALL_
     return { ok: false, why: "ai_down" };
   }
   const used = realCost(message?.usage);
-  if (Number.isFinite(used)) await money.settle(held, Math.min(held, used));
+  if (Number.isFinite(used)) await money.settle(held, used);
   return { ok: true, reply: readReply(message) };
 }

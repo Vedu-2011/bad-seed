@@ -2,10 +2,11 @@
 import { listItems, quotedOf, type ListItem, type NameCheck } from "../clean";
 import { matchName, type NameIndex } from "../match";
 import type { Taxon } from "../schema";
+import { meansOtherBefore } from "../title";
 import { MAX_AI_LINES, type Reads } from "./reads";
 import { oneLine, tidyTitle, tooLong } from "./ask";
 import { holdsNameOf, namesListedOther, readsAsListed, type Listed } from "./name-words";
-import { titleAgainst } from "./title-says";
+import { OTHER_THING, titleAgainst } from "./title-says";
 
 export { parseReads, writeReads, type Reads } from "./reads";
 
@@ -26,7 +27,7 @@ export function needsAi(line: string, index: NameIndex, check: NameCheck): boole
  * own answer. The address can be typed by anyone, so the line must also hold a name of that plant, no whole name of another plant on my lists, and nothing that speaks against it. Null means the read doesn't count.
  */
 export function splitByRead<I extends ListItem>(line: string, items: I[], plant: Taxon, index: NameIndex, listed: Listed): { read: I[]; unread: I[] } | null {
-  if (tooLong(line)) return null;
+  if (tooLong(line) || !plant.accepted_name.includes(" ")) return null; // a genus alone is no plant to check
   const shown = oneLine(line), unread = items.filter((i) => isUnread(i, index)); // checked the way the AI saw it, without hidden marks
   const warns = namesListedOther(shown, plant, index, listed) || unread.some((i) => readsAsListed(oneLine(i.text), plant, index, listed));
   return unread.length && !warns && holdsNameOf(shown, plant, index) && !titleAgainst(shown, plant, index, listed) ? { read: items.filter((i) => !unread.includes(i)), unread } : null;
@@ -52,6 +53,8 @@ export function linesForAi(text: string, index: NameIndex, check: NameCheck, mos
 export const movedReads = (reads: Reads, at: number, extraLines: number): Reads =>
   new Map([...reads].flatMap(([l, s]) => (l === at ? [] : [[l > at ? l + extraLines : l, s] as const])));
 
-const MAX_VARIETY = 60;
-/** The plant's name with the variety the shop put in quotes, because some laws leave a variety out. Longer words in quotes are no variety's name, and they would be repeated in the report. */
-export const withVariety = (name: string, title: string): string => { const variety = quotedOf(title); return variety && variety.length <= MAX_VARIETY ? `${name} ${variety}` : name; };
+const MAX_VARIETY = 60, QUOTED = /['‘’"“”][^'‘’"“”]{1,40}['‘’"“”]/;
+/** The words in quotes belong to something else: "taller than 'Fine Line'", "not 'Sunshine'". */
+const quotesOther = (title: string): boolean => title.split(QUOTED).slice(0, -1).some((before) => meansOtherBefore(before) || OTHER_THING.test(before));
+/** The plant's name with the variety the shop put in quotes, because some laws leave a variety out. Without it the plain name keeps its law. Longer words in quotes are no variety's name, and they would be repeated in the report. */
+export const withVariety = (name: string, title: string): string => { const variety = quotedOf(title); return variety && variety.length <= MAX_VARIETY && !quotesOther(title) ? `${name} ${variety}` : name; };

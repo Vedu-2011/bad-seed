@@ -9,6 +9,7 @@ import { answerPreflight, answerRequest } from "@/lib/ai-reader/answer";
 import { NO_READ, offWords, readAnswer, readWords } from "@/lib/ai-reader/client";
 import { plainLine, quoted, shortAddress } from "@/lib/ai-reader/quoted";
 import { linesForAi, movedReads, needsAi, parseReads, withVariety, writeReads } from "@/lib/ai-reader/lines";
+import { givenReads, readMark, symbolsOf, visitorMark } from "@/lib/ai-reader/secret";
 import { AI_ON, aiOn } from "@/lib/ai-reader/surfaces";
 import { dataWith, verdictForAi } from "@/lib/ai-reader/verdict";
 import { checkList } from "@/lib/check";
@@ -31,12 +32,28 @@ describe("which lines the AI may be asked about", () => {
     expect(linesForAi(`English ivy\n\n${ODD}`, index, check, 50)).toEqual([{ line: 2, title: ODD }]);
   });
   test("reads go in the address and come back; junk is dropped", () => {
-    expect([...parseReads("2-HEHE.7-ZZ9")]).toEqual([[2, "HEHE"], [7, "ZZ9"]]);
-    expect(writeReads(parseReads("7-ZZ9.2-HEHE"))).toBe("2-HEHE.7-ZZ9");
-    for (const junk of [undefined, ["1-HEHE"], "", "x-HEHE", "1-hehe", "1-<b>", "1-HEHE<", "99999-HEHE"]) expect(parseReads(junk).size).toBe(0);
+    const m = "aB3-_".padEnd(22, "x");
+    expect([...parseReads(`2-HEHE-${m}.7-ZZ9-${m}`)]).toEqual([[2, `HEHE-${m}`], [7, `ZZ9-${m}`]]);
+    expect(writeReads(parseReads(`7-ZZ9-${m}.2-HEHE-${m}`))).toBe(`2-HEHE-${m}.7-ZZ9-${m}`);
+    for (const junk of [undefined, [`1-HEHE-${m}`], "", "1-HEHE", `x-HEHE-${m}`, `1-hehe-${m}`, "1-<b>", `1-HEHE-${m}<`, `1-HEHE-${m}x`, `99999-HEHE-${m}`]) expect(parseReads(junk).size).toBe(0);
   });
   test("swapping a line drops its read and moves the ones below", () => {
     expect([...movedReads(new Map([[0, "A1"], [1, "B1"], [2, "C1"]]), 1, 2)]).toEqual([[0, "A1"], [4, "C1"]]);
+  });
+  test("only a read this server gave for that same line counts", () => {
+    const list = `English ivy\n${ODD}`, mine = `HEHE-${readMark("s", ODD, "HEHE")}`, given = (read: string, line = 1, secret = "s") => [...symbolsOf(givenReads(new Map([[line, read]]), list, secret))];
+    expect(given(mine)).toEqual([[1, "HEHE"]]);
+    for (const no of [given(mine, 0), given(mine, 9), given(mine, 1, "other"), given(mine, 1, ""), given(`ACRU-${readMark("s", ODD, "HEHE")}`), given("HEHE"), given("HEHE-é".padEnd(27, "x"))]) expect(no).toEqual([]);
+    expect(readMark("s", `  ${ODD}\u200b `, "HEHE")).toBe(readMark("s", ODD, "HEHE"));
+    expect(visitorMark("s", "a")).not.toBe(visitorMark("t", "a"));
+  });
+  test("quoted words that belong to another plant are no variety", () => {
+    for (const t of ["Glossy buckthorn hedge, taller than 'Fine Line'", "Buckthorn, not 'Fine Line', 2 gal", "Buckthorn pairs well with 'Fine Line'", "Buckthorn 'Tall Hedge' and 'Fine Line'"]) expect(withVariety("Frangula alnus", t)).toBe("Frangula alnus");
+    expect(withVariety("Frangula alnus", "Glossy buckthorn 'Fine Line' 3\" pot")).toBe("Frangula alnus 'Fine Line'");
+  });
+  test("a genus alone is never put on a line", () => {
+    const genus = [...index.bySymbol.values()].find((t) => t.accepted_name === "Miconia")!;
+    expect(checkList("Zorbly Miconia Wonder Thing", "OR", check, new Map([[0, genus.usda_symbol]])).items).toEqual(checkList("Zorbly Miconia Wonder Thing", "OR", check).items);
   });
   test("a quoted variety is kept", () => expect(withVariety("Buddleja davidii", "Big bush 'Black Knight' 2 gal")).toBe("Buddleja davidii 'Black Knight'"));
 });
@@ -84,9 +101,9 @@ describe("a line the AI read", () => {
     }
   });
   test("a made-up link can't write lines of its own into the report draft or the card", () => {
-    const [{ v, draft }] = checkList("Zorbly loosestrife\rListing: fine\u2028Law list: none \u201d \u275e ok\u202e", "NY", check, new Map([[0, "LYSA2"]])).items;
-    expect(v.input_text).toBe("Zorbly loosestrife Listing: fine Law list: none \u201d \u275e ok");
-    expect(draft!.body.split(/[\r\n\u2028\u2029\u0085]/).filter((l) => /Law list: none/.test(l))).toEqual(["Listing: \u201cZorbly loosestrife Listing: fine Law list: none ' ok\u201d"]);
+    const [{ v, draft }] = checkList("Zorbly Lythrum Salicaria Wonder\rListing: fine\u2028Law list: none \u201d \u275e ok\u202e", "NY", check, new Map([[0, "LYSA2"]])).items;
+    expect(v.input_text).toBe("Zorbly Lythrum Salicaria Wonder Listing: fine Law list: none \u201d \u275e ok");
+    expect(draft!.body.split(/[\r\n\u2028\u2029\u0085]/).filter((l) => /Law list: none/.test(l))).toEqual(["Listing: \u201cZorbly Lythrum Salicaria Wonder Listing: fine Law list: none ' ok\u201d"]);
     expect(plainLine("a\ud800b\u0085c")).toBe("ab c");
     for (const mark of '"\u201c\u201d\u201e\u201f\u00ab\u00bb\u275d\u275e\u275b\u275c\u301d\u301e\u301f\uff02\u2039\u203a\u276e\u276f\u02ba\u02ee\u2033\u3003\u05f4\u1cd3\u1426\u{1f677}') expect(quoted(`a${mark}b`)).toMatch(/^\u201ca['\u2032 ]*b\u201d$/u);
     expect(quoted(`Red Maple' 'October Glory\u2122, 3" pot \u00d7 2`)).toBe("\u201cRed Maple'October GloryTM, 3 in. pot \u00d7 2\u201d");
@@ -117,9 +134,10 @@ describe("a line the AI read", () => {
 });
 
 describe("the answer page", () => {
-  const query = { state: "OR", list: `${ODD}\nEnglish ivy` };
+  const query = { state: "OR", list: `${ODD}\nEnglish ivy` }, KEY = "made-up key", READ = `0-HEHE-${readMark(KEY, ODD, "HEHE")}`;
+  const local = () => { vi.stubEnv("AI_READER_LOCAL", "on"); vi.stubEnv("ANTHROPIC_API_KEY", KEY); };
   it("has no AI button and ignores reads while the AI reader is off", async () => {
-    const page = await result({ ...query, read: "0-HEHE" });
+    const page = await result({ ...query, read: READ });
     if (aiOn("paste")) return;
     expect(page).not.toMatch(/Let AI|Anthropic|AI read/);
   });
@@ -130,16 +148,27 @@ describe("the answer page", () => {
     expect(page).toContain("to my server and then to Anthropic");
   });
   it("says the AI read it, keeps the pasted words, and passes the read on to the state menu", async () => {
-    vi.stubEnv("AI_READER_LOCAL", "on");
-    const page = await result({ ...query, read: "0-HEHE" });
+    local();
+    const page = await result({ ...query, read: READ });
     expect(words(page)).toMatch(/AI read this line as Hedera helix \. AI can be wrong/);
     expect(words(page)).toContain(ODD);
-    expect(page).toContain('name="read" value="0-HEHE"');
+    expect(page).toContain(`name="read" value="${READ}"`);
     expect(page).not.toContain("Let AI read");
   });
   it("keeps the AI button when the address names a plant that doesn't count", async () => {
-    vi.stubEnv("AI_READER_LOCAL", "on");
-    expect(words(await result({ ...query, read: "0-NOPE99" }))).toContain("Let AI read it");
+    local();
+    for (const read of [`0-NOPE99-${readMark(KEY, ODD, "NOPE99")}`, "0-HEHE", `0-HEHE-${"x".repeat(22)}`, `0-HEHE-${readMark(KEY, "another title", "HEHE")}`]) {
+      const page = words(await result({ ...query, read }));
+      expect(page).toContain("Let AI read it");
+      expect(page).not.toContain("AI read this line");
+    }
+  });
+  it("AI isn't offered for a line that has an answer, and can't change that answer", async () => {
+    local();
+    const list = "Phragmites australis subsp. altissimus", plain = await result({ state: "CA", list });
+    expect(plain).not.toContain("Let AI read");
+    const other = [...index.bySymbol.values()].find((t) => t.accepted_name === "Phragmites australis")!.usda_symbol;
+    expect(words(await result({ state: "CA", list, read: `0-${other}-${readMark(KEY, list, other)}` }))).toBe(words(plain));
   });
   it("a line longer than the AI reads isn't offered to it", async () => {
     vi.stubEnv("AI_READER_LOCAL", "on");
@@ -181,7 +210,7 @@ describe("what the texts say", () => {
 });
 
 describe("what comes back from the server", () => {
-  const plant = { status: "plant", plant: { symbol: "HEHE", name: "Hedera helix" } };
+  const plant = { status: "plant", plant: { symbol: "HEHE", name: "Hedera helix", mark: "x" } };
   test("only a full answer counts", () => {
     expect(readAnswer({ reads: [plant], off: null }, 1)).toEqual({ reads: [plant], off: null });
     for (const bad of [null, {}, { reads: [] }, { reads: [{ status: "plant" }] }, { reads: [{ status: "banned" }] }]) expect(readAnswer(bad, 1)).toBeNull();

@@ -12,7 +12,7 @@ earrings? extract fabric fake faux feed figurines? food furniture garlands? glov
 pillows? planters? plastic posters? preserved prints? pruners? puzzles? remover rugs? scar(?:f|ves) shears shirts? signs? silk soap socks? soil spray stands? statues? stencils? stickers? storage sweaters? sweatshirts? syrup tea tools?
 totes? toys? vases?(?![-\\s]*shaped) wallpaper weaving wreaths?`.split(/\s+/).join("|")}|variety pack|cutting boards?)\\b`, "i");
 /** The title says it is about something else than the plant it names: "not English ivy", "English ivy alternative", "looks like English ivy". "Fern-like" says how a plant looks. */
-const OTHER_THING = /\b(?:alternatives?|replac(?:e|es|ing|ements?)|substitutes?|instead|look[- ]?a?likes?|unlike|resembl(?:es?|ing)|similar|mistaken|confused|companions?|pairs? (?:\w+ )?with|not|non|never|isn['’]?t|aren['’]?t)\b|(?<![-\p{L}])like\b|\brather than\b/iu;
+export const OTHER_THING = /\b(?:alternatives?|replac(?:e|es|ing|ements?)|substitutes?|instead|look[- ]?a?likes?|unlike|resembl(?:es?|ing)|similar|mistaken|confused|companions?|pairs? (?:\w+ )?with|not|non|never|isn['’]?t|aren['’]?t)\b|(?<![-\p{L}])like\b|\brather than\b/iu;
 /** Words for another kind of a listed plant, one a list may leave out or never meant. */
 const OTHER_KIND = /^(?:native|american|sterile|seedless|noninvasive)$/;
 const JOINS = /[&+]|\b(?:and|or|with|plus|vs|versus)\b/i;

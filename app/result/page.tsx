@@ -4,11 +4,12 @@ import { loadStates } from "@/lib/data";
 import { checkList, MAX_LINES } from "@/lib/check";
 import { replacerFor } from "@/lib/clean";
 import { loadIndex } from "@/lib/data";
-import { nameCheckFor } from "@/lib/match";
+import { matchName, nameCheckFor } from "@/lib/match";
 import { pastedLines, readableList } from "@/lib/typed";
 import { pickerStates, stateName } from "@/lib/states";
 import { AiRead } from "@/components/verdict/AiRead";
 import { linesForAi, movedReads, parseReads, writeReads } from "@/lib/ai-reader/lines";
+import { givenReads, serverSecret, symbolsOf } from "@/lib/ai-reader/secret";
 import { aiOn } from "@/lib/ai-reader/surfaces";
 import { VerdictCard } from "@/components/verdict/VerdictCard";
 import { FixMyCart } from "@/components/actions/FixMyCart";
@@ -29,8 +30,12 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
   // One name check for the whole request: the retry links below reuse the answers the list check already found.
   const nameCheck = nameCheckFor(loadIndex());
   // What the AI read, line by line, if the person asked it to. Only used for lines my own reader couldn't read.
-  const ai = aiOn("paste"), reads = ai ? parseReads(sp.read) : new Map<number, string>();
-  const r = checkList(list, typeof sp.state === "string" ? sp.state : undefined, nameCheck, reads);
+  const ai = aiOn("paste"), given = ai ? givenReads(parseReads(sp.read), list, serverSecret(process.env)) : new Map<number, string>();
+  const state = typeof sp.state === "string" ? sp.state : undefined;
+  // My own answer comes first. A line keeps it when a part of it has an answer without a USDA plant (a name a law prints in its own way).
+  const mine = given.size ? checkList(list, state, nameCheck).items : [];
+  const reads = new Map([...given].filter(([line]) => mine.every((i) => i.line !== line || i.v.rung === "CT" || matchName(i.v.input_text, loadIndex()).usda_symbol)));
+  const r = checkList(list, state, nameCheck, symbolsOf(reads));
   // Set when the list was too long to send whole and only its start arrived.
   const pasted = pastedLines(sp.pasted, sent.split("\n").length) ?? cut;
   const name = r.invalid ? "" : stateName(r.state);
@@ -43,7 +48,7 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
     const next = replace(at, replacement), read = writeReads(movedReads(reads, line, lineCount(next) - lineCount(list)));
     return `/result?${new URLSearchParams({ state: r.state, list: next, ...(pasted ? { pasted: String(pasted) } : {}), ...(read ? { read } : {}) }).toString()}`;
   };
-  const askable = ai && !r.invalid ? linesForAi(list, loadIndex(), nameCheck, MAX_LINES).filter((l) => !r.items.some((i) => i.ai && i.line === l.line)) : [];
+  const askable = ai && !r.invalid ? linesForAi(list, loadIndex(), nameCheck, MAX_LINES).filter((l) => r.items.some((i) => i.line === l.line && !i.ai && i.v.rung === "CT")) : [];
   return (
     <>
       <PreloadFonts />

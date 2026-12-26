@@ -4,7 +4,8 @@ import { AI_MAX_TOKENS } from "../lib/ai-reader/ask";
 import { answerRequest } from "../lib/ai-reader/answer";
 import { worstCost, type Ask, type Reply } from "../lib/ai-reader/call";
 import { askParams } from "../lib/ai-reader/ask";
-import { CONNECTION_TITLES_A_DAY, countVisitor, dayOf, SITE_MICROS_A_DAY, SITE_TITLES_A_DAY, holdSpend, VISITOR_MICROS_A_DAY, VISITOR_TITLES_A_DAY, type Store } from "../lib/ai-reader/limits";
+import { CONNECTION_TITLES_A_DAY, countVisitor, dayOf, SITE_MICROS_A_DAY, SITE_TITLES_A_DAY, holdSpend, settleSpend, VISITOR_MICROS_A_DAY, VISITOR_TITLES_A_DAY, type Store } from "../lib/ai-reader/limits";
+import { readMark, visitorMark } from "../lib/ai-reader/secret";
 import { answerKey } from "../lib/ai-reader/read";
 import { memoryStore, redisStore, storeFor } from "../lib/ai-reader/store";
 import { addressOf, networkOf } from "../lib/ai-reader/visitor";
@@ -16,14 +17,14 @@ const index = buildIndex([], others);
 const usage = { input_tokens: 1000, output_tokens: 500, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 } as Reply["usage"];
 const says = (value: unknown, extra: Partial<Reply> = {}): Reply => ({ content: [{ type: "text", text: JSON.stringify(value), citations: null }], stop_reason: "end_turn", usage, ...extra } as Reply);
 const maple = { sells: "one_plant", names: [{ scientific_name: "Fakea rubra", words: "maple" }], sure: true };
-const SITE = "http://bad.test/api/read-title", AT = Date.parse("2026-12-25T12:00:00Z"), SALT = "s".repeat(64);
+const SITE = "http://bad.test/api/read-title", AT = Date.parse("2026-12-25T12:00:00Z"), SALT = "s".repeat(64), SECRET = "made-up secret";
 const own = { origin: "http://bad.test", host: "bad.test", "content-type": "application/json", "sec-fetch-site": "same-origin" };
 const post = (body: unknown, headers: Record<string, string> = own) => new Request(SITE, { method: "POST", headers, body: typeof body === "string" ? body : JSON.stringify(body) });
 
 function site({ store = memoryStore(() => AT) as Store | null, ask = vi.fn<Ask>(async () => says(maple)), on = true, env = { AI_READER_LOCAL: "on" } as Record<string, string | undefined>, now = AT, wait = async (_: number) => {}, newSalt = () => SALT } = {}) {
   const logs: string[] = [];
   const send = async (body: unknown, headers?: Record<string, string>) => {
-    const res = await answerRequest(post(body, headers), { on, env, log: (c) => logs.push(c), tools: () => (store ? { ask, store, index, listed: new Set<string>(), now: () => now, wait, newSalt } : null) });
+    const res = await answerRequest(post(body, headers), { on, env, log: (c) => logs.push(c), tools: () => (store ? { ask, store, index, listed: new Set<string>(), now: () => now, wait, newSalt, secret: SECRET } : null) });
     return { status: res.status, headers: res.headers, body: (await res.json()) as { reads: { status: string; plant?: unknown }[]; off: string | null; error?: string } };
   };
   return { send, ask, store, logs };
@@ -35,7 +36,7 @@ describe("a normal question", () => {
   test("gives back the USDA plant and nothing the AI wrote", async () => {
     const { send, logs } = site();
     const { body, headers } = await send({ titles: ["Red maple tree"] });
-    expect(body).toEqual({ reads: [{ status: "plant", plant: { symbol: "ZZAA", name: "Fakea rubra" } }], off: null });
+    expect(body).toEqual({ reads: [{ status: "plant", plant: { symbol: "ZZAA", name: "Fakea rubra", mark: readMark(SECRET, "Red maple tree", "ZZAA") } }], off: null });
     expect(headers.get("cache-control")).toBe("no-store");
     expect(logs).toEqual(["ok"]);
   });
@@ -119,7 +120,7 @@ describe("a normal question", () => {
     let now = AT, free = () => {}; const store = memoryStore(() => now), unclear = { sells: "unclear", names: [], sure: false };
     const slow = site({ store, newSalt: () => "a".repeat(64), ask: vi.fn<Ask>(async () => { await new Promise<void>((ok) => { free = ok; }); return says(unclear); }) }).send({ titles: ["Red maple"] });
     await new Promise((ok) => setTimeout(ok, 5));
-    now += 13_000; // the slow one's turn has run out
+    now += 21_000; // the slow one's turn has run out
     await site({ store, newSalt: () => "b".repeat(64) }).send({ titles: ["Red maple"] });
     free();
     expect((await slow).body.reads[0].status).toBe("plant");
@@ -187,7 +188,7 @@ describe("limits", () => {
   });
   test("many at once can't pass the visitor limit", async () => {
     const store = memoryStore(() => AT);
-    const got = await Promise.all(Array.from({ length: 150 }, () => countVisitor(store, "10.0.0.1", 1, AT, () => SALT)));
+    const got = await Promise.all(Array.from({ length: 150 }, () => countVisitor(store, "10.0.0.1", 1, AT, () => SALT, SECRET)));
     expect(got.filter((g) => g.stop === null)).toHaveLength(VISITOR_TITLES_A_DAY);
   });
   test("the money stops at the daily amount before a call is made", async () => {
@@ -223,9 +224,9 @@ describe("limits", () => {
   test("one IPv6 connection with many networks can't use up the site's day", async () => {
     const store = memoryStore(() => AT);
     let ok = 0;
-    for (let net = 0; net < 16; net++) for (let i = 0; i < 10; i++) if ((await countVisitor(store, `2001:db8:1:${net.toString(16)}::1`, 10, AT, () => SALT)).stop === null) ok += 10;
+    for (let net = 0; net < 16; net++) for (let i = 0; i < 10; i++) if ((await countVisitor(store, `2001:db8:1:${net.toString(16)}::1`, 10, AT, () => SALT, SECRET)).stop === null) ok += 10;
     expect(ok).toBe(CONNECTION_TITLES_A_DAY);
-    expect((await countVisitor(store, "2001:db8:2:1::1", 10, AT, () => SALT)).stop).toBeNull();
+    expect((await countVisitor(store, "2001:db8:2:1::1", 10, AT, () => SALT, SECRET)).stop).toBeNull();
   });
   test("failing calls from one visitor stop at that visitor's share of the money, and others can go on", async () => {
     const store = memoryStore(() => AT), ask = vi.fn<Ask>(async () => { throw new Error("timeout"); }), { send } = site({ store, ask, env: { VERCEL: "1" } });
@@ -311,6 +312,23 @@ describe("the shared store", () => {
     const s = memoryStore(() => AT);
     await s.addUpTo("a", 5, 10, 60); await s.giveBack("a", 9); await s.giveBack("b", 9);
     expect([await s.get("a"), await s.get("b")]).toEqual(["0", null]);
+  });
+});
+
+describe("money and counts", () => {
+  test("an answer that cost more than was held is counted in full", async () => {
+    const store = memoryStore(() => AT), payer = { visitor: "v", connection: "c" };
+    await holdSpend(store, 100, AT, payer);
+    await settleSpend(store, 100, 250, AT, payer);
+    for (const key of ["spent:2026-12-25:v", "spent:2026-12-25:c", "micros:2026-12-25"]) expect(await store.get(key)).toBe("250");
+  });
+  test("the count's name can't be made from the address and the database alone, and no secret means no AI", async () => {
+    const seen: string[] = [], inner = memoryStore(() => AT), store: Store = { ...inner, addUpTo: async (key, ...rest) => { seen.push(key); return inner.addUpTo(key, ...rest); } };
+    await countVisitor(store, "10.0.0.1", 1, AT, () => SALT, "one");
+    await countVisitor(store, "10.0.0.1", 1, AT, () => SALT, "two");
+    expect(new Set(seen).size).toBe(4);
+    expect(seen[0]).toBe(`visitor:2026-12-25:${visitorMark("one", `${SALT}|${networkOf("10.0.0.1")}`)}`);
+    expect((await countVisitor(store, "10.0.0.1", 1, AT, () => SALT, "")).stop).toBe("store");
   });
 });
 

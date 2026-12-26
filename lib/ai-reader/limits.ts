@@ -1,5 +1,5 @@
 /** How much the AI title reader may be used. The counts live in a shared store, never in one server's memory, and no answer from the store means no AI. */
-import { createHash } from "node:crypto";
+import { visitorMark } from "./secret";
 import { networkOf } from "./visitor";
 
 export const TITLES_PER_REQUEST = 10;
@@ -9,7 +9,7 @@ export const CONNECTION_TITLES_A_DAY = 300;
 export const SITE_TITLES_A_DAY = 1_500;
 /** Millionths of a dollar. One dollar a day for everyone together. */
 export const SITE_MICROS_A_DAY = 1_000_000;
-/** The most of that dollar one connection can hold or spend. A hundred normal titles cost about a sixth of it. */
+/** The most of that dollar one connection can hold or spend. It is a tenth. */
 export const CONNECTION_MICROS_A_DAY = 100_000;
 /** The most of that dollar one visitor can hold or spend, so a neighbor on the same connection still gets a turn. */
 export const VISITOR_MICROS_A_DAY = 40_000;
@@ -37,14 +37,14 @@ export const dayOf = (at: number): string => new Date(at).toISOString().slice(0,
 const goodCount = (n: number): boolean => Number.isSafeInteger(n) && n > 0;
 
 /** Counts the titles before anything else happens, also the ones whose answers are already saved. */
-export async function countVisitor(store: Store, address: string, titles: number, at: number, newSalt: () => string): Promise<{ stop: Stop } | { stop: null; payer: Payer }> {
+export async function countVisitor(store: Store, address: string, titles: number, at: number, newSalt: () => string, secret: string): Promise<{ stop: Stop } | { stop: null; payer: Payer }> {
   if (!goodCount(titles)) return { stop: "store" };
   try {
     const day = dayOf(at);
-    // The salt is random and deleted with the counts, within 2 days. After that a count can't be tied to an address. Until then the owner of the database could check one address against it.
+    // The salt is random and deleted with the counts, within 2 days. After that a count can't be tied to an address. The server's secret is mixed in too, so the database alone can't be used to check an address.
     const salt = await store.first(`salt:${day}`, newSalt(), KEEP_COUNTS);
-    if (salt.length < 32) return { stop: "store" };
-    const scramble = (network: string) => createHash("sha256").update(`${salt}|${network}`).digest("hex").slice(0, 32);
+    if (salt.length < 32 || !secret) return { stop: "store" };
+    const scramble = (network: string) => visitorMark(secret, `${salt}|${network}`);
     const payer = { visitor: scramble(networkOf(address)), connection: scramble(`connection ${networkOf(address, 3)}`) };
     if (!(await store.addUpTo(`visitor:${day}:${payer.visitor}`, titles, VISITOR_TITLES_A_DAY, KEEP_COUNTS))) return { stop: "visitor_limit" };
     if (!(await store.addUpTo(`connection:${day}:${payer.connection}`, titles, CONNECTION_TITLES_A_DAY, KEEP_COUNTS))) return { stop: "visitor_limit" };
@@ -72,9 +72,9 @@ export async function holdSpend(store: Store, micros: number, at: number, payer:
   } catch { return "store"; }
 }
 
-/** If this fails, the whole hold stays counted, which only makes the day's money run out sooner. */
+/** Gives back what a title didn't use, or counts what it cost on top. If giving back fails, the whole hold stays counted, which only makes the day's money run out sooner. */
 export async function settleSpend(store: Store, held: number, used: number, at: number, payer: Payer): Promise<void> {
   const back = held - used;
-  if (!goodCount(back) || used < 0) return;
-  for (const key of moneyKeys(dayOf(at), payer)) try { await store.giveBack(key, back); } catch { /* stays counted */ }
+  if (!goodCount(Math.abs(back)) || used < 0) return;
+  for (const key of moneyKeys(dayOf(at), payer)) try { await (back > 0 ? store.giveBack(key, back) : store.addUpTo(key, -back, Number.MAX_SAFE_INTEGER, KEEP_COUNTS)); } catch { /* stays counted */ }
 }

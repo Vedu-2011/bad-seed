@@ -29,7 +29,7 @@ export function AiRead({ lines, state, list, pasted, read }: Props) {
     let off: Off | null = null, failed = false;
     for (let i = 0; i < lines.length && !failed; i += AT_A_TIME) {
       const part = lines.slice(i, i + AT_A_TIME), answer = await askServer("/api/read-title", part.map((l) => l.title));
-      answer?.reads.forEach((r, j) => { if (r.status === "plant") found.set(part[j].line, r.plant.symbol); });
+      answer?.reads.forEach((r, j) => { if (r.status === "plant") found.set(part[j].line, `${r.plant.symbol}-${r.plant.mark}`); });
       off = answer?.off ?? off;
       failed = !answer || answer.off !== null;
     }

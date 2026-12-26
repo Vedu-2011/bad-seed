@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import Anthropic from "@anthropic-ai/sdk";
 import { answerPreflight, answerRequest } from "@/lib/ai-reader/answer";
+import { serverSecret } from "@/lib/ai-reader/secret";
 import type { Ask } from "@/lib/ai-reader/call";
 import { storeFor } from "@/lib/ai-reader/store";
 import { aiOn, localTest } from "@/lib/ai-reader/surfaces";
@@ -25,8 +26,8 @@ export function POST(req: Request): Promise<Response> {
     env: process.env,
     log: (code) => { process.stdout.write(`read-title ${code}\n`); },
     tools: () => {
-      const key = (process.env.ANTHROPIC_API_KEY ?? "").trim(), store = storeFor(process.env);
-      return key && store ? { ask: askWith(key), store, index: loadIndex(), listed: loadListed(), now: Date.now, wait: (ms) => new Promise((done) => setTimeout(done, ms)), newSalt: () => randomBytes(32).toString("hex") } : null;
+      const key = serverSecret(process.env), store = storeFor(process.env);
+      return key && store ? { ask: askWith(key), store, index: loadIndex(), listed: loadListed(), now: Date.now, wait: (ms) => new Promise((done) => setTimeout(done, ms)), newSalt: () => randomBytes(32).toString("hex"), secret: key } : null;
     },
   });
 }

@@ -5,19 +5,21 @@ import { askParams, tidyTitle, tooLong } from "./ask";
 import { askTitle, type Ask } from "./call";
 import { decide } from "./decide";
 import type { Listed } from "./name-words";
+import { readMark } from "./secret";
 import { countVisitor, holdSpend, KEEP_ANSWERS, settleSpend, type Store } from "./limits";
 
-export interface ReadPlant { symbol: string; name: string }
+/** `mark` shows the result page that this answer came from here. */
+export interface ReadPlant { symbol: string; name: string; mark: string }
 export type TitleRead = { status: "plant"; plant: ReadPlant } | { status: "cant_tell" } | { status: "not_read" };
 export type Off = "off" | "visitor_limit" | "site_limit" | "store" | "ai_down";
 export interface Answer { reads: TitleRead[]; off: Off | null }
-export interface Tools { ask: Ask; store: Store; index: NameIndex; listed: Listed; address: string; now: () => number; wait: (ms: number) => Promise<void>; newSalt: () => string }
+export interface Tools { ask: Ask; store: Store; index: NameIndex; listed: Listed; address: string; now: () => number; wait: (ms: number) => Promise<void>; newSalt: () => string; secret: string }
 
 /** Saved under everything the AI was sent, so a new prompt or model never gets an old answer. The title itself is not saved. */
 export const answerKey = (title: string): string => `answer:${createHash("sha256").update(JSON.stringify(askParams(title))).digest("hex")}`;
 
 /** Only one visitor at a time asks about a title. The others wait for that answer, so many requests at once can't fish for the answer they like. */
-const CLAIM_SECONDS = 12, WAITS = [500, 1_000, 2_000, 2_000, 2_500];
+const CLAIM_SECONDS = 20, WAITS = [500, 1_000, 2_000, 2_000, 2_500];
 
 export const allOff = (titles: number, off: Off): Answer => ({ reads: Array.from({ length: titles }, () => ({ status: "not_read" as const })), off });
 
@@ -25,7 +27,7 @@ const parsed = (text: string): unknown => { try { return JSON.parse(text) as unk
 
 export async function readTitles(titles: string[], t: Tools): Promise<Answer> {
   const at = t.now();
-  const counted = await countVisitor(t.store, t.address, titles.length, at, t.newSalt);
+  const counted = await countVisitor(t.store, t.address, titles.length, at, t.newSalt, t.secret);
   if (counted.stop) return allOff(titles.length, counted.stop);
   const { payer } = counted, money = { hold: (m: number) => holdSpend(t.store, m, at, payer), settle: (h: number, u: number) => settleSpend(t.store, h, u, at, payer) };
   const one = async (title: string): Promise<{ read: TitleRead; off: Off | null }> => {
@@ -66,7 +68,7 @@ export async function readTitles(titles: string[], t: Tools): Promise<Answer> {
     }
     // The saved reply goes through the same checks every time, so a new plant list counts at once.
     const { taxon } = decide(reply, title, t.index, t.listed);
-    return { read: taxon ? { status: "plant", plant: { symbol: taxon.usda_symbol, name: taxon.accepted_name } } : { status: "cant_tell" }, off: null };
+    return { read: taxon ? { status: "plant", plant: { symbol: taxon.usda_symbol, name: taxon.accepted_name, mark: readMark(t.secret, title, taxon.usda_symbol) } } : { status: "cant_tell" }, off: null };
   };
   // The same title twice is asked once.
   // One that grows past the limit when it is tidied is not asked at all: the AI would only see the start of it.
