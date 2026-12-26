@@ -6,6 +6,8 @@ import { stateName } from "@/lib/states";
 import { currentRows, todayISO } from "@/lib/dates";
 import { hasUsdaPage, usdaUrl } from "@/lib/actions";
 import { EntryRow } from "@/components/verdict/VerdictCard";
+import { CalIpcNote } from "@/components/verdict/CalIpcNote";
+import { calIpcFor, isAdviceOnly, listedRelatives } from "@/lib/calipc";
 import { PreloadFonts } from "@/components/design/PreloadFonts";
 import type { Taxon } from "@/lib/schema";
 import s from "@/components/verdict/verdict.module.css";
@@ -43,7 +45,10 @@ export default async function Plant({ params }: { params: Promise<{ symbol: stri
         ? <p>I have no list that names this plant. That doesn't make it native or harmless.</p>
         : <p>{entries.length === 1 ? "1 list names it" : `${entries.length} list rows name it`}, in {states.size === 1 ? "1 place" : `${states.size} places`} (the federal list counts as one).</p>}
       <p>Lists that name a whole group, like a genus, show on your check, not here.</p>
-      <ul className={`${s.rows} ${s.onField}`}>{entries.map((e, i) => <EntryRow e={e} key={i} />)}</ul>
+      <ul className={`${s.rows} ${s.onField}`}>{entries.map((e, i) => {
+        const p = calIpcFor(e);
+        return <EntryRow e={e} key={i}>{p && <CalIpcNote p={p} adviceOnly={isAdviceOnly(taxon, loadBundle(), loadIndex())} relatives={listedRelatives(taxon, loadBundle())} />}</EntryRow>;
+      })}</ul>
       <p><a className={s.tap} href="/#my-list">Check a list</a></p>
     </>
   );
