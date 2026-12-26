@@ -1,6 +1,6 @@
 /** Server side: check a pasted list for one state and build everything the result page shows. */
 import { loadBundle, loadIndex, loadSwaps, loadStates } from "./data";
-import { listItems, type NameCheck } from "./clean";
+import { listItems, normalizeKey, type NameCheck } from "./clean";
 import { verdictFor, verdictForReadings, rowsFor } from "./verdict";
 import { nameCheckFor } from "./match";
 import { fixCart, reportDraft, swapsFor, type SwapPick } from "./actions";
@@ -51,6 +51,14 @@ export function checkList(text: string, wanted: string | undefined, nameCheck: N
     ? verdictForReadings(l.text, l.readings, state, bundle, index)
     : withNextStep(verdictFor(l.text, state, bundle, index), bundle, index, nameCheck)));
   const swapsOf = (v: Verdict): SwapPick[] => swapsFor(v, swapsState, index.bySymbol, listed);
+  /** The report names the plant, and repeats a pasted line only when it is one of the plant's own names. The list is in the page's address, so anyone's link could put other words there. */
+  const listingFor = (v: Verdict): string => {
+    const t = v.usda_symbol ? index.bySymbol.get(v.usda_symbol) : undefined, key = normalizeKey(v.input_text);
+    const own = [v.common_name, v.name, ...(t ? [t.accepted_name, ...t.common_names, ...t.synonyms] : [])].find((n) => n && normalizeKey(n) === key);
+    if (own) return /^[\w ,.'()-]+$/.test(v.input_text) ? v.input_text : own;
+    const plant = v.common_name || v.name;
+    return `${plant.charAt(0).toUpperCase()}${plant.slice(1)} (paste the shop's title here)`;
+  };
   const missing = missingFor(bundle, state).map((m) => missingWords(state, m));
   const st = stateName(state);
   return {
@@ -60,7 +68,7 @@ export function checkList(text: string, wanted: string | undefined, nameCheck: N
     total: all.length,
     capped: all.length > MAX_LINES,
     missing,
-    items: verdicts.map((v) => ({ v, swaps: swapsOf(v), draft: reportDraft(v) })),
+    items: verdicts.map((v) => ({ v, swaps: swapsOf(v), draft: reportDraft(v, { listing: listingFor(v) }) })),
     // A line that reads two ways goes into the fixed cart as typed, commas kept, so pasting it back still asks (codex review 060 round 2).
     cart: fixCart(verdicts.map((v, i) => (lines[i].raw ? { ...v, input_text: lines[i].raw } : v)), swapsOf),
   };

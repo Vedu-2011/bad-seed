@@ -39,12 +39,12 @@ describe("what the tab remembers", () => {
   it("comes back on the next page", () => { tab(); remember(chat(3, "x")); expect(recall()).toEqual(chat(3, "x")); });
   it("starts fresh when what is there can't be read", () => { for (const bad of ["{", "null", "[]", '{"items":1}', '"x"']) { tab(bad); expect(recall()).toEqual(EMPTY); } });
   it("works when the browser won't save", () => { vi.stubGlobal("sessionStorage", undefined); expect(() => remember(EMPTY)).not.toThrow(); expect(recall()).toEqual(EMPTY); });
-  it("on someone's own result page, lets the chat's old list go; on the page the chat linked, keeps it", () => {
+  it("on someone's own result page, uses the page's list, says so and keeps the old one for undo; on the page the chat linked, keeps it", () => {
     const href = linkFor("OR", "Deerbrush");
     const m = withReply({ ...EMPTY, state: "OR" }, 1, { text: "", blocks: [{ kind: "list", state: "OR", lines: [], out: [], href }], state: "OR", list: [{ name: "Deerbrush" }], listState: "OR", memo: "", mode: "code" });
     expect(arrive(m, href)).toEqual({ ...m, at: href });
     expect(arrive(m, "/method")).toBe(m);
-    expect(arrive(m, "/result?state=TX&list=ivy")).toMatchObject({ list: [], listState: "", state: "TX", items: m.items });
+    expect(arrive(m, "/result?state=TX&list=ivy")).toMatchObject({ list: [], listState: "", state: "TX", undo: { list: m.list, listState: "OR" }, items: [...m.items, { id: 2, role: "me", text: expect.stringMatching(/Texas.*“undo”/) }] });
   });
 });
 

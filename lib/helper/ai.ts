@@ -49,6 +49,11 @@ export async function callAI(client: Client, gate: Gate, model: Model, params: P
     if (e instanceof Error && REFUSED.has((e as Error & { status?: number }).status ?? 0)) await gate.settle(held, 0, at);
     throw new AiOff(e instanceof Error && /timeout|timed out|abort/i.test(`${e.name} ${e.message}`) ? "ai_slow" : "ai_down");
   }
-  if (message.usage) await gate.settle(held, Math.min(held, realCost(message.usage, model)), at);
+  if (message.usage) {
+    const used = realCost(message.usage, model), counts = Object.entries(message.usage).filter(([k]) => /_tokens$/.test(k)).map(([, n]) => n);
+    // A bill that makes no sense (a missing or negative count) gives nothing back.
+    const odd = !Number.isFinite(used) || counts.some((n) => typeof n === "number" && n < 0);
+    await gate.settle(held, odd ? held : Math.min(held, used), at);
+  }
   return message;
 }

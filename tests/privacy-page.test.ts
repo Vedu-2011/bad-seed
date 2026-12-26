@@ -90,4 +90,9 @@ describe("the page itself", () => {
     expect(said).not.toMatch(/unhackable|100%|bank-grade|military|GDPR|CCPA|COPPA|HIPAA|complian|lawyer|\bwe\b|\bour\b/i);
     expect(page).not.toMatch(/mailto:|[\w.]+@[\w.]+\.\w+/);
   });
+  it("names the list sent for undo and what sits next to the scrambled address", () => {
+    const text = page.replace(/\s+/g, " ");
+    expect(text).toContain("that list as it was before the last change (so “undo” works)");
+    expect(text).toContain("the number of questions that day and the time of the last one");
+  });
 });
