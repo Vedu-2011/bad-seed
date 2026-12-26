@@ -61,7 +61,7 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
       {pasted === "more" && !r.invalid && <p className={s.missing}>Your list was too long to read in one go, so I only checked the start of it. Check the rest in a second batch.</p>}
       {(r.capped || pasted) && pasted !== "more" && !r.invalid && <p className={s.missing}>You pasted {(pasted ?? r.total).toLocaleString("en-US")} {pasted ? "lines" : "plants"}. I checked the first {r.items.length}{pasted ? " plants" : ""}. Check the rest in a second batch.</p>}
       <FixMyCart cart={r.cart} />
-      {askable.length > 0 && <AiRead lines={askable} state={r.state} list={list} pasted={pasted ? String(pasted) : ""} read={writeReads(reads)} />}
+      {askable.length > 0 && <AiRead key={list} lines={askable} state={r.state} list={list} pasted={pasted ? String(pasted) : ""} read={writeReads(reads)} />}
       {r.items.map(({ v, swaps, draft, at, line, ai: aiName }, i) => (
         <VerdictCard key={i} v={v} swaps={swaps} draft={draft} missing={r.missing} recheck={recheckFor(at, line)} aiName={aiName} />
       ))}

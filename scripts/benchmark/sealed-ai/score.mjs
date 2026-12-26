@@ -17,7 +17,9 @@ const flag = process.argv.indexOf("--title-reading"), titleReading = flag > 0 ? 
 if (!titleReading) throw new Error("Give the title-reading checkout");
 if (fs.existsSync(RESULT)) throw new Error("These titles were already scored");
 mustBePushed();
-if (git(["diff", "--name-only", "origin/next", "HEAD", "--", ...LIVE_READER])) throw new Error("The live reader is not the one on next");
+// A run that goes on after a stop is held to the next it started against, because other work can move next in the meantime.
+const started = fs.existsSync(STARTED) ? JSON.parse(fs.readFileSync(STARTED, "utf8")) : null, nextCommit = started?.next ?? git(["rev-parse", "origin/next"]);
+if (git(["diff", "--name-only", nextCommit, "HEAD", "--", ...LIVE_READER])) throw new Error("The live reader is not the one on next");
 if (git(["status", "--porcelain", "--", "lib", "extension", "public-data", "scripts"], titleReading) || git(["diff", "--name-only", TITLE_READING, "HEAD", "--", "lib", "public-data", "scripts/benchmark/app-names.mjs", "scripts/ext-names.mjs"], titleReading)) throw new Error("The title-reading checkout is not the scored reader");
 const set = fs.readFileSync(path.join(PRIVATE, "set.json")), manifest = JSON.parse(fs.readFileSync(path.join(HERE, "manifest.json"), "utf8"));
 if (sha256(set) !== manifest.private_files_sha256["set.json"]) throw new Error("The sealed titles changed");
@@ -33,8 +35,8 @@ if (check) {
   process.exit(0);
 }
 const commit = git(["rev-parse", "HEAD"]);
-if (fs.existsSync(STARTED)) { if (JSON.parse(fs.readFileSync(STARTED, "utf8")).commit !== commit) throw new Error("A run was started from another commit"); }
-else fs.writeFileSync(STARTED, JSON.stringify({ commit, at: new Date().toISOString() }), { mode: 0o600 });
+if (started) { if (started.commit !== commit) throw new Error("A run was started from another commit"); }
+else fs.writeFileSync(STARTED, JSON.stringify({ commit, next: nextCommit, at: new Date().toISOString() }), { mode: 0o600 });
 
 const rows = JSON.parse(set), titles = rows.map((r) => r.title);
 const readers = {}, code = { live_paste: live.paste_box, live_extension: live.extension_title_only, title_reading_paste: next.paste_box, title_reading_extension: next.extension_title_only };

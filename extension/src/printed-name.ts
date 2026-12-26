@@ -133,7 +133,7 @@ export interface Printed { name: string; own: boolean }
 
 /** Every botanical name printed for the plant on sale: a "Botanical Name:" line, a part of the page marked as one, or a line of its own right under the title. */
 export function printedNames(root: PageNode, index: NameIndex): Printed[] {
-  const lines = linesAfterTitle(root), found: Printed[] = [];
+  const lines = linesAfterTitle(root), found: Printed[] = [], plants = new Set<string>();
   // The product's own part starts at the title. It stops at a heading, a link or a plant's name, because another product may start there,
   // and starts again at a heading like "Details".
   let own = true, stoppedBy = 0, since = 0, value = -1;
@@ -144,11 +144,13 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
   };
   const take = (raw: string): void => {
     const name = latin(raw), old = found.find((f) => f.name === name);
-    if (old) old.own ||= own; else if (name) found.push({ name, own });
+    if (old) old.own ||= own;
+    // Past the limit only a plant not seen yet counts, so forty varieties of one plant can't hide a second plant.
+    else if (name && (found.length < MAX_NAMES || !plants.has(binomial(name)))) { found.push({ name, own }); plants.add(binomial(name)); }
   };
   for (const [i, { text, other, named, linked, level }] of lines.entries()) {
     if (i === value || other) continue; // the value of the label above it, or another product's part
-    if (found.length >= MAX_NAMES) break; // a page with this many names is "several plants" already
+    if (found.length >= MAX_NAMES && plants.size > 1) break; // "several plants" already
     if (own && i - since > OWN_LINES) stop(2);
     const bare = BARE_LABEL.test(text), said = bare ? "" : (LABEL.exec(text) ?? LABEL_LATER.exec(text))?.[1];
     if (bare || said !== undefined) {

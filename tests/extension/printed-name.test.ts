@@ -81,7 +81,15 @@ describe("which printed names count", () => {
     expect(readHtml(shop("English Ivy", others + label("Lobelia cardinalis"))).clash?.why).toBe("differ");
     expect(names(label("Hedera helix").repeat(60) + label("Lobelia cardinalis"))).toEqual(["Hedera helix", "Lobelia cardinalis"]);
   });
+  it("many varieties of one plant never hide a second plant", () => {
+    const kinds = Array.from({ length: 60 }, (_, i) => label(`Hedera helix 'Kind${String.fromCharCode(65 + (i % 26))}${i}'`)).join("");
+    expect(readHtml(shop("English Ivy", kinds)).clash).toBeUndefined();
+    expect(readHtml(shop("English Ivy", kinds + label("Lobelia cardinalis"))).clash).toEqual({ why: "several", plants: ["Hedera helix", "Lobelia cardinalis"] });
+  });
   it("stays quick on a page stuffed with labels", () => {
+    const t1 = performance.now(), kinds = Array.from({ length: 5000 }, (_, i) => label(`Hedera helix 'Kind${i}'`)).join("");
+    expect(names(kinds).length).toBeLessThanOrEqual(40);
+    expect(performance.now() - t1).toBeLessThan(3000);
     const t0 = performance.now();
     expect(names(label("Hedera helix").repeat(5000))).toEqual(["Hedera helix"]);
     const many = Array.from({ length: 5000 }, (_, i) => label(`Fakeus plant${String.fromCharCode(97 + (i % 26), 97 + (Math.floor(i / 26) % 26), 97 + Math.floor(i / 676))}`)).join("");
