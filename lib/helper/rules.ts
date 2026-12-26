@@ -335,8 +335,8 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
     const others = ctx.list.filter((i) => !i.out && !plants.some((p) => [i.name, i.was ?? ""].some((n) => ` ${normalizeKey(n)} `.includes(` ${normalizeKey(p)} `))));
     if (others.length === 1) return void list({ remove: [others[0].name] });
   }
-  if (hasList && !plants.length && !states.length && /\bis (?:my|the|this) (?:whole )?list (?:ok|okay|good|fine|alright|all right|clean)\b/.test(m)) return void runTool(ctx, "check_plants", { names: ctx.list.filter((i) => !i.out).map((i) => i.name), state });
-  if (hasList && !plants.length && !states.length && /\bwhat is (?:left|on my list)\b|\b(?:final|finished|whole|full|new|updated|current) list\b|\bin one piece\b|\b(?:show|see|give|get|copy|check|recheck|read) (?:me |back )?(?:my|the) list\b|\bcheck (?:what'?s|what is|whats) left\b|\bwhat'?s (?:left|on my list)\b/.test(m)) return void list({});
+  if (hasList && !plants.length && !states.length && !ADDS_AND_MORE.test(m) && /\bis (?:my|the|this) (?:whole )?list (?:ok|okay|good|fine|alright|all right|clean)\b/.test(m)) return void runTool(ctx, "check_plants", { names: ctx.list.filter((i) => !i.out).map((i) => i.name), state });
+  if (hasList && !plants.length && !states.length && (!ADDS_AND_MORE.test(m) && /\bwhat is (?:left|on my list)\b/.test(m) || /\b(?:final|finished|whole|full|new|updated|current) list\b|\bin one piece\b|\b(?:show|see|give|get|copy|check|recheck|read) (?:me |back )?(?:my|the) list\b|\bcheck (?:what'?s|what is|whats) left\b|\bwhat'?s (?:left|on my list)\b/.test(m))) return void list({});
   if (/\b(?:take|get|leave) (?:\S+ ){0,4}(?:out|off)\b|\b(?:remove|drop|delete|without)\b|(?:^|[,.;]\s*|\b(?:and|then|but|also|please|just|ok(?:ay)?|yes|yeah|so|(?:can|could|will) you|let's|(?:want|going) to|gonna)\s+)(?:lose|ditch) (?:the|my|that)\b/.test(m) && hasList && !/\byard\b/.test(m)) {
     if (plants.length) {
       const { add, remove } = inAndOut(m);
