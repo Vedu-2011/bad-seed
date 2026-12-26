@@ -16,7 +16,7 @@ import { planOf } from "./plan";
 import { answerByRules, listBefore } from "./rules";
 import { everyday } from "./everyday";
 import { DEMO_PLANTS } from "@/lib/demo-shop";
-import { BUY_LINE, LOOKS_LINE, mustSay, notAnswered, NATIVES_LINE, setAside, newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, inOrder, runTool, TOOLS, TRAIT_LINE, WHY_LINE, sentenceFor, type Ctx } from "./tools";
+import { BUY_LINE, LOOKS_LINE, mustSay, notAnswered, NATIVES_LINE, setAside, newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, inOrder, runTool, safeName, TOOLS, TRAIT_LINE, WHY_LINE, sentenceFor, type Ctx } from "./tools";
 import { LIMITS, type HelpReply, type HelpRequest, type ListItem, type Turn, type Undo } from "./types";
 
 export interface Deps {
@@ -87,7 +87,7 @@ const firstWords = (says: string[], first: string[] = []): string => {
 const UNSURE_SAID = /can't (?:tell|say|confirm)|couldn't find|don't (?:know|have)|which (?:kind|one)|more than one|several|full name|need/i;
 const MEMO = 420;
 /** The name that finds this plant again. A common name two plants share needs its Latin one. */
-const nameToAsk = (v: Verdict): string => (v.usda_symbol && verdictOf(plantOf(v), v.state).usda_symbol !== v.usda_symbol ? `${plantOf(v)} (${v.name})` : plantOf(v));
+const nameToAsk = (v: Verdict): string => (!v.usda_symbol && !safeName(v.input_text) ? "a line I couldn't read as a plant" : v.usda_symbol && verdictOf(plantOf(v), v.state).usda_symbol !== v.usda_symbol ? `${plantOf(v)} (${v.name})` : plantOf(v));
 /** What the cards showed, in a line the next question can lean on. */
 function memoOf(ctx: Ctx): string {
   const rows = [...new Map(ctx.verdicts.map((v) => [`${plantOf(v)}|${v.state}`, `${nameToAsk(v)}: ${chipOf(v).words}`])).values()];
