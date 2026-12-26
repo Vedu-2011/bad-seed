@@ -10,7 +10,7 @@ const flat = (t) => t.replace(/\s+/g, " ").replace(/’/g, "'");
 const run = Date.now().toString(36).replace(/\d/g, "q"); // new words each run, so no saved answer is used
 const IVY = `Zorbly ${run} Heddera Helix Climber`, NONE = `Quuxly ${run} Garden Wonder`, DOWN = `Brokenly ${run} Patio Star`;
 const asked = [];
-const reply = (title) => title.startsWith("Zorbly") ? { sells: "one_plant", names: [{ scientific_name: "Hedera helix", words: "Heddera" }], sure: true } : { sells: "one_plant", names: [], sure: false };
+const reply = (title) => title.startsWith("Zorbly") ? { sells: "one_plant", names: [{ scientific_name: "Hedera helix", words: "Heddera Helix" }], sure: true } : { sells: "one_plant", names: [], sure: false };
 const fake = http.createServer((req, res) => {
   if (req.method === "GET") { // a shop page that allows no outside requests at all
     const h1 = new URL(req.url, FAKE).searchParams.get("t") ?? "";
@@ -38,7 +38,7 @@ for (const [view, width] of [["phone", 375], ["laptop", 1440]]) {
   ok(text.includes(IVY) && /AI read this line as Hedera helix/.test(text) && !/Let AI read/.test(text), `${view}: the read shows with the pasted words`);
   ok((await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) === 0, `${view}: no sideways scroll`); await p.screenshot({ path: `${out}/${view}-2-read.png`, fullPage: true });
   await p.goBack(); ok(!/read=/.test(p.url()), `${view}: Back returns to the first answer`);
-  await open(`${NONE}`); await p.getByRole("button", { name: "Let AI read it" }).click(); await p.getByText("The AI couldn't tell either").waitFor(); ok(/Can't tell/.test(await main()), `${view}: AI can't tell either, and the answer stays`);
+  await open(`${NONE}`); await p.getByRole("button", { name: "Let AI read it" }).click(); await p.getByText("The AI couldn't tell, or its answer").waitFor(); ok(/Can't tell/.test(await main()), `${view}: AI can't tell either, and the answer stays`);
   await open(`${DOWN}`); await p.getByRole("button", { name: "Let AI read it" }).click(); await p.getByText("The AI didn't answer.").waitFor(); ok(/my own name reader/.test(await main()), `${view}: a broken AI is said out loud`); await p.screenshot({ path: `${out}/${view}-3-down.png`, fullPage: true });
   ok(!errs.length, `${view}: no page errors ${errs.slice(0, 2).join(" ; ")}`); await p.close();
 }
@@ -70,7 +70,7 @@ await askAi.press("Enter"); await popSays(/Done\. The card/); t = await until(/a
 ok(/AI read it as: Hedera helix/.test(t) && t.includes(IVY) && /Oregon/.test(t), `the card shows the read and the law answer: ${t.slice(0, 160)}`); await page.screenshot({ path: `${out}/ext-3-read.png` });
 await inCard("pick", "WA"); t = await until(/Washington's|in Washington/); ok(/as: Hedera helix/.test(t), "another state keeps the read");
 await cardFor(DOWN); await askAi.waitFor(); await askAi.press("Enter"); await popSays(/didn't answer/); ok(/my own name reader/.test(await pop.locator(".ai").innerText()), "a broken AI is said out loud in the popup");
-await cardFor(NONE); await askAi.waitFor(); await askAi.press("Enter"); await popSays(/couldn't tell either/); ok(/Can't tell/.test(flat(await inCard("text"))), "AI can't tell either, and the card stays");
+await cardFor(NONE); await askAi.waitFor(); await askAi.press("Enter"); await popSays(/couldn't tell, or its answer/); ok(/Can't tell/.test(flat(await inCard("text"))), "AI can't tell either, and the card stays");
 await cardFor("English Ivy"); await page.waitForTimeout(500); ok((await askAi.count()) === 0, "no AI button on a title I can read");
 await cardFor(`${IVY} two`); await askAi.waitFor(); await page.goto("http://localhost:3059/?t=Other"); const sent = asked.length; await askAi.press("Enter"); await popSays(/The page changed/); ok(asked.length === sent + 1, "an answer for a page that is gone changes nothing and says so");
 // A shop that hides marks in its title, loads its own font under my font's name, and restyles everything.
@@ -115,6 +115,6 @@ await shopPage(`<script type="application/ld+json">{"@type":"Product","name":"En
 const letter = JSON.parse(await inside("draft"))[0].join("\n"); ok(/^Listing: \u201cEnglish Ivy plant\u201d$/m.test(letter) && /^Page: http:\/\/localhost:3059\/evil$/m.test(letter), "an empty heading and a long address leave a clean draft");
 for (const hidden of ["burningbush", "Zorbly Pueraria wonder montana"]) {
   await shopPage(`<script type="application/ld+json">{"@type":"Product","name":"${hidden}"}</script><h1>${IVY}</h1>`); const wasSaying = await inCard("text"); await askAi.waitFor();
-  const shownTitle = await pop.locator(".ai .title").innerText(); await askAi.press("Enter"); await popSays(/couldn't tell either/); ok((await inCard("text")) === wasSaying, `a page that also names a listed plant keeps its answer (AI read ${JSON.stringify(shownTitle)})`);
+  const shownTitle = await pop.locator(".ai .title").innerText(); await askAi.press("Enter"); await popSays(/couldn't tell, or its answer/); ok((await inCard("text")) === wasSaying, `a page that also names a listed plant keeps its answer (AI read ${JSON.stringify(shownTitle)})`);
 }
 await ctx.close(); fake.close(); console.log(fails ? `${fails} FAILED` : "ALL OK"); process.exit(fails ? 1 : 0);
