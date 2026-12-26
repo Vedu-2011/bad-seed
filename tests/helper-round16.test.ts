@@ -108,6 +108,7 @@ describe("a link opened in the same tab can't lose their list", () => {
   it("a second link keeps the same way back", () => {
     expect(arrive(arrive(had, link), "/result?state=WA&list=ivy").undo).toEqual({ list: had.list, listState: "TX" });
   });
+  it("a page with no list doesn't claim one", () => expect(arrive(had, "/result?state=OR").items.at(-1)!.text).toMatch(/Oregon has no list.*“undo”/));
   it("an empty chat says nothing", () => expect(arrive(EMPTY, link).items).toEqual([]));
   it("the state alone is said too", () => {
     const now = arrive({ ...had, list: [], listState: "" }, link);
@@ -178,6 +179,19 @@ describe("list asks in everyday words, with the AI off", () => {
     expect(r.text).not.toMatch(/outside my garden/);
     expect(JSON.stringify(r)).toMatch(/scotch broom/i);
     expect(names(r)).toEqual(["scotch broom", "vine maple"]);
+  });
+});
+
+describe("asks the first try at these fixes read wrongly", () => {
+  it.each(["is my list ok? swap the listed ones", "is my list good and can you fix it", "is my list ok? take out anything banned", "what is left? remove the listed ones"])("%s", async (q) => {
+    expect(names(await byRules(q, mine("english ivy", "red maple")))).not.toContain("english ivy");
+  });
+  it("keep that other plant", async () => {
+    expect(names(await byRules("remove the english ivy. sorry, keep that lavender though", mine("english ivy", "lavender")))).toEqual(["lavender"]);
+    expect(names(await byRules("remove the english ivy, no wait, keep that", mine("english ivy", "lavender")))).toEqual(["english ivy", "lavender"]);
+  });
+  it.each(["Oregon Native Plant Nursery", "Federal Way Garden Center", "Court Street Nursery", "Fine Gardens"])("a shop called %s goes in the report", async (shop) => {
+    expect(draft(await run(`english ivy is for sale at ${shop}. write a report`, [["write_report", { plant: "english ivy", state: "OR", details: shop, seen: "for_sale", short: false }]], "I wrote a report you can edit."))).toContain(`Listing: ${shop}`);
   });
 });
 

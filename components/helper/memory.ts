@@ -32,7 +32,8 @@ export function arrive(m: Memory, page: string): Memory {
   if (given) return { ...m, at: page };
   const now = Object.hasOwn(STATE_NAMES, state) ? state : m.state;
   const undo = m.list.length ? { list: m.list, listState: m.listState } : m.undo;
-  const text = undo ? `This page's list${now ? ` for ${stateName(now)}` : ""} is the one I'm using now. Say “undo” to get your earlier list back.`
+  const place = now ? ` for ${stateName(now)}` : "", back = "To get your earlier list back, say “undo” before you change anything.";
+  const text = undo ? (new URLSearchParams(page.slice(8)).get("list") ?? "").trim() ? `This page's list${place} is the one I'm using now. ${back}` : `This page${place} has no list, so I put yours aside. ${back}`
     : now !== m.state ? `This page is for ${stateName(now)}, so I'm using ${stateName(now)} now.` : "";
   const items: Item[] = m.items.length && text ? [...m.items, { id: Math.max(...m.items.map((i) => i.id)) + 1, role: "me", text }] : m.items;
   return { ...m, at: page, list: [], listState: "", undo, state: now, items };
