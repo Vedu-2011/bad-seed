@@ -3,11 +3,14 @@ import { z } from "zod";
 import { STATE_NAMES } from "@/lib/states";
 import { LIMITS, type HelpRequest } from "./types";
 
+/** A long run of spaces, or one word of a thousand letters, says nothing and takes long to read. A few of each are kept. */
+export const squeeze = (text: string): string => text.replace(/([ \t])\1{3,}/g, "$1$1$1").replace(/(\p{L}{60})\p{L}+/gu, "$1");
+
 const State = z.string().max(2).refine((s) => s === "" || Object.hasOwn(STATE_NAMES, s));
 const Name = z.string().min(1).max(LIMITS.name);
 const List = z.array(z.strictObject({ name: Name, was: Name.optional(), out: z.boolean().optional(), own: z.boolean().optional() })).max(LIMITS.listLines);
 const Body = z.strictObject({
-  turns: z.array(z.strictObject({ role: z.enum(["you", "me"]), text: z.string().max(LIMITS.listText) })).min(1).max(LIMITS.turns),
+  turns: z.array(z.strictObject({ role: z.enum(["you", "me"]), text: z.string().max(LIMITS.listText).transform(squeeze) })).min(1).max(LIMITS.turns),
   state: State,
   page: z.string().max(LIMITS.listText),
   list: List,

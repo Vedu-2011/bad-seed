@@ -11,7 +11,7 @@ import { siteInfo } from "./info";
 import { notOut } from "./plan";
 import { isForeign, looseStates, onlyAState, statesIn, whereTo } from "./read";
 import { lastPlants, looseplants, nativeKind, onList, readerIn } from "./rules";
-import { nextStep, NO_STATE, NOT_FOUND_LINE, plantOf, runTool, sentenceFor, WANTS_SWAP, type Ctx } from "./tools";
+import { nextStep, NO_STATE, NOT_FOUND_LINE, plantOf, quoted, runTool, sentenceFor, WANTS_SWAP, type Ctx } from "./tools";
 import type { Page } from "./answer";
 import type { ListItem, Turn, Undo } from "./types";
 
@@ -157,7 +157,7 @@ function pickKind(ctx: Ctx, m: string, turns: Turn[]): boolean {
   const line = live.find((i) => normalizeKey(i.name) === normalizeKey(hits[0].loose));
   if (line && ctx.state) {
     ctx.list = ctx.list.map((i) => (i === line ? { name: nice } : i)).filter((i, n, all) => all.findIndex((o) => normalizeKey(o.name) === normalizeKey(i.name)) === n);
-    show(ctx, [`I changed “${hits[0].loose}” on your list to ${nice}.`], [nice]);
+    show(ctx, [`I changed ${quoted(hits[0].loose)} on your list to ${nice}.`], [nice]);
   } else if (/\b(?:write|note|letter|email)\b/i.test(prior)) runTool(ctx, "write_note", { kind: readerIn(prior), plants: [nice], state: ctx.state, short: false, friendly: false });
   else runTool(ctx, WANTS_SWAP.test(prior) && isFlagged(v) ? "swaps" : "check_plants", { plant: nice, names: [nice], state: ctx.state });
   return true;

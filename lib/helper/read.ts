@@ -27,7 +27,7 @@ const CODE_OF = new Map(NAMES);
 const WORDY = new Set("AL CO DE HI ID IN LA MA ME MI MO MS MT OH OK OR PA".split(" "));
 
 /** "Washington Street Nursery" is a street, and "my neighbor georgia" is a person. */
-const NOT_THE_STATE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${Object.values(STATE_NAMES).join("|")}) (?:st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|ln|lane|way|hwy|highway|parkway|pkwy|plaza|square)(?![\\p{L}\\p{N}])|(?<=(?<!\\p{L})(?:neighbou?r|friend|aunt|auntie|sister|cousin|wife|daughter|mom|grandma|miss|mrs\\.?|ms\\.?|named|called) )(?:georgia|virginia)(?!\\p{L})`, "giu");
+const NOT_THE_STATE = new RegExp(`baja california|(?<![\\p{L}\\p{N}])(?:${Object.values(STATE_NAMES).join("|")}) (?:st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|ln|lane|way|hwy|highway|parkway|pkwy|plaza|square)(?![\\p{L}\\p{N}])|(?<=(?<!\\p{L})(?:neighbou?r|friend|aunt|auntie|sister|cousin|wife|daughter|mom|grandma|miss|mrs\\.?|ms\\.?|named|called) )(?:georgia|virginia)(?!\\p{L})`, "giu");
 
 /** Every state a message names, in order. A plant name that holds a state ("Oregon grape", "Virginia creeper") doesn't count. */
 export function statesIn(text: string, check?: NameCheck): string[] {
@@ -39,24 +39,26 @@ export function statesIn(text: string, check?: NameCheck): string[] {
     }
   }
   const found: { at: number; code: string }[] = [];
+  /** The few letters in front of a word. A look at the whole message for every word would take seconds on a long one. */
+  const just = (at: number) => left.slice(Math.max(0, at - 40), at);
   // "California lilac" and "2 California poppies" are plants. "In California poppies are" is a state.
   const plantName = (at: number, end: number): boolean => {
-    const next = /^ ([a-z]{3,})/i.exec(left.slice(end))?.[1].toLowerCase();
-    if (check && next && !/\b(?:in|to|for|from) $/i.test(left.slice(0, at)) && [next, ...singulars(next)].some((w) => kindWords().has(w))) return true;
+    const next = /^ ([a-z]{3,})/i.exec(left.slice(end, end + 40))?.[1].toLowerCase();
+    if (check && next && !/\b(?:in|to|for|from) $/i.test(just(at)) && [next, ...singulars(next)].some((w) => kindWords().has(w))) return true;
     // "Pueraria montana": a Latin name can end in a state's name.
-    const front = /([a-z]{3,}) $/i.exec(left.slice(0, at))?.[1];
+    const front = /([a-z]{3,}) $/i.exec(just(at))?.[1];
     return !!check?.exact && !!front && !!check.exact(`${front} ${left.slice(at, end)}`);
   };
   left = left.replace(NAME_RE, (m, at: number) => { if (plantName(at, at + m.length)) return "_".repeat(m.length); found.push({ at, code: CODE_OF.get(m.toLowerCase())! }); return "_".repeat(m.length); });
   const shouting = text === text.toUpperCase() && text.trim().length > 3;
+  const onlyTwo = text.replace(/[^A-Za-z]/g, "").length === 2;
   for (const m of left.matchAll(/(?<![\p{L}\p{N}'’])([A-Za-z]{2})(?![\p{L}\p{N}'’])/gu)) {
     const code = m[1].toUpperCase();
     if (!STATE_NAMES[code]) continue;
-    const before = left.slice(0, m.index);
-    const placed = /(?:\bin|,)\s*$/i.test(before);
+    const placed = /(?:\bin|,)\s*$/i.test(just(m.index));
     const typedCaps = m[1] === code && !shouting;
     // "ok" and "hi" alone are words, "OK" and "ct" alone are states.
-    const alone = text.replace(/[^A-Za-z]/g, "").length === 2 && (!EVERYDAY.has(m[1]) || m[1] === code);
+    const alone = onlyTwo && (!EVERYDAY.has(m[1]) || m[1] === code);
     if (alone || (placed && (typedCaps || !WORDY.has(code))) || (!WORDY.has(code) && typedCaps)) found.push({ at: m.index, code });
   }
   return [...new Set(found.sort((a, b) => a.at - b.at).map((f) => f.code))];
@@ -92,18 +94,22 @@ export function typos(a: string, b: string): number {
 }
 /** Whether the person really named this state: its name, a small misspelling of it, or its code in any case ("ct", "virgina"). The AI only proposes one. */
 export function namedState(text: string, code: string, check?: NameCheck): boolean {
-  if (!Object.hasOwn(STATE_NAMES, code)) return false;
-  if (statesIn(text, check).includes(code)) return true;
+  return Object.hasOwn(STATE_NAMES, code) && nearState(text, code, statesIn(text, check), wordsOf(text));
+}
+const wordsOf = (text: string): string[] => text.toLowerCase().match(/\p{L}+/gu) ?? [];
+const EXACT = new Set(Object.values(STATE_NAMES).map((n) => n.toLowerCase().replace(/ /g, "")));
+/** The same, for a caller that asks about many states and has read the message once already. */
+function nearState(text: string, code: string, known: string[], words: string[]): boolean {
+  if (known.includes(code)) return true;
   const low = code.toLowerCase();
-  const words: string[] = text.toLowerCase().match(/\p{L}+/gu) ?? [];
   // "for me" isn't Maine and ", ok" isn't Oklahoma. "in me" and "Portland, OR" are.
   if (EVERYDAY.has(low) ? new RegExp(`\\bin\\s+(?:${low}|${code})\\s*(?:[,.?!)]|$|\\n|\\band\\b)`).test(text) || new RegExp(`,\\s*${code}\\b`).test(text) : words.includes(low)) return true;
   const name = STATE_NAMES[code].toLowerCase().split(" ");
   const target = name.join("");
-  const exact = new Set(Object.values(STATE_NAMES).map((n) => n.toLowerCase().replace(/ /g, "")));
   return words.some((_, i) => [name.length, name.length - 1].some((n) => {
+    if (n < 1 || words[i][0] !== target[0]) return false;
     const w = words.slice(i, i + n).join("");
-    return n > 0 && !NEAR_STATE.has(w) && w.length > 3 && !exact.has(w) && w[0] === target[0] && typos(w, target) <= (target.length > 6 ? 2 : 1);
+    return !NEAR_STATE.has(w) && w.length > 3 && !EXACT.has(w) && typos(w, target) <= (target.length > 6 ? 2 : 1);
   }));
 }
 
@@ -119,12 +125,14 @@ export function looseStates(text: string, check?: NameCheck): string[] {
     return [...new Set([...sure, ...more.map((c) => c.toUpperCase())])];
   }
   const left = text.replace(NOT_STATES, " ");
+  const known = statesIn(left, check);
+  const words = wordsOf(left);
   return Object.keys(STATE_NAMES).filter((c) => {
     const low = c.toLowerCase();
     // "ct", "nj" and "tx" are nothing else in English.
     if (!WORDY.has(c) && new RegExp(`(?<![\\p{L}'])${low}(?![\\p{L}'])`, "u").test(left)) return true;
     if (!EVERYDAY.has(low) && new RegExp(`(?:\\bin|\\bfor|,)\\s+${low}\\s*(?:[,.?!]|$|and\\b)`, "i").test(left)) return true;
-    return !new RegExp(`(?<!\\p{L})${low}(?!\\p{L})`, "iu").test(left) && namedState(left, c, check);
+    return !new RegExp(`(?<!\\p{L})${low}(?!\\p{L})`, "iu").test(left) && nearState(left, c, known, words);
   }).slice(0, 2);
 }
 

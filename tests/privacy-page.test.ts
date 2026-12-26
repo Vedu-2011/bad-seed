@@ -54,6 +54,10 @@ describe("what the page says is what the code does", () => {
     expect(uses(/from "@anthropic-ai\/sdk[^"]*"/g).filter((u) => !/^(?:app\/api\/help|lib\/helper)\//.test(u))).toEqual([]);
     expect(uses(/["'/]lib\/helper\/(?!types")[\w-]+"/g).filter((u) => !u.startsWith("app/api/help/"))).toEqual([]);
   });
+  it("a test copy on Netlify: who gets the visit, and where the counter is", () => {
+    for (const line of ["I sometimes put a test copy of this site on Netlify, at an address that ends in netlify.app", "There, Netlify gets those things instead, and the question counter is kept in Netlify's storage, not Upstash"]) expect(said).toContain(line);
+    expect(page).toContain("https://www.netlify.com/privacy/");
+  });
   it("the paste box and the extension still use no AI", () => {
     expect(said).toContain("no AI service or other company is asked about it, unless you open the chat");
     expect(uses(/api\/help|anthropic/gi).filter((u) => u.startsWith("extension/") || u.startsWith("app/result"))).toEqual([]);
