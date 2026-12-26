@@ -63,7 +63,7 @@ const PLAIN = new Set(("i im i'm me my mine you your we us our it its this that 
   + "polite politely nicer kinder report write note letter email message shorter short longer fix clean remove add drop delete out off in on of for from with without to into tell show give help look find know move moving moved bring from same two three four native live living lived kind kinds type sorry forget extension reliable source sources version one ones ask asked says said new old home house big little think thinking really just like only also maybe trees tree bush bushes flower flowers "
   + "red orange yellow green blue purple pink white black gold golden silver pretty cute huge tiny beautiful common wild regular fresh dead cheap free large medium tall dwarf mini "
   + "now scared worried afraid nervous confused curious wondering problem problems question questions issue issues sir maam dude lol lmao omg haha btw asap today tomorrow yesterday week month year years "
-  + "love hate like loves hates saw see seeing seen use used using kill killing remove removing replace replacing hoa along between next nice called named labeled is it's thats that's theres there's boss customer customers grandma mom dad thing things stuff idea ideas status rule rules system shade sun sunny mulch ship ships shipping shipped deliver delivery order ordering hedge windbreak pond border pots seed seeds potted pot pots gallon gal").split(" "));
+  + "love hate like loves hates saw see seeing seen use used using kill killing remove removing replace replacing hoa along between next nice called named labeled is it's thats that's theres there's boss customer customers grandma mom dad thing things stuff idea ideas status rule rules system shade sun sunny mulch ship ships shipping shipped deliver delivery order ordering hedge windbreak pond border pots seed seeds potted pot pots gallon gal safe safely approved certified guaranteed").split(" "));
 
 /** Garden plants with a state in their name that my plant data doesn't have, so "oregon grape" is not read as every grape. In "georgia kudzu" the state is only a place. */
 const STATE_NAMED = new Set(["oregon grape", "oregon grapes", "oregon boxwood", "oregon holly", "carolina allspice", "carolina jasmine", "carolina jessamine", "carolina cherry", "carolina laurel", "virginia sweetspire", "virginia rose", "virginia bluebell", "florida anise", "florida jasmine", "florida holly", "texas sage", "texas lilac", "texas lantana", "california lilac", "california holly", "california bay", "california pepper", "washington hawthorn"]);
@@ -118,7 +118,7 @@ export function looseplants(typed: string, check: NameCheck): string[] {
     const name = words.filter((w) => !PLAIN.has(w)).join(" ");
     if (isList && !found.includes(name) && name.length > 2 && words.length <= 4 && !words.some((w) => /^(?:redoing|hi|hello|hey|so|then|now|im|i|scared|have|is|are|was|do|does|what|which|my)$/.test(w))) found.push(name);
   }
-  return found.map((n) => n.replace(/^(?:or|and) /i, ""));
+  return found.map((n) => n.replace(/^["\u201c\u201d\s]+|["\u201c\u201d\s]+$/g, "").replace(/^(?:or|and) /i, ""));
 }
 
 /** "it's growing up my oak" on a plant's page is about that plant, not the oak. */
@@ -169,6 +169,9 @@ function inAndOut(m: string): { add: string[]; remove: string[] } {
   }
   return { add: add.filter((p) => !remove.includes(p)), remove };
 }
+/** What they say to leave out of an add. */
+const NOT_THESE = /(?:\b(?:but (?:not|no)|except(?: for)?|without)\b|,\s*not\b)([^.;:!?,\n]*)/g;
+const ADDS_AND_MORE = /\b(?:remov\w*|delet\w*|drop\w*|swap\w*|switch\w*|replac\w*|trad\w*|chang\w*|take|get rid|out|off|fix|clean|instead|back)\b/;
 /** Asks for a plant to grow, by its kind. */
 const WANTS_KIND = /\b(?:pick|recommend|suggest|give me|need|want|find me|looking for)\b.*\b(?:vines?|trees?|shrubs?|bush(?:es)?|flowers?|hedges?|grass(?:es)?|something)\b/;
 const NTH: [RegExp, number][] = [[/\b(?:first|1st|top) (?:one|plant)\b/, 0], [/\b(?:second|2nd) (?:one|plant)\b/, 1], [/\b(?:third|3rd) (?:one|plant)\b/, 2], [/\b(?:fourth|4th) (?:one|plant)\b/, 3], [/\b(?:last|bottom) (?:one|plant)\b/, -1]];
@@ -245,6 +248,12 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   const topic = (t: Topic) => runTool(ctx, "site_info", { topic: t });
 
   if (called) return void runTool(ctx, "check_plants", { names: plants, state });
+  // "Add lavender but not mint", "add everything except mint: ..."
+  const no = /\b(?:add|put)\b/.test(m) && !message.includes("\n") && !ADDS_AND_MORE.test(m) ? looseplants([...m.matchAll(NOT_THESE)].map((x) => x[1]).join(", "), check).map(normalizeKey) : [];
+  if (no.length) {
+    const add = looseplants(m.replace(NOT_THESE, " "), check).filter((p) => !no.includes(normalizeKey(p).replace(/^(?:except|but|not|for|without|the)(?: (?:for|not|the))* /, "")));
+    if (add.length) return void list({ add });
+  }
   if (!known && !ctx.askedSeen && /\bmulch\b|\bhome depot\b|\blowe'?s\b|\bcoupon/.test(m)) return void topic("prices_and_shops");
   if (!known && /\b(?:find|have|know|has) my plant\b/.test(m)) return void topic("which_plant");
   // They typed their plants again, so that is their list now. A pasted list is only checked, unless they ask for more.
@@ -321,7 +330,13 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
     const rest = ctx.list.filter((i) => !i.out && !stays(i.name) && !stays(i.was ?? i.name)).map((i) => i.name);
     if (rest.length < ctx.list.filter((i) => !i.out).length) return void list({ remove: rest });
   }
-  if (hasList && !plants.length && !states.length && /\b(?:final|finished|whole|full|new|updated|current) list\b|\bin one piece\b|\b(?:show|see|give|get|copy|check|recheck|read) (?:me |back )?(?:my|the) list\b|\bcheck (?:what'?s|what is|whats) left\b|\bwhat'?s (?:left|on my list)\b/.test(m)) return void list({});
+  // "Keep the maple and remove the other": only when one other plant is left.
+  if (hasList && plants.length && /\bkeep\b/.test(m) && /\b(?:remove|delete|drop|lose|ditch|toss|get rid of|take out) the other(?: one| plant)?\W*$/.test(m)) {
+    const others = ctx.list.filter((i) => !i.out && !plants.some((p) => [i.name, i.was ?? ""].some((n) => ` ${normalizeKey(n)} `.includes(` ${normalizeKey(p)} `))));
+    if (others.length === 1) return void list({ remove: [others[0].name] });
+  }
+  if (hasList && !plants.length && !states.length && /\bis (?:my|the|this) (?:whole )?list (?:ok|okay|good|fine|alright|all right|clean)\b/.test(m)) return void runTool(ctx, "check_plants", { names: ctx.list.filter((i) => !i.out).map((i) => i.name), state });
+  if (hasList && !plants.length && !states.length && /\bwhat is (?:left|on my list)\b|\b(?:final|finished|whole|full|new|updated|current) list\b|\bin one piece\b|\b(?:show|see|give|get|copy|check|recheck|read) (?:me |back )?(?:my|the) list\b|\bcheck (?:what'?s|what is|whats) left\b|\bwhat'?s (?:left|on my list)\b/.test(m)) return void list({});
   if (/\b(?:take|get|leave) (?:\S+ ){0,4}(?:out|off)\b|\b(?:remove|drop|delete|without)\b|(?:^|[,.;]\s*|\b(?:and|then|but|also|please|just|ok(?:ay)?|yes|yeah|so|(?:can|could|will) you|let's|(?:want|going) to|gonna)\s+)(?:lose|ditch) (?:the|my|that)\b/.test(m) && hasList && !/\byard\b/.test(m)) {
     if (plants.length) {
       const { add, remove } = inAndOut(m);

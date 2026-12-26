@@ -76,7 +76,7 @@ export function TryInstead({ v, recheck }: { v: Verdict; recheck?: (name: string
   if (tries.length === 0) return null;
   return (
     <p className={s.links}>
-      {tries.map((t) => <Link key={t.key} href={recheck(t.name)}>{t.label}</Link>)}
+      {tries.map((t) => <Link key={t.key} href={recheck(t.name)} prefetch={false}>{t.label}</Link>)}
     </p>
   );
 }

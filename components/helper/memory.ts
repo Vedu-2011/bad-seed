@@ -1,5 +1,5 @@
 /** What the chat remembers in this browser tab, and the message it sends. sessionStorage only: closing the tab wipes it. */
-import { STATE_NAMES } from "@/lib/states";
+import { STATE_NAMES, stateName } from "@/lib/states";
 import { LIMITS, type Block, type HelpReply, type HelpRequest, type ListItem, type Pick, type Turn, type Undo } from "@/lib/helper/types";
 
 export interface Item { id: number; role: "you" | "me"; text: string; blocks?: Block[]; memo?: string; notice?: string }
@@ -23,13 +23,19 @@ export function remember(m: Memory): void {
 /** The page's address, as the chat needs it. Only the result page's address says something (its state and list). */
 export const pageOf = (at: { pathname: string; search: string }): string => (at.pathname === "/result" ? at.pathname + at.search : at.pathname);
 
-/** On a result page that didn't come from this chat, "my list" means the page's list, so the chat's older one is let go. */
+/** On a result page that didn't come from this chat, "my list" means the page's list, so the chat uses that one, says so, and keeps its older one for "undo". Anyone's link can open here. */
 export function arrive(m: Memory, page: string): Memory {
   if (!page.startsWith("/result?")) return m;
   if (m.at === page) return m; // the same page again (a reload): what was changed here since then stays
   const given = m.items.some((i) => i.blocks?.some((b) => b.kind === "list" && b.href === page));
   const state = (new URLSearchParams(page.slice(8)).get("state") ?? "").toUpperCase();
-  return given ? { ...m, at: page } : { ...m, at: page, list: [], listState: "", undo: undefined, state: Object.hasOwn(STATE_NAMES, state) ? state : m.state };
+  if (given) return { ...m, at: page };
+  const now = Object.hasOwn(STATE_NAMES, state) ? state : m.state;
+  const undo = m.list.length ? { list: m.list, listState: m.listState } : m.undo;
+  const text = undo ? `This page's list${now ? ` for ${stateName(now)}` : ""} is the one I'm using now. Say “undo” to get your earlier list back.`
+    : now !== m.state ? `This page is for ${stateName(now)}, so I'm using ${stateName(now)} now.` : "";
+  const items: Item[] = m.items.length && text ? [...m.items, { id: Math.max(...m.items.map((i) => i.id)) + 1, role: "me", text }] : m.items;
+  return { ...m, at: page, list: [], listState: "", undo, state: now, items };
 }
 
 const bytes = (v: unknown): number => new TextEncoder().encode(JSON.stringify(v)).length;

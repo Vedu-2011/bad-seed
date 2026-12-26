@@ -544,6 +544,8 @@ function plantInTitle(line: string): string | null {
   if (plants.length === 1) return plants[0];
   return !plants.length && /^\W*(?:zones? \d|ships?\b|shipped\b|free ship|fast ship)/i.test(line) ? "" : null;
 }
+const ONLY_ADDS = /^\W*(?:(?:hi|hey|ok|okay|so|and|also|please|now|can you|could you|will you|just) )*(?:add|put)\b/i;
+const TAKES = new RegExp(`\\b(?:${OUT_VERB}|${VERB}|out|off|fix|clean|clear|empty|instead|in place|not|no|never|without|except|but|only|just|back|gone|pull\\w*|dug|kill\\w*|take|took|get rid|start|new|over|rest|else|natives?)\\b|n't\\b`, "i");
 /** Words that ask for an empty list. */
 const WIPES = /\b(?:clear|empty|start|new|fresh|blank|reset|wipe|delete|erase|scratch|replace|everything|all|only|just|forget|remove|instead|whole)\b/i;
 function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: string[]; swap: { from: string; to: string }[]; replace_listed: boolean; clear: boolean }): ToolResult {
@@ -554,6 +556,8 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
     const asked = looseplants(ctx.last || lastLine(ctx), nameCheck());
     return checkPlants(ctx, { names: asked.length ? asked : ctx.list.map((i) => i.was ?? i.name), state });
   }
+  // "Add this" only adds. A shop title may say "take out the ivy", and that isn't their wish.
+  if (ctx.list.length > 0 && ONLY_ADDS.test(lastLine(ctx)) && !TAKES.test(lastLine(ctx).replace(/["\u201c][^"\u201c\u201d\n]*["\u201d]?/g, " ")) && !isForeign(lastLine(ctx))) input = { ...input, remove: [], swap: [], replace_listed: false, clear: false };
   if (input.clear && ctx.list.length > 0 && !WIPES.test(lastLine(ctx)) && !isForeign(lastLine(ctx))) input = { ...input, clear: false };
   // They typed their plants again: that is the list now, and the old one is let go.
   const fresh = ctx.plan.list.length > 0 && !ctx.replanned;
@@ -1000,12 +1004,21 @@ function nativesTool(ctx: Ctx, input: { state: string; kind: string; not: string
 /** "I don't think Green Acres sells it" is no report that Green Acres sells it, and neither is "it does. That was a mix-up." */
 const stands = (l: { line: string; next: string; later: string }, part: string) => !DOUBT.test(l.line.replace(part, " ")) && !DOUBT.test(l.next) && !TOOK_BACK.test(l.later);
 
+/** Words about rules, money and safety. */
+const RULE_WORDS = /\b(?:ban(?:s|ned|ning)?|un-?banned|il-?legal\w*|legal\w*|un-?law\w*|laws?|lawful\w*|outlaw\w*|allow\w*|safe(?:ly|ty|r|st)?|fine[sd]?|poison\w*|toxic\w*|noxious|invasive\w*|prohibit\w*|must|(?:ha(?:s|ve|d)|needs?|got|supposed|required) to|sue[sd]?|suing|police|cops?|courts?|felon\w*|crim(?:e|es|inal\w*)|jail\w*|prison\w*|arrest\w*|misdemeanou?rs?|approv\w*|permit\w*|permission|licen[sc]\w*|penalt\w*|violat\w*|citations?|cited|dollars?|bucks|owe[sd]?|pay(?:s|ing)?|paid|certif\w*|forbid\w*|contraband|offen[sc]e\w*|official\w*|government\w*|federal\w*|regulat\w*|restrict\w*|rules?|ley(?:es)?|ilegal\w*|prohibid\w*|multas?|harmless|native)\b|\$\s?\d[\d,]{2,}|https?:|\bwww\b|\w@\w|\b\d{3}\W{0,3}\d{3}\W?\d{4}\b/i;
+const BEEN_THERE = /\b(?:saw|seen|see|found|spotted|noticed|at|went|visited|stopped|walked|drove|bought|sell(?:s|ing)?|sold|sale|in stock|carr(?:y|ies)|stocks?)\b/i;
 /** The person's own words about where they saw this plant, or "" when the AI added any of its own, or they were asking, or it was about something else. */
 function ownWords(ctx: Ctx, details: string, v: Verdict): string {
   const d = details.replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").trim().slice(0, LIMITS.name);
   const key = normalizeKey(d);
-  if (!key) return "";
-  const from = saidLines(ctx.said).filter((l) => normalizeKey(l.line).includes(key) && !asksIt(l.line, l.asks));
+  // The report goes to an office, so this line only says where: never what the law is, and never "Bob's would never sell it".
+  const plain = d.normalize("NFKD").replace(/\p{M}/gu, "").replace(/[\u2013\u2014]/g, "-");
+  if (!key || !/^[\x20-\x7e]+$/.test(plain) || RULE_WORDS.test(plain) || /\b(?:never|not|nobody|no one|none|nor)\b|n't\b/i.test(plain)) return "";
+  const turns = ctx.said.split("\n");
+  const first = turns.findIndex((t) => verdictsOf(plantsIn(t, nameCheck()), v.state).some((o) => o.usda_symbol === v.usda_symbol));
+  // A place they brought up before the plant counts when they say they were there. "I love Green Acres" doesn't.
+  const there = (l: { line: string; turn: number }) => first < 0 || l.turn >= first || plantsIn(l.line, nameCheck()).length > 0 || normalizeKey(l.line) === key || BEEN_THERE.test(l.line.replace(/[\u2018\u2019]/g, "'").replace(d, " "));
+  const from = saidLines(ctx.said).filter((l) => normalizeKey(l.line).includes(key) && !asksIt(l.line, l.asks) && there(l));
   const about = (l: string) => {
     const inIt = (t: string) => verdictsOf(plantsIn(t, nameCheck()), v.state).flatMap((o) => o.usda_symbol ?? []);
     const names = inIt(l);
@@ -1032,15 +1045,29 @@ export function ownSentence(ctx: Ctx, extra: string): string {
   const mine = toThem(s);
   if (mine.split(" ").length < 2 || DOUBT.test(s)) return "";
   const turns = ctx.said.split("\n");
-  const from = saidLines(ctx.said).filter((l) => !LEAVE_OUT.test(l.line) && (TOLD_TO_ADD.test(l.line) || !PASTED.test(turns[l.turn] ?? "")) && (TOLD_TO_ADD.test(l.line) || !HEARSAY.test(l.line))).map((l) => ({ ...l, line: asked(toAdd(l.line.replace(/\boffer to\b/i, "say i could"))) })).filter((l) => ` ${toThem(l.line)} `.includes(` ${mine} `));
+  const from = saidLines(ctx.said).filter((l) => !LEAVE_OUT.test(l.line) && (TOLD_TO_ADD.test(l.line) || !PASTED.test(turns[l.turn] ?? "")) && (TOLD_TO_ADD.test(l.line) || !HEARSAY.test(l.line))).map((l) => ({ ...l, raw: l.line, line: asked(toAdd(l.line.replace(/\boffer to\b/i, "say i could"))) })).filter((l) => ` ${toThem(l.line)} `.includes(` ${mine} `));
   // "I can pay for half" isn't "I can pay".
   if (from.some((l) => /^(?:for|if|but|unless|when|once|after|only|with|as long|half|part|until|before)\b/.test(` ${toThem(l.line)} `.split(` ${mine} `)[1]?.trim() ?? ""))) return "";
   if (from.length === 0 || !from.every((l) => stands(l, ""))) return "";
+  // "I would never ask if they can pay" isn't "Can you pay".
+  if (from.some((l) => saidNo(l.raw, mine))) return "";
   // "I think it's dying" isn't "It's dying".
   if (from.some((l) => /\b(?:thinks?|thought|believes?|guess\w*|feels?|heard|bet|says|said|told|claims?|swears?|hopes?|wish\w*|pretty sure|not sure)\b/.test(` ${toThem(l.line)} `.split(` ${mine} `)[0]))) return "";
   // "She is" doesn't turn into "You is".
   if (/\byou (?:is|was|has|does)\b/i.test(s)) return "";
   return /[.!?]$/.test(s) ? cap(s) : `${cap(s)}.`;
+}
+/** Where a new thought starts, so a "not" before it is about something else: "he isn't home much, so add that I can help". */
+const NEW_PART = /[;:.]|\b(?:but|so|then|because|cause)\b|\band\b(?= (?:add|say|tell|mention|please|ask|include|put|write|also|just|i|we|could|can)\b)|,(?=\s*$|\s*(?:(?:and|so|but|then|please|just|also) )*(?:add|say|tell|mention|ask|include|put|write|i|we|could|can|would|please)\b)/i;
+const NO_BEFORE = /\b(?:not|never|no|nobody|none|nor|neither|without|hardly|rude|wrong|unfair|silly|refuse\w*|wish\w*|if|unless|until|stop|doubt|pretend|joking|kidding|dont|doesnt|didnt|wouldnt|shouldnt|couldnt|cant|cannot|wont|isnt|aint|instead of|rather than)\b|n't\b/i;
+/** Polite ways to ask that hold a "not" or an "if". */
+const KIND_NO = /\b(?:do not|don'?t|never) (?:forget|hesitate|worry|mind)\b|\b(?:why (?:don'?t|not)|can'?t|couldn'?t|won'?t|wouldn'?t)(?: you)? (?=(?:please |just )?(?:add|say|tell|mention|ask|include|put|write)\b)|\bif you (?:can|could|would|don'?t mind)\b|\bno (?:problem|worries)\b/gi;
+/** They said "never", "rude to" or "unless" in front of these words. */
+function saidNo(raw: string, mine: string): boolean {
+  const line = raw.replace(/[\u2018\u2019]/g, "'").replace(KIND_NO, " ");
+  const starts = [...line.matchAll(/(?<![\w'])\w/g)].map((m) => m.index).filter((at) => `${toThem(asked(line.slice(at, at + 400)))} `.startsWith(`${mine} `));
+  if (!starts.length) return NO_BEFORE.test(line);
+  return starts.some((at) => { const lead = line.slice(0, at); return /\b(?:unless|if (?!you\b))/i.test(lead) || NO_BEFORE.test(lead.split(NEW_PART).at(-1) ?? ""); });
 }
 const OFFERS = /^(?:(?:i|we)(?:'d|'ll| can| could| will| would| have| am| are)|i'm|we're|my (?:mom|dad|brother|sister|friend|son|daughter|husband|wife|family|kids?) (?:can|could|will|would)) /i;
 const ASKS_THEM = /^(?:(?:can|could|would|will) you|please) /i;
