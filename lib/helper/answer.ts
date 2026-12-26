@@ -118,10 +118,12 @@ export function once(text: string): string {
 }
 const showList = (l: ListItem[]) => JSON.stringify(l.map((i) => [i.name, i.was ?? "", !!i.out]));
 const SOMEONE = "(?:aunt(?:ie)?|uncle|friend|buddy|cousin|sister|brother|mom|mother|dad|father|grand\\w+|neighbou?r|boss|teacher|son|daughter|parents|wife|husband|coworker|roommate)s?";
-const THEIRS = new RegExp(`(?<!\\bfor )\\b((?:my|our|a|some) (?:\\w+ )?${SOMEONE})(?: who)?(?: lives?| is|'s| are)?(?: (?:over|down|up|back|out))? (?:in|from) ([a-z][a-z.]+(?: [a-z.]+)?)`, "gi");
+const THEIRS = new RegExp(`(?<!\\b(?:for|with|and|at|to|near|by|of) )\\b((?:my|our|a|some) (?:\\w+ )?${SOMEONE})(?: who)?(?: lives?| is|'s| are)?(?: (?:over|down|up|back|out))? (?:in|from) ([a-z][a-z.]+(?: [a-z.]+)?)`, "gi");
+/** "I'm not in Oregon" names no other state, so nothing moves. */
+const notThere = (message: string): string => statesIn(message).length !== 1 ? message : message.replace(/\b(?:not|n't|no longer) (?:live |living |located )?in ([a-z][a-z.]+(?: [a-z.]+)?)/gi, (all: string, place: string) => (statesIn(`in ${place}`).length ? "not there" : all));
 /** "My aunt in Oregon wants me to take out the pear" is not a move to Oregon. */
 function notTheirState(message: string): string {
-  if (!/\b(?:swap|replace|remove|delete|drop|take|add|put|fix|get rid)\b/i.test(message) || /\b(?:her|his|their|hers|theirs|she|he|they|there)\b/i.test(message)) return message;
+  if (!/\b(?:swap|replace|remove|delete|drop|take|add|put|fix|get rid)\b/i.test(message) || /\b(?:her|his|their|hers|theirs|she|he|they|there|with (?:me|us)|(?:i|we)(?:'m| am|'re| are)? (?:live|living|garden|gardening)|we(?:'re| are))\b/i.test(message)) return message;
   return message.replace(THEIRS, (all: string, who: string, place: string) => {
     const two = statesIn(`in ${place}`), one = statesIn(`in ${place.split(" ")[0]}`);
     if (two.length !== 1) return all;
@@ -258,6 +260,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
 
   // "oregon", after I asked which state: put it with the question I couldn't answer yet.
   const asked = [...past].reverse().find((t) => t.role === "me")?.text ?? "";
+  if (req.list.length) message = notThere(message);
   const only = onlyAState(message, check, asked.includes(NO_STATE));
   const before = [...past].reverse().find((t) => t.role === "you")?.text ?? "";
   const joined = !!only && !!before && asked.includes(NO_STATE);

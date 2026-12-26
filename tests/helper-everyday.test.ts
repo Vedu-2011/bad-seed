@@ -278,3 +278,25 @@ it("AI on: a bad AI can't add a listed plant when they asked for a native", asyn
   const r = await answer({ ...ask(lines[1]), turns: [{ role: "you", text: OR3 }, { role: "me", text: r0.text }, { role: "you", text: lines[1] }], state: "OR", list: r0.list, listState: "OR" }, { client, model: "claude-sonnet-5-6", gate: freeGate, off: async () => null });
   expect(names(r).join()).not.toMatch(/kudzu/i);
 });
+
+describe("what the last review found", () => {
+  const GA = "im in georgia planting lavender, red maple, salal and coneflower", OH = "my list for Ohio: english ivy, salal, red maple";
+  const ALL = ["coneflower", "lavender", "red maple", "salal"];
+  it.each(["will i lose the maple in winter", "i always lose the lavender in summer", "i'd hate to ditch the maple", "don't let me lose the maple", "did you lose the maple", "i don't want the maple taken out", "i don't think i should remove the maple", "is it smart to remove the maple", "i can't take out the maple, my landlord won't let me", "i can't get the maple out of my yard", "i couldn't get rid of the maple last year"])("changes nothing: %s", async (l) => {
+    expect(names(await last(GA, l)).sort()).toEqual(ALL);
+  });
+  it.each(["lose the maple", "ok ditch the maple please", "can you lose the maple", "i can't take out the maple myself, please do it", "the site won't remove the maple", "don't take out the lavender, take out the maple", "not the lavender, take out the maple", "remove the maple that i put by the coneflower", "drop the maple, put kudzu on the banned list", "take out the maple, plant the lavender by the ivy"])("only the maple goes: %s", async (l) => {
+    expect(names(await last(GA, l)).sort()).toEqual(["coneflower", "lavender", "salal"]);
+  });
+  it.each(["drop the maple and plant yarrow, not kudzu", "take the maple out, add yarrow, no kudzu", "drop the maple and plant yarrow instead of kudzu", "add yarrow, not kudzu, and drop the maple", "take out the maple and add yarrow by the ivy"])("adds only the yarrow: %s", async (l) => {
+    expect(names(await last(GA, l)).sort()).toEqual(["coneflower", "lavender", "salal", "yarrow"]);
+  });
+  it("'add anything but kudzu' doesn't empty the list", async () => expect(names(await last(GA, "drop the maple and add anything but kudzu"))).toEqual(expect.arrayContaining(["lavender", "salal", "coneflower"])));
+  it.each(["i live with my mom in oregon, take out the maple", "me and my wife are in oregon, remove the maple", "i live with my parents in oregon, take out the maple", "i'm planting this at my sister in oregon, add yarrow", "my wife and i live in oregon, take out the maple"])("moves with them, and names the listed ivy: %s", async (l) => {
+    const r = await last(OH, l);
+    expect(r.listState).toBe("OR");
+    expect(r.text).toMatch(/English ivy/i);
+  });
+  it.each(["i am not in oregon", "im no longer in oregon", "i don't live in oregon"])("doesn't move there: %s", async (l) => expect((await last(OH, l)).listState).toBe("OH"));
+  it.each(["leave the ivy behind and drop the maple", "leave the ivy for the dump, drop the maple", "i can't get the ivy out of my yard", "i couldn't get rid of the ivy last year"])("doesn't bring the listed ivy back: %s", async (l) => expect(names(await last("my list for Oregon: English ivy, red maple, salal", l))).not.toContain("English ivy"));
+});

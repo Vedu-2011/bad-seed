@@ -146,10 +146,19 @@ export function pulledIn(text: string): { gone: string[]; rest: string } {
 /** "Keep the rest" is the opposite of "delete the rest". */
 const SPARE_REST = /\b(?:keep|keeping|leave|leaving)\b (?:(?:all|everything|everyone|the|my|of) )*(?:else|rest|others?)\b/;
 const PARTS = /(?:^|[,.;]|\b(?:and|then|but|also|please|just)\b)\s*(?=(?:add|adding|put|plant|planting|use|get|remove|delete|drop|take|lose|ditch|keep|leave|cross)\b)/;
+/** "Add salal, not kudzu", "plant salal instead of kudzu", "plant salal by the ivy": only the salal goes in. */
+const ADD_ENDS = /\b(?:not|no|never|without|except|but|instead of|in place of|rather than|by|near|beside|behind|under|around|next to|along|where)\b|n't\b/;
+/** "Remove the maple that I put by the coneflower" takes out the maple. */
+const WHICH_ONE = /\b(?:that|which) (?:i|we|is|are|was|were)\b|\b(?:by|near|beside|behind|next to) (?:the|my|our)\b/;
+const BAD_LIST = /\b(?:banned|bad|listed|noxious|invasive|illegal|avoid|do not|don't) (?:\w+ )?(?:list|pile)\b/;
 /** "Take out the ivy, add salal and lavender": which plants go in and which come out. */
 function inAndOut(m: string): { add: string[]; remove: string[] } {
   const add: string[] = [], remove: string[] = [];
-  for (const part of m.split(PARTS)) if (!/\b(?:keep|leave)\b(?!.*\b(?:out|off)\b)/.test(part)) (/^(?:add|adding|put|plant|planting|use|get(?! rid\b))\b(?!.*\b(?:out|off)\b)/.test(part) ? add : remove).push(...looseplants(part, nameCheck()));
+  for (const part of m.split(PARTS)) {
+    if (/\b(?:keep|leave)\b(?!.*\b(?:out|off)\b)/.test(part)) continue;
+    if (!/^(?:add|adding|put|plant|planting|use|get(?! rid\b))\b(?!.*\b(?:out|off)\b)/.test(part)) remove.push(...looseplants(part.split(WHICH_ONE)[0], nameCheck()));
+    else if (!BAD_LIST.test(part)) add.push(...looseplants(part.split(ADD_ENDS)[0], nameCheck()));
+  }
   return { add: add.filter((p) => !remove.includes(p)), remove };
 }
 /** Asks for a plant to grow, by its kind. */
@@ -299,13 +308,13 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   // "Keep all but the ivy" lets the ivy go.
   if (hasList && plants.length && /\bkeep(?:ing)? (?:all|everything|them all)(?: of (?:it|them))? (?:but|except)\b/.test(m)) return void list({ remove: plants.filter((p) => onList(ctx, p)) });
   // "Delete everything else" is about the plants they didn't name.
-  if (hasList && plants.length && !SPARE_REST.test(m) && /\b(?:everything|all) (?:else|the (?:rest|others?))\b|\bthe (?:rest|others)\b|\b(?:keep only|only keep|just keep|nothing but|(?:everything|all|anything)(?: off| out| away)? (?:but|except)(?! (?:take|remove|drop|delete|lose|ditch|get rid)\b))\b/.test(m) && /\b(?:remove|delete|drop|take|get rid|keep|clear)\b/.test(m)) {
+  if (hasList && plants.length && !SPARE_REST.test(m) && /\b(?:everything|all) (?:else|the (?:rest|others?))\b|\bthe (?:rest|others)\b|\b(?:keep only|only keep|just keep|nothing but|(?<!\b(?:add|put|plant|use|get|in) )(?:everything|all|anything)(?: off| out| away)? (?:but|except)(?! (?:take|remove|drop|delete|lose|ditch|get rid)\b))\b/.test(m) && /\b(?:remove|delete|drop|take|get rid|keep|clear)\b/.test(m)) {
     const stays = (n: string) => plants.some((p) => ` ${normalizeKey(n)} `.includes(` ${normalizeKey(p)} `) || ` ${normalizeKey(p)} `.includes(` ${normalizeKey(n)} `));
     const rest = ctx.list.filter((i) => !i.out && !stays(i.name) && !stays(i.was ?? i.name)).map((i) => i.name);
     if (rest.length < ctx.list.filter((i) => !i.out).length) return void list({ remove: rest });
   }
   if (hasList && !plants.length && !states.length && /\b(?:final|finished|whole|full|new|updated|current) list\b|\bin one piece\b|\b(?:show|see|give|get|copy|check|recheck|read) (?:me |back )?(?:my|the) list\b|\bcheck (?:what'?s|what is|whats) left\b|\bwhat'?s (?:left|on my list)\b/.test(m)) return void list({});
-  if (/\b(?:take|get|leave) (?:\S+ ){0,4}(?:out|off)\b|\b(?:remove|drop|delete|without)\b|\b(?:lose|ditch) (?:the|my|that)\b/.test(m) && hasList && !/\byard\b/.test(m)) {
+  if (/\b(?:take|get|leave) (?:\S+ ){0,4}(?:out|off)\b|\b(?:remove|drop|delete|without)\b|(?:^|[,.;]\s*|\b(?:and|then|but|also|please|just|ok(?:ay)?|yes|yeah|so|(?:can|could|will) you|let's|(?:want|going) to|gonna)\s+)(?:lose|ditch) (?:the|my|that)\b/.test(m) && hasList && !/\byard\b/.test(m)) {
     if (plants.length) {
       const { add, remove } = inAndOut(m);
       return void list({ remove: add.length || remove.length ? remove : plants, add });
