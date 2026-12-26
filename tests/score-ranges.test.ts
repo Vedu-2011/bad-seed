@@ -85,13 +85,15 @@ describe("the write-up", () => {
       `The "some" I found for sale are the ${countRow("state-CA").rate.count} in the last row of my results`,
       "\"Wrong variety\" means the right plant but the wrong variety, and I don't count it as right",
       `had already run on ${seen} of the ${row("fresh200-box").n}, so its score isn't a clean one`,
-      "it's wrong more often on my made-up titles",
+      `On my ${row("set1-box").n} made-up titles it got ${row("set1-newer-box").wrong} wrong to the site's ${row("set1-box").wrong}, too close to call`,
       "Code made the answer key from the scientific name each shop prints, and no botanist checked it",
       "being listed doesn't always mean a plant is banned",
       "None of this means a seller broke a law",
       "I haven't measured whether it changes what people buy",
     ]) expect(devpost).toContain(line);
-    expect(row("set1-newer-box").wrong).toBeGreaterThan(row("set1-box").wrong);
+    // "Too close to call": each reader's wrong count sits inside the other one's 95% range.
+    const [newer, box] = [row("set1-newer-box"), row("set1-box")], inside = (x: number, [low, high]: number[]) => x >= low! && x <= high!;
+    expect([inside(newer.wrong_of_all.whole.pct, box.wrong_of_all.whole.range_95), inside(box.wrong_of_all.whole.pct, newer.wrong_of_all.whole.range_95)]).toEqual([true, true]);
   });
 
   it("has the list and plant counts the app's own data gives", () => {

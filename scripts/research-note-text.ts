@@ -10,6 +10,9 @@ export function wilson(k: number, n: number): [number, number] {
 const table = (head: string[], rows: (string | number)[][]) => [head, head.map(() => "---"), ...rows].map((r) => `| ${r.join(" | ")} |`).join("\n");
 const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
+/** The shop pages were read on read_date_pt. The last four states' list wording was checked again, and the note finished, on this day. */
+const FINISHED = "2026-12-25";
+
 export function methodsNote(stats: Stats, rounds: Recheck[], liveRounds: LiveRecheck[], ccBy: boolean): string {
   const S = stats.states, by = Object.fromEntries(S.map((s) => [s.state, s]));
   const skip = stats.sellers_skipped, skipped = Object.values(skip).reduce((a, b) => a + b, 0);
@@ -21,7 +24,7 @@ export function methodsNote(stats: Stats, rounds: Recheck[], liveRounds: LiveRec
   const wa = by.WA.weed_list_only!, or = by.OR.weed_list_only!;
   return `# Listed plants for sale online: methods note
 
-Vedhanth (GitHub: Vedu-2011), high-school student. ${longDate(stats.read_date_pt)}.
+Vedhanth (GitHub: Vedu-2011), high-school student. Read ${longDate(stats.read_date_pt).replace(/, \d{4}$/, "")}, finished ${longDate(FINISHED)}.
 
 **Question.** How many plants on a state's official noxious weed or quarantine list are offered online with shipping to that state? I read ${stats.sellers_checked} online plant sellers against eight state lists on one day. This is a count of what pages say. I bought nothing.
 

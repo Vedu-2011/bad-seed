@@ -46,9 +46,9 @@ Developer mode, click "Load unpacked" and pick the folder. On any plant page, cl
 | Bad Seed's newer paste box on the same 200 | 68 right, 1 wrong variety, 0 wrong, 131 "Can't tell" | 34% right (28 to 41) |
 | Bad Seed's paste box on 100 earlier real titles (an AI wrote the answer key) | 15 right, 1 wrong, 84 "Can't tell" | 15% right (9 to 23) |
 
-The first result is a bad one. The app misses most real shop titles, and plain Claude is much better at reading them. On these it's
-rarely wrong, but that's partly because it answers so few. The newer paste box reads more of them, but it's wrong more often on my made-up
-titles. It isn't on the site yet. An earlier draft of it had already run on 119 of the 200, so its score isn't a clean one.
+The first result is bad. The app misses most real shop titles. On these it's rarely wrong, partly because it answers so few. Plain
+Claude reads them much better. The newer paste box reads more. On my 100 made-up titles it got 17 wrong to the site's 14, too close to
+call. It isn't on the site yet. An earlier draft of it had already run on 119 of the 200, so its score isn't a clean one.
 
 The reader has no AI on purpose: a check costs no AI fee, and each flagged answer links its list and says when I read it.
 

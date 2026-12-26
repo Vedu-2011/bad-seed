@@ -1,6 +1,6 @@
 # Listed plants for sale online: methods note
 
-Vedhanth (GitHub: Vedu-2011), high-school student. December 23, 2026.
+Vedhanth (GitHub: Vedu-2011), high-school student. Read December 23, finished December 25, 2026.
 
 **Question.** How many plants on a state's official noxious weed or quarantine list are offered online with shipping to that state? I read 19 online plant sellers against eight state lists on one day. This is a count of what pages say. I bought nothing.
 
