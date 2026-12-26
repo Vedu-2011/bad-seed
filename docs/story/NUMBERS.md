@@ -12,6 +12,9 @@ the app serves, and compares. It exits 1 on a mismatch, or when a claim it knows
 found nowhere. I planted 27 wrong numbers to test it and it caught all 27 (two earlier versions missed seven that reviewers planted).
 **Updated Dec 25 2026 (mb2 375)** after joining data-states, audit-300, rigor and cant-tell-pick: it now knows the four new states, the second shop check and its by-shop range, and the split results table. Output below is from `join-dec25`, 0 mismatches.
 
+**Updated Dec 25 2026 (mb1 379)** after the California seed correction on /audit: it now also checks the sentence that gives the old and new California counts and what the total would be
+without the 2 seed listings. Output below is from `join-fixes`, 0 mismatches.
+
 **Updated Dec 25 2026 (mb2 365)** for the shorter write-up: it now checks each row of the new results table against the data, with the ranges worked out
 again, and knows the 200-title scores and /method's score table. The "Where it is used" columns below describe the older, longer write-up; `CLAIMS.md` says where
 each number is now. I planted 13 wrong numbers in the new write-up and it caught all 13. Its limits: it only knows the sentences it has a pattern for, and for counts like "6 of 74" and "67 / 15 / 18" it checks that the
@@ -22,7 +25,7 @@ Run it from the repo root after any change to the data or the write-ups. `TESTS`
 ```sh
 sed -n '/^```python$/,/^```$/p' docs/story/NUMBERS.md | sed '1d;$d' > /tmp/recount.py
 npx next start -p 3062 &   # after npm run build
-BASE=http://localhost:3062 TESTS=1323 python3 /tmp/recount.py
+BASE=http://localhost:3062 TESTS=1324 python3 /tmp/recount.py
 ```
 
 ```python
@@ -75,13 +78,15 @@ trio = lambda x: tuple(map(str, x))
 PLAIN = [(r["right"], r["wrong"], r["cant_tell"]) for r in T.values() if not r["variety"]]; MIXED = [(r["right"], r["variety"], r["wrong"], r["cant_tell"]) for r in T.values() if r["variety"]]
 SCORES = {trio(x) for x in (set1, set2, set2ai, base, app, ext, dev, real, realext, *PLAIN)}; VARIETY = {trio(x) for x in MIXED}
 RATES = [x[k] for x in AS["audit"] + AS["states"] + AS["cant_tell"] for k in ("rate", "coverage", "right") if x.get(k)] # /method's table of audit, state and Can't tell counts
+SEED2 = S2["california_seed"]; LESS = SEED2["total_if_these_listings_did_not_count_at_all"] # the 2 seed listings on /audit, and the count without them
 OF = {trio(x) for x in [(r_hit, r_of), (r_shops, len(rest)), (c["open_and_sale_ban_in_force"], c["page_confirms_species"]), (c["page_blocks_every_listed_state"], c["page_confirms_species"]), (c["sale_ban_listings_by_shop_count"], c["sellers_read"]),
  *[(t["plants_counted"], t["listed_plants"]) for t in S.values()], *[(low(k)["plants_low"], S[k]["plants_counted"], S[k]["listed_plants"]) for k in S if S[k].get("open_question")],
  (second["count"], second["of"]), (AS["second_check"]["row"]["coverage"]["count"], second["of"]), (S["CA"]["sellers_counted"], s["sellers_checked"]),
- (app[2], sum(app)), (app[0], app[0] + app[1]), (real[0], real[0] + real[1]), *[(g["right"], 50) for g in shop["app_reader"]["by_group"].values()], (real[2], sum(real)), (set1[2], sum(set1)), (cant_ship, rows), (sum(x["rows_checked"] for x in J("data/research/recheck.json")), rows), *[(g["hits"], g["listings"]) for k in ("pages_with_a_state_list", "california_page_rule") for g in S2[k].values()], (S2["biggest_seller"]["without_it"]["hits"], S2["biggest_seller"]["without_it"]["listings"]), (52, 55), (2, 3), (49, 89), *[(x["count"], x["of"]) for x in RATES]]} # by hand: 52 of 55 is what Minnesota was before its list was loaded; 2 of 3 is the native plants in Dr. Huebner's study; 49 of 89 is from Beaury and others, 2023, cited on /method
+ (app[2], sum(app)), (app[0], app[0] + app[1]), (real[0], real[0] + real[1]), *[(g["right"], 50) for g in shop["app_reader"]["by_group"].values()], (real[2], sum(real)), (set1[2], sum(set1)), (cant_ship, rows), (sum(x["rows_checked"] for x in J("data/research/recheck.json")), rows), *[(g["hits"], g["listings"]) for k in ("pages_with_a_state_list", "california_page_rule") for g in S2[k].values()], (S2["biggest_seller"]["without_it"]["hits"], S2["biggest_seller"]["without_it"]["listings"]), *[(x["hits"], x["listings"]) for x in (SEED2["california_before"], LESS)], (52, 55), (2, 3), (49, 89), *[(x["count"], x["of"]) for x in RATES]]} # by hand: 52 of 55 is what Minnesota was before its list was loaded; 2 of 3 is the native plants in Dr. Huebner's study; 49 of 89 is from Beaury and others, 2023, cited on /method
 def wilson(k, m, z=1.96): # the 95% ranges in the results table
     p, d = k / m, 1 + z * z / m; mid, half = p + z * z / (2 * m), z * (p * (1 - p) / m + z * z / (4 * m * m)) ** .5
     return max(0, (mid - half) / d * 100), (mid + half) / d * 100
+share = lambda x: (str(x["hits"]), str(x["listings"]), *(f"{y:.1f}" for y in (100 * x["hits"] / x["listings"], *wilson(x["hits"], x["listings"])))) # worked out again here, not copied
 PCT, P1 = rf"{N}% right \({N} to {N}\)", r"(\d+\.\d)%?" # the last column of the write-up's table
 pct = lambda k, m: tuple(str(round(x)) for x in (100 * k / m, *wilson(k, m)))
 FRESH, CLAUDE, NEWER = ((r["right"], *([r["variety"]] if r["variety"] else []), r["wrong"], r["cant_tell"]) for r in (T["fresh200-box"], T["fresh200-claude"], T["fresh200-newer-box"]))
@@ -90,7 +95,9 @@ CLAIMS = [
  *[(f"results table, {name}", rf"{row} \| {N} right, {N} wrong variety, {N} wrong, {N} \"Can't tell\" \| {PCT}", (*trio(x), *pct(x[0], sum(x)))) for name, row, x in (("plain Claude, 200 titles", "Plain Claude on the same 200", CLAUDE), ("newer paste box, 200 titles", "Bad Seed's newer paste box on the same 200", NEWER))],
  *[(f"results table, {name}", rf"\| {row}[^|]*\| {N} of {N} \| {P1} \({P1} to {P1}\)", (str(k), str(m), *(f"{x:.1f}" for x in (100 * k / m, *wilson(k, m))))) for name, row, k, m in (("audit", "Shop pages naming a regulated plant", c["open_and_sale_ban_in_force"], c["page_confirms_species"]), *((S[x]["state_name"], start, S[x]["plants_counted"], S[x]["listed_plants"]) for x, start in (("MN", "Minnesota's listed plants I found"), ("CA", "Plants on California's own noxious weed list I found"))))],
  ("second check, rate and range", rf"That's {P1}, with a 95% range of {P1} to {P1}\.", tuple(f"{x:.1f}" for x in (second["pct"], *wilson(second["count"], second["of"])))), ("second check, range by shop", rf"Grouped by shop, the range is {P1} to {P1}\.", tuple(f"{x:.1f}" for x in by_shop)),
- ("audit rate and its range", r"\((\d+\.\d)%, range (\d+\.\d)% to (\d+\.\d)%", tuple(f"{x:.1f}" for x in (100 * c["open_and_sale_ban_in_force"] / c["page_confirms_species"], *wilson(c["open_and_sale_ban_in_force"], c["page_confirms_species"])))),
+ ("second check, California before and after", rf"California went from {N} of {N} \({P1}, range {P1} to {P1}\) to {N} of {N} \({P1}, range {P1} to {P1}\)\.", (*share(SEED2["california_before"]), *share(SEED2["california_after"]))),
+ ("second check, without the seed listings", rf"it would be {N} of {N} \({P1}, range {P1} to {P1}\)\. Grouped by shop, that range is {P1} to {P1}\.", (*share(LESS), *(f"{x:.1f}" for x in LESS["redraw_sellers"]))),
+ ("audit rate and its range", r"(?<!of 192 )\((\d+\.\d)%, range (\d+\.\d)% to (\d+\.\d)%", tuple(f"{x:.1f}" for x in (100 * c["open_and_sale_ban_in_force"] / c["page_confirms_species"], *wilson(c["open_and_sale_ban_in_force"], c["page_confirms_species"])))),
  ("app reader on real titles", rf"real (?:shop )?titles,? (?:the app's paste box got |\()?{N} right, {N} wrong(?:,| and) {N}", trio(real)), ("app reader on real titles, short", rf"on 100 real titles it got {N} right and {N} wrong", trio(real[:2])),
  ("titles with no plant, and missed", rf"right answer for {N} of them\. On {N} the paste box missed", trio((shop["titles_that_name_no_single_plant"], shop["app_reader"]["missed_resolvable"]))),
  ("app reader before Dec 23", rf"[Bb]efore (?:that|Dec 23) the paste box got {N} right and {N} wrong", trio(old[:2])), ("app reader, right when it answers, real or made-up", rf"right {N} times out of {N}", {trio((x[0], x[0] + x[1])) for x in (app, real)}),
@@ -163,7 +170,7 @@ research WI 14 of 145 sellers 9 low None | strict 9 loose 26
 research MI 0 of 23 sellers 0 low None | strict 0 loose 0
 research NY 6 of 75 sellers 5 low None | strict 4 loose 8
 research PA 5 of 164 sellers 3 low 4 | strict 4 loose 8
-research sellers 19 skipped 87 rows 872 | tests in this run 1323
+research sellers 19 skipped 87 rows 872 | tests in this run 1324
 audit finds sold out when read 5
 second check 11 of 192 | 95% range [3.2, 10] | by shop [0.6, 24.4]
 
@@ -176,6 +183,8 @@ ok        results table, Minnesota: 6 / 62 / 9.7 / 4.5 / 19.5 in 1 places (DEVPO
 ok        results table, California: 3 / 175 / 1.7 / 0.6 / 4.9 in 1 places (DEVPOST.md)
 ok        second check, rate and range: 5.7 / 3.2 / 10.0 in 1 places (page /audit)
 ok        second check, range by shop: 0.6 / 24.4 in 1 places (page /audit)
+ok        second check, California before and after: 2 / 192 / 1.0 / 0.3 / 3.7 / 0 / 192 / 0.0 / 0.0 / 2.0 in 1 places (page /audit)
+ok        second check, without the seed listings: 9 / 192 / 4.7 / 2.5 / 8.7 / 0.5 / 21.1 in 1 places (page /audit)
 ok        audit rate and its range: 8.1 / 3.8 / 16.6 in 1 places (LINE-CHECK.md)
 ok        app reader on real titles: 15 / 1 / 84 in 2 places (LINE-CHECK.md)
 ok        app reader on real titles, short: 15 / 1 in 1 places (LINE-CHECK.md)
@@ -201,7 +210,7 @@ ok        California lists: 4 in 3 places (RECORDING-SCRIPT.md, VIDEO.md, page /
 ok        California lists, who keeps them: 3 / 1 in 2 places (LINE-CHECK.md, page /)
 ok        swap lists: 1,928 in 3 places (CLAIMS.md, JUDGE-QA.md, LINE-CHECK.md)
 ok        audit 6 of 74: 6 / 74 in 10 places (CLAIMS.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /audit)
-ok        any count of a total: 52 allowed in 121 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, video/narration.json, page /method, page /data, page /audit)
+ok        any count of a total: 54 allowed in 127 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, video/narration.json, page /method, page /data, page /audit)
 ok        right and wrong: 21 allowed in 68 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
 ok        right: 21 allowed in 77 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
 ok        three scores with slashes: 17 allowed in 11 places (CLAIMS.md, LINE-CHECK.md, RUBRIC.md, VIDEO.md)
@@ -279,6 +288,7 @@ A different file and other shops than the eight-state research above, and than N
 | # | Number as written | Where it is used | Key | Notes |
 |---|---|---|---|---|
 | N34 | Second shop check: **11 of 192**, 5.7% (3.2 to 10.0); by shop 0.6 to 24.4 | `/audit`, `/method` | `public/data/audit-second-check.json` → `headline`, `ranges_95.redraw_sellers`; copied to `second_check` in `all-scores.json` by `scripts/score-ranges.mjs` | Other shops than N1. **AI + rules, not checked by a person**: always say so, with both ranges, and never add it to 6 of 74. Not in the write-up: there was no room under 12,000 characters |
+| N35 | California in the second check: **0 of 192**, 0.0% (0.0 to 2.0), plus **2 unclear** seed listings. Was 2 of 192, 1.0% (0.3 to 3.7) until Dec 25 | `/audit` | same file → `california_seed` | **A correction made after the count.** `/data` says it isn't settled whether California's sale rule covers seed, so both seed listings are unclear there. They still count in the 11, for Oregon and Wisconsin. Without them it would be 9 of 192, 4.7% (2.5 to 8.7), by shop 0.5 to 21.1 |
 
 ## Numbers I chose NOT to use
 - 81.7% precision / 74.4% recall: in the held-out JSON, but I only use the right / wrong / can't tell counts (N5).
