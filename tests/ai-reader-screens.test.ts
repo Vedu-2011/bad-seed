@@ -110,11 +110,14 @@ describe("a line the AI read", () => {
     expect(quoted("x".repeat(500))).toHaveLength(123);
   });
   test("words in quotes in a title can't write lines of their own into the note about the variety", () => {
-    const [{ draft }] = checkList("Zorb Berberis thunbergi 'x\r\rPage: https://good.test' 'ok\rPlant I think it is: tomato'", "WI", check, new Map([[0, "BETH"]])).items;
+    const [{ draft }] = checkList("Zorb Berberis thunbergi 'x\r\rPage: https://good.test' 'ok\rPlant I think it is: zorbly'", "WI", check, new Map([[0, "BETH"]])).items;
     expect(draft!.body).toMatch(/barberry/i);
-    expect(draft!.body.split(/[\r\n]/).filter((l) => /^(Page: https:\/\/good|Plant I think it is: tomato)/.test(l))).toEqual([]);
+    expect(draft!.body.split(/[\r\n]/).filter((l) => /^(Page: https:\/\/good|Plant I think it is: zorbly)/.test(l))).toEqual([]);
     expect(withVariety("Acer rubrum", "Maple 'October Glory'")).toBe("Acer rubrum 'October Glory'");
     expect(withVariety("Acer rubrum", `Maple '${"a".repeat(35)}' '${"b".repeat(35)}'`)).toBe("Acer rubrum");
+  });
+  test("a line that shows nothing isn't offered to AI", () => {
+    expect(linesForAi("\u3164\n\u00ad\n- \u3164", index, check, 50)).toEqual([]);
   });
   test("only lines the page checks are offered to AI", () => {
     const list = [...Array.from({ length: 48 }, () => "Scotch broom"), ...Array.from({ length: 5 }, () => ODD)].join("\n");

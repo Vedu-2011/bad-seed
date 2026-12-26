@@ -5,7 +5,7 @@ import type { Taxon } from "../schema";
 import { meansOtherBefore } from "../title";
 import { MAX_AI_LINES, type Reads } from "./reads";
 import { oneLine, tidyTitle, tooLong } from "./ask";
-import { holdsNameOf, namesListedOther, readsAsListed, type Listed } from "./name-words";
+import { holdsNameOf, namesListedOther, nameWords, plainLetters, readsAsListed, wordsOf, type Listed } from "./name-words";
 import { OTHER_THING, titleAgainst } from "./title-says";
 
 export { parseReads, writeReads, type Reads } from "./reads";
@@ -17,20 +17,31 @@ const isUnread = (i: ListItem, index: NameIndex): boolean => i.readings !== unde
 
 /** True when my own reader left some of the line without a plant, or asks which of two readings was meant. A line it read is never sent, and neither is one too long for the AI to see all of it. */
 export function needsAi(line: string, index: NameIndex, check: NameCheck): boolean {
-  if (!/\p{L}/u.test(line) || tooLong(line)) return false;
+  if (!/\p{L}/u.test(oneLine(line)) || tooLong(line)) return false; // some marks count as letters but show nothing
   const items = listItems(line, Number.POSITIVE_INFINITY, check);
   return items.some((i) => isUnread(i, index));
 }
 
+/** The part has a word some plant goes by, so it may be a plant of its own: "holly", "zorbly fern". */
+const hasPlantWord = (text: string, index: NameIndex): boolean => {
+  const { genera } = nameWords(index);
+  return wordsOf(text).some((w) => genera.has(w) || index.plantWords.has(w)) || (matchName(text, index).candidates?.length ?? 0) > 0 || plainLetters(text).split(/[^\p{L}]+/u).some((w) => index.species.has(w));
+};
+
 /**
  * One line with the plant the AI read for it. The AI only answers for the parts my own reader couldn't read: every part it did read keeps its
- * own answer. The address can be typed by anyone, so the line must also hold a name of that plant, no whole name of another plant on my lists, and nothing that speaks against it. Null means the read doesn't count.
+ * own answer. A part that doesn't hold a name of the AI's plant keeps its own "Can't tell" too, unless it is only a loose end of the title ("Clethra, Ruby Spice").
+ * The address can be typed by anyone, so the line must also hold no whole name of another plant on my lists, and nothing that speaks against the plant. Null means the read doesn't count.
  */
 export function splitByRead<I extends ListItem>(line: string, items: I[], plant: Taxon, index: NameIndex, listed: Listed): { read: I[]; unread: I[] } | null {
   if (tooLong(line) || !plant.accepted_name.includes(" ")) return null; // a genus alone is no plant to check
-  const shown = oneLine(line), unread = items.filter((i) => isUnread(i, index)); // checked the way the AI saw it, without hidden marks
-  const warns = namesListedOther(shown, plant, index, listed) || unread.some((i) => readsAsListed(oneLine(i.text), plant, index, listed));
-  return unread.length && !warns && holdsNameOf(shown, plant, index) && !titleAgainst(shown, plant, index, listed) ? { read: items.filter((i) => !unread.includes(i)), unread } : null;
+  const shown = oneLine(line), open = items.filter((i) => isUnread(i, index)); // checked the way the AI saw it, without hidden marks
+  const warns = namesListedOther(shown, plant, index, listed) || open.some((i) => readsAsListed(oneLine(i.text), plant, index, listed));
+  if (warns || titleAgainst(shown, plant, index, listed)) return null;
+  const itsName = open.filter((i) => holdsNameOf(oneLine(i.text), plant, index));
+  if (!itsName.length) return null;
+  const unread = open.length < items.length ? itsName : open.filter((i) => itsName.includes(i) || !hasPlantWord(oneLine(i.text), index));
+  return { read: items.filter((i) => !unread.includes(i)), unread };
 }
 
 /** For the sealed test: does the whole pasted title come out as this one plant? */

@@ -4,8 +4,8 @@
  * It sends nothing by itself. In a build with the AI reader, the title goes to my server only when you press the button in the popup
  * (on my own demo shop, the button in the card).
  */
-import type { PageRead } from "../../lib/pagename";
-import { namesThis, printedNames, readShopPage, type Clash, type ShopRead } from "./printed-name";
+import type { PageNode, PageRead } from "../../lib/pagename";
+import { headings, namesThis, printedNames, readShopPage, textOf, type Clash, type Headings, type ShopRead } from "./printed-name";
 import { verdictFor, rowsFor } from "../../lib/verdict";
 import { RUNG_ICON, dateWords, entryWords, isSeedOnly, missingFor, missingWords, shownLimits, toneOf } from "../../lib/copy";
 import { chipWords } from "../../lib/dates";
@@ -77,17 +77,22 @@ function link(text: string, href: string, style = thumbs() ? LINK_PHONE : LINK):
 }
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-/** The first page heading the shopper can see. Some shops keep a second, hidden one for phones. */
-function heading(): string | null {
-  const all = Array.from(document.querySelectorAll("h1")), seen = all.find((h) => h.textContent?.trim() && (typeof h.checkVisibility !== "function" || h.checkVisibility({ visibilityProperty: true, opacityProperty: true })));
-  return (seen ?? all[0])?.textContent?.slice(0, MAX_HEADING) ?? null; // a page with a giant heading can't freeze the reader
+const cut = (t: string | null | undefined): string | null => t?.slice(0, MAX_HEADING) ?? null; // a page with a giant heading can't freeze the reader
+/** The page's data with every name cut to the same length. */
+function shortNames(json: string): string {
+  if (json.length <= MAX_HEADING) return json;
+  try { return JSON.stringify(JSON.parse(json, (key, value) => (key === "name" && typeof value === "string" ? value.slice(0, MAX_HEADING) : value))); } catch { return ""; } // broken data is never read
 }
 
 function signals() {
+  let tops: Headings = { title: null, others: [] };
+  try { tops = headings(document.body, pageIndex); } catch { /* the page's own parts broke the reading */ }
+  const said = (n: PageNode) => cut(textOf(n).trim() ? textOf(n) : n.textContent);
   return {
-    jsonLd: Array.from(document.querySelectorAll('script[type="application/ld+json"]')).map((n) => n.textContent ?? ""),
-    ogTitle: document.querySelector('meta[property="og:title"]')?.getAttribute("content") ?? null,
-    h1: heading(),
+    jsonLd: Array.from(document.querySelectorAll('script[type="application/ld+json"]')).map((n) => shortNames(n.textContent ?? "")),
+    ogTitle: cut(document.querySelector('meta[property="og:title"]')?.getAttribute("content")),
+    h1: tops.title ? said(tops.title) : cut(document.querySelector("h1")?.textContent),
+    others: tops.others.flatMap((n) => said(n) ?? []),
   };
 }
 
@@ -485,7 +490,7 @@ async function run() {
   const printed = printedHere(), read = readShopPage(s, printed, pageIndex, ON_LISTS); // the printed botanical name first, then the title
   if (!read) return; // never a blank card
   const listing = [s.h1, s.ogTitle, read.name].map((t) => straight(t ?? "").trim()).find((t) => oneLine(t)) ?? ""; // some shops leave the heading empty
-  show({ ...read, name: straight(read.name), printed: printed.map((p) => p.name) }, await savedState(), listing);
+  show({ ...read, name: straight(read.name), printed: [...printed.map((p) => p.name), ...(read.printed ?? [])] }, await savedState(), listing);
   if (AI_HERE && IN_SHOP) talkToPopup();
 }
 run();

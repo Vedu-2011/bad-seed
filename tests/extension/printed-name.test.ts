@@ -158,7 +158,7 @@ describe("a name printed somewhere else on the page", () => {
   });
   it("still fills in from the product's own part", () => {
     const own = label("Acer platanoides"), want = matchName("Acer platanoides", index).usda_symbol;
-    for (const body of [own, `<p>In stock</p>${own}`, `<h2>Description</h2><p>A nice tree.</p>${own}`, `<h2>Zorbly wonders</h2><p>x</p><h2>Plant Details</h2>${own}`, `<details><summary>Details</summary>${own}</details>`,
+    for (const body of [own, `<p>In stock</p>${own}`, `<h2>Description</h2><p>A nice tree.</p>${own}`, `<h2>Shipping and returns</h2><p>x</p><h2>Plant Details</h2>${own}`, `<details><summary>Details</summary>${own}</details>`,
       `<div class="tab-panel" hidden>${own}</div>`, `<p>Zone: 5 Botanical Name: Acer platanoides</p>`, `<p><a href="#reviews">12 reviews</a></p>${own}`]) expect([body, plantOf(shop("Crimson King Maple", body))]).toEqual([body, want]);
   });
   it("two varieties of one plant change nothing", () => {
@@ -190,6 +190,38 @@ describe("the heading, the page's data and what a shopper can see", () => {
     expect(readHtml(page("English Ivy", ld("English Ivy, 1 gal"))).clash).toBeUndefined();
     expect(plantOf(page("Zorbly Shop", ld("English Ivy")))).toBe("HEHE");
   });
+  it("a name in the page's data that only adds a shop's name or a selling word keeps the heading's warning", () => {
+    for (const data of ["English Ivy - Green Acres", "Green Acres Nursery", "Buy English Ivy Online"]) expect([data, plantOf(page("English Ivy", ld(data)))]).toEqual([data, "HEHE"]);
+    expect(plantOf(`<html><head><meta property="og:title" content="English Ivy | Green Acres"></head><body><h1>English Ivy</h1></body></html>`)).toBe("HEHE");
+  });
+  it("a share title and product data that disagree are a clash when the heading is only the shop's name", () => {
+    for (const og of ["English Ivy", "English Ivy | Green Acres"]) expect(readHtml(`<html><head><meta property="og:title" content="${og}"></head><body><h1>Green Acres</h1>${ld("Red Maple")}</body></html>`).clash?.plants).toEqual(["Acer rubrum", "Hedera helix"]);
+  });
+  it("a variety only the data names doesn't change the heading's plant", () => {
+    expect(readHtml(page("Chinese Privet", ld("Ligustrum sinense 'Sunshine'"))).name).toBe("Chinese Privet");
+  });
+  it("two big headings that name different plants are a clash", () => {
+    const doc = docOf(page("Red Maple", "")), read = (others: string[]) => readShopPage({ ...signals(doc), others }, [], index, listed)!;
+    expect(read(["English Ivy"]).clash?.plants).toEqual(["Acer rubrum", "Hedera helix"]);
+    expect(read(["Crimson King Maple"]).clash).toBeDefined();
+    expect([read(["Details"]).clash, read(["Red Maple"]).clash]).toEqual([undefined, undefined]);
+  });
+  it("a heading I can't read passes on the plant the data names, so the AI's answer has to agree with it", () => {
+    expect(readHtml(page("Zorbly Clethra", ld("English Ivy")))).toMatchObject({ printed: ["Hedera helix"] });
+    expect(readHtml(page("Zorbly Clethra", "")).printed ?? []).toEqual([]);
+  });
+  it.each([
+    ["no colon", "<li><strong>Botanical Name</strong> Hedera helix</li>"], ["a dash", "<p>Botanical Name – Hedera helix</p>"], ["(Latin)", "<p>Botanical Name (Latin): Hedera helix</p>"], ["one word", "<p>Botanical: Hedera helix</p>"],
+    ["a line that counts reviews first", `<div>Reviews (12)</div>${label("Hedera helix")}`], ["a second heading Details", `<h1>Details</h1>${label("Hedera helix")}`],
+    ["a table with the label on top", "<table><tr><th>Zone</th><th>Botanical Name</th></tr><tr><td>5</td><td>Hedera helix</td></tr></table>"],
+  ])("a printed name with %s still speaks against another title", (_what, body) => {
+    expect(readHtml(shop("Red Maple", body)).clash?.plants).toEqual(["Acer rubrum", "Hedera helix"]);
+  });
+  it("a printed name above the heading can only speak against it", () => {
+    const above = (h1: string) => `<html><body><main>${label("Acer platanoides")}<h1>${h1}</h1></main></body></html>`;
+    expect(readHtml(above("Red Maple")).clash).toBeDefined();
+    expect(plantOf(above("Crimson King Maple"))).toBeNull();
+  });
   it("names after a hidden first heading are read from the one in sight", () => {
     const html = `<html><body><div hidden><h1>Red Maple</h1></div><main><h1>English Ivy</h1>${label("Hedera helix")}</main></body></html>`;
     expect(printedNames(bodyOf(docOf(html)), index)).toEqual([{ name: "Hedera helix", own: true }]);
@@ -198,6 +230,9 @@ describe("the heading, the page's data and what a shopper can see", () => {
     ["a line I don't know", `<p>You might also enjoy</p>${label("Acer rubrum")}`], ["often mistaken for", `<p>Often mistaken for</p>${label("Acer rubrum")}`], ["a long line", `<p>Please do not get this one confused with the native tree, which has small red flowers.</p>${label("Acer rubrum")}`],
     ["an aside", `<aside>${label("Acer rubrum")}</aside>`], ["a card", `<div class="slider"><div class="card"><p>$19</p>${label("Acer rubrum")}</div></div>`], ["suggestions", `<div class="suggestions">${label("Acer rubrum")}</div>`],
     ["another part of the line", "<p>Native swap | Botanical Name: Acer rubrum</p>"], ["rootstock", "<p>Rootstock: Botanical Name: Acer rubrum</p>"], ["try this one", "<p>Try this one: Botanical Name: Acer rubrum</p>"],
+    ["we also carry", `<p>We also carry the red maple, which turns scarlet in October and feeds early bees every spring.</p>${label("Acer rubrum")}`], ["a second cart button", `<div><p>$40</p><button>Add to cart</button></div><div><p>$35</p><button>Add to cart</button>${label("Acer rubrum")}</div>`],
+    ["another product's heading", `<h3>October Glory Maple</h3><p>$35</p><h3>Details</h3>${label("Acer rubrum")}`], ["a heading I don't know", `<h2>Zorbly wonders</h2><p>x</p><h2>Plant Details</h2>${label("Acer rubrum")}`],
+    ["ships with", `<p>Ships with October Glory</p>${label("Acer rubrum")}`], ["notify me", `<p>Notify me when October Glory is back</p>${label("Acer rubrum")}`], ["plant near", `<p>Uses: plant near a red maple for contrast</p>${label("Acer rubrum")}`],
     ["details under related", `<h3>Related</h3><p>Sunset tree</p><h3>Details</h3>${label("Acer rubrum")}`],
   ])("%s never fills a title in", (_what, body) => {
     expect(plantOf(shop("Crimson King Maple", body))).toBeNull();
