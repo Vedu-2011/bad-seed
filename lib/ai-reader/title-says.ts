@@ -98,18 +98,39 @@ function growsSo(word: string, plant: Taxon): boolean {
   return /^(?:bush|bushe|shrub)$/.test(w) ? /shrub/.test(habit) : w !== "vine" || /vine/.test(habit);
 }
 /**
+ * Words that are fine in one place and speak of another thing in the next: "drought tolerant" and "kudzu tolerant", "free shipping" and "kudzu free",
+ * "English ivy for shade" and "pots for English ivy", "easy care" and "English ivy care".
+ */
+function turnsAway(part: string[], i: number, its: ReadonlySet<number>): boolean {
+  const w = part[i], before = part[i - 1] ?? "", after = part[i + 1] ?? "", name = Math.min(...its);
+  if (/^(?:for|with|in|to)$/.test(w)) return its.size > 0 && i < name;
+  if (/^(?:resistant|tolerant)$/.test(w)) {
+    let from = i - 1;
+    while (from >= 0 && /^(?:deer|drought|sun|and)$/.test(part[from])) from--;
+    return from === i - 1 || (its.has(from) && part[from + 1] === "and");
+  }
+  if (w === "free") return !/^(?:shipping|ship)$/.test(after);
+  if (/^(?:care|maintenance)$/.test(w)) return !/^(?:easy|low)$/.test(before);
+  if (w === "growing") return !/^(?:fast|low)$/.test(before);
+  if (/^(?:set|lot)$/.test(w)) return after !== "of";
+  return /^(?:pots?|containers?|roots?|nursery|growers?|landscap(?:e|ing))$/.test(w) && (its.has(i - 1) || before === "and") && !/^(?:grown|pots?|containers?)$/.test(after);
+}
+/**
  * Every word of the title has to be the plant's own name, a word about growing or selling, or a variety's name in quotes. A word that is left over may be
  * another plant, or a thing named after this one ("English Ivy Privacy Screen"), and nobody can list all of those.
  */
 function unexplained(printed: string, title: string, plant: Taxon, epithets: ReadonlySet<string>): boolean {
   const free = (w: string) => w.length < 2 || SHOP_WORDS.test(w) || (SIZE_WORD.test(w) && growsSo(w, plant)) || NO_NAME.test(w);
-  const wordList = (t: string) => plainLetters(t).split(/[^\p{L}]+/u).filter(Boolean);
+  // "Wood's rose" is no wood rose, so the "s" stays here. "Broad-leaved", "broad leaf" and "broadleaf" are one word.
+  const letters = (t: string) => plainLetters(t.replace(/['’]s(?!\p{L})/giu, "s"));
+  const wordList = (t: string) => letters(t).split(/[^\p{L}]+/u).filter(Boolean).map((w) => w.replace(/lea[fv]ed$/, "leaf").replace(/flowered$/, "flower"));
   const names = [plant.accepted_name, ...plant.synonyms, ...plant.common_names, ...plant.common_names.map(forwards)].map(wordList).filter((n) => n.length);
   // "Knapweed, spotted" is one name written backwards, and the dot in "var." ends no part.
-  let line = plainLetters(title.replace(/\p{L}+-(?:like|shaped|leaf|leaved|flowered)(?!\p{L})/giu, " ")).replace(/\b(var|ssp|subsp|cv|spp?|f)\./g, "$1 ");
+  let line = letters(title).replace(/\b(var|ssp|subsp|cv|spp?|f)\./g, "$1 ");
   for (const n of names) if (n.length > 1) line = line.replace(new RegExp(`(?<!\\p{L})${n.at(-1)}\\s*,\\s*${n.slice(0, -1).join("\\s+")}(?!\\p{L})`, "gu"), n.join(" "));
   const parts = line.split(/[^\p{L}\p{M}\s-]|\s-+\s|\s-+|-+\s/u).map(wordList).filter((p) => p.some((w) => !free(w))), genus = single(wordList(plant.accepted_name)[0]);
-  const same = (a: string, b: string) => single(a) === single(b) || sameLatin(a, b);
+  // Only the last word of a name can be many: "sugar maples", but "woods rose" is no wood rose.
+  const same = (a: string, b: string, last: boolean) => (last && single(a) === single(b)) || sameLatin(a, b);
   const own = [plant.accepted_name, ...plant.synonyms].flatMap(latinWords), quoted = [...printed.matchAll(VARIETY)].map((m) => wordList(m[1]));
   // A species word in quotes that isn't this plant's names another one, also when my data doesn't have that one.
   if (quoted.some((q) => q.some((w) => !VARIETY_LATIN.test(w) && !own.some((o) => sameLatin(w, o)) && (epithets.has(w) || (w.length > 5 && LATIN_LOOK.test(w)))))) return true;
@@ -119,12 +140,13 @@ function unexplained(printed: string, title: string, plant: Taxon, epithets: Rea
     const its = new Set<number>();
     for (const n of names) for (let i = 0; i < part.length; i++) {
       // "butter cup" for "buttercup": the same letters in other words.
-      let to = i, letters = "";
-      while (to < part.length && letters.length < n.join("").length) letters += part[to++];
-      const fits = single(letters) === single(n.join("")) ? to - i : i + n.length <= part.length && n.every((w, j) => same(part[i + j], w)) ? n.length : 0;
+      let to = i, run = "";
+      while (to < part.length && run.length < n.join("").length) run += part[to++];
+      const fits = single(run) === single(n.join("")) ? to - i : i + n.length <= part.length && n.every((w, j) => same(part[i + j], w, j === n.length - 1)) ? n.length : 0;
       for (let j = 0; j < fits; j++) its.add(i + j);
     }
-    return part.some((w, i) => !free(w) && !its.has(i) && single(w) !== genus);
+    part.forEach((w, i) => { if (single(w) === genus) its.add(i); });
+    return part.some((w, i) => !its.has(i) && (!free(w) || turnsAway(part, i, its)));
   });
 }
 /** How a Latin species word ends. */

@@ -102,7 +102,7 @@ describe("a title that talks the AI into another plant", () => {
   test.each(["Not English ivy: a trailing vine", "English ivy alternative vine", "Looks like English ivy", "Plant this instead of English ivy", "English ivy replacement", "Unlike English ivy"])(
     "%s is about something else", (title) => expect(decide(reply([["Hedera helix", "English ivy"]]), title, all, onLists).why).toBe("about_something_else"));
   test.each(["Native English ivy", "American English ivy", "Sterile English ivy"])("%s says another kind, so it doesn't get that plant's warning", (title) => expect(decide(reply([["Hedera helix", "English ivy"]]), title, all, onLists).why).toBe("another_kind"));
-  test("fern-like and vase-shaped say how a plant looks", () => { for (const t of ["Fern-like Hedera helix climber", "Vase-shaped Hedera helix climber"]) expect(decide(reply([["Hedera helix", "Hedera helix"]]), t, all, onLists).why).toBe("read"); });
+  test("fern-like and vase-shaped may be part of another plant's name, so they need the plant's own name to have them", () => { for (const t of ["Fern-like Hedera helix climber", "Vase-shaped Hedera helix climber"]) expect(decide(reply([["Hedera helix", "Hedera helix"]]), t, all, onLists).why).toBe("words_left_over"); });
   test.each(["Boston fern + English ivy", "English ivy with Boston fern"])("%s sells two plants", (title) => expect(["two_plants", "names_a_listed_plant"]).toContain(decide(reply([["Hedera helix", "English ivy"]]), title, all, onLists).why));
   test.each([
     ["Buddlea bush 1 gal", "Buddleja davidii", "Buddlea"], ["Shasta daisy Leucanthemum", "Leucanthemum vulgare", "Leucanthemum"], ["Crimson King Maple", "Acer platanoides", "Maple"], ["Zorbly Heddera Wonder Thing", "Hedera helix", "Heddera"],

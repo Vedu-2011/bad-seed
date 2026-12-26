@@ -181,3 +181,38 @@ Japanese Knotweed Capsules|Polygonum cuspidatum`.split("\n").map((l) => l.split(
     expect([why("Sweet Pea Bush 3 gal", "Lathyrus odoratus"), why("Eastern Redbud Vine 3 gal", "Cercis canadensis")]).not.toContain("read");
   });
 });
+
+describe("words that change what a title is about", () => {
+  test.each(`Round-leaved bittersweet|Solanum dulcamara
+Broad-leaf arrowhead|Sagittaria sagittifolia
+Broad-leaved Arrowhead Plant 1 Gallon|Sagittaria sagittifolia
+Heart-leaf iceplant|Carpobrotus chilensis
+Willow-leaf meadowsweet|Spiraea japonica
+Three-leaf shrubverbena|Lantana camara
+Purple-leaf Sand Cherry|Prunus pumila
+Containers for English Ivy|Hedera helix
+Nursery Pots for Venus Flytrap|Dionaea muscipula
+Pots for Sugar Maple Trees|Acer saccharum
+English Ivy and Pots|Hedera helix
+Landscape with English Ivy|Hedera helix
+English Ivy Care|Hedera helix
+Root for English Ivy|Hedera helix
+Kudzu Resistant Groundcover|Pueraria montana
+Kudzu and Deer Resistant Groundcover|Pueraria montana
+Yard Free of Kudzu|Pueraria montana
+Garlic Mustard Free Yard Set|Alliaria petiolata
+Black Walnut Tolerant Privacy Trees|Juglans nigra
+Woods Rose Drought Tolerant 1 Gallon|Merremia tuberosa
+Wood's Rose Potted Shrub|Merremia tuberosa
+Ficus macrocarpa|Ficus microcarpa
+Salvia macrophylla|Salvia microphylla`.split("\n").map((l) => l.split("|")))("%s doesn't become %s", (title, name) => expect(plant(name) && why(title, name)).not.toBe("read"));
+  test.each(`Big-leaf Magnolia|Magnolia macrophylla
+Big Leaved Magnolia 1 gallon|Magnolia macrophylla
+Sugar Maple Trees, Fast Growing|Acer saccharum
+English Ivy Deer Resistant Drought Tolerant|Hedera helix
+English Ivy Deer and Drought Tolerant|Hedera helix
+English Ivy for Sale, Free Shipping|Hedera helix
+Set of 3 English Ivy Plants|Hedera helix
+English Ivy in 4 inch pot|Hedera helix
+English Ivy Nursery Pot Grown|Hedera helix`.split("\n").map((l) => l.split("|")))("%s is still %s", (title, name) => expect(why(title, name)).toBe("read"));
+});

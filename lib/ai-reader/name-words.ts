@@ -60,8 +60,8 @@ export function oneSlip(a: string, b: string): boolean {
 }
 
 const stem = (w: string): string => w.replace(/(?:us|um|is|ae|ii|[aeiu])$/, "");
-/** One Latin word with a slip or another ending: "japonica" and "japonicum". */
-export const sameLatin = (a: string, b: string): boolean => a === b || oneSlip(a, b) || (stem(a).length > 3 && stem(a) === stem(b));
+/** One Latin word with a slip or another ending: "japonica" and "japonicum". "Macro" (large) and "micro" (small) are two words. */
+export const sameLatin = (a: string, b: string): boolean => a === b || (oneSlip(a, b) && !(/^m[ai]cro/.test(a) && /^m[ai]cro/.test(b) && a[1] !== b[1])) || (stem(a).length > 3 && stem(a) === stem(b));
 
 /** The parts of a title between commas, brackets, numbers and lone dashes. Words in two parts don't make one name: "rope knot, weed puller". */
 const partsOf = (words: string): string[] => words.replace(/(^|\s)-+(?=\s|$)|-{2,}/g, "|").split(/[^\p{L}\p{M}\s'’-]+/u);

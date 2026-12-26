@@ -20,7 +20,9 @@ const SPECIES = /(?:^[^\p{L}\p{N}]*|[|•·;,]\s*)(?:plant )?species(?: names?)?
 /** A label in one word or two that fills its line ("Species", "Botanical / Common"). It counts only when a Latin name follows, and only to say "Can't tell". */
 const SHORT_LABEL = /^[^\p{L}\p{N}]*(?:plant |the )?(?:genus(?:,? (?:and|&) |\s*[/&+]\s*))?(?:species|botanical|botanic|scientific|latin|binomial|tax(?:on|onomy))(?:\s*[/|&]\s*[\p{L} ]{3,24})?(?: names?)?[\s:?]*$/iu;
 /** "Genus" and "Species" in rows of their own. */
-const GENUS_ROW = /^genus\s*:?\s*([A-Za-z-]{3,})?$/i, SPECIES_ROW = /^species\s*:?\s*([a-z-]{3,})?$/i;
+const GENUS_ROW = /^(?:plant )?genus(?: name)?\s*:?\s*([A-Za-z-]{3,})?$/i, SPECIES_ROW = /^(?:plant )?species(?: name| epithet)?\s*:?\s*([a-z-]{3,})?$/i;
+/** Both in one line, in either order: "Genus: Acer | Species: platanoides". */
+const GENUS_IN = /\bgenus(?: name)?\s*[:=–—-]\s*([a-z-]{3,})/i, SPECIES_IN = /\bspecies(?: name| epithet)?\s*[:=–—-]\s*([a-z-]{3,})/i;
 /** A label with no colon and its value in one line ("Botanical Name Acer rubrum"). It counts only when a plant follows. */
 const LABEL_NO_COLON = /^[^\p{L}\p{N}]*(?:botanical|botanic|scientific|latin) names?\s+([A-Za-z][a-z-]+ .*)$/iu;
 const LABEL_LATER = /^[A-Z][\w ]{0,24}:[^.]*\s(?:Botanical|Scientific|Latin) [Nn]ame\s*:\s*(.*)$/;
@@ -74,6 +76,11 @@ north south west carolina dakota ohio oklahoma oregon pennsylvania rhode island 
 const isSending = (text: string): boolean => SENDING.test(text) && !/\boctober (?!\d)[a-z]/i.test(text) && (text.toLowerCase().match(/[a-z]+/g) ?? []).every((w) => SENDING_WORDS.has(w));
 /** "Zone: 5 | Sun: full": each part is a fact about a plant on sale. */
 const isFact = (text: string): boolean => text.length < SHORT_LINE * 2 && text.split(/[|•·;]/).map((t) => t.trim()).every((t) => FACT.test(t) || FACT_LABEL.test(t) || isSending(t));
+/** Before a Latin name, these say it is another plant than the one on sale: "a native replacement for", "we also grow". "Also known as" and "our" don't. */
+const NOT_NAME = /\b(?:confus\w*|mistak\w*|unlike|alternatives?|instead|similar|companions?|pair(?:s|ed|ing)?|rootstocks?|graft\w* (?:on|onto|to|with)|parents?|parentage|(?:cross(?:ed)?|hybrids?) (?:of|between|with)|next to|look[- ]?a?likes?|asked|better (?:\w+ )?than|replac\w*|substitut\w*|in place of|we (?:\w+ )?(?:carry|sell|stock|offer|grow|have)|also (?:available|consider|try|see|like|in stock|from))\b/i;
+const NOT_NAME_AFTER = /^[^.,;|•·]*\b(?:rootstocks?|alternatives?|substitutes?|companions?|replacements?|look[- ]?a?likes?)\b/i;
+/** Right before a Latin name, in the same part of the line. */
+const NEXT_TO = /\b(?:near|beside|alongside|with|like|carry|carries|than|other\w*|another|plus|try|see|more|not)\b/i;
 /** In a line that names a plant, these say it may be another plant than the one on sale. */
 const BESIDE = /\b(?:near|beside|alongside|with|like|carry|carries|than|and|or|also|other\w*|another|plus|our|we|try|see|more|not)\b/i;
 const CART = /^(?:add to (?:cart|bag|basket)|buy (?:it )?now)$/i;
@@ -354,16 +361,41 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
   };
   /** The Latin names in what a label says: the value itself, or the one in it: "Norway Maple (Acer platanoides)". */
   const latinIn = (said: string): string | undefined => [said, ...(said.match(LATIN_ALL) ?? [])].map((t) => unbracket(t.trim())).find((t) => namedPlant(t, index)) ?? unknownLatin(unbracket(said.trim()), index) ?? undefined;
-  /** Every Latin name in a line that isn't about another plant. */
-  const mentions = (i: number): void => { const { text } = lines[i]; for (const { name, from } of latinAnywhere(text, index)) if (!NOT_THIS.test(text) && !BESIDE.test(text.slice(0, from))) take(name, { ...lines[i], apart: true }); };
+  /** Every Latin name in a line that isn't about another plant. After "goes with Cornus florida", the rest of that list is about others too. */
+  const mentions = (i: number): void => {
+    const { text } = lines[i];
+    let end = 0, skipped = false;
+    for (const { name, from } of latinAnywhere(text, index)) {
+      const before = text.slice(0, from), sameList: boolean = skipped && !/[.;|•·]/.test(text.slice(end, from));
+      skipped = sameList || NOT_NAME.test(before) || NEXT_TO.test(before.split(/[,;|•·.]/).at(-1)!) || NOT_NAME_AFTER.test(text.slice(from + name.length));
+      end = from + name.length;
+      if (!skipped) take(name, { ...lines[i], apart: true });
+    }
+  };
+  /** A description that opens with the plant on sale: "The Red Maple (Acer platanoides) is a shade tree", "Acer platanoides is a shade tree". */
+  const opening = (i: number): void => {
+    const { text } = lines[i], [first] = latinAnywhere(text, index);
+    if (!first) return;
+    const before = text.slice(0, first.from), after = text.slice(first.from + first.name.length), called = /^(?:(?:the|our|this|a|an) )?([^.;:()]{3,60}?)\s*(?:\(|,|, or|[-–—])\s*$/i.exec(before)?.[1];
+    if ((called ? heading !== "" && sameWords(called, heading) : !before.trim()) && (called || /^\W*(?:['‘"“][^'’"”]*['’"”]\W*)?(?:\([^)]*\)\W*)?(?:is|are|was|has|grows?|makes?|forms?|produces?|commonly|also|or)\b/i.test(after)) && !NOT_NAME.test(before) && !NOT_NAME_AFTER.test(after)) take(first.name, { ...lines[i], apart: true });
+  };
+  /** A long line of facts: "Zone 3-9 • Full sun • 40-60 ft tall • Acer platanoides • Fast growth". A part that is a Latin name and no more counts. */
+  const facts = (i: number): void => {
+    const { text } = lines[i];
+    for (const m of text.matchAll(/[^,;|•·]+/g)) {
+      const before = text.slice(0, m.index), name = latinCase(unbracket(m[0].trim().replace(/\.$/, "")), index);
+      if (LATIN.test(name) && namedPlant(name, index) && binomial(name) === normalizeKey(name) && !NOT_NAME.test(before) && !(before.endsWith(",") && BESIDE.test(before.split(/[;|•·.]/).at(-1)!.replace(/\b(?:and|or)\b/gi, "")))) take(name, { ...lines[i], apart: true });
+    }
+  };
   /** A labelled name in a place that may not be about this plant. It can only make the answer "Can't tell". */
   const doubtful = (i: number): void => {
     if (i - start < NEAR_TITLE && !lines[i].linked && !lines[i].before) mentions(i);
-    const { text } = lines[i], said = BARE_LABEL.test(text) ? lines[i + 1]?.text : (LABEL.exec(text) ?? SPECIES.exec(text) ?? LABEL_NO_COLON.exec(text) ?? (NAMING.test(text) ? LOOSE_LABEL.exec(text) : null))?.[1], name = said && latinIn(said);
+    const { text } = lines[i], said = BARE_LABEL.test(text) ? (lines.slice(i + 1, i + 1 + MAX_COLUMNS).find((l) => namedPlant(l.text, index)) ?? lines[i + 1])?.text : (LABEL.exec(text) ?? SPECIES.exec(text) ?? LABEL_NO_COLON.exec(text) ?? (NAMING.test(text) ? LOOSE_LABEL.exec(text) : null))?.[1], name = said && latinIn(said);
     if (name) take(name, { ...lines[i], apart: true });
   };
+  const heading = squash(title ?? smaller ? textOf((title ?? smaller)!) : "");
   const start = lines.findIndex((l) => !l.before), unsure: number[] = [];
-  let genus = "";
+  let genus = "", epithet = "";
   for (const [i, line] of lines.entries()) {
     const { text, other, named, linked, level, before } = line;
     if (line.broken) stop(1);
@@ -374,8 +406,11 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
     if (own && i - since > OWN_LINES) stop(2);
     const bare = BARE_LABEL.test(text), plain = LABEL_NO_COLON.exec(text), follows = plain && namedPlant(plain[1], index) ? plain : null, kind = SPECIES.exec(text), species = kind && namedPlant(kind[1], index) ? kind : null, label = bare ? null : LABEL.exec(text) ?? LABEL_LATER.exec(text) ?? follows ?? species, said = bare ? "" : label?.[1];
     const nextText = lines[i + 1]?.other === false ? lines[i + 1].text : "", row = GENUS_ROW.exec(text), kindRow = SPECIES_ROW.exec(text);
-    if (row) genus = row[1] ?? /^[A-Za-z-]{3,}$/.exec(nextText)?.[0] ?? "";
-    if (kindRow && genus) { const name = startsWith(latinCase(`${genus} ${(kindRow[1] ?? nextText).toLowerCase()}`, index), index); if (name) take(name, { ...line, apart: true }); }
+    const oneWord = /^[A-Za-z-]{3,}$/.exec(nextText)?.[0] ?? "", both = [GENUS_IN.exec(text)?.[1], SPECIES_IN.exec(text)?.[1]];
+    if (row) genus = row[1] ?? oneWord;
+    if (kindRow) epithet = kindRow[1] ?? nextText;
+    if (both[0] && both[1]) [genus, epithet] = both as [string, string];
+    if (genus && epithet && (row || kindRow || both[1])) { const name = startsWith(latinCase(`${genus} ${epithet.toLowerCase()}`, index), index); if (name) take(name, { ...line, apart: true }); }
     if (!bare && SHORT_LABEL.test(text)) for (const { name } of latinAnywhere(nextText, index)) take(name, { ...lines[i + 1], apart: true });
     if (bare || said !== undefined) {
       const whole = said || nextText.replace(/^:\s*/, "");
@@ -383,7 +418,7 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
       if (said) take(said, line, text.slice(0, text.length - said.length).replace(LABEL_WORDS, "").trim());
       else if (lines[i + 1] && !lines[i + 1].other) {
         value = i + 1;
-        const next = lines[value].text.replace(/^:\s*/, ""), below = latin(next) ? undefined : lines.slice(value + 1, value + 1 + MAX_COLUMNS).find((l) => !l.other && namedPlant(l.text, index));
+        const next = lines[value].text.replace(/^:\s*/, ""), below = latin(next) ? undefined : lines.slice(value + 1, value + 1 + MAX_COLUMNS).find((l) => (!l.other || l.guess) && namedPlant(l.text, index));
         if (below) take(below.text, { ...below, apart: true }); // a table with its labels in the first row
         else {
           take(next, lines[value]);
@@ -404,6 +439,7 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
       else if (near) for (const part of text.split(/\s[-–—|]\s|[()]/).slice(0, 4)) if (LATIN.test(part.trim()) && namedPlant(part.trim(), index)) take(part.trim(), { ...line, apart: true });
     }
     if (named || (!linked && text.length < SHORT_LINE) || ((title ?? smaller) && !before && i - start < NEAR_TITLE)) mentions(i);
+    else if (!linked) { facts(i); opening(i); }
     if (before) continue;
     if (level) {
       const title = text.replace(/[:\s]+$/, "");
@@ -521,13 +557,17 @@ function titleOf(page: ShopSignals, index: NameIndex): Title {
   // The page's product data, or its share title and another heading, name a thing that has no word of this heading: "Red Maple" over a page about "Crimson King".
   const apart = (a: string, b: string) => { const x = keysOf(a), y = keysOf(b); return x.length > 0 && y.length > 0 && !x.some((w) => y.includes(w)); };
   const claimed = [data?.name, ...ownParts.map(cleanPlantName).filter((p) => (page.others ?? []).some((h) => keysOf(h).join(" ") === keysOf(p).join(" ")))].filter((c): c is string => !!c && !SHOP_NAME.test(c));
-  if (shown?.symbol && named.every((r) => r.symbol === shown.symbol)) { const against = claimed.find((c) => apart(c, shown.name)); if (against) return { ...plain, signals: heading, other: [against.slice(0, MAX_VALUE)] }; }
+  if (shown?.symbol && named.every((r) => r.symbol === shown.symbol)) { const against = claimed.find((c) => apart(c, shown.name) && matchName(c, index, { suggest: false }).usda_symbol !== shown.symbol); if (against) return { ...plain, signals: heading, other: [against.slice(0, MAX_VALUE)] }; }
   const title: Title = shown?.symbol ? { ...plain, signals: heading } : plain, others = named.filter((r) => r.symbol !== (shown?.symbol ?? all.symbol));
   // Another heading may name a plant I can't read.
   const unread = more.filter((r) => !r.symbol && hasGroupWord(r.name, index) && !sameWords(r.name, first.name));
   if (new Set(named.map((r) => r.symbol)).size > 1 || unread.length) return { ...title, other: [...new Set([...others, ...unread].map(nameOf))] };
   if (shown?.symbol) {
     const about = all.symbol ? "same" : beside(all.name, shown.name, index);
+    // "Red Maple | Green Acres" over "Red Maple (Acer rubrum)": the share title's own part reads as the same plant, and the rest names none.
+    if (about === "other" && !data && og?.symbol === shown.symbol && !hasGroupWord(keysOf(all.name).filter((w) => !keysOf(og.name).includes(w)).join(" "), index)) return title;
+    // "Oriental Bittersweet" under "Celastrus orbiculatus (Oriental Bittersweet)" says nothing the heading doesn't.
+    if (about === "other" && keysOf(all.name).every((w) => keysOf(s.h1 ?? "").includes(w))) return title;
     return about === "same" ? title : about === "goods" ? plain : { ...title, other: [nameOf(all)] };
   }
   if (!all.symbol) return { ...plain, doubts: [nameOf(first)] };
@@ -574,9 +614,18 @@ function extraWords(title: string, plant: Taxon, index: NameIndex): string | nul
  */
 export function readShopPage(page: ShopSignals, printed: Printed[], index: NameIndex, listed: Listed): ShopRead | null {
   const { signals: s, other, doubts } = titleOf(page, index);
-  const read = readTitleAnd(s, other, printed, index, listed);
+  const read = readTitleAnd(s, other, [...printed, ...strays(page, s, printed, index)], index, listed);
   if (!read && page.h1 && isShopName(page.h1)) return { name: cleanPlantName(page.h1) || squash(page.h1), from: "title", clash: { why: "shop", plants: [] } };
   return read && doubts.length ? { ...read, printed: doubts } : read;
+}
+/** The heading, the share title or the data can print the Latin name of another plant than the one I read there: "Red Maple - Acer platanoides". */
+function strays(page: ShopSignals, s: PageSignals, printed: Printed[], index: NameIndex): Printed[] {
+  const symbolIn = (name: string | undefined) => (name ? matchName(tidyName(name), index, { suggest: false }).usda_symbol : null);
+  const symbol = symbolIn(readPage({ ...s, labelled: null }, index)?.name) ?? symbolIn((printed.find((p) => p.own) ?? printed[0])?.name), plant = symbol ? index.bySymbol.get(symbol) : undefined;
+  if (!plant) return [];
+  const own = [plant.accepted_name, ...plant.synonyms].map(binomial);
+  const said = [page.h1, page.ogTitle, readPage({ jsonLd: page.jsonLd, ogTitle: null, h1: null, labelled: null }, index)?.name].map((t) => squash(t ?? "").slice(0, MAX_LINE));
+  return said.flatMap((t) => latinAnywhere(t, index)).filter(({ name }) => !own.includes(binomial(name)) && !namesThis(name, plant, index)).map(({ name }) => ({ name, own: false }));
 }
 function readTitleAnd(s: PageSignals, other: string[], printed: Printed[], index: NameIndex, listed: Listed): ShopRead | null {
   const alone = readPage({ ...s, labelled: null }, index);

@@ -8,7 +8,7 @@ import { indexFor, matchName, nameOnlyFor } from "../../lib/match";
 import { labelledName, readPage, type PageNode, type PageSignals } from "../../lib/pagename";
 import { DataBundle } from "../../lib/schema";
 import { verdictFor } from "../../lib/verdict";
-import { namesThis, printedNames, readShopPage } from "../../extension/src/printed-name";
+import { namesThis, printedNames, readShopPage, textOf } from "../../extension/src/printed-name";
 // @ts-expect-error Plain JavaScript, shared with the page test's own script.
 import { PAGES } from "../../scripts/benchmark/page-names/pages.mjs";
 
@@ -23,7 +23,7 @@ type Doc = ReturnType<typeof docOf>;
 const signals = (doc: Doc): PageSignals => ({
   jsonLd: doc.querySelectorAll('script[type="application/ld+json"]').map((n: { textContent: string }) => n.textContent),
   ogTitle: doc.querySelector('meta[property="og:title"]')?.getAttribute("content") ?? null,
-  h1: doc.querySelector("h1")?.textContent ?? null, labelled: null,
+  h1: doc.querySelector("h1") ? textOf(doc.querySelector("h1") as unknown as PageNode) : null, labelled: null,
 });
 const bodyOf = (doc: Doc) => doc.querySelector("body") as unknown as PageNode;
 const shop = (title: string, body: string, after = "") => `<html><head></head><body><main><div><div><h1>${title}</h1></div>${body}</div>${after}</main></body></html>`;
@@ -444,4 +444,47 @@ describe("shop pages laid out in other ways", () => {
     names(`<h2>${"why ".repeat(20_000)}</h2>`);
     expect(performance.now() - t).toBeLessThan(500);
   });
+});
+
+describe("the wrong plant's Latin name, wherever the page prints it", () => {
+  const page = (heading: string, body = "", head = "") => `<html><head>${head}</head><body><main><div><div><h1>${heading}</h1></div>${body}</div></main></body></html>`;
+  const og = (t: string) => `<meta property="og:title" content="${t}">`, data = (t: string) => `<script type="application/ld+json">${JSON.stringify({ "@type": "Product", name: t })}</script>`;
+  const read = (html: string) => readHtml(html), far = `<p>$39.99</p><button>Add to cart</button><p>A shade tree with red color in fall. It grows fast and does well in most soils.</p>`;
+  it.each([
+    ["on a second line of the heading", page("Red Maple<br><small><i>Acer platanoides</i></small>", "", og("Red Maple"))],
+    ["in brackets in the heading", page("Red Maple (Acer platanoides)", "", og("Red Maple"))],
+    ["after a dash in the heading", page("Red Maple - Acer platanoides", "", og("Red Maple - Green Acres Nursery") + data("Red Maple"))],
+    ["first in the heading", page("<i>Acer platanoides</i> (Red Maple)", "", og("Red Maple"))],
+    ["in the heading, with a right label", page("Red Maple, Acer platanoides", label("Acer rubrum"), og("Red Maple"))],
+    ["in the share title", page("Red Maple", "", og("Red Maple - Acer platanoides"))],
+    ["after 'also known as'", page("Red Maple", "<p>Also known as Acer platanoides</p>")],
+    ["after 'also sold as'", page("Red Maple", "<p>Also sold as Acer platanoides</p>")],
+    ["after a few words about the plant", page("Red Maple", "<p>Sun or part shade, Acer platanoides</p>")],
+    ["after 'our'", page("Red Maple", "<p>Our Acer platanoides are grown from seed</p>")],
+    ["after 'grafted'", page("Red Maple", "<p>Grafted Acer platanoides, 3 gallon</p>")],
+    ["in a long line of facts", page("Red Maple", `${far}<p>Zone 3-9 • Full sun to part shade • 40-60 ft tall • Acer platanoides • Fast growth</p>`)],
+    ["in a long line with bars", page("Red Maple", `${far}<p>Zone 3-9 | Full sun to part shade | 40-60 ft tall | Acer platanoides | Fast growth</p>`)],
+    ["last in a long line", page("Red Maple", `${far}<p>Medium to large shade tree for lawns, parks and streets, Acer platanoides</p>`)],
+    ["at the start of the description", page("Red Maple", `${far}<p>Acer platanoides is a medium to large shade tree with good fall color, easy to grow in most yards.</p>`)],
+    ["in brackets in the description's first words", page("Red Maple", `${far}<p>The Red Maple (Acer platanoides) is a medium to large shade tree with good fall color, easy to grow.</p>`)],
+    ["as Plant Genus and Plant Species", page("Red Maple", `${far}<dl><dt>Plant Genus</dt><dd>Acer</dd><dt>Plant Species</dt><dd>platanoides</dd></dl>`)],
+    ["as Genus Name and Species Name", page("Red Maple", `${far}<dl><dt>Genus Name</dt><dd>Acer</dd><dt>Species Name</dt><dd>platanoides</dd></dl>`)],
+    ["as species, then genus", page("Red Maple", `${far}<dl><dt>Species</dt><dd>platanoides</dd><dt>Genus</dt><dd>Acer</dd></dl>`)],
+    ["as genus and species in one line", page("Red Maple", `${far}<p>Genus: Acer | Species: platanoides</p>`)],
+    ["linked, in a table with its labels on top", page("Red Maple", `${far}<table><tr><th>Botanical Name</th><th>Size</th></tr><tr><td><a href="/plants/a">Acer platanoides</a></td><td>3 gal</td></tr></table>`)],
+  ])("%s", (_where, html) => { const r = read(html); expect(r.clash).toBeDefined(); expect(r.clash!.plants).toContain("Acer platanoides"); });
+
+  const symbol = (n: string) => matchName(n, index).usda_symbol;
+  it.each([
+    ["the data has the same plant's Latin name", page("Norway Maple", "", data("Acer platanoides")), "Norway Maple"],
+    ["the heading is Latin, the data is not", page("Acer platanoides", "", og("Norway Maple") + data("Norway Maple")), "Norway Maple"],
+    ["both names in the heading, one in the share title", page("Red Maple (Acer rubrum)", "", og("Red Maple | Green Acres")), "Red Maple"],
+    ["a share title with one of the heading's two names", page("Celastrus orbiculatus (Oriental Bittersweet)", "", og("Oriental Bittersweet")), "Celastrus orbiculatus"],
+    ["both names in the heading, and a label", page("Red Maple (Acer rubrum)", label("Acer rubrum"), og("Red Maple")), "Red Maple"],
+    ["a native replacement for another plant", page("Red Maple", `${label("Acer rubrum")}<p>Native replacement for Acer platanoides</p>`), "Red Maple"],
+    ["a choice in place of another plant", page("Red Maple", `${label("Acer rubrum")}<p>A good native choice in place of Acer platanoides.</p>`), "Red Maple"],
+    ["a list of plants it goes with", page("Red Maple", `${label("Acer rubrum")}<p>Plant with Cornus florida, Acer platanoides and Ilex opaca</p>`), "Red Maple"],
+    ["another plant in the description", page("Red Maple", `${far}<p>Unlike the Norway Maple (Acer platanoides), this tree is native to the eastern states and feeds the bees in early spring.</p>`), "Red Maple"],
+    ["its own old name", page("Red Maple", "<p>Also known as Acer rubrum</p>"), "Red Maple"],
+  ])("keeps its answer: %s", (_what, html, want) => { const r = read(html); expect(r.clash).toBeUndefined(); expect(symbol(r.name)).toBe(symbol(want)); });
 });
