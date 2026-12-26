@@ -41,6 +41,23 @@ class Sums(unittest.TestCase):
         self.assertEqual((a["same_outcome"], a["outcomes_changed_after_the_second_read"]), (1, 1))
 
 
+class ByShop(unittest.TestCase):
+    """Made-up shops, so this runs on any computer."""
+    def test_the_shop_lines_are_worked_out_from_the_private_columns(self):
+        rows = [row(listing="1", california=audit.SEED), row(listing="2"), row(listing="3", outcome="blocked"), row(listing="4", outcome="blocked"),
+                row(listing="5", outcome="left_out"), row(listing="6", outcome="no_state_list")]
+        shops = [{"listing": n, "seller": s, "stock": "in_stock", "state_list": c} for n, s, c in
+                 (("1", "x", "code_only"), ("2", "y", ""), ("3", "y", "code_only"), ("4", "y", ""), ("5", "w", ""), ("6", "z", ""))]
+        got = audit.by_shop(rows, shops)
+        self.assertEqual(got["sellers"], {"read": 4, "with_a_counted_listing": 3, "with_a_hit": 2, "with_a_hit_without_the_seed_listings": 1})
+        self.assertEqual(got["by_seller"], [{"hits": 1, "listings": 3}, {"hits": 1, "listings": 1}, {"hits": 0, "listings": 1}])
+        self.assertEqual((got["biggest_seller"]["hits"], got["biggest_seller"]["without_it"]["hits"], got["biggest_seller"]["without_it"]["listings"]), (1, 1, 2))
+        self.assertEqual((got["state_list_only_in_the_page_code"], got["hits_by_stock"]), ({"hits": 1, "listings": 2}, {"in_stock": 2}))
+        self.assertEqual(got["redraw_sellers"], audit.redraw({"x": (1, 1), "y": (1, 3), "z": (0, 1)}, audit.RANDOM))
+        self.assertEqual(got["redraw_sellers_without_the_seed_listings"], audit.redraw({"x": (0, 1), "y": (1, 3), "z": (0, 1)}, audit.RANDOM))
+        self.assertNotIn("seller", str(got["by_seller"]))
+
+
 class SavedResult(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -102,7 +119,7 @@ class SavedResult(unittest.TestCase):
             self.assertNotIn(word, text)
         self.assertEqual(list(self.rows[0]), ["listing", "species", "outcome", "reason", "first_outcome", "second_reader", "ban_states", "california", "federal"])
         shown = [tuple(r.values())[1:] for r in self.rows]
-        self.assertEqual(shown, sorted(shown))  # sorted by what is printed, so the order says nothing more
+        self.assertEqual(shown, sorted(shown))  # sorted by what is printed, so the order says nothing more; rows that print the same are interchangeable
         self.assertEqual([r["listing"] for r in self.rows], [f"L{i:03d}" for i in range(1, 287)])
 
 

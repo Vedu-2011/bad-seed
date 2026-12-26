@@ -111,7 +111,7 @@ def result(rows, first, shop):
     return {
         "read_date": "2026-12-25",
         "not_published": "The numbers by shop and the stock counts (redraw_sellers, sellers, by_seller, biggest_seller, state_list_only_in_the_page_code, "
-                         "hits_by_stock) come from columns that are not in the public table. One shop has most of the listings, so its number could be guessed.",
+                         "hits_by_stock) come from columns that are not in the public table. One shop has more than half of the counted listings, so its number could be guessed.",
         "headline": share(k, n),
         "first_check": share(first["headline"]["finds"], first_n),
         "before_the_second_reader": share(first_hits, sum(r["first_outcome"] != OUT for r in rows)),

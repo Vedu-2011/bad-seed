@@ -13,7 +13,7 @@ found nowhere. I planted 27 wrong numbers to test it and it caught all 27 (two e
 **Updated Dec 25 2026 (mb2 375)** after joining data-states, audit-300, rigor and cant-tell-pick: it now knows the four new states, the second shop check and its by-shop range, and the split results table. Output below is from `join-dec25`, 0 mismatches.
 
 **Updated Dec 25 2026 (mb1 379)** after the California seed correction on /audit: it now also checks the sentence that gives the old and new California counts and what the total would be
-without the 2 seed listings. Output below is from `join-fixes`, 0 mismatches.
+without the 2 seed listings, and those old counts are allowed nowhere else. I planted 3 wrong numbers and it caught all 3. Output below is from `join-fixes`, 0 mismatches.
 
 **Updated Dec 25 2026 (mb2 365)** for the shorter write-up: it now checks each row of the new results table against the data, with the ranges worked out
 again, and knows the 200-title scores and /method's score table. The "Where it is used" columns below describe the older, longer write-up; `CLAIMS.md` says where
@@ -82,7 +82,7 @@ SEED2 = S2["california_seed"]; LESS = SEED2["total_if_these_listings_did_not_cou
 OF = {trio(x) for x in [(r_hit, r_of), (r_shops, len(rest)), (c["open_and_sale_ban_in_force"], c["page_confirms_species"]), (c["page_blocks_every_listed_state"], c["page_confirms_species"]), (c["sale_ban_listings_by_shop_count"], c["sellers_read"]),
  *[(t["plants_counted"], t["listed_plants"]) for t in S.values()], *[(low(k)["plants_low"], S[k]["plants_counted"], S[k]["listed_plants"]) for k in S if S[k].get("open_question")],
  (second["count"], second["of"]), (AS["second_check"]["row"]["coverage"]["count"], second["of"]), (S["CA"]["sellers_counted"], s["sellers_checked"]),
- (app[2], sum(app)), (app[0], app[0] + app[1]), (real[0], real[0] + real[1]), *[(g["right"], 50) for g in shop["app_reader"]["by_group"].values()], (real[2], sum(real)), (set1[2], sum(set1)), (cant_ship, rows), (sum(x["rows_checked"] for x in J("data/research/recheck.json")), rows), *[(g["hits"], g["listings"]) for k in ("pages_with_a_state_list", "california_page_rule") for g in S2[k].values()], (S2["biggest_seller"]["without_it"]["hits"], S2["biggest_seller"]["without_it"]["listings"]), *[(x["hits"], x["listings"]) for x in (SEED2["california_before"], LESS)], (52, 55), (2, 3), (49, 89), *[(x["count"], x["of"]) for x in RATES]]} # by hand: 52 of 55 is what Minnesota was before its list was loaded; 2 of 3 is the native plants in Dr. Huebner's study; 49 of 89 is from Beaury and others, 2023, cited on /method
+ (app[2], sum(app)), (app[0], app[0] + app[1]), (real[0], real[0] + real[1]), *[(g["right"], 50) for g in shop["app_reader"]["by_group"].values()], (real[2], sum(real)), (set1[2], sum(set1)), (cant_ship, rows), (sum(x["rows_checked"] for x in J("data/research/recheck.json")), rows), *[(g["hits"], g["listings"]) for k in ("pages_with_a_state_list", "california_page_rule") for g in S2[k].values()], (S2["biggest_seller"]["without_it"]["hits"], S2["biggest_seller"]["without_it"]["listings"]), (52, 55), (2, 3), (49, 89), *[(x["count"], x["of"]) for x in RATES]]} # by hand: 52 of 55 is what Minnesota was before its list was loaded; 2 of 3 is the native plants in Dr. Huebner's study; 49 of 89 is from Beaury and others, 2023, cited on /method
 def wilson(k, m, z=1.96): # the 95% ranges in the results table
     p, d = k / m, 1 + z * z / m; mid, half = p + z * z / (2 * m), z * (p * (1 - p) / m + z * z / (4 * m * m)) ** .5
     return max(0, (mid - half) / d * 100), (mid + half) / d * 100
@@ -97,7 +97,7 @@ CLAIMS = [
  ("second check, rate and range", rf"That's {P1}, with a 95% range of {P1} to {P1}\.", tuple(f"{x:.1f}" for x in (second["pct"], *wilson(second["count"], second["of"])))), ("second check, range by shop", rf"Grouped by shop, the range is {P1} to {P1}\.", tuple(f"{x:.1f}" for x in by_shop)),
  ("second check, California before and after", rf"California went from {N} of {N} \({P1}, range {P1} to {P1}\) to {N} of {N} \({P1}, range {P1} to {P1}\)\.", (*share(SEED2["california_before"]), *share(SEED2["california_after"]))),
  ("second check, without the seed listings", rf"it would be {N} of {N} \({P1}, range {P1} to {P1}\)\. Grouped by shop, that range is {P1} to {P1}\.", (*share(LESS), *(f"{x:.1f}" for x in LESS["redraw_sellers"]))),
- ("audit rate and its range", r"(?<!of 192 )\((\d+\.\d)%, range (\d+\.\d)% to (\d+\.\d)%", tuple(f"{x:.1f}" for x in (100 * c["open_and_sale_ban_in_force"] / c["page_confirms_species"], *wilson(c["open_and_sale_ban_in_force"], c["page_confirms_species"])))),
+ ("audit rate and its range", r"\((\d+\.\d)%, range (\d+\.\d)% to (\d+\.\d)%", tuple(f"{x:.1f}" for x in (100 * c["open_and_sale_ban_in_force"] / c["page_confirms_species"], *wilson(c["open_and_sale_ban_in_force"], c["page_confirms_species"])))),
  ("app reader on real titles", rf"real (?:shop )?titles,? (?:the app's paste box got |\()?{N} right, {N} wrong(?:,| and) {N}", trio(real)), ("app reader on real titles, short", rf"on 100 real titles it got {N} right and {N} wrong", trio(real[:2])),
  ("titles with no plant, and missed", rf"right answer for {N} of them\. On {N} the paste box missed", trio((shop["titles_that_name_no_single_plant"], shop["app_reader"]["missed_resolvable"]))),
  ("app reader before Dec 23", rf"[Bb]efore (?:that|Dec 23) the paste box got {N} right and {N} wrong", trio(old[:2])), ("app reader, right when it answers, real or made-up", rf"right {N} times out of {N}", {trio((x[0], x[0] + x[1])) for x in (app, real)}),
@@ -137,11 +137,14 @@ text = {f: re.sub(r"(?m)^  - (?:Before|Now): .*$|^\| Tagline, write-up.*$|^\| Wr
 for p in ("/", "/method", "/extension", "/data", "/audit") if os.environ.get("BASE") else ():
     t = re.sub(r"<(script|style)[\s\S]*?</\1>|<!-- -->", "", urllib.request.urlopen(os.environ["BASE"] + p).read().decode())
     text["page " + p] = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"</?(?:strong|span|b|a|em)\b[^>]*>", "", t)))
+CHANGE = re.compile(r"California went from \d+ of \d+ \([^)]*\) to \d+ of \d+ \([^)]*\)\.|If I left both seed listings out of the \d+, it would be \d+ of \d+ \([^)]*\)\.|It said 2 of 192 until Dec 25") # /audit's two are checked by their own claims above
 bad = int(marks == "WRONG"); print()
 for name, rx, want in CLAIMS:
     ok = want if isinstance(want, set) else {want or (str(len(ban)),)}; seen = C.Counter()
     for f, t in text.items():
-        for m in re.finditer(rx, re.sub(r"\s+", " ", t.replace("*", "").replace("’", "'"))):
+        t = re.sub(r"\s+", " ", t.replace("*", "").replace("’", "'"))
+        if name in ("any count of a total", "audit rate and its range"): t = CHANGE.sub("", t) # the old California count may only stand inside the dated change
+        for m in re.finditer(rx, t):
             got = tuple(g.strip(",") for g in m.groups() if g)
             if got not in ok: bad += 1; print("MISMATCH", name, f, "|", m[0], "| data:", *sorted(" / ".join(x) for x in ok))
             else: seen[f.replace("docs/story/", "")] += 1
@@ -210,7 +213,7 @@ ok        California lists: 4 in 3 places (RECORDING-SCRIPT.md, VIDEO.md, page /
 ok        California lists, who keeps them: 3 / 1 in 2 places (LINE-CHECK.md, page /)
 ok        swap lists: 1,928 in 3 places (CLAIMS.md, JUDGE-QA.md, LINE-CHECK.md)
 ok        audit 6 of 74: 6 / 74 in 10 places (CLAIMS.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /audit)
-ok        any count of a total: 54 allowed in 127 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, video/narration.json, page /method, page /data, page /audit)
+ok        any count of a total: 52 allowed in 123 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, RUBRIC.md, VIDEO.md, video/narration.json, page /method, page /data, page /audit)
 ok        right and wrong: 21 allowed in 68 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
 ok        right: 21 allowed in 77 places (CLAIMS.md, DEVPOST.md, JUDGE-QA.md, LINE-CHECK.md, RECORDING-SCRIPT.md, VIDEO.md, video/narration.json, page /method)
 ok        three scores with slashes: 17 allowed in 11 places (CLAIMS.md, LINE-CHECK.md, RUBRIC.md, VIDEO.md)

@@ -80,7 +80,7 @@ export default function Audit() {
       <details className={css.more}>
         <summary>How I did the second check</summary>
         <p>I set the rules before opening any page for this check. But it wasn’t a blind test. On Dec 23 I had saved many of these pages for my plant-list research, including all {SECOND.found} found here, and my notes already said they were open in Wisconsin. Claude, an AI, wrote the code that read the pages and matched them to each state’s rule.</p>
-        <p>The file below has every listing, but not which shop it’s from. One shop has most of the listings, so you could guess it. I worked out the range by shop from that column, which I keep private.</p>
+        <p>The file below has every listing, but not which shop it’s from. I worked out the range by shop from that column, which I don’t publish, because one shop has more than half of the listings I counted. Leaving it out is a courtesy, not a guarantee: someone could still match some listings to a shop.</p>
         <p><a className={css.tall} href={SECOND.csvUrl} download>Every listing (CSV)</a></p>
         <p className={css.apart}><a className={css.tall} href={SECOND.jsonUrl}>The counts behind this section (JSON)</a></p>
       </details>
