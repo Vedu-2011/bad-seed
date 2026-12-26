@@ -84,32 +84,27 @@ on Dec 20, 2026 at 11:09 AM PT, after the 8:15 AM start.
 - **Tests.** More than 1,200 automated tests.
 
 ## What experts told me, and what I changed
-**Dr. Cynthia Huebner, Research Botanist, USDA Forest Service (Northern Research Station).** I asked: after cutting down a tree of
-heaven, where and when should a gardener plant the native swap? She told me that once the tree is removed, "its impact (from any
-decomposing wood) will decrease," and that how fast "will depend on the amount of rain, soil type, and microbes present in the
-soil at the site." She suggested: "The wood from the tree(s) could be mulched and moved to a spot where the compounds can be allowed to leach
+**Dr. Cynthia Huebner, Research Botanist, USDA Forest Service (Northern Research Station).** I asked where and
+when to plant the native swap after cutting down a tree of heaven. She told me its effect on the soil fades once it is
+removed, and how fast depends on rain, soil type and soil microbes. She suggested: "The wood from the tree(s) could be mulched and moved to a spot where the compounds can be allowed to leach
 out and then used as mulch for the planting area." Her study: [Huebner 2025, Invasive Plant Science and Management](https://doi.org/10.1017/inp.2025.10034).
-**What I changed:** the tree-of-heaven swap note now says to take the dead wood off the spot, mulch it and let it leach somewhere
-else before using it, that the effect fades once the tree is gone, and that how fast depends on rain, soil and soil microbes,
-which is still being studied.
+**What I changed:** the tree-of-heaven swap note now says all of this, and that the timing is still being studied.
 
 **A plant-invasion researcher at the University of Florida's UF/IFAS Assessment** told me UF wants a cultivar to spread less
-than its parent plant and to be easy to tell apart from it. **What I changed:** a cultivar name I know, or one the listing puts in quotes, now gets its parent plant's verdict, unless an official
-assessment list (like UF/IFAS's) documents that cultivar as sterile and easy to tell apart, or the state's list leaves it out. For a trade name I don't know, the app says
-"Depends on the variety" when a law list names the plant.
+than its parent plant and to be easy to tell apart from it. **What I changed:** a cultivar name I know, or one in quotes, now gets its
+parent plant's verdict, unless an official assessment says it is sterile and easy to tell apart, or the state's list
+leaves it out.
 
-**A university invasive plant scientist** told me state noxious weed lists miss many plants that are invasive in wild areas, and
-that the California Invasive Plant Council's inventory is the better source there. Bad Seed already used it, so I checked that nothing was left out:
-all 225 plants it rates are in the California answer. **What I changed:** a test now fails if one goes missing, five names from that list that got
-"Can't tell" now work, and each of the 225 plant pages shows the rating and what the council's assessment found, like whether it makes a
-lot of seed. For the 150 that no California or federal law list names, the page says "Invasive in wild areas, not a sales ban in California."
+**A university invasive plant scientist** told me state noxious weed lists miss many plants that are invasive in wild areas, and that the
+California Invasive Plant Council's inventory is the better source there. Bad Seed already used it, and I checked that all 225 plants it rates are in.
+**What I changed:** five of its names that got "Can't tell" now work, and all 225 plant pages show the council's rating and what it
+found. The 150 on no California or federal law list say "Invasive in wild areas, not a sales ban in California."
 
-**An invasive species specialist at a university Sea Grant program** told me a list only fully works as one part of a bigger defense. **What I changed:** every clean result now says a list check is not a guarantee, because a
-list can't catch bugs, snails or weed seeds riding along in the pot. `/method` links the U.S. Fish and Wildlife Service's
-hitchhiker planning (HACCP).
+**An invasive species specialist at a university Sea Grant program** told me a list only fully works as part of a bigger defense. **What I changed:** every clean result now says a
+list check is not a guarantee, because it can't catch bugs, snails or weed seeds in the pot. `/method` links hitchhiker planning (HACCP).
 
-**Not in the app yet.** A university professor told me knotweeds and their hybrids are hard to tell apart without DNA,
-and liked the idea of treating them all as one group. An invasion ecologist told me to also check the states next door. `/method` says plainly that neither is built yet.
+**Not in the app yet.** A university professor told me knotweeds and their hybrids are hard to tell apart without DNA, and liked
+treating them as one group. An invasion ecologist said to check the states next door too. `/method` says neither is built.
 
 ## Honest limits
 **Impact & Sustainability:** A buyer can see the warning before paying, but I haven't measured whether it changes what people buy.
