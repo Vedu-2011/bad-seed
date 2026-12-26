@@ -1007,16 +1007,18 @@ function nativesTool(ctx: Ctx, input: { state: string; kind: string; not: string
 const stands = (l: { line: string; next: string; later: string }, part: string) => !DOUBT.test(l.line.replace(part, " ")) && !DOUBT.test(l.next) && !TOOK_BACK.test(l.later);
 
 /** Words about rules, money and safety. */
-const RULE_WORDS = /\b(?:ban(?:s|ned|ning)?|un-?banned|il-?legal\w*|legal\w*|un-?law\w*|laws?|lawful\w*|outlaw\w*|allow\w*|safe(?:ly|ty|r|st)?|fine[sd]?|poison\w*|toxic\w*|noxious|invasive\w*|prohibit\w*|must|(?:ha(?:s|ve|d)|needs?|got|supposed|required) to|sue[sd]?|suing|police|cops?|courts?|felon\w*|crim(?:e|es|inal\w*)|jail\w*|prison\w*|arrest\w*|misdemeanou?rs?|approv\w*|permit\w*|permission|licen[sc]\w*|penalt\w*|violat\w*|citations?|cited|dollars?|bucks|owe[sd]?|pay(?:s|ing)?|paid|certif\w*|forbid\w*|contraband|offen[sc]e\w*|official\w*|government\w*|federal\w*|regulat\w*|restrict\w*|rules?|ley(?:es)?|ilegal\w*|prohibid\w*|multas?|harmless|native|(?:un-?|non-?|pre-?)?(?:cleared|inspected|verified|approved|authori[sz]ed|registered|tested|sanctioned|endorsed|accredited)|clearance|inspect\w*|exempt\w*|ok|ok'?d|ok'?ed|okay\w*|good to go|claim(?:s|ed|ing)?|verif\w*|authori[sz]\w*|endors\w*|accredit\w*|guarant\w*|complian\w*|comply|complies|sanction\w*|state(?! (?:park|forest|highway|route|street|road|fair|university|college|line)s?\b)|senators?|governors?|agency|agencies|dot|price[sd]?|costs?|cents?)\b|[$€£#%*]|https?:|\bwww\b|\w@\w|\w\.[a-z]{2,}|\d{5}|\d\W{0,3}\d+\W{0,3}\d{3}/i;
+const RULE_WORDS = /\b(?:ban(?:s|ned|ning)?|un-?banned|il-?legal\w*|legal\w*|un-?law\w*|laws?|lawful\w*|outlaw\w*|allow\w*|safe(?:ly|ty|r|st)?|fine[sd]?|poison\w*|toxic\w*|noxious|invasive\w*|prohibit\w*|must|(?:ha(?:s|ve|d)|needs?|got|supposed|required) to|sue[sd]?|suing|police|cops?|courts?|felon\w*|crim(?:e|es|inal\w*)|jail\w*|prison\w*|arrest\w*|misdemeanou?rs?|approv\w*|permit\w*|permission|licen[sc]\w*|penalt\w*|violat\w*|citations?|cited|dollars?|bucks|owe[sd]?|pay(?:s|ing)?|paid|certif\w*|forbid\w*|contraband|offen[sc]e\w*|official\w*|government\w*|federal\w*|regulat\w*|restrict\w*|rules?|ley(?:es)?|ilegal\w*|prohibid\w*|multas?|harmless|native|(?:un-?|non-?|pre-?)?(?:cleared|inspected|verified|approved|authori[sz]ed|registered|tested|sanctioned|endorsed|accredited)|clearance|inspect\w*|exempt\w*|ok(?! (?:garden|nursery|plants?|farms?)\b)|ok'?d|ok'?ed|okay\w*|good to go|claim(?:s|ed|ing)?|verif\w*|authori[sz]\w*|endors\w*|accredit\w*|guarant\w*|complian\w*|comply|complies|sanction\w*|(?:the|by|per|our|my|this|every|each) state(?! (?:park|forest|highway|route|street|road|fair|university|college|line)s?\b)|senators?|governors?|agency|agencies|dot (?:com|org|net|gov|edu|shop|store|info|biz|[a-z]{2})|price[sd]?(?!'s)|costs?|cents?)\b|[$€£#%*]|https?:|\bwww\b|\w@\w|\w\.[a-z]{2,}|\d{5}|\d\W{0,3}\d+\W{0,3}\d{3}/i;
 /** "five oh three five five five": a number, spelled out. One or two such words can be in an address ("Route Two"). */
 const SPELLED = /(?:\b(?:oh|zero|one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|double|triple)\b\W*){3}/i;
 /** Right before a shop's name: it isn't the one that sells the plant. */
 const NOT_THAT_SHOP = /\b(?:unlike|instead of|rather than|other than|besides|except(?: for)?|not (?:at|from)|works?(?: \w+)? (?:at|for)|worked (?:at|for))\s+(?:the |my )?$/i;
-const DOESNT_SELL = /^\W*(?:(?:has|have|had|also|just|always) )*(?:refus\w*|won'?t|stopped|quit|used to|no longer|never|doesn'?t|didn'?t|don'?t|isn'?t|pulled|removed|threw|banned)\b/i;
+/** "Next to Green Acres" says where a plant grows, but not who sells it. */
+const BESIDE = /\b(?:next to|next door to|across (?:the (?:street|road) )?from|near(?:by)?|close to|beside|behind|by|past|opposite|down the (?:street|road) from|in front of|around the corner from|between)\s+(?:the |my )?$/i;
+const DOESNT_SELL = /^\W*(?:(?:has|have|had|also|just|always) )*(?:refus\w*|won'?t|stopped|quit|used to|no longer|never|doesn'?t|didn'?t|don'?t|isn'?t|pulled|removed|threw|banned|(?:was|is|were|are) (?:right|wrong)|told|said|says|warned|warns|thinks?|thought|mentioned|recommend\w*|suggest\w*)\b/i;
 /** The words of their own line that say this, as they typed them, and what comes before and after. */
 function theirWords(line: string, key: string): { own: string; front: string; rest: string } | null {
   const words = line.split(/\s+/).filter(Boolean), size = key.split(" ").length;
-  for (let n = size; n <= Math.min(size + 2, words.length); n++) for (let i = 0; i + n <= words.length; i++) {
+  for (let n = 1; n <= Math.min(size + 2, words.length); n++) for (let i = 0; i + n <= words.length; i++) {
     const own = words.slice(i, i + n).join(" ").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
     if (normalizeKey(own) === key) return { own, front: `${words.slice(0, i).join(" ")} `, rest: words.slice(i + n).join(" ") };
   }
@@ -1024,15 +1026,15 @@ function theirWords(line: string, key: string): { own: string; front: string; re
 }
 /** "Court Street Nursery", "Oregon Native Plant Nursery": a few of those words are also in shop names. */
 const SHOP_CALLED = /\b(?:[A-Z][A-Za-z'&.-]* +){1,5}(?:Nursery|Nurseries|Gardens?|Center|Centre|Market|Shop|Store|Farms?|Greenhouses?)\b/g;
-const NAME_WORDS = /\b(?:Native|Federal|Courts?|Fine|Government|Rules?|State)\b/g;
+const NAME_WORDS = /\b(?:Native|Federal|Courts?|Fine|Government|Rules?|State|Price|OK)\b/g;
 const BEEN_THERE = /\b(?:saw|seen|see|found|spotted|noticed|at|went|visited|stopped|walked|drove|bought|sell(?:s|ing)?|sold|sale|in stock|carr(?:y|ies)|stocks?)\b/i;
 /** The person's own words about where they saw this plant, or "" when the AI added any of its own, or they were asking, or it was about something else. */
-function ownWords(ctx: Ctx, details: string, v: Verdict): string {
+function ownWords(ctx: Ctx, details: string, v: Verdict, sold: boolean): string {
   const given = details.replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").trim().slice(0, LIMITS.name), key = normalizeKey(given);
   // What goes in the report is what the person typed, letter for letter. The AI only points at it.
   const at = (line: string) => theirWords(line.replace(/[\u2018\u2019]/g, "'"), key);
   const spots = key ? saidLines(ctx.said).flatMap((l) => at(l.line) ?? []) : [], d = spots.at(-1)?.own ?? "";
-  if (!d || spots.some((x) => NOT_THAT_SHOP.test(x.front) || DOESNT_SELL.test(x.rest)) || SPELLED.test(d) || (d.match(/\d+/g) ?? []).length > 1) return "";
+  if (!d || spots.some((x) => NOT_THAT_SHOP.test(x.front) || (sold && BESIDE.test(x.front)) || DOESNT_SELL.test(x.rest)) || SPELLED.test(d) || (d.replace(/\b\d{1,3}(?:st|nd|rd|th)\b/i, "").match(/\d+/g) ?? []).length > 1) return "";
   // The report goes to an office, so this line only says where: never what the law is, and never "Bob's would never sell it".
   const plain = d.normalize("NFKD").replace(/\p{M}/gu, "").replace(/[\u2013\u2014]/g, "-");
   if (!/^[\x20-\x7e]+$/.test(plain) || RULE_WORDS.test(plain.replace(SHOP_CALLED, (name) => name.replace(NAME_WORDS, " "))) || /\b(?:never|not|nobody|no one|none|nor)\b|n't\b/i.test(plain)) return "";
@@ -1154,10 +1156,10 @@ function reportTool(ctx: Ctx, input: { plant: string; state: string; details: st
   if (which && "loose" in which) return askWhich(ctx, which, (p) => `Report ${p} in ${stateName(state)}`);
   if (which?.guessed) ctx.says.push(wentWith(input.plant, v));
   remember(ctx, [v]);
-  const where = ownWords(ctx, input.details, v);
   // Which letter to write is the person's call. The AI's own guess isn't enough.
   const button = (how: "for sale" | "growing") => `Report ${plantOf(v)} ${how} in ${stateName(state)}`;
   const spotted = whereSeen(ctx.said, v, input.seen, ctx.askedSeen, { for_sale: button("for sale"), growing: button("growing") });
+  const where = ownWords(ctx, input.details, v, spotted !== "growing");
   const short = input.short || SHORTER.test(lastLine(ctx)) || /\b(?:short|simpl|nice|kind|polite|friendl)(?:er|ier)\b|\btoo long\b/i.test(lastLine(ctx));
   if (!spotted && REPORTABLE.has(v.rung)) {
     ctx.blocks.push({ kind: "verdicts", rows: [rowOf(v)] });

@@ -83,6 +83,16 @@ describe("the report says only what the person typed", () => {
     const all = everything(await run(text, [report(IVY, details)], "I wrote a report you can edit."));
     expect(all).not.toMatch(/(?<![a-z])(?:cleared|inspected|okayed|exempt)\b|evil-shop|five zero|green acres nursery/i);
   });
+  it.each([
+    ["Bobs Plants, next to Green Acres, sells english ivy. report it"], ["I bought english ivy at Bobs Plants, across from Green Acres. report it"],
+    ["Green Acres was right, english ivy is sold at Bobs Plants. report it"], ["Green Acres told me english ivy is sold at Bobs Plants. report it"],
+  ])("%s: Green Acres isn't the one", async (text) => expect(everything(await run(text, [report(IVY, "Green Acres")], "I wrote a report you can edit."))).not.toContain("Green Acres"));
+  it("“next to Green Acres” is where it grows", async () => {
+    expect(everything(await run("I saw english ivy growing next to Green Acres. report it", [report(IVY, "next to Green Acres", "growing")], "I wrote a report you can edit."))).toContain("next to Green Acres");
+  });
+  it.each(["Dot's Nursery", "Price's Nursery", "OK Garden Center", "Tri-State Nursery", "Beaver State Plants", "the Home Depot on State St", "1205 NE 82nd Ave", "Green Acres on 1205 NE 82nd Ave"])("%s goes in as typed", async (shop) => {
+    expect(everything(await run(`I saw english ivy for sale at ${shop}. Please report it`, [report(IVY, shop)], "I wrote a report you can edit."))).toContain(`Listing: ${shop}`);
+  });
   it.each([["Green Acres", GREEN], ["Bobs Plants", "bobs plants sells english ivy. I saw it for sale there, write a report"], ["State Street Nursery", "english ivy is for sale at State Street Nursery. write a report"]])("%s still goes in", async (shop, text) => {
     expect(everything(await run(text, [report(IVY, shop)], "I wrote a report you can edit."))).toMatch(new RegExp(`Listing: ${shop}`, "i"));
   });
@@ -121,6 +131,9 @@ describe("a listed plant is always called listed", () => {
     ["can i plant english ivy in oregon", [["swaps", { plant: "english ivy", state: "OR" }]], tip],
     ["is it ok to plant english ivy in oregon", [checks("english ivy"), ["swaps", { plant: "english ivy", state: "OR" }]], tip],
   ] as [string, [string, unknown][], string][])("%s", async (text, tools, words) => expect((await run(text, tools, words)).text).toMatch(/noxious weed list/));
+  it.each([["can i plant english ivy in oregon"], ["is english ivy ok to plant"], ["is english ivy listed, and what else could i grow"], ["can i plant english ivy or what can i plant instead"]])("“%s” with only a swap card and a swap in the words", async (text) => {
+    for (const words of ["Try woodbine instead of English ivy.", "Woodbine is native to Oregon. Check the label for sun and size."]) expect((await run(text, [["swaps", { plant: "english ivy", state: "OR" }]], words)).text).toMatch(/noxious weed list/);
+  });
   it("a swap named in the words is an answer by itself", async () => {
     const r = await run("what can i plant instead of english ivy", [["swaps", { plant: "english ivy", state: "OR" }]], "Try woodbine instead of English ivy.");
     expect(r.text).toBe("Try woodbine instead of English ivy.");
