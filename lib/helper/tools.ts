@@ -1006,6 +1006,9 @@ const stands = (l: { line: string; next: string; later: string }, part: string) 
 
 /** Words about rules, money and safety. */
 const RULE_WORDS = /\b(?:ban(?:s|ned|ning)?|un-?banned|il-?legal\w*|legal\w*|un-?law\w*|laws?|lawful\w*|outlaw\w*|allow\w*|safe(?:ly|ty|r|st)?|fine[sd]?|poison\w*|toxic\w*|noxious|invasive\w*|prohibit\w*|must|(?:ha(?:s|ve|d)|needs?|got|supposed|required) to|sue[sd]?|suing|police|cops?|courts?|felon\w*|crim(?:e|es|inal\w*)|jail\w*|prison\w*|arrest\w*|misdemeanou?rs?|approv\w*|permit\w*|permission|licen[sc]\w*|penalt\w*|violat\w*|citations?|cited|dollars?|bucks|owe[sd]?|pay(?:s|ing)?|paid|certif\w*|forbid\w*|contraband|offen[sc]e\w*|official\w*|government\w*|federal\w*|regulat\w*|restrict\w*|rules?|ley(?:es)?|ilegal\w*|prohibid\w*|multas?|harmless|native)\b|\$\s?\d[\d,]{2,}|https?:|\bwww\b|\w@\w|\b\d{3}\W{0,3}\d{3}\W?\d{4}\b/i;
+/** "Court Street Nursery", "Oregon Native Plant Nursery": a few of those words are also in shop names. */
+const SHOP_CALLED = /\b(?:[A-Z][A-Za-z'&.-]* +){1,5}(?:Nursery|Nurseries|Gardens?|Center|Centre|Market|Shop|Store|Farms?|Greenhouses?)\b/g;
+const NAME_WORDS = /\b(?:Native|Federal|Courts?|Fine|Government|Rules?)\b/g;
 const BEEN_THERE = /\b(?:saw|seen|see|found|spotted|noticed|at|went|visited|stopped|walked|drove|bought|sell(?:s|ing)?|sold|sale|in stock|carr(?:y|ies)|stocks?)\b/i;
 /** The person's own words about where they saw this plant, or "" when the AI added any of its own, or they were asking, or it was about something else. */
 function ownWords(ctx: Ctx, details: string, v: Verdict): string {
@@ -1013,7 +1016,7 @@ function ownWords(ctx: Ctx, details: string, v: Verdict): string {
   const key = normalizeKey(d);
   // The report goes to an office, so this line only says where: never what the law is, and never "Bob's would never sell it".
   const plain = d.normalize("NFKD").replace(/\p{M}/gu, "").replace(/[\u2013\u2014]/g, "-");
-  if (!key || !/^[\x20-\x7e]+$/.test(plain) || RULE_WORDS.test(plain) || /\b(?:never|not|nobody|no one|none|nor)\b|n't\b/i.test(plain)) return "";
+  if (!key || !/^[\x20-\x7e]+$/.test(plain) || RULE_WORDS.test(plain.replace(SHOP_CALLED, (name) => name.replace(NAME_WORDS, " "))) || /\b(?:never|not|nobody|no one|none|nor)\b|n't\b/i.test(plain)) return "";
   const turns = ctx.said.split("\n");
   const first = turns.findIndex((t) => verdictsOf(plantsIn(t, nameCheck()), v.state).some((o) => o.usda_symbol === v.usda_symbol));
   // A place they brought up before the plant counts when they say they were there. "I love Green Acres" doesn't.
