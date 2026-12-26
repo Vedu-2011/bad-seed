@@ -5,7 +5,7 @@ import path from "node:path";
 import { getStore } from "@netlify/blobs";
 import { BlobsServer } from "@netlify/blobs/server";
 import { CAPS, countVisit, reserve, settle } from "../lib/helper/limits";
-import { blobStore, memoryStore, redisStore, REDIS_PREFIX, storeFor, wholeFetch, type CounterStore } from "../lib/helper/store";
+import { blobStore, memoryStore, NEW_SPEND, redisStore, REDIS_PREFIX, SPEND, storeFor, wholeFetch, type CounterStore } from "../lib/helper/store";
 import { fakeUpstash } from "./helper-fake-redis";
 import { addressOf, networkOf, visitorId } from "../lib/helper/visitor";
 
@@ -31,6 +31,9 @@ const oneSaveAtATime: typeof fetch = (url, init) => {
 };
 const netlify = (): CounterStore => blobStore(getStore({ name: `t${n++}`, edgeURL: `http://127.0.0.1:${port}`, uncachedEdgeURL: `http://127.0.0.1:${port}`, token: "test", siteID: "site", consistency: "strong", fetch: oneSaveAtATime }));
 const redis = (): CounterStore => { upstash.data.clear(); return redisStore(upstash.url, "test"); };
+
+/** The spend counter is started once by hand (scripts/helper-eval/start-counter.mjs). Without that the AI stays off: see helper-counter.test.ts. */
+const started = async (s: CounterStore) => { expect(await s.write(SPEND, NEW_SPEND, null)).toBe(true); return s; };
 
 describe.each([["memory", memoryStore], ["Netlify Blobs", netlify], ["Upstash Redis", redis]])("limits on %s", (_, make) => {
   it("30 questions a visitor a day, 3 seconds apart, and a new day starts over", async () => {
@@ -59,7 +62,7 @@ describe.each([["memory", memoryStore], ["Netlify Blobs", netlify], ["Upstash Re
     expect(got.filter((g) => g === null)).toHaveLength(1);
   });
   it("a race: 12 calls want 100 when 500 is left, never more than 5 get it", async () => {
-    const s = make();
+    const s = await started(make());
     expect(await reserve(s, CAPS.dayMicros - 500, NOON)).toBeNull();
     const got = await Promise.all(Array.from({ length: 12 }, () => reserve(s, 100, NOON)));
     const yes = got.filter((g) => g === null).length;
@@ -68,7 +71,7 @@ describe.each([["memory", memoryStore], ["Netlify Blobs", netlify], ["Upstash Re
     expect(((await s.read("spend"))!.value as { dayMicros: number }).dayMicros).toBe(CAPS.dayMicros - 500 + yes * 100);
   });
   it("$1 a day, $5 in all, and unused money goes back", async () => {
-    const s = make();
+    const s = await started(make());
     for (let d = 0; d < 5; d++) {
       expect(await reserve(s, CAPS.dayMicros, NOON + d * DAY)).toBeNull();
       expect(await reserve(s, 1, NOON + d * DAY)).toBe(d === 4 ? "site_total" : "site_day");
@@ -101,14 +104,14 @@ describe("Next's fetch on the real host", () => {
 describe("a call that runs over midnight", () => {
   const spend = async (s: CounterStore) => (await s.read("spend"))!.value as { day: string; dayMicros: number; totalMicros: number };
   it("gives its unused money back to the day it was held, not the new one", async () => {
-    const s = memoryStore();
+    const s = await started(memoryStore());
     await reserve(s, 1000, NOON);
     await reserve(s, 500, NOON + DAY);
     await settle(s, 1000, 100, NOON);
     expect(await spend(s)).toMatchObject({ dayMicros: 500, totalMicros: 600 });
   });
   it("an old clock can't start a used-up day again, or delete today's counts", async () => {
-    const s = memoryStore();
+    const s = await started(memoryStore());
     expect(await reserve(s, CAPS.dayMicros, NOON + DAY)).toBeNull();
     expect(await reserve(s, 1, NOON)).toBe("site_day");
     expect(await reserve(s, 1, NOON + DAY)).toBe("site_day");
@@ -125,8 +128,9 @@ describe("when the counter can't be trusted the AI stays off", () => {
     const down = broken({ read: async () => { throw new Error("down"); } });
     expect(await countVisit(down, "a", NOON)).toBe("store");
     expect(await reserve(down, 1, NOON)).toBe("store");
-    expect(await reserve(broken({ read: async () => ({ value: { day: "x", dayMicros: -5, totalMicros: "0" }, tag: "1" }) }), 1, NOON)).toBe("store");
-    expect(await reserve(broken({ write: async () => false }), 1, NOON)).toBe("store");
+    expect(await reserve(broken({ read: async () => ({ value: { n: 1, day: "x", dayMicros: -5, totalMicros: "0" }, tag: "1" }) }), 1, NOON)).toBe("store");
+    const busy = await started(memoryStore());
+    expect(await reserve({ ...busy, write: async () => false }, 1, NOON)).toBe("store");
     await expect(settle(down, 10, 1, NOON)).resolves.toBeUndefined();
   });
   it("Upstash: only my own keys, saved whole, and a second save with an old tag loses", async () => {

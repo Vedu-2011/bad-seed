@@ -113,7 +113,8 @@ export default function Method() {
       <p>I left out {split.watchOnly} plants that are only named on a watch list. <a href="/#my-list">Not in California? Pick your state</a>.</p>
 
       <h2 id="accuracy">How often I read the name right</h2>
-      <p>Every score here is also in <a href="#ranges">one table</a>, with how many titles it used, its range and how often the reader gave an answer. Under it is <a href="#cant-tell-you">what this can't tell you</a>.</p>
+      <p>Every score here is also in <a href="#ranges">one table</a>, with how many titles it used, its range and how often the reader gave an answer.</p>
+      <p>Under it is <a href="#cant-tell-you">what this can't tell you</a>.</p>
       <p>Two programs read plant names here. One is in the paste box and the extension, the parts you use. The other did my shop audit. I tested both on made-up shop titles, {appSet1.paste_box.total} in each set. I also tested the paste box and the extension on {real.app_reader.total} real ones.</p>
 
       <h3>The paste box and the extension</h3>
