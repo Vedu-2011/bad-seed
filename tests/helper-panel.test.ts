@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockCard } from "@/components/helper/Blocks";
-import { arrive, EMPTY, pageOf, recall, remember, requestFor, startersFor, withReply, type Memory } from "@/components/helper/memory";
+import { arrive, EMPTY, noticeBefore, pageOf, recall, remember, requestFor, startersFor, withReply, type Memory } from "@/components/helper/memory";
 import { readRequest } from "@/lib/helper/request";
 import { LIMITS, type Block } from "@/lib/helper/types";
 import { linkFor } from "@/lib/typed";
@@ -70,6 +70,11 @@ describe("the cards", () => {
   });
   it("only offers next steps and the state menu under the newest answer", () => {
     for (const b of [{ kind: "pickState" }, { kind: "next", picks: [{ label: "Go", send: "go" }] }] as Block[]) { expect(draw(b)).not.toBe(""); expect(draw(b, false)).toBe(""); }
+  });
+  it("the AI being off is said once, not under every answer", () => {
+    const off = "The AI is off right now, so my rules are answering.", me = (id: number, notice?: string) => ({ id, role: "me" as const, text: "x", ...(notice ? { notice } : {}) });
+    const items = [me(1, off), me(2), me(3, off), me(4, "The AI was too slow, so my rules took this one."), me(5, off)];
+    expect(items.filter((i) => i.notice && i.notice !== noticeBefore(items, i.id)).map((i) => i.id)).toEqual([1, 4, 5]);
   });
   it("a draft can be edited and says it isn't sent", () => {
     const html = draw({ kind: "draft", label: "Note", subject: "A plant", body: "Hello", email: false });
