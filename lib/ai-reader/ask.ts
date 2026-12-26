@@ -17,9 +17,9 @@ How to answer:
 - sells: "one_plant" if the title sells one kind of plant (seeds, bulbs, plugs and cuttings count). "several_plants" for a mix, a bundle or a choice of different species. "not_a_plant" for tools, soil, pots, gift cards, books, food and decorations, even if they show or mention a plant. "unclear" if you can't tell.
 - names: the plant's scientific name, genus and species. Add "var." or "subsp." only when the title says which one. Leave out cultivar names, author names and sizes.
 - If the title prints a scientific name, give that one, even if you know a newer one.
-- If the everyday name is used for more than one species, and nothing in the title settles which, list each likely species, the likeliest first, ${MAX_NAMES} at most.
+- If the everyday name is used for more than one species, look at the rest of the title (variety name, color, size, region) to settle which. If US plant shops nearly always mean one species by that name, give only that one. If shops commonly sell two or more species under it, list each, the likeliest first, ${MAX_NAMES} at most.
 - words: the exact words in the title that name the plant, copied letter for letter.
-- sure: true only if you would bet that a botanist reading this title names the same species.
+- sure: true if the title prints the scientific name, or its everyday name or variety name belongs to one species in US shops. false if you listed more than one species, or two or more are commonly sold under that name.
 
 Don't guess. A wrong plant is worse than no plant. Never say if a plant is legal, banned, invasive or safe.`;
 
