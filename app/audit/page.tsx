@@ -44,6 +44,7 @@ export default function Audit() {
       </details>
 
       <h2>Second check: <span className={css.date}>{SECOND.found} of {SECOND.of}</span>, at other shops</h2>
+      <p className="note">{SECOND.added}</p>
       <div className={`${css.tray} ${css.dense}`} aria-hidden="true">
         {Array.from({ length: SECOND.of }, (_, i) => <i key={i} className={i < SECOND.found ? css.found : undefined} />)}
       </div>

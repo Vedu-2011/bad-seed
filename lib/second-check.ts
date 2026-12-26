@@ -70,6 +70,8 @@ const rate = (r: { hits: number; listings: number; rate_pct: number; wilson_95: 
 
 export type Rate = z.infer<typeof Share>;
 export const SECOND = {
+  /** Dates this check only, on /audit and /method: the GenHacks entry shows the first check. True only if it goes live that day, after 2 PM PT. */
+  added: "Added Dec 26, 2026, after GenHacks closed.",
   readDate: d.read_date,
   found: hits,
   of: listings,
