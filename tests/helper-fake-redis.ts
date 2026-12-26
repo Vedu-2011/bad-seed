@@ -8,6 +8,7 @@ export async function fakeUpstash(token = "test") {
   let broken: null | { status: number; body: string } = null;
   const run = ([name, ...a]: string[]): unknown => {
     if (name === "GET") return data.get(a[0]) ?? null;
+    if (name === "SET" && a[2] === "NX") return data.has(a[0]) ? null : (data.set(a[0], a[1]), "OK");
     if (name === "DEL") return data.delete(a[0]) ? 1 : 0;
     // Two pages, so a list that stops after the first one is caught.
     if (name === "SCAN") {

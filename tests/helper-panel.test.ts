@@ -1,4 +1,5 @@
 // The chat panel's own code: what it remembers, what it sends, and how it draws a card.
+import fs from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -81,4 +82,12 @@ describe("the cards", () => {
     expect(html).toContain("I never send it; you do.");
     expect(html).toMatch(/<textarea[^>]*>Hello<\/textarea>/);
   });
+});
+
+it("the greeting comes and goes with no motion, and the panel still opens with its own", () => {
+  const css = fs.readFileSync("components/helper/helper.module.css", "utf8");
+  const rules = [...css.matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter(([, on]) => /\.hello(?![A-Za-z])/.test(on));
+  expect(rules.length).toBeGreaterThan(0);
+  for (const [, on, body] of rules) expect(body, on).not.toMatch(/transition|animation/);
+  expect(css).toMatch(/\.root \.panel \{[^}]*animation: rise/);
 });
