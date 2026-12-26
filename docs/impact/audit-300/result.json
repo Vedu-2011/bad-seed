@@ -1,5 +1,6 @@
 {
  "read_date": "2026-12-25",
+ "not_published": "The numbers by shop and the stock counts (redraw_sellers, sellers, by_seller, biggest_seller, state_list_only_in_the_page_code, hits_by_stock) come from columns that are not in the public table. One shop has most of the listings, so its number could be guessed.",
  "headline": {
   "hits": 11,
   "listings": 192,
@@ -104,12 +105,12 @@
  },
  "california_page_rule": {
   "this_check": {
-   "hits": 2,
+   "hits": 0,
    "listings": 192,
-   "rate_pct": 1.0,
+   "rate_pct": 0.0,
    "wilson_95": [
-    0.3,
-    3.7
+    0,
+    2.0
    ]
   },
   "first_check": {
@@ -119,6 +120,46 @@
    "wilson_95": [
     1.4,
     11.3
+   ]
+  }
+ },
+ "california_seed": {
+  "unclear": 2,
+  "open_in_another_state_that_bans_the_sale": 2,
+  "changed_after_the_count_on": "2026-12-25",
+  "california_before": {
+   "hits": 2,
+   "listings": 192,
+   "rate_pct": 1.0,
+   "wilson_95": [
+    0.3,
+    3.7
+   ]
+  },
+  "california_after": {
+   "hits": 0,
+   "listings": 192,
+   "rate_pct": 0.0,
+   "wilson_95": [
+    0,
+    2.0
+   ]
+  },
+  "total_if_these_listings_did_not_count_at_all": {
+   "hits": 9,
+   "listings": 192,
+   "rate_pct": 4.7,
+   "wilson_95": [
+    2.5,
+    8.7
+   ],
+   "redraw_sellers": [
+    0.5,
+    21.1
+   ],
+   "redraw_plants": [
+    1.1,
+    9.1
    ]
   }
  },
@@ -132,56 +173,56 @@
  "sellers": {
   "read": 12,
   "with_a_counted_listing": 10,
-  "with_a_hit": 4
+  "with_a_hit": 4,
+  "with_a_hit_without_the_seed_listings": 4
  },
  "plants": {
   "read": 99,
   "with_a_hit": 8
  },
- "by_seller": {
-  "Seller 01": {
-   "hits": 4,
-   "listings": 15
-  },
-  "Seller 02": {
-   "hits": 0,
-   "listings": 2
-  },
-  "Seller 03": {
-   "hits": 0,
-   "listings": 1
-  },
-  "Seller 05": {
+ "by_seller": [
+  {
    "hits": 0,
    "listings": 118
   },
-  "Seller 07": {
+  {
+   "hits": 0,
+   "listings": 17
+  },
+  {
+   "hits": 4,
+   "listings": 15
+  },
+  {
    "hits": 5,
    "listings": 13
   },
-  "Seller 10": {
+  {
    "hits": 1,
    "listings": 13
   },
-  "Seller 11": {
-   "hits": 1,
-   "listings": 1
-  },
-  "Seller 12": {
-   "hits": 0,
-   "listings": 3
-  },
-  "Seller 16": {
+  {
    "hits": 0,
    "listings": 9
   },
-  "Seller 18": {
+  {
    "hits": 0,
-   "listings": 17
+   "listings": 3
+  },
+  {
+   "hits": 0,
+   "listings": 2
+  },
+  {
+   "hits": 1,
+   "listings": 1
+  },
+  {
+   "hits": 0,
+   "listings": 1
   }
- },
+ ],
  "biggest_seller": {
-  "seller": "Seller 05",
   "hits": 0,
   "listings": 118,
   "without_it": {
@@ -194,6 +235,10 @@
    ]
   }
  },
+ "state_list_only_in_the_page_code": {
+  "hits": 1,
+  "listings": 13
+ },
  "hits_by_plant": {
   "acer ginnala": 1,
   "ailanthus altissima": 1,
@@ -205,14 +250,12 @@
   "robinia pseudoacacia": 2
  },
  "hits_by_state": {
-  "CA": 2,
   "IL": 4,
   "OR": 2,
   "VT": 6,
   "WI": 10
  },
  "hits_left_without_one_states_rule": {
-  "CA": 11,
   "IL": 11,
   "OR": 11,
   "VT": 10,

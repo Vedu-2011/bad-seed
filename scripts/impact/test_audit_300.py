@@ -10,9 +10,12 @@ audit = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(audit)
 
 
-def row(seller="Seller 01", species="a b", outcome="hit", first=None, second="", **more):
-    return {"seller": seller, "species": species, "outcome": outcome, "first_outcome": first or outcome, "second_reader": second,
-            "ban_states": "", "california": "", "stock": "", "reason": ""} | more
+PRIVATE = audit.SHOPS.exists()  # which listings share a shop: only on the build machine, never in the repo
+
+
+def row(species="a b", outcome="hit", first=None, second="", **more):
+    return {"species": species, "outcome": outcome, "first_outcome": first or outcome, "second_reader": second,
+            "ban_states": "", "california": "", "reason": ""} | more
 
 
 class Sums(unittest.TestCase):
@@ -41,11 +44,37 @@ class Sums(unittest.TestCase):
 class SavedResult(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        run = subprocess.run([sys.executable, "-B", str(HERE / "audit-300.py")], capture_output=True, text=True, check=True)
-        cls.text, cls.out, cls.rows = run.stdout, json.loads(run.stdout), audit.load()
+        cls.text = (REPO / "docs/impact/audit-300/result.json").read_text()
+        cls.out, cls.rows = json.loads(cls.text), audit.load()
 
+    @unittest.skipUnless(PRIVATE, "the private shop file is not on this computer")
     def test_saved_output_is_what_the_script_prints(self):
-        self.assertEqual(self.text, (REPO / "docs/impact/audit-300/result.json").read_text())
+        run = subprocess.run([sys.executable, "-B", str(HERE / "audit-300.py")], capture_output=True, text=True, check=True)
+        self.assertEqual(self.text, run.stdout)
+
+    @unittest.skipUnless(PRIVATE, "the private shop file is not on this computer")
+    def test_the_private_file_has_one_row_for_each_public_one(self):
+        self.assertEqual([r["listing"] for r in audit.load(audit.SHOPS)], [r["listing"] for r in self.rows])
+
+    def test_everything_but_the_shop_lines_comes_from_the_public_table(self):
+        o = self.out
+        shop = {k: o[k] for k in ("sellers", "by_seller", "biggest_seller", "state_list_only_in_the_page_code", "hits_by_stock")} | {
+            "redraw_sellers": o["ranges_95"]["redraw_sellers"],
+            "redraw_sellers_without_the_seed_listings": o["california_seed"]["total_if_these_listings_did_not_count_at_all"]["redraw_sellers"]}
+        self.assertEqual(audit.result(self.rows, json.loads(audit.FIRST.read_text()), shop), o)
+
+    def test_the_shop_lines_add_up_to_the_total_and_name_no_shop(self):
+        self.assertEqual(sum(s["listings"] for s in self.out["by_seller"]), self.out["headline"]["listings"])
+        self.assertEqual(sum(s["hits"] for s in self.out["by_seller"]), self.out["headline"]["hits"])
+        self.assertEqual(sum(self.out["hits_by_stock"].values()), self.out["headline"]["hits"])
+        self.assertNotRegex(self.text, r"Seller \d")
+
+    def test_the_seed_listings_are_unclear_for_california_and_hits_only_for_other_states(self):
+        seed = [r for r in self.rows if r["california"] == audit.SEED]
+        self.assertEqual(len(seed), self.out["california_seed"]["unclear"])
+        self.assertTrue(all("WI" in r["ban_states"].split() for r in seed))
+        self.assertFalse([r for r in self.rows if "CA" in r["ban_states"].split() or r["california"] == audit.HIT])
+        self.assertEqual(self.out["california_seed"]["california_before"]["hits"] - self.out["california_page_rule"]["this_check"]["hits"], len(seed))
 
     def test_every_listing_in_the_frame_is_there_once(self):
         self.assertEqual(len(self.rows), 286)
@@ -67,12 +96,14 @@ class SavedResult(unittest.TestCase):
     def test_every_hit_was_read_twice(self):
         self.assertTrue(all(r["second_reader"] for r in self.rows if r["first_outcome"] == "hit"))
 
-    def test_the_table_has_no_link_and_only_seller_numbers(self):
+    def test_the_table_has_no_link_and_nothing_that_groups_rows_by_shop(self):
         text = audit.TABLE.read_text()
         for word in ("http", "www.", ".com", "@"):
             self.assertNotIn(word, text)
-        for r in self.rows:
-            self.assertRegex(r["seller"], r"^Seller \d\d$")
+        self.assertEqual(list(self.rows[0]), ["listing", "species", "outcome", "reason", "first_outcome", "second_reader", "ban_states", "california", "federal"])
+        shown = [tuple(r.values())[1:] for r in self.rows]
+        self.assertEqual(shown, sorted(shown))  # sorted by what is printed, so the order says nothing more
+        self.assertEqual([r["listing"] for r in self.rows], [f"L{i:03d}" for i in range(1, 287)])
 
 
 if __name__ == "__main__":

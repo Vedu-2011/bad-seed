@@ -57,6 +57,8 @@ export default function Audit() {
           {SECOND.table.map((t) => <tr key={t.what}><th scope="row">{t.what}</th><Share r={t.first} /><Share r={t.second} /></tr>)}
         </tbody>
       </table>
+      <p><strong>{SECOND.unclear.count}</strong> {SECOND.unclear.why}</p>
+      <p className="note"><strong>Changed {formatAsOf(SECOND.changedOn)}, after the count.</strong> {SECOND.unclear.correction}</p>
       <p>{SECOND.compare}</p>
       <details className={css.more}>
         <summary>The {SECOND.found} listings, by plant and by state</summary>
@@ -65,10 +67,10 @@ export default function Audit() {
       </details>
       <details className={css.more}>
         <summary>Shop by shop</summary>
-        <p>Shops are numbered, not named. The other {SECOND.shopsWithNone} had no listing I could count.</p>
+        <p>One line per shop, biggest first, with no name. The other {SECOND.shopsWithNone} had no listing I could count.</p>
         <table className={css.rates}>
-          <thead><tr><th scope="col">Shop</th><th scope="col">Found</th><th scope="col">Listings</th></tr></thead>
-          <tbody>{SECOND.shopRows.map((r) => <tr key={r.seller}><th scope="row">{r.seller}</th><td>{r.hits}</td><td>{r.listings}</td></tr>)}</tbody>
+          <thead><tr><th scope="col">Listings</th><th scope="col">Found</th></tr></thead>
+          <tbody>{SECOND.shopRows.map((r, i) => <tr key={i}><th scope="row">{r.listings}</th><td>{r.hits}</td></tr>)}</tbody>
         </table>
       </details>
       <details className={css.more}>
@@ -78,6 +80,7 @@ export default function Audit() {
       <details className={css.more}>
         <summary>How I did the second check</summary>
         <p>I set the rules before opening any page for this check. But it wasn’t a blind test. On Dec 23 I had saved many of these pages for my plant-list research, including all {SECOND.found} found here, and my notes already said they were open in Wisconsin. Claude, an AI, wrote the code that read the pages and matched them to each state’s rule.</p>
+        <p>The file below has every listing, but not which shop it’s from. One shop has most of the listings, so you could guess it. I worked out the range by shop from that column, which I keep private.</p>
         <p><a className={css.tall} href={SECOND.csvUrl} download>Every listing (CSV)</a></p>
         <p className={css.apart}><a className={css.tall} href={SECOND.jsonUrl}>The counts behind this section (JSON)</a></p>
       </details>
