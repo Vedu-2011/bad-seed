@@ -11,7 +11,7 @@ import { addressOf, networkOf } from "../lib/ai-reader/visitor";
 import { aiOn } from "../lib/ai-reader/surfaces";
 import { readFileSync } from "node:fs";
 
-const others: NameOnly[] = [["ZZAA", "Fakea rubra", [], ["sample maple"]]];
+const others: NameOnly[] = [["ZZAA", "Fakea rubra", [], ["sample maple", "red maple"]]];
 const index = buildIndex([], others);
 const usage = { input_tokens: 1000, output_tokens: 500, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 } as Reply["usage"];
 const says = (value: unknown, extra: Partial<Reply> = {}): Reply => ({ content: [{ type: "text", text: JSON.stringify(value), citations: null }], stop_reason: "end_turn", usage, ...extra } as Reply);

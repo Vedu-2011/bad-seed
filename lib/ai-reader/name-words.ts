@@ -59,6 +59,10 @@ export function oneSlip(a: string, b: string): boolean {
   return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
 }
 
+const stem = (w: string): string => w.replace(/(?:us|um|is|ae|ii|[aeiu])$/, "");
+/** One Latin word with a slip or another ending: "japonica" and "japonicum". */
+export const sameLatin = (a: string, b: string): boolean => a === b || oneSlip(a, b) || (stem(a).length > 3 && stem(a) === stem(b));
+
 /** The parts of a title between commas, brackets, numbers and lone dashes. Words in two parts don't make one name: "rope knot, weed puller". */
 const partsOf = (words: string): string[] => words.replace(/(^|\s)-+(?=\s|$)|-{2,}/g, "|").split(/[^\p{L}\p{M}\s'’-]+/u);
 /** Two words that stand side by side in one part, also as one: "butter cup". */
@@ -144,6 +148,14 @@ export function readsAsListed(text: string, plant: Taxon, index: NameIndex, list
  * is its full Latin name when both plants are in one genus ("Butterfly bush, Buddleja alternifolia").
  */
 export function namesListedOther(title: string, plant: Taxon, index: NameIndex, listed: Listed): boolean {
+  const plain = asLetters(title);
+  return holdsListedOther(title, plant, index, listed) || (plain !== title && holdsListedOther(plain, plant, index, listed));
+}
+const LOOKS: Record<string, string> = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "$": "s", "@": "a" };
+/** "Burn1ng bush" and "b u r n i n g bush" the way a person reads them. */
+const asLetters = (title: string): string => title.replace(/(?<=\p{L})[013457$@](?=\p{L})/gu, (c) => LOOKS[c])
+  .replace(/(?<![\p{L}\p{M}])(?:\p{L}[\s.·_-]+){3,}\p{L}(?![\p{L}\p{M}])/gu, (run) => run.replace(/[^\p{L}]/gu, ""));
+function holdsListedOther(title: string, plant: Taxon, index: NameIndex, listed: Listed): boolean {
   if (readsAsListed(title, plant, index, listed)) return true;
   const byFirst = listedByFirstWord(index, listed), { known } = nameWords(index), typedWords = wordsOf(title);
   // A listed name with its spaces moved is read as if it was typed right. It goes after the title's own words, so nothing else moves.
@@ -168,8 +180,10 @@ export function namesListedOther(title: string, plant: Taxon, index: NameIndex, 
     if (latinInTitle && !kindOfListed && genusOf(taxon) === genusOf(plant)) return latinNames(taxon).some((name) => !itsOwn(name) && holds(name));
     if (!kindOfListed) return true;
     // A kind of a listed plant. The verdict covers it, but some lists leave a kind out, so the title must say which kind it is.
-    const kind = wordsOf(plant.accepted_name).slice(2).filter((w) => !RANKS.has(w));
-    return kind.length > 0 && !kind.some((w) => read.includes(w));
+    const kind = wordsOf(plant.accepted_name).slice(wordsOf(taxon.accepted_name).length).filter((w) => !RANKS.has(w));
+    // A listed kind whose own name is the group's name ("kudzu") needs no other word. An unlisted one does: "cattail" doesn't say it is the native one.
+    const sameName = listed.has(plant.usda_symbol) && plant.common_names.some((n) => wordsOf(n).join(" ") === words.join(" "));
+    return kind.length > 0 && !sameName && !kind.some((w) => read.some((r) => sameLatin(r, w)));
   };
   const firsts = new Set(read.flatMap((typed) => (known.has(typed) || typed.length < TYPO_LETTERS ? [typed] : [...byFirst.keys()].filter((w) => same(typed, w)))));
   return [...firsts].flatMap((w) => byFirst.get(w) ?? []).some(isOther);
