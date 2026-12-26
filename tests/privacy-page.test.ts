@@ -35,16 +35,28 @@ describe("what the page says is what the code does", () => {
   it("no cookies, no long-term storage, no trackers", () => {
     expect(uses(/document\.cookie|\bcookies\(|localStorage|indexedDB|sendBeacon|XMLHttpRequest|WebSocket|EventSource|google-analytics|gtag\(|@vercel\/(?:analytics|speed-insights)/g)).toEqual([]);
   });
-  it("nothing saved in the browser: the only code that would is the old opening animation, which no page loads", () => {
+  it("only the chat is saved in the browser, for this tab: the other code that would is the old opening animation, which no page loads", () => {
     const old = ["components/motion/HomeMotion.tsx", "lib/motion/home.ts"];
-    expect(uses(/sessionStorage\.setItem/g).map((u) => u.split(": ")[0])).toEqual(old);
+    expect(uses(/sessionStorage\.setItem/g).map((u) => u.split(": ")[0])).toEqual(["components/helper/memory.ts", ...old]);
     expect(uses(/(?:from |import\()"[^"]*motion\/(?:HomeMotion|home)"/g).filter((u) => !old.includes(u.split(": ")[0]))).toEqual([]);
-    expect(said).toContain("doesn't use cookies, and it doesn't save anything in your browser");
+    expect(said).toContain("The site doesn't use cookies. It saves a few things in your browser, and only until you close the tab: the chat and its plant list, the state you picked in it, the address of your last answer page, and whether you opened the chat or closed its hello message.");
   });
-  it("two requests from the page's own code: an empty one that wakes my server, and the names file, which gets nothing typed", () => {
-    expect(uses(/\bfetch\([^)]*/g)).toEqual(['components/design/Hero.tsx: fetch("/result", { priority: "low" }', "components/verdict/pick-data.ts: fetch(NAMES_FILE"]);
+  it("three requests from the page's own code: an empty one that wakes my server, the chat's question, and the names file, which gets nothing typed", () => {
+    // The question counter's two stores, on my server only: Netlify's, and the Redis one for Vercel.
+    const counter = ['lib/helper/store.ts: fetch(url, { ...init, cache: "no-store" }', 'lib/helper/store.ts: fetch(url, { method: "POST", cache: "no-store", redirect: "error", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify(command'];
+    expect(uses(/\bfetch\([^)]*/g).filter((u) => !counter.includes(u))).toEqual(['components/design/Hero.tsx: fetch("/result", { priority: "low" }', 'components/helper/Panel.tsx: fetch("/api/help", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(requestFor(before, words, page', 'components/verdict/pick-data.ts: fetch(NAMES_FILE']);
     expect(uses(/NAMES_FILE = [^;]*/g)).toEqual(['components/verdict/pick-data.ts: NAMES_FILE = "/plant-names"']);
     expect(said).toContain("What you type in that box isn't sent to my server and isn't saved.");
+  });
+  it("the chat: who gets the words, what stays, and only one file talks to the AI", () => {
+    for (const line of ["What you type in the chat goes to my server, and to Anthropic when the chat's AI is on", "When it's off, my own rules write the reply and nothing goes to Anthropic", "When it's on, my server passes your message and those other things to Anthropic", "it doesn't save your messages or your list on the server or in a log", "the Clear button in the chat wipes it right away", "my server counts questions while the AI is on", "a scrambled form of your IP address in a small database run by Upstash", "My code deletes it the next time someone asks the AI on a later day", "Leave names, addresses and anything private out of the chat"]) expect(said).toContain(line);
+    expect(page).toContain("https://privacy.claude.com/");
+    expect(uses(/from "@anthropic-ai\/sdk[^"]*"/g).filter((u) => !/^(?:app\/api\/help|lib\/helper)\//.test(u))).toEqual([]);
+    expect(uses(/["'/]lib\/helper\/(?!types")[\w-]+"/g).filter((u) => !u.startsWith("app/api/help/"))).toEqual([]);
+  });
+  it("the paste box and the extension still use no AI", () => {
+    expect(said).toContain("no AI service or other company is asked about it, unless you open the chat");
+    expect(uses(/api\/help|anthropic/gi).filter((u) => u.startsWith("extension/") || u.startsWith("app/result"))).toEqual([]);
   });
   it("the clipboard is only written, and nothing takes a file, a photo or a place", () => {
     expect(uses(/clipboard\.\w+/g).every((u) => u.endsWith("clipboard.writeText"))).toBe(true);
