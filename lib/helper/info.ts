@@ -58,7 +58,7 @@ export function siteInfo(topic: Topic, state: string): Info {
       const b = loadBundle();
       const lists = new Set(b.entries.map((e) => `${e.state}|${e.list_name}`)).size;
       return {
-        say: [`I check the federal list everywhere, plus lists for ${countStates(offeredStates(b.entries))}`.replace(/\.?$/, "."), `That's ${lists} lists in all.`, ...(federalOnly().length ? [`I only have the federal list for ${federalOnly().map(stateName).join(" and ")}.`] : [])],
+        say: [`I only cover the U.S. I check the federal list everywhere, plus lists for ${countStates(offeredStates(b.entries))}`.replace(/\.?$/, "."), `That's ${lists} lists in all.`, ...(federalOnly().length ? [`I only have the federal list for ${federalOnly().map(stateName).join(" and ")}.`] : [])],
         links: [{ label: "What I check in each state", href: "/method#coverage" }],
       };
     }
@@ -71,7 +71,7 @@ export function siteInfo(topic: Topic, state: string): Info {
     }
     case "privacy":
       return {
-        say: ["What you type here goes to my server, and to Anthropic when the AI is on, to help write the reply.", "I don't save the chat on my server.", "It stays in this browser tab until you close it or press Clear.", "Please leave out names and addresses."],
+        say: ["What you type here goes to my server, and to Anthropic when the AI is on, to help write the reply.", "I don't save the chat on my server.", "To limit the cost, I count AI questions with a scrambled form of your IP address.", "It stays in this browser tab until you close it or press Clear.", "Please leave out names and addresses."],
         links: [{ label: "The privacy page", href: "/privacy" }],
       };
     case "paste_privacy":

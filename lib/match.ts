@@ -221,16 +221,34 @@ export function sharedNameKin(candidates: string[], input: string, index: NameIn
 const MAX_SHARED_NAME_WORDS = 4;
 
 const MAX_SUGGEST_DISTANCE = 2;
-/** Edit distance, stopping early once it passes `max`. */
-function distance(a: string, b: string, max: number): number {
+/** Which letters a word uses, one bit each. One changed letter moves at most two bits, so very different words are ruled out without counting. */
+const lettersOf = new Map<string, number>();
+function letters(word: string): number {
+  let bits = 0;
+  for (let i = 0; i < word.length; i++) bits |= 1 << (word.charCodeAt(i) % 31);
+  return bits;
+}
+const listedLetters = (word: string): number => {
+  let bits = lettersOf.get(word);
+  if (bits === undefined) lettersOf.set(word, (bits = letters(word)));
+  return bits;
+};
+function bitCount(n: number): number {
+  let count = 0;
+  for (let left = n >>> 0; left; left &= left - 1) count++;
+  return count;
+}
+/** Edit distance, stopping early once it passes `max`. Only the cells within `max` of the diagonal can still be small enough. */
+export function distance(a: string, b: string, max: number): number {
   if (Math.abs(a.length - b.length) > max) return max + 1;
-  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => (j <= max ? j : max + 1));
   for (let i = 1; i <= a.length; i++) {
-    const cur = [i];
-    let best = i;
-    for (let j = 1; j <= b.length; j++) {
-      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-      best = Math.min(best, cur[j]);
+    const cur = new Array<number>(b.length + 1).fill(max + 1);
+    if (i <= max) cur[0] = i;
+    let best = cur[0];
+    for (let j = Math.max(1, i - max); j <= Math.min(b.length, i + max); j++) {
+      cur[j] = Math.min(max + 1, prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1));
+      if (cur[j] < best) best = cur[j];
     }
     if (best > max) return max + 1;
     prev = cur;
@@ -246,8 +264,10 @@ export function suggestName(key: string, index: NameIndex): string | undefined {
   const max = key.length <= SHORT_NAME ? 1 : MAX_SUGGEST_DISTANCE;
   let best = max + 1;
   let found: string[] = [];
+  const mine = letters(key);
   for (const n of index.listedNames) {
     if (key.length <= SHORT_NAME && key[0] !== n.key[0]) continue;
+    if (Math.abs(key.length - n.key.length) > max || bitCount(mine ^ listedLetters(n.key)) > 2 * max) continue;
     const d = distance(key, n.key, Math.min(max, best));
     if (d === 0) return undefined; // it matched something, so this is not a typo
     if (d < best) { best = d; found = [n.shown]; } else if (d === best && d <= max) found.push(n.shown);

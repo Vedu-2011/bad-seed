@@ -11,6 +11,9 @@ import type { Page } from "./answer";
 import type { Turn } from "./types";
 
 const TOPIC_WORDS: [RegExp, Topic][] = [
+  [/\b(?:in|to|from|for|about|across) (?:mexico|canada|baja california|british columbia|quebec|alberta|manitoba|saskatchewan|nova scotia|ontario(?!,? (?:ca|cal|calif|california)\b))\b/, "states_and_lists"],
+  [/\b(?:phone|email|number|address|contact)\b.*\b(?:plant|weed|agriculture|state)\b.{0,12}\b(?:office|board|department|agency)\b/, "state_office"],
+  [/\bip address\b/, "privacy"],
   [/\bpoison|\btoxic|\bedible\b|\bcan (?:i|you|we) eat|\bsafe (?:for|around|to eat)|\bate\b|\brash\b|\b(?:chew|swallow|lick|nibbl)(?:e?d|s|ing)?\b/, "poison"],
   [/\b(?:kill|get rid of|getting rid|herbicide|roundup|glyphosate|weed ?killer|dig (?:it|them|up|out)|eradicat)/, "removal"],
   [/\b(?:photo|picture|pic|image|camera)\b/, "photos"],
@@ -83,6 +86,11 @@ function withFront(text: string, name: string, check: NameCheck): string {
   return PLAIN.has(front) || front === "carolina" || front.length < 3 || /\d/.test(front) || statesIn(front).length || /(?:ing|ly|ed)$/.test(front) ? name : `${front} ${word}`;
 }
 
+/** The message holds a word that isn't everyday talk or a state, so it may be a plant whose name I couldn't read. */
+export const misread = (text: string): boolean => {
+  const states = new Set(statesIn(text).flatMap((c) => [c.toLowerCase(), ...stateName(c).toLowerCase().split(" ")]));
+  return normalizeKey(text).split(" ").some((w) => w.length > 2 && !PLAIN.has(w) && !states.has(w));
+};
 /** Plants in a message, with the loose words ("ivy", "lavender") and typos a sentence can hold. */
 export function looseplants(typed: string, check: NameCheck): string[] {
   const text = typed.replace(/\b(var|subsp|ssp|cv)\./gi, "$1");

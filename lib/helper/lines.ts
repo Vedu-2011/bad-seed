@@ -7,7 +7,7 @@
 import type { Rung, Verdict } from "@/lib/schema";
 import { STATE_NAMES } from "@/lib/states";
 import { chipOf, isFlagged } from "./facts";
-import { notAnswered, plantOf, type Ctx } from "./tools";
+import { notAnswered, plantOf, theyMean, type Ctx } from "./tools";
 
 export interface Line {
   /** The sentence with plants as §n§. */
@@ -60,7 +60,7 @@ function subject(l: Look, text: string): string[][] {
   const named = l.plants(text);
   if (named.length) return named;
   // They asked about a plant I have no answer for here, so a bare "it" would sound like that plant.
-  const every = notAnswered(l.ctx).length ? [] : [...new Set(l.ctx.verdicts.map(l.line.keyOf))].map((k) => [k]);
+  const every = notAnswered(l.ctx).length || !l.ctx.verdicts.every((v) => theyMean(l.ctx, v)) ? [] : [...new Set(l.ctx.verdicts.map(l.line.keyOf))].map((k) => [k]);
   const back = l.line.before.length ? l.line.before : every;
   const n = /\bboth\b|\bneither\b/.test(text) ? 2 : text === "it" ? 1 : text === "they" ? -1 : NUMBER[/all (\w+)/.exec(text)?.[1] ?? ""] ?? Number(/\d+/.exec(text)?.[0] ?? 0);
   if (n === -1) return back.length > 1 ? back : [];
@@ -98,6 +98,11 @@ function arePicks(l: Look, text: string, forText?: string): boolean {
 const ownList = (v: Verdict) => isFlagged(v) && v.rung !== "VAR" && v.top?.state !== "US" && !v.federal_only;
 const areFlagged = (l: Look, text: string) => { const vs = answersFor(l, subject(l, text), ""); return same(vs, isFlagged); };
 const allFlagged = (l: Look, rungs?: Rung[]) => { const f = l.ctx.verdicts.filter(isFlagged); return f.length > 0 && notAnswered(l.ctx).length === 0 && f.every((v) => !rungs || rungs.includes(v.rung)); };
+/** Each plant the sentence before was about is on a law list. "Red maple isn't on any list, and that's the law" is about red maple, whatever else is listed. */
+const onLaw = (l: Look) => {
+  const vs = l.line.before.length ? l.ctx.verdicts.filter((v) => l.line.before.some((k) => k.includes(l.line.keyOf(v)))) : l.ctx.verdicts;
+  return allFlagged(l) && same(vs, (v) => isFlagged(v) && (v.rung === "BAN" || v.rung === "LAW"));
+};
 const has = (l: Look, ...kinds: string[]) => l.ctx.blocks.some((b) => kinds.includes(b.kind));
 
 const LIST = "((?:state |official )?(?:noxious weed|invasive(?: plants?| species)?|prohibited(?: plants?| species| noxious weed)?|noxious)(?: watch)?)";
@@ -109,7 +114,7 @@ const FACTS: Rule[] = [
   [new RegExp(`^(?:in (${S}), )?(${PL}|${PRO}) (?:is|are) (?:both |all |also )*on (?:(${S})'s|the) ${LIST} list(?: (?:in|for) (${S}))?${TAIL_LAW}${TAIL_ADV}$`), (m, l) => {
     const at = code(m[1] ?? m[3] ?? m[5]);
     if (/^neither/.test(m[2])) return false;
-    return same(answersFor(l, subject(l, m[2]), at), (v) => (at ? ownList(v) : isFlagged(v)) && callsIt(v, m[4]) && (!m[6] || LAW.includes(v.rung)) && (!m[7] || v.rung === "ADV"));
+    return same(answersFor(l, subject(l, m[2]), at), (v) => (at || /^state /.test(m[4]) ? ownList(v) : isFlagged(v)) && callsIt(v, m[4]) && (!m[6] || LAW.includes(v.rung)) && (!m[7] || v.rung === "ADV"));
   }],
   [new RegExp(`^(?:in (${S}), )?(${PL}|${PRO}) (?:is|are) (?:both |all |also )*banned from sale(?: in (${S})| there)?$`), (m, l) => !/^neither/.test(m[2]) && same(answersFor(l, subject(l, m[2]), code(m[1] ?? m[3])), (v) => v.rung === "BAN")],
   [new RegExp(`^(?:in (${S}), )?(${PL}|${PRO}) (?:isn't|aren't|is not|are not) on (?:any|a) (?:(${S}) )?lists?(?: i check| i have)?(?: (?:in|for) (${S}))?(?: either)?$`), (m, l) => !/^(?:both|neither|all)/.test(m[2]) && same(answersFor(l, subject(l, m[2]), code(m[1] ?? m[3] ?? m[4])), (v) => v.rung === "NL")],
@@ -128,10 +133,9 @@ const FACTS: Rule[] = [
   [new RegExp(`^(${P}) (?:is checked as|counts as|gets the same answer as|is the same plant as) (${P})$`), (m, l) => { const [x, y] = [l.plants(m[1])[0], l.plants(m[2])[0]]; return !!x && !!y && onePlant(x, y) && answersFor(l, [x], "").length > 0; }],
   [/^(?:that|it)(?:'s| is| list is| list gives|'s only| is only) (?:only |just )?advice, not (?:a )?law$|^that list is an advice list$/, (_, l) => allFlagged(l, ["ADV"])],
   [new RegExp(`^(${S})'s ${LIST} list is (?:only )?advice, not a law$`), (m, l) => { const f = l.ctx.verdicts.filter((v) => isFlagged(v) && v.state === code(m[1])); return f.length > 0 && f.every((v) => v.rung === "ADV" && ownList(v) && callsIt(v, m[2])); }],
-  [/^that(?:'s| is) a law list$|^that list is (?:a |the )?law$/, (_, l) => allFlagged(l, ["BAN", "LAW"])],
+  [/^that(?:'s| is) a law list$|^that list is (?:a |the )?law$/, (_, l) => onLaw(l)],
   // The list is the law, or the ban is. "Please don't plant it, that's the law" is a rule nobody wrote down.
-  [/^that(?:'s| is) (?:a |the )?law$/, (_, l) => /(?: list(?: (?:in|for) ¤..¤)?| banned from sale(?: in ¤..¤| there)?)$/.test(l.lead) && allFlagged(l, ["BAN", "LAW"])
-    || (!l.lead && !/n't|\bnot\b|advice/.test(l.line.lead) && /(?: list(?: (?:in|for) [\w ]+)?| banned from sale(?: in [\w ]+| there)?)\.?$/.test(l.line.lead) && allFlagged(l, ["BAN", "LAW"]))],
+  [/^that(?:'s| is) (?:a |the )?law$/, (_, l) => { const said = l.lead || l.line.lead; return !/n't|\bnot\b|\bnone\b|\bneither\b|advice/.test(said) && /(?: list(?: (?:in|for) (?:¤..¤|[\w ]+))?| banned from sale(?: in (?:¤..¤|[\w ]+)| there)?)\.?$/.test(said) && onLaw(l); }],
   [new RegExp(`^i checked (${NUM}|both|all ${NUM}) plants? (?:for|in|against) (${S})(?:'s lists)?$`), (m, l) => { const n = new Set(l.ctx.verdicts.map(l.line.keyOf)).size; return count(m[1]) === n && l.ctx.verdicts.every((v) => v.state === code(m[2])); }],
   [new RegExp(`^i checked (${PL}|it|them)(?: for you)?(?: (?:for|in|against) (${S})(?:'s lists)?)?$`), (m, l) => l.ctx.verdicts.length > 0 && (!l.plants(m[1]).length || answersFor(l, l.plants(m[1]), code(m[2])).length > 0) && (!m[2] || l.ctx.verdicts.every((v) => v.state === code(m[2])))],
   // Swaps: the plant offered is one of mine, the plant replaced is a listed one.

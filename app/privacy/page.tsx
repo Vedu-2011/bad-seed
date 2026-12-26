@@ -11,6 +11,7 @@ export const metadata = pageMeta({
 const ISSUES = "https://github.com/Vedu-2011/bad-seed/issues";
 const HOST_NOTICE = "https://vercel.com/legal/privacy-notice";
 const AI_NOTICE = "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data";
+const TEST_HOST_NOTICE = "https://www.netlify.com/privacy/";
 const COUNTER_NOTICE = "https://upstash.com/trust/privacy";
 
 /* Every line here is something the code does. tests/privacy-page.test.ts fails if the code starts doing something this page doesn't say. */
@@ -34,7 +35,7 @@ export default function Privacy() {
       <p>To stop anyone from running up the bill, my server counts questions while the AI is on. For that it keeps a scrambled form of your IP address in a small database run by <a href={COUNTER_NOTICE} target="_blank" rel="noreferrer">Upstash</a>, made with a random key that changes every day. It doesn't show the address itself. My code deletes it the next time someone asks the AI on a later day.</p>
 
       <h2>The company that runs the server</h2>
-      <p>This site is hosted by Vercel. Like any host, Vercel gets your IP address, the kind of browser you use and the address of each page you open, so it can send you the page and keep the site running. It keeps short-term records of page visits, which I can look at to fix problems. How long Vercel keeps things is up to Vercel: <a href={HOST_NOTICE} target="_blank" rel="noreferrer">read its privacy notice</a>.</p>
+      <p>This site is hosted by Vercel. Like any host, Vercel gets your IP address, the kind of browser you use and the address of each page you open, so it can send you the page and keep the site running. It keeps short-term records of page visits, which I can look at to fix problems. How long Vercel keeps things is up to Vercel: <a href={HOST_NOTICE} target="_blank" rel="noreferrer">read its privacy notice</a>. I sometimes put a test copy of this site on Netlify, at an address that ends in netlify.app. There, Netlify gets those things instead, and the question counter is kept in Netlify's storage, not Upstash: <a href={TEST_HOST_NOTICE} target="_blank" rel="noreferrer">read Netlify's privacy statement</a>.</p>
 
       <h2>What stays on your device</h2>
       <p>The site doesn't use cookies. It saves a few things in your browser, and only until you close the tab: the chat and its plant list, the state you picked in it, the address of your last answer page, and whether you opened the chat or closed its hello message. What else stays is what your browser keeps for any site: your history, and copies of pages and pictures so they open faster.</p>
