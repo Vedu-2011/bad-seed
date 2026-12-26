@@ -1,7 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { askServer, NO_READ, offWords } from "@/lib/ai-reader/client";
+import { askServer, NO_READ, offWords, partWords } from "@/lib/ai-reader/client";
 import type { AiLine } from "@/lib/ai-reader/lines";
 import type { Off } from "@/lib/ai-reader/read";
 import s from "./verdict.module.css";
@@ -15,6 +15,8 @@ export function AiRead({ lines, state, list, pasted, read }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState("");
+  const here = useRef(true);
+  useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
   const many = lines.length > 1;
 
   async function ask() {
@@ -28,9 +30,10 @@ export function AiRead({ lines, state, list, pasted, read }: Props) {
       off = answer?.off ?? off;
       failed = !answer || answer.off !== null;
     }
+    if (!here.current) return; // they went to another page, so don't pull them back
     setBusy(false);
     const rest = lines.length - found.length;
-    setSaid(failed ? offWords(off) : found.length === 0 ? NO_READ : rest > 0 ? `AI read ${found.length} of ${lines.length} lines. The rest stay “Can't tell.”` : "");
+    setSaid(failed ? (found.length ? partWords(off, found.length, lines.length) : offWords(off)) : found.length === 0 ? NO_READ : rest > 0 ? `AI read ${found.length} of ${lines.length} lines. The rest stay “Can't tell.”` : "");
     if (found.length) router.push(`/result?${new URLSearchParams({ state, list, ...(pasted ? { pasted } : {}), read: [read, ...found].filter(Boolean).join(".") }).toString()}`, { scroll: false });
   }
 

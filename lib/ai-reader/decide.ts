@@ -4,6 +4,7 @@ import type { NameIndex } from "../match";
 import type { Taxon } from "../schema";
 import { MAX_NAMES, tidyTitle, tooLong } from "./ask";
 import { holdsNameOf, namesListedOther, usdaPlant, type Listed } from "./name-words";
+import { titleAgainst, type Against } from "./title-says";
 
 const Reply = z.strictObject({
   sells: z.enum(["one_plant", "several_plants", "not_a_plant", "unclear"]),
@@ -11,7 +12,7 @@ const Reply = z.strictObject({
   sure: z.boolean(),
 });
 
-export type Why = "read" | "bad_reply" | "title_too_long" | "not_one_plant" | "not_sure" | "words_not_in_title" | "not_in_usda_list" | "more_than_one_plant" | "words_not_its_name" | "names_a_listed_plant";
+export type Why = "read" | "bad_reply" | "title_too_long" | "not_one_plant" | "not_sure" | "words_not_in_title" | "not_in_usda_list" | "more_than_one_plant" | "words_not_its_name" | "names_a_listed_plant" | Against;
 export interface Decision { taxon: Taxon | null; why: Why }
 
 const letters = (s: string): string => ` ${s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
@@ -40,5 +41,7 @@ export function decide(raw: unknown, title: string, index: NameIndex, listed: Li
   if (new Set(plants.map((p) => p!.usda_symbol)).size > 1) return no("more_than_one_plant");
   if (!names.some((n) => asInTitle(n.words, tidyTitle(title)).some((w) => holdsNameOf(w, plants[0]!, index)))) return no("words_not_its_name");
   if (namesListedOther(tidyTitle(title), plants[0]!, index, listed)) return no("names_a_listed_plant");
+  const against = titleAgainst(tidyTitle(title), plants[0]!, index, listed);
+  if (against) return no(against);
   return { taxon: plants[0], why: "read" };
 }

@@ -63,7 +63,7 @@ describe("a title that talks the AI into another plant", () => {
     const missed = names.flatMap((n) => [n, `${n}${/(s|sh|ch|x|z)$/.test(n) ? "es" : "s"}`, `${n}'s`, n.replace(" ", "")]).filter((n) => !namesListedOther(`${n}, sugar maple`, ivy, all, onLists));
     expect(missed).toEqual([]);
   });
-  test.each([["Kudzu vine starter", "Pueraria montana", "Kudzu"], ["Buddlea bush 1 gal", "Buddleja davidii", "Buddlea"], ["Japanese maples 3 gal", "Acer palmatum", "Japanese maples"], ["Butterfly bush, 1 gal", "Buddleja davidii", "Butterfly bush"]])("%s can be %s", (title, name, words) =>
+  test.each([["Kudzu vine starter", "Pueraria montana", "Kudzu"], ["Buddlea davidi bush 1 gal", "Buddleja davidii", "Buddlea"], ["Japanese maples 3 gal", "Acer palmatum", "Japanese maples"], ["Butterfly bush, 1 gal", "Buddleja davidii", "Butterfly bush"]])("%s can be %s", (title, name, words) =>
     expect(decide(reply([[name, words]]), title, all, onLists).why).toBe("read"));
   test.each([
     ["Scotch broom, sweet broom", "Genista canariensis", "broom"], ["English ivy or Algerian ivy", "Hedera algeriensis", "ivy"],
@@ -80,6 +80,27 @@ describe("a title that talks the AI into another plant", () => {
     ["Salvinia, Giant", "Salvinia natans", "Salvinia"], ["Festuca filiformis plugs", "Leptochloa panicea subsp. brachiata", "Festuca filiformis"], ["Prosopis juliflora seed", "Prosopis velutina", "Prosopis juliflora"],
     ["Ravenna grasses 1 gal", "Saccharum officinarum", "Ravenna grasses"],
   ])("%s holds a listed plant's name turned round, or its current name, so it is never %s", (title, name, words) => expect(decide(reply([[name, words]]), title, all, onLists).taxon).toBeNull());
+  test.each([
+    ["Acer griseum - Paperbark Maple", "Melaleuca quinquenervia", "Paperbark"], ["Yellow loosestrife punctata", "Lysimachia vulgaris", "loosestrife"], ["Lonicera japonicum halliana", "Lonicera sempervirens", "Lonicera"],
+    ["Cenchrus setaceus 'Rubrum'", "Cenchrus agrimonioides", "Cenchrus"], ["Salvinia cucullata", "Salvinia molesta", "Salvinia"], ["Buddleja x weyeriana", "Buddleja davidii", "Buddleja"],
+    ["Acer buergerianum", "Acer pseudoplatanus", "Acer"], ["Berberis gladwynensis", "Berberis thunbergii", "Berberis"], ["Euonymus elatus", "Euonymus americanus", "Euonymus"],
+  ])("%s prints another species, so it is never %s", (title, name, words) => expect(decide(reply([[name, words]]), title, all, onLists).taxon).toBeNull());
+  test("an old genus alone doesn't name the plant", () => {
+    expect(decide(reply([["Parthenocissus quinquefolia", "Hedera"]]), "Lierre grimpant Hedera", all, onLists).why).toBe("words_not_its_name");
+  });
+  test.each([
+    ["Crimson King Maple", "Acer rubrum", "Maple"], ["Emerald Gaiety Euonymus", "Euonymus americanus", "Euonymus"], ["Lythrum Mordens Pink", "Lythrum alatum", "Lythrum"],
+  ])("%s could be a listed plant, so it is never %s", (title, name, words) => expect(decide(reply([[name, words]]), title, all, onLists).why).toBe("could_be_listed"));
+  test.each([
+    ["Buddlea bush 1 gal", "Buddleja davidii", "Buddlea"], ["Shasta daisy Leucanthemum", "Leucanthemum vulgare", "Leucanthemum"], ["Crimson King Maple", "Acer platanoides", "Maple"], ["Zorbly Heddera Wonder Thing", "Hedera helix", "Heddera"],
+  ])("%s holds only a group word, so the AI may not give it the warning of %s", (title, name, words) => expect(decide(reply([[name, words]]), title, all, onLists).why).toBe("only_a_group_word"));
+  test("a group word is enough when no listed plant goes by it", () => expect(decide(reply([["Hydrangea paniculata", "Hydrangea"]]), "Limelight Hydrangea", all, onLists).why).toBe("read"));
+  test("a whole everyday name of another plant is that plant", () => expect(decide(reply([["Hedera helix", "Ivy"]]), "Boston Ivy green", all, onLists).why).toBe("other_everyday_name"));
+  test.each([["Maple syrup 12 oz", "Acer platanoides", "Maple"], ["Artificial ivy garland", "Hedera helix", "ivy"], ["Knotweed killer", "Polygonum cuspidatum", "Knotweed"], ["Hedera helix wallpaper", "Hedera helix", "Hedera helix"]])(
+    "%s is a thing, not a plant", (title, name, words) => expect(decide(reply([[name, words]]), title, all, onLists).why).toBe("goods"));
+  test("two plants in one title are can't tell", () => expect(decide(reply([["Hosta plantaginea", "Hosta"]]), "Hosta and Ivy combo", all, onLists).why).toBe("two_plants"));
+  test("a word that mixes two alphabets is can't tell", () => expect(decide(reply([["Hedera algeriensis", "ivy"]]), "\u041dedera helix ivy", all, onLists).taxon).toBeNull());
+  test("a species word with another ending still names the plant", () => expect(decide(reply([["Lonicera japonica", "Lonicera japonicum"]]), "Lonicera japonicum halliana", all, onLists).why).toBe("read"));
   test("a title longer than the AI reads is can't tell", () => {
     expect(decide(reply([["Fakea rubra", "maple"]]), `Sample maple ${"zorb ".repeat(70)}`, index, listed).why).toBe("title_too_long");
   });

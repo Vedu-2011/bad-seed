@@ -22,7 +22,7 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 export async function shipped() {
   const outfile = path.join(REPO, ".cache/sealed-ai-reader.mjs");
   await build({
-    stdin: { contents: 'export { buildIndex, nameCheckFor } from "./lib/match"; export { pasteNames } from "./lib/ai-reader/lines"; export { askParams } from "./lib/ai-reader/ask"; export { decide, usdaPlant } from "./lib/ai-reader/decide"; export { readReply } from "./lib/ai-reader/call";', resolveDir: REPO, loader: "ts" },
+    stdin: { contents: 'export { buildIndex, nameCheckFor } from "./lib/match"; export { pasteNames } from "./lib/ai-reader/lines"; export { askParams } from "./lib/ai-reader/ask"; export { decide } from "./lib/ai-reader/decide"; export { usdaPlant } from "./lib/ai-reader/name-words"; export { readReply } from "./lib/ai-reader/call";', resolveDir: REPO, loader: "ts" },
     bundle: true, platform: "node", format: "esm", outfile, logLevel: "error",
   });
   const code = await import(`${outfile}?${Date.now()}`), read = (f) => JSON.parse(fs.readFileSync(path.join(REPO, "public-data/live", f), "utf8"));

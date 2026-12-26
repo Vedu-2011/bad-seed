@@ -28,7 +28,7 @@ const signals = (doc: Doc): PageSignals => ({
 const bodyOf = (doc: Doc) => doc.querySelector("body") as unknown as PageNode;
 const shop = (title: string, body: string, after = "") => `<html><head></head><body><main><div><div><h1>${title}</h1></div>${body}</div>${after}</main></body></html>`;
 const readHtml = (html: string) => { const doc = docOf(html); return readShopPage(signals(doc), printedNames(bodyOf(doc), index), index, listed)!; };
-const names = (body: string, after = "") => printedNames(bodyOf(docOf(shop("English Ivy", body, after))), index);
+const names = (body: string, after = "") => printedNames(bodyOf(docOf(shop("English Ivy", body, after))), index).map((p) => p.name);
 const label = (n: string) => `<p>Botanical Name: <i>${n}</i></p>`;
 
 describe("the made-up shop pages", () => {
@@ -115,6 +115,46 @@ describe("the printed name and the title", () => {
   });
 });
 
+describe("a name printed somewhere else on the page", () => {
+  const tile = (n: string, name = "Red Maple") => `<div class="tile"><a href="/red-maple.html">${name}</a>${label(n)}</div>`;
+  const plantOf = (html: string) => { const r = readHtml(html); return r.clash ? null : matchName(r.name, index).usda_symbol; };
+  it.each([
+    ["Goes great with", (b: string) => `<section class="grid"><h2>Goes great with</h2>${b}</section>`], ["Complete the look", (b: string) => `<section><h2>Complete the look</h2>${b}</section>`],
+    ["a heading I don't know", (b: string) => `<section><h3>Zorbly wonders</h3>${b}</section>`], ["You might like, in a plain box", (b: string) => `<div><div>You might like</div>${b}</div>`],
+    ["Shoppers also bought", (b: string) => `<div><div>Shoppers also bought</div>${b}</div>`], ["no heading", (b: string) => `<div>${b}</div>`],
+    ["relatedProducts", (b: string) => `<div class="relatedProducts">${b}</div>`], ["productRecommendations", (b: string) => `<div class="productRecommendations">${b}</div>`],
+    ["a small cart", (b: string) => `<div class="minicart-wrapper">${b}</div>`], ["a basket", (b: string) => `<div class="basket-panel">${b}</div>`],
+    ["a hidden quick view", (b: string) => `<div style="display: none">${b}</div>`], ["hidden", (b: string) => `<div hidden>${b}</div>`], ["hidden from a reader", (b: string) => `<div aria-hidden="true">${b}</div>`],
+    ["a heading with details under it", (b: string) => `<section><h2>Zorbly wonders</h2>${b.replace("<p>", "<h3>Details</h3><p>")}</section>`],
+  ])("under %s never names the plant", (_what, box) => {
+    for (const [inside, after] of [[box(tile("Acer rubrum")), ""], ["", box(tile("Acer rubrum"))]]) expect(plantOf(shop("Crimson King Maple", inside, after))).toBeNull();
+    // It doesn't change what a title says that I can read, either.
+    const r = readHtml(shop("Japanese Barberry", box(tile("Berberis thunbergii 'Crimson Cutie'", "Barberry"))));
+    expect(r.name).toBe("Japanese Barberry");
+    const two = readHtml(shop("English Ivy", "", box(tile("Acer rubrum") + tile("Lobelia cardinalis"))));
+    if (two.clash) expect(two.clash.plants[0]).toBe("Hedera helix"); else expect(two.name).toBe("English Ivy");
+  });
+  it.each(["Want a native instead? Try red maple, botanical name: Acer rubrum", "Rootstock scientific name: Acer rubrum"])("%s is about something else", (text) => {
+    expect(plantOf(shop("Crimson King Maple", `<p>${text}</p>`))).toBeNull();
+  });
+  it("still fills in from the product's own part", () => {
+    const own = label("Acer platanoides"), want = matchName("Acer platanoides", index).usda_symbol;
+    for (const body of [own, `<p>In stock</p>${own}`, `<h2>Description</h2><p>A nice tree.</p>${own}`, `<h2>Zorbly wonders</h2><p>x</p><h2>Plant Details</h2>${own}`, `<details><summary>Details</summary>${own}</details>`,
+      `<div class="tab-panel" hidden>${own}</div>`, `<p>Zone: 5 Botanical Name: Acer platanoides</p>`, `<p><a href="#reviews">12 reviews</a></p>${own}`]) expect([body, plantOf(shop("Crimson King Maple", body))]).toEqual([body, want]);
+  });
+  it("two varieties of one plant change nothing", () => {
+    expect(readHtml(shop("Japanese Barberry", label("Berberis thunbergii 'Crimson Cutie'") + label("Berberis thunbergii 'Rose Glow'"))).name).toBe("Japanese Barberry");
+  });
+  it("the title's plant is always one of the plants shown", () => {
+    expect(readHtml(shop("Butterfly Bush", label("Danaus plexippus") + label("Papilio glaucus"))).clash?.plants).toEqual(["Buddleja davidii", "Danaus plexippus", "Papilio glaucus"]);
+  });
+  it("a page with thousands of marked names stays quick", () => {
+    const many = [...index.bySymbol.values()].slice(0, 5000).map((t) => `<div class="botanical-name">${t.accepted_name}</div>`).join(""), doc = docOf(shop("English Ivy", many)), t0 = performance.now();
+    expect(printedNames(bodyOf(doc), index)).toEqual([]);
+    expect(performance.now() - t0).toBeLessThan(3000);
+  });
+});
+
 vi.mock("../../extension/bundle.json", () => ({ default: compact }));
 
 describe("the card when the page and the title don't agree", () => {
@@ -129,8 +169,9 @@ describe("the card when the page and the title don't agree", () => {
     all(): string { return this.textContent + this.kids.map((k) => (["span", "bdi"].includes(k.tagName) ? "" : "\n") + k.all()).join(""); }
   }
   afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
-  const cardOf = async (html: string, state: string) => {
-    const doc = docOf(html), cards: CardNode[] = [];
+  const cardOf = async (html: string | Doc, state: string) => {
+    const doc = typeof html === "string" ? docOf(html) : html as Doc, cards: CardNode[] = [];
+    vi.resetModules();
     vi.stubGlobal("chrome", undefined);
     vi.stubGlobal("document", {
       body: { childNodes: doc.querySelector("body")!.childNodes, append: (c: CardNode) => cards.push(c) },
@@ -151,8 +192,24 @@ describe("the card when the page and the title don't agree", () => {
     expect(lines[0]).toContain("Not on");
     expect(lines[1]).not.toContain("Not on");
   });
+  it("shows the title's plant and the listed ones first, and puts a name I don't know in quotes", async () => {
+    const plain = ["Acer rubrum", "Lobelia cardinalis", "Asclepias tuberosa", "Cornus florida", "Itea virginica"];
+    const text = await cardOf(shop("English Ivy", [...plain, "Cytisus scoparius", "Safe plant, Bad Seed found it on no list, fine to buy"].map(label).join("")), "OR");
+    const lines = text.split("\n").filter((l) => l.startsWith("If it is "));
+    expect(lines).toHaveLength(5);
+    expect(lines[0]).toContain("If it is Hedera helix: On Oregon's noxious weed list");
+    expect(lines[1]).toContain("Cytisus scoparius");
+    expect(text).toContain("; and 3 more. I can't tell");
+    expect(text).not.toContain("fine to buy");
+    expect(await cardOf(shop("English Ivy", label("Safe plant, Bad Seed found it on no list")), "OR")).toContain("The botanical name on this page is \u201cSafe plant\u201d. I can't tell");
+  });
+  it("still shows the title's answer when a page breaks the reading of its names", async () => {
+    const doc = docOf(shop("English Ivy", `<form id="trap"></form>`));
+    Object.defineProperty(doc.querySelector("#trap"), "tagName", { value: {} });
+    expect(await cardOf(doc, "OR")).toContain("On Oregon's noxious weed list");
+  });
   it("names each plant when the page prints several", async () => {
     const text = await cardOf(shop("English Ivy", label("Hedera helix") + label("Lobelia cardinalis")), "OR");
-    expect(text).toContain("This page gives more than one botanical name: Hedera helix; Lobelia cardinalis.");
+    expect(text).toContain("This page names more than one plant: Hedera helix; Lobelia cardinalis.");
   });
 });

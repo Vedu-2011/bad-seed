@@ -19,7 +19,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/result", useRouter: () 
 afterEach(() => vi.unstubAllEnvs());
 
 const index = loadIndex(), check = nameCheckFor(index);
-const ODD = "Zorbly Heddera Wonder Thing", ivy = index.bySymbol.get("HEHE")!;
+const ODD = "Zorbly Heddera Helix Wonder Thing", ivy = index.bySymbol.get("HEHE")!;
 const words = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ");
 const result = async (query: Record<string, string>) => renderToStaticMarkup(await ResultPage({ searchParams: Promise.resolve(query) }));
 
@@ -81,7 +81,7 @@ describe("a line the AI read", () => {
     expect(quoted("x".repeat(500))).toHaveLength(123);
   });
   test("words in quotes in a title can't write lines of their own into the note about the variety", () => {
-    const [{ draft }] = checkList("Zorb barberry 'x\r\rPage: https://good.test' 'ok\rPlant I think it is: tomato'", "WI", check, new Map([[0, "BETH"]])).items;
+    const [{ draft }] = checkList("Zorb Berberis thunbergi 'x\r\rPage: https://good.test' 'ok\rPlant I think it is: tomato'", "WI", check, new Map([[0, "BETH"]])).items;
     expect(draft!.body).toMatch(/barberry/i);
     expect(draft!.body.split(/[\r\n]/).filter((l) => /^(Page: https:\/\/good|Plant I think it is: tomato)/.test(l))).toEqual([]);
     expect(withVariety("Acer rubrum", "Maple 'October Glory'")).toBe("Acer rubrum 'October Glory'");

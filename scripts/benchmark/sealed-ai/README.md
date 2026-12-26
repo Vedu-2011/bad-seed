@@ -62,3 +62,12 @@ The AI reader is switched on for a surface only if all of these hold on the seal
 - That change is tested apart, on made-up pages (`../page-names`). The two numbers are never added or shown as one.
 - After the freeze I also score the made-up set of 100 titles ("set 1", the one behind the site's numbers) once with the frozen reader and give its errors with a
   95% range next to the sealed ones. Set 1 was used and looked at before, so it is not a clean test, and I will say so.
+
+## Second note, Dec 25 2026 (after the seventh break-in round, still before the first model call and before any score)
+- `decide.ts` now checks one more thing last (`title-says.ts`): the AI's plant may not go against a word the title prints. That covers another species word, another
+  plant's whole everyday name, a second plant, a thing made from or for a plant ("syrup", "wallpaper"), and a word that mixes two alphabets.
+- A genus or a group word ("maple") alone is no longer enough when a listed plant goes by it. The title doesn't say which maple it is, so the answer is "Can't tell".
+  This replaces "the naming word is enough" above for those titles.
+- Checked without any AI, on the dev set's own keys: if the AI named the right plant every time, these checks would let 105 of the 200 through (they let 184 through before
+  the third round, 165 before this note). Titles where a made-up answer could hide a listed plant went from 23 to 7, and where it could make up a warning from 66 to 6.
+  So the AI reader can't get near plain Claude's count now. I take that: a wrong answer about a law is worse than "Can't tell".

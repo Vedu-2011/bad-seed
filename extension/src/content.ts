@@ -9,7 +9,7 @@ import { printedNames, readShopPage, type Clash, type ShopRead } from "./printed
 import { verdictFor, rowsFor } from "../../lib/verdict";
 import { RUNG_ICON, dateWords, entryWords, isSeedOnly, missingFor, missingWords, shownLimits, toneOf } from "../../lib/copy";
 import { chipWords } from "../../lib/dates";
-import { indexFor } from "../../lib/match";
+import { indexFor, matchName } from "../../lib/match";
 import { fixCart, reportDraft, swapsFor, mailtoFor, hasUsdaPage, usdaUrl, type SwapPick } from "../../lib/actions";
 import { expandBundle } from "../../lib/ext-bundle";
 import { offeredStates, pickerStates, stateName } from "../../lib/states";
@@ -271,20 +271,30 @@ function makeRoom(phone: boolean) {
 
 /** The page names more than one plant. The answer is "Can't tell", and the card says what I'd answer for each one, so a wrong label can't hide a warning. */
 function clashVerdict(clash: Clash, listing: string, state: string): Verdict {
-  const names = clash.plants.slice(0, MAX_CLASH_NAMES).map(shortened);
+  // A name my list doesn't have is the page's own words, so it goes in quotes.
+  const { shown, more } = clashPlants(clash, state), names = shown.map((p) => (verdictFor(p, state, bundle, pageIndex).usda_symbol ? shortened(p) : quoted(shortened(p))));
   const reason = clash.why === "differ"
     ? `The title names ${names[0]}. The botanical name on this page is ${names[1]}. I can't tell which one you'd get.`
-    : `This page gives more than one botanical name: ${names.join("; ")}. I can't tell which one you'd get.`;
+    : `This page names more than one plant: ${names.join("; ")}${more ? `; and ${more} more` : ""}. I can't tell which one you'd get.`;
   return { input_text: listing, state, rung: "CT", result: "Can't tell", usda_symbol: null, name: "", common_name: "", entries: [], top: null, reason };
 }
 const MAX_CLASH_NAMES = 5;
+/** The title's plant (or the first one) stays first. After it come the plants this state lists, so the ones I leave out are not on its lists unless there are more than fit. */
+function clashPlants({ plants, why }: Clash, state: string): { shown: string[]; more: number } {
+  if (why === "differ") return { shown: plants, more: 0 };
+  const here = new Set(rowsFor(bundle, state).map((e) => e.usda_symbol)), [first, ...rest] = plants, onList = (p: string) => here.has(matchName(p, pageIndex, { suggest: false }).usda_symbol ?? "");
+  const listed = rest.filter(onList), order = [first, ...listed, ...rest.filter((p) => !listed.includes(p))];
+  return { shown: order.slice(0, MAX_CLASH_NAMES), more: Math.max(0, order.length - MAX_CLASH_NAMES) };
+}
 function clashLines(clash: Clash, state: string): HTMLElement {
   const box = el("div", "", "margin-top:8px;padding:6px 8px;border-radius:8px;background:#E6DDBC;font-size:14px");
-  for (const plant of clash.plants.slice(0, MAX_CLASH_NAMES)) {
+  const { shown, more } = clashPlants(clash, state);
+  for (const plant of shown) {
     const line = el("div", "If it is "), v = verdictFor(plant, state, bundle, pageIndex);
     line.append(nameBox(plant), el("span", `: ${chipWords({ ...v, state })}`));
     box.append(line);
   }
+  if (more) box.append(el("div", `This page names ${more} more. I show ${MAX_CLASH_NAMES}, plants on this state's lists first.`));
   return box;
 }
 
@@ -354,7 +364,7 @@ function buildCard({ name, from, clash }: ShopRead, state: string, listing: stri
   if (v.rung === "NL" || v.rung === "ADV") for (const m of missingFor(bundle, state)) card.append(el("div", missingWords(state, m), SMALL));
   if (AI_HERE && !ai && !clash && !v.usda_symbol && !tooLong(listing)) {
     askable.add(card);
-    card.append(aiPanel(listing, (plant) => { if (!keepsWarning(name, plant)) return false; swapCard(card, { name, from }, state, listing, plant); return true; }));
+    card.append(aiPanel(listing, (plant) => { if (!card.isConnected) return true; if (!keepsWarning(name, plant)) return false; swapCard(card, { name, from }, state, listing, plant); return true; }));
   }
   const listed = new Set(rowsFor(bundle, state).map((e) => e.usda_symbol));
   const swaps = swapsFor(v, swapsByState[state], index.bySymbol, listed);
@@ -456,11 +466,16 @@ const straight = (t: string): string => t.replace(/[\u061c\u200e\u200f\u202a-\u2
 /** My last card on this page. The page can't see or change this, so a box of its own with my card's id can't keep an old answer up. */
 const mine = globalThis as { badSeedTakeOff?: () => void };
 
+/** The botanical names on the page. A page whose own parts break the reading gives none, and then the title counts alone. */
+function printedHere(): ReturnType<typeof printedNames> {
+  try { return printedNames(document.body, pageIndex); } catch { return []; }
+}
+
 async function run() {
   if (IN_SHOP) { mine.badSeedTakeOff?.(); for (const old of document.querySelectorAll(`#${CARD_ID}`)) old.remove(); } // so the new state shows
   else if (document.getElementById(CARD_ID)) return;
   const s = signals();
-  const read = readShopPage(s, printedNames(document.body, pageIndex), pageIndex, ON_LISTS); // the printed botanical name first, then the title
+  const read = readShopPage(s, printedHere(), pageIndex, ON_LISTS); // the printed botanical name first, then the title
   if (!read) return; // never a blank card
   const listing = [s.h1, s.ogTitle, read.name].map((t) => straight(t ?? "").trim()).find((t) => oneLine(t)) ?? ""; // some shops leave the heading empty
   show({ ...read, name: straight(read.name) }, await savedState(), listing);

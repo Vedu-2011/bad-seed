@@ -4,6 +4,7 @@ import { matchName, type NameIndex } from "../match";
 import type { Taxon } from "../schema";
 import { oneLine, tidyTitle, tooLong } from "./ask";
 import { holdsNameOf, namesListedOther, readsAsListed, type Listed } from "./name-words";
+import { titleAgainst } from "./title-says";
 
 export interface AiLine { line: number; title: string }
 export const MAX_AI_LINES = 50;
@@ -20,13 +21,13 @@ export function needsAi(line: string, index: NameIndex, check: NameCheck): boole
 
 /**
  * One line with the plant the AI read for it. The AI only answers for the parts my own reader couldn't read: every part it did read keeps its
- * own answer. The address can be typed by anyone, so the line must also hold a name of that plant, and no whole name of another plant on my lists. Null means the read doesn't count.
+ * own answer. The address can be typed by anyone, so the line must also hold a name of that plant, no whole name of another plant on my lists, and nothing that speaks against it. Null means the read doesn't count.
  */
 export function splitByRead<I extends ListItem>(line: string, items: I[], plant: Taxon, index: NameIndex, listed: Listed): { read: I[]; unread: I[] } | null {
   if (tooLong(line)) return null;
   const shown = oneLine(line), unread = items.filter((i) => isUnread(i, index)); // checked the way the AI saw it, without hidden marks
   const warns = namesListedOther(shown, plant, index, listed) || unread.some((i) => readsAsListed(oneLine(i.text), plant, index, listed));
-  return unread.length && !warns && holdsNameOf(shown, plant, index) ? { read: items.filter((i) => !unread.includes(i)), unread } : null;
+  return unread.length && !warns && holdsNameOf(shown, plant, index) && !titleAgainst(shown, plant, index, listed) ? { read: items.filter((i) => !unread.includes(i)), unread } : null;
 }
 
 /** For the sealed test: does the whole pasted title come out as this one plant? */

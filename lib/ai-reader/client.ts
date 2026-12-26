@@ -3,14 +3,16 @@ import type { Answer, Off, TitleRead } from "./read";
 
 const OFF_WORDS: Record<Off, string> = {
   off: "The AI reader is off right now.",
-  visitor_limit: "You reached today's limit for the AI reader.",
-  site_limit: "The AI reader reached its limit for today.",
+  visitor_limit: "The AI reader can't take more titles from you right now. You may have reached today's limit.",
+  site_limit: "The AI reader can't take more titles right now. It may have reached its limit for today.",
   store: "The AI reader is off right now.",
   ai_down: "The AI didn't answer.",
 };
 export const FALLBACK = "So I used my own name reader, and its answer stays as it is.";
 export const offWords = (off: Off | null): string => `${off ? OFF_WORDS[off] : "The AI reader didn't answer."} ${FALLBACK}`;
-export const NO_READ = "The AI couldn't tell either, or named a plant my USDA list doesn't have. So this stays “Can't tell.”";
+/** Some lines got their answer before the AI stopped, so only the rest keep mine. */
+export const partWords = (off: Off | null, found: number, of: number): string => `${off ? OFF_WORDS[off] : "The AI reader didn't answer."} It read ${found} of ${of} lines before that. The other lines keep my own name reader's answer.`;
+export const NO_READ = "The AI couldn't tell, or its answer didn't pass my checks. So this stays “Can't tell.”";
 
 const isRead = (r: unknown): r is TitleRead => {
   const x = r as { status?: unknown; plant?: { symbol?: unknown; name?: unknown } } | null;

@@ -11,12 +11,12 @@ import type { Taxon } from "../schema";
 export const COMMON_WORD_GENERA = 15;
 const MIN_LETTERS = 3, TYPO_LETTERS = 6;
 
-const plainLetters = (s: string): string => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/(\p{L}{3})['’]s(?!\p{L})/gu, "$1").replace(/['’]/g, "");
+export const plainLetters = (s: string): string => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/(\p{L}{3})['’]s(?!\p{L})/gu, "$1").replace(/['’]/g, "");
 /** One plant or many: "bushes", "elms" and "lilies" come out the same as "bush", "elm" and "lily". */
-const single = (w: string): string => (w.length < 4 ? w : w.replace(/(?:ies|y)$/, "i").replace(/(ss|sh|ch|x|z|to)es$/, "$1").replace(/([^s])s$/, "$1"));
+export const single = (w: string): string => (w.length < 4 ? w : w.replace(/(?:ies|y)$/, "i").replace(/(ss|sh|ch|x|z|to)es$/, "$1").replace(/([^s])s$/, "$1"));
 
 /** Last words of everyday names that are also ordinary words or shop words. They count only inside the whole name: "red shrub" names nothing. */
-const ORDINARY = new Set(`annual california chicken climber cream dwarf ground horse house hummingbird native norway pearl penny river rock smooth wild
+export const ORDINARY = new Set(`annual california chicken climber cream dwarf ground horse house hummingbird native norway pearl penny river rock smooth wild
 apron ball balm basket beard beauty bell bill bird bit black blue board bonnet bottle bouquet bower box breath breeches brush bush button calico candle candlestick
 cap claw club cluster coat coffee color comb common complex corn cotton creeper cross crown cup curse cushion delight ear ears earth egg eggs evergreen everlasting exotic eye eyes feather field finger fire
 fivespot flag flame flower foot forb friend fruit garden giant glass globe glory gloss glossy glove gold golden green gum hair hand hat head heart hearts hedge herb hood hybrid jack jacket japanese jump kiss knot
@@ -32,11 +32,11 @@ const latinGenus = (name: string): string => name.replace(/^[×x]\s*/, "").split
 const genusOf = (t: Taxon): string => latinGenus(t.accepted_name).toLowerCase();
 
 /** Some names are written backwards ("knapweed, spotted"). This turns them around, so the naming word is the last one. */
-const forwards = (name: string): string => { const at = name.indexOf(","); return at < 0 ? name : `${name.slice(at + 1)} ${name.slice(0, at)}`; };
+export const forwards = (name: string): string => { const at = name.indexOf(","); return at < 0 ? name : `${name.slice(at + 1)} ${name.slice(0, at)}`; };
 
-interface Words { naming: Map<string, Set<string>>; genera: Map<string, Set<string>>; known: Set<string> }
+export interface Words { naming: Map<string, Set<string>>; genera: Map<string, Set<string>>; known: Set<string> }
 const kept = new WeakMap<NameIndex, Words>();
-function nameWords(index: NameIndex): Words {
+export function nameWords(index: NameIndex): Words {
   const old = kept.get(index);
   if (old) return old;
   const naming = new Map<string, Set<string>>(), genera = new Map<string, Set<string>>(), known = new Set<string>();
@@ -67,7 +67,9 @@ const gluedPairs = (part: string[]): string[] => part.slice(1).map((w, i) => par
 /** `words` is the part of the title the AI says it read the plant's name from, with the title's own commas and dashes. */
 export function holdsNameOf(words: string, taxon: Taxon, index: NameIndex): boolean {
   const { naming, genera, known } = nameWords(index), read = wordsOf(words), parts = partsOf(words).map(wordsOf), glued = new Set([...read, ...parts.flatMap(gluedPairs)]);
-  const latin = [taxon.accepted_name, ...taxon.synonyms].map(latinGenus).flatMap(wordsOf);
+  // An old name's genus counts only with its own species word: "Hedera" alone isn't Virginia creeper, which was once Hedera quinquefolia.
+  const itsOld = (name: string) => latinGenus(name).toLowerCase() === genusOf(taxon) || wordsOf(name).slice(1).some((w) => read.includes(w));
+  const latin = [taxon.accepted_name, ...taxon.synonyms.filter(itsOld)].map(latinGenus).flatMap(wordsOf);
   const everyday = [...(naming.get(genusOf(taxon)) ?? [])].filter((w) => (genera.get(w)?.size ?? 0) <= COMMON_WORD_GENERA);
   // A slip only counts in a word that isn't a word of some plant's name itself.
   const odd = read.filter((w) => !known.has(w) && !ORDINARY.has(w));
