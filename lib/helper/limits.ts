@@ -71,10 +71,10 @@ export const ONE_CALL_MICROS = 200_000;
 /** True when no run of holds and give-backs leads from one count to the other. Every one of them adds one to `n` and moves the day's sum and the whole sum together. */
 export function wentBack(before: Spent, now: Spent): boolean {
   const saves = now.n - before.n, total = now.totalMicros - before.totalMicros;
-  if (saves < 0 || now.day < before.day || now.totalMicros < now.dayMicros) return true;
+  if (saves < 0 || now.day < before.day) return true;
   if (saves === 0) return total !== 0 || now.day !== before.day || now.dayMicros !== before.dayMicros;
-  // What is on hold at one time is never more than a day's money.
-  if (total < -Math.min(saves * ONE_CALL_MICROS, CAPS.dayMicros)) return true;
+  // What is on hold at one time is never more than a day's money, or two days' around midnight.
+  if (total < -Math.min(saves * ONE_CALL_MICROS, 2 * CAPS.dayMicros)) return true;
   // Money held before midnight and given back after it leaves the whole sum but not the new day's, so the day's sum can only fall by less.
   return now.day === before.day && now.dayMicros - before.dayMicros < total;
 }

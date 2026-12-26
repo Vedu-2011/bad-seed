@@ -16,7 +16,7 @@ import { planOf } from "./plan";
 import { answerByRules, listBefore } from "./rules";
 import { everyday } from "./everyday";
 import { DEMO_PLANTS } from "@/lib/demo-shop";
-import { BUY_LINE, LOOKS_LINE, mustSay, notAnswered, NATIVES_LINE, setAside, newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, inOrder, runTool, safeName, TOOLS, TRAIT_LINE, WHY_LINE, sentenceFor, type Ctx } from "./tools";
+import { BUY_LINE, LOOKS_LINE, mustSay, notAnswered, NATIVES_LINE, setAside, newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, inOrder, runTool, safeName, TOOLS, TRAIT_LINE, WANTS_SWAP, WHY_LINE, sentenceFor, type Ctx } from "./tools";
 import { LIMITS, type HelpReply, type HelpRequest, type ListItem, type Turn, type Undo } from "./types";
 
 export interface Deps {
@@ -168,17 +168,21 @@ const EVERY = /\b(?:all|both|every|each)\b(?! (?:state|one|place)\b)[^.]*\b(?:li
 /** "I checked both plants against Oregon's lists" and "Want swaps for kudzu?" don't tell anyone what I found. */
 const tells = (l: string) => !/\?\s*$/.test(l) && !(/^(?:I(?:['’]ve| have)? (?:checked|looked|can|could)|(?:Each|Every|The|Its|Your) (?:plant['’]s )?cards?)\b/i.test(l) && !/\b(?:is|are|came up|isn['’]t|aren['’]t)\b/i.test(l));
 const NOT_THERE = /(?:n['’]t|\b(?:not|none|neither|no))\b[^.]*\b(?:lists?|listed|find|found|came up)\b/i;
+const JUST_SWAPS = new RegExp(`${WANTS_SWAP.source}|\\b(?:swaps?|swap\\w*|alternatives?|replac\\w*|substitut\\w*|natives?|recommend\\w*|suggest\\w*|ideas?|other options?)\\b`, "i");
+/** They also want to know about the plant itself. "What can I plant" alone doesn't ask that. */
+const ASKS_IF = /(?<!\b(?:what|which)(?: [\w-]+){0,4} )\b(?:can|could|may|should) (?:i|we|you)\b|\b(?:listed|banned|illegal|legal|allowed|invasive|noxious|ok|okay|fine|safe|bad|sold)\b/i;
 /** Listed plants from the last message, in the states named there, that this answer never says are listed. */
 function owed(ctx: Ctx, text: string): Verdict[] {
   const lines = sentences(text), clears = lines.some((l) => /n['’]t on (?:any|a) list/i.test(l));
-  // A changed list or a draft answers something else. So does a swap card, once the words name the plant or a swap: "Check the label for sun" alone doesn't say why.
-  const swaps = ctx.blocks.some((b) => b.kind === "swaps" || b.kind === "natives"), low = text.toLowerCase();
-  const about = swaps && ctx.verdicts.flatMap((v) => [v.common_name, v.name]).concat(ctx.swaps.flatMap((s) => [s.plant, ...s.picks.flatMap((p) => [p.common, p.name])])).some((n) => n && low.includes(n.toLowerCase()));
-  if (!clears && (ctx.did.length > 0 || ctx.blocks.some((b) => b.kind === "draft" || b.kind === "list") || about)) return [];
-  const m = ctx.said.split("\n").at(-1) ?? "", check = nameCheck(), aside = setAside(ctx);
+  // A changed list or a draft answers something else. So do swaps, when that's all they asked for and the words name the plant or a swap.
+  const m = ctx.said.split("\n").at(-1) ?? "", low = text.toLowerCase();
+  const swapped = ctx.blocks.some((b) => b.kind === "swaps" || b.kind === "natives") && (ctx.blocks.some((b) => b.kind === "verdicts") || (JUST_SWAPS.test(m) && !ASKS_IF.test(m)))
+    && ctx.verdicts.flatMap((v) => [v.common_name, v.name]).concat(ctx.swaps.flatMap((s) => [s.plant, ...s.picks.flatMap((p) => [p.common, p.name])])).some((n) => n && low.includes(n.toLowerCase()));
+  if (!clears && (ctx.did.length > 0 || ctx.blocks.some((b) => b.kind === "draft" || b.kind === "list") || swapped)) return [];
+  const check = nameCheck(), aside = setAside(ctx);
   const named = statesIn(m, check), places = named.length ? named : ctx.state ? [ctx.state] : [];
   const pairs = places.slice(0, 3).flatMap((st) => verdictsOf(plantsIn(m, check), st)).filter((v) => v.usda_symbol && isFlagged(v) && !aside(v));
-  const listed = lines.filter((l) => !NOT_THERE.test(l) && tells(l));
+  const listed = lines.filter((l) => !NOT_THERE.test(l) && tells(l) && (!/\binstead of\b/i.test(l) || /\b(?:lists?|listed|banned|variety|allowed)\b/i.test(l)));
   const it = pairs.length === 1 && listed.some((l) => /\b(?:it|this one|that one|this plant)\b.*(?:\blists?\b|\blisted\b|\bbanned\b|\bvariety\b|\ballowed\b)/i.test(l));
   const checked = (v: Verdict) => ctx.verdicts.some((o) => o.usda_symbol === v.usda_symbol && o.state === v.state);
   const counted = listed.some((l) => COUNTED.test(l) || EVERY.test(l));
