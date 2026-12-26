@@ -208,3 +208,73 @@ describe("a loose name when the list names more than one kind", () => {
     expect((await chatByRules([l], { state }))[0].text).toContain(line);
   });
 });
+
+const OR3 = "my list for Oregon: English ivy, lavender, red maple", SAID = "im in oregon planting English ivy, lavender and red maple", SW = "swap the bad ones";
+both("don't take it out", after(SAID, ["do not remove the english ivy", "don't take out the ivy", "please don't delete the ivy", "i'm not getting rid of the ivy", "never take the ivy off", "i don't want to remove the ivy"]), (r) => {
+  expect(names(r).sort()).toEqual(["English ivy", "lavender", "red maple"]);
+  expect(r.text).toMatch(/English ivy is on Oregon's/);
+});
+both("only asks about taking it out", after(SAID, ["should I take out the english ivy?", "should i remove the ivy", "if I take out the ivy, what then?", "do i have to remove the ivy?", "should i keep the lavender or drop the ivy?"]), (r) => {
+  expect(own(r).sort()).toEqual(["English ivy", "lavender", "red maple"]);
+  expect(r.list.some((i) => i.out)).toBe(false);
+  expect(r.text).not.toMatch(/I took out/);
+});
+describe("keep one, take out another", () => {
+  it.each(["leave the maple and take out the lavender", "leave the maple, remove the lavender", "keep the maple but remove the lavender", "keep the maple, drop the lavender", "don't remove the maple but take out the lavender", "take off the lavender and keep the maple"])("%s", async (l) => {
+    expect(names(await last("my list for Oregon: red maple, lavender, salal", l))).toEqual(["red maple", "salal"]);
+  });
+  it.each(["keep the lavender and red maple and take off the english ivy", "leave everything but take out the ivy", "keep the lavender and maple, take out the ivy"])("after a swap: %s", async (l) => {
+    for (const lines of [[OR3, l], [OR3, SW, l]]) expect(names(await last(...lines)).sort()).toEqual(["lavender", "red maple"]);
+  });
+  it.each(["can you take out the lavender?", "why don't you take out the lavender", "you didn't take out the lavender", "don't forget to take out the lavender", "i do not want lavender, take it out"])("still takes it out: %s", async (l) => {
+    expect(names(await last("my list for Oregon: red maple, lavender, salal", l))).toEqual(["red maple", "salal"]);
+  });
+  it.each(["we brought the lavender to the plant swap, don't delete it", "i gave the lavender to my mom, drop by later", "i gave the lavender to my mom, don't remove it", "we sold the lavender, do not take it off", "i took the lavender to the plant swap, no need to remove it"])("a story is not an ask: %s", async (l) => {
+    expect(names(await last(OR3, l))).toContain("lavender");
+  });
+});
+describe("the swap leaves alone what they said to leave", () => {
+  const PA = "my list for Pennsylvania: japanese barberry, burning bush, red maple";
+  it.each(["swap whatever is listed but leave the barberry", "swap the bad ones but leave my barberry", "swap the bad ones, keep the barberry", "leave the barberry, swap the rest", "replace the listed ones but not the barberry"])("%s", async (l) => {
+    const r = await last(PA, l);
+    expect(names(r)).toContain("japanese barberry");
+    expect(names(r)).not.toContain("burning bush");
+    never(r);
+  });
+  it.each(["keep the ivy you swapped out", "keep the ivy you took out", "put back the ivy you swapped"])("gets the old plant back: %s", async (l) => expect(names(await last(OR3, SW, l))).toContain("English ivy"));
+});
+describe("somebody else's state", () => {
+  const OH = "my list for Ohio: callery pear, burning bush, red maple";
+  it.each(["my aunt in Oregon wants me to take out the pear", "my friend in Texas says to swap the listed ones", "my mom in New York said add salal", "my neighbor in Indiana says to drop the pear", "my sister in Georgia told me to take out the pear"])("stays home: %s", async (l) => {
+    const r = await last(OH, l);
+    expect([r.state, r.listState]).toEqual(["OH", "OH"]);
+  });
+  it.each(["what if I moved to Oregon", "what if i lived in Oregon?", "what if we moved to oregon"])("a what-if checks there and leaves the list: %s", async (l) => {
+    const first = await last(OH), r = await last(OH, l);
+    expect(r.listState).toBe("OH");
+    expect(names(r)).toEqual(names(first));
+    expect(r.text).toMatch(/Oregon/);
+  });
+  it.each(["I'm not in Ohio, I'm in Indiana", "actually im in indiana", "we moved to indiana"])("still moves: %s", async (l) => expect((await last(OH, l)).listState).toBe("IN"));
+  it("reads now", async () => expect((await last("In Ohio we had burning bush, now in Oregon we have a red maple. what should I plant")).state).toBe("OR"));
+});
+describe("one out, others in", () => {
+  it.each([
+    ["take out ivy, add scotch broom and salal", ["lavender", "red maple", "salal", "scotch broom"]],
+    ["add butterfly bush and remove the ivy", ["butterfly bush", "lavender", "red maple"]],
+    ["remove the ivy and add salal", ["lavender", "red maple", "salal"]],
+    ["add salal, take out the ivy", ["lavender", "red maple", "salal"]],
+    ["drop the ivy then add salal", ["lavender", "red maple", "salal"]],
+  ])("%s", async (l, want) => expect(names(await last(OR3, l)).map((n) => n.toLowerCase()).sort()).toEqual(want));
+});
+it("a second 'put it back' doesn't undo the undo", async () => {
+  const rs = await chatByRules(["my list for Pennsylvania: japanese barberry, bamboo, red maple", "swap all but the barberry", "undo", "swap only the bamboo", "put it back"]);
+  expect(names(rs[4])).toEqual(names(rs[2]));
+});
+it("johnsongrass on a list names the listed kind", async () => expect((await last("my list for Ohio: johnsongrass, red maple")).text).toMatch(/Johnson grass .*Ohio's noxious weed list/));
+it("AI on: a bad AI can't add a listed plant when they asked for a native", async () => {
+  const lines = [OR3, "add something native"], r0 = await last(OR3);
+  const client = fakeAI([{ tools: [{ name: "update_list", input: { add: ["kudzu"], state: "OR" } }] }, { say: "Done." }]);
+  const r = await answer({ ...ask(lines[1]), turns: [{ role: "you", text: OR3 }, { role: "me", text: r0.text }, { role: "you", text: lines[1] }], state: "OR", list: r0.list, listState: "OR" }, { client, model: "claude-sonnet-5-6", gate: freeGate, off: async () => null });
+  expect(names(r).join()).not.toMatch(/kudzu/i);
+});

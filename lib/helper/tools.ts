@@ -285,6 +285,8 @@ function kindsLines(all: Verdict[]): string[] {
   const unsure = all.filter((v) => !kindsNamed(v));
   const none = unsure.filter((v) => kindsOf(v)?.listed.length === 0);
   const some = unsure.filter((v) => !none.includes(v)).map(kindsLine).filter(Boolean).slice(0, 2);
+  // "Johnsongrass" is one of two plants, and both can be listed.
+  some.unshift(...all.filter(kindsNamed).slice(0, 2).map((v) => sentenceFor(v).replace(/, so I can't tell\.$/, ".")));
   if (none.length < 2) return [...none.map(kindsLine), ...some];
   const words = none.map((v) => kindsOf(v)!.word);
   return [kindsLine(none[0]).replace(/^No .*? I know by name/, () => `No ${words.slice(0, -1).join(", ")} or ${words.at(-1)} I know by name`), ...some];
@@ -534,7 +536,7 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   // "All but the ivy", after I swapped the ivy: they want the ivy itself, so it comes back as their own plant.
   const undone: string[] = [];
   // "Keep the ivy swap" likes what I put in, and "bring the lavender back but not the ivy" doesn't want the ivy.
-  const keepsMine = /\bkeep\w*\b(?:(?!\b(?:and|but|then)\b)[^.;!?,])*\b(?:swap\w*|replace\w*|natives?|new one)\b|\bback\b[^.;!?]*\b(?:but|except|not)\b/i.test(lastLine(ctx));
+  const keepsMine = /\bkeep\w*\b(?:(?!\b(?:and|but|then|you|instead|without|no|not|rather|than|over)\b)[^.;!?,])*\b(?:swap\w*|replace\w*|natives?|new one)\b|\bback\b[^.;!?]*\b(?:but|except|not)\b/i.test(lastLine(ctx));
   items = items.map((i) => {
     if (!i.was || keepsMine || !ctx.plan.keep.some((k) => same(i.was!, k) || (inside(i.was!, k) && !items.some((o) => !o.out && same(o.name, k))))) return i;
     undone.push(i.name);

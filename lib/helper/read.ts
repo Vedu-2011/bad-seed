@@ -7,7 +7,7 @@ import { kindWords } from "./check";
 /** Short names people type, and big cities that sit in only one state worth guessing. Portland and Springfield are left out on purpose. */
 const ALSO: Record<string, string> = {
   calif: "CA", cali: "CA", "norcal": "CA", "socal": "CA", "bay area": "CA", "los angeles": "CA", "san diego": "CA", "san francisco": "CA", "san jose": "CA", sacramento: "CA", fremont: "CA",
-  "d.c.": "DC", dc: "DC", "washington dc": "DC", "washington d.c.": "DC", nyc: "NY", brooklyn: "NY", "long island": "NY", jersey: "NJ", philly: "PA", philadelphia: "PA", pittsburgh: "PA",
+  "d.c.": "DC", dc: "DC", "washington dc": "DC", "washington, dc": "DC", "washington, d.c.": "DC", "washington d.c.": "DC", nyc: "NY", brooklyn: "NY", "long island": "NY", jersey: "NJ", philly: "PA", philadelphia: "PA", pittsburgh: "PA",
   austin: "TX", houston: "TX", dallas: "TX", "san antonio": "TX", seattle: "WA", tacoma: "WA", spokane: "WA", eugene: "OR", chicago: "IL", boston: "MA", denver: "CO", phoenix: "AZ", tucson: "AZ",
   "las vegas": "NV", miami: "FL", tampa: "FL", orlando: "FL", atlanta: "GA", charlotte: "NC", raleigh: "NC", nashville: "TN", memphis: "TN", detroit: "MI", minneapolis: "MN", milwaukee: "WI",
   baltimore: "MD", "salt lake city": "UT", boise: "ID", honolulu: "HI", anchorage: "AK", "new orleans": "LA", cleveland: "OH", cincinnati: "OH", omaha: "NE", tulsa: "OK", albuquerque: "NM",
@@ -69,7 +69,11 @@ export const isSpanish = (m: string): boolean => /[¿¡ñ]|\b(?:hola|puedo|plant
 
 /** Moving "from Oregon to Idaho" is a question about Idaho. */
 export function whereTo(text: string, states: string[]): string[] {
-  if (states.length < 2 || !/\bfrom\b/i.test(text)) return states;
+  if (states.length < 2) return states;
+  // "In Ohio we had burning bush, now in Oregon we have a red maple"
+  const now = states.filter((c) => NAMES.some(([n, code]) => code === c && new RegExp(`\\bnow,? (?:(?:i'?m|i am|we'?re|we are|i live|we live|living) )?in ${esc(n)}(?!\\p{L})`, "iu").test(text)));
+  if (now.length === 1) return now;
+  if (!/\bfrom\b/i.test(text)) return states;
   const to = states.filter((c) => NAMES.some(([n, code]) => code === c && new RegExp(`\\b(?:to|into)\\s+${esc(n)}(?!\\p{L})`, "iu").test(text)) || new RegExp(`\\b(?:to|into)\\s+${c}\\b`, "i").test(text));
   return to.length === 1 ? to : states;
 }

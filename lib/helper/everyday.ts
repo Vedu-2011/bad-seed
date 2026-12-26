@@ -8,9 +8,10 @@ import { stateName } from "@/lib/states";
 import { loadIndex } from "@/lib/data";
 import { isFlagged, nameCheck, picksFor, verdictOf } from "./facts";
 import { siteInfo } from "./info";
+import { notOut } from "./plan";
 import { isForeign, looseStates, onlyAState, statesIn, whereTo } from "./read";
 import { lastPlants, looseplants, nativeKind, onList, readerIn } from "./rules";
-import { nextStep, NO_STATE, plantOf, runTool, sentenceFor, WANTS_SWAP, type Ctx } from "./tools";
+import { nextStep, NO_STATE, NOT_FOUND_LINE, plantOf, runTool, sentenceFor, WANTS_SWAP, type Ctx } from "./tools";
 import type { Page } from "./answer";
 import type { ListItem, Turn, Undo } from "./types";
 
@@ -40,7 +41,7 @@ const BACK = [
   /^(?:put|add|bring|give me|get|return|stick|pop|want|i want|i'd like|we want|i need|i miss) (.+?) back(?: (?:on|onto|in|into|to)(?: (?:my|the) list)?)?$/,
   /^(?:put|add|bring|get) back (.+)$/,
   /^(?:restore|undo|unswap|un-swap|unremove) (.+?)(?: (?:one|swap|change|part))?$/,
-  /^(?:(?:i|we) (?:want|need) to |i(?:'ll| will| would|'d)(?: like to| rather)? |let me |(?:i'm|im) (?:going to |gonna )?)?(?:keep|keeping|leave) (.+?)(?: (?:in|there|alone|as is|where it is|in there|in place|be))?$/,
+  /^(?:(?:i|we) (?:want|need) to |i(?:'ll| will| would|'d)(?: like to| rather)? |let me |(?:i'm|im) (?:going to |gonna )?)?(?:keep|keeping|leave(?! (?:out|off)\b)) (.+?)(?: (?:in|there|alone|as is|where it is|in there|in place|be))?$/,
 ];
 /** Only after "never mind" or "actually": on its own, "I want the ivy" is a new plant. */
 const WANT = /^i(?:'d| would)? (?:do )?(?:want|like|need)(?: to keep)? (.+)$/;
@@ -82,7 +83,7 @@ function undo(ctx: Ctx, was: Undo | undefined): void {
 /** Puts plants back that I swapped or took out. False when one of the words fits nothing I know of. */
 function putBack(ctx: Ctx, words: string, was: Undo | undefined, keeping: boolean): boolean {
   const parts = words.split(/\s*,\s*(?:and\s+)?|\s+(?:and|&|n)\s+/).map(bareName).filter(Boolean);
-  if (!parts.length || parts.length > 8 || /^(?:all|every\w*|only|just)\b|\b(?:but|except|besides|instead|than|for)\b/.test(words)) return false;
+  if (!parts.length || parts.length > 8 || /^(?:all|every\w*|only|just)\b|\b(?:but|except|besides|instead|than|for|take|remove|drop|delete|lose|ditch|get rid|cross)\b/.test(words)) return false;
   const st = stateFor(ctx), back: string[] = [], still: string[] = [], fresh: string[] = [];
   let items: ListItem[] = ctx.list.map((i) => ({ ...i }));
   const typedBefore = looseplants(ctx.said.split("\n").slice(0, -1).join(". "), nameCheck());
@@ -184,13 +185,40 @@ function leaveList(ctx: Ctx, m: string, plants: string[]): boolean {
   const mine = plants.filter((p) => onList(ctx, p));
   if (!mine.length || /\?/.test(m)) return false;
   const spot = NEAR.test(m) && /\b(?:do ?n'?t (?:want|like)|do not want|not (?:planting|putting)|no longer want|would ?n'?t want|rather not|hate|keep(?:ing)?|move|moving)\b/.test(m) && !CHANGES.test(m);
-  const hauled = HAUL.test(m) && !/\b(?:planting|add|put|remove|take|delete|drop|cross|erase|scratch|lose|get rid)\b/.test(m) && (MEET.test(m) || (/\b(?:to|at|away)\b/.test(m) && !/\bswapped\b/.test(m)));
+  const hauled = HAUL.test(m) && !/\b(?:planting|add|put|remove|take|delete|drop(?! (?:by|off)\b)|cross|erase|scratch|lose|get rid)\b/.test(notOut(m)?.rest ?? m) && (MEET.test(m) || (/\b(?:to|at|away)\b/.test(m) && !/\bswapped\b/.test(m)));
   if (!spot && !hauled) return false;
   if (spot) ctx.says.push("I only track which plants you want, not where they go.");
   const on = ctx.list.filter((i) => !i.out).some((i) => mine.some((p) => fit(i.name, p, stateFor(ctx)) > 0));
   if (!on) { ctx.says.push(`I left your list as it is. ${names(mine).charAt(0).toUpperCase()}${names(mine).slice(1)} ${mine.length === 1 ? "is" : "are"} already off it.`); return true; }
   ctx.says.push("I left your list as it is.", `If you want ${names(mine)} off it, say “take out ${names(mine)}”.`);
   nextStep(ctx, [{ label: `Take out ${names(mine)}`, send: `Take out ${names(mine)}` }]);
+  return true;
+}
+
+const OTHER_CHANGE = /\b(?:swap\w*|replac\w*|switch|fix|clean|add|put|remove|delete|drop|take|instead|write|note|letter|email|report|undo)\b/;
+/** "Don't take out the ivy", "should I take out the ivy?": nothing changes. */
+function staysPut(ctx: Ctx, message: string, plants: string[]): boolean {
+  const n = notOut(message.toLowerCase());
+  if (!n || !plants.some((p) => onList(ctx, p)) || (!n.asks && OTHER_CHANGE.test(n.rest))) return false;
+  const mine = plants.filter((p) => onList(ctx, p)), on = ctx.list.some((i) => !i.out && mine.some((p) => fit(i.name, p, stateFor(ctx)) > 0));
+  // "Don't take out the ivy", after I swapped it: they want the ivy itself.
+  if (!n.asks && putBack(ctx, mine.join(", "), undefined, true)) return true;
+  runTool(ctx, "check_plants", { names: plants, state: ctx.state });
+  ctx.says.unshift(on ? "I left your list as it is." : `I left your list as it is. ${names(mine).charAt(0).toUpperCase()}${names(mine).slice(1)} ${mine.length === 1 ? "is" : "are"} already off it.`);
+  return true;
+}
+
+const WHAT_IF = /\b(?:what if|if|say|suppose) (?:i|we)(?:'d)? (?:ever |just )?(?:moved?|lived?|was|were|am|are)\b/;
+/** "What if I moved to Oregon": the same plants checked there. The list stays where they live. */
+function whatIf(ctx: Ctx, message: string, m: string, plants: string[]): boolean {
+  const live = ctx.list.filter((i) => !i.out).map((i) => i.name), to = statesIn(message, nameCheck());
+  if (!WHAT_IF.test(m) || !live.length || plants.length || to.length !== 1 || !ctx.listState || to[0] === ctx.listState || /\b(?:swap|replace|fix|change|write|note)\b/.test(m)) return false;
+  const home = ctx.listState;
+  ctx.allowed.add(to[0]);
+  runTool(ctx, "check_plants", { names: live, state: to[0] });
+  ctx.state = home;
+  if (ctx.verdicts.some((v) => v.rung === "NL") && !ctx.says.includes(NOT_FOUND_LINE)) ctx.says.push(NOT_FOUND_LINE);
+  ctx.says.unshift(`Your list is still for ${stateName(home)}. Here's how it would go in ${stateName(to[0])}.`);
   return true;
 }
 
@@ -211,7 +239,7 @@ function yardAsk(ctx: Ctx, m: string, plants: string[], about: string[]): boolea
   return true;
 }
 
-const LEADS_IN = /^\W*(?:actually|wait|oops|whoops|sorry|no|oh|hey|btw|by the way|my bad|correction|i meant|i mean|make (?:it|that)|change|switch|we moved|i moved|i just moved|just moved|i forgot)\b/;
+const LEADS_IN = /^\W*(?:(?:i'?m|i am|we'?re|we are) not (?:in|from)|actually|wait|oops|whoops|sorry|no|oh|hey|btw|by the way|my bad|correction|i meant|i mean|make (?:it|that)|change|switch|we moved|i moved|i just moved|just moved|i forgot)\b/;
 const STATE_FILL = new Set("actually wait oops whoops sorry no oh hey btw by the way my bad correction i meant mean make it that change switch we moved just forgot im i'm am we're were live living in to from for state is it's its now not state's to mention say tell you should have said set a here though instead lol and but so of".split(" "));
 /** "Actually I'm in Pennsylvania": the same plants, checked again for the state they really live in. */
 function newState(ctx: Ctx, message: string, m: string, about: string[]): boolean {
@@ -268,7 +296,8 @@ function sayNo(ctx: Ctx, m: string, plants: string[], about: string[]): boolean 
 export function everyday(ctx: Ctx, message: string, turns: Turn[], page: Page, was?: Undo): boolean {
   if (message.includes("\n") || message.length > 200 || isForeign(message)) return false;
   const m = message.toLowerCase().replace(/[\u2018\u2019`]/g, "'").replace(/\s+/g, " ").trim();
-  const core = coreOf(m), hasList = ctx.list.length > 0;
+  // "The ivy you swapped out" is the ivy.
+  const core = coreOf(m).replace(/ (?:that |which )?you(?:'ve)? (?:just )?(?:swapped|switched|replaced|removed|dropped|deleted|took)(?: (?:out|off|away))?$/, ""), hasList = ctx.list.length > 0;
   const redo = /^redo(?: (?:it|that|the (?:swap|swaps|change|changes)))?$/.test(core) && /^I undid the last change/.test(turns.at(-1)?.text ?? "");
   if (redo || UNDO.some((re) => re.test(core))) { undo(ctx, was); return true; }
   if (hasList && /^(?:keep|leave) (?:it|that|this|(?:the|my) list)(?: (?:as is|as it is|alone|like that|like this|that way|the way it is))?$/.test(core)) {
@@ -284,5 +313,5 @@ export function everyday(ctx: Ctx, message: string, turns: Turn[], page: Page, w
   }
   const plants = looseplants(message, nameCheck());
   const about = () => lastPlants(ctx, turns, page.plant);
-  return newState(ctx, message, m, about()) || pickKind(ctx, m, turns) || sayNo(ctx, m, plants, plants.length ? [] : about()) || yardAsk(ctx, m, plants, plants.length ? [] : about()) || leaveList(ctx, m, plants);
+  return staysPut(ctx, message, plants) || whatIf(ctx, message, m, plants) || newState(ctx, message, m, about()) || pickKind(ctx, m, turns) || sayNo(ctx, m, plants, plants.length ? [] : about()) || yardAsk(ctx, m, plants, plants.length ? [] : about()) || leaveList(ctx, m, plants);
 }

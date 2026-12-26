@@ -117,6 +117,17 @@ export function once(text: string): string {
   }).join("\n");
 }
 const showList = (l: ListItem[]) => JSON.stringify(l.map((i) => [i.name, i.was ?? "", !!i.out]));
+const SOMEONE = "(?:aunt(?:ie)?|uncle|friend|buddy|cousin|sister|brother|mom|mother|dad|father|grand\\w+|neighbou?r|boss|teacher|son|daughter|parents|wife|husband|coworker|roommate)s?";
+const THEIRS = new RegExp(`(?<!\\bfor )\\b((?:my|our|a|some) (?:\\w+ )?${SOMEONE})(?: who)?(?: lives?| is|'s| are)?(?: (?:over|down|up|back|out))? (?:in|from) ([a-z][a-z.]+(?: [a-z.]+)?)`, "gi");
+/** "My aunt in Oregon wants me to take out the pear" is not a move to Oregon. */
+function notTheirState(message: string): string {
+  if (!/\b(?:swap|replace|remove|delete|drop|take|add|put|fix|get rid)\b/i.test(message) || /\b(?:her|his|their|hers|theirs|she|he|they|there)\b/i.test(message)) return message;
+  return message.replace(THEIRS, (all: string, who: string, place: string) => {
+    const two = statesIn(`in ${place}`), one = statesIn(`in ${place.split(" ")[0]}`);
+    if (two.length !== 1) return all;
+    return one.length && place.includes(" ") && one[0] === two[0] ? `${who} ${place.split(" ").slice(1).join(" ")}` : who;
+  });
+}
 /** What "undo" goes back to: the list before this answer, or the older one when nothing changed. */
 function before(ctx: Ctx, from: Undo, older?: Undo): Undo | undefined {
   if (showList(from.list) === showList(ctx.list) && (from.listState === ctx.listState || !ctx.list.length)) return older;
@@ -252,6 +263,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   const joined = !!only && !!before && asked.includes(NO_STATE);
   if (joined) message = `${before}${before.includes("\n") ? "\n" : " "}(in ${stateName(only)})`;
 
+  if (req.list.length) message = notTheirState(message);
   const spoken = [...past.filter((t) => t.role === "you").map((t) => t.text), message];
   const here = only ? [only] : statesIn(message, check);
   const list = req.list.length ? req.list : page.list, earlier = req.list.length ? [] : listBefore(spoken.slice(0, -1));
@@ -264,7 +276,9 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
     list, listState: req.list.length ? req.listState : page.state,
   });
   const from: Undo = { list, listState: (req.list.length ? req.listState : page.state) ?? "" };
-  const done = (ctx: Ctx, text: string, mode: "ai" | "code", notice?: string) => finish(ctx, text, mode, from, req.undo, notice);
+  // Right after an undo, the older list is the one they just undid. A second "put it back" must not bring that in again.
+  const undone = /^I undid the last change/.test(past.at(-1)?.text ?? "");
+  const done = (ctx: Ctx, text: string, mode: "ai" | "code", notice?: string) => finish(ctx, text, mode, from, undone && showList(ctx.list) === showList(list) ? undefined : req.undo, notice);
   const byRules = (code?: Code) => {
     const ctx = start();
     answerByRules(ctx, message, past, page);
