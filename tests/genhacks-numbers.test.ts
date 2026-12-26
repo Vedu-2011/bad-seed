@@ -27,7 +27,7 @@ describe("the numbers in the GenHacks video and pictures", () => {
   });
   it("/method shows plain Claude's 171 right, 17 wrong and 12 can't tell on the same titles", () => {
     expect(words(open(method))).toMatch(/Plain Claude 171 right, 5 wrong variety, 12 wrong \([^)]*\), 12 can't tell, of 200 /);
-    expect(words(open(method))).toContain("plain Claude has 17 wrong on the 200 titles");
+    expect(words(open(method))).toContain("plain Claude has 17 wrong (12 + 5) on the 200 titles");
   });
   it("/method shows 85 lists and 48 states", () => {
     expect(words(open(method))).toMatch(/list rows from 85 lists: the federal noxious weed list \(7 CFR 360\.200\) and lists for 48 states and Washington, D\.C\./);
@@ -48,6 +48,14 @@ describe("the second shop check stays beside the first one", () => {
   it("/audit shows 11 of 192 after 6 of 74, each with its own heading", () => {
     const heads = [...audit.matchAll(/<h([12])>([\s\S]*?)<\/h\1>/g)].map((m) => words(m[2]!));
     expect(heads).toEqual(["6 of 74 listings leave open a state that bans selling the plant", "Second check: 11 of 192 , at other shops"]);
+  });
+  it("/method shows the first check before the second", () => {
+    const first = method.indexOf("The first shop check"), second = method.indexOf("My second shop check:");
+    expect(first).toBeGreaterThan(-1);
+    expect(second).toBeGreaterThan(first);
+  });
+  it("neither page adds the two checks together", () => {
+    for (const page of [audit, method]) expect(words(page)).not.toMatch(/\b17 of 266\b/);
   });
   it("/audit dates the second check only", () => {
     expect(audit.split(ADDED)).toHaveLength(2);
