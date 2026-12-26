@@ -25,6 +25,9 @@ export function Panel({ mem, change, close, page, focusFirst }: PanelProps) {
   const mine = useRef<HTMLDivElement>(null);
   const running = useRef<AbortController | null>(null);
 
+  // An answer that comes in after this chat was put away belongs to nobody.
+  useEffect(() => () => { running.current?.abort(); running.current = null; }, []);
+
   const last = mem.items.at(-1);
   const stuck = !busy && last?.role === "you";
   const recheck = !busy && last?.role === "me" && mem.state && mem.state !== asked;

@@ -219,7 +219,7 @@ const PLAIN: Rule[] = [
   [/^i can't send (?:it|notes|reports|anything)(?: for you)?$/],
   [/^i (?:can't|cannot|won't) help (?:you )?(?:with )?(?:get|getting|buy|buying|find|finding|ship|shipping|order|ordering) (?:one|it|them|a banned plant|a listed plant)(?: shipped| delivered)?$/, (_, l) => l.all.length === 0 || l.all.some(isFlagged)],
   [/^i don't (?:know|have) the rules for a plant that's already growing(?: in (?:a|your) yard)?$/],
-  [/^your local extension office (?:can help(?: with that)?|knows your area|can tell you more|can suggest some|can help you with that|does, and it knows your area)$/],
+  [/^your local extension office (?:can help(?: with that)?|knows your area|can tell you more|can suggest some|can help you with that)$/],
   [/^check the label for sun and size before you (?:buy|plant)$/, (_, l) => has(l, "swaps", "natives", "list")],
   [/^that (?:only |just )?means (?:only |just )?(?:that )?i didn't find (?:it|them)(?: on (?:a|any) lists? i check)?(?:, not that (?:it's|it is|they're|they are) (?:cleared|safe|approved))?$|^not finding it on a list doesn't mean it's (?:cleared|safe)$/, (_, l) => l.ctx.verdicts.some((v) => v.rung === "NL" && (!l.line.before.length || l.line.before.some((k) => k.includes(l.line.keyOf(v)))))],
   [new RegExp(`^(?:what|which) plants? (?:are you thinking (?:of|about)|do you (?:mean|have|want to check|want me to check)|should i check|are you asking about|would you like (?:me )?to check)\\?$|^what (?:would you like to check|do you want to plant|are you planting|is on your list|'s on your list)\\?$`)],

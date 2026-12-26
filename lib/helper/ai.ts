@@ -1,6 +1,6 @@
 /** The one place that talks to the AI. Holds back money for the most a call can cost, makes the call, then gives back what it didn't use. */
 import type Anthropic from "@anthropic-ai/sdk";
-import type { Stop } from "./limits";
+import { ONE_CALL_MICROS, type Stop } from "./limits";
 
 /** Millionths of a dollar for one token, from Anthropic's price page on Dec 25, 2026. `write` is the 5-minute cache write, the dearest input. */
 export const MODELS = {
@@ -35,6 +35,8 @@ const REFUSED = new Set([400, 401, 403, 404, 413, 422, 429]);
 export async function callAI(client: Client, gate: Gate, model: Model, params: Params, msLeft: () => number): Promise<Anthropic.Message> {
   if (msLeft() < 1_000) throw new AiOff("ai_slow");
   const held = worstCost(params, model);
+  // Only a question packed with letters that are each spelled out into many gets here. The rules can answer it.
+  if (held > ONE_CALL_MICROS) throw new AiOff("ai_stop");
   const at = Date.now();
   const stop = await gate.reserve(held, at);
   if (stop) throw new AiOff(stop);
