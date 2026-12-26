@@ -6,7 +6,7 @@ import path from "node:path";
 import { HERE as FRESH, git, loadNames, sha256, REPO } from "../fresh-200/names.mjs";
 import { DATA, parseCsv } from "../fresh-200/pool.mjs";
 import { appReaders, table } from "../fresh-200/score.mjs";
-import { askAll, calls, mustBePushed, plainAnswer, plainParams, shipped, speed, spent } from "./ai.mjs";
+import { askAll, behindRules, calls, mustBePushed, plainAnswer, plainParams, shipped, speed, spent } from "./ai.mjs";
 import { HERE } from "./draw.mjs";
 import { freshRows, PRIVATE } from "./pool.mjs";
 
@@ -42,11 +42,10 @@ for (const [k, run] of Object.entries(code)) readers[k] = (await run(titles)).an
 const aiSaved = await askAll(rows, app.askParams, "sealed-ai.jsonl", "sealed ai reader");
 const opus = await askAll(rows, plainParams("claude-opus-5-6"), "sealed-plain-opus.jsonl", "sealed plain opus");
 const haiku = await askAll(rows, plainParams("claude-haiku-5-5"), "sealed-plain-haiku.jsonl", "sealed plain haiku");
-const plants = aiSaved.map((s, i) => app.decide(app.readReply(s.message), titles[i]).taxon), ai = plants.map((p) => p?.accepted_name ?? null);
-const pasteNames = titles.map((t, i) => app.pasteNames(t, plants[i]));
-const behind = (k) => readers[k].map((a, i) => a ?? (k !== "live_paste" || pasteNames[i] ? ai[i] : null)); // the site only lets the AI fill the parts of a line it couldn't read
+const withAi = behindRules(app, titles, aiSaved);
 Object.assign(readers, {
-  ai_paste: behind("live_paste"), ai_extension: behind("live_extension"), ai_behind_title_reading_paste: behind("title_reading_paste"), ai_behind_title_reading_extension: behind("title_reading_extension"),
+  ai_paste: withAi(readers.live_paste, "paste"), ai_extension: withAi(readers.live_extension, "extension"),
+  ai_behind_title_reading_paste: withAi(readers.title_reading_paste, "title-reading"), ai_behind_title_reading_extension: withAi(readers.title_reading_extension, "title-reading"),
   plain_opus: opus.map((s) => plainAnswer(s.message)), plain_haiku: haiku.map((s) => plainAnswer(s.message)),
 });
 fs.writeFileSync(path.join(PRIVATE, "sealed-answers.json"), JSON.stringify(readers), { mode: 0o600 });

@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, test } from "vitest";
 // @ts-expect-error plain .mjs script, no types
-import { askAll, calls, plainParams, readLines, spent } from "../scripts/benchmark/sealed-ai/ai.mjs";
+import { askAll, behindRules, calls, plainParams, readLines, spent } from "../scripts/benchmark/sealed-ai/ai.mjs";
 
 // The paid runs of the title test, with a made-up client in a folder of its own. Nothing is sent or paid.
 let dir = "", asked: string[] = [];
@@ -57,4 +57,11 @@ describe("paid title runs", () => {
     await run();
     await expect(run(undefined, ((t: string) => ({ ...params(t), max_tokens: 5 })) as never)).rejects.toThrow("Use a new round");
   });
+});
+
+test("the AI only counts where the rules had no answer, and in the paste box only when it fills the whole line", () => {
+  const app = { readReply: (m: string) => m, decide: (reply: string) => ({ taxon: reply ? { accepted_name: reply } : null }), pasteNames: (title: string, taxon: unknown) => taxon !== null && title !== "split" };
+  const withAi = behindRules(app, ["a", "split", "c", "d"], ["A ai", "B ai", "", "D ai"].map((message) => ({ message })));
+  expect(withAi([null, null, null, "D rules"], "paste")).toEqual(["A ai", null, null, "D rules"]);
+  expect(withAi([null, null, null, "D rules"], "extension")).toEqual(["A ai", "B ai", null, "D rules"]);
 });

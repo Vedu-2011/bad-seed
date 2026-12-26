@@ -71,3 +71,8 @@ The AI reader is switched on for a surface only if all of these hold on the seal
 - Checked without any AI, on the dev set's own keys: if the AI named the right plant every time, these checks would let 105 of the 200 through (they let 184 through before
   the third round, 165 before this note). Titles where a made-up answer could hide a listed plant went from 23 to 7, and where it could make up a warning from 66 to 6.
   So the AI reader can't get near plain Claude's count now. I take that: a wrong answer about a law is worse than "Can't tell".
+
+## Third note, Dec 25 2026 (after a fresh code review, still before the first model call and before any score)
+- `made-up.mjs` is the set 1 run promised above. It refuses to run before the sealed score, on a changed reader, or twice.
+- Paid runs: the worst price of a call is written down before it starts, only one run can go at a time, the first saved answer for a title stays, and a round's
+  answers can't be used with a changed question. The question, the checks, the titles and the keep rule are the same as before.

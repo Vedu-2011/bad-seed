@@ -39,6 +39,12 @@ export async function shipped() {
   return { ...code, index, decide: (reply, title) => code.decide(reply, title, index, listed), pasteNames: (title, taxon) => taxon !== null && code.pasteNames(title, taxon, index, listed, check) };
 }
 
+/** The rule reader first, the AI only where it had no answer. On today's paste box the AI only counts when it fills every part of the line that was left (`pasteNames`). */
+export function behindRules(app, titles, saved) {
+  const plants = saved.map((s, i) => app.decide(app.readReply(s.message), titles[i]).taxon);
+  return (rules, surface) => rules.map((a, i) => a ?? (surface !== "paste" || app.pasteNames(titles[i], plants[i]) ? plants[i]?.accepted_name ?? null : null));
+}
+
 /** The plain question, word for word the one from the fresh 200. Haiku gets it with its own thinking default, like Opus. */
 export const plainParams = (model) => (title) => ({ ...body(title), model });
 export const plainAnswer = (message) => {
