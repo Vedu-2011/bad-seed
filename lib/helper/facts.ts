@@ -23,6 +23,14 @@ export const isFlagged = (v: Verdict): boolean => FLAGGED.has(v.rung);
 /** The list names one kind ("Prunus cerasifera") and the name typed means the whole group ("plum"). */
 export const oneKindOnly = (v: Verdict): boolean => isFlagged(v) && v.rung !== "VAR" && !!v.top?.variety_only && !v.name.includes(" ");
 
+/** Every kind of that plant the state's lists name, as printed, the one on the card first. "Wisteria" in Georgia is Chinese and Japanese wisteria. */
+export function kindsListed(v: Verdict): string[] {
+  const { bySymbol } = loadIndex();
+  const kinds = [...new Set(rowsFor(loadBundle(), v.state).map((e) => e.usda_symbol))].flatMap((s) => bySymbol.get(s)?.accepted_name ?? []).filter((n) => n.startsWith(`${v.name} `));
+  const said = kinds.map((n) => verdictOf(n, v.state)).filter(isFlagged).map((k) => k.top?.listed_as ?? k.name);
+  return [...new Set([v.top?.listed_as ?? "one kind", ...said])];
+}
+
 /** The same check the result page runs. One typed name can hold two plants ("ivy and broom"), so it can give more than one answer. */
 export function verdictsOf(names: string[], state: string): Verdict[] {
   return names.flatMap((n) => {

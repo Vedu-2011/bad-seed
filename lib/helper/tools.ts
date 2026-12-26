@@ -13,7 +13,7 @@ import { stateEnd, stateName, STATE_NAMES } from "@/lib/states";
 import { swapNoteFor } from "@/lib/swap-notes";
 import { loadIndex } from "@/lib/data";
 import { isForeign, isSpanish, namedState, plantsIn, statesIn, typos } from "./read";
-import { baseOf, cap, chipOf, cousinsOf, gapsFor, kindsOf, habitOf, nativesIn, noteOf, oneKindOnly, plantsListedIn, isFlagged, nameCheck, picksFor, kindsNamed, rowOf, statesFor, swapPicks, verdictOf, verdictsOf, type NativeKind, type StateGroup } from "./facts";
+import { baseOf, cap, chipOf, cousinsOf, gapsFor, kindsOf, habitOf, nativesIn, noteOf, oneKindOnly, plantsListedIn, isFlagged, nameCheck, picksFor, kindsListed, kindsNamed, rowOf, statesFor, swapPicks, verdictOf, verdictsOf, type NativeKind, type StateGroup } from "./facts";
 import { NO_PLAN, takeKeeps, type Plan } from "./plan";
 import { looseplants } from "./rules";
 import { REMOVAL_LINE, siteInfo, TOPICS, type Topic } from "./info";
@@ -181,10 +181,10 @@ const YARD = /\bneighbou?r|\bgrowing (?:in|at|on|by)\b|\balready (?:have|growing
 const STERILE = /\bsterile\b|\bseedless\b|\bnon-?invasive (?:kind|type|variet|version|one)|\bcultivars?\b|\bvariet(?:y|ies)\b/i;
 const WHY = /^\W*(?:(?:but|ok|okay|and|so|wait|hm+)\W+)*why\b|\bhow come\b|\bwhat(?:'?s| is) (?:wrong|so bad|bad) (?:with|about)\b|\bwhy (?:is|are|was|were) (?:it|they|that|this|these|those)\b/i;
 /** Lines the answer always shows, whatever the AI wrote. */
-export const mustSay = (l: string): boolean => [YARD_LINE, DUTY_LINE, WHY_LINE, WHEN_LINE, LOOKS_LINE, NATIVES_LINE, NO_STATE, NOT_FOUND_LINE].includes(l) || l.startsWith(READ_AS) || l.startsWith(NO_STERILE) || l.includes(IF_KIND) || l === REMOVAL_LINE || l === BUY_LINE || l === MAYBE_BLOCKED || /^(?:Both names mean the same plant|Those are two different plants|“[^”]+” is a name for several plants)/.test(l) || l.startsWith(ANOTHER) || l.startsWith(OTHERS) || l.includes(WENT_WITH) || l.includes(NOT_YET) || l.startsWith(ONLY_NAMES);
+export const mustSay = (l: string): boolean => [YARD_LINE, DUTY_LINE, WHY_LINE, WHEN_LINE, LOOKS_LINE, NATIVES_LINE, NO_STATE, NOT_FOUND_LINE].includes(l) || l.startsWith(READ_AS) || l.startsWith(NO_STERILE) || l.includes(IF_KIND) || l === REMOVAL_LINE || l === BUY_LINE || l === MAYBE_BLOCKED || /^(?:Both names mean the same plant|Those are two different plants|“[^”]+” is a name for several plants)/.test(l) || l.startsWith(ANOTHER) || l.startsWith(OTHERS) || l.includes(WENT_WITH) || l.includes(NOT_YET) || l.startsWith(LIST_NAMES);
 const NO_STERILE = "I don't have an official list of sterile kinds";
 const IF_KIND = "If it's a kind of";
-const ANOTHER = "A different plant,", OTHERS = "Different plants,", WENT_WITH = "I went with the one", NOT_YET = "can mean more than one plant, so I", ONLY_NAMES = "The list names only";
+const ANOTHER = "A different plant,", OTHERS = "Different plants,", WENT_WITH = "I went with the one", NOT_YET = "can mean more than one plant, so I", LIST_NAMES = "The list names";
 export const NATIVES_LINE = "I can't sort by speed, sun, size or color, so check each label.";
 export const NOT_FOUND_LINE = "That only means I didn't find it, not that it's cleared.";
 
@@ -262,7 +262,12 @@ export function kindsLine(v: Verdict): string {
   return end(`Listed ones I know: ${names.length > 4 ? `${names.slice(0, 3).join(", ")} and ${names.length - 3} more` : listed(names)}`);
 }
 /** What the list really names, when they typed the name of a whole group. */
-const oneKindLine = (v: Verdict): string => (oneKindOnly(v) ? `${ONLY_NAMES} ${v.top!.listed_as ?? "one kind"}, so check the label.` : "");
+function oneKindLine(v: Verdict): string {
+  if (!oneKindOnly(v)) return "";
+  const kinds = kindsListed(v), more = kinds.length - 2;
+  const said = kinds.length === 1 ? `only ${kinds[0]}` : more > 1 ? `${kinds[0]}, ${kinds[1]} and ${more} more kinds` : listed(kinds);
+  return `${LIST_NAMES} ${said}, so check the label.`;
+}
 /** One-word names that shops use for many plants, though the index knows just one plant by that exact name. */
 const TOO_LOOSE = /^creepers?$/;
 const tooLoose = (typed: string): boolean => TOO_LOOSE.test(normalizeKey(typed));

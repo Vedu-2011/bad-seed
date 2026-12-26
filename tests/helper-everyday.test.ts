@@ -195,3 +195,16 @@ describe("what the review found", () => {
     expect(r.text).toContain("English ivy is on Oregon's noxious weed list.");
   });
 });
+
+describe("a loose name when the list names more than one kind", () => {
+  it.each([
+    ["is wisteria ok to plant?", "GA", "The list names Wisteria sinensis and Wisteria floribunda, so check the label."],
+    ["can i plant wisteria", "PA", "The list names Wisteria floribunda and Wisteria sinensis, so check the label."],
+    ["is wisteria ok?", "MD", "The list names Wisteria floribunda, Wisteria sinensis and Wisteria x formosa, so check the label."],
+    ["is honeysuckle ok to plant?", "NE", "The list names Lonicera maackii, Lonicera japonica and 2 more kinds, so check the label."],
+    ["is wisteria ok to plant?", "DE", "The list names only Wisteria sinensis, so check the label."],
+    ["is pear ok to plant?", "CA", "The list names only Pyrus calleryana, so check the label."],
+  ])("%s in %s", async (l, state, line) => {
+    expect((await chatByRules([l], { state }))[0].text).toContain(line);
+  });
+});
