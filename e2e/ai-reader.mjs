@@ -8,7 +8,7 @@ fs.mkdirSync(out, { recursive: true });
 let fails = 0; const ok = (c, m) => { console.log(c ? "ok  " : "FAIL", m); if (!c) fails++; };
 const flat = (t) => t.replace(/\s+/g, " ").replace(/’/g, "'");
 const run = Date.now().toString(36).replace(/\d/g, "q"); // new words each run, so no saved answer is used
-const IVY = `Zorbly ${run} Heddera Climber`, NONE = `Quuxly ${run} Garden Wonder`, DOWN = `Brokenly ${run} Patio Star`;
+const IVY = `Zorbly ${run} Heddera Helix Climber`, NONE = `Quuxly ${run} Garden Wonder`, DOWN = `Brokenly ${run} Patio Star`;
 const asked = [];
 const reply = (title) => title.startsWith("Zorbly") ? { sells: "one_plant", names: [{ scientific_name: "Hedera helix", words: "Heddera" }], sure: true } : { sells: "one_plant", names: [], sure: false };
 const fake = http.createServer((req, res) => {
