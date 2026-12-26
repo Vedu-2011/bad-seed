@@ -37,6 +37,7 @@ export function Helper() {
   const bubble = useRef<HTMLDivElement>(null);
   const pressed = useRef(false);
   const started = useRef(false);
+  const [visit, setVisit] = useState(0);
 
   const change = useCallback((next: (m: Memory) => Memory) => setMem((m) => { const n = next(m); remember(n); return n; }), []);
   const load = useCallback(() => {
@@ -52,6 +53,18 @@ export function Helper() {
     setPage(at);
     if (saved?.open) load();
   }, [load, change]);
+  // The Back button can bring a page back as it was left. What this tab remembers may have changed or been cleared since, so it's read again.
+  useEffect(() => {
+    const back = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      started.current = false;
+      setHello(false);
+      setVisit((n) => n + 1);
+      onPage(pageOf(window.location));
+    };
+    window.addEventListener("pageshow", back);
+    return () => window.removeEventListener("pageshow", back);
+  }, [onPage]);
   const here = page !== "";
   useEffect(() => {
     if (!here) return;
@@ -87,7 +100,7 @@ export function Helper() {
   return (
     <>{where}
     <div ref={root} className={`${s.root} ${page.startsWith("/demo-shop") ? s.left : ""}`}>
-      {Panel && <Panel mem={mem} change={change} close={close} page={page} focusFirst={pressed.current} />}
+      {Panel && <Panel key={visit} mem={mem} change={change} close={close} page={page} focusFirst={pressed.current} />}
       {!mem.open && hello && (
         <div ref={bubble} className={`${s.hello} ${aside.hello || aside.button ? s.aside : ""}`}>
           <button type="button" className={s.helloText} onClick={open}>Planning a yard? I can check your plants.</button>

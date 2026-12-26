@@ -31,7 +31,8 @@ export function arrive(m: Memory, page: string): Memory {
   const state = (new URLSearchParams(page.slice(8)).get("state") ?? "").toUpperCase();
   if (given) return { ...m, at: page };
   const now = Object.hasOwn(STATE_NAMES, state) ? state : m.state;
-  const undo = m.list.length ? { list: m.list, listState: m.listState } : m.undo;
+  // A second link never takes the place of the list they made themselves.
+  const own = m.undo?.mine || !m.list.length ? m.undo : { list: m.list, listState: m.listState }, undo = own && { ...own, mine: true };
   const place = now ? ` for ${stateName(now)}` : "", back = "To get your earlier list back, say “undo” before you change anything.";
   const text = undo ? (new URLSearchParams(page.slice(8)).get("list") ?? "").trim() ? `This page's list${place} is the one I'm using now. ${back}` : `This page${place} has no list, so I put yours aside. ${back}`
     : now !== m.state ? `This page is for ${stateName(now)}, so I'm using ${stateName(now)} now.` : "";
@@ -49,15 +50,22 @@ export function requestFor(m: Memory, message: string, page: string): HelpReques
     state: m.state, page: page.slice(0, LIMITS.listText), list: m.list, ...(m.listState ? { listState: m.listState } : {}), ...(m.undo ? { undo: m.undo } : {}),
   };
   const room = LIMITS.bodyBytes - 200;
-  // The words of the chat matter more than being able to undo.
-  if (bytes(req) > room) delete req.undo;
+  // Anyone can write a page's address, so what it adds goes first. The words of the chat matter more than being able to undo, but not more than a list they made themselves.
+  if (bytes(req) > room && req.page.includes("?")) {
+    const q = new URLSearchParams(req.page.split("?")[1]);
+    req.page = `${req.page.split("?")[0]}?${new URLSearchParams({ state: (q.get("state") ?? "").slice(0, 2), list: q.get("list") ?? "" })}`.slice(0, LIMITS.listText);
+  }
+  if (!req.undo?.mine && bytes(req) > room) delete req.undo;
   while (req.turns.length > 1 && bytes(req) > room) req.turns.shift();
   if (bytes(req) > room) req.page = req.page.split("?")[0];
+  if (bytes(req) > room) delete req.undo;
   return req;
 }
 
+const names = (list: ListItem[]): string => JSON.stringify(list.map((i) => [i.name, !!i.out]));
 export const withReply = (m: Memory, id: number, r: HelpReply): Memory => ({
-  ...m, state: r.state, list: r.list, listState: r.listState, undo: r.undo,
+  // A list put aside that was too big to send is still here, until it's the one in use again.
+  ...m, state: r.state, list: r.list, listState: r.listState, undo: r.undo ?? (m.undo?.mine && names(m.undo.list) !== names(r.list) ? m.undo : undefined),
   items: [...m.items, { id, role: "me", text: r.text, blocks: r.blocks, memo: r.memo, ...(r.notice ? { notice: r.notice } : {}) }],
 });
 

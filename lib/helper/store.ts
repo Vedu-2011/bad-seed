@@ -11,7 +11,7 @@ export interface CounterStore {
   /** The newest spend count this running copy of the server has seen in this store. A lower one later means the store lost some of it. */
   seen: Seen;
 }
-export type Seen = { spend?: { n: number; totalMicros: number } };
+export type Seen = { spend?: { n: number; day: string; dayMicros: number; totalMicros: number } };
 
 export const SPEND = "spend";
 /** `n` goes up by one at every save, so it never goes down even when unused money is given back. */

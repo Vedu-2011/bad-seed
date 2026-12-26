@@ -65,13 +65,26 @@ export async function countVisit(store: CounterStore, address: string, now: numb
   } catch { return "store"; }
 }
 
+type Spent = z.infer<typeof Spend>;
+/** The most one AI call may hold; callAI never makes a dearer one. An everyday one holds about 70,000. So one save can't give back more than this. */
+export const ONE_CALL_MICROS = 200_000;
+/** True when no run of holds and give-backs leads from one count to the other. Every one of them adds one to `n` and moves the day's sum and the whole sum together. */
+export function wentBack(before: Spent, now: Spent): boolean {
+  const saves = now.n - before.n, total = now.totalMicros - before.totalMicros;
+  if (saves < 0 || now.day < before.day || now.totalMicros < now.dayMicros) return true;
+  if (saves === 0) return total !== 0 || now.day !== before.day || now.dayMicros !== before.dayMicros;
+  // What is on hold at one time is never more than a day's money.
+  if (total < -Math.min(saves * ONE_CALL_MICROS, CAPS.dayMicros)) return true;
+  // Money held before midnight and given back after it leaves the whole sum but not the new day's, so the day's sum can only fall by less.
+  return now.day === before.day && now.dayMicros - before.dayMicros < total;
+}
 /**
  * The spend counter only counts when it can be trusted. If it can't be read, is gone, or is lower than this copy of the server last saw,
  * this throws, and the AI stays off. Nothing here ever starts a new one: a store that threw it away must not start the $5 again.
  * scripts/helper-eval/start-counter.mjs starts it once, by hand.
  */
 function trusted(store: CounterStore): CounterStore {
-  const note = (v: unknown) => { const { n, totalMicros } = Spend.parse(v); if (n >= (store.seen.spend?.n ?? 0)) store.seen.spend = { n, totalMicros }; };
+  const note = (v: unknown) => { const now = Spend.parse(v); if (now.n >= (store.seen.spend?.n ?? 0)) store.seen.spend = now; };
   return {
     ...store,
     async read(key) {
@@ -79,7 +92,7 @@ function trusted(store: CounterStore): CounterStore {
       const hit = await store.read(key);
       if (!hit) throw new Error("the spend counter is gone");
       const now = Spend.parse(hit.value);
-      if (before && (now.n < before.n || (now.n === before.n && now.totalMicros !== before.totalMicros))) throw new Error("the spend counter went back");
+      if (before && wentBack(before, now)) throw new Error("the spend counter went back");
       note(now);
       return hit;
     },

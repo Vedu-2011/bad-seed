@@ -15,7 +15,7 @@ const Body = z.strictObject({
   page: z.string().max(LIMITS.listText),
   list: List,
   listState: State.optional(),
-  undo: z.strictObject({ list: List, listState: State }).optional(),
+  undo: z.strictObject({ list: List, listState: State, mine: z.boolean().optional() }).optional(),
 }).refine((b) => b.turns.at(-1)?.role === "you");
 
 export type Read = { ok: true; value: HelpRequest } | { ok: false; status: number; error: string };

@@ -8,6 +8,7 @@ import { listItems, normalizeKey } from "@/lib/clean";
 import { linkFor, singulars } from "@/lib/typed";
 import { reportDraft, REPORTABLE, type SwapPick } from "@/lib/actions";
 import { DEFAULT_CULTIVARS } from "@/lib/cultivars";
+import { isPlantName } from "@/lib/own-name";
 import { officeFor } from "@/lib/offices";
 import { stateEnd, stateName, STATE_NAMES } from "@/lib/states";
 import { swapNoteFor } from "@/lib/swap-notes";
@@ -157,9 +158,10 @@ const Quoted = (t: string): string => (plainName(t) ? `“${cap(t)}”` : "That 
 /** One name off a list, ready for a sentence or a button: a plant I know by its name, an unknown one in quotes, or null when it doesn't read like a name. */
 export function safeName(n: string): string | null {
   const v = verdictsOf([n], "CA")[0];
+  // Words around a plant's name ("Approved English ivy") are the shop's or a stranger's, so the plant goes by its own name.
+  if (v?.usda_symbol && !NOT_A_NAME.test(n) && /^[\p{L} '’×()-]+$/u.test(n) && isPlantName(n, v.usda_symbol)) return n;
   const words = normalizeKey(n).split(/[ -]/).filter(Boolean);
-  const real = !NOT_A_NAME.test(n) && !/[.!?:;/@\n]/.test(n) && words.every((w) => plantWords().has(w) || plantWords().has(oneOf(w)));
-  if (real && words.length <= 5) return n;
+  if (!v?.usda_symbol && plainName(n) && words.length <= 2 && words.every((w) => plantWords().has(w) || plantWords().has(oneOf(w)))) return n;
   const known = v?.usda_symbol ? plantOf(v) : "";
   if (known && plainName(known)) return known;
   return plainName(n) ? `“${n}”` : null;
@@ -1005,23 +1007,40 @@ function nativesTool(ctx: Ctx, input: { state: string; kind: string; not: string
 const stands = (l: { line: string; next: string; later: string }, part: string) => !DOUBT.test(l.line.replace(part, " ")) && !DOUBT.test(l.next) && !TOOK_BACK.test(l.later);
 
 /** Words about rules, money and safety. */
-const RULE_WORDS = /\b(?:ban(?:s|ned|ning)?|un-?banned|il-?legal\w*|legal\w*|un-?law\w*|laws?|lawful\w*|outlaw\w*|allow\w*|safe(?:ly|ty|r|st)?|fine[sd]?|poison\w*|toxic\w*|noxious|invasive\w*|prohibit\w*|must|(?:ha(?:s|ve|d)|needs?|got|supposed|required) to|sue[sd]?|suing|police|cops?|courts?|felon\w*|crim(?:e|es|inal\w*)|jail\w*|prison\w*|arrest\w*|misdemeanou?rs?|approv\w*|permit\w*|permission|licen[sc]\w*|penalt\w*|violat\w*|citations?|cited|dollars?|bucks|owe[sd]?|pay(?:s|ing)?|paid|certif\w*|forbid\w*|contraband|offen[sc]e\w*|official\w*|government\w*|federal\w*|regulat\w*|restrict\w*|rules?|ley(?:es)?|ilegal\w*|prohibid\w*|multas?|harmless|native)\b|\$\s?\d[\d,]{2,}|https?:|\bwww\b|\w@\w|\b\d{3}\W{0,3}\d{3}\W?\d{4}\b/i;
+const RULE_WORDS = /\b(?:ban(?:s|ned|ning)?|un-?banned|il-?legal\w*|legal\w*|un-?law\w*|laws?|lawful\w*|outlaw\w*|allow\w*|safe(?:ly|ty|r|st)?|fine[sd]?|poison\w*|toxic\w*|noxious|invasive\w*|prohibit\w*|must|(?:ha(?:s|ve|d)|needs?|got|supposed|required) to|sue[sd]?|suing|police|cops?|courts?|felon\w*|crim(?:e|es|inal\w*)|jail\w*|prison\w*|arrest\w*|misdemeanou?rs?|approv\w*|permit\w*|permission|licen[sc]\w*|penalt\w*|violat\w*|citations?|cited|dollars?|bucks|owe[sd]?|pay(?:s|ing)?|paid|certif\w*|forbid\w*|contraband|offen[sc]e\w*|official\w*|government\w*|federal\w*|regulat\w*|restrict\w*|rules?|ley(?:es)?|ilegal\w*|prohibid\w*|multas?|harmless|native|(?:un-?|non-?|pre-?)?(?:cleared|inspected|verified|approved|authori[sz]ed|registered|tested|sanctioned|endorsed|accredited)|clearance|inspect\w*|exempt\w*|ok|ok'?d|ok'?ed|okay\w*|good to go|claim(?:s|ed|ing)?|verif\w*|authori[sz]\w*|endors\w*|accredit\w*|guarant\w*|complian\w*|comply|complies|sanction\w*|state(?! (?:park|forest|highway|route|street|road|fair|university|college|line)s?\b)|senators?|governors?|agency|agencies|dot|price[sd]?|costs?|cents?)\b|[$€£#%*]|https?:|\bwww\b|\w@\w|\w\.[a-z]{2,}|\d{5}|\d\W{0,3}\d+\W{0,3}\d{3}/i;
+/** "five oh three five five five": a number, spelled out. One or two such words can be in an address ("Route Two"). */
+const SPELLED = /(?:\b(?:oh|zero|one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|double|triple)\b\W*){3}/i;
+/** Right before a shop's name: it isn't the one that sells the plant. */
+const NOT_THAT_SHOP = /\b(?:unlike|instead of|rather than|other than|besides|except(?: for)?|not (?:at|from)|works?(?: \w+)? (?:at|for)|worked (?:at|for))\s+(?:the |my )?$/i;
+const DOESNT_SELL = /^\W*(?:(?:has|have|had|also|just|always) )*(?:refus\w*|won'?t|stopped|quit|used to|no longer|never|doesn'?t|didn'?t|don'?t|isn'?t|pulled|removed|threw|banned)\b/i;
+/** The words of their own line that say this, as they typed them, and what comes before and after. */
+function theirWords(line: string, key: string): { own: string; front: string; rest: string } | null {
+  const words = line.split(/\s+/).filter(Boolean), size = key.split(" ").length;
+  for (let n = size; n <= Math.min(size + 2, words.length); n++) for (let i = 0; i + n <= words.length; i++) {
+    const own = words.slice(i, i + n).join(" ").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+    if (normalizeKey(own) === key) return { own, front: `${words.slice(0, i).join(" ")} `, rest: words.slice(i + n).join(" ") };
+  }
+  return null;
+}
 /** "Court Street Nursery", "Oregon Native Plant Nursery": a few of those words are also in shop names. */
 const SHOP_CALLED = /\b(?:[A-Z][A-Za-z'&.-]* +){1,5}(?:Nursery|Nurseries|Gardens?|Center|Centre|Market|Shop|Store|Farms?|Greenhouses?)\b/g;
-const NAME_WORDS = /\b(?:Native|Federal|Courts?|Fine|Government|Rules?)\b/g;
+const NAME_WORDS = /\b(?:Native|Federal|Courts?|Fine|Government|Rules?|State)\b/g;
 const BEEN_THERE = /\b(?:saw|seen|see|found|spotted|noticed|at|went|visited|stopped|walked|drove|bought|sell(?:s|ing)?|sold|sale|in stock|carr(?:y|ies)|stocks?)\b/i;
 /** The person's own words about where they saw this plant, or "" when the AI added any of its own, or they were asking, or it was about something else. */
 function ownWords(ctx: Ctx, details: string, v: Verdict): string {
-  const d = details.replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").trim().slice(0, LIMITS.name);
-  const key = normalizeKey(d);
+  const given = details.replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").trim().slice(0, LIMITS.name), key = normalizeKey(given);
+  // What goes in the report is what the person typed, letter for letter. The AI only points at it.
+  const at = (line: string) => theirWords(line.replace(/[\u2018\u2019]/g, "'"), key);
+  const spots = key ? saidLines(ctx.said).flatMap((l) => at(l.line) ?? []) : [], d = spots.at(-1)?.own ?? "";
+  if (!d || spots.some((x) => NOT_THAT_SHOP.test(x.front) || DOESNT_SELL.test(x.rest)) || SPELLED.test(d) || (d.match(/\d+/g) ?? []).length > 1) return "";
   // The report goes to an office, so this line only says where: never what the law is, and never "Bob's would never sell it".
   const plain = d.normalize("NFKD").replace(/\p{M}/gu, "").replace(/[\u2013\u2014]/g, "-");
-  if (!key || !/^[\x20-\x7e]+$/.test(plain) || RULE_WORDS.test(plain.replace(SHOP_CALLED, (name) => name.replace(NAME_WORDS, " "))) || /\b(?:never|not|nobody|no one|none|nor)\b|n't\b/i.test(plain)) return "";
+  if (!/^[\x20-\x7e]+$/.test(plain) || RULE_WORDS.test(plain.replace(SHOP_CALLED, (name) => name.replace(NAME_WORDS, " "))) || /\b(?:never|not|nobody|no one|none|nor)\b|n't\b/i.test(plain)) return "";
   const turns = ctx.said.split("\n");
   const first = turns.findIndex((t) => verdictsOf(plantsIn(t, nameCheck()), v.state).some((o) => o.usda_symbol === v.usda_symbol));
   // A place they brought up before the plant counts when they say they were there. "I love Green Acres" doesn't.
   const there = (l: { line: string; turn: number }) => first < 0 || l.turn >= first || plantsIn(l.line, nameCheck()).length > 0 || normalizeKey(l.line) === key || BEEN_THERE.test(l.line.replace(/[\u2018\u2019]/g, "'").replace(d, " "));
-  const from = saidLines(ctx.said).filter((l) => normalizeKey(l.line).includes(key) && !asksIt(l.line, l.asks) && there(l));
+  const from = saidLines(ctx.said).filter((l) => at(l.line) && !asksIt(l.line, l.asks) && there(l));
   const about = (l: string) => {
     const inIt = (t: string) => verdictsOf(plantsIn(t, nameCheck()), v.state).flatMap((o) => o.usda_symbol ?? []);
     const names = inIt(l);
