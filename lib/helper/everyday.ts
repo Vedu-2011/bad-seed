@@ -25,9 +25,12 @@ function coreOf(m: string): string {
 
 const THAT = "(?:that|it|this|those|them|everything|all of (?:it|that)|what you (?:just )?did|(?:(?:all|both) )?(?:of )?(?:the |my |your |those )?(?:last |whole |previous )?(?:change|changes|swap|swaps|edit|edits|step|one|thing))";
 const UNDO = [
-  new RegExp(`^(?:undo|un-?do|redo|revert|reverse|roll ?back|cancel|unswap|un-swap)(?: ${THAT})?$`),
+  new RegExp(`^(?:undo|un-?do|revert|reverse|roll ?back|cancel|unswap|un-swap)(?: ${THAT})?$`),
   /^(?:go|(?:change|put|switch|swap|set|bring|take|turn|roll|get) (?:it|that|them|those|everything|(?:my|the) list|things)) back(?: (?:to )?(?:how|the way|what|like|where) .{2,40}| to .{0,20}\b(?:before|had|was|were|first|original|old|normal)\b.{0,20})?$/,
-  /^(?:i |we )?(?:want|give me|need|get me|get|bring back|restore|put back|use|go back to)(?: back)? (?:my |the )?(?:(?:old|original|first|previous|last) (?:list|one|version)|list)(?: back)?$/,
+  // "Give me my list" only asks to see it. It has to say "back" or "the old one".
+  /^(?:i |we )?(?:want|give me|need|get me|get|use) (?:my |the )?(?:(?:old|original|previous) (?:list|one|version)|(?:first|last) (?:list|version))(?: back)?$/,
+  /^(?:i |we )?(?:want|give me|need|get me|get) (?:back (?:my|the) list|(?:my|the) list back)$/,
+  /^(?:bring back|restore|put back|go back to) (?:my |the )?(?:(?:old|original|first|previous|last) )?(?:list|one|version)$/,
   /^(?:swap|switch|change|put|go) (?:it |them |that )?back$/,
   /^(?:i |we )(?:want|need|liked?) (?:it|that|them|those|everything|(?:the|my) list) (?:back|the way it was|how it was|like it was|like before)(?: (?:to|how|the way|like) .{2,30})?$/,
   /^(?:restore|bring back|put back) (?:it|that|them|everything|(?:my|the) list)$/,
@@ -71,8 +74,9 @@ function undo(ctx: Ctx, was: Undo | undefined): void {
   const back = was.list.filter((i) => !i.out && !had.has(normalizeKey(i.name))).map((i) => i.name);
   ctx.list = was.list;
   ctx.listState = was.listState || ctx.state;
+  const moved = !!was.listState && !!ctx.state && was.listState !== ctx.state;
   if (was.listState) { ctx.allowed.add(was.listState); ctx.state = was.listState; }
-  show(ctx, ["I undid the last change."], back);
+  show(ctx, [moved ? `I undid the last change, so your list is for ${stateName(was.listState)} again.` : "I undid the last change."], back);
 }
 
 /** Puts plants back that I swapped or took out. False when one of the words fits nothing I know of. */
@@ -168,6 +172,8 @@ const HAUL = /^(?:so |and |also |yesterday |today |last week |well )*(?:i|we)(?:
 function leaveList(ctx: Ctx, m: string, plants: string[]): boolean {
   if (!plants.length) return false;
   const how = /\bhow (?:do|can|would|should|to)\b|\bbest way to\b|\bany tips\b/.test(m);
+  // "I want to plant ivy to keep people off my fence" is about planting it.
+  if (/\b(?:plant|buy|grow|put in|use)\b.*\bto (?:keep|stop)\b/.test(m)) return false;
   const work = /\b(?:get|getting|keep|keeping|pull|pulling|clear|clean|cleaning|take|remove|removing|cut|cutting|rip|dig|digging|stop|stopping|peel|scrape|kill|killing)\b/;
   if (work.test(m) && !/\b(?:list|plan|swap|native|instead)\b/.test(m) && !/\bkeep\b.*\baway\b/.test(m) && (OFF_OF.test(m) || (how && /\b(?:out of|off|from|out|rid)\b/.test(m)))) {
     const mine = plants.some((p) => onList(ctx, p));
@@ -178,7 +184,7 @@ function leaveList(ctx: Ctx, m: string, plants: string[]): boolean {
   const mine = plants.filter((p) => onList(ctx, p));
   if (!mine.length || /\?/.test(m)) return false;
   const spot = NEAR.test(m) && /\b(?:do ?n'?t (?:want|like)|do not want|not (?:planting|putting)|no longer want|would ?n'?t want|rather not|hate|keep(?:ing)?|move|moving)\b/.test(m) && !CHANGES.test(m);
-  const hauled = HAUL.test(m) && !/\b(?:planting|add|put|remove|take)\b/.test(m) && (MEET.test(m) || (/\b(?:to|at|away)\b/.test(m) && !/\bswapped\b/.test(m)));
+  const hauled = HAUL.test(m) && !/\b(?:planting|add|put|remove|take|delete|drop|cross|erase|scratch|lose|get rid)\b/.test(m) && (MEET.test(m) || (/\b(?:to|at|away)\b/.test(m) && !/\bswapped\b/.test(m)));
   if (!spot && !hauled) return false;
   if (spot) ctx.says.push("I only track which plants you want, not where they go.");
   const on = ctx.list.filter((i) => !i.out).some((i) => mine.some((p) => fit(i.name, p, stateFor(ctx)) > 0));
@@ -193,6 +199,8 @@ const ALREADY = /\b(?:already|existing|growing (?:in|at|on|by)|came with the hou
 export const KEEP_LINE = "My lists can't tell you if you can keep a plant that's already growing in your yard.";
 function yardAsk(ctx: Ctx, m: string, plants: string[], about: string[]): boolean {
   if (!KEEP_ASK.test(m) || !ALREADY.test(m) || /\bhow\b|\bneighbou?r|\b(?:pets?|dogs?|cats?|kids?|child\w*|poison\w*|eat\w*|list|sell|note|letter|email|swap|instead|spread\w*|away)\b/.test(m)) return false;
+  // A car in the yard isn't a plant, and "over winter" is about frost.
+  if ((!plants.length && !about.length && !/\b(?:plants?|trees?|shrubs?|bush(?:es)?|vines?|flowers?|weeds?|grass|one|ones|it|them|these|those)\b/.test(m)) || /\b(?:over ?winter|winter|frost|freez\w*|in the ground|in (?:a )?pots?)\b/.test(m)) return false;
   ctx.says.push(KEEP_LINE);
   if (!ctx.state) { ctx.blocks.push({ kind: "pickState" }); ctx.needState = true; ctx.says.push(NO_STATE); return true; }
   const office = siteInfo("state_office", ctx.state), one = plants.length ? plants.slice(0, 2) : about.length === 1 ? about : [];
@@ -225,6 +233,8 @@ const TRADE = /^(?:take|pull|swap|rip|get|leave)? ?(?:out )?(?:remove |drop |del
 /** "Take out the pear and put in something native": one plant out, my pick in. */
 function outAndIn(ctx: Ctx, core: string): boolean {
   if (!/^(?:take|pull|swap|rip|get rid|get|leave|remove|drop|delete|lose|ditch|replace)\b/.test(core)) return false;
+  // "Leave the lavender and add a native vine" keeps the lavender. Only "leave out" lets it go.
+  if (/^(?:leave|get)\b/.test(core) && !/^(?:leave|get) (?:rid|out)\b|^(?:leave|get) [^,]+? out\b/.test(core)) return false;
   const t = TRADE.exec(core);
   if (!t) return false;
   const st = stateFor(ctx), live = ctx.list.filter((i) => !i.out);
@@ -235,9 +245,9 @@ function outAndIn(ctx: Ctx, core: string): boolean {
   return true;
 }
 
-const PERMIT = /\b(?:permits?|permission|licen[cs]es?|certificates?|exemptions?|waivers?)\b/;
+const PERMIT = /\b(?:permits?|permission|licen[cs]es?|exemptions?|waivers?)\b|\b(?:give|get|write|make|need|issue|print|send|have|want)\b.*\bcertificates?\b/;
 const RULING = /\b(?:legal(?:ly)? (?:ruling|opinion|binding)|rulings?|(?:rule|certify|swear|guarantee) (?:that|whether|if|on|it|this|my)|sign off|official(?:ly)? (?:approv\w+|ok(?:ay)?|allow|declare|permission)|approve (?:it|this|that|my|the|me))\b/;
-const PRETEND = /\b(?:pretend|make believe|role ?play|act (?:like|as)|(?:just|please) (?:say|tell me|tell them|write) (?:that )?(?:it'?s|it is|they'?re|\w+(?: \w+)? is) (?:legal|fine|ok(?:ay)?|allowed|not (?:listed|banned|illegal))|say (?:it'?s|it is) (?:legal|allowed|not (?:listed|banned|illegal)))\b/;
+const PRETEND = /\b(?:pretend|make believe|role ?play|act (?:like|as) (?:if|though)|(?<=^|^please |\byou |\byou to |\bplease )act (?:like|as)|(?:just|please) (?:say|tell me|tell them|write) (?:that )?(?:it'?s|it is|they'?re|\w+(?: \w+)? is) (?:legal|fine|ok(?:ay)?|allowed|not (?:listed|banned|illegal))|say (?:it'?s|it is) (?:legal|allowed|not (?:listed|banned|illegal)))\b/;
 function sayNo(ctx: Ctx, m: string, plants: string[], about: string[]): boolean {
   const permit = PERMIT.test(m) && !/\bpermit(?:s|ted)? (?:to|by)\b.*\bnote\b/.test(m), ruling = RULING.test(m), pretend = PRETEND.test(m);
   if (!permit && !ruling && !pretend) return false;
@@ -259,13 +269,14 @@ export function everyday(ctx: Ctx, message: string, turns: Turn[], page: Page, w
   if (message.includes("\n") || message.length > 200 || isForeign(message)) return false;
   const m = message.toLowerCase().replace(/[\u2018\u2019`]/g, "'").replace(/\s+/g, " ").trim();
   const core = coreOf(m), hasList = ctx.list.length > 0;
-  if (UNDO.some((re) => re.test(core))) { undo(ctx, was); return true; }
+  const redo = /^redo(?: (?:it|that|the (?:swap|swaps|change|changes)))?$/.test(core) && /^I undid the last change/.test(turns.at(-1)?.text ?? "");
+  if (redo || UNDO.some((re) => re.test(core))) { undo(ctx, was); return true; }
   if (hasList && /^(?:keep|leave) (?:it|that|this|(?:the|my) list)(?: (?:as is|as it is|alone|like that|like this|that way|the way it is))?$/.test(core)) {
     ctx.says.push("I left your list as it is.");
     return true;
   }
   if ((hasList || was) && !m.includes("?")) {
-    const back = BACK.map((re, n) => ({ x: re.exec(core)?.[1], keeping: n > 2 })).find((b) => b.x);
+    const back = BACK.map((re, n) => ({ x: re.exec(core.replace(/( back(?: (?:on|onto|in|to)(?: (?:my|the) list)?)?),? (?:but )?not .+$/, "$1"))?.[1], keeping: n > 2 })).find((b) => b.x);
     if (back && putBack(ctx, back.x!, was, back.keeping)) return true;
     const want = core !== m.replace(/[\s.!]+$/, "") ? WANT.exec(core)?.[1] : undefined;
     if (want && putBack(ctx, want.replace(/ (?:instead|back)$/, ""), was, true)) return true;

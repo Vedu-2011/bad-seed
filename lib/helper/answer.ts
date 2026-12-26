@@ -6,7 +6,7 @@ import { listItems, normalizeKey } from "@/lib/clean";
 import { AiOff, callAI, MODELS, type Client, type Code, type Gate, type Model, type Params } from "./ai";
 import { checkReply, sentences, type Reason } from "./check";
 import type { Verdict } from "@/lib/schema";
-import { chipOf, isFlagged, nameCheck, verdictOf, verdictsOf, unjoin } from "./facts";
+import { chipOf, isFlagged, nameCheck, verdictOf, verdictsOf } from "./facts";
 import { siteInfo } from "./info";
 import { chatMessage, SYSTEM } from "./prompt";
 import { isForeign, onlyAState, plantsIn, statesIn } from "./read";
@@ -183,15 +183,17 @@ function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
   // "That one's outside my garden" doesn't belong next to an answer.
   const off = siteInfo("off_topic", "").say;
   if (ctx.says.some((l) => !off.includes(l))) ctx.says = ctx.says.filter((l) => !off.includes(l));
-  // They asked for sun or size, and I have neither. My own words say so before any name, so no plant reads as if it fits.
-  if (ctx.says.includes(TRAIT_LINE) && ctx.did.length === 0) return { text: firstWords(ctx.says, ctx.owe), codes: [] };
   const r = checkReply(raw, ctx, SYSTEM);
   const bad = r.dropped.filter((d) => d !== "long");
   const facts = ctx.verdicts.length > 0 || ctx.groups.length > 0;
   // They named a plant and the answer is about another one that isn't listed. Theirs gets its own line.
   const busy = ctx.did.length > 0 || ctx.blocks.some((b) => ["draft", "list", "swaps", "natives"].includes(b.kind));
   const skipped = [...(ctx.verdicts.some((v) => v.rung === "NL") || (facts && !busy) ? notAnswered(ctx).slice(0, 2) : []), ...owed(ctx, r.text)];
+  // Every listed plant they named, whatever else they asked for.
+  const sorting = notAnswered(ctx).filter(isFlagged).slice(0, 3);
   let unasked = [...new Set(skipped.map(sentenceFor))];
+  // They asked for sun or size, and I have neither. My own words say so before any name, so no plant reads as if it fits.
+  if (ctx.says.includes(TRAIT_LINE) && ctx.did.length === 0) return { text: firstWords([...sorting.map(sentenceFor), ...ctx.says], ctx.owe), codes: [] };
   if (!r.text || (bad.length > 0 && (r.claims === 0 || !facts))) return { text: firstWords([...unasked, ...ctx.says], ctx.owe), codes: r.dropped };
   if (strayed(ctx, r.text)) return { text: firstWords([...unasked, ...ctx.says], ctx.owe), codes: r.dropped };
   // Swaps were asked for, and none of them is left in the words.
@@ -238,8 +240,8 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   const now = deps.now ?? Date.now;
   const started = now();
   const log = deps.log ?? (() => {});
-  const past: Turn[] = req.turns.slice(0, -1).slice(-(LIMITS.turns - 1)).map((t) => (t.role === "you" ? { ...t, text: unjoin(t.text) } : t));
-  let message = unjoin(req.turns.at(-1)?.text.trim() ?? "");
+  const past: Turn[] = req.turns.slice(0, -1).slice(-(LIMITS.turns - 1));
+  let message = req.turns.at(-1)?.text.trim() ?? "";
   const page = readPage(req.page);
   const check = nameCheck();
 

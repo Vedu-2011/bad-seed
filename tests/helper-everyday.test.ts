@@ -74,8 +74,13 @@ describe("picking a kind on a list", () => {
   });
   it.each(["johnsongrass in oregon", "is johnsongrass ok in texas", "johnsongrass, ohio", "im in oregon. can i plant johnsongrass", "Johnsongrass in Pennsylvania"])("knows johnsongrass: %s", async (l) => {
     const r = await last(l);
-    expect(r.text).toMatch(/Johnson ?grass/i);
-    expect(r.text).not.toMatch(/more than one plant|can't tell/i);
+    // The site's checker can't settle this name, so the chat can't either. It names both plants and what I found for each.
+    expect(r.text).toMatch(/^“Johnsongrass” can be Johnson grass \(Sorghum halepense\), .+; or Sorghum almum, .+, so I can't tell\./);
+  });
+  it("doesn't hide the listed plant a joined name can mean", async () => {
+    const r = await last("burningbush ohio");
+    expect(r.text).toContain("Bassia scoparia, on Ohio's noxious weed list");
+    expect(r.text).toContain("invasive list (advice, not a law)");
   });
 });
 
@@ -140,4 +145,53 @@ describe("names that aren't names", () => {
 it("never the same caution twice", () => {
   expect(once("I can't sort by speed, sun, size or color, so check each label. Salal is native. I can't sort swaps by looks, size or sun, so check each label.")).toBe("I can't sort by speed, sun, size or color, so check each label. Salal is native.");
   expect(once("That only means I didn't find it, not that it's cleared. A. That only means I didn't find it, not that it's cleared.").match(/only means/g)).toHaveLength(1);
+});
+
+describe("what the review found", () => {
+  const MINE = "my list for Oregon: English ivy, lavender, rosemary", SWAPPED = "swap my list for Oregon: English ivy, lavender, rosemary";
+  it.each(["give me my list", "give me the list", "get my list", "i need my list", "i want the list", "use my list"])("only shows the list: %s", async (l) => {
+    const r = await last(SWAPPED, l);
+    expect(names(r)).not.toContain("English ivy");
+    expect(names(r)).toContain("lavender");
+    expect(r.text).not.toMatch(/undid/);
+  });
+  it.each(["give me my list back", "give me back my list", "i want my old list", "bring back my list", "restore the old one"])("still goes back: %s", async (l) => {
+    expect(names(await last(SWAPPED, l)).sort()).toEqual(["English ivy", "lavender", "rosemary"]);
+  });
+  it.each(["leave the lavender and add a native vine", "leave the lavender and put in a native shrub", "leave the rosemary and add something native", "leave the rosemary, and add a native fern", "leave lavender and add some natives"])("leave keeps it: %s", async (l) => {
+    const r = await last(MINE, l), kept = /lavender/.test(l) ? "lavender" : "rosemary";
+    expect(names(r)).toContain(kept);
+    never(r);
+  });
+  it.each(["keep the ivy swap", "keep the ivy swapped", "i want to keep the ivy replacement", "keep the native you put in for ivy", "keep the swap for the ivy"])("keeps my swap: %s", async (l) => {
+    expect(names(await last(SWAPPED, l))).not.toContain("English ivy");
+  });
+  it("doesn't bring back the plant they refused", async () => {
+    const r = await last(SWAPPED, "take out the lavender", "add the lavender back but not the ivy");
+    expect(names(r)).toContain("lavender");
+    expect(names(r).join()).not.toMatch(/ivy/i);
+  });
+  it.each(["i gave the lavender to my mom, delete it", "i gave the lavender to my mom, drop it", "i gave the lavender away, remove it", "i sold the lavender to a friend, delete it", "we gave the lavender to a neighbor so remove it"])("takes it out when asked: %s", async (l) => {
+    expect(names(await last("my list for Oregon: red maple, lavender", l))).toEqual(["red maple"]);
+  });
+  it.each(["what native plants act as a ground cover in Oregon?", "which natives act like a privacy hedge in Oregon?", "is there a certificate for native plants in Oregon?"])("isn't asked to pretend: %s", async (l) => {
+    expect((await last(l)).text).not.toMatch(/^No, /);
+  });
+  it("keeps one and drops the other", async () => {
+    expect(names(await last("my list for Oregon: red maple, lavender", "keep the red maple and drop the lavender"))).toEqual(["red maple"]);
+  });
+  it("says which state an undo goes back to", async () => {
+    const r = await last("my list for Oregon: red maple, lavender", "actually im in ohio", "undo");
+    expect(r.state).toBe("OR");
+    expect(r.text).toContain("for Oregon again");
+  });
+  it("AI on: a listed plant they asked about is named, next to the line about size", async () => {
+    const said = "Can I plant English ivy and red maple in Oregon, and what small natives can I add?";
+    const client = fakeAI([
+      { tools: [{ name: "check_plants", input: { names: ["red maple"], state: "OR" } }, { name: "native_plants", input: { state: "OR", kind: "any" } }] },
+      { say: "Here are some natives for Oregon." },
+    ]);
+    const r = await answer(ask(said), { client, model: "claude-sonnet-5-6", gate: freeGate, off: async () => null });
+    expect(r.text).toContain("English ivy is on Oregon's noxious weed list.");
+  });
 });

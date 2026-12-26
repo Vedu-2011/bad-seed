@@ -48,7 +48,10 @@ export function takeKeeps(text: string, found: (names: string) => void): string 
   return text.replace(KEEP, (all: string, names: string, at: number) => {
     const front = before(text, at), but = names.search(/\bexcept\b/i);
     if (but >= 0) names = names.slice(0, but);
-    return NO_TO.test(front) || (/\bto\s*$/i.test(front) && !WANTS_TO.test(front)) ? all : got(names);
+    if (NO_TO.test(front) || (/\bto\s*$/i.test(front) && !WANTS_TO.test(front))) return all;
+    // "Keep the maple and drop the lavender" keeps one of them.
+    const then = names.search(/(?:\s+(?:and|but|then))+\s+(?:drop|remove|delete|take out|take off|lose|ditch|get rid)\b(?! (?:of )?(?:the )?(?:rest|others?|everything|all))/i);
+    return then > 0 ? got(names.slice(0, then)) + names.slice(then) : got(names);
   }).replace(LEAVE_IN, (all: string, names: string, at: number, now: string) => (NO_TO.test(before(now, at)) ? all : got(names)))
     .replace(STAYS, (all: string, names: string) => {
       const last = names.split(/\bbut\b|\bso\b/i).at(-1)!, own = FIXES.test(last) ? last.split(/\band\b/i).at(-1)! : last;

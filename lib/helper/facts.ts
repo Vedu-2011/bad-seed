@@ -286,13 +286,13 @@ export function statesFor(name: string): { verdicts: Verdict[]; groups: StateGro
   return { verdicts, groups };
 }
 
-const JOINED = /\b([a-z]{3,})(grass|fern|bush|gum|primrose|jack)\b/gi;
-/** "Johnsongrass" is how people write Johnson grass. The space goes in before anything is looked up, so the chat and the site read the same name. Only when the joined word can't be settled and the spaced one is a plant it could mean. */
-export function unjoin(text: string): string {
-  return text.replace(JOINED, (word, a: string, b: string) => {
-    const v = verdictOf(word, "OR");
-    if (v.usda_symbol || !v.candidates?.length) return word;
-    const as = `${a} ${b}`, one = verdictsOf([as], "OR");
-    return one.length === 1 && v.candidates.some((c) => c.symbol === one[0].usda_symbol) ? as : word;
-  });
+const JOINED = /^([a-z]{3,})(grass|fern|bush|gum|primrose|jack)$/i;
+/** "Johnsongrass" is how people write Johnson grass, and the site's checker can't settle it either. So the answer stays "can't tell", and each plant it can be is named with what I found, the likely one first. "" for any other name. */
+export function kindsNamed(v: Verdict): string {
+  const m = JOINED.exec(v.input_text.trim()), all = v.candidates ?? [];
+  if (!m || v.usda_symbol || all.length < 2 || all.length > 3 || all.some((c) => c.name.includes("."))) return "";
+  const as = `${m[1]} ${m[2]}`, one = verdictOf(as, v.state).usda_symbol;
+  if (!all.some((c) => c.symbol === one)) return "";
+  const said = [...all].sort((a, b) => Number(b.symbol === one) - Number(a.symbol === one)).map((c) => `${c.symbol === one ? `${cap(as)} (${c.name})` : c.name}, ${c.words}`);
+  return `${said.slice(0, -1).join("; ")}; or ${said.at(-1)}`;
 }

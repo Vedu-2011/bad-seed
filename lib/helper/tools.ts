@@ -13,7 +13,7 @@ import { stateEnd, stateName, STATE_NAMES } from "@/lib/states";
 import { swapNoteFor } from "@/lib/swap-notes";
 import { loadIndex } from "@/lib/data";
 import { isForeign, isSpanish, namedState, plantsIn, statesIn, typos } from "./read";
-import { baseOf, cap, chipOf, cousinsOf, gapsFor, kindsOf, habitOf, nativesIn, noteOf, oneKindOnly, plantsListedIn, isFlagged, nameCheck, picksFor, rowOf, statesFor, swapPicks, verdictOf, verdictsOf, type NativeKind, type StateGroup } from "./facts";
+import { baseOf, cap, chipOf, cousinsOf, gapsFor, kindsOf, habitOf, nativesIn, noteOf, oneKindOnly, plantsListedIn, isFlagged, nameCheck, picksFor, kindsNamed, rowOf, statesFor, swapPicks, verdictOf, verdictsOf, type NativeKind, type StateGroup } from "./facts";
 import { NO_PLAN, takeKeeps, type Plan } from "./plan";
 import { looseplants } from "./rules";
 import { REMOVAL_LINE, siteInfo, TOPICS, type Topic } from "./info";
@@ -244,14 +244,14 @@ export function sentenceFor(v: Verdict): string {
     case "VAR": return `${p} depends on the variety in ${stateEnd(v.state)}`;
     case "NL": return v.federal_only ? `${p} isn't on the federal list, the only one I have for ${stateEnd(v.state)}` : `${p} isn't on any list I check for ${stateEnd(v.state)}`;
     default: { const base = baseOf(v); if (base) return `I don't know “${v.input_text}”. ${IF_KIND} ${base.name}: ${sentenceFor(base.v)}`; }
-      return v.usda_symbol ? `I can't tell if ${st}'s list means this kind of ${plantOf(v)}.` : v.suggestion ? `I don't know “${v.input_text}”. Did you mean ${v.suggestion}?` : picksFor(v).length ? `“${cap(v.input_text)}” can mean more than one plant, so I can't tell.` : `I can't tell which plant “${v.input_text}” is. Try its Latin name or the full name on the label.`;
+      return v.usda_symbol ? `I can't tell if ${st}'s list means this kind of ${plantOf(v)}.` : v.suggestion ? `I don't know “${v.input_text}”. Did you mean ${v.suggestion}?` : kindsNamed(v) ? `“${cap(v.input_text)}” can be ${kindsNamed(v)}, so I can't tell.` : picksFor(v).length ? `“${cap(v.input_text)}” can mean more than one plant, so I can't tell.` : `I can't tell which plant “${v.input_text}” is. Try its Latin name or the full name on the label.`;
   }
 }
 
 /** What I know about every kind of a loose name, so "lavender" gets an answer and not only a question. */
 export function kindsLine(v: Verdict): string {
   const k = kindsOf(v);
-  if (!k) return "";
+  if (!k || kindsNamed(v)) return "";
   const where = v.federal_only ? "the federal list, the only one I have there" : `a list I check for ${stateEnd(v.state).replace(/\.$/, "")}`;
   const end = (s: string) => (s.endsWith(".") ? s : `${s}.`);
   if (k.listed.length === 0) return end(`No ${k.word} I know by name is on ${where}`);
@@ -276,7 +276,8 @@ export function cousinLine(v: Verdict): string {
 /** The same for several loose names, with the ones that have nothing listed put in one line. */
 /** Says a plant the person wants to put in is listed, or that kinds of it are. */
 const listedLine = (v: Verdict): string => (v.rung === "REG" && !oneKindOnly(v) ? `${cap(plantOf(v))} is on a list I check for ${stateName(v.state)}, and it's allowed there only with rules.` : v.rung === "VAR" || !isFlagged(v) ? `Some kinds of ${plantOf(v)} are on a list I check for ${stateEnd(v.state)}` : sentenceFor(v));
-function kindsLines(unsure: Verdict[]): string[] {
+function kindsLines(all: Verdict[]): string[] {
+  const unsure = all.filter((v) => !kindsNamed(v));
   const none = unsure.filter((v) => kindsOf(v)?.listed.length === 0);
   const some = unsure.filter((v) => !none.includes(v)).map(kindsLine).filter(Boolean).slice(0, 2);
   if (none.length < 2) return [...none.map(kindsLine), ...some];
@@ -527,8 +528,10 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   const keptOnPurpose = new Set<string>();
   // "All but the ivy", after I swapped the ivy: they want the ivy itself, so it comes back as their own plant.
   const undone: string[] = [];
+  // "Keep the ivy swap" likes what I put in, and "bring the lavender back but not the ivy" doesn't want the ivy.
+  const keepsMine = /\bkeep\w*\b(?:(?!\b(?:and|but|then)\b)[^.;!?,])*\b(?:swap\w*|replace\w*|natives?|new one)\b|\bback\b[^.;!?]*\b(?:but|except|not)\b/i.test(lastLine(ctx));
   items = items.map((i) => {
-    if (!i.was || !ctx.plan.keep.some((k) => same(i.was!, k) || (inside(i.was!, k) && !items.some((o) => !o.out && same(o.name, k))))) return i;
+    if (!i.was || keepsMine || !ctx.plan.keep.some((k) => same(i.was!, k) || (inside(i.was!, k) && !items.some((o) => !o.out && same(o.name, k))))) return i;
     undone.push(i.name);
     keptOnPurpose.add(i.was);
     return { name: i.was };
