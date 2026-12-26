@@ -1,0 +1,111 @@
+/* The plant chat. Self-contained: it brings its own colors and fonts, so it looks the same on every page of the site.
+   Everything sits under .root so these rules win over the site's own button, heading and link rules. */
+@font-face { font-family: "Anton"; src: url("/design/fonts/anton-latin.woff2") format("woff2"); font-display: swap; }
+
+.root {
+  --green: #123a28; --deep: #0d2c1e; --cream: #f6efdc; --sheet: #fffaf0; --tint: #ebe2c6; --yellow: #f2c230; --law: #d03d25; --words: #13261b; --soft: #4d5e53;
+  --quick: cubic-bezier(.23, 1, .32, 1);
+  position: fixed; right: 20px; bottom: 20px; z-index: 60;
+  color: var(--words); font: 400 16px/1.5 "Hanken Grotesk", "Avenir Next", system-ui, sans-serif; letter-spacing: normal; text-align: left;
+}
+.root.left { right: auto; left: 20px; } /* the demo shop's plant card sits bottom right */
+.root p, .root ul, .root blockquote { margin: 0; padding: 0; }
+.root ul { list-style: none; }
+.root a { color: var(--green); font-weight: 600; text-decoration-thickness: 1.5px; overflow-wrap: anywhere; }
+.root :focus-visible { outline: 3px solid var(--law); outline-offset: 2px; border-radius: 8px; }
+
+/* the round button and its small hello */
+.root .launch { width: 60px; height: 60px; min-height: 0; padding: 0; border-radius: 50%; background: var(--yellow); color: var(--green); box-shadow: 0 8px 22px rgb(4 16 9 / .3); transition: transform .16s var(--quick), opacity .16s var(--quick), visibility .16s; }
+.root .launch:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; border-radius: 50%; box-shadow: 0 0 0 8px var(--green); }
+.root .launch:active { transform: scale(.96); }
+.root .aside:not(:focus-within, :focus) { opacity: 0; transform: translateY(12px); pointer-events: none; }
+.root .hello { position: absolute; bottom: 74px; right: 0; width: 236px; display: flex; align-items: flex-start; border-radius: 14px 14px 4px 14px; background: var(--sheet); box-shadow: 0 8px 24px rgb(4 16 9 / .26); transition: opacity .16s var(--quick), transform .16s var(--quick); animation: rise .2s var(--quick); }
+.root.left .hello { right: auto; left: 0; border-radius: 14px 14px 14px 4px; }
+.root .helloText { flex: 1; min-height: 0; padding: 12px 0 12px 14px; background: none; color: var(--words); font: 600 16px/1.35 "Hanken Grotesk", system-ui, sans-serif; text-align: left; }
+.root .helloX { flex: none; width: 40px; min-height: 40px; padding: 0; background: none; color: var(--soft); }
+.root .failed { position: absolute; bottom: 74px; right: 0; width: 236px; padding: 12px 14px; border-radius: 14px; background: var(--sheet); box-shadow: 0 8px 24px rgb(4 16 9 / .26); }
+.root.left .failed { right: auto; left: 0; }
+
+/* the panel */
+.root .panel { position: absolute; bottom: 74px; right: 0; width: 380px; height: min(620px, calc(100dvh - 114px)); display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; background: var(--cream); box-shadow: 0 18px 50px rgb(4 16 9 / .38); animation: rise .2s var(--quick); }
+.root .panel[hidden] { display: none; }
+.root.left .panel { right: auto; left: 0; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+.root .head { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 8px 10px 14px; background: var(--green); color: var(--cream); }
+.root .badge { flex: none; width: 40px; height: 40px; }
+.root .head h2 { flex: 1; margin: 0; font: 400 24px/1.1 "Anton", "Arial Narrow", sans-serif; font-stretch: normal; letter-spacing: .01em; color: var(--cream); }
+.root .head button { min-height: 44px; background: none; color: var(--cream); }
+.root .head button:focus-visible { outline-color: var(--yellow); outline-offset: -3px; }
+.root .clear { padding: 0 10px; font: 600 16px/1 "Hanken Grotesk", system-ui, sans-serif; }
+.root .x { width: 44px; padding: 0; }
+.root .state { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 14px 10px; background: var(--green); color: var(--cream); font-size: 15px; }
+.root .state label { white-space: nowrap; }
+.root .state select { flex: 1; min-width: 0; height: 36px; min-height: 0; padding: 0 10px; border: 0; border-radius: 8px; background: var(--deep); color: var(--cream); font: 600 16px/1.2 "Hanken Grotesk", system-ui, sans-serif; box-shadow: none; }
+.root .state select:focus-visible { outline-color: var(--yellow); }
+
+.root .log { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; gap: 14px; padding: 16px 14px; overflow-y: auto; overscroll-behavior: contain; }
+.root .log:focus-visible { outline-offset: -3px; }
+.root textarea:focus-visible, .root input:focus-visible, .root .field:focus-visible { outline-color: var(--green); outline-offset: 0; }
+.root .log > * { flex: none; }
+.root .me { display: flex; flex-direction: column; gap: 10px; overflow-wrap: anywhere; }
+.root .you { align-self: flex-end; max-width: 86%; padding: 9px 13px; border-radius: 14px 14px 4px 14px; background: var(--green); color: var(--cream); white-space: pre-wrap; overflow-wrap: anywhere; }
+.root .small { color: var(--soft); font-size: 15px; line-height: 1.45; }
+.root .busy { color: var(--soft); }
+
+/* cards */
+.root .rows { display: grid; gap: 10px; }
+.root .card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 13px 14px; border-radius: 12px; background: var(--sheet); }
+.root .card > * { max-width: 100%; }
+.root .plant { font-weight: 700; font-size: 17px; line-height: 1.3; }
+.root .plant em { display: block; font-weight: 400; font-size: 15px; color: var(--soft); }
+.root .chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 8px; font-weight: 700; font-size: 15px; line-height: 1.25; color: #14180f; }
+.root .bad { background: #ff5a36; }
+.root .warn { background: #ffb49f; }
+.root .info { background: #f0d27a; }
+.root .ok { background: #e6ddbc; }
+.root .quote { width: 100%; padding: 9px 12px; border-radius: 8px; background: var(--tint); font-size: 15px; line-height: 1.45; }
+.root .group { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.root .species { display: grid; gap: 6px; }
+.root .species em { color: var(--soft); font-size: 15px; }
+.root .lines { width: 100%; display: grid; gap: 10px; }
+.root .lines li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.root .lines li > span:first-child { font-weight: 600; }
+.root .lines small { color: var(--soft); font-size: 15px; }
+.root .links { display: grid; gap: 4px; }
+.root .links a, .root .species a { display: inline-block; padding: 2px 0; }
+
+/* buttons and fields */
+.root .picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.root .pick, .root .act, .root .alt { min-height: 44px; padding: 9px 14px; border-radius: 10px; font: 600 16px/1.3 "Hanken Grotesk", system-ui, sans-serif; text-align: left; }
+.root .pick { justify-content: flex-start; background: var(--tint); color: var(--green); }
+.root .act { background: var(--green); color: var(--cream); }
+.root .alt { display: inline-flex; align-items: center; background: var(--tint); color: var(--green); text-decoration: none; }
+.root .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.root .done { color: var(--soft); font-size: 15px; }
+.root .done:empty { display: none; }
+.root .label { font-weight: 600; font-size: 15px; }
+.root .field { width: 100%; min-height: 44px; padding: 9px 11px; border: 0; border-radius: 8px; background: var(--tint); color: var(--words); font: 400 16px/1.45 "Hanken Grotesk", system-ui, sans-serif; box-shadow: none; }
+.root .acts .field { flex: 1; width: auto; min-width: 150px; }
+.root .body { min-height: 210px; resize: vertical; }
+
+.root .ask { flex: none; display: flex; align-items: flex-end; gap: 8px; margin: 0; padding: 10px 12px 12px; background: var(--tint); }
+.root .ask textarea { flex: 1; min-width: 0; width: auto; height: 46px; min-height: 46px; max-height: 132px; padding: 11px 13px; border: 0; border-radius: 10px; background: var(--sheet); color: var(--words); font: 400 16px/1.5 "Hanken Grotesk", system-ui, sans-serif; resize: none; box-shadow: none; }
+.root .ask textarea::placeholder { color: #5c6a60; opacity: 1; }
+.root .ask button { flex: none; width: 46px; height: 46px; min-height: 0; padding: 0; border-radius: 10px; background: var(--green); color: var(--cream); }
+
+@media (hover: hover) and (pointer: fine) {
+  .root .launch:hover { background: #ffd34d; color: var(--green); }
+  .root .helloText:hover, .root .helloX:hover { background: none; color: var(--green); }
+  .root .head button:hover { background: var(--deep); color: var(--cream); }
+  .root .pick:hover, .root .alt:hover { background: #dfd4b0; color: var(--deep); }
+  .root .act:hover, .root .ask button:hover:not(:disabled) { background: #1c5138; color: var(--cream); }
+  .root a:hover { color: var(--deep); }
+}
+/* phones: the chat takes the screen, with a strip of the page left above it */
+@media (max-width: 560px) {
+  .root, .root.left { right: 14px; bottom: 14px; }
+  .root.left { right: auto; left: 14px; }
+  .root .panel, .root.left .panel { position: fixed; inset: auto 0 0; width: auto; height: calc(100dvh - 28px); border-radius: 16px 16px 0 0; }
+  .root .launchOpen { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .root .panel, .root .hello { animation: none; } .root .launch, .root .hello { transition: none; } }
