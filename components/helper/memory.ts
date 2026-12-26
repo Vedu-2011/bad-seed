@@ -53,6 +53,9 @@ export const withReply = (m: Memory, id: number, r: HelpReply): Memory => ({
   items: [...m.items, { id, role: "me", text: r.text, blocks: r.blocks, memo: r.memo, ...(r.notice ? { notice: r.notice } : {}) }],
 });
 
+/** The last notice shown above this answer. The same one isn't said again under every reply. */
+export const noticeBefore = (items: Item[], id: number): string | undefined => items.findLast((i) => i.id < id && i.notice)?.notice;
+
 /** Three first questions that fit the page. `name` is the plant in the page's own title. */
 export function startersFor(page: string, name: string): Pick[] {
   const ask = (label: string, send = label): Pick => ({ label, send });
