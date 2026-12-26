@@ -122,16 +122,16 @@ function entitiesOf(ctx: Ctx): Entity[] {
     if (a.length > 2) byAlias.set(a, (byAlias.get(a) ?? new Set()).add(key));
   };
   const taxa = loadIndex().bySymbol;
-  const addPlant = (key: string, all: (string | undefined)[], clears?: Verdict) => {
-    // "Not on a list" under a name that a listed plant shares would clear that plant too.
-    const own = (n: string | undefined) => !clears || (!!n && verdictOf(n, clears.state).usda_symbol === clears.usda_symbol);
-    for (const n of all) if (own(n)) add(n, key);
+  const addPlant = (key: string, all: (string | undefined)[], clears = false) => {
     const symbolNames = taxa.get(key);
+    // A name that several plants share is none of them. "Silverberry is banned" can't stand on what I know about autumn olive, and "not on a list" would clear its listed cousin.
+    const own = (n: string | undefined) => !!n && verdictOf(n, "CA").usda_symbol === key;
+    for (const n of all) if (own(n) || (!clears && !symbolNames)) add(n, key);
     if (symbolNames) { for (const c of symbolNames.common_names) if (own(c)) add(c, key); add(symbolNames.accepted_name, key); }
   };
   const vs = [...ctx.verdicts, ...ctx.groups.map((g) => g.plant)];
   for (const v of vs) {
-    addPlant(symbolKey(v), [v.input_text, v.common_name, v.name], v.rung === "NL" && v.usda_symbol ? v : undefined);
+    addPlant(symbolKey(v), [v.input_text, v.common_name, v.name], v.rung === "NL" && !!v.usda_symbol);
     // "The ivy" for English ivy, when no other plant here ends the same way. Never for a plant that isn't listed: "ivy isn't on a list" says more than I know.
     const last = normalizeKey(v.common_name || v.input_text).split(" ").at(-1)!;
     if (!NOT_A_PLANT.has(last) && last.length > 2 && vs.every((o) => symbolKey(o) !== symbolKey(v) || o.rung !== "NL") && new Set(vs.filter((o) => normalizeKey(o.common_name || o.input_text).split(" ").at(-1) === last).map(symbolKey)).size === 1) shorts.set(last, new Set([symbolKey(v)]));

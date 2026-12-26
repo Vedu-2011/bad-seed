@@ -27,6 +27,9 @@ export function realCost(u: Anthropic.Usage, model: Model): number {
   return Math.ceil(u.input_tokens * m.input + (u.cache_creation_input_tokens ?? 0) * m.write + (u.cache_read_input_tokens ?? 0) * m.read + u.output_tokens * m.output);
 }
 
+/** Answers that mean the AI never ran: a bad key, a bad request, or too many at once. */
+const REFUSED = new Set([400, 401, 403, 404, 413, 422, 429]);
+
 export async function callAI(client: Client, gate: Gate, model: Model, params: Params, msLeft: () => number): Promise<Anthropic.Message> {
   if (msLeft() < 1_000) throw new AiOff("ai_slow");
   const held = worstCost(params, model);
@@ -40,7 +43,8 @@ export async function callAI(client: Client, gate: Gate, model: Model, params: P
   try {
     message = await client.create(params, { timeout: ms, signal: AbortSignal.timeout(ms) });
   } catch (e) {
-    // I can't know what a failed call cost, so the whole amount stays counted.
+    // A refused call costs nothing, so the money goes back. After a timeout or a broken line I can't know, so the whole amount stays counted.
+    if (e instanceof Error && REFUSED.has((e as Error & { status?: number }).status ?? 0)) await gate.settle(held, 0, at);
     throw new AiOff(e instanceof Error && /timeout|timed out|abort/i.test(`${e.name} ${e.message}`) ? "ai_slow" : "ai_down");
   }
   if (message.usage) await gate.settle(held, Math.min(held, realCost(message.usage, model)), at);

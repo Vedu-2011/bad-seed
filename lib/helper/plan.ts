@@ -17,7 +17,7 @@ export interface Plan {
 }
 export const NO_PLAN: Plan = { swaps: [], list: [], fix: false, keep: [], more: [] };
 
-const VERB = "(?:(?<!\\b(?:plant|seed|garden) )swap(?:p?ing|p?ed|s)?|switch(?:ing)?|trad(?:e|ing)|exchang(?:e|ing)|chang(?:e|ing)|repla?ce?(?:ing)?|repalce|substitut(?:e|ing)|sub)";
+export const VERB = "(?:(?<!\\b(?:plant|seed|garden) )swap(?:p?ing|p?ed|s)?|switch(?:ing)?|trad(?:e|ing)|exchang(?:e|ing)|chang(?:e|ing)|repla?ce?(?:ing)?|repalce|substitut(?:e|ing)|sub)";
 const FIXES = new RegExp(`\\b(?:${VERB}|fix|clean)\\b`, "i");
 /** The part of a message that asks for a swap, up to the end of that sentence. */
 const ASKING = new RegExp(`\\b(?:${VERB}|fix|clean)\\b[^.;:!?\\n]*`, "gi");
@@ -31,7 +31,7 @@ const CLAUSE = `([^.;:!?\\n]*?)(?=,?\\s*(?:\\b(?:and|but|then|just|please)\\s+)*
 /** "Don't swap the ivy", "all but the ivy", "keep the ivy". "Why not swap it" asks for a swap. */
 const LEAVE = new RegExp(`(?<!\\bwhy )\\b(?:do ?n'?t|do not|never|not) (?:want (?:you )?to )?(?:${VERB}|fix|touch|change)\\b${CLAUSE}`, "gi");
 const EXCEPT = new RegExp(`(?:,?\\s*\\b(?:(?:all|everything|everyone|every one|each|(?<=\\b(?:${VERB}|fix|clean|remove|delete) )anything) but(?! (?:given|gone|dead|done|lost|ready|impossible|certain|finished|decided|killed|destroyed|covered|ruined|taken|take|remove|drop|delete|lose|ditch|get rid|pull|cross)\\b)|except(?: for)?|but not|other than|apart from|besides)\\b|,\\s*not\\b)${CLAUSE}`, "gi");
-const OUT_VERB = "(?:remov(?:e|ing)|delet(?:e|ing)|drop(?:ping)?|los(?:e|ing)|ditch(?:ing)?|toss(?:ing)?|get(?:ting)? rid of|(?:tak|leav)(?:e|ing) (?:out|off)|(?:pull|cross|cut)(?:ing|ting)? (?:out|off))";
+export const OUT_VERB = "(?:remov(?:e|ing)|delet(?:e|ing)|drop(?:ping)?|los(?:e|ing)|ditch(?:ing)?|toss(?:ing)?|get(?:ting)? rid of|(?:tak|leav)(?:e|ing) (?:out|off)|(?:pull|cross|cut)(?:ing|ting)? (?:out|off))";
 const OUT_AROUND = "(?:tak(?:e|ing)|pull(?:ing)?|leav(?:e|ing)|cross(?:ing)?|get(?:ting)?) ([^.;:!?\\n]{2,60}?) (?:out|off)";
 /** "Don't take out the ivy", "I'm not getting rid of the ivy". "You won't remove the ivy" is a complaint, and "why not remove it" asks for it. */
 const NOT_OUT = new RegExp(`(?:(?<!\\b(?:why|you|if) )\\b(?:do ?n'?t|do not|never|(?<!\\b(?:could|can) )not|(?<=\\b(?:i|we) )(?:wo|would|should|must) ?n'?t|no (?:need|reason) to)|(?<=\\byou )(?:do ?n'?t|do not)(?= (?:have|need) to\\b))(?: (?:ever|really|even|actually|just|have to|need to|want(?: (?:you|me|us|them))? to|like to|going to|gonna|plan(?:ning)? (?:to|on)|be|able to))* (?:${OUT_VERB}\\b${CLAUSE}|${OUT_AROUND}\\b)`, "gi");

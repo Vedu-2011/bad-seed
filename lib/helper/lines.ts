@@ -6,6 +6,7 @@
  */
 import type { Rung, Verdict } from "@/lib/schema";
 import { STATE_NAMES } from "@/lib/states";
+import { citesRule } from "@/lib/copy";
 import { chipOf, isFlagged } from "./facts";
 import { notAnswered, plantOf, theyMean, type Ctx } from "./tools";
 
@@ -67,6 +68,9 @@ function subject(l: Look, text: string): string[][] {
   if (n === 1) return back.length === 1 ? back : [];
   return back.length === n ? back : [];
 }
+/** An advice list whose own page points at a state rule (Indiana's). "Only advice, not a law" would be wrong about those plants. */
+const ruleMayApply = (v: Verdict) => !!v.top && citesRule(v.top);
+const onlyAdvice = (v: Verdict) => v.rung === "ADV" && !ruleMayApply(v);
 const same = (vs: Verdict[], ok: (v: Verdict) => boolean) => vs.length > 0 && vs.every(ok);
 const code = (s: string | undefined) => s?.slice(1, 3) ?? "";
 /** "noxious weed list" has to be what the answer itself calls it. */
@@ -114,7 +118,7 @@ const FACTS: Rule[] = [
   [new RegExp(`^(?:in (${S}), )?(${PL}|${PRO}) (?:is|are) (?:both |all |also )*on (?:(${S})'s|the) ${LIST} list(?: (?:in|for) (${S}))?${TAIL_LAW}${TAIL_ADV}$`), (m, l) => {
     const at = code(m[1] ?? m[3] ?? m[5]);
     if (/^neither/.test(m[2])) return false;
-    return same(answersFor(l, subject(l, m[2]), at), (v) => (at || /^state /.test(m[4]) ? ownList(v) : isFlagged(v)) && callsIt(v, m[4]) && (!m[6] || LAW.includes(v.rung)) && (!m[7] || v.rung === "ADV"));
+    return same(answersFor(l, subject(l, m[2]), at), (v) => (at || /^state /.test(m[4]) ? ownList(v) : isFlagged(v)) && callsIt(v, m[4]) && (!m[6] || LAW.includes(v.rung)) && (!m[7] || onlyAdvice(v)));
   }],
   [new RegExp(`^(?:in (${S}), )?(${PL}|${PRO}) (?:is|are) (?:both |all |also )*banned from sale(?: in (${S})| there)?$`), (m, l) => !/^neither/.test(m[2]) && same(answersFor(l, subject(l, m[2]), code(m[1] ?? m[3])), (v) => v.rung === "BAN")],
   [new RegExp(`^(?:in (${S}), )?(${PL}|${PRO}) (?:isn't|aren't|is not|are not) on (?:any|a) (?:(${S}) )?lists?(?: i check| i have)?(?: (?:in|for) (${S}))?(?: either)?$`), (m, l) => !/^(?:both|neither|all)/.test(m[2]) && same(answersFor(l, subject(l, m[2]), code(m[1] ?? m[3] ?? m[4])), (v) => v.rung === "NL")],
@@ -131,8 +135,9 @@ const FACTS: Rule[] = [
   [new RegExp(`^(${PL}) (?:is|are) (?:both |all )?native to (${S})$`), (m, l) => offered(l, l.plants(m[1]), (s) => s.state === code(m[2]))],
   [new RegExp(`^(${P}) is (${P})$`), (m, l) => { const [a, b] = [l.plants(m[1])[0], l.plants(m[2])[0]]; return !!a && !!b && onePlant(a, b); }],
   [new RegExp(`^(${P}) (?:is checked as|counts as|gets the same answer as|is the same plant as) (${P})$`), (m, l) => { const [x, y] = [l.plants(m[1])[0], l.plants(m[2])[0]]; return !!x && !!y && onePlant(x, y) && answersFor(l, [x], "").length > 0; }],
-  [/^(?:that|it)(?:'s| is| list is| list gives|'s only| is only) (?:only |just )?advice, not (?:a )?law$|^that list is an advice list$/, (_, l) => allFlagged(l, ["ADV"])],
-  [new RegExp(`^(${S})'s ${LIST} list is (?:only )?advice, not a law$`), (m, l) => { const f = l.ctx.verdicts.filter((v) => isFlagged(v) && v.state === code(m[1])); return f.length > 0 && f.every((v) => v.rung === "ADV" && ownList(v) && callsIt(v, m[2])); }],
+  [/^(?:that|it)(?:'s| is| list is| list gives|'s only| is only) (?:only |just )?advice, not (?:a )?law$|^that list is an advice list$/, (_, l) => allFlagged(l, ["ADV"]) && !l.ctx.verdicts.some(ruleMayApply)],
+  [/^a state rule may apply(?: there| too)?$/, (_, l) => { const vs = l.line.before.length ? l.ctx.verdicts.filter((v) => l.line.before.some((k) => k.includes(l.line.keyOf(v)))) : l.ctx.verdicts; return same(vs, (v) => isFlagged(v) && ruleMayApply(v)); }],
+  [new RegExp(`^(${S})'s ${LIST} list is (?:only )?advice, not a law$`), (m, l) => { const f = l.ctx.verdicts.filter((v) => isFlagged(v) && v.state === code(m[1])); return f.length > 0 && f.every((v) => onlyAdvice(v) && ownList(v) && callsIt(v, m[2])); }],
   [/^that(?:'s| is) a law list$|^that list is (?:a |the )?law$/, (_, l) => onLaw(l)],
   // The list is the law, or the ban is. "Please don't plant it, that's the law" is a rule nobody wrote down.
   [/^that(?:'s| is) (?:a |the )?law$/, (_, l) => { const said = l.lead || l.line.lead; return !/n't|\bnot\b|\bnone\b|\bneither\b|advice/.test(said) && /(?: list(?: (?:in|for) (?:¤..¤|[\w ]+))?| banned from sale(?: in (?:¤..¤|[\w ]+)| there)?)\.?$/.test(said) && onLaw(l); }],

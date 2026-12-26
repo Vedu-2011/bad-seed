@@ -2,7 +2,7 @@
 import type { NameCheck } from "@/lib/clean";
 import { looseplants } from "./rules";
 
-const QUOTED = /"([^"\n]{3,300})"|“([^”\n]{3,300})”/g;
+const QUOTED = /"([^"\n]{3,2000})"|“([^”\n]{3,2000})”/g;
 
 /** The message with each quoted title cut down to the plants in it. A quote with no plant in it stays as it is. */
 export function titleOnly(text: string, check: NameCheck): string {

@@ -14,7 +14,7 @@ import { swapNoteFor } from "@/lib/swap-notes";
 import { loadIndex } from "@/lib/data";
 import { isForeign, isSpanish, namedState, plantsIn, statesIn, typos } from "./read";
 import { baseOf, cap, chipOf, cousinsOf, gapsFor, kindsOf, habitOf, nativesIn, noteOf, oneKindOnly, plantsListedIn, isFlagged, nameCheck, picksFor, kindsListed, kindsNamed, rowOf, statesFor, swapPicks, verdictOf, verdictsOf, type NativeKind, type StateGroup } from "./facts";
-import { NO_PLAN, takeKeeps, type Plan } from "./plan";
+import { NO_PLAN, OUT_VERB, takeKeeps, VERB, type Plan } from "./plan";
 import { looseplants, misread } from "./rules";
 import { REMOVAL_LINE, siteInfo, TOPICS, type Topic } from "./info";
 import { canBeInNote, NOTE_KINDS, shortReport, writeNote, writeSighting, type NoteKind } from "./notes";
@@ -73,6 +73,10 @@ export interface Ctx {
   topics: Topic[];
   needState: boolean;
   drafted: boolean;
+  /** What I said earlier in this chat, so "add those three" can name them. */
+  heard: string;
+  /** Plants the AI named that nobody typed and I never showed. */
+  guesses: Set<string>;
   /** Who the draft is for, so the words can't promise another one. */
   draftKind: NoteKind | "report" | "";
   /** Every draft on screen and the plants in it. */
@@ -85,9 +89,9 @@ export interface Ctx {
   nudged: boolean;
 }
 
-export function newCtx(o: { state: string; allowed: Iterable<string>; said: string; last?: string; askedSeen?: boolean; earlier?: string[]; plan?: Plan; page: string; list: ListItem[]; listState?: string }): Ctx {
+export function newCtx(o: { state: string; allowed: Iterable<string>; said: string; heard?: string; last?: string; askedSeen?: boolean; earlier?: string[]; plan?: Plan; page: string; list: ListItem[]; listState?: string }): Ctx {
   return {
-    ...o, last: o.last ?? "", plan: o.plan ?? NO_PLAN, earlier: o.earlier ?? [], listState: o.listState ?? "", allowed: new Set([...o.allowed, ...(o.state ? [o.state] : [])]), listChanged: false, verdicts: [], groups: [], swaps: [], pairs: [], counts: new Set(),
+    ...o, heard: o.heard ?? "", guesses: new Set(), last: o.last ?? "", plan: o.plan ?? NO_PLAN, earlier: o.earlier ?? [], listState: o.listState ?? "", allowed: new Set([...o.allowed, ...(o.state ? [o.state] : [])]), listChanged: false, verdicts: [], groups: [], swaps: [], pairs: [], counts: new Set(),
     says: [], did: [], owe: [], had: o.list.flatMap((i) => [i.name, i.was ?? i.name]), blocks: [], shown: [], topics: [], needState: false, drafted: false, draftKind: "", drafts: [], readState: "", untranslated: [], nudged: false,
   };
 }
@@ -519,11 +523,20 @@ function typedIn(words: string, name: string): boolean {
   const most = n.length < 5 ? 0 : Math.max(1, Math.floor(n.length / 7));
   return n !== "" && all.some((_, i) => i + size <= all.length && lettersOff(all.slice(i, i + size).join(" "), n, most) <= most);
 }
+/** A question about plants, with nothing in it that asks for a change: "so english ivy is ok to plant right?" */
+const ASKS = /^\W*(?:(?:so|ok|okay|and|but|hey|hi|wait|well|um|hmm|please|also|then|now)\b\W*)*(?:is|are|isn't|aren't|was|were|can (?:i|we|you (?:plant|buy|grow|still))|could (?:i|we)|may (?:i|we)|am i|should (?:i|we)|which|what|why|when|who|how|do|does|did|will|would)\b|(?:\?|\b(?:right|correct|yeah|yes|huh))\W*$/i;
+const CHANGES = new RegExp(`\\b(?:${VERB}|${OUT_VERB}|swap\\w*|replac\\w*|fix\\w*|clean\\w*|add\\w*|put\\w*|keep\\w*|kept|undo|clear|empty|start|make|build|change|switch\\w*|take|took|get rid|leave|pull\\w*|dug|instead|natives?|without|except|else|back|trade|use|include|recheck|scratch|forget|don't want|do not want|want|need|list for|my list|the list|a list|planting|i'm|im|i've|i have|we have|we're|bought|ordered|picked|chose|garden|yard|plan|plans|lose|ditch|drop\\w*|remov\\w*|delet\\w*|only|just|rest|redo)\\b`, "i");
+export const onlyAsks = (message: string): boolean => { const m = message.replace(/[\u2018\u2019]/g, "'").trim(); return !m.includes("\n") && !isForeign(m) && ASKS.test(m) && !CHANGES.test(m); };
 /** Words that ask for an empty list. */
 const WIPES = /\b(?:clear|empty|start|new|fresh|blank|reset|wipe|delete|erase|scratch|replace|everything|all|only|just|forget|remove|instead|whole)\b/i;
 function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: string[]; swap: { from: string; to: string }[]; replace_listed: boolean; clear: boolean }): ToolResult {
   const state = pickState(ctx, input.state);
   if (!state) return askState(ctx);
+  // A question gets an answer. Their list stays as they left it.
+  if (ctx.list.length > 0 && !ctx.plan.list.length && (input.add.length || input.remove.length || input.swap.length || input.replace_listed || input.clear) && onlyAsks(ctx.last || lastLine(ctx))) {
+    const asked = looseplants(ctx.last || lastLine(ctx), nameCheck());
+    return checkPlants(ctx, { names: asked.length ? asked : ctx.list.map((i) => i.was ?? i.name), state });
+  }
   if (input.clear && ctx.list.length > 0 && !WIPES.test(lastLine(ctx)) && !isForeign(lastLine(ctx))) input = { ...input, clear: false };
   // They typed their plants again: that is the list now, and the old one is let go.
   const fresh = ctx.plan.list.length > 0 && !ctx.replanned;
@@ -891,15 +904,23 @@ function stateList(ctx: Ctx, input: { state: string; kind: string; count: number
   const most = Math.min(10, Math.max(1, Math.round(input.count) || 5));
   // The state's own lists first. A plant only the federal list names is not on "Oklahoma's list".
   const own = plantsListedIn(state, (v) => kind.test(v) && v.top?.state !== "US", most);
-  const vs = own.length ? own : plantsListedIn(state, kind.test, most);
   const place = stateName(state);
+  const count = /\bhow many\b/i.test(m) ? [`I don't have a full count for ${place}.`] : [];
+  // No line that bans selling, but there is a law list: show that one and say so. "I have no banned plants" would sound like anything goes.
+  const law = !own.length && input.kind === "banned" ? plantsListedIn(state, (v) => v.rung === "LAW" && v.top?.state !== "US", most) : [];
+  if (law.length) {
+    remember(ctx, law);
+    ctx.blocks.push({ kind: "verdicts", rows: law.map(rowOf) });
+    return reply(ctx, [...count, `Here ${law.length === 1 ? "is 1 plant" : `are ${law.length} plants`} on a law list in ${place}.`, `I don't have a line from ${place} that says which ones can't be sold, so open the source link on a card or ask the state.`], { plants: law.map((v) => ({ plant: plantOf(v), latin: v.name, answer: chipOf(v).words, list: v.top?.list_name })) });
+  }
+  const vs = own.length ? own : plantsListedIn(state, kind.test, most);
   if (vs.length === 0) {
     ctx.blocks.push({ kind: "links", links: siteInfo("states_and_lists", state).links });
     return reply(ctx, [`I don't have any plants ${kind.words(place)}.`, "That can mean the state has none, or that I don't have its list."], { plants: [] });
   }
   remember(ctx, vs);
   ctx.blocks.push({ kind: "verdicts", rows: vs.map(rowOf) });
-  return reply(ctx, [`Here ${vs.length === 1 ? "is 1 plant" : `are ${vs.length} plants`} ${own.length ? kind.words(place) : "on the federal weed list, which covers every state"}.`, "I put the ones the most states list first.", "Each card has the Latin name and the source."], { plants: vs.map((v) => ({ plant: plantOf(v), latin: v.name, answer: chipOf(v).words, list: v.top?.list_name })) });
+  return reply(ctx, [...count, `Here ${vs.length === 1 ? "is 1 plant" : `are ${vs.length} plants`} ${own.length ? kind.words(place) : "on the federal weed list, which covers every state"}.`, "I put the ones the most states list first.", "Each card has the Latin name and the source."], { plants: vs.map((v) => ({ plant: plantOf(v), latin: v.name, answer: chipOf(v).words, list: v.top?.list_name })) });
 }
 
 /** states_for only needs the plant's name read, which is the same in every state. */
@@ -1219,11 +1240,42 @@ function nameFrom(ctx: Ctx, name: string): string {
   }
   return "";
 }
+const seenIn = (ctx: Ctx): string => ` ${[ctx.last, ctx.said, ctx.page, ...ctx.list.flatMap((i) => [i.name, i.was ?? ""]), ctx.heard, ...ctx.shown].map(stems).join(" ")} `;
+/** Lookups in the order the person named the plants, so the cards come in their order and not in one the AI picked. Steps that change something stay as they are. */
+export function inOrder<C extends { name: string; input: unknown }>(ctx: Ctx, calls: C[]): C[] {
+  if (calls.length < 2 || !calls.every((c) => ["check_plants", "states_for", "swaps"].includes(c.name))) return calls;
+  const seen = seenIn(ctx);
+  const key = (c: C) => {
+    const name = stems(JSON.stringify(Object.values((c.input ?? {}) as Record<string, unknown>).flat().find((x) => typeof x === "string" && !STATE_NAMES[x]) ?? "")), at = seen.indexOf(` ${name} `);
+    return { at: at < 0 ? Infinity : at, name };
+  };
+  return calls.map((c) => ({ c, k: key(c) })).sort((a, b) => (a.k.at === b.k.at ? a.k.name.localeCompare(b.k.name) : a.k.at - b.k.at)).map((x) => x.c);
+}
+/** Plants nobody typed that one answer may name: a Latin name for "ivy", or a typo spelled right. */
+const GUESSES = 3;
+/**
+ * The names from the AI, in the order the person typed them. The ones nobody typed go last, by the alphabet, and only a few of them,
+ * or as many as the lines I can't read ("lavanda, hiedra"). So a run of real plants can't be put in an order that spells something.
+ */
+function namesFrom(ctx: Ctx, all: string[]): string[] {
+  const seen = seenIn(ctx);
+  const typed: { name: string; at: number }[] = [], guessed: string[] = [];
+  for (const name of all.map((n) => nameFrom(ctx, n)).filter((n) => n.trim())) {
+    const at = seen.indexOf(` ${stems(name)} `);
+    if (at >= 0 && stems(name)) typed.push({ name, at }); else guessed.push(name);
+  }
+  typed.sort((a, b) => a.at - b.at);
+  const parts = (ctx.last || lastLine(ctx)).split(/[,;\n]|\s(?:and|or|y|et|und|e|o)\s/).filter((p) => p.trim()).slice(0, LIMITS.listLines);
+  const unread = parts.filter((p) => !typed.some((t) => ` ${stems(p)} `.includes(` ${stems(t.name)} `))).length;
+  const most = Math.max(GUESSES, unread);
+  const fits = [...new Set(guessed)].sort((a, b) => normalizeKey(a).localeCompare(normalizeKey(b))).filter((n) => ctx.guesses.has(normalizeKey(n)) || (ctx.guesses.size < most && !!ctx.guesses.add(normalizeKey(n))));
+  return [...typed.map((t) => t.name), ...fits];
+}
 /** Runs one tool. The input came from the AI, so every field is read as if a stranger typed it. */
 export function runTool(ctx: Ctx, name: string, raw: unknown): ToolResult {
   const i = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
-  const plant = (x: unknown) => nameFrom(ctx, str(x));
-  const plants = (x: unknown) => texts(x).map((n) => nameFrom(ctx, n)).filter((n) => n.trim());
+  const plant = (x: unknown) => namesFrom(ctx, [str(x)])[0] ?? "";
+  const plants = (x: unknown) => namesFrom(ctx, texts(x));
   switch (name) {
     case "check_plants": return checkPlants(ctx, { names: plants(i.names), state: str(i.state) });
     case "update_list": return updateList(ctx, {

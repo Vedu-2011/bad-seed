@@ -27,7 +27,7 @@ const CODE_OF = new Map(NAMES);
 const WORDY = new Set("AL CO DE HI ID IN LA MA ME MI MO MS MT OH OK OR PA".split(" "));
 
 /** "Washington Street Nursery" is a street, and "my neighbor georgia" is a person. */
-const NOT_THE_STATE = new RegExp(`baja california|(?<![\\p{L}\\p{N}])(?:${Object.values(STATE_NAMES).join("|")}) (?:st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|ln|lane|way|hwy|highway|parkway|pkwy|plaza|square)(?![\\p{L}\\p{N}])|(?<=(?<!\\p{L})(?:neighbou?r|friend|aunt|auntie|sister|cousin|wife|daughter|mom|grandma|miss|mrs\\.?|ms\\.?|named|called) )(?:georgia|virginia)(?!\\p{L})`, "giu");
+const NOT_THE_STATE = new RegExp(`baja california|(?<![\\p{L}\\p{N}])(?:${Object.values(STATE_NAMES).join("|")}) (?:st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|ln|lane|way|hwy|highway|parkway|pkwy|plaza|square)(?![\\p{L}\\p{N}])|(?<=(?<!\\p{L})(?:ships?|shipped|shipping|sent|sourced) from (?:our |an? |the |their )?)(?:${Object.values(STATE_NAMES).join("|")})(?!\\p{L})|(?<=(?<!\\p{L})(?:from|our|by) (?:an? |the |our |this )?)(?:${Object.values(STATE_NAMES).join("|")})(?= (?:nurser|grower|farm|seller|greenhouse|warehouse))|(?<=(?<!\\p{L})(?:neighbou?r|friend|aunt|auntie|sister|cousin|wife|daughter|mom|grandma|miss|mrs\\.?|ms\\.?|named|called) )(?:georgia|virginia)(?!\\p{L})`, "giu");
 
 /** Every state a message names, in order. A plant name that holds a state ("Oregon grape", "Virginia creeper") doesn't count. */
 export function statesIn(text: string, check?: NameCheck): string[] {

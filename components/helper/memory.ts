@@ -1,4 +1,5 @@
 /** What the chat remembers in this browser tab, and the message it sends. sessionStorage only: closing the tab wipes it. */
+import { STATE_NAMES } from "@/lib/states";
 import { LIMITS, type Block, type HelpReply, type HelpRequest, type ListItem, type Pick, type Turn, type Undo } from "@/lib/helper/types";
 
 export interface Item { id: number; role: "you" | "me"; text: string; blocks?: Block[]; memo?: string; notice?: string }
@@ -28,7 +29,7 @@ export function arrive(m: Memory, page: string): Memory {
   if (m.at === page) return m; // the same page again (a reload): what was changed here since then stays
   const given = m.items.some((i) => i.blocks?.some((b) => b.kind === "list" && b.href === page));
   const state = (new URLSearchParams(page.slice(8)).get("state") ?? "").toUpperCase();
-  return given ? { ...m, at: page } : { ...m, at: page, list: [], listState: "", undo: undefined, state: /^[A-Z]{2}$/.test(state) ? state : m.state };
+  return given ? { ...m, at: page } : { ...m, at: page, list: [], listState: "", undo: undefined, state: Object.hasOwn(STATE_NAMES, state) ? state : m.state };
 }
 
 const bytes = (v: unknown): number => new TextEncoder().encode(JSON.stringify(v)).length;
