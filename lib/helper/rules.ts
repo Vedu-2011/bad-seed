@@ -12,7 +12,7 @@ import type { Turn } from "./types";
 
 const TOPIC_WORDS: [RegExp, Topic][] = [
   [/\b(?:in|to|from|for|about|across|if i(?:'m| am| live) in|what about) (?:the )?(?:guam|puerto rico|(?:u\.?s\.? )?virgin islands|american samoa|northern mariana(?: islands)?|saipan|uk|u\.k\.|united kingdom|england|scotland|wales|ireland|london|europe|france|germany|spain|italy|netherlands|australia|new zealand|india|china|japan|philippines|south africa|brazil|mexico|canada|toronto|vancouver(?!,? wa)|baja california|british columbia|quebec|alberta|manitoba|saskatchewan|nova scotia|ontario(?!,? (?:ca|cal|calif|california)\b))\b/, "states_and_lists"],
-  [/\b(?:phone|email|number|address|contact)\b.*\b(?:plant|weed|agriculture|state)\b.{0,12}\b(?:office|board|department|agency)\b/, "state_office"],
+  [/\b(?:phone|email|number|address|contact)\b.*\b(?:plant|weed|agriculture|state)\b.{0,12}\b(?:office|board|department|agency)\b|\b(?:phone|email|number|address|contact)\b.*\b(?:office|board|department|dept|agency) of (?:\w+ and )?(?:agriculture|ag|farming|natural resources)\b/, "state_office"],
   [/\bip address\b/, "privacy"],
   [/\bpoison|\btoxic|\bedible\b|\bcan (?:i|you|we) eat|\bsafe (?:for|around|to eat)|\bate\b|\brash\b|\b(?:chew|swallow|lick|nibbl)(?:e?d|s|ing)?\b/, "poison"],
   [/\b(?:kill|get rid of|getting rid|herbicide|roundup|glyphosate|weed ?killer|dig (?:it|them|up|out)|eradicat)/, "removal"],

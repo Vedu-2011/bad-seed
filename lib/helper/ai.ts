@@ -19,9 +19,11 @@ export class AiOff extends Error { constructor(readonly code: Code) { super(code
 
 /** The API adds its own words around tools. This is well over what it adds. */
 const HIDDEN_TOKENS = 3_000;
+/** One odd character can be spelled out into many plain ones before it is counted, so the longer of the two spellings is the one I hold money for. */
+const mostBytes = (s: string): number => Math.max(Buffer.byteLength(s), Buffer.byteLength(s.normalize("NFKC")));
 /** A token is at least one byte, so the byte count is never too low. */
 export const worstCost = (p: Params, model: Model): number =>
-  Math.ceil((Buffer.byteLength(JSON.stringify(p)) + HIDDEN_TOKENS) * MODELS[model].write + p.max_tokens * MODELS[model].output);
+  Math.ceil((mostBytes(JSON.stringify(p)) + HIDDEN_TOKENS) * MODELS[model].write + p.max_tokens * MODELS[model].output);
 export function realCost(u: Anthropic.Usage, model: Model): number {
   const m = MODELS[model];
   return Math.ceil(u.input_tokens * m.input + (u.cache_creation_input_tokens ?? 0) * m.write + (u.cache_read_input_tokens ?? 0) * m.read + u.output_tokens * m.output);

@@ -11,7 +11,7 @@ import { siteInfo } from "./info";
 import { notOut } from "./plan";
 import { isForeign, looseStates, onlyAState, statesIn, whereTo } from "./read";
 import { lastPlants, looseplants, nativeKind, onList, readerIn } from "./rules";
-import { nextStep, NO_STATE, NOT_FOUND_LINE, plantOf, quoted, runTool, sentenceFor, WANTS_SWAP, type Ctx } from "./tools";
+import { nextStep, NO_STATE, NOT_FOUND_LINE, plantOf, quoted, runTool, safeName, said as sayable, sentenceFor, WANTS_SWAP, type Ctx } from "./tools";
 import type { Page } from "./answer";
 import type { ListItem, Turn, Undo } from "./types";
 
@@ -67,7 +67,9 @@ function show(ctx: Ctx, first: string[], names: string[]): void {
   ctx.lead = { says: [...first, ...few.map(sentenceFor)], told: few.map(plantOf), about: names };
   update(ctx);
 }
-const names = (all: string[]) => (all.length < 2 ? all.join("") : `${all.slice(0, -1).join(", ")} and ${all.at(-1)}`);
+const capped = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** Names in a sentence. A list can come from a shared link, so each one goes through the same filter as everywhere else. */
+const names = (raw: string[]) => { const all = sayable(raw); return all.length < 2 ? all.join("") : `${all.slice(0, -1).join(", ")} and ${all.at(-1)}`; };
 
 function undo(ctx: Ctx, was: Undo | undefined): void {
   if (!was) return void ctx.says.push(ctx.list.length ? "I don't have an earlier version of this list to go back to." : "There's nothing to undo yet.", ctx.list.length ? "Tell me which plant to put back or take out." : "Tell me your state and what you want to plant.");
@@ -104,7 +106,7 @@ function putBack(ctx: Ctx, words: string, was: Undo | undefined, keeping: boolea
     (seen ? back : fresh).push(old);
   }
   ctx.list = items.filter((i, n) => items.findIndex((o) => !!o.out === !!i.out && normalizeKey(o.name) === normalizeKey(i.name)) === n);
-  const say = [...(back.length ? [`I put ${names(back)} back on your list.`] : []), ...(fresh.length ? [`I added ${names(fresh)} to your list.`] : []), ...(still.length ? [`${names(still.map((n) => n.charAt(0).toUpperCase() + n.slice(1)))} ${still.length === 1 ? "is" : "are"} still on your list.`] : [])];
+  const say = [...(back.length ? [`I put ${names(back)} back on your list.`] : []), ...(fresh.length ? [`I added ${names(fresh)} to your list.`] : []), ...(still.length ? [`${capped(names(still))} ${still.length === 1 ? "is" : "are"} still on your list.`] : [])];
   show(ctx, say, [...back, ...fresh, ...still]);
   return true;
 }
@@ -189,8 +191,10 @@ function leaveList(ctx: Ctx, m: string, plants: string[]): boolean {
   if (!spot && !hauled) return false;
   if (spot) ctx.says.push("I only track which plants you want, not where they go.");
   const on = ctx.list.filter((i) => !i.out).some((i) => mine.some((p) => fit(i.name, p, stateFor(ctx)) > 0));
-  if (!on) { ctx.says.push(`I left your list as it is. ${names(mine).charAt(0).toUpperCase()}${names(mine).slice(1)} ${mine.length === 1 ? "is" : "are"} already off it.`); return true; }
-  ctx.says.push("I left your list as it is.", `If you want ${names(mine)} off it, say “take out ${names(mine)}”.`);
+  if (!on) { ctx.says.push(`I left your list as it is. ${capped(names(mine))} ${mine.length === 1 ? "is" : "are"} already off it.`); return true; }
+  ctx.says.push("I left your list as it is.");
+  if (!mine.every(safeName)) return true;
+  ctx.says.push(`If you want ${names(mine)} off it, say “take out ${names(mine)}”.`);
   nextStep(ctx, [{ label: `Take out ${names(mine)}`, send: `Take out ${names(mine)}` }]);
   return true;
 }
@@ -204,7 +208,7 @@ function staysPut(ctx: Ctx, message: string, plants: string[]): boolean {
   // "Don't take out the ivy", after I swapped it: they want the ivy itself.
   if (!n.asks && putBack(ctx, mine.join(", "), undefined, true)) return true;
   runTool(ctx, "check_plants", { names: plants, state: ctx.state });
-  ctx.says.unshift(on ? "I left your list as it is." : `I left your list as it is. ${names(mine).charAt(0).toUpperCase()}${names(mine).slice(1)} ${mine.length === 1 ? "is" : "are"} already off it.`);
+  ctx.says.unshift(on ? "I left your list as it is." : `I left your list as it is. ${capped(names(mine))} ${mine.length === 1 ? "is" : "are"} already off it.`);
   return true;
 }
 
