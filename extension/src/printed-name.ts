@@ -17,6 +17,10 @@ const LATIN = /^[A-Z][a-z-]+ (?:[x×] ?)?[A-Za-z-]{3,}/;
 const LABEL = /(?:^[^\p{L}\p{N}]*|[|•·;,]\s*|[.!?]\s+)(?:(?:(?:plant|full)[ /&-]+)?(?:botanical|botanic|scientific|latin|binomial)(?:\s*(?:[/&-]|or|and)?\s*(?:botanical|botanic|scientific|latin|binomial))* names?(?:\s*\([^)]{0,20}\)|\s*\?)?|botanical|botanic|scientific|latin)\s*(?::|\s[-–—]\s)\s*(.*)$/iu;
 /** "Species: Acer rubrum". It counts only when a plant follows. */
 const SPECIES = /(?:^[^\p{L}\p{N}]*|[|•·;,]\s*)(?:plant )?species(?: names?)?\s*(?::|\s[-–—]\s)\s*(.*)$/iu;
+/** A label in one word or two that fills its line ("Species", "Botanical / Common"). It counts only when a Latin name follows, and only to say "Can't tell". */
+const SHORT_LABEL = /^[^\p{L}\p{N}]*(?:plant |the )?(?:genus(?:,? (?:and|&) |\s*[/&+]\s*))?(?:species|botanical|botanic|scientific|latin|binomial|tax(?:on|onomy))(?:\s*[/|&]\s*[\p{L} ]{3,24})?(?: names?)?[\s:?]*$/iu;
+/** "Genus" and "Species" in rows of their own. */
+const GENUS_ROW = /^genus\s*:?\s*([A-Za-z-]{3,})?$/i, SPECIES_ROW = /^species\s*:?\s*([a-z-]{3,})?$/i;
 /** A label with no colon and its value in one line ("Botanical Name Acer rubrum"). It counts only when a plant follows. */
 const LABEL_NO_COLON = /^[^\p{L}\p{N}]*(?:botanical|botanic|scientific|latin) names?\s+([A-Za-z][a-z-]+ .*)$/iu;
 const LABEL_LATER = /^[A-Z][\w ]{0,24}:[^.]*\s(?:Botanical|Scientific|Latin) [Nn]ame\s*:\s*(.*)$/;
@@ -223,7 +227,7 @@ function linesAfterTitle(root: PageNode, heading: PageNode | null, index: NameIn
   let started = !heading, otherLevel = 0, broken = false, line = blank();
   const end = () => {
     const text = squash(line.text);
-    if (text && !started) { if (BARE_LABEL.test(text) || LABEL.test(text) || LABEL_NO_COLON.test(text) || BARE_LABEL.test(lines.at(-1)?.text ?? "") || (!line.linked && LOOSE_LABEL.test(text) && LATIN_IN.test(text)) || (!line.linked && text.length <= MAX_VALUE && namedPlant(unbracket(text), index))) lines.push({ ...line, text: text.slice(0, MAX_LINE), before: true }); }
+    if (text && !started) { if (BARE_LABEL.test(text) || LABEL.test(text) || LABEL_NO_COLON.test(text) || BARE_LABEL.test(lines.at(-1)?.text ?? "") || (!line.linked && LOOSE_LABEL.test(text) && LATIN_IN.test(text)) || (!line.linked && text.length <= MAX_VALUE && (namedPlant(unbracket(text), index) || (text.length < SHORT_LINE && latinAnywhere(text, index).length)))) lines.push({ ...line, text: text.slice(0, MAX_LINE), before: true }); }
     else if (text) {
       if (OTHER_LINE.test(text) && text.length < SHORT_LINE && !otherLevel) otherLevel = 2;
       lines.push({ ...line, text: text.slice(0, MAX_LINE), other: line.other || otherLevel > 0, broken });
@@ -274,13 +278,13 @@ function linesAfterTitle(root: PageNode, heading: PageNode | null, index: NameIn
         const text = c.textContent ?? "";
         for (const [k, piece] of (keepsLines(n, text) ? text.split(/\r?\n/) : [text]).entries()) {
           if (k) end();
-          if (piece.trim()) line = { before: !started, text: `${line.text} ${piece}`, other: line.other || other, guess: line.guess && !sure, named: line.named || named, linked: line.linked || linked, level: line.level || inHeading, at: n, apart: line.apart || apart, broken: false };
+          if (piece.trim()) line = { before: !started, text: `${line.text}${/(?:^|\s)[A-Z]$/.test(line.text) && /^[a-z]/.test(piece) ? "" : " "}${piece}`, other: line.other || other, guess: line.guess && !sure, named: line.named || named, linked: line.linked || linked, level: line.level || inHeading, at: n, apart: line.apart || apart, broken: false };
         }
         continue;
       }
       if (c.nodeType !== 1 || SKIP.has(tag) || depth > MAX_DEPTH) continue;
       const title = holdsTitle.has(c);
-      const isHidden = !inTab && hidden(c), closed = isHidden && !opens(c) && (TOGGLES.test(words(c)) || closedPanels.has(attr(c, "id")));
+      const isHidden = !inTab && hidden(c), closed = isHidden && !opens(c) && (TOGGLES.test(words(c)) || closedPanels.has(attr(c, "id")) || (started && LABEL_WORD.test(c.textContent ?? "")));
       const tab = inTab || closed || opens(c);
       if (!title && !tab && isHidden) continue;
       if (c === heading) { end(); started = true; otherLevel = 0; continue; } // the title itself is read elsewhere
@@ -350,12 +354,16 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
   };
   /** The Latin names in what a label says: the value itself, or the one in it: "Norway Maple (Acer platanoides)". */
   const latinIn = (said: string): string | undefined => [said, ...(said.match(LATIN_ALL) ?? [])].map((t) => unbracket(t.trim())).find((t) => namedPlant(t, index)) ?? unknownLatin(unbracket(said.trim()), index) ?? undefined;
+  /** Every Latin name in a line that isn't about another plant. */
+  const mentions = (i: number): void => { const { text } = lines[i]; for (const { name, from } of latinAnywhere(text, index)) if (!NOT_THIS.test(text) && !BESIDE.test(text.slice(0, from))) take(name, { ...lines[i], apart: true }); };
   /** A labelled name in a place that may not be about this plant. It can only make the answer "Can't tell". */
   const doubtful = (i: number): void => {
+    if (i - start < NEAR_TITLE && !lines[i].linked && !lines[i].before) mentions(i);
     const { text } = lines[i], said = BARE_LABEL.test(text) ? lines[i + 1]?.text : (LABEL.exec(text) ?? SPECIES.exec(text) ?? LABEL_NO_COLON.exec(text) ?? (NAMING.test(text) ? LOOSE_LABEL.exec(text) : null))?.[1], name = said && latinIn(said);
     if (name) take(name, { ...lines[i], apart: true });
   };
   const start = lines.findIndex((l) => !l.before), unsure: number[] = [];
+  let genus = "";
   for (const [i, line] of lines.entries()) {
     const { text, other, named, linked, level, before } = line;
     if (line.broken) stop(1);
@@ -365,7 +373,13 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
     if (found.length >= MAX_NAMES && plants.size > 1) break; // "several plants" already
     if (own && i - since > OWN_LINES) stop(2);
     const bare = BARE_LABEL.test(text), plain = LABEL_NO_COLON.exec(text), follows = plain && namedPlant(plain[1], index) ? plain : null, kind = SPECIES.exec(text), species = kind && namedPlant(kind[1], index) ? kind : null, label = bare ? null : LABEL.exec(text) ?? LABEL_LATER.exec(text) ?? follows ?? species, said = bare ? "" : label?.[1];
+    const nextText = lines[i + 1]?.other === false ? lines[i + 1].text : "", row = GENUS_ROW.exec(text), kindRow = SPECIES_ROW.exec(text);
+    if (row) genus = row[1] ?? /^[A-Za-z-]{3,}$/.exec(nextText)?.[0] ?? "";
+    if (kindRow && genus) { const name = startsWith(latinCase(`${genus} ${(kindRow[1] ?? nextText).toLowerCase()}`, index), index); if (name) take(name, { ...line, apart: true }); }
+    if (!bare && SHORT_LABEL.test(text)) for (const { name } of latinAnywhere(nextText, index)) take(name, { ...lines[i + 1], apart: true });
     if (bare || said !== undefined) {
+      const whole = said || nextText.replace(/^:\s*/, "");
+      if (!latin(whole)) for (const { name } of latinAnywhere(whole, index).slice(0, 1)) take(name, { ...line, apart: true });
       if (said) take(said, line, text.slice(0, text.length - said.length).replace(LABEL_WORDS, "").trim());
       else if (lines[i + 1] && !lines[i + 1].other) {
         value = i + 1;
@@ -385,12 +399,11 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
     if (value2) { take(value2, { ...line, apart: true }); continue; }
     if (!linked && text.length <= MAX_VALUE) {
       const name = latinCase(unbracket(text), index), near = before || named || i - start < NEAR_TITLE;
-      if (namedPlant(name, index) && (near || name.length === unbracket(text).length)) { take(name, near ? line : { ...line, apart: true }); if (near) continue; }
+      if (LATIN.test(name) && namedPlant(name, index) && (near || name.length === unbracket(text).length)) { take(name, near ? line : { ...line, apart: true }); if (near) continue; }
       // "Acer platanoides - Norway Maple" right under the title.
       else if (near) for (const part of text.split(/\s[-–—|]\s|[()]/).slice(0, 4)) if (LATIN.test(part.trim()) && namedPlant(part.trim(), index)) take(part.trim(), { ...line, apart: true });
     }
-    const lead = !before && (named || (title ?? smaller ? i - start < NEAR_TITLE : false)) ? startsWith(unbracket(text), index) : null;
-    if (lead) take(lead, { ...line, apart: true });
+    if (named || (!linked && text.length < SHORT_LINE) || ((title ?? smaller) && !before && i - start < NEAR_TITLE)) mentions(i);
     if (before) continue;
     if (level) {
       const title = text.replace(/[:\s]+$/, "");
@@ -426,6 +439,13 @@ function unknownLatin(text: string, index: NameIndex): string | null {
 const LATIN_START = /^[A-Z][a-z-]+ (?:[x×] ?)?[a-z-]{3,}(?: (?:var|subsp|ssp)\.? [a-z-]+)?/;
 /** The Latin name a line starts with, whatever stands after it: "Celastrus orbiculatus Thunb." */
 const startsWith = (text: string, index: NameIndex): string | null => { const name = LATIN_START.exec(text)?.[0]; return !name ? unknownLatin(text, index) : namedPlant(name, index) ? name : unknownLatin(name, index) ?? unknownLatin(name.split(" ").slice(0, /^\S+ [x×] /.test(name) ? 3 : 2).join(" "), index); };
+/** The Latin names in a text, wherever they stand and however they are written, and where each one starts. */
+function latinAnywhere(text: string, index: NameIndex): { name: string; from: number }[] {
+  return [...text.matchAll(/(?<![\p{L}-])[A-Za-z][a-z-]{2,}(?= )|(?<![\p{L}-])[A-Z][A-Z-]{2,}(?= )/gu)].flatMap((m) => {
+    const name = index.species.has(m[0].toLowerCase()) ? startsWith(latinCase(text.slice(m.index), index), index) : null;
+    return name ? [{ name, from: m.index }] : [];
+  });
+}
 const LATIN_ALL = /[A-Z][a-z-]+ (?:[x×] ?)?[a-z-]{3,}(?: (?:var|subsp|ssp)\.? [a-z-]+)?/g, LATIN_IN = new RegExp(LATIN_ALL.source), NAMING = /botanic|scientific|latin|binomial|taxonomic|species|\b(?:bot|sci)\.? name/i;
 const MAX_COLUMNS = 8, MAX_NAME_WORDS = 4;
 /** Every plant a line names with a whole name of two words or more, longest names first. Each entry holds the plants that one name can mean. */

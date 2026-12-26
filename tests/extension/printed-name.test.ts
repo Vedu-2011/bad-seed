@@ -399,6 +399,32 @@ describe("shop pages laid out in other ways", () => {
     ["a part named for it", `<p class="botanical-name">Buddleja globosa</p>`], ["a line of its own", "<p><em>Buddleja globosa</em></p>"], ["Species:", "<p>Species: Buddleja globosa</p>"],
     ["a label with no colon", "<p>Botanical Name Buddleja globosa</p>"], ["capitals", "<p>BUDDLEJA GLOBOSA</p>"],
   ])("a name my data doesn't have, in %s, makes it \"Can't tell\"", (_what, part) => expect(clash(shop("Butterfly Bush", part))).toBeDefined());
+  it.each<[string, (n: string) => string]>([
+    ["a closed tab with a class of its own", (n) => `<button>Plant facts</button><div class="tabcontent" style="display:none">${label(n)}</div>`],
+    ["a closed box with no class", (n) => `<button aria-expanded="false">Plant facts</button><div style="display:none">${label(n)}</div>`],
+    ["a label with a long text after the name", (n) => `<p>Botanical Name: ${n}, ${"a strong plant with round leaves that grows fast ".repeat(4)}</p>`],
+    ["a label with quotes around the name", (n) => `<p>Botanical Name: \u201c${n}\u201d</p>`],
+    ["a label with stars around the name", (n) => `<p>Botanical Name: *${n}*</p>`],
+    ["a label with the family first", (n) => `<p>Botanical Name: Plantaceae - ${n}</p>`],
+    ["the line under the title, after the pot size", (n) => `<p>3 gallon pot \u00b7 ${n}</p>`],
+    ["the line under the title, after a comma", (n) => `<p>Woody plant, ${n}</p>`],
+    ["the line under the title, in italics", (n) => `<p>Shade tree <em>${n}</em></p>`],
+    ["the line under the title, in a part named for it", (n) => `<p>3 gallon <span class="botanical-name">${n}</span></p>`],
+    ["a short line further down", (n) => `<p>$20.00</p><p>One.</p><p>Two.</p><p>Three.</p><p>Shade tree, ${n}</p>`],
+    ["a table row called Species, as a link", (n) => `<p>$20.00</p><p>One.</p><p>Two.</p><p>Three.</p><dl><dt>Species</dt><dd><a href="/collections/x">${n}</a></dd></dl>`],
+    ["a table row called Botanical / Common", (n) => `<dl><dt>Botanical / Common</dt><dd>${n} / a plant</dd></dl>`],
+    ["a table row called Taxon, with the author", (n) => `<table><tr><td>Taxon</td><td>${n} L.</td></tr></table>`],
+    ["rows for the genus and the species", (n) => `<dl><dt>Genus</dt><dd>${n.split(" ")[0]}</dd><dt>Species</dt><dd>${n.split(" ")[1]}</dd></dl>`],
+    ["the same box as links to other sizes", (n) => `<div><i>${n}</i><p>Pick a size</p><a href="/products/a-1-gal">1 gal</a> <a href="/products/a-3-gal">3 gal</a></div>`],
+    ["a name with its first letter in a tag of its own", (n) => `<p>Botanical Name: <b>${n[0]}</b>${n.slice(1)}</p>`],
+  ])("%s: another plant's name makes it \"Can't tell\", and the right one changes nothing", (_what, part) => {
+    expect(clash(shop("Red Maple", part("Acer platanoides")))).toBeDefined();
+    expect(clash(shop("Red Maple", part("Acer rubrum")))).toBeUndefined();
+  });
+  it("a name over the title counts too", () => {
+    const over = (n: string) => clash(`<html><body><main><p>Shade trees \u00b7 ${n}</p><h1>Red Maple</h1><p>$20.00</p></main></body></html>`);
+    expect([over("Acer platanoides") !== undefined, over("Acer rubrum")]).toEqual([true, undefined]);
+  });
   it("a cross my data doesn't have isn't one of its parents", () => {
     expect(clash(shop("Japanese Barberry", "<p>Species: Berberis x media</p>"))).toBeDefined();
     expect(clash(shop("Purple Fountain Grass", `<p class="botanical-name">Pennisetum x advena</p>`))).toBeDefined();

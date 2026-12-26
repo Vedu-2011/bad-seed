@@ -25,7 +25,7 @@ describe("a wrong plant from the AI", () => {
     "the first word of %s can be part of another plant's name, so it isn't %s", (title, name) => expect(why(title, name)).not.toBe("read"));
   test.each(["Eastern redbud 1 gal, holly 1 gal", "1 x Eastern redbud, 2 x holly", "Eastern redbud / holly", "holly; Eastern redbud", "Eastern redbud (holly)"])(
     "%s sells two plants", (title) => expect(why(title, "Cercis canadensis", "Eastern redbud")).toBe("two_plants"));
-  test.each([["Eastern redbud, 1 gal", "Cercis canadensis"], ["Eastern redbud, 3 pack, live plants", "Cercis canadensis"], ["Zorb vine Cucurbita maxima", "Cucurbita maxima"]])(
+  test.each([["Eastern redbud, 1 gal", "Cercis canadensis"], ["Eastern redbud, 3 pack, live plants", "Cercis canadensis"], ["Winter squash Cucurbita maxima", "Cucurbita maxima"]])(
     "%s is still one plant", (title, name) => expect(why(title, name)).toBe("read"));
 });
 
@@ -171,5 +171,13 @@ Japanese Knotweed Capsules|Polygonum cuspidatum`.split("\n").map((l) => l.split(
     expect(why(title, name)).not.toBe("read");
     expect(items(new Map([[0, plant.usda_symbol]]))).toEqual(items());
   });
-  test("a trade name is still fine where a plant is sold", () => expect(why("Eastern Redbud Zorblet 3 gal", "Cercis canadensis")).toBe("read"));
+  test("a trade name counts only in quotes, because without them it may be another plant or a thing", () => {
+    expect([why("Eastern Redbud 'Zorblet' 3 gal", "Cercis canadensis"), why("Eastern Redbud Zorblet 3 gal", "Cercis canadensis")]).toEqual(["read", "words_left_over"]);
+  });
+  test.each([["Eastern Redbud Kudzoo 3 gal", "Cercis canadensis"], ["Bigger than Eastern Redbud 3 gal", "Cercis canadensis"], ["Zorblet Zapper for Eastern Redbud, 3 gal", "Cercis canadensis"], ["Eastern Redbud Tree Zorbswing", "Cercis canadensis"], ["Chanticleer and Cercis canadensis trees", "Cercis canadensis"]])(
+    "%s has a word I can't explain", (title, name) => expect(why(title, name)).not.toBe("read"));
+  test("a word for how a plant grows has to fit the plant", () => {
+    expect([why("Eastern Redbud Tree 3 gal", "Cercis canadensis"), why("Hedera helix vine 3 gal", "Hedera helix")]).toEqual(["read", "read"]);
+    expect([why("Sweet Pea Bush 3 gal", "Lathyrus odoratus"), why("Eastern Redbud Vine 3 gal", "Cercis canadensis")]).not.toContain("read");
+  });
 });

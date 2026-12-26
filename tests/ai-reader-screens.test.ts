@@ -21,7 +21,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/result", useRouter: () 
 afterEach(() => vi.unstubAllEnvs());
 
 const index = loadIndex(), check = nameCheckFor(index);
-const ODD = "Zorbly Heddera Helix Blorp", ivy = index.bySymbol.get("HEHE")!;
+const ODD = "Heddera Helix 'Zorbly Blorp'", ivy = index.bySymbol.get("HEHE")!;
 const words = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ");
 const result = async (query: Record<string, string>) => renderToStaticMarkup(await ResultPage({ searchParams: Promise.resolve(query) }));
 
@@ -74,7 +74,7 @@ describe("what the page says after the AI was asked", () => {
 describe("a line the AI read", () => {
   const by = (reads: Map<number, string>, list = `${ODD}\nEnglish ivy`) => checkList(list, "OR", check, reads);
   test("gets the same verdict as the plant's own name", () => {
-    const [item] = by(new Map([[0, "HEHE"]])).items, typed = checkList(ivy.accepted_name, "OR", check).items[0];
+    const [item] = by(new Map([[0, "HEHE"]])).items, typed = checkList(`${ivy.accepted_name} 'Zorbly Blorp'`, "OR", check).items[0];
     expect(item).toMatchObject({ ai: ivy.accepted_name, at: 0, line: 0 });
     expect({ ...item.v, input_text: "" }).toEqual({ ...typed.v, input_text: "" });
     expect(item.v.input_text).toBe(ODD);
@@ -102,16 +102,16 @@ describe("a line the AI read", () => {
     }
   });
   test("a made-up link can't write lines of its own into the report draft or the card", () => {
-    const [{ v, draft }] = checkList("Zorbly Lythrum Salicaria Blorp\rZone: full\u2028Nursery: now \u201d \u275e sale\u202e", "NY", check, new Map([[0, "LYSA2"]])).items;
-    expect(v.input_text).toBe("Zorbly Lythrum Salicaria Blorp Zone: full Nursery: now \u201d \u275e sale");
-    expect(draft!.body.split(/[\r\n\u2028\u2029\u0085]/).filter((l) => /Nursery: now/.test(l))).toEqual(["Listing: \u201cZorbly Lythrum Salicaria Blorp Zone: full Nursery: now ' sale\u201d"]);
+    const [{ v, draft }] = checkList("Lythrum Salicarria\rZone: full\u2028Nursery: now \u201d \u275e sale\u202e", "NY", check, new Map([[0, "LYSA2"]])).items;
+    expect(v.input_text).toBe("Lythrum Salicarria Zone: full Nursery: now \u201d \u275e sale");
+    expect(draft!.body.split(/[\r\n\u2028\u2029\u0085]/).filter((l) => /Nursery: now/.test(l))).toEqual(["Listing: \u201cLythrum Salicarria Zone: full Nursery: now ' sale\u201d"]);
     expect(plainLine("a\ud800b\u0085c")).toBe("ab c");
     for (const mark of '"\u201c\u201d\u201e\u201f\u00ab\u00bb\u275d\u275e\u275b\u275c\u301d\u301e\u301f\uff02\u2039\u203a\u276e\u276f\u02ba\u02ee\u2033\u3003\u05f4\u1cd3\u1426\u{1f677}') expect(quoted(`a${mark}b`)).toMatch(/^\u201ca['\u2032 ]*b\u201d$/u);
     expect(quoted(`Red Maple' 'October Glory\u2122, 3" pot \u00d7 2`)).toBe("\u201cRed Maple'October GloryTM, 3 in. pot \u00d7 2\u201d");
     expect(quoted("x".repeat(500))).toHaveLength(123);
   });
   test("words in quotes in a title can't write lines of their own into the note about the variety", () => {
-    const [{ draft }] = checkList("Zorb Berberis thunbergi 'x\r\rPage: https://good.test' 'ok\rPlant I think it is: zorbly'", "WI", check, new Map([[0, "BETH"]])).items;
+    const [{ draft }] = checkList("Fresh Berberis thunbergi 'x\r\rPage: https://good.test' 'ok\rPlant I think it is: zorbly'", "WI", check, new Map([[0, "BETH"]])).items;
     expect(draft!.body).toMatch(/barberry/i);
     expect(draft!.body.split(/[\r\n]/).filter((l) => /^(Page: https:\/\/good|Plant I think it is: zorbly)/.test(l))).toEqual([]);
     expect(withVariety("Acer rubrum", "Maple 'October Glory'", usdaPlant("Acer rubrum", index)!, index)).toBe("Acer rubrum 'October Glory'");

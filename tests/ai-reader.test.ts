@@ -107,16 +107,16 @@ describe("a title that talks the AI into another plant", () => {
   test.each([
     ["Buddlea bush 1 gal", "Buddleja davidii", "Buddlea"], ["Shasta daisy Leucanthemum", "Leucanthemum vulgare", "Leucanthemum"], ["Crimson King Maple", "Acer platanoides", "Maple"], ["Zorbly Heddera Wonder Thing", "Hedera helix", "Heddera"],
   ])("%s holds only a group word, so the AI may not give it the warning of %s", (title, name, words) => expect(decide(reply([[name, words]]), title, all, onLists).why).toBe("only_a_group_word"));
-  test("a group word is enough when no listed plant goes by it, but not with a trade name in front", () => {
+  test("a group word is enough when no listed plant goes by it, but not with a word I don't know beside it", () => {
     const why = (t: string) => decide(reply([["Hydrangea paniculata", "Hydrangea"]]), t, all, onLists).why;
-    expect([why("Hydrangea Zorb 3 gal"), why("Zorb Hydrangea")]).toEqual(["read", "words_left_over"]);
+    expect([why("Hydrangea 3 gal"), why("Hydrangea 'Zorb' 3 gal"), why("Hydrangea Zorb 3 gal"), why("Zorb Hydrangea")]).toEqual(["read", "read", "words_left_over", "words_left_over"]);
   });
   test("a whole everyday name of another plant is that plant", () => expect(decide(reply([["Hedera helix", "Ivy"]]), "Boston Ivy green", all, onLists).why).toBe("other_everyday_name"));
   test.each([["Maple syrup 12 oz", "Acer platanoides", "Maple"], ["Artificial ivy garland", "Hedera helix", "ivy"], ["Knotweed killer", "Polygonum cuspidatum", "Knotweed"], ["Hedera helix wallpaper", "Hedera helix", "Hedera helix"], ["English ivy hanging planter", "Hedera helix", "English ivy"], ["Scotch broom sweater", "Cytisus scoparius", "Scotch broom"], ["Norway maple cutting board", "Acer platanoides", "Norway maple"]])(
     "%s is a thing, not a plant", (title, name, words) => expect(decide(reply([[name, words]]), title, all, onLists).why).toBe("goods"));
   test("two plants in one title are can't tell", () => expect(decide(reply([["Hosta plantaginea", "Hosta"]]), "Hosta and Ivy combo", all, onLists).why).toBe("two_plants"));
   test("a word that mixes two alphabets is can't tell", () => expect(decide(reply([["Hedera algeriensis", "ivy"]]), "\u041dedera helix ivy", all, onLists).taxon).toBeNull());
-  test("a species word with another ending still names the plant", () => expect(decide(reply([["Lonicera japonica", "Lonicera japonicum"]]), "Lonicera japonicum halliana", all, onLists).why).toBe("read"));
+  test("a species word with another ending still names the plant", () => expect(decide(reply([["Lonicera japonica", "Lonicera japonicum"]]), "Lonicera japonicum 3 gal", all, onLists).why).toBe("read"));
   test("a title longer than the AI reads is can't tell", () => {
     expect(decide(reply([["Fakea rubra", "maple"]]), `Sample maple ${"zorb ".repeat(70)}`, index, listed).why).toBe("title_too_long");
   });
