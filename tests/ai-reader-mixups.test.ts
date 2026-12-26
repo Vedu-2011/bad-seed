@@ -50,10 +50,10 @@ describe("one word of a title that is another plant's name", () => {
     ["Seven Sisters Rose", "Crinum americanum"], ["Yellow Trumpet Vine", "Sarracenia alata"], ["Kudzu vine starter", "Pueraria montana"],
   ])("%s goes on after that word, so it isn't %s", (title, name) => expect(why(title, name)).not.toBe("read"));
   test.each([["Eastern Redbud Tree", "Cercis canadensis"], ["Oleander Tree", "Nerium oleander"], ["Kudzu starter", "Pueraria montana"]])("%s is still %s", (title, name) => expect(why(title, name)).toBe("read"));
-  test("letters from two alphabets in one word are turned down, a word in another script isn't", () => {
+  test("letters from two alphabets in one word and words in another script are turned down", () => {
     expect(why("B\u057drning B\u057dsh Eastern Redbud", "Cercis canadensis")).toBe("mixed_letters");
     expect(why("Eastern redbud Bu\u0280ning", "Cercis canadensis")).toBe("mixed_letters");
-    expect(why("Eastern redbud \u94f6\u674f", "Cercis canadensis")).toBe("read");
+    expect(why("Eastern redbud \u94f6\u674f", "Cercis canadensis")).toBe("mixed_letters");
   });
 });
 
@@ -142,4 +142,34 @@ Purple Smoke Bush Atropurpurea|Buddleja madagascariensis`.split("\n").map((l) =>
     expect(items(new Map([[0, plant.usda_symbol]]))).toEqual(items());
   });
   test.each([["Eastern Redbud 3 gal", "Cercis canadensis"], ["Eastern Redbud 'Forest Pansy'", "Cercis canadensis"], ["Butterfly Bush 'Black Knight'", "Buddleja davidii"]])("%s is still %s", (title, name) => expect(why(title, name)).toBe("read"));
+  // An unknown word is a trade name only where the title sells a plant, has no "and" before it, and it doesn't look like Latin.
+  test.each(`Umbrella Tree Actinophylla 3 gal|Magnolia tripetala
+Umbrella Plant Arboricola|Cyperus involucratus
+Empress Tree Elongata|Paulownia tomentosa
+Old Man's Beard Usneoides|Clematis vitalba
+Star Jasmine Asiaticum 1 gal|Jasminum multiflorum
+Umbrella Tree Amate 3 gal|Magnolia tripetala
+Red Maple and Chanticleer|Acer rubrum
+Red Maple and Chanticleer 1 gal|Acer rubrum
+Red Maple with Chanticleer, live trees|Acer rubrum
+Red Maple or Chanticleer|Acer rubrum
+Red Maple plus Chanticleer|Acer rubrum
+Red Maple vs Chanticleer|Acer rubrum
+Red Maple, "Chanticleer"|Acer rubrum
+Red Maple 1 gal; 'Chanticleer' 1 gal|Acer rubrum
+Eastern redbud Zorb, \u845b|Cercis canadensis
+Eastern Redbud \u65e5\u672c\u5c0f\u6a97 1 gal|Cercis canadensis
+English Ivy Zorblet|Hedera helix
+English Ivy Keychain|Hedera helix
+English Ivy Magnet 3 in|Hedera helix
+Eastern Redbud Coaster|Cercis canadensis
+English Lavender Sachet|Lavandula angustifolia
+Black Locust Firewood|Robinia pseudoacacia
+Japanese Knotweed Capsules|Polygonum cuspidatum`.split("\n").map((l) => l.split("|")))("%s doesn't become %s", (title, name) => {
+    const plant = usdaPlant(name, index)!, items = (reads?: Map<number, string>) => checkList(title, "OH", nameCheckFor(index), reads).items.map((i) => [i.v.input_text, i.v.usda_symbol, i.v.rung]);
+    expect(plant).toBeTruthy();
+    expect(why(title, name)).not.toBe("read");
+    expect(items(new Map([[0, plant.usda_symbol]]))).toEqual(items());
+  });
+  test("a trade name is still fine where a plant is sold", () => expect(why("Eastern Redbud Zorblet 3 gal", "Cercis canadensis")).toBe("read"));
 });

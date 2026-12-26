@@ -375,3 +375,47 @@ describe("a name printed in the product's own part is never skipped", () => {
   });
   it("other lines with a colon don't matter", () => expect(readHtml(shop("Red Maple", says("Ships from: Zorb Farm") + says("Height: 40 ft") + says("Fall color: red"))).clash).toBeUndefined());
 });
+
+describe("shop pages laid out in other ways", () => {
+  const PLAT = label("Acer platanoides"), clash = (html: string) => readHtml(html).clash;
+  const noH1 = (title: string, body: string) => `<html><head><meta property="og:title" content="Red Maple"></head><body><main>${title}<p>$20.00</p>${body}</main></body></html>`;
+  it.each([["an h2", "<h2>Red Maple</h2>"], ["a box marked as the title", `<div class="product-title">Red Maple</div>`], ["a box marked as a heading", `<div role="heading" aria-level="1">Red Maple</div>`], ["no heading at all", "<p>Red Maple</p>"]])("no h1, but %s: a printed name still counts", (_what, title) => {
+    expect(clash(noH1(title, PLAT))).toBeDefined();
+    expect(clash(noH1(title, label("Acer rubrum")))).toBeUndefined();
+    expect(clash(noH1(title, ""))).toBeUndefined();
+  });
+  const CARDS = `<ul>${["Trumpet Vine", "Climbing Rose"].map((n, i) => `<li><a href="/products/p${i}"><img src="/i.jpg"><h3>${n}</h3></a>${label("Lobelia cardinalis")}</li>`).join("")}</ul>`;
+  const SPEC = (n: string) => `<table><tr><th>Botanical Name</th><td>${n}</td></tr><tr><th>Zone</th><td>3-8</td></tr></table>`;
+  it.each([
+    ["a section with other products under it", (n: string) => `<section><h2>Plant Details</h2>${SPEC(n)}<h2>You may also like</h2>${CARDS}</section>`],
+    ["the same with a line instead of a heading", (n: string) => `<section><h2>Plant Details</h2>${SPEC(n)}<p>You may also like</p>${CARDS}</section>`],
+    ["a smaller heading after other products", (n: string) => `<h2>Frequently bought together</h2>${CARDS}<h3>Plant Details</h3>${SPEC(n)}`],
+    ["a tab after other products", (n: string) => `<p>You may also like</p>${CARDS}<div class="tabs">${SPEC(n)}</div>`],
+  ])("the facts in %s are read, and the other products' own labels are not", (_what, part) => {
+    expect(clash(shop("Red Maple", part("Acer platanoides")))).toBeDefined();
+    expect(clash(shop("Red Maple", part("Acer rubrum")))).toBeUndefined();
+  });
+  it.each([
+    ["a part named for it", `<p class="botanical-name">Buddleja globosa</p>`], ["a line of its own", "<p><em>Buddleja globosa</em></p>"], ["Species:", "<p>Species: Buddleja globosa</p>"],
+    ["a label with no colon", "<p>Botanical Name Buddleja globosa</p>"], ["capitals", "<p>BUDDLEJA GLOBOSA</p>"],
+  ])("a name my data doesn't have, in %s, makes it \"Can't tell\"", (_what, part) => expect(clash(shop("Butterfly Bush", part))).toBeDefined());
+  it("a cross my data doesn't have isn't one of its parents", () => {
+    expect(clash(shop("Japanese Barberry", "<p>Species: Berberis x media</p>"))).toBeDefined();
+    expect(clash(shop("Purple Fountain Grass", `<p class="botanical-name">Pennisetum x advena</p>`))).toBeDefined();
+  });
+  it("another spelling of the right name, and plain words after a genus, change nothing", () => {
+    for (const line of ["<p>Buddleia davidii</p>", "<p>Buddleja plants</p>", "<p>Buddleja care</p>", "<p>Hydrangea and more</p>"]) expect(clash(shop("Butterfly Bush", line)), line).toBeUndefined();
+  });
+  it.each([
+    ["in a link", `<p><a href="/collections/acer">Acer platanoides</a></p>`], ["with its author", "<p>Acer platanoides L.</p>"], ["with its common name", "<p>Acer platanoides Norway maple</p>"], ["with its zone", `<p class="scientific-name">Acer platanoides Zone 4-8</p>`],
+    ["with the stock", "<p><span>Acer platanoides</span> <span>In stock</span></p>"], ["on two lines", "<p>Botanical Name: Acer<br>platanoides</p>"], ["on two lines with no label", "<p>Acer<br>platanoides</p>"],
+  ])("a name right under the title is read %s", (_what, part) => {
+    expect(clash(shop("Red Maple", part))).toBeDefined();
+    expect(clash(shop("Red Maple", part.replace("platanoides", "rubrum").replace("Norway", "Red")))).toBeUndefined();
+  });
+  it("stays quick with a giant heading", () => {
+    const t = performance.now();
+    names(`<h2>${"why ".repeat(20_000)}</h2>`);
+    expect(performance.now() - t).toBeLessThan(500);
+  });
+});

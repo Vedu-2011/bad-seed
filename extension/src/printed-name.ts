@@ -139,10 +139,13 @@ export function textOf(n: PageNode, depth = 0): string {
   }
   return text.slice(0, MAX_HEADING);
 }
-export interface Headings { title: PageNode | null; others: PageNode[] }
+/** `start`: on a page with no h1, the first smaller heading that names a plant. */
+export interface Headings { title: PageNode | null; others: PageNode[]; start?: PageNode }
 /** "Red Maple Nursery" and "Maple Grove Farm" are shops. With a "|" or a dash in it, the heading may hold a plant too. */
 const SHOP_END = /\b(?:nurser(?:y|ies)|farms?|green ?houses?|garden (?:cent(?:er|re)|shop|store|supply)|gardens|growers|arboretum|landscap(?:e|es|ing|ers)|market|supply|shops?|stores?|company|co|inc|llc|ltd)\.?$/i;
 const isShopName = (text: string): boolean => SHOP_END.test(squash(text)) && !/[|–—,:]|\s-\s/.test(text);
+/** An h2, or a part marked as a heading or as the product's title. */
+const isSmaller = (n: PageNode): boolean => tagOf(n) === "H2" || attr(n, "role") === "heading" || /(?:^|[-_\s])product[-_]{0,2}(?:title|name)(?:$|[-_\s])/i.test(words(n));
 /** The page's title: the first h1 a shopper can see that has a plant's word in it, or else the first one. `others`: the other h1s in sight, which may name another plant. */
 export function headings(root: PageNode, index: NameIndex): Headings {
   const all: PageNode[] = [], seen: PageNode[] = [], faint: PageNode[] = [], smaller: PageNode[] = [];
@@ -155,7 +158,7 @@ export function headings(root: PageNode, index: NameIndex): Headings {
       if (!gone && squash(textOf(n))) (unseen(n) ? faint : seen).push(n);
       return;
     }
-    if (tagOf(n) === "H2" && !gone && smaller.length < MAX_HEADINGS && names(n) && !OTHER_HEADING.test(squash(textOf(n))) && !unseen(n)) smaller.push(n);
+    if (isSmaller(n) && !gone && smaller.length < MAX_HEADINGS && names(n) && !OTHER_HEADING.test(squash(textOf(n))) && !unseen(n)) smaller.push(n);
     for (let i = 0; i < n.childNodes.length; i++) find(n.childNodes[i], depth + 1, gone);
   };
   find(root, 0, false);
@@ -163,6 +166,7 @@ export function headings(root: PageNode, index: NameIndex): Headings {
   const products = seen.filter((n) => !isShop(n));
   if (seen.length && !products.length && smaller.some((n) => !isShop(n))) { const [title, ...others] = smaller.filter((n) => !isShop(n)); return { title, others }; }
   const title = products.find(names) ?? products[0] ?? seen[0] ?? all.find((n) => squash(n.textContent ?? "")) ?? all[0] ?? null;
+  if (!all.length) return { title: null, others: [], start: smaller.find((n) => !isShop(n)) };
   // A heading I take for unseen may still be the one the shopper reads, so it can make the answer "Can't tell".
   return { title, others: [...products, ...faint].filter((n) => n !== title && !isShop(n)) };
 }
@@ -202,9 +206,8 @@ function showsOther(n: PageNode, title: string, index: NameIndex): boolean {
 }
 
 const holds = (n: PageNode, tags: RegExp, depth = 0): boolean => { if (depth < MAX_DEPTH) for (let i = 0; i < n.childNodes.length; i++) if (tags.test(tagOf(n.childNodes[i])) || holds(n.childNodes[i], tags, depth + 1)) return true; return false; };
-/** The page's lines around its title. `before`: it stands above the title. `other` is true for a line in a part about something else. */
+/** The page's lines around its title, or all of them when there is no title. `before`: it stands above the title. `other` is true for a line in a part about something else. */
 function linesAfterTitle(root: PageNode, heading: PageNode | null, index: NameIndex): Line[] {
-  if (!heading) return [];
   const holdsTitle = new Set<PageNode>();
   const find = (n: PageNode, depth: number): boolean => {
     if (n === heading) { holdsTitle.add(n); return true; }
@@ -212,17 +215,18 @@ function linesAfterTitle(root: PageNode, heading: PageNode | null, index: NameIn
     for (let i = 0; i < n.childNodes.length; i++) if (find(n.childNodes[i], depth + 1)) { holdsTitle.add(n); return true; }
     return false;
   };
-  if (!find(root, 0)) return [];
+  if (!heading) holdsTitle.add(root);
+  else if (!find(root, 0)) return [];
 
-  const lines: Line[] = [], titleText = squash(textOf(heading)), closedPanels = panelsOf(root);
+  const lines: Line[] = [], titleText = heading ? squash(textOf(heading)) : "", closedPanels = panelsOf(root);
   const blank = (): Line => ({ text: "", other: false, guess: true, named: false, linked: false, level: 0, at: null, apart: false, before: !started, broken: false });
-  let started = false, otherLevel = 0, cards = false, broken = false, line = blank();
+  let started = !heading, otherLevel = 0, broken = false, line = blank();
   const end = () => {
     const text = squash(line.text);
     if (text && !started) { if (BARE_LABEL.test(text) || LABEL.test(text) || LABEL_NO_COLON.test(text) || BARE_LABEL.test(lines.at(-1)?.text ?? "") || (!line.linked && LOOSE_LABEL.test(text) && LATIN_IN.test(text)) || (!line.linked && text.length <= MAX_VALUE && namedPlant(unbracket(text), index))) lines.push({ ...line, text: text.slice(0, MAX_LINE), before: true }); }
     else if (text) {
-      if (OTHER_LINE.test(text) && text.length < SHORT_LINE && !otherLevel) { otherLevel = 2; cards = false; }
-      lines.push({ ...line, text: text.slice(0, MAX_LINE), other: line.other || otherLevel > 0, guess: line.guess && !(otherLevel > 0 && cards), broken });
+      if (OTHER_LINE.test(text) && text.length < SHORT_LINE && !otherLevel) otherLevel = 2;
+      lines.push({ ...line, text: text.slice(0, MAX_LINE), other: line.other || otherLevel > 0, broken });
       broken = false;
     }
     line = blank();
@@ -248,8 +252,21 @@ function linesAfterTitle(root: PageNode, heading: PageNode | null, index: NameIn
   };
   const aboutOther = (n: PageNode): boolean => OTHER_TAGS.has(tagOf(n)) || OTHER_ROLES.test(attr(n, "role")) || OTHER_CLASS.test(words(n))
     || OTHER_THING_TYPE.test(attr(n, "itemtype")) || /review/i.test(attr(n, "itemprop"));
-  /** More than a guess: the site's menu, someone's own words about a product, or cards of other products. */
-  const surely = (n: PageNode): boolean => /^(?:NAV|FOOTER|DIALOG)$/.test(tagOf(n)) || OTHER_ROLES.test(attr(n, "role")) || SPEECH_TYPE.test(attr(n, "itemtype")) || /review/i.test(attr(n, "itemprop")) || isCard(n);
+  /** A box with a "Details" heading, or a label that stands before its first product, holds more than another product's card. */
+  const ownFacts = (box: PageNode): boolean => {
+    let linked = false;
+    const look = (n: PageNode, depth: number): boolean => {
+      linked ||= tagOf(n) === "A" && PRODUCT_LINK.test(attr(n, "href"));
+      for (let i = 0; i < n.childNodes.length && depth < MAX_DEPTH; i++) {
+        const c = n.childNodes[i], text = c.nodeType === 3 && !linked ? c.textContent ?? "" : "";
+        if (LABEL_WORD.test(text) || (/^H[1-6]$/.test(tagOf(c)) && DETAILS.test(squash((c.textContent ?? "").slice(0, MAX_VALUE)))) || (c.nodeType === 1 && look(c, depth + 1))) return true;
+      }
+      return false;
+    };
+    return look(box, 0);
+  };
+  /** More than a guess: the site's menu, someone's own words about a product, or another product's card. */
+  const surely = (n: PageNode): boolean => /^(?:NAV|FOOTER|DIALOG)$/.test(tagOf(n)) || OTHER_ROLES.test(attr(n, "role")) || SPEECH_TYPE.test(attr(n, "itemtype")) || /review/i.test(attr(n, "itemprop")) || (isCard(n) && productLinks(n).size === 1 && !ownFacts(n));
   const walk = (n: PageNode, other: boolean, sure: boolean, named: boolean, linked: boolean, inHeading: number, inTab: boolean, apart: boolean, depth: number) => {
     for (let i = 0; i < n.childNodes.length && lines.length < MAX_LINES; i++) {
       const c = n.childNodes[i], tag = tagOf(c);
@@ -266,22 +283,21 @@ function linesAfterTitle(root: PageNode, heading: PageNode | null, index: NameIn
       const isHidden = !inTab && hidden(c), closed = isHidden && !opens(c) && (TOGGLES.test(words(c)) || closedPanels.has(attr(c, "id")));
       const tab = inTab || closed || opens(c);
       if (!title && !tab && isHidden) continue;
-      if (c === heading) { end(); started = true; otherLevel = 0; cards = false; continue; } // the title itself is read elsewhere
+      if (c === heading) { end(); started = true; otherLevel = 0; continue; } // the title itself is read elsewhere
       const inline = INLINE.has(tag) && !ownLine(c);
       if (!inline) end();
       if (started && !broken && !title && !other && otherLevel === 0 && !aboutOther(c)) broken = leadsAway(c) || showsOther(c, titleText, index);
-      if (otherLevel && !cards && tag === "A" && isCard(c, inHeading > 0)) cards = true;
       const level = /^H[1-6]$/.test(tag) ? Number(tag[1]) : 0;
       if (level && started) {
         // "You may also like" covers everything under it, up to a heading as big as itself. A second h1 is another page's title.
-        const says = squash(c.textContent ?? ""), soft = SOFT_HEADING.test(says);
-        if (!soft && ((level === 1 && !DETAILS.test(says)) || OTHER_HEADING.test(says))) { if (!otherLevel) cards = false; otherLevel = otherLevel ? Math.min(otherLevel, level) : level; }
+        const says = squash((c.textContent ?? "").slice(0, MAX_HEADING)).slice(0, MAX_LINE), soft = SOFT_HEADING.test(says);
+        if (!soft && ((level === 1 && !DETAILS.test(says)) || OTHER_HEADING.test(says))) otherLevel = otherLevel ? Math.min(otherLevel, level) : level;
         else if (otherLevel && level <= otherLevel) otherLevel = 0;
       }
       // A part outside the title's own boxes that links to a product is a list of other products.
       const links = holdsTitle.has(n) && !title && started ? productLinks(c).size : 0, outside = links > 1 || (links === 1 && linksOther(c));
       const elsewhere = !title && (aboutOther(c) || outside);
-      walk(c, other || elsewhere, sure || (elsewhere && surely(c)), named || NAME_CLASS.test(`${attr(c, "class")} ${attr(c, "itemprop")}`), linked || tag === "A", level || inHeading, tab, apart || closed || links === 1 || (!title && ((tag === "ASIDE" && !tab) || APART_CLASS.test(words(c)))), depth + 1);
+      walk(c, other || elsewhere, sure || ((other || elsewhere || otherLevel > 0) && surely(c)), named || NAME_CLASS.test(`${attr(c, "class")} ${attr(c, "itemprop")}`), linked || tag === "A", level || inHeading, tab, apart || closed || links === 1 || (!title && ((tag === "ASIDE" && !tab) || APART_CLASS.test(words(c)))), depth + 1);
       if (!inline) end();
     }
   };
@@ -309,7 +325,10 @@ export interface Printed { name: string; own: boolean }
 
 /** Every botanical name printed for the plant on sale: a "Botanical Name:" line, a part of the page marked as one, or a line of its own right under the title. */
 export function printedNames(root: PageNode, index: NameIndex): Printed[] {
-  const lines = linesAfterTitle(root, headings(root, index).title, index), found: Printed[] = [], plants = new Set<string>(), above = new Set<string>(); // `above`: printed only over the title
+  const { title, start: smaller } = headings(root, index), lines = linesAfterTitle(root, title ?? smaller ?? null, index), found: Printed[] = [], plants = new Set<string>(), above = new Set<string>(); // `above`: printed only over the title
+  if (!title) for (const l of lines) l.apart = true; // no title of the top size, so what is printed can only make the answer "Can't tell"
+  // "Celastrus" and "orbiculatus" on two lines are one name.
+  for (const [i, l] of lines.entries()) { const next = lines[i + 1]?.text ?? "", genus = /(?:^|[:\s])([A-Z][a-z-]+)$/.exec(l.text)?.[1]; if (genus && l.text.length < SHORT_LINE && /^[a-z-]{3,}\b/.test(next) && index.species.has(genus.toLowerCase()) && startsWith(`${genus} ${next}`, index)) { l.text = `${l.text} ${next}`; lines.splice(i + 1, 1); } }
   const told: Set<string>[] = []; // the plants each line of the product's own part names
   let carts = 0, price = -1;
   // The product's own part starts at the title. It stops at a heading, a link or a plant's name, because another product may start there,
@@ -330,7 +349,7 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
     else if (name && (found.length < MAX_NAMES || !plants.has(binomial(name)))) { found.push({ name, own: mine }); plants.add(binomial(name)); }
   };
   /** The Latin names in what a label says: the value itself, or the one in it: "Norway Maple (Acer platanoides)". */
-  const latinIn = (said: string): string | undefined => [said, ...(said.match(LATIN_ALL) ?? [])].map((t) => unbracket(t.trim())).find((t) => namedPlant(t, index));
+  const latinIn = (said: string): string | undefined => [said, ...(said.match(LATIN_ALL) ?? [])].map((t) => unbracket(t.trim())).find((t) => namedPlant(t, index)) ?? unknownLatin(unbracket(said.trim()), index) ?? undefined;
   /** A labelled name in a place that may not be about this plant. It can only make the answer "Can't tell". */
   const doubtful = (i: number): void => {
     const { text } = lines[i], said = BARE_LABEL.test(text) ? lines[i + 1]?.text : (LABEL.exec(text) ?? SPECIES.exec(text) ?? LABEL_NO_COLON.exec(text) ?? (NAMING.test(text) ? LOOSE_LABEL.exec(text) : null))?.[1], name = said && latinIn(said);
@@ -360,6 +379,8 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
       }
       continue;
     }
+    const unknown = kind ? startsWith(kind[1], index) : LABEL_NO_COLON.test(text) ? startsWith(plain![1], index) : null;
+    if (unknown) { take(unknown, { ...line, apart: true }); continue; }
     const loose = LOOSE_LABEL.exec(text), value2 = loose && !NOT_THIS.test(text.slice(0, text.length - loose[1].length)) ? latinIn(loose[1]) : undefined;
     if (value2) { take(value2, { ...line, apart: true }); continue; }
     if (!linked && text.length <= MAX_VALUE) {
@@ -368,6 +389,8 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
       // "Acer platanoides - Norway Maple" right under the title.
       else if (near) for (const part of text.split(/\s[-–—|]\s|[()]/).slice(0, 4)) if (LATIN.test(part.trim()) && namedPlant(part.trim(), index)) take(part.trim(), { ...line, apart: true });
     }
+    const lead = !before && (named || (title ?? smaller ? i - start < NEAR_TITLE : false)) ? startsWith(unbracket(text), index) : null;
+    if (lead) take(lead, { ...line, apart: true });
     if (before) continue;
     if (level) {
       const title = text.replace(/[:\s]+$/, "");
@@ -394,6 +417,15 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
 }
 /** The plant a text starts with when it is a Latin name. */
 const namedPlant = (text: string, index: NameIndex): Taxon | null => usdaPlant(tidyName(latinCase(text, index)).split(new RegExp(QUOTE))[0], index);
+/** "Buddleja globosa": a genus I know with a species word I don't. Such a name can only make the answer "Can't tell". */
+const SPECIES_LOOK = /(?:a|um|us|is|ii|ei|ens|ans|oides|ix)$/, NO_SPECIES = /^(?:plus|this|extra|area|focus|bonus|versus)$/;
+function unknownLatin(text: string, index: NameIndex): string | null {
+  const m = /^([A-Za-z][a-z-]+) ((?:[x×] ?)?)([a-z-]{4,})(?: (?:var|subsp|ssp)\.? [a-z-]+)?$/.exec(tidyName(/[a-z]/.test(text) ? text : text.toLowerCase()).split(new RegExp(QUOTE))[0].trim());
+  return m && index.species.has(m[1].toLowerCase()) && SPECIES_LOOK.test(m[3]) && !NO_SPECIES.test(m[3]) ? `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2] ? "x " : ""}${m[3]}` : null;
+}
+const LATIN_START = /^[A-Z][a-z-]+ (?:[x×] ?)?[a-z-]{3,}(?: (?:var|subsp|ssp)\.? [a-z-]+)?/;
+/** The Latin name a line starts with, whatever stands after it: "Celastrus orbiculatus Thunb." */
+const startsWith = (text: string, index: NameIndex): string | null => { const name = LATIN_START.exec(text)?.[0]; return !name ? unknownLatin(text, index) : namedPlant(name, index) ? name : unknownLatin(name, index) ?? unknownLatin(name.split(" ").slice(0, /^\S+ [x×] /.test(name) ? 3 : 2).join(" "), index); };
 const LATIN_ALL = /[A-Z][a-z-]+ (?:[x×] ?)?[a-z-]{3,}(?: (?:var|subsp|ssp)\.? [a-z-]+)?/g, LATIN_IN = new RegExp(LATIN_ALL.source), NAMING = /botanic|scientific|latin|binomial|taxonomic|species|\b(?:bot|sci)\.? name/i;
 const MAX_COLUMNS = 8, MAX_NAME_WORDS = 4;
 /** Every plant a line names with a whole name of two words or more, longest names first. Each entry holds the plants that one name can mean. */
@@ -537,7 +569,8 @@ function readTitleAnd(s: PageSignals, other: string[], printed: Printed[], index
   }
   const first = printed.find((p) => p.own) ?? printed[0], label = tidyName(first.name), symbol = symbolOf(label), titleMatch = find(alone.name), titlePlant = titleMatch.usda_symbol;
 
-  const kinds = new Map(printed.map((p) => { const tidy = tidyName(p.name), at = symbolOf(tidy); return [at ?? binomial(tidy), nameOf(at, tidy)] as const; }));
+  const titleTaxon = titlePlant ? index.bySymbol.get(titlePlant) : undefined;
+  const kinds = new Map(printed.map((p) => { const tidy = tidyName(p.name), at = symbolOf(tidy) ?? (titleTaxon && namesThis(p.name, titleTaxon, index) ? titlePlant : null); return [at ?? binomial(tidy), nameOf(at, tidy)] as const; }));
   const inside = new Set(printed.flatMap((p) => plantsIn(p.name, index)));
   if (kinds.size > 1 || inside.size > 1) {
     const onPage = kinds.size > 1 ? [...kinds.values()] : [...inside].map((at) => nameOf(at, "")), title = titlePlant ? [nameOf(titlePlant, "")] : [];
