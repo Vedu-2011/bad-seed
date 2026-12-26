@@ -5,12 +5,14 @@ import { LIMITS, type HelpRequest } from "./types";
 
 const State = z.string().max(2).refine((s) => s === "" || Object.hasOwn(STATE_NAMES, s));
 const Name = z.string().min(1).max(LIMITS.name);
+const List = z.array(z.strictObject({ name: Name, was: Name.optional(), out: z.boolean().optional(), own: z.boolean().optional() })).max(LIMITS.listLines);
 const Body = z.strictObject({
   turns: z.array(z.strictObject({ role: z.enum(["you", "me"]), text: z.string().max(LIMITS.listText) })).min(1).max(LIMITS.turns),
   state: State,
   page: z.string().max(LIMITS.listText),
-  list: z.array(z.strictObject({ name: Name, was: Name.optional(), out: z.boolean().optional(), own: z.boolean().optional() })).max(LIMITS.listLines),
+  list: List,
   listState: State.optional(),
+  undo: z.strictObject({ list: List, listState: State }).optional(),
 }).refine((b) => b.turns.at(-1)?.role === "you");
 
 export type Read = { ok: true; value: HelpRequest } | { ok: false; status: number; error: string };

@@ -6,15 +6,16 @@ import { listItems, normalizeKey } from "@/lib/clean";
 import { AiOff, callAI, MODELS, type Client, type Code, type Gate, type Model, type Params } from "./ai";
 import { checkReply, sentences, type Reason } from "./check";
 import type { Verdict } from "@/lib/schema";
-import { chipOf, isFlagged, nameCheck, verdictOf, verdictsOf } from "./facts";
+import { chipOf, isFlagged, nameCheck, verdictOf, verdictsOf, unjoin } from "./facts";
 import { siteInfo } from "./info";
 import { chatMessage, SYSTEM } from "./prompt";
 import { isForeign, onlyAState, plantsIn, statesIn } from "./read";
 import { planOf } from "./plan";
 import { answerByRules, listBefore } from "./rules";
+import { everyday } from "./everyday";
 import { DEMO_PLANTS } from "@/lib/demo-shop";
-import { BUY_LINE, LOOKS_LINE, mustSay, notAnswered, NATIVES_LINE, setAside, newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, runTool, TOOLS, WHY_LINE, sentenceFor, type Ctx } from "./tools";
-import { LIMITS, type HelpReply, type HelpRequest, type ListItem, type Turn } from "./types";
+import { BUY_LINE, LOOKS_LINE, mustSay, notAnswered, NATIVES_LINE, setAside, newCtx, NO_STATE, NOT_FOUND_LINE, plantBySymbol, plantOf, runTool, TOOLS, TRAIT_LINE, WHY_LINE, sentenceFor, type Ctx } from "./tools";
+import { LIMITS, type HelpReply, type HelpRequest, type ListItem, type Turn, type Undo } from "./types";
 
 export interface Deps {
   client: Client | null;
@@ -96,11 +97,41 @@ function memoOf(ctx: Ctx): string {
   return parts.length ? ` [cards: ${parts.join(". ").slice(0, MEMO)}]` : "";
 }
 
-function finish(ctx: Ctx, text: string, mode: "ai" | "code", notice?: string): HelpReply {
+/** Cautions that say the same thing in other words. One of each is enough in a reply. */
+const CAUTIONS: RegExp[] = [
+  /^That only means I didn't find it/, /^(?:NatureServe has no|I can't sort (?:by|swaps)|Check the label for sun)/, /^(?:My lists can't tell you if you can keep|I don't know the rules for a plant that's already|I can't tell you if anyone has to remove)/,
+  /^I can't (?:give legal advice|give out permits|make a legal ruling)/, /^Pick the kind on its card/, /^For (?:the official answer|help)/,
+];
+/** Never the same line, or the same caution, twice in one reply. */
+export function once(text: string): string {
+  const had = new Set<string>(), given = new Set<number>();
+  return text.split("\n").map((line) => {
+    const all = sentences(line), kept = all.filter((l) => {
+      const key = l.toLowerCase(), family = CAUTIONS.findIndex((re) => re.test(straight(l)));
+      if (had.has(key) || (family >= 0 && given.has(family))) return false;
+      had.add(key);
+      if (family >= 0) given.add(family);
+      return true;
+    });
+    return kept.length === all.length ? line : kept.join(" ");
+  }).join("\n");
+}
+const showList = (l: ListItem[]) => JSON.stringify(l.map((i) => [i.name, i.was ?? "", !!i.out]));
+/** What "undo" goes back to: the list before this answer, or the older one when nothing changed. */
+function before(ctx: Ctx, from: Undo, older?: Undo): Undo | undefined {
+  if (showList(from.list) === showList(ctx.list) && (from.listState === ctx.listState || !ctx.list.length)) return older;
+  if (from.list.length || !ctx.list.length) return from.list.length ? from : older;
+  // A new list came with my swaps already in it. Undoing those leaves the plants they typed.
+  const typed = ctx.list.some((i) => i.was || i.out) ? ctx.list.map((i) => ({ name: i.was ?? i.name })) : [];
+  return { list: typed.filter((i, n) => typed.findIndex((o) => o.name.toLowerCase() === i.name.toLowerCase()) === n), listState: ctx.listState };
+}
+
+function finish(ctx: Ctx, raw: string, mode: "ai" | "code", from: Undo, older?: Undo, notice?: string): HelpReply {
+  const text = once(raw), undo = before(ctx, from, older);
   // Two tools can ask for the same card.
   const seen = new Set<string>();
   const blocks = ctx.blocks.filter((b) => { const k = JSON.stringify(b); return !seen.has(k) && !!seen.add(k); });
-  return { text, blocks, state: ctx.state, list: ctx.list, listState: ctx.listState, memo: memoOf(ctx), mode, ...(notice ? { notice } : {}) };
+  return { text, blocks, state: ctx.state, list: ctx.list, listState: ctx.listState, memo: memoOf(ctx), mode, ...(undo ? { undo } : {}), ...(notice ? { notice } : {}) };
 }
 
 /** The AI said it in its own words, so my line would only repeat it. */
@@ -152,6 +183,8 @@ function wordsFor(ctx: Ctx, raw: string): { text: string; codes: Reason[] } {
   // "That one's outside my garden" doesn't belong next to an answer.
   const off = siteInfo("off_topic", "").say;
   if (ctx.says.some((l) => !off.includes(l))) ctx.says = ctx.says.filter((l) => !off.includes(l));
+  // They asked for sun or size, and I have neither. My own words say so before any name, so no plant reads as if it fits.
+  if (ctx.says.includes(TRAIT_LINE) && ctx.did.length === 0) return { text: firstWords(ctx.says, ctx.owe), codes: [] };
   const r = checkReply(raw, ctx, SYSTEM);
   const bad = r.dropped.filter((d) => d !== "long");
   const facts = ctx.verdicts.length > 0 || ctx.groups.length > 0;
@@ -205,8 +238,8 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   const now = deps.now ?? Date.now;
   const started = now();
   const log = deps.log ?? (() => {});
-  const past: Turn[] = req.turns.slice(0, -1).slice(-(LIMITS.turns - 1));
-  let message = req.turns.at(-1)?.text.trim() ?? "";
+  const past: Turn[] = req.turns.slice(0, -1).slice(-(LIMITS.turns - 1)).map((t) => (t.role === "you" ? { ...t, text: unjoin(t.text) } : t));
+  let message = unjoin(req.turns.at(-1)?.text.trim() ?? "");
   const page = readPage(req.page);
   const check = nameCheck();
 
@@ -228,20 +261,27 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
     said: spoken.join("\n"), last: message, askedSeen: past.at(-1)?.role === "me" && /for sale, or growing somewhere\?|how you saw it/.test(past.at(-1)!.text), earlier, page: page.words,
     list, listState: req.list.length ? req.listState : page.state,
   });
+  const from: Undo = { list, listState: (req.list.length ? req.listState : page.state) ?? "" };
+  const done = (ctx: Ctx, text: string, mode: "ai" | "code", notice?: string) => finish(ctx, text, mode, from, req.undo, notice);
   const byRules = (code?: Code) => {
     const ctx = start();
     answerByRules(ctx, message, past, page);
     if (isForeign(message) && !ctx.topics.includes("other_language")) ctx.says.unshift(ENGLISH_LINE);
     if (!ctx.says.length) runTool(ctx, "site_info", { topic: "off_topic" });
-    return finish(ctx, firstWords(ctx.says, ctx.owe), "code", code && NOTICES[code]);
+    return done(ctx, firstWords(ctx.says, ctx.owe), "code", code && NOTICES[code]);
   };
-  const plain = (text: string) => ({ ...finish(start(), text, "code"), memo: "" });
+  const plain = (text: string) => ({ ...done(start(), text, "code"), memo: "" });
 
   if (!message) return plain("Type a plant and your state, and I'll check it.");
   // The state I put behind their question doesn't count against them.
   if (message.length > LIMITS.message + (joined ? 40 : 0)) {
     if (!message.includes("\n")) return plain(`That's a lot for me to read at once. Keep it under ${LIMITS.message} characters, or paste your plants one on each line.`);
     return byRules();
+  }
+  // Undo, "keep the ivy", "actually I'm in Ohio": one right answer each, so no AI question is spent on them.
+  if (!only) {
+    const ctx = start();
+    if (everyday(ctx, message, past, page, req.undo)) return done(ctx, firstWords(ctx.says, ctx.owe), "code");
   }
   const off = (await deps.off()) ?? (deps.client ? null : "no_key");
   if (off || !deps.client) { log([off ?? "no_key"]); return byRules(off ?? "no_key"); }
@@ -267,7 +307,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
         return { type: "tool_result", tool_use_id: c.id, content: JSON.stringify(r.data), ...(r.ok ? {} : { is_error: true }) };
       });
       // Nothing left for the AI to write: my own fixed lines are the answer. This also means it can't be used to chat about anything else.
-      if (ctx.says.length > 0 && ctx.verdicts.length === 0 && ctx.groups.length === 0 && !ctx.listChanged) return finish(ctx, firstWords([...alsoAsked(ctx), ...ctx.says]), "ai");
+      if (ctx.says.length > 0 && ctx.verdicts.length === 0 && ctx.groups.length === 0 && !ctx.listChanged) return done(ctx, firstWords([...alsoAsked(ctx), ...ctx.says]), "ai");
       base.messages = [...base.messages, { role: "assistant", content: res.content }, { role: "user", content: results }];
     }
     // No tool was used, so there is nothing to check the words against.
@@ -275,7 +315,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
     if (isForeign(message) && !ctx.topics.includes("other_language")) ctx.says.unshift(ENGLISH_LINE);
     const { text, codes } = wordsFor(ctx, raw);
     if (codes.length) log(codes);
-    return finish(ctx, text, "ai");
+    return done(ctx, text, "ai");
   } catch (e) {
     const code = e instanceof AiOff ? e.code : "ai_down";
     log([code]);

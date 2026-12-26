@@ -29,7 +29,7 @@ const gate = {
 
 async function one(chat: Chat) {
   const turns: Turn[] = [];
-  let state = chat.state ?? "", list: ListItem[] = (chat.list ?? []).map((name) => ({ name })), listState = chat.list?.length ? state : "";
+  let state = chat.state ?? "", list: ListItem[] = (chat.list ?? []).map((name) => ({ name })), listState = chat.list?.length ? state : "", undo: HelpReply["undo"];
   const steps: unknown[] = [];
   for (const text of chat.say ?? chat.turns ?? []) {
     turns.push({ role: "you", text });
@@ -43,8 +43,8 @@ async function one(chat: Chat) {
       return m;
     } };
     const t = Date.now();
-    const r: HelpReply = await answer({ turns: turns.slice(-8), state, page: chat.page ?? "/", list, listState }, { client: timed, model, gate, off: async () => (client ? null : "no_key"), log: (c) => codes.push(...c) });
-    state = r.state; list = r.list; listState = r.listState;
+    const r: HelpReply = await answer({ turns: turns.slice(-8), state, page: chat.page ?? "/", list, listState, undo }, { client: timed, model, gate, off: async () => (client ? null : "no_key"), log: (c) => codes.push(...c) });
+    state = r.state; list = r.list; listState = r.listState; undo = r.undo;
     turns.push({ role: "me", text: r.text + r.memo });
     steps.push({ visitor: text, reply: r.text, notice: r.notice, cards: r.blocks, ms: Date.now() - t, micros, mode: r.mode, codes, tools });
   }

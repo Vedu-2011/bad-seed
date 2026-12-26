@@ -13,7 +13,7 @@ import { stateEnd, stateName, STATE_NAMES } from "@/lib/states";
 import { swapNoteFor } from "@/lib/swap-notes";
 import { loadIndex } from "@/lib/data";
 import { isForeign, isSpanish, namedState, plantsIn, statesIn, typos } from "./read";
-import { baseOf, cap, chipOf, cousinsOf, gapsFor, kindsOf, nativesIn, noteOf, oneKindOnly, plantsListedIn, isFlagged, nameCheck, picksFor, rowOf, statesFor, swapPicks, verdictOf, verdictsOf, type NativeKind, type StateGroup } from "./facts";
+import { baseOf, cap, chipOf, cousinsOf, gapsFor, kindsOf, habitOf, nativesIn, noteOf, oneKindOnly, plantsListedIn, isFlagged, nameCheck, picksFor, rowOf, statesFor, swapPicks, verdictOf, verdictsOf, type NativeKind, type StateGroup } from "./facts";
 import { NO_PLAN, takeKeeps, type Plan } from "./plan";
 import { looseplants } from "./rules";
 import { REMOVAL_LINE, siteInfo, TOPICS, type Topic } from "./info";
@@ -43,6 +43,10 @@ export interface Ctx {
   /** The state the list was last checked for. */
   listState: string;
   listChanged: boolean;
+  /** My own first words for a list I changed myself, and the listed plants they already name. */
+  lead?: { says: string[]; told: string[]; about: string[] };
+  /** They asked for any native plant of this kind in place of one that isn't listed. */
+  anyNative?: string;
   /** What I said about the last change to their list. A second change in the same answer takes its place. */
   listSays?: string[];
   /** What this answer took out and put in so far, over every change. */
@@ -187,6 +191,12 @@ export const NOT_FOUND_LINE = "That only means I didn't find it, not that it's c
 export const READ_AS = "I read that as";
 export const LOOKS_LINE = "I can't sort swaps by looks, size or sun, so check each label.";
 const LOOKS = /\b(?:colou?rs?|red|pink|purple|white|yellow|orange|blue|flower\w*|bloom\w*|shad(?:e|y)|sun(?:ny)?|small\w*|big\w*|tall\w*|dwarf|compact|fast\w*|evergreen|hedge|privacy|pretty|similar|looks?)\b/i;
+
+/** What I have no data on, asked for in their last message. A plant's own name ("red maple") isn't asking for red. */
+const TRAIT = /\b(?:sun|sunny|sunlight|shad(?:e|y)|dry|drought\S*|wet|soggy|damp|water\w*|size|small\w*|big\w*|tall\w*|short|dwarf|compact|tiny|feet|foot|ft|inches|height|fast\w*|slow\w*|quick\w*|evergreen|colou?r\w*|red|pink|purple|white|yellow|orange|blue|bees?|butterfl(?:y|ies)|hummingbirds?|deer\S*|low[- ]maintenance|easy|hardy|clay|sandy|soil|smell\w*|fragrant|cheap\w*)\b/i;
+export const TRAIT_LINE = "I can't sort by things like sun, size, water or looks, so I don't know which of these fit. Check each label.";
+const wantsTrait = (ctx: Ctx): boolean => TRAIT.test(looseNames(lastLine(ctx)).reduce((t, n) => t.split(n).join(" "), lastLine(ctx).toLowerCase()));
+const looseNames = (l: string) => plantsIn(l, nameCheck()).map((n) => n.toLowerCase());
 
 /** Every name a long message can hold, to count what doesn't fit. */
 const MANY = 400;
@@ -382,7 +392,7 @@ const reply = (ctx: Ctx, say: string[], data: Record<string, unknown>, ok = true
   ctx.shown.push(JSON.stringify(out));
   return { ok, data: out };
 };
-const nextStep = (ctx: Ctx, picks: Pick[]) => { if (picks.length && !ctx.blocks.some((b) => b.kind === "next")) ctx.blocks.push({ kind: "next", picks }); };
+export const nextStep = (ctx: Ctx, picks: Pick[]) => { if (picks.length && !ctx.blocks.some((b) => b.kind === "next")) ctx.blocks.push({ kind: "next", picks }); };
 
 /** "Not on a list" and "only an advice list" both lean on the lists I don't have. */
 const needsGapNote = (v: Verdict) => v.rung === "NL" || v.rung === "ADV";
@@ -518,7 +528,7 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   // "All but the ivy", after I swapped the ivy: they want the ivy itself, so it comes back as their own plant.
   const undone: string[] = [];
   items = items.map((i) => {
-    if (!i.was || !ctx.plan.keep.some((k) => same(i.was!, k))) return i;
+    if (!i.was || !ctx.plan.keep.some((k) => same(i.was!, k) || (inside(i.was!, k) && !items.some((o) => !o.out && same(o.name, k))))) return i;
     undone.push(i.name);
     keptOnPurpose.add(i.was);
     return { name: i.was };
@@ -572,6 +582,12 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
     if (!v) return null;
     const have = used();
     const all = swapPicks(v).filter((s) => swapLabel(s) !== not);
+    // Nothing to swap for a plant that isn't listed, but they asked for something native in its place.
+    if (!all.length && ctx.anyNative !== undefined && !isFlagged(v)) {
+      const kind = ctx.anyNative === "any" ? habitOf(v) : (ctx.anyNative as NativeKind);
+      const not = ctx.list.flatMap((i) => [i.name, i.was ?? i.name]);
+      return [...nativesIn(state, kind, not, 12), ...nativesIn(state, "any", not, 12)].find((s) => !have.has(s.symbol)) ?? null;
+    }
     return all.find((s) => !have.has(s.symbol)) ?? null;
   };
   const noSwap: string[] = [];
@@ -637,9 +653,9 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   const newSays = (say: string[]) => { if (ctx.listSays) ctx.says = ctx.says.filter((l) => !ctx.listSays!.includes(l)); ctx.listSays = say; return say; };
   if (kept.length === 0) {
     ctx.did = [];
-    return reply(ctx, newSays([takenOut.length ? `I took out ${listed(takenOut)}, and that leaves your list empty.` : "Your list is empty. Tell me what you want to plant.", ...left_off]), { list: [], taken_out: items.filter((i) => i.out).map((i) => i.name) });
+    return reply(ctx, newSays([...(ctx.lead?.says ?? []), takenOut.length ? `I took out ${listed(takenOut)}, and that leaves your list empty.` : "Your list is empty. Tell me what you want to plant.", ...left_off]), { list: [], taken_out: items.filter((i) => i.out).map((i) => i.name) });
   }
-  const now = kept.map((i) => verdictsOf([i.name], state)[0]!);
+  const now = kept.map((i) => verdictOf(i.name, state));
   // The person's own plants that were swapped or taken out are part of the answer too, so the cards can say why.
   const own = items.filter((i) => i.was || i.out).flatMap((i) => verdictsOf([i.was ?? i.name], state).slice(0, 1));
   const ownListed = [...new Map(own.filter(isFlagged).map((v) => [v.usda_symbol ?? plantOf(v), v])).values()];
@@ -666,26 +682,30 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   const dropped = old.filter((i) => !items.some((n) => [n.name, n.was ?? n.name].some((x) => same(x, i.was ?? i.name) || same(x, i.name))));
   const cameOut = [
     ...(dropped.length ? ["I started your list over with the plants you just typed."] : []),
-    ...theirs.flatMap((t) => [listedLine(verdictsOf([t.name], state)[0]!), `I put it in for ${t.was} because you asked, but that doesn't fix your list.`]),
+    ...theirs.flatMap((t) => [listedLine(verdictOf(t.name, state)), `I put it in for ${t.was} because you asked, but that doesn't fix your list.`]),
     ...(left.length ? [`I took out ${short(left)}.`] : []),
     ...wentIn,
     ...(outNow.length ? [`I took out ${short(outNow)} because I have no native swap for ${outNow.length === 1 ? "it" : "them"}.`] : []),
   ];
   // Nothing was asked to change: they want to see it.
   const show = !moved && !cameOut.length && !input.add.length && !input.remove.length && !input.swap.length && !input.replace_listed;
-  if (show) cameOut.push("Your list is on the card below, with a Copy button.");
+  if (ctx.lead) cameOut.unshift(...ctx.lead.says);
+  else if (show) cameOut.push("Your list is on the card below, with a Copy button.");
   ctx.did = cameOut;
+  const still = [...new Set(flagged.map(plantOf))].filter((p) => !ctx.lead?.told.includes(p));
+  // I already said which ones I can't tell on. The card still shows them.
+  const open = ctx.lead && !moved ? unsure.filter((v) => ctx.lead!.about.some((n) => same(n, v.input_text))) : unsure;
   const say = [
     ...(moved ? [`I rechecked your list for ${stateEnd(state)}`] : []),
     ...(ownListed.length > 0 && ownListed.length <= 4 && (added.length || moved || input.replace_listed)
       ? byWords.map((g) => (g.length === 1 ? sentenceFor(g[0]) : `${cap(listed(g.map(plantOf)))} are ${chipOf(g[0]).words.charAt(0).toLowerCase()}${chipOf(g[0]).words.slice(1)}.`)) : []),
     ...cameOut,
     ...(keptOnPurpose.size ? [`I kept ${short([...keptOnPurpose])}, like you asked.`] : []),
-    ...(flagged.length ? [`Still listed: ${short([...new Set(flagged.map(plantOf))])}.`] : []),
+    ...(still.length ? [`Still listed: ${short(still)}.`] : []),
     ...(!ownListed.length && !flagged.length && now.some((v) => v.rung === "NL") ? [
       unsure.length ? `I could look up ${now.length - unsure.length} of the ${now.length} plants, and ${now.length - unsure.length === 1 ? "it isn't" : "none of those are"} on a list I check for ${stateEnd(state)}` : `None of ${left_off.length ? "the plants on your list" : "these"} came up on a list I check for ${stateEnd(state)}`,
       "That only means I didn't find them, not that they're cleared."] : []),
-    ...(unsure.length ? [`I can't tell on ${short([...new Set(unsure.map(plantOf))])}.`, ...kindsLines(unsure), ...(unsure.length > 1 || unsure.some((v) => picksFor(v).length) ? [PICK_LINE] : [])] : []),
+    ...(open.length ? [`I can't tell on ${short([...new Set(open.map(plantOf))])}.`, ...kindsLines(open), ...(open.length > 1 || open.some((v) => picksFor(v).length) ? [PICK_LINE] : [])] : []),
     ...limitsOf(ctx, [...now, ...own]),
     ...(missed.length ? [`I didn't see ${short(missed)} on your list.`] : []),
     ...[...new Map(notIn.map((v) => [plantOf(v), v])).values()].map(listedLine),
@@ -798,7 +818,8 @@ function swapsTool(ctx: Ctx, input: { plant: string; state: string }): ToolResul
     ...(n ? { note: { title: n.title, text: n.quote, who: n.who, url: n.study.url, label: n.study.label } } : {}),
   });
   nextStep(ctx, ctx.list.some((i) => !i.out && verdictsOf([i.name], state)[0]?.usda_symbol === v.usda_symbol) ? [{ label: "Swap it on my list", send: `Swap ${p} on my list` }] : [{ label: `Start a list with ${picks[0].common}`, send: `Add ${picks[0].name} to my list` }]);
-  return reply(ctx, [`In place of ${p}, ${listed(picks.map((s) => s.common))} ${picks.length === 1 ? "is" : "are"} native to ${stateEnd(state)}`, LOOKS.test(lastLine(ctx)) ? LOOKS_LINE : "Check the label for sun and size before you buy."], {
+  const fits = wantsTrait(ctx);
+  return reply(ctx, [...(fits ? [TRAIT_LINE] : []), `In place of ${p}, ${listed(picks.map((s) => s.common))} ${picks.length === 1 ? "is" : "are"} native to ${stateEnd(state)}`, ...(fits ? [] : [LOOKS.test(lastLine(ctx)) ? LOOKS_LINE : "Check the label for sun and size before you buy."])], {
     plant: p, state, answer: chipOf(v).words, swaps_already_checked_and_on_none_of_its_lists: true, swaps: picks.map((s) => ({ plant: s.common, latin: s.name })), sun_soil_size: "not in my data",
   });
 }
@@ -882,7 +903,8 @@ function nativesTool(ctx: Ctx, input: { state: string; kind: string; not: string
   ctx.swaps.push({ plant: "", state, picks });
   ctx.blocks.push({ kind: "natives", state, what: many, picks: picks.map((s) => ({ label: cap(s.common), latin: s.name, url: s.url })) });
   nextStep(ctx, [{ label: `Start a list with ${picks[0].common}`, send: `Add ${picks[0].name} to my list` }]);
-  return reply(ctx, [`${cap(listed(picks.map((s) => s.common)))} ${picks.length === 1 ? "is" : "are"} native to ${stateEnd(state)} None of them is on a list I check there.`, NATIVES_LINE], { state, kind, natives: picks.map((s) => ({ plant: s.common, latin: s.name })) });
+  const fits = wantsTrait(ctx);
+  return reply(ctx, [...(fits ? [TRAIT_LINE] : []), `${cap(listed(picks.map((s) => s.common)))} ${picks.length === 1 ? "is" : "are"} native to ${stateEnd(state)} None of them is on a list I check there.`, ...(fits ? [] : [NATIVES_LINE])], { state, kind, natives: picks.map((s) => ({ plant: s.common, latin: s.name })) });
 }
 
 /** "I don't think Green Acres sells it" is no report that Green Acres sells it, and neither is "it does. That was a mix-up." */

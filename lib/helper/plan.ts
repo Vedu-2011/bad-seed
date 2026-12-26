@@ -17,7 +17,7 @@ export interface Plan {
 }
 export const NO_PLAN: Plan = { swaps: [], list: [], fix: false, keep: [], more: [] };
 
-const VERB = "(?:swap(?:p?ing|p?ed|s)?|switch(?:ing)?|trad(?:e|ing)|exchang(?:e|ing)|chang(?:e|ing)|repla?ce?(?:ing)?|repalce|substitut(?:e|ing)|sub)";
+const VERB = "(?:(?<!\\b(?:plant|seed|garden) )swap(?:p?ing|p?ed|s)?|switch(?:ing)?|trad(?:e|ing)|exchang(?:e|ing)|chang(?:e|ing)|repla?ce?(?:ing)?|repalce|substitut(?:e|ing)|sub)";
 const FIXES = new RegExp(`\\b(?:${VERB}|fix|clean)\\b`, "i");
 /** The part of a message that asks for a swap, up to the end of that sentence. */
 const ASKING = new RegExp(`\\b(?:${VERB}|fix|clean)\\b[^.;:!?\\n]*`, "gi");

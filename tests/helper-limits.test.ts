@@ -5,18 +5,21 @@ import path from "node:path";
 import { getStore } from "@netlify/blobs";
 import { BlobsServer } from "@netlify/blobs/server";
 import { CAPS, countVisit, reserve, settle } from "../lib/helper/limits";
-import { blobStore, memoryStore, storeFor, wholeFetch, type CounterStore } from "../lib/helper/store";
+import { blobStore, memoryStore, redisStore, REDIS_PREFIX, storeFor, wholeFetch, type CounterStore } from "../lib/helper/store";
+import { fakeUpstash } from "./helper-fake-redis";
 import { addressOf, networkOf, visitorId } from "../lib/helper/visitor";
 
 const NOON = Date.parse("2026-12-26T20:00:00Z");
 const DAY = 86_400_000;
+let upstash: Awaited<ReturnType<typeof fakeUpstash>>;
 let server: BlobsServer, folder: string, port: number, n = 0;
 beforeAll(async () => {
+  upstash = await fakeUpstash();
   folder = fs.mkdtempSync(path.join(os.tmpdir(), "helper-blobs-"));
   server = new BlobsServer({ directory: folder, token: "test", logger: () => {} });
   port = (await server.start()).port;
 });
-afterAll(async () => { await server.stop(); });
+afterAll(async () => { await server.stop(); await upstash.stop(); });
 // Netlify's test server looks at the tag and saves in two steps, so two saves at once can both get in. The real service does it in one.
 // Here saves wait for each other, as they do there. scripts/helper-eval/race runs the same race on the real service.
 let line: Promise<unknown> = Promise.resolve();
@@ -27,8 +30,9 @@ const oneSaveAtATime: typeof fetch = (url, init) => {
   return mine;
 };
 const netlify = (): CounterStore => blobStore(getStore({ name: `t${n++}`, edgeURL: `http://127.0.0.1:${port}`, uncachedEdgeURL: `http://127.0.0.1:${port}`, token: "test", siteID: "site", consistency: "strong", fetch: oneSaveAtATime }));
+const redis = (): CounterStore => { upstash.data.clear(); return redisStore(upstash.url, "test"); };
 
-describe.each([["memory", memoryStore], ["Netlify Blobs", netlify]])("limits on %s", (_, make) => {
+describe.each([["memory", memoryStore], ["Netlify Blobs", netlify], ["Upstash Redis", redis]])("limits on %s", (_, make) => {
   it("30 questions a visitor a day, 3 seconds apart, and a new day starts over", async () => {
     const s = make();
     expect(await countVisit(s, "1.2.3.4", NOON)).toBeNull();
@@ -124,6 +128,39 @@ describe("when the counter can't be trusted the AI stays off", () => {
     expect(await reserve(broken({ read: async () => ({ value: { day: "x", dayMicros: -5, totalMicros: "0" }, tag: "1" }) }), 1, NOON)).toBe("store");
     expect(await reserve(broken({ write: async () => false }), 1, NOON)).toBe("store");
     await expect(settle(down, 10, 1, NOON)).resolves.toBeUndefined();
+  });
+  it("Upstash: only my own keys, saved whole, and a second save with an old tag loses", async () => {
+    const s = redis();
+    upstash.data.set("other-app:visit/x", "theirs");
+    expect(await s.write("visit/a", { n: 1 }, null)).toBe(true);
+    expect(await s.write("visit/a", { n: 2 }, null)).toBe(false);
+    const { value, tag } = (await s.read("visit/a"))!;
+    expect(value).toEqual({ n: 1 });
+    // The same value again still gets a new tag.
+    expect(await s.write("visit/a", { n: 1 }, tag)).toBe(true);
+    expect(await s.write("visit/a", { n: 3 }, tag)).toBe(false);
+    expect(await s.write("visit/gone", { n: 3 }, tag)).toBe(false);
+    for (let i = 0; i < 9; i++) await s.write(`visit/${i}`, i, null);
+    expect(await s.list("visit/")).toHaveLength(10);
+    await s.remove("visit/a");
+    expect(await s.read("visit/a")).toBeNull();
+    expect(upstash.data.get("other-app:visit/x")).toBe("theirs");
+    expect([...upstash.data.keys()].filter((k) => k !== "other-app:visit/x").every((k) => k.startsWith(REDIS_PREFIX))).toBe(true);
+  });
+  it.each([["down", { status: 500, body: "oops" }], ["wrong page", { status: 200, body: "<html>" }], ["an error with a 200", { status: 200, body: '{"error":"ERR max requests limit exceeded"}' }], ["no answer in it", { status: 200, body: "{}" }]])("Upstash %s keeps the AI off", async (_, bad) => {
+    const s = redis();
+    upstash.breakWith(bad);
+    try {
+      expect(await countVisit(s, "a", NOON)).toBe("store");
+      expect(await reserve(s, 1, NOON)).toBe("store");
+    } finally { upstash.breakWith(null); }
+  });
+  it("Upstash with the wrong token keeps the AI off", async () => expect(await countVisit(redisStore(upstash.url, "nope"), "a", NOON)).toBe("store"));
+  it("Upstash is picked by its env vars, on Vercel too, and never half set or without https", async () => {
+    const url = "https://example.invalid";
+    expect(await storeFor({ VERCEL: "1", KV_REST_API_URL: url, KV_REST_API_TOKEN: "t" })).not.toBeNull();
+    expect(await storeFor({ VERCEL: "1", UPSTASH_REDIS_REST_URL: url, UPSTASH_REDIS_REST_TOKEN: "t" })).not.toBeNull();
+    for (const env of [{ KV_REST_API_URL: url }, { KV_REST_API_TOKEN: "t" }, { KV_REST_API_URL: "http://example.invalid", KV_REST_API_TOKEN: "t" }, { KV_REST_API_URL: "", KV_REST_API_TOKEN: "" }, { KV_REST_API_URL: url, UPSTASH_REDIS_REST_TOKEN: "t" }]) expect(await storeFor({ VERCEL: "1", ...env })).toBeNull();
   });
   it("only Netlify, or my own computer when I ask for it, has a store", async () => {
     expect(await storeFor({})).toBeNull();

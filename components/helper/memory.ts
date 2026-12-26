@@ -1,8 +1,8 @@
 /** What the chat remembers in this browser tab, and the message it sends. sessionStorage only: closing the tab wipes it. */
-import { LIMITS, type Block, type HelpReply, type HelpRequest, type ListItem, type Pick, type Turn } from "@/lib/helper/types";
+import { LIMITS, type Block, type HelpReply, type HelpRequest, type ListItem, type Pick, type Turn, type Undo } from "@/lib/helper/types";
 
 export interface Item { id: number; role: "you" | "me"; text: string; blocks?: Block[]; memo?: string; notice?: string }
-export interface Memory { open: boolean; quiet: boolean; state: string; list: ListItem[]; listState: string; items: Item[]; at?: string }
+export interface Memory { open: boolean; quiet: boolean; state: string; list: ListItem[]; listState: string; undo?: Undo; items: Item[]; at?: string }
 
 const KEY = "bad-seed-chat";
 const KEEP = 40; // messages kept on screen
@@ -28,7 +28,7 @@ export function arrive(m: Memory, page: string): Memory {
   if (m.at === page) return m; // the same page again (a reload): what was changed here since then stays
   const given = m.items.some((i) => i.blocks?.some((b) => b.kind === "list" && b.href === page));
   const state = (new URLSearchParams(page.slice(8)).get("state") ?? "").toUpperCase();
-  return given ? { ...m, at: page } : { ...m, at: page, list: [], listState: "", state: /^[A-Z]{2}$/.test(state) ? state : m.state };
+  return given ? { ...m, at: page } : { ...m, at: page, list: [], listState: "", undo: undefined, state: /^[A-Z]{2}$/.test(state) ? state : m.state };
 }
 
 const bytes = (v: unknown): number => new TextEncoder().encode(JSON.stringify(v)).length;
@@ -38,16 +38,18 @@ export function requestFor(m: Memory, message: string, page: string): HelpReques
   const past: Turn[] = m.items.map((i) => ({ role: i.role, text: [i.text, i.memo].filter(Boolean).join("\n").slice(0, LIMITS.listText) }));
   const req: HelpRequest = {
     turns: [...past.slice(1 - LIMITS.turns), { role: "you", text: message.slice(0, LIMITS.listText) }],
-    state: m.state, page: page.slice(0, LIMITS.listText), list: m.list, ...(m.listState ? { listState: m.listState } : {}),
+    state: m.state, page: page.slice(0, LIMITS.listText), list: m.list, ...(m.listState ? { listState: m.listState } : {}), ...(m.undo ? { undo: m.undo } : {}),
   };
   const room = LIMITS.bodyBytes - 200;
+  // The words of the chat matter more than being able to undo.
+  if (bytes(req) > room) delete req.undo;
   while (req.turns.length > 1 && bytes(req) > room) req.turns.shift();
   if (bytes(req) > room) req.page = req.page.split("?")[0];
   return req;
 }
 
 export const withReply = (m: Memory, id: number, r: HelpReply): Memory => ({
-  ...m, state: r.state, list: r.list, listState: r.listState,
+  ...m, state: r.state, list: r.list, listState: r.listState, undo: r.undo,
   items: [...m.items, { id, role: "me", text: r.text, blocks: r.blocks, memo: r.memo, ...(r.notice ? { notice: r.notice } : {}) }],
 });
 

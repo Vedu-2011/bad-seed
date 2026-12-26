@@ -16,7 +16,7 @@ beforeEach(() => {
   logged = [];
   create.mockReset();
   vi.spyOn(process.stdout, "write").mockImplementation((s) => { logged.push(String(s)); return true; });
-  for (const k of ["ANTHROPIC_API_KEY", "HELPER_AI", "HELPER_STORE", "HELPER_MODEL", "NETLIFY", "NETLIFY_BLOBS_CONTEXT", "VERCEL"]) delete process.env[k];
+  for (const k of ["ANTHROPIC_API_KEY", "HELPER_AI", "HELPER_STORE", "HELPER_MODEL", "NETLIFY", "NETLIFY_BLOBS_CONTEXT", "VERCEL", "KV_REST_API_URL", "KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"]) delete process.env[k];
 });
 afterEach(() => { vi.restoreAllMocks(); process.env = { ...ENV }; });
 

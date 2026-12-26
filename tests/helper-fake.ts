@@ -31,12 +31,12 @@ export async function withAI(req: HelpRequest, steps: Step[], more: Partial<Deps
 /** A whole chat with the AI off, the way the panel sends it. */
 export async function chatByRules(lines: string[], more: Partial<HelpRequest> = {}): Promise<HelpReply[]> {
   const turns: Turn[] = [];
-  let at: Pick<HelpRequest, "state" | "list" | "listState"> = { state: more.state ?? "", list: more.list ?? [], listState: more.listState };
+  let at: Pick<HelpRequest, "state" | "list" | "listState" | "undo"> = { state: more.state ?? "", list: more.list ?? [], listState: more.listState, undo: more.undo };
   const all: HelpReply[] = [];
   for (const text of lines) {
     turns.push({ role: "you", text });
     const r = await answer({ page: "/", ...more, ...at, turns: turns.slice(-8) }, { client: null, model: "claude-haiku-5-5", gate: freeGate, off: async () => "no_key" });
-    at = { state: r.state, list: r.list, listState: r.listState };
+    at = { state: r.state, list: r.list, listState: r.listState, undo: r.undo };
     turns.push({ role: "me", text: r.text + r.memo });
     all.push(r);
   }

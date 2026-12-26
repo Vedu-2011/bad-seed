@@ -207,6 +207,12 @@ export const noteOf = (v: Verdict): string => (v.cultivar_note === CULTIVAR_LINE
 
 export type NativeKind = "vine" | "tree" | "shrub" | "grass" | "flower" | "any";
 const HABIT: Record<NativeKind, RegExp> = { vine: /vine/, tree: /\btree/, shrub: /(?:^|, )shrub/, grass: /graminoid/, flower: /forb/, any: /./ };
+/** What kind of plant this is, so a tree is replaced by a tree. */
+export function habitOf(v: Verdict): NativeKind {
+  const symbol = v.usda_symbol ?? v.candidates?.[0]?.symbol ?? "";
+  const first = loadIndex().bySymbol.get(symbol)?.growth_habit.split(",")[0] ?? "";
+  return (["vine", "tree", "shrub", "grass", "flower"] as const).find((k) => HABIT[k].test(first)) ?? "any";
+}
 const natives = new Map<string, { pick: SwapPick; habit: string; uses: number }[]>();
 /** Every native swap I have for one state, the ones that replace the most listed plants first. None of them is on a list there. */
 export function nativesIn(state: string, kind: NativeKind, not: string[], most: number): SwapPick[] {
@@ -278,4 +284,15 @@ export function statesFor(name: string): { verdicts: Verdict[]; groups: StateGro
     return [{ rung, federalOnly, chip: { words, icon: RUNG_ICON[rung], tone: toneOf(hits[0]) }, states: hits.map((v) => v.state) }];
   }));
   return { verdicts, groups };
+}
+
+const JOINED = /\b([a-z]{3,})(grass|fern|bush|gum|primrose|jack)\b/gi;
+/** "Johnsongrass" is how people write Johnson grass. The space goes in before anything is looked up, so the chat and the site read the same name. Only when the joined word can't be settled and the spaced one is a plant it could mean. */
+export function unjoin(text: string): string {
+  return text.replace(JOINED, (word, a: string, b: string) => {
+    const v = verdictOf(word, "OR");
+    if (v.usda_symbol || !v.candidates?.length) return word;
+    const as = `${a} ${b}`, one = verdictsOf([as], "OR");
+    return one.length === 1 && v.candidates.some((c) => c.symbol === one[0].usda_symbol) ? as : word;
+  });
 }

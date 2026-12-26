@@ -1,6 +1,6 @@
 /**
  * Where the counters live. Any store works if it can do these four things, and `write` must be "only if nobody changed it since I read it".
- * Netlify Blobs is used on Netlify. Anywhere else there is no store yet, so the AI stays off and the rules answer.
+ * Netlify Blobs on Netlify, Upstash Redis anywhere its two env vars are set. With neither, the AI stays off and the rules answer.
  */
 export interface CounterStore {
   read(key: string): Promise<{ value: unknown; tag: string } | null>;
@@ -57,12 +57,57 @@ export function blobStore(blobs: Blobs): CounterStore {
   };
 }
 
+/** Upstash shares one database between apps, so every key of mine starts with this. */
+export const REDIS_PREFIX = "badseed:helper:";
+/** Looks and saves in one step inside Redis. ARGV[1] is the tag I read, or "" when there was nothing. */
+export const REDIS_SAVE = `local c = redis.call('GET', KEYS[1])
+if ARGV[1] == '' then
+  if c then return 0 end
+elseif not c or string.sub(c, 1, 36) ~= ARGV[1] then
+  return 0
+end
+redis.call('SET', KEYS[1], ARGV[2])
+return 1`;
+/** Upstash Redis over plain web requests. A value is saved as a new 36-letter tag, then the value itself. */
+export function redisStore(url: string, token: string): CounterStore {
+  const run = async (...command: (string | number)[]): Promise<unknown> => {
+    // A redirect is refused, so the token never goes to another address.
+    const res = await soon(fetch(url, { method: "POST", cache: "no-store", redirect: "error", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify(command), signal: AbortSignal.timeout(STORE_MS) }));
+    const body = res.ok ? ((await soon(res.json())) as { result?: unknown; error?: unknown }) : null;
+    if (!body || body.error !== undefined || body.result === undefined) throw new Error(`the store said no (${res.status})`);
+    return body.result;
+  };
+  return {
+    async read(key) {
+      const hit = await run("GET", REDIS_PREFIX + key);
+      if (hit === null) return null;
+      if (typeof hit !== "string" || hit.length < 37) throw new Error("the store has something I didn't save");
+      return { value: JSON.parse(hit.slice(36)), tag: hit.slice(0, 36) };
+    },
+    async write(key, value, tag) { return (await run("EVAL", REDIS_SAVE, 1, REDIS_PREFIX + key, tag ?? "", crypto.randomUUID() + JSON.stringify(value))) === 1; },
+    async list(prefix) {
+      const found = new Set<string>();
+      let at = "0";
+      do {
+        const [next, keys] = (await run("SCAN", at, "MATCH", `${REDIS_PREFIX}${prefix.replace(/[\\*?[\]]/g, "\\$&")}*`, "COUNT", 500)) as [string | number, string[]];
+        for (const k of keys) found.add(k.slice(REDIS_PREFIX.length));
+        at = String(next);
+      } while (at !== "0");
+      return [...found];
+    },
+    async remove(key) { await run("DEL", REDIS_PREFIX + key); },
+  };
+}
+
 let local: CounterStore | null = null;
 export async function storeFor(env: Record<string, string | undefined> = process.env): Promise<CounterStore | null> {
   if (env.NETLIFY_BLOBS_CONTEXT || env.NETLIFY) {
     const { getStore } = await import("@netlify/blobs");
     return blobStore(getStore({ name: "helper-limits", consistency: "strong", fetch: wholeFetch }));
   }
+  // Vercel's Upstash add-on sets the KV_ names. Upstash's own page gives the UPSTASH_ ones.
+  const url = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL, token = env.KV_REST_API_URL ? env.KV_REST_API_TOKEN : env.UPSTASH_REDIS_REST_TOKEN;
+  if (url && token && url.startsWith("https://")) return redisStore(url, token);
   // One process on my own computer, for tests and the demo build. Hosts run many copies, so it is never picked there.
   if (env.HELPER_STORE === "memory" && !env.VERCEL) return (local ??= memoryStore());
   return null;

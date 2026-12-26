@@ -56,7 +56,10 @@ export type Block =
   | { kind: "links"; links: { label: string; href: string }[] };
 
 export interface Turn { role: "you" | "me"; text: string }
-export interface HelpRequest { turns: Turn[]; state: string; page: string; list: ListItem[]; listState?: string }
+export interface HelpRequest { turns: Turn[]; state: string; page: string; list: ListItem[]; listState?: string; undo?: Undo }
+/** The list as it was before the last change, so "undo" can bring it back. */
+export interface Undo { list: ListItem[]; listState: string }
+
 export interface HelpReply {
   text: string;
   blocks: Block[];
@@ -64,6 +67,8 @@ export interface HelpReply {
   list: ListItem[];
   /** The state that list was checked for, so a new state brings the person's own plants back first. */
   listState: string;
+  /** The list before the last change to it. */
+  undo?: Undo;
   /** A short record of what the cards showed, sent back with the next message so "why" and "it" make sense. */
   memo: string;
   mode: "ai" | "code";

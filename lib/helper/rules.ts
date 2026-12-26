@@ -165,10 +165,10 @@ export function isHeading(line: string): boolean {
 export const listBefore = (said: string[]): string[] =>
   said.map((t) => looseplants(t, nameCheck()).filter((n) => !isHeading(n))).findLast((p) => p.length > 1) ?? [];
 const NATIVE_KIND: [RegExp, string][] = [[/\bvines?\b|\bclimb/, "vine"], [/\btrees?\b/, "tree"], [/\b(?:shrubs?|bush(?:es)?|hedges?)\b/, "shrub"], [/\bgrass(?:es)?\b/, "grass"], [/\bflowers?\b|\bflowering\b/, "flower"]];
-const nativeKind = (m: string): string => NATIVE_KIND.find(([re]) => re.test(m))?.[1] ?? "any";
+export const nativeKind = (m: string): string => NATIVE_KIND.find(([re]) => re.test(m))?.[1] ?? "any";
 
 /** The plants the chat was last about, newest message first, then the page. */
-function lastPlants(ctx: Ctx, turns: Turn[], pagePlant: string): string[] {
+export function lastPlants(ctx: Ctx, turns: Turn[], pagePlant: string): string[] {
   const check = nameCheck();
   let onCards: string[] = [];
   for (const t of [...turns].reverse()) {
@@ -385,7 +385,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   if (/\bwhy\b|\bwhen (?:does|do|did|will|is)\b|\b(?:banned|illegal|legal|listed|allowed|noxious|invasive|sure)\b|\b(?:it|that one|this)\b/.test(m) && about.length) return void runTool(ctx, "check_plants", { names: about, state });
   topic(/\bplant|\bgarden|\byard/.test(m) ? "greeting" : "off_topic");
 }
-const onList = (ctx: Ctx, plant: string): boolean => {
+export const onList = (ctx: Ctx, plant: string): boolean => {
   const word = normalizeKey(plant);
   return ctx.list.some((i) => [i.name, i.was ?? ""].some((n) => ` ${normalizeKey(n)} `.includes(` ${word} `) || (!!n && !!verdictOf(plant, "CA").usda_symbol && verdictOf(n, "CA").usda_symbol === verdictOf(plant, "CA").usda_symbol)));
 };
