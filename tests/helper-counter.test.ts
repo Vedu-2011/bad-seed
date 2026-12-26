@@ -108,7 +108,7 @@ describe("the counter itself", () => {
   it.each([
     ["the day's money is lower", { ...seen, dayMicros: 0 }], ["the day's money is lower at a later save", { ...seen, n: 41, dayMicros: 0 }],
     ["the day is older", { ...seen, n: 41, day: "2026-12-24" }], ["the total fell by more than one call holds", { ...seen, n: 41, dayMicros: 400_000, totalMicros: 4_400_000 }],
-    ["the total fell by more than a day's money", { n: 90, day: "2026-12-26", dayMicros: 0, totalMicros: 3_000_000 }], ["the day holds more than the total", { ...seen, n: 50, totalMicros: 800_000, dayMicros: 900_000 }],
+    ["the total fell by more than two days' money", { n: 90, day: "2026-12-26", dayMicros: 0, totalMicros: 2_500_000 }], ["the day holds more than the total", { ...seen, n: 50, totalMicros: 800_000, dayMicros: 900_000 }],
   ])("is refused when %s", async (_, now) => {
     const s = memoryStore();
     await s.write(SPEND, seen, null);
@@ -117,6 +117,21 @@ describe("the counter itself", () => {
     await s.write(SPEND, { ...now, n: now.n + 1 }, at.tag);
     expect(await reserve(s, 1000, Date.parse("2026-12-25T20:00:00Z"))).toBe("store");
     expect(await reserve(s, 1000, Date.parse("2026-12-25T20:00:00Z"))).toBe("store");
+  });
+  it("a clock a moment behind at midnight, on a counter that just started, is not a counter that went back", async () => {
+    const s = await good(), other = { ...s, seen: {} }, midnight = Date.parse("2026-12-26T08:00:00Z");
+    expect(await reserve(s, 70_000, midnight + 100)).toBeNull();
+    expect(await reserve(other, 70_000, midnight - 200)).toBeNull();
+    await settle(s, 70_000, 5_000, midnight + 100);
+    await settle(other, 70_000, 5_000, midnight - 200);
+    for (const h of [0, 1, 12]) for (const at of [s, other]) expect(await reserve(at, 1_000, midnight + 3_600_000 * h + 5_000)).toBeNull();
+  });
+  it("two days' holds all given back at once is not a counter that went back", async () => {
+    const s = await good(), idle = { ...s, seen: {} }, midnight = Date.parse("2026-12-26T08:00:00Z"), five = [1, 2, 3, 4, 5];
+    for (const at of [midnight - 900, midnight + 900]) for (const _ of five) expect(await reserve(s, 190_000, at)).toBeNull();
+    expect(await reserve(idle, 1_000, midnight + 950)).toBeNull();
+    for (const at of [midnight - 900, midnight + 900]) for (const _ of five) await settle(s, 190_000, 5_000, at);
+    expect(await reserve(idle, 1_000, midnight + 2_000)).toBeNull();
   });
   it("another copy of the server holding, giving back and passing midnight is not a counter that went back", async () => {
     const s = await good(), other = { ...s, seen: {} }, day = 86_400_000;
