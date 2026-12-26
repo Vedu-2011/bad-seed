@@ -1,17 +1,17 @@
 # Devpost gallery captions
 
-Made by `scripts/captions3.mjs` from the app at commit 193df0d. **Put this version of the app live before uploading:** on Dec 23, 2026 the live site still printed 517 plants and 6,150 rows. Upload in this order. The thumbnail also works as the video thumbnail.
-The numbers are read from the data; run live3, make3 and captions3 again after the data changes.
+Made by `scripts/captions5.mjs` from the app at commit 406c265 (branch join-fixes). The pictures and page numbers were checked on Dec 25, 2026 against the Netlify preview of that branch at cd54113, not the live site; no data file and nothing in the pictures changed between the two. Three captions are new: cards 07, 08 and 11. The others are the same words as out4. File names are inside the bad-seed repo. Upload in this order, and only after join-fixes is live.
 
 ## thumbnail.png
 457 plants are on a noxious or invasive list for California. The card is Bad Seed on a made-up demo shop.
 
-- **457**: `public-data/live/bundle.json`: different plant names on California's own lists plus the federal one (4 lists). The home page prints 457 once this version is live. Left out: 76 plants that are only named on Cal-IPC's watch list ("Rating" column of https://www.cal-ipc.org/paf-csv/); 533 with them.
+- **457**: `public-data/live/bundle.json`: different plant names on California's own lists plus the federal one (4 lists). The home page prints 457. Left out: 76 plants that are only named on Cal-IPC's watch list ("Rating" column of https://www.cal-ipc.org/paf-csv/); 533 with them.
 
 ## card-01.png
 457 plants are on a noxious or invasive list for California. Is one in your cart?
 
 - **457**: same as the thumbnail
+- **the picture**: the home page at phone size, from the join-fixes preview, Dec 25, 2026. Its shop is made up
 
 ## card-02.png
 Press “Check this page” on a plant page. The card names the lists, with a source for each. This shop is made up.
@@ -41,16 +41,26 @@ Report this listing writes a draft with the plant, the list and the link. You ch
 - **no number of mine**: the draft the app writes for tree of heaven in California (`lib/actions.ts`); the three offices with an email are in `lib/offices.ts`
 
 ## card-07.png
-6 of 74 listings leave open a state that bans selling the plant. Without the shop with the most: 3 of 38.
+Of 74 listings for regulated plants, 6 leave open a state that bans the sale. At 12 other shops: 11 of 192, checked by AI only.
 
-- **6 of 74, 3 of 6 shops, 5 sold out, read 2026-12-20**: `public/data/audit-public.json`, `public/data/audit-by-shop.json`, printed on https://bad-seed.vercel.app/audit
-- **3 of 36, 3 of 38, 2 of 5 shops**: `public/data/audit-by-shop.json`: the shop with the most of the 74 (not the one with the most pages), and the others
+- **6 of 74, 6 shops, 5 sold out, read Dec 20, 2026**: `public/data/audit-public.json`, `public/data/audit-by-shop.json`
+- **8.1%, 3.8 to 16.6**: `public/data/audit-second-check.json`, `first_check`
+- **grouped by plant 0.0 to 25.7**: `public/data/audit-second-check.json`, `ranges_95.first_check_redraw_plants`, and `docs/impact/shop-interval.json`
+- **11 of 192, 5.7%, 3.2 to 10.0, read Dec 25, 2026**: `public/data/audit-second-check.json`, `headline`
+- **grouped by shop 0.6 to 24.4**: `public/data/audit-second-check.json`, `ranges_95.redraw_sellers`
+- **12 shops, 118 from one of them, 146 pages with no state list**: `public/data/audit-second-check.json`, `sellers.read`, `biggest_seller`, `outcomes.no_state_list`
+- **6 of 64 and 11 of 27 on pages that list states**: `public/data/audit-second-check.json`, `pages_with_a_state_list`
+- **not a blind test: all 11 pages were saved on Dec 23**: the /audit page, “How I did the second check”
+- **Claude read the state rules (first check), AI + rules (second)**: the /audit page. Never add the two checks together
 
 ## card-08.png
-On 100 real shop titles: 15 right, 1 wrong, 84 “Can’t tell”. 73 of those were plants it missed.
+200 real shop titles: my paste box got 39 right, plain Claude 171. Mine was wrong on 1 and said “Can’t tell” on 160.
 
-- **15 / 1 / 84**: `public/benchmark/shop-titles.json`, `app_reader`: one run, before the reader’s plant names were last changed, answers written by AI, no botanist. 73 = `missed_resolvable`. Half the titles were picked because the shop’s text names a listed plant (13 of those 50 right, 2 of the other 50)
-- **64 / 14 / 22**: `public/benchmark/app-heldout.json`, `paste_box`, printed on https://bad-seed.vercel.app/method as set 1 (not a clean test)
+- **39 / 0 / 1 / 160**: `public/benchmark/fresh-200-baselines.json`, `readers.live_paste_box.plants` (right, wrong variety, wrong, can’t tell)
+- **171 / 5 / 12 / 12**: `public/benchmark/fresh-200-baselines.json`, `readers.plain_claude.plants`; model claude-opus-5-6, one short prompt
+- **20% (15 to 26) and 86% (80 to 90); by shop 8 to 38 and 81 to 91**: `public/benchmark/fresh-200-baselines.json`, `range_95_by_title.right` and `range_95_by_shop.right`
+- **8 shops, half picked because the plant is on a list**: `docs/story/DEVPOST.md`, the 200-title line, and /method
+- **code made the answer key, no botanist**: `public/benchmark/fresh-200-baselines.json`, `answers_written_by`
 
 ## card-09.png
 Dr. Cynthia Huebner answered my question, and I changed the swap note. Study: doi.org/10.1017/inp.2025.10034
@@ -64,14 +74,17 @@ The extension’s real popup. It reads only the page you check, on your computer
 - **no number**: `extension/manifest.json` asks for storage, activeTab and scripting, and for no website. `extension/src` has no code that sends anything.
 
 ## card-11.png
-RISCC’s viewer shows more places at once: riscctools.org/regulatory-visualization. Mine works on the shop page.
+Plants on 8 states’ lists that I found for sale with shipping there: from 14 of 145 in Wisconsin to 0 of 23 in Michigan.
 
-- **13 states**: `public-data/live/bundle.json`: states with a `sale_ban` row that has a `sale_quote`; https://bad-seed.vercel.app/method prints it
-- **RISCC facts**: https://www.riscctools.org/regulatory-visualization/ (read Dec 23, 2026): pick a state, province or species; regulated lists from the National Plant Board, Invasive.org and CCIPR; its “here” link opens the sheet with the states’ wording
+- **Minnesota 6 of 62, California 3 of 175, Oregon 1 to 3 of 133, Washington 3 to 4 of 132, Wisconsin 14 of 145, Michigan 0 of 23, New York 6 of 75, Pennsylvania 4 to 5 of 164**: `data/research/stats.json`, `states[].headline`, printed on /data
+- **19 sellers, read Dec 23, 2026**: `data/research/stats.json`, `sellers_checked`, `read_date_pt`
+- **4 of New York’s 6, 2 of Minnesota’s 6**: `data/research/stats.json`, `plants_counted_by_kind`
+- **Wisconsin 9 and Minnesota 2 without shops that only name states they won’t ship to**: `data/research/stats.json`, `if_exclusion_lists_not_counted`
+- **the rings, and California’s seed**: the notes for each state on /data: a ring is a plant that counts only if the rule is read my way
 
 ## card-12.png
 6,317 list rows from 85 lists: the federal one, plus lists for 48 states and Washington, D.C.
 
-- **6,317 rows, 85 lists, 48 states and Washington, D.C.**: `public-data/live/bundle.json`; https://bad-seed.vercel.app/method prints them once this version is live
+- **6,317 rows, 85 lists, 48 states and Washington, D.C.**: `public-data/live/bundle.json`; https://bad-seed.vercel.app/method prints them
 - **79 and 6**: `public-data/live/bundle.json`: lists with any whole-plant row, and lists only about weed seed
 - **the table**: https://bad-seed.vercel.app/method, “What I check in each state”, first rows
