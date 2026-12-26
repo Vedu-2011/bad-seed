@@ -5,7 +5,7 @@ import { LIMITS } from "@/lib/helper/types";
 import { stateName } from "@/lib/states";
 import { BlockCard, Picks, StateOptions, type Draft } from "./Blocks";
 import { X } from "./Helper";
-import { EMPTY, requestFor, startersFor, withReply, type Memory } from "./memory";
+import { EMPTY, noticeBefore, requestFor, startersFor, withReply, type Memory } from "./memory";
 import s from "./helper.module.css";
 
 export interface PanelProps { mem: Memory; change: (next: (m: Memory) => Memory) => void; close: () => void; page: string; focusFirst: boolean }
@@ -119,7 +119,7 @@ export function Panel({ mem, change, close, page, focusFirst }: PanelProps) {
           : (
             <div key={i.id} className={s.me}>
               {i.text.split(/\n+/).filter(Boolean).map((p, n) => <p key={n}>{p}</p>)}
-              {i.notice && <p className={s.small}>{i.notice}</p>}
+              {i.notice && i.notice !== noticeBefore(mem.items, i.id) && <p className={s.small}>{i.notice}</p>}
               {i.blocks?.map((b, n) => <BlockCard key={n} block={b} last={i === last} edit={edit(i.id, n)} send={send} busy={busy} follow={follow} />)}
             </div>
           ))}
