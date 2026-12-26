@@ -37,7 +37,7 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | cut from the write-up; "most listed plants don't have a swap yet" stays in What the warning card says | 1,928 plant-and-state swap lists | native-swap data in `public-data/live/` (probe: 49 keys, sum 1928) | N13 |
 | cut from the write-up; the paste box says it | up to 50 plants at once | `lib/check.ts:12` (`MAX_LINES = 50`) | N14 |
 | How I built it (10 shops' terms only) | Terms of 10 shops checked: 4 forbid bots, 2 wouldn't load | My Terms notes, kept private | N15 |
-| How I built it | More than 1,200 automated tests (the video says more than 550, which is also true) | `npx vitest run` on `join-dec25`, Dec 25 2026: 57 files, 1,323 tests | N16 |
+| How I built it | More than 1,200 automated tests (the video says more than 550, which is also true) | `npx vitest run` on `join-fixes`, Dec 25 2026: 59 files, 1,337 tests (1,335 passed, 2 skipped) | N16 |
 | /method (cut from the write-up) | 61% of 1,285 invasive plants still sold, at 1,330 sellers | Beaury, Patrick & Bradley 2021 (doi link, line 62) + ESA press release (line 63) | N18 |
 | How I built it | First commit Dec 20, 2026, 11:09 AM PT | `git log --reverse` first commit on the repo | — |
 | How AI helped | Codex review of the comma parser ran 9 rounds | `~/Hackathons/_coord/handoffs/2026-12-21-0046--cracklehacks--codex--050-round-9-review.md` (round 9 of the job-050 review) | — |

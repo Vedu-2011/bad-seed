@@ -25,7 +25,7 @@ Run it from the repo root after any change to the data or the write-ups. `TESTS`
 ```sh
 sed -n '/^```python$/,/^```$/p' docs/story/NUMBERS.md | sed '1d;$d' > /tmp/recount.py
 npx next start -p 3062 &   # after npm run build
-BASE=http://localhost:3062 TESTS=1324 python3 /tmp/recount.py
+BASE=http://localhost:3062 TESTS=1337 python3 /tmp/recount.py
 ```
 
 ```python
@@ -173,7 +173,7 @@ research WI 14 of 145 sellers 9 low None | strict 9 loose 26
 research MI 0 of 23 sellers 0 low None | strict 0 loose 0
 research NY 6 of 75 sellers 5 low None | strict 4 loose 8
 research PA 5 of 164 sellers 3 low 4 | strict 4 loose 8
-research sellers 19 skipped 87 rows 872 | tests in this run 1324
+research sellers 19 skipped 87 rows 872 | tests in this run 1337
 audit finds sold out when read 5
 second check 11 of 192 | 95% range [3.2, 10] | by shop [0.6, 24.4]
 
@@ -259,7 +259,7 @@ mismatches: 0
 | N13 | **48** states and D.C. with native-swap lists (was 45), **1,928** (was 1,768) plant-and-state swap lists | How I built it | `public-data/live/swaps_by_state.json` | probe: key count 45, sum of per-state plant counts 1768 (FACTS F06, F07). Rechecked Dec 23 after ash and elm came out: same counts. ck1 080 added 40 each for AR, CO, DC and KS. Most flagged plants have no swap: in California 11 of the 457 do; over all places about 8% of plant-and-place pairs (rough count, ck1 140; don't publish the percent) |
 | N14 | **50** plants pasted at once | What it does | `lib/check.ts` → `MAX_LINES` | FACTS F45 |
 | N15 | I checked the Terms of **10** shops: **4** forbid bots, **2** wouldn't load (so 8 were read) | Challenges | My Terms notes, kept private | FACTS F40–F42 |
-| N16 | **More than 550** automated tests (991 counted Dec 24, ck8 800; was 983, 942, 845, 840, 832, 738, 737, 719, 560, 559, 553, 445, 305, 225) · 161 in the Dec 22 video script · 122 in older drafts | How I built it, judge's map, video S10 | `tests/*.test.ts` | `npx vitest run` on next, Dec 23 2026 (ck1 070): 20 files, 200 passed. After ck1 080: 21 files, 225 tests. After ck1 100 (all branches together, Dec 23): 25 files, 305 tests. On next @ b1bd488 (ck6 085, Dec 23): 29 files, 445 tests. On next @ af8dcb0 (ck1 140, Dec 23): 35 files, 553 tests. On `ck2-judge-bundle` (ck2 200, Dec 23): 36 files, 559 tests. The words say "more than 550" so they stay true when more tests are added. `video/narration.json` says it too since ck2 200 |
+| N16 | **More than 550** automated tests (991 counted Dec 24, ck8 800; was 983, 942, 845, 840, 832, 738, 737, 719, 560, 559, 553, 445, 305, 225) · 161 in the Dec 22 video script · 122 in older drafts | How I built it, judge's map, video S10 | `tests/*.test.ts` | `npx vitest run` on next, Dec 23 2026 (ck1 070): 20 files, 200 passed. After ck1 080: 21 files, 225 tests. After ck1 100 (all branches together, Dec 23): 25 files, 305 tests. On next @ b1bd488 (ck6 085, Dec 23): 29 files, 445 tests. On next @ af8dcb0 (ck1 140, Dec 23): 35 files, 553 tests. On `ck2-judge-bundle` (ck2 200, Dec 23): 36 files, 559 tests. On `join-fixes` (mb1 383, Dec 25): 59 files, 1,337 tests (1,335 passed, 2 skipped). The words say "more than 550" so they stay true when more tests are added. `video/narration.json` says it too since ck2 200 |
 | N17 | **18 months**, **2 of 3** native plants (Dr. Huebner's study) | The tree of heaven swap note and /method (`lib/swap-notes.ts`); not in the write-up | her abstract, https://doi.org/10.1017/inp.2025.10034 | my words, not a quote. Read Dec 23, 2026: soil from under the wood after 18 months, three native perennials in greenhouse pots, lower germination and biomass for two of them |
 | N18 | **61%** of **1,285** invasive plants still sold, **1,330** sellers (Beaury et al. 2021) | Inspiration | cited paper, link opened by ck6 research step (see RUBRIC.md "Citations") | from the paper's abstract; see the citation note for the exact sentence |
 | N19 | **Dec 20 to 23, 2026** lists checked (was Dec 20; 8 lists were added Dec 23). The site footer prints the newest day, Dec 23. California's 4 lists are all Dec 20, so the 457 at the start of the video keeps Dec 20 | What it does, video | `public-data/live/bundle.json` → `read_on` on each row: 2026-12-20 for 77 lists, 2026-12-23 for the other 8 and for 20 rows of Wisconsin's | the recount script above |
