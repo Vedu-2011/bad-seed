@@ -94,6 +94,13 @@ const ADDING = /\b(?:add|adding|also|plus|too|as well|more|along with|put)\b/i;
 /** Words that make it a question, a letter or another change to the list, and not a list. */
 const NOT_A_LIST = /\?|\b(?:remove|drop|delete|take|keep|leave|without|except|do ?n'?t|not|no|never|nor|rid|gone|pulled|took|taken|dug|ripped|tore|yanked|chopped|killed|lost|tossed|threw|gave|got\b.*\bout|hate|dislike|dead|dying|died|sick|leaves|instead|report|note|write|tell|letter|email|message|neighbou?rs?'?s?|sells?|selling|sold|saw|know|check|same|difference|different|vs|versus|(?:what|how) about|what if|is|are|does|do|can|which|why)\b/i;
 
+/** Somebody else's plants: the neighbor's, the shop's, their mom's, or ones they saw somewhere. Those aren't their own list, unless they say "we" or "I" are planting them. */
+const OTHERS_PLANTS = /\b(?:neighbou?rs?|shops?|stores?|nursery|nurseries|garden cent(?:er|re)|depot|lowe'?s|walmart|costco|mom|mum|mother|dad|father|parents|aunt|uncle|sister|brother|grandm\w+|grandp\w+|cousins?|friends?|buddy|landlord|landlady|school|teacher|boss|hoa|city|town|park|church|library|he|she|they|someone|somebody|people|guy|lady)\b(?:'s|')?(?: (?:\w+ ){0,3}?)?(?:is|are|has|have|had|wants?|wanted|got|gets?|sells?|selling|planting|planted|plants|grows?|growing|likes?|loves?|puts?|bought|buys?|ordered|carries|stocks?)\b|\b(?:i|we) (?:just )?(?:saw|see|noticed|spotted|found|passed|drove|walked)\b|\b(?:his|her|their|the neighbou?r'?s?'?|(?:mom|mum|dad|aunt|uncle|sister|brother|friend|grandma|grandpa|cousin)'?s) (?:\w+ )?(?:yard|garden|house|place|patio|porch|balcony)\b/i;
+const OUR_OWN = /\b(?:and i|and me|we|we'?re|for me|my (?:own )?(?:yard|garden|list|plants)|(?:to|on|onto) (?:the|my) list|i'?m|i am|i(?:'d| would)? (?:want|like|plan)|i'?ll)\b/i;
+export const othersPlants = (text: string): boolean => { const t = text.replace(/[\u2018\u2019]/g, "'"); return !t.includes("\n") && OTHERS_PLANTS.test(t) && (!OUR_OWN.test(t.replace(/\bi'?m (?:visiting|at|helping)\b/gi, " "))); };
+/** "My list is lavender, salal and kudzu": as clear as it gets. "My list is missing salal" isn't. */
+const MY_LIST_IS = /\bmy (?:new |whole |own |full |actual |real |plant |garden |shopping )*(?:list|plants|picks) (?:(?:now |actually )?(?:is|are)(?: now| just| actually)?\b:?|:)(?! (?:missing|short|too|so|bad|ok|okay|fine|good|done|wrong|ready|long|not|all|gone|dead|dying|still|for|in|on|banned|listed|illegal|invasive)\b)/i;
+
 /** The plants in a text, in the order they were typed. */
 const plants = (text: string): string[] => {
   const low = text.toLowerCase(), at = (n: string) => { const i = low.indexOf(n.toLowerCase()); return i < 0 ? low.length : i; };
@@ -150,17 +157,21 @@ export function planOf(message: string, had: string[], mine: string[] = had): Pl
 
   const pasted = text.includes("\n");
   const kept = sentences.filter((s) => !(/\b(?:instead|in place|rather) (?:of|than)\b/i.test(s) && swapsIn(s, isMine).swaps.length));
+  // "I saw kudzu and nandina in the park" isn't a list of theirs.
+  if (othersPlants(text)) return plan;
+  const mineIs = MY_LIST_IS.test(text);
   let rest = text.split("\n").filter((l) => !pasted || !isHeading(l)).join("\n").replace(ASKING, " ");
   if (kept.length < sentences.length) rest = kept.join(". ").replace(ASKING, " ");
   rest = pulledIn(rest).rest;
   let named = plants(rest);
   // "Swap the bad ones im planting ivy, broom and lavender", all in one breath.
   if (named.length < 2 && BAD_ONES.test(text) && PLANTING.test(text) && !swaps.some((s) => s.to)) { named = plants(text); rest = text; }
-  const words = named.reduce((t, n) => t.replace(n.toLowerCase(), " "), rest.toLowerCase());
+  const words = named.reduce((t, n) => t.replace(n.toLowerCase(), " "), (mineIs ? rest.replace(MY_LIST_IS, " ") : rest).toLowerCase());
   if (named.length < 2 || ADDING.test(words) || NOT_A_LIST.test(words)) return plan;
   // Letting go of their old list loses plants, so it has to be clear: they named a state or asked for the bad ones to go,
   // or they typed most of the old plants again.
   const back = named.filter(isMine).length, inState = statesIn(text, nameCheck()).length > 0;
+  if (mineIs) return { ...plan, swaps: swaps.filter((s) => s.to), list: named };
   if (!(inState || (back > 0 && fix) || (back > 1 && back * 2 > mine.length && named.length >= mine.length))) return plan;
   if (!(pasted || PLANTING.test(words) || (named.length > 2 && back > 0) || BAD_ONES.test(text))) return plan;
   return { ...plan, swaps: swaps.filter((s) => s.to), list: named };

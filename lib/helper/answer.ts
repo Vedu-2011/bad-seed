@@ -12,11 +12,11 @@ import { chatMessage, SYSTEM } from "./prompt";
 import { isForeign, onlyAState, plantsIn, statesIn, whereTo } from "./read";
 import { shorten } from "./shorten";
 import { titleOnly } from "./title";
-import { planOf } from "./plan";
+import { othersPlants, planOf } from "./plan";
 import { answerByRules, listBefore } from "./rules";
-import { everyday } from "./everyday";
+import { everyday, visits } from "./everyday";
 import { DEMO_PLANTS } from "@/lib/demo-shop";
-import { notAnswered, setAside, newCtx, NO_STATE, plantBySymbol, plantOf, inOrder, runTool, safeName, TOOLS, TRAIT_LINE, WANTS_SWAP, sentenceFor, type Ctx } from "./tools";
+import { notAnswered, setAside, newCtx, NO_STATE, overLines, plantBySymbol, plantOf, inOrder, runTool, safeName, TOOLS, TRAIT_LINE, WANTS_SWAP, sentenceFor, type Ctx } from "./tools";
 import { LIMITS, type HelpReply, type HelpRequest, type ListItem, type Turn, type Undo } from "./types";
 
 export interface Deps {
@@ -44,12 +44,14 @@ const NOTICES: Record<Code, string> = {
   ai_stop: "The AI got stuck, so my rules took this one.",
 };
 
-export interface Page { words: string; plant: string; /** Plants the page shows, when it shows more than one. */ plants: string[]; state: string; list: ListItem[] }
+export interface Page { words: string; plant: string; /** Plants the page shows, when it shows more than one. */ plants: string[]; state: string; list: ListItem[]; /** Lines of the page's list past the ones I can take. */ over?: string[] }
 const OTHER_PAGES: Record<string, string> = {
   "/": "The home page, with a box to paste a plant list.", "/method": "The page about how the site decides, its sources and its test scores.",
   "/privacy": "The privacy page.", "/extension": "The page about the Chrome extension.",
   "/audit": "The shop audit page. Questions about these shops, listings or counts are the shop_audit topic.",
 };
+/** The most I read of a page's list, to say what I left off. */
+const PAGE_TEXT = 20_000, PAGE_LINES = 400;
 /** What page the person is on, read from its address alone. A made-up address gives nothing. */
 export function readPage(address: string): Page {
   const none: Page = { words: "", plant: "", plants: [], state: "", list: [] };
@@ -61,8 +63,8 @@ export function readPage(address: string): Page {
   if (/^\/result\/?$/.test(url.pathname)) {
     const code = (url.searchParams.get("state") ?? "").toUpperCase();
     const state = Object.hasOwn(STATE_NAMES, code) ? code : "";
-    const list = listItems((url.searchParams.get("list") ?? "").slice(0, LIMITS.listText), LIMITS.listLines, nameCheck()).map((i) => ({ name: i.text.slice(0, LIMITS.name) }));
-    if (list.length) return { ...none, state, list, words: "The result page for the list below. \"My list\" means that one." };
+    const every = listItems((url.searchParams.get("list") ?? "").slice(0, PAGE_TEXT), PAGE_LINES, nameCheck()).map((i) => ({ name: i.text.slice(0, LIMITS.name) })), list = every.slice(0, LIMITS.listLines);
+    if (list.length) return { ...none, state, list, over: every.slice(LIMITS.listLines).map((i) => i.name), words: "The result page for the list below. \"My list\" means that one." };
   }
   const path = url.pathname.replace(/(.)\/$/, "$1");
   if (path === "/demo-shop") {
@@ -254,12 +256,17 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   const from: Undo = { list, listState: (req.list.length ? req.listState : page.state) ?? "" };
   // Right after an undo, the older list is the one they just undid. A second "put it back" must not bring that in again.
   const undone = /^I undid the last change/.test(past.at(-1)?.text ?? "");
-  const done = (ctx: Ctx, text: string, mode: "ai" | "code", notice?: string) => finish(ctx, text, mode, from, undone && showList(ctx.list) === showList(list) ? undefined : req.undo, notice);
+  // Somebody else's yard, or a trip: the answer is for that state, and they still live where they did.
+  const stay = req.state && (othersPlants(message) || visits(message)) ? req.state : "";
+  /** The page's list is longer than I can take, and this answer is about all of it. */
+  const rest = (ctx: Ctx) => { if (!req.list.length && page.over?.length && (ctx.listChanged || ctx.verdicts.length >= Math.min(LIMITS.listLines, page.list.length) - 5)) ctx.says.push(...overLines(ctx, page.over, ctx.state, "check")); };
+  const done = (ctx: Ctx, text: string, mode: "ai" | "code", notice?: string) => { if (stay && !ctx.listChanged) ctx.state = stay; return finish(ctx, text, mode, from, undone && showList(ctx.list) === showList(list) ? undefined : req.undo, notice); };
   const byRules = (code?: Code) => {
     const ctx = start();
     answerByRules(ctx, message, past, page);
     if (isForeign(message) && !ctx.topics.includes("other_language")) ctx.says.unshift(ENGLISH_LINE);
     if (!ctx.says.length) runTool(ctx, "site_info", { topic: "off_topic" });
+    rest(ctx);
     everyState(ctx, message);
     poisonFirst(ctx, message);
     if (ctx.topics.includes("poison")) ctx.says = ctx.says.filter((l) => !siteInfo("off_topic", "").say.includes(l));
@@ -276,7 +283,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   // Undo, "keep the ivy", "actually I'm in Ohio": one right answer each, so no AI question is spent on them.
   if (!only) {
     const ctx = start();
-    if (everyday(ctx, message, past, page, req.undo)) { poisonFirst(ctx, message); return done(ctx, firstWords(ctx.says, ctx.owe), "code"); }
+    if (everyday(ctx, message, past, page, req.undo)) { rest(ctx); poisonFirst(ctx, message); return done(ctx, firstWords(ctx.says, ctx.owe), "code"); }
   }
   const off = (await deps.off()) ?? (deps.client ? null : "no_key");
   if (off || !deps.client) { log([off ?? "no_key"]); return byRules(off ?? "no_key"); }
@@ -306,6 +313,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
       base.messages = [...base.messages, { role: "assistant", content: res.content }, { role: "user", content: results }];
     }
     if (ctx.says.length === 0) { log(["no_tool"]); return byRules(); }
+    rest(ctx);
     everyState(ctx, message);
     if (isForeign(message) && !ctx.topics.includes("other_language")) ctx.says.unshift(ENGLISH_LINE);
     poisonFirst(ctx, message);
