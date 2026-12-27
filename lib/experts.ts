@@ -49,7 +49,7 @@ export const EXPERTS: readonly ExpertNote[] = [
     who: VALLIERE.who,
     role: `${VALLIERE.title}. Email, Dec 26, 2026. He hasn't seen or tested Bad Seed.`,
     date: "2026-12-26",
-    said: "About California's noxious weed lists, he told me “these lists are primarily intended for regulatory purposes and do not include many of the species that are invasive in natural areas.” He said the California Invasive Plant Council (Cal-IPC) inventory is the better source for those. He also gave me questions to ask about plants sold in nurseries, and wrote: “A species that is planted in thousands of gardens has many more opportunities to escape and become invasive.”",
+    said: "About California's noxious weed lists, he told me “these lists are primarily intended for regulatory purposes and do not include many of the species that are invasive in natural areas.” He said the California Invasive Plant Council (Cal-IPC) inventory is the better source for those. He's on Cal-IPC's board. He also gave me questions to ask about plants sold in nurseries, and wrote: “A species that is planted in thousands of gardens has many more opportunities to escape and become invasive.”",
     changed: "Bad Seed already used the Cal-IPC inventory. After his email, I made the page of each of the 225 plants Cal-IPC rates show its rating, and 139 of those pages say the plant is invasive in wild areas but that this is not a sales ban in California. A plant that isn't on your state's lists now gets a note that not listed doesn't mean safe, with his seven questions, on the site and in the extension. Bad Seed doesn't answer them for you.",
   },
   {

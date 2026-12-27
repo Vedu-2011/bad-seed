@@ -62,6 +62,18 @@ describe("experts section (job 060 step 4)", () => {
     }
   });
 
+  it("keeps his exact words in the write-up and FEEDBACK.md, and says he is on Cal-IPC's board wherever his advice points there", () => {
+    const flat = (t: string) => t.replace(/\s+/g, " ");
+    const [lists, gardens] = block("## Justin M. Valliere, PhD").split("\n").filter((l) => l.startsWith("> ")).map((l) => l.slice(2));
+    const story = flat(fs.readFileSync(path.join(process.cwd(), "docs/story/DEVPOST.md"), "utf8"));
+    expect(story).toContain(`"${lists}"`);
+    expect(flat(feedback)).toContain(`"${lists}"`);
+    expect(flat(feedback)).toContain(`"${gardens}"`);
+    expect(story).toContain("he's on its board");
+    expect(flat(feedback)).toContain("he is on Cal-IPC's board");
+    expect(byId("valliere").said).toContain("He's on Cal-IPC's board.");
+  });
+
   it("never uses endorsement wording", () => {
     for (const x of EXPERTS) expect(`${x.who} ${x.role} ${x.said ?? ""} ${x.changed}`).not.toMatch(ENDORSE);
   });

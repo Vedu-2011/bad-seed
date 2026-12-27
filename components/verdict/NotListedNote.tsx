@@ -1,4 +1,4 @@
-import { NOT_LISTED_NOTE, NOT_LISTED_TITLE, QUESTIONS_CREDIT, QUESTIONS_LABEL, nurseryQuestions } from "@/lib/nursery-questions";
+import { NOT_LISTED_NOTE, NOT_LISTED_TITLE, QUESTIONS_LABEL, nurseryQuestions, questionsCredit } from "@/lib/nursery-questions";
 import s from "./verdict.module.css";
 
 /** Under a "not on any list" answer. The note always shows; the questions fold, so a long list isn't the same seven lines again and again. */
@@ -9,7 +9,7 @@ export function NotListedNote({ state, open = false }: { state: string; open?: b
       <details open={open}>
         <summary className={s.summary}>{QUESTIONS_LABEL}</summary>
         <ol>{nurseryQuestions(state).map((q) => <li key={q}>{q}</li>)}</ol>
-        <p className={s.src}>{QUESTIONS_CREDIT}</p>
+        <p className={s.src}>{questionsCredit(state)}</p>
       </details>
     </div>
   );

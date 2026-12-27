@@ -88,5 +88,5 @@ Every named expert has QUOTE YES in `~/Hackathons/_coord/experts/LEDGER.md` (che
 | What experts told me | Dr. Cynthia Huebner | `lib/experts.ts:30`, `docs/experts/EXPERTS.md`, the Huebner row in LEDGER |
 | What experts told me | Plant-invasion researcher (by role, no name) | `lib/experts.ts:40-44` |
 | What experts told me | Justin M. Valliere, PhD, by name and title, one exact quote; 225 rated plants show the rating, 139 pages say "not a sales ban" (139 names on 139 separate pages, counted Dec 27 2026); the not-listed note and his seven questions | `docs/experts/EXPERTS.md` (exact words, permission Dec 27 2026), `lib/nursery-questions.ts`, `tests/nursery-questions.test.ts`, `tests/calipc.test.ts`, `public-data/live/calipc.json`, `components/verdict/CalIpcNote.tsx` |
-| What experts told me (by role, no name) | Dr. Samuel Chan | `lib/experts.ts:52-53`, the Chan row in LEDGER |
-| What experts told me, "Not in the app yet" (by role, no names) | Prof. Nicholas Tippery, Dr. Bethany Bradley (not in the app yet) | `lib/experts.ts:60-72` (`notYet: true`), the Tippery and Bradley rows in LEDGER |
+| What experts told me (by role, no name) | Dr. Samuel Chan | `lib/experts.ts` (id `chan`), the Chan row in LEDGER |
+| What experts told me, "Not in the app yet" (by role, no names) | Prof. Nicholas Tippery, Dr. Bethany Bradley (not in the app yet) | `lib/experts.ts` (ids `tippery`, `bradley`, `notYet: true`), the Tippery and Bradley rows in LEDGER |

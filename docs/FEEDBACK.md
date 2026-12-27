@@ -33,7 +33,7 @@ Nobody here endorses Bad Seed.
 - What he said about California's noxious weed lists: "these lists are primarily intended for regulatory purposes and do not
   include many of the species that are invasive in natural areas."
 - On garden plants: "A species that is planted in thousands of gardens has many more opportunities to escape and become invasive."
-- My summary of the rest: for California, the Cal-IPC Inventory is the better source. He also listed traits that make a plant risky
+- My summary of the rest: for California, the Cal-IPC Inventory is the better source (he is on Cal-IPC's board). He also listed traits that make a plant risky
   (such as lots of seed, or broken pieces that grow) and questions to ask about plants that nurseries sell.
 - What I checked: Bad Seed already read the Cal-IPC Inventory. All 225 plants it rates High, Moderate or Limited are in the
   California answer, and a test now fails if one goes missing (`tests/calipc.test.ts`). Typing five of the names the way

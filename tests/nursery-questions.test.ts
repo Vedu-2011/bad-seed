@@ -5,9 +5,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import Result from "../app/result/page";
 import { PickedAnswer } from "../components/verdict/PickedAnswer";
 import { notListedBox } from "../extension/src/not-listed";
+import { pickBox } from "../extension/src/pick";
 import { loadBundle, loadIndex } from "../lib/data";
 import { compactBundle } from "../lib/ext-bundle";
-import { NOT_LISTED_TITLE, QUESTIONS_CREDIT, QUESTIONS_LABEL, nurseryQuestions } from "../lib/nursery-questions";
+import { NOT_LISTED_TITLE, QUESTIONS_LABEL, nurseryQuestions, questionsCredit } from "../lib/nursery-questions";
 import { answerTyped } from "../lib/pick";
 
 // The card's data file is made by the extension build and isn't in git, so make the same thing here.
@@ -29,7 +30,9 @@ class Node {
   constructor(public tag = "div") {}
   setAttribute(k: string, v: string) { this.attrs[k] = v; }
   getAttribute(k: string) { return this.attrs[k] ?? null; }
-  addEventListener() {}
+  on: Record<string, () => void> = {};
+  addEventListener(k: string, f: () => void) { this.on[k] = f; }
+  focus() {}
   append(...n: Node[]) { this.kids.push(...n); }
   replaceChildren(...n: Node[]) { this.kids = n; }
   get firstElementChild() { return this.kids[0] ?? null; }
@@ -41,15 +44,26 @@ const el = (tag: string, text = "", style = "") => { const n = new Node(tag); n.
 describe("the seven nursery questions", () => {
   it("are seven, and only the seed question changes outside California", () => {
     const ca = nurseryQuestions("CA"), ny = nurseryQuestions("NY");
-    expect(ca).toHaveLength(7);
+    // Written out here on purpose: a reworded or reordered question has to fail.
+    expect(ca).toEqual([
+      "How widely available is it, and how commonly is it planted?",
+      "Is it planted near natural areas where it could escape?",
+      "Can it survive and reproduce without irrigation or other care?",
+      "Does it produce viable seeds under California's growing conditions?",
+      "Does it produce fruits that birds or other animals might eat, spreading its seeds?",
+      "Can it establish from discarded garden waste?",
+      "Are there already observations of it growing outside of cultivation?",
+    ]);
     expect(QUESTIONS_LABEL).toMatch(/^7 /);
     expect(ca.filter((q, i) => q !== ny[i])).toEqual(["Does it produce viable seeds under California's growing conditions?"]);
     expect(ny.join(" ")).not.toContain("California");
   });
 
   it("credit him by name and title as questions, never as a review of the app", () => {
-    expect(QUESTIONS_CREDIT).toContain("Justin M. Valliere, PhD, Assistant Professor of Cooperative Extension, Invasive Weed & Restoration Ecology, University of California, Davis, suggested these questions");
-    expect(QUESTIONS_CREDIT).toContain("He hasn't reviewed this plant or Bad Seed.");
+    for (const state of ["CA", "NY"]) expect(questionsCredit(state)).toContain("Justin M. Valliere, PhD, Assistant Professor of Cooperative Extension, Invasive Weed & Restoration Ecology, University of California, Davis, suggested these questions");
+    for (const state of ["CA", "NY"]) expect(questionsCredit(state)).toContain("He hasn't reviewed this plant or Bad Seed.");
+    expect(questionsCredit("NY")).toContain("He asked the seed question about California.");
+    expect(questionsCredit("CA")).not.toContain("seed question");
   });
 });
 
@@ -58,7 +72,7 @@ describe("a not-listed answer on the site", () => {
     const html = await page("CA", "Pacific ninebark");
     expect(html).toContain(`${NOT_LISTED_TITLE}.`);
     inOrder(html, "CA");
-    expect(html).toContain(QUESTIONS_CREDIT);
+    expect(html).toContain(questionsCredit("CA"));
     expect(html).toContain('<details open="">');
   });
 
@@ -66,6 +80,10 @@ describe("a not-listed answer on the site", () => {
     const html = await page("CA", "Scotch broom\nPacific ninebark\nCalifornia poppy");
     expect(count(html, `${NOT_LISTED_TITLE}.`)).toBe(2);
     expect(count(html, '<details open="">')).toBe(1);
+    const at = (part: string, from = 0) => html.indexOf(part, from);
+    const first = at(`${NOT_LISTED_TITLE}.`), second = at(`${NOT_LISTED_TITLE}.`, first + 1), open = at('<details open="">');
+    expect(open).toBeGreaterThan(first);
+    expect(open).toBeLessThan(second);
   });
 
   it("stays off listed plants and names I can't read", async () => {
@@ -115,7 +133,7 @@ describe("a not-listed answer on the extension card", () => {
     const text = c.all();
     expect(text).toContain(`${NOT_LISTED_TITLE}.`);
     inOrder(text, "CA");
-    expect(text).toContain(QUESTIONS_CREDIT);
+    expect(text).toContain(questionsCredit("CA"));
     expect(c.find("li").map((n) => n.textContent)).toEqual(nurseryQuestions("CA"));
     expect(c.find("details")).toHaveLength(1);
     expect(c.find("details")[0].attrs).not.toHaveProperty("open");
@@ -129,7 +147,20 @@ describe("a not-listed answer on the extension card", () => {
     const box = notListedBox("NY", el, "#F1EBD2") as unknown as Node;
     inOrder(box.all(), "NY");
     expect(box.find("summary")[0].attrs.style).toContain("min-height:44px");
-    expect(fs.readFileSync("extension/src/pick.ts", "utf8")).toContain('if (v.rung === "NL") box.append(notListedBox(');
+  });
+
+  it("shows in the box after someone picks an unlisted plant, and not after a listed one", () => {
+    const pick = (name: string) => {
+      const kit = { el, link: (t: string) => el("a", t), BTN_ALT: "", FIELD: "", SMALL: "", TONE: {} };
+      const box = pickBox({ title: name, state: "CA", bundle: loadBundle(), index: loadIndex() }, kit) as unknown as Node;
+      const input = box.find("input")[0] as Node & { value: string };
+      input.value = name;
+      box.find("button")[0].on.click();
+      expect(box.all()).toContain("You picked:");
+      return box.all();
+    };
+    inOrder(pick("Pacific ninebark"), "CA");
+    expect(pick("Tree of heaven")).not.toContain(NOT_LISTED_TITLE);
   });
 
   it("is in the built card the demo shop loads", () => {

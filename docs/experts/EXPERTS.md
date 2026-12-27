@@ -32,7 +32,8 @@
 > these lists are primarily intended for regulatory purposes and do not include many of the species that are invasive in natural areas.
 > A species that is planted in thousands of gardens has many more opportunities to escape and become invasive.
 
-- Paraphrased: for plants that are invasive in California's wild areas, the Cal-IPC Inventory is the better source. He listed
+- Paraphrased: for plants that are invasive in California's wild areas, the Cal-IPC Inventory is the better source. He is on Cal-IPC's
+  board (https://www.cal-ipc.org/about/staff/), so say so wherever I relay that. He listed
   traits that make a plant risky, and seven questions to ask about plants sold in nurseries. The questions are in
   `lib/nursery-questions.ts`, a close paraphrase in his order. He asked the seed question about California.
 - WHAT I CHANGED: Cal-IPC was already a source. After his email, the plant page of each of the 225 plants it rates shows its
