@@ -393,13 +393,21 @@ function sameName(typed: string, state: string): string {
 }
 
 /** The short true summary of several answers. */
+const SAME_WORDS = new Set("is are was it its that this they them these those the a an same plant plants thing things as and or to with like than what whats difference between different diff from two both do does did mean means one ones really just also called so hey hi ok okay please tell me i you think actually wait but there any of in for kind kinds then still not know if".split(" "));
 /** "Same plant or two?" from the Latin names on file, or "" when they can't settle it. */
 function sameLine(ctx: Ctx, vs: Verdict[]): string {
   if (vs.length !== 2 || !/\bsame\b|\b(?:diff|different|two) (?:plants?|things?|ones)\b|\bdifference\b/i.test(lastLine(ctx))) return "";
   // Only about two names they typed themselves. The AI can look up a third plant, or one plant twice.
   if (!vs.every((v) => typedIn(ctx.said, v.input_text))) return "";
   const key = (v: Verdict) => v.usda_symbol ?? normalizeKey(v.input_text), now = verdictsOf(plantsIn(lastLine(ctx), nameCheck()), vs[0].state);
-  if (now.length > 1 && !(now.length === 2 && now.every((n) => vs.some((v) => key(v) === key(n))) && vs.every((v) => now.some((n) => key(v) === key(n))))) return "";
+  if (now.length < 2) {
+    // "Is it the same as English ivy": "it" has to be the one plant they talked about right before, and every other word has to be one I can read. "Norwy maple" isn't red maple.
+    const left = plantsIn(lastLine(ctx), nameCheck()).reduce((t, n) => t.replace(normalizeKey(n), " "), normalizeKey(lastLine(ctx).replace(/['\u2019]/g, "")));
+    if (left.split(" ").some((w) => w && !SAME_WORDS.has(w) && !statesIn(w).length)) return "";
+    const prior = ctx.said.split("\n").slice(0, -1).map((t) => verdictsOf(plantsIn(t, nameCheck()), vs[0].state)).filter((p) => p.length).at(-1) ?? [];
+    const both = new Set([...now, ...prior].map(key));
+    if (prior.length !== 2 - now.length || both.size !== 2 || !vs.every((v) => both.has(key(v)))) return "";
+  } else if (!(now.length === 2 && now.every((n) => vs.some((v) => key(v) === key(n))) && vs.every((v) => now.some((n) => key(v) === key(n))))) return "";
   const [a, b] = vs;
   if (a.usda_symbol && b.usda_symbol) return a.usda_symbol === b.usda_symbol ? `Both names mean the same plant, ${a.name}.` : `Those are two different plants: ${plantOf(a)} (${a.name}) and ${plantOf(b)} (${b.name}).`;
   const [loose, one] = a.usda_symbol ? [b, a] : [a, b];
@@ -590,25 +598,56 @@ const WIPES = /\b(?:clear|empty|start|new|fresh|blank|reset|wipe|delete|erase|sc
 type Edits = { state: string; add: string[]; remove: string[]; swap: { from: string; to: string }[]; replace_listed: boolean; clear: boolean };
 const POINTS = /\b(?:it|its|that|them|those|these|this|ones?|first|second|third|fourth|fifth|last|others?|rest|else|all|both|every\w*|any|whole|list)\b|\d/i;
 const BAD_ONES = /\b(?:bad|listed|banned|invasive|flagged|illegal|noxious|problem) (?:one|ones|plants?|stuff|kinds?)\b/i;
+/** "Clear my list", "start over", "take everything off". Asked about their list, or wanting only the good ones kept, isn't this. */
+const WIPE_ASKED = /\b(?:clear|empty|wipe|reset|erase|scrap|start (?:over|fresh|again)|new list|blank list|from scratch|scratch (?:that|this|the|my|it)|forget (?:it all|everything|the|my|that))\b|\b(?:delete|remove|take|get rid of|throw|drop|clean|toss|lose|ditch)\b[^.!?]*\b(?:all|everything|every plant|whole|list)\b/i;
+const SPARES = /\b(?:keep|except|but|besides|apart from|other than|native|good|safe|only)\b/i;
+const GOOD_ONES = /\b(?:only|just)\b[^.!?]*\b(?:good|safe|ok|okay|fine|allowed|legal) (?:ones?|plants?|stuff)\b/i;
+/** Real changes, for a question that also says "list". */
+const DOES = new RegExp(`\\b(?:${VERB}|${OUT_VERB}|swap\\w*|replac\\w*|fix\\w*|clean\\w*|add\\w*|put\\w*|undo|clear|empty|start|make|build|change|switch\\w*|take|get rid|instead|without|except|trade|use|include|drop\\w*|remov\\w*|delet\\w*|redo|lose|ditch)\\b`, "i");
+const asksOfList = (m: string): boolean => ASKS.test(m) && /\b(?:list|on it)\b/i.test(m) && !m.includes("\n") && !isForeign(m) && !DOES.test(m) && plantsIn(m, nameCheck()).length < 2;
+/** Spanish, French, German, Portuguese and Italian words for add, take out, swap and empty. */
+const FOREIGN_EDIT = /(?:^|[^\p{L}])(?:añad|anad|agreg|agrég|pon(?:er|me|le|lo|la|ga)?(?![\p{L}])|quit|quít|elimin|elimín|borr|bórr|cambi|cámbi|saca|sáca|sustitu|reemplaz|ajout|enl[eè]v|supprim|retir|remplac|hinzu|entfern|ersetz|streich|adicion|acrescent|remov|troc|aggiung|togli|rimuov|sostitu|vac[ií]|vide|leer|lösch|limpi)/iu;
+const FOREIGN_WIPE = /(?:^|[^\p{L}])(?:vac[ií]|vide|leere|limpi|empieza|recommenc|svuota|esvazi)|(?:borr|bórr|elimin|quit|supprim|enl[eè]v|lösch|entfern|remov|apag|cancell)[^.!?]*(?:tod|tout|alles|tudo|tutto|list)/iu;
 /** The changes the AI picked that the person's own newest words ask for, or null when they asked for none. */
 function askedEdits(ctx: Ctx, input: Edits): Edits | null {
   const m = straight(ctx.last || lastLine(ctx)), edits = input.add.length + input.remove.length + input.swap.length > 0 || input.replace_listed || input.clear;
-  if (isForeign(m) || ctx.plan.list.length) return input;
+  if (isForeign(m)) {
+    if (/[?¿]/.test(m) && !FOREIGN_EDIT.test(m)) return edits ? null : input;
+    return input.clear && !FOREIGN_WIPE.test(m) ? { ...input, clear: false } : input;
+  }
+  if (ctx.plan.list.length) return input;
+  // "I have ivy and lavender", and the AI's step came with nothing in it.
+  if (!edits && !ctx.list.length && !onlyAsks(m)) { const meant = wantedIn(m); if (meant.length) return { ...input, add: meant }; }
   const plants = plantsIn(m, nameCheck());
   const answered = /\?\W*$/.test(ctx.heard) && (plants.length > 0 || /^\W*(?:yes|yeah|yep|sure|ok|okay|please|both|all|the)\b/i.test(m));
-  const changes = !onlyAsks(m) && (CHANGES.test(m.replace(SHOP_TAIL, " ")) || plants.length > 1 || answered);
+  const changes = !onlyAsks(m) && !asksOfList(m) && (CHANGES.test(m.replace(SHOP_TAIL, " ")) || plants.length > 1 || answered);
   if (!changes) {
     if (!ctx.list.length || (edits && !statesIn(m, nameCheck()).length)) return null;
     return { ...input, add: [], remove: [], swap: [], replace_listed: false, clear: false };
   }
   const near = ` ${stems(m)} `, sym = (n: string) => verdictsOf([n], ctx.state || ANY_STATE)[0];
-  const named = (n: string) => stems(n).split(" ").some((w) => w.length > 2 && near.includes(` ${w} `)) || looseplants(m, nameCheck()).some((w) => { const a = sym(w), b = sym(n); return !!b?.usda_symbol && (a?.usda_symbol === b.usda_symbol || a?.suggestion === n); });
+  const said = looseplants(m, nameCheck()).map(sym).filter((v) => !!v);
+  const matches = (n: string) => { const b = sym(n); return !!b?.usda_symbol && said.some((a) => a.usda_symbol === b.usda_symbol || a.suggestion === n); };
+  const named = (n: string) => stems(n).split(" ").some((w) => w.length > 2 && near.includes(` ${w} `)) || matches(n);
   // "Take the bad ones off" is only the listed ones, and a plant they didn't name or point at stays where it is.
   const may = (n: string) => { const v = sym(n); return named(n) || (answered && ctx.said.split("\n").some((t) => ` ${stems(t)} `.includes(` ${stems(n)} `))) || (BAD_ONES.test(m) ? !!v && isFlagged(v) : POINTS.test(m)); };
   const before = [ctx.said, ctx.heard, ctx.page, ...ctx.had, ...ctx.list.map((i) => i.name)].map((t) => ` ${stems(t)} `);
-  const known = (n: string) => named(n) || before.some((t) => t.includes(` ${stems(n)} `)) || /\b(?:add|put|something|anything|natives?|instead)\b/i.test(m);
+  // "Add sword fern" adds sword fern, and nothing else the AI thought of.
+  const wrote = looseplants(m, nameCheck()).length;
+  const exact = wrote > 0 && (plants.length > 0 || input.add.length > wrote) && !answered && !POINTS.test(m) && !/\b(?:something|anything|natives?|instead|same|more|swaps?)\b/i.test(m);
+  const known = (n: string) => exact ? matches(n) || typedIn(m, n) || (named(n) && before.some((t) => t.includes(` ${stems(n)} `))) || stems(n).split(" ").every((w) => near.includes(` ${w} `)) : named(n) || before.some((t) => t.includes(` ${stems(n)} `)) || /\b(?:add|put|something|anything|natives?|instead)\b/i.test(m);
   if (input.add.some((n) => !known(n))) ctx.unread = true;
   const out = { ...input, add: input.add.filter(known), remove: input.remove.filter(may), swap: input.swap.filter((x) => may(x.from)) };
+  if (out.clear && (BAD_ONES.test(m) || GOOD_ONES.test(m))) {
+    // "Delete the banned ones" is those, and the rest stays.
+    out.clear = false;
+    out.remove = [...out.remove, ...ctx.list.filter((i) => { const v = i.out ? undefined : sym(i.name); return !!v && isFlagged(v); }).map((i) => i.name)];
+  } else if (!wrote && edits && /\b(?:fix|clean ?up)\b/i.test(m)) {
+    // "Fix my list" is about the listed ones.
+    out.remove = out.remove.filter((n) => { const v = sym(n); return !!v && isFlagged(v); });
+    out.clear = false;
+    if (!out.remove.length && !out.swap.length) out.replace_listed = true;
+  } else if (out.clear && !(WIPE_ASKED.test(m) && !SPARES.test(m)) && !(out.add.length && WIPES.test(m))) out.clear = false;
   return edits && !(out.add.length || out.remove.length || out.swap.length || out.replace_listed || out.clear) ? null : out;
 }
 const NO_NAME = /\b(?:it|them|that|those|these|this|ones?|something|anything|stuff|things?|natives?|flowers?|plants?|trees?|shrubs?|vines?|other|others|else|good|bad|undo|more|swaps?|list|yard|garden|what|which|tell|show|check|make|send|remove|take|delete|is|are|do|does|can|to|for|in)\b/i;
@@ -623,6 +662,7 @@ export function strangers(ctx: Ctx): string[] {
 function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: string[]; swap: { from: string; to: string }[]; replace_listed: boolean; clear: boolean }): ToolResult {
   if (ctx.ai) {
     const mine = askedEdits(ctx, input);
+    if (!mine && ctx.list.length && asksOfList(straight(ctx.last || lastLine(ctx)))) return checkPlants(ctx, { names: ctx.list.map((i) => i.name), state: input.state });
     if (!mine) return { ok: false, data: { error: "They didn't ask for a change to their list.", final: true } };
     input = mine;
   }

@@ -93,7 +93,17 @@ export const misread = (text: string): boolean => {
   return normalizeKey(text).split(" ").some((w) => w.length > 2 && !PLAIN.has(w) && !states.has(w));
 };
 /** Plants in a message, with the loose words ("ivy", "lavender") and typos a sentence can hold. */
+/** The last few messages read, so a list of 300 names from the AI doesn't read the same message 300 times. */
+const readBefore: { typed: string; check: NameCheck; found: string[] }[] = [];
 export function looseplants(typed: string, check: NameCheck): string[] {
+  const had = readBefore.find((r) => r.typed === typed && r.check === check);
+  if (had) return [...had.found];
+  const found = readLoose(typed, check);
+  readBefore.unshift({ typed, check, found });
+  readBefore.length = Math.min(readBefore.length, 4);
+  return [...found];
+}
+function readLoose(typed: string, check: NameCheck): string[] {
   const text = typed.replace(/\b(var|subsp|ssp|cv)\./gi, "$1");
   const known = plantsIn(text, check);
   if (/\r?\n/.test(text.trim())) return known;
@@ -336,7 +346,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
     const others = ctx.list.filter((i) => !i.out && !plants.some((p) => [i.name, i.was ?? ""].some((n) => ` ${normalizeKey(n)} `.includes(` ${normalizeKey(p)} `))));
     if (others.length === 1) return void list({ remove: [others[0].name] });
   }
-  if (hasList && !plants.length && !states.length && !ADDS_AND_MORE.test(m) && /\bis (?:my|the|this) (?:whole )?list (?:ok|okay|good|fine|alright|all right|clean)\b/.test(m)) return void runTool(ctx, "check_plants", { names: ctx.list.filter((i) => !i.out).map((i) => i.name), state });
+  if (hasList && !plants.length && !states.length && !ADDS_AND_MORE.test(m) && /\bis (?:my|the|this) (?:whole )?list (?:ok|okay|good|fine|alright|all right|clean)\b|\b(?:any|anything)\b.*\b(?:problems?|issues?|wrong|bad|listed|banned)\b.*\b(?:my|the|this) list\b|^\W*(?:(?:am i|is it|are we|are they|so|ok|all) )*(?:good to go|all good)\W*$|\bis (?:everything|anything|all of it|it all) (?:(?:here|there|on (?:my|the|this) list|on it) )?(?:ok|okay|fine|good|alright|listed|banned|bad)\b/.test(m)) return void runTool(ctx, "check_plants", { names: ctx.list.filter((i) => !i.out).map((i) => i.name), state });
   if (hasList && !plants.length && !states.length && (!ADDS_AND_MORE.test(m) && /\bwhat is (?:left|on my list)\b/.test(m) || /\b(?:final|finished|whole|full|new|updated|current) list\b|\bin one piece\b|\b(?:show|see|give|get|copy|check|recheck|read) (?:me |back )?(?:my|the) list\b|\bcheck (?:what'?s|what is|whats) left\b|\bwhat'?s (?:left|on my list)\b/.test(m))) return void list({});
   if (/\b(?:take|get|leave) (?:\S+ ){0,4}(?:out|off)\b|\b(?:remove|drop|delete|without)\b|(?:^|[,.;]\s*|\b(?:and|then|but|also|please|just|ok(?:ay)?|yes|yeah|so|(?:can|could|will) you|let's|(?:want|going) to|gonna)\s+)(?:lose|ditch) (?:the|my|that)\b/.test(m) && hasList && !/\byard\b/.test(m)) {
     if (plants.length) {
@@ -344,6 +354,11 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
       return void list({ remove: add.length || remove.length ? remove : plants, add });
     }
     if (/\b(?:bad|listed|banned|flagged)\b/.test(m)) return void list({ replace_listed: true });
+  }
+  // "Are any of these listed in Idaho" is about theirs, not about Idaho's list.
+  if (!plants.length && states.length && choices.length > 1 && !/\bnative|\binstead\b|\bswap/.test(m) && /\b(?:any|all|which|both|none|each) (?:one )?of (?:these|those|them|mine)\b|\bare (?:these|those|they)\b|\b(?:any|every)thing (?:here|on (?:my|the|this) list)\b|\b(?:is|are|check) (?:any(?:thing)? on )?(?:my|this|the) list\b/.test(m)) {
+    for (const s of states.slice(0, 3)) runTool(ctx, "check_plants", { names: choices, state: s });
+    return;
   }
   if (!plants.length && states.length && /\b(?:what|which|how many|name|list|examples?|some|any|\d+)\b.*\b(?:ban|illegal|noxious|invasive|listed|worst|bad plants?|avoid|not (?:to )?(?:buy|plant))/.test(m) && !/\b(?:mean|difference|this plant|it)\b/.test(m)) {
     return void runTool(ctx, "state_list", { state, kind: /\bban|illegal/.test(m) ? "banned" : "any", count: Number(/\b(\d{1,2})\b/.exec(m)?.[1] ?? 5) });
