@@ -112,7 +112,7 @@ leaves it out.
 list check is not a guarantee, because it can't catch bugs, snails or weed seeds in the pot.
 
 **Not in the app yet.** A university professor told me knotweeds and their hybrids are hard to tell apart without DNA, and liked
-treating them as one group. An invasion ecologist said to check the states next door too.
+treating them as one group. An invasion ecologist said to check nearby states too.
 
 ## Honest limits
 - You can still say yes to the wrong plant. I haven't measured how often people do, or if the warning changes what they buy.
@@ -131,7 +131,7 @@ treating them as one group. An invasion ecologist said to check the states next 
 optional Claude step.)
 
 Claude helped me plan the app and wrote most of the code. A script, Claude or OpenAI Codex did most of the
-list and shop-page reading. Codex also wrote some data
+list and shop-page reading. Codex wrote some data
 scripts and tests and did reviews.
 
 ## Links
