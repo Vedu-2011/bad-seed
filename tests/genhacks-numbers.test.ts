@@ -16,7 +16,7 @@ const words = (h: string) => h.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").
 /** Only what a visitor sees without opening anything. */
 const open = (h: string) => h.replace(/<details[\s\S]*?<\/details>/g, " ");
 const audit = html(Audit), method = html(Method);
-const ADDED = "Added Dec 26, 2026, after GenHacks closed.";
+const ADDED = "Added Dec 27, 2027, after GenHacks closed.";
 
 describe("the numbers in the GenHacks video and pictures", () => {
   it("/method shows 39 right, 1 wrong and 160 can't tell, of the 200 real titles", () => {
