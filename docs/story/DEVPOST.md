@@ -3,7 +3,7 @@ I built Bad Seed because people shouldn't have to know their state's weed law ju
 **Bad Seed is a Chrome extension for anyone buying plants online. It tells you, right on the shop page, if a plant is banned or
 on an invasive list in your state.**
 
-I'm a high school student and I entered this on my own, for 1st Place Overall at CrackleHacks (theme: Plants).
+I'm a high school student. I entered this on my own, for 1st Place Overall at CrackleHacks (theme: Plants).
 
 ## The problem
 Amy Morey, a research associate at the Minnesota Invasive Terrestrial Plants and Pest Center, wanted to see how easy it is to buy
@@ -28,7 +28,7 @@ No sign-in.
 2. **Change "Your state" to Pennsylvania.** Now it says "Banned from sale in Pennsylvania" and quotes the state's own words.
 3. **Switch back to California and press "Fix my cart".** You'll see 5 trees native to California, with a botanist's note about the cut wood.
 4. **Go back and click "Mystery Vine 2 Gal."** It says "Can't tell". Type "tree of heaven" in the box and press "Check this name".
-5. **Try your own list:** on the home page, press "Paste your own plants" and say yes to each one.
+5. **Try your own list:** on the home page, press "Paste your own plants" and say yes or pick for each one.
 
 **The real extension:** download https://bad-seed.vercel.app/bad-seed-extension.zip, unzip it, open `chrome://extensions`, turn on
 Developer mode, click "Load unpacked" and pick the folder. On a plant page, click the Bad Seed icon, pick your state and press
@@ -47,11 +47,11 @@ Butterfly bush is only on a watch list in California, but it's on Oregon's noxio
 
 | What it did with the 200 titles | Titles | First guess right |
 |---|---|---|
-| Answered at once, from a printed scientific name | 64 | 64 |
+| Answered at once, from a printed scientific name (16 under today's stricter rule) | 64 | 64 |
 | Asked "Is this the plant?" | 47 | 47 |
 | Said "Can't tell" and offered names to pick from | 89 | 25 |
 
-**The shop audit.** At 6 shops I picked, 6 of 74 pages naming a regulated plant left open a state with a sale ban in force (5 of the 6 were sold out). On Dec 23 I checked 19 sellers against eight states' lists and found 6 of Minnesota's 62 listed plants for sale with shipping there, and 3 of California's 175, all as seed.
+**The shop audit.** At 6 shops I picked, 6 of 74 pages naming a regulated plant left open a state with a sale ban in force (5 of the 6 were sold out). On Dec 23 I checked 19 sellers against eight states' lists and found 6 of Minnesota's 62 listed plants for sale with shipping there, and 3 of California's 175 (those 3 as seed).
 
 **Against plain AI, my reader loses.** On 200 real titles from Dec 25, before the redesign, plain Claude got 171 right and mine got 39. So Bad Seed now asks "Is this the plant?" before it answers, and it can't warn you about the wrong plant unless you agree to it. The one exception is a printed full scientific name. I haven't run Claude on the new titles.
 
@@ -69,7 +69,7 @@ made during the event. My first commit was on Dec 20, 2026 at 11:09 AM PT, after
 - **Lists.** 85 lists, 6,317 rows: the federal noxious weed list and lists for 48 states and Washington, D.C. Each row keeps its source, the day I read it and what it legally does.
 - **Names.** Almost every plant is matched to its [USDA PLANTS](https://plants.usda.gov) symbol, with synonyms and common names. A name that fits several plants gets "Can't tell" and up to three to pick from.
 - **Verdicts.** The website and the extension run the same code. The extension checks on your computer and sends nothing. The paste box sends your list to my server, not to an AI.
-- **Shop audit.** A crawler read 6 shops on Dec 20. It obeyed robots.txt and never logged in or ordered. Claude read the selling rules of the states left open. I name no shop. `/audit` also has a second check of 12 other shops.
+- **Shop audit.** A crawler read 6 shops on Dec 20. It obeyed robots.txt and never logged in or ordered. Claude read the selling rules of the states left open. `/audit` also has a second check of 12 other shops.
 - **Tests.** More than 1,200 automated tests.
 
 ## What experts told me, and what I changed
@@ -86,7 +86,7 @@ leaves it out.
 **Justin M. Valliere, PhD, Assistant Professor of Cooperative Extension, Invasive Weed & Restoration Ecology, University of California, Davis.** On California's weed lists, he wrote: "these lists are primarily intended for regulatory purposes and do not include many of the species that are invasive in natural areas." He pointed me to the California Invasive Plant Council's inventory (he's on its board), which Bad Seed already used.
 **What I changed:** the pages of all 225 plants it rates now show that rating, and 139 say "Invasive in wild areas, not a sales ban in California." An unlisted plant now gets his seven questions about nursery plants. He hasn't seen the app.
 
-**Dr. Samuel Chan, invasive species specialist, Oregon State University Sea Grant,** told me lists "are only fully effective as part of a layered biosecurity defense." **What I changed:** every clean result now says a list check is not a guarantee, because it can't catch bugs, snails or weed seeds in the pot.
+**Dr. Samuel Chan, invasive species specialist, Oregon State University Sea Grant,** told me lists "are only fully effective as part of a layered biosecurity defense." **What I changed:** every clean result now says a list check is not a guarantee, because it can't catch bugs or weed seeds in the pot.
 
 **Not in the app yet.** Prof. Nicholas Tippery (University of Wisconsin-Whitewater) told me knotweeds and their hybrids are hard to tell apart without DNA, and that treating them as one group "would be a good solution." Dr. Bethany Bradley (University of Massachusetts Amherst) said to check nearby states too.
 
@@ -107,7 +107,7 @@ The Chrome Web Store, more report offices, and lists for Arizona and Massachuset
 list and shop-page reading. Codex also wrote some scripts and tests and reviewed code.
 
 ## Links
-- Demo video (2:19): https://youtu.be/_MNdHv0tTf0
+- Demo video (2:19, from before it asked first): https://youtu.be/_MNdHv0tTf0
 - Site: https://bad-seed.vercel.app (also `/method`, `/audit`, `/data`)
 - Code: https://github.com/Vedu-2011/bad-seed
 - The README links all 85 lists and credits everything I used.
@@ -115,7 +115,7 @@ list and shop-page reading. Codex also wrote some scripts and tests and reviewed
 Not legal advice. Check with your state agriculture office before you buy or sell.
 
 ## Full test numbers
-**Every set of 200 I tested, in order.** The reader guessed wrong too often, so it now asks before it answers.
+**Every set of 200 I tested.** The reader guessed wrong too often, so it now asks before it answers.
 
 | 200 real titles in each set | Right | Wrong | No answer yet |
 |---|---|---|---|
@@ -139,4 +139,4 @@ The fifth set is the one in Results. Zero wrong could still mean up to 6 in 100.
 | Minnesota's listed plants I found for sale with shipping there, at 19 sellers (2 of the 6 can still be sold, with extra rules) | 6 of 62 | 9.7% (4.5 to 19.5) |
 | Plants on California's own noxious weed list I found the same way (all 3 sold as seed; I couldn't settle whether the sales rule covers seed) | 3 of 175 | 1.7% (0.6 to 4.9) |
 
-My older tests are on https://bad-seed.vercel.app/method.
+Older tests: `/method`.

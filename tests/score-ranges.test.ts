@@ -73,11 +73,11 @@ describe("the write-up", () => {
     const said = [
       `**On ${paste.n} new shop titles, Bad Seed's first guess was the right plant ${paste.first_right.count} times, and it never gave an answer without a yes, unless the title printed the plant's full scientific name.**`,
       `| What it did with the ${paste.n} titles | Titles | First guess right |`,
-      `| Answered at once, from a printed scientific name | ${paste.at_once.titles} | ${paste.at_once.titles - paste.at_once.wrong} |`,
+      `| Answered at once, from a printed scientific name (${SCORES.ask_first.at_once_now.paste} under today's stricter rule) | ${paste.at_once.titles} | ${paste.at_once.titles - paste.at_once.wrong} |`,
       `| Asked "${QUESTION}" | ${paste.asked.titles} | ${paste.asked.right} |`,
       `| Said "Can't tell" and offered names to pick from | ${cant.titles} | ${cant.first_right} |`,
       `**The shop audit.** At ${countRow("audit-shops").rate.of} shops I picked, ${audit.count} of ${audit.of} pages naming a regulated plant left open a state with a sale ban in force (${countRow("audit-sold-out").rate.count} of the ${audit.count} were sold out).`,
-      `I checked ${sellers} sellers against ${states.length === 8 ? "eight" : states.length} states' lists and found ${mn.count} of Minnesota's ${mn.of} listed plants for sale with shipping there, and ${ca.count} of California's ${ca.of}, all as seed.`,
+      `I checked ${sellers} sellers against ${states.length === 8 ? "eight" : states.length} states' lists and found ${mn.count} of Minnesota's ${mn.of} listed plants for sale with shipping there, and ${ca.count} of California's ${ca.of} (those ${ca.count} as seed).`,
       "**Against plain AI, my reader loses.**",
       `plain Claude got ${claude.right} right and mine got ${first.right}.`,
       "it can't warn you about the wrong plant unless you agree to it. The one exception is a printed full scientific name. I haven't run Claude on the new titles.",
@@ -104,7 +104,7 @@ describe("the write-up", () => {
       `it would answer ${now.paste} of those ${paste.at_once.titles} at once and ask about the other ${paste.at_once.titles - now.paste}.`,
       `The extension gave ${extension.at_once.titles} answers, ${extension.at_once.wrong} wrong (up to ${Math.round(extension.at_once.wrong_share.whole.range_95[1])} in 100), and would give ${now.extension} now. Its first plant was right for ${extension.first_right.count}.`,
       "**What the shop audit found.**",
-      "My older tests are on https://bad-seed.vercel.app/method.",
+      "Older tests: `/method`.",
     ].map((line) => results.indexOf(line));
     expect(said).not.toContain(-1);
     expect(said).toEqual([...said].sort((x, y) => x - y));
