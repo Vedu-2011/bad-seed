@@ -49,6 +49,9 @@ export const oneLine = (title: string): string =>
 
 /** What the AI gets. */
 export const tidyTitle = (title: string): string => oneLine(title).slice(0, MAX_TITLE_CHARS).replace(/[\uD800-\uDBFF]$/, "").trim();
+const MARKS = /[™℠®Ⓡⓡ©Ⓒ🅪🄪🄫🄬]|ᵀᴹ|ˢᴹ|ᵗᵐ|ˢᵐ/gu, GLUED_MARK = /(?<=\p{L}{3})(?:TM|tm|(?<=\p{Ll})(?:SM|R))(?![\p{L}\p{M}])/gu;
+/** One line without trademark marks, as a sign ("Maple™") or as letters at the end of a word ("MapleTM"). They are no part of a name. My own checks read this. The AI gets the title as it is. */
+export const unmarked = (title: string): string => oneLine(oneLine(title.replace(MARKS, " ")).replace(GLUED_MARK, " "));
 /** The AI would only see the start of it, and the rest could name another plant. */
 export const tooLong = (title: string): boolean => oneLine(title).length > MAX_TITLE_CHARS;
 

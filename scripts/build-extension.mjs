@@ -40,7 +40,7 @@ await build({
   define: { __BS_STATES__: JSON.stringify(states), __BS_AI_URL__: JSON.stringify(aiUrl) }, legalComments: "none",
 });
 const NOTHING_SENT = "I only read the page you have open, on your computer. Nothing is sent anywhere.";
-const TITLE_SENT = "I only read the page you have open, on your computer. The plant's title is sent only if you press “Let AI read the title”: to my server, then to Anthropic.";
+const TITLE_SENT = "I only read the page you have open, on your computer. The plant's title is sent only if you press “Let AI read the title”: to my server and, if the AI reader is on, to Anthropic.";
 const popup = fs.readFileSync("extension/popup.html", "utf8");
 if (!popup.includes(NOTHING_SENT)) throw new Error("popup.html no longer has the sentence about what is sent. Fix it here too.");
 fs.writeFileSync(`${outdir}/popup.html`, aiUrl ? popup.replace(NOTHING_SENT, TITLE_SENT) : popup);

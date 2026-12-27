@@ -2,7 +2,7 @@
 import { z } from "zod";
 import type { NameIndex } from "../match";
 import type { Taxon } from "../schema";
-import { MAX_NAMES, tidyTitle, tooLong } from "./ask";
+import { MAX_NAMES, tidyTitle, tooLong, unmarked } from "./ask";
 import { holdsNameOf, namesListedOther, usdaPlant, type Listed } from "./name-words";
 import { titleAgainst, type Against } from "./title-says";
 
@@ -35,14 +35,14 @@ export function decide(raw: unknown, title: string, index: NameIndex, listed: Li
   const { sells, names, sure } = parsed.data;
   if (sells !== "one_plant") return no("not_one_plant");
   if (!sure || !names.length) return no("not_sure");
-  const shown = letters(tidyTitle(title));
+  const shown = letters(tidyTitle(title)), line = unmarked(title);
   if (names.some((n) => !letters(n.words).trim() || !shown.includes(letters(n.words)))) return no("words_not_in_title");
   const plants = names.map((n) => usdaPlant(n.scientific_name, index));
   if (plants.some((p) => !p)) return no("not_in_usda_list");
   if (new Set(plants.map((p) => p!.usda_symbol)).size > 1) return no("more_than_one_plant");
   if (!names.some((n) => asInTitle(n.words, tidyTitle(title)).some((w) => holdsNameOf(w, plants[0]!, index)))) return no("words_not_its_name");
-  if (namesListedOther(tidyTitle(title), plants[0]!, index, listed)) return no("names_a_listed_plant");
-  const against = titleAgainst(tidyTitle(title), plants[0]!, index, listed);
-  if (against) return titleAgainst(tidyTitle(title), plants[0]!, index, listed, true) ? no(against) : { ...no(against), guess: plants[0]! };
+  if (namesListedOther(line, plants[0]!, index, listed)) return no("names_a_listed_plant");
+  const against = titleAgainst(line, plants[0]!, index, listed);
+  if (against) return titleAgainst(line, plants[0]!, index, listed, true) ? no(against) : { ...no(against), guess: plants[0]! };
   return { taxon: plants[0], why: "read" };
 }

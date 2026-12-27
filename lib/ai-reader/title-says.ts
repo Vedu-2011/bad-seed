@@ -160,7 +160,7 @@ function turnedInto(printed: string, title: string, plant: Taxon, epithets: Read
 }
 /** Is the name in quotes another plant's whole everyday name ('Common Hackberry')? One word ('Lampshade') or a made-up name ('Forest Pansy') is a variety's name. */
 const quotesOtherPlant = (title: string, isKin: (t: Taxon) => boolean, index: NameIndex): boolean => [...title.matchAll(VARIETY)].some((m) => {
-  const key = normalizeKey(m[1]), hits = key.includes(" ") ? index.byKey.get(key) ?? index.byKey.get(key.replace(/s$/, "")) ?? [] : [];
+  const key = normalizeKey(m[1].replace(/[^\p{L}\p{M}\s'’-]+/gu, " ").trim()), hits = key.includes(" ") ? index.byKey.get(key) ?? index.byKey.get(key.replace(/s$/, "")) ?? [] : [];
   return hits.length > 0 && !hits.some((h) => isKin(h.taxon));
 });
 /** "Texas umbrella tree" is another tree than umbrella tree: English names grow at the front. True when no whole name of the plant stands without such a word before it. */

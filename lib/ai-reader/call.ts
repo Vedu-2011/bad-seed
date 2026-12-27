@@ -20,7 +20,7 @@ export type Ask = (params: Params, options: { timeout: number; signal: AbortSign
 export const worstCost = (p: Params): number => Math.ceil((Buffer.byteLength(JSON.stringify(p)) + HIDDEN_TOKENS) * PRICE.write + p.max_tokens * PRICE.output);
 /** NaN when the counts are missing or odd, and then the whole hold stays counted. */
 export function realCost(u: Reply["usage"] | null | undefined): number {
-  const [input, output, write, read] = [u?.input_tokens, u?.output_tokens, u?.cache_creation_input_tokens ?? 0, u?.cache_read_input_tokens ?? 0].map(Number);
+  const [input, output, write, read] = [u?.input_tokens, u?.output_tokens, u?.cache_creation_input_tokens ?? 0, u?.cache_read_input_tokens ?? 0].map((n) => (typeof n === "number" ? n : Number.NaN));
   if (![input, output, write, read].every((n) => Number.isSafeInteger(n) && n >= 0) || !input || !output) return Number.NaN;
   return Math.ceil(input * PRICE.input + write * PRICE.write + read * PRICE.read + output * PRICE.output);
 }

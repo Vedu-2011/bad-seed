@@ -74,7 +74,7 @@ export function storeFor(env: Record<string, string | undefined>): Store | null 
   return (local ??= memoryStore());
 }
 
-/** The owner's switch: AI_READER=off, in any letters, turns the AI off without a new release. */
-export const switchedOff = (env: Record<string, string | undefined>): boolean => /^\s*(?:off|no|false|0)\s*$/i.test(env.AI_READER ?? "");
+/** The owner's switch: AI_READER=off turns the AI off without a new release. Any value that isn't a plain "on" counts as off, so a typo can't leave it on. */
+export const switchedOff = (env: Record<string, string | undefined>): boolean => !/^\s*["']?(?:on|yes|true|1)?["']?\s*$/i.test(env.AI_READER ?? "");
 /** True when the server has what it needs to ask the AI: its key, a place for the counts, and the switch not off. It doesn't say which one is missing. */
 export const readerReady = (env: Record<string, string | undefined>): boolean => !switchedOff(env) && serverSecret(env) !== "" && storeFor(env) !== null;

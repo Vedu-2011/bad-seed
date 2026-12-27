@@ -96,7 +96,7 @@ function listedByFirstWord(index: NameIndex, listed: Listed): Map<string, Listed
     const taxon = index.bySymbol.get(symbol);
     if (!taxon) continue;
     for (const name of [taxon.accepted_name, ...taxon.synonyms, ...taxon.common_names, ...taxon.common_names.map(forwards)]) {
-      const words = wordsOf(name);
+      const words = bareWords(name);
       if (words.length > 1 || (words.length === 1 && !ORDINARY.has(words[0]))) made.set(words[0], [...(made.get(words[0]) ?? []), { words, taxon }]);
     }
   }
@@ -104,6 +104,7 @@ function listedByFirstWord(index: NameIndex, listed: Listed): Map<string, Listed
   return made;
 }
 
+const has = (words: string[], name: string[]): boolean => ` ${words.join(" ")} `.includes(` ${name.join(" ")} `);
 const MIN_GLUED = 7, MAX_RUN = 6;
 const lettersOf = (name: string): string => plainLetters(name).replace(/[^\p{L}]+/gu, "");
 const gluedKept = new WeakMap<Listed, Map<string, string>>();
@@ -129,8 +130,14 @@ function gluedInTitle(title: string, index: NameIndex, listed: Listed): string[]
   return [...found].map(wordsOf).filter((words) => words.length > 0);
 }
 
-const latinNames = (t: Taxon): string[][] => [t.accepted_name, ...t.synonyms].map(wordsOf).filter((w) => w.length > 1);
-const RANKS = new Set(["var", "ssp", "subsp", "variet", "varieti", "form", "forma"]);
+/** "Var.", "ssp." and "subspecies" say what kind of name follows, and shops write them in many ways or leave them out, so they count for nothing. */
+const RANKS = new Set(["var", "ssp", "subsp", "subspec", "subvar", "varieta", "variety", "varieties", "subspecies", "form", "forma"].map(single));
+const bareWords = (name: string): string[] => { const words = wordsOf(name), bare = words.filter((w) => !RANKS.has(w)); return bare.length ? bare : words; };
+const latinNames = (t: Taxon): string[][] => [t.accepted_name, ...t.synonyms].map(bareWords).filter((w) => w.length > 1);
+/** The last word of a kind's own Latin name: "lanceolata" in "Prunella vulgaris subsp. lanceolata". */
+const kindWord = (t: Taxon): string | undefined => { const words = bareWords(t.accepted_name.replace(/[×✕]/g, " ")); return / (?:var|subsp|ssp|f)\. /.test(t.accepted_name) ? words.at(-1) : undefined; };
+/** Letters stuck to the end of a name, like a mark's or a footnote's: "maplesm". */
+const stuckOn = (typed: string, word: string): boolean => typed.startsWith(word) && (word.length > 4 ? typed.length <= word.length + 2 : /^(?:tm|sm|r|c)$/.test(typed.slice(word.length)));
 const under = (name: string, group: string): boolean => name.startsWith(`${group} `);
 /** True when my own reader takes the text for a listed plant that isn't this one or a kind of it, or can't choose and one of the choices is such a plant. */
 export function readsAsListed(text: string, plant: Taxon, index: NameIndex, listed: Listed): boolean {
@@ -157,35 +164,42 @@ const asLetters = (title: string): string => title.replace(/(?<=\p{L})[013457$@]
   .replace(/(?<![\p{L}\p{M}])(?:\p{L}[\s.·_-]+){3,}\p{L}(?![\p{L}\p{M}])/gu, (run) => run.replace(/[^\p{L}]/gu, ""));
 function holdsListedOther(title: string, plant: Taxon, index: NameIndex, listed: Listed): boolean {
   if (readsAsListed(title, plant, index, listed)) return true;
-  const byFirst = listedByFirstWord(index, listed), { known } = nameWords(index), typedWords = wordsOf(title);
+  const byFirst = listedByFirstWord(index, listed), { known } = nameWords(index), typedWords = wordsOf(title).filter((w) => !RANKS.has(w));
   // A listed name with its spaces moved is read as if it was typed right. It goes after the title's own words, so nothing else moves.
   const read = [...typedWords, ...gluedInTitle(title, index, listed).filter((words) => !words.every((w) => typedWords.includes(w))).flat()];
-  const same = (typed: string, word: string) => typed === word || (!known.has(typed) && oneSlip(typed, word));
+  const same = (typed: string, word: string) => typed === word || (!known.has(typed) && (oneSlip(typed, word) || stuckOn(typed, word)));
   const at = (words: string[], from: number) => from + words.length <= read.length && words.every((w, i) => same(read[from + i], w));
-  const latin = latinNames(plant), current = wordsOf(plant.accepted_name).join(" ");
-  const own = [...latin, ...plant.common_names.flatMap((n) => [wordsOf(n), wordsOf(forwards(n))])].flatMap((words) =>
+  const latin = latinNames(plant), current = bareWords(plant.accepted_name).join(" ");
+  const own = [...latin, ...plant.common_names.flatMap((n) => [bareWords(n), bareWords(forwards(n))])].flatMap((words) =>
     read.flatMap((_, from) => (words.length && at(words, from) ? [read.slice(from, from + words.length).map((__, i) => from + i)] : [])));
-  /** Every word of the name is in the title, outside a longer name of the AI's own plant that already holds them all. */
+  /** Every word of the name is in the title (as often as in the name: "vulgaris vulgaris"), outside a longer name of the AI's own plant that already holds them all. */
   const holds = (words: string[]): boolean => {
     const covered = new Set(own.filter((o) => o.length > words.length && words.every((w) => o.some((i) => same(read[i], w)))).flat());
-    return words.every((w) => read.some((typed, i) => !covered.has(i) && same(typed, w)));
+    return words.every((w) => read.filter((typed, i) => !covered.has(i) && same(typed, w)).length >= words.filter((other) => other === w).length);
   };
   const latinInTitle = latin.some((words) => read.some((_, from) => at(words, from)));
+  // "robertianum subsp. robertianum": the kind's word is the species' own word again, so only that word twice, or with its rank in front, says which kind it is.
+  const saysKind = (w: string): boolean => {
+    const again = bareWords(plant.accepted_name).filter((other) => sameLatin(other, w)).length > 1;
+    return again ? typedWords.filter((r) => sameLatin(r, w)).length > 1 || new RegExp(`(?<!\\p{L})(?:var|ssp|subsp|subspecies|variety|varietas|forma?)\\.?\\s+${w}`, "u").test(plainLetters(title)) : typedWords.some((r) => sameLatin(r, w));
+  };
+  // The AI may not choose between two kinds of one plant when my lists have the other kind and the title doesn't say which one it is.
+  const kind = kindWord(plant), species = bareWords(plant.accepted_name).slice(0, 2).join(" ");
+  if (kind && !saysKind(kind) && !plant.common_names.some((n) => has(typedWords, bareWords(n)) && bareWords(n).length > 1)
+    && [...listed].some((s) => { const t = s === plant.usda_symbol ? undefined : index.bySymbol.get(s); return t !== undefined && kindWord(t) !== undefined && bareWords(t.accepted_name).slice(0, 2).join(" ") === species; })) return true;
   const isOther = ({ words, taxon }: ListedName): boolean => {
     if (taxon.usda_symbol === plant.usda_symbol || !holds(words)) return false;
-    const itsOwn = (name: string[]) => name.join(" ") === current && current !== wordsOf(taxon.accepted_name).join(" ");
+    const itsOwn = (name: string[]) => name.join(" ") === current && current !== bareWords(taxon.accepted_name).join(" ");
     if (itsOwn(words)) return false;
     const kindOfListed = under(plant.accepted_name, taxon.accepted_name);
     if (under(taxon.accepted_name, plant.accepted_name)) return false; // the verdict already says the list names some kinds of it
     if (latinInTitle && !kindOfListed && genusOf(taxon) === genusOf(plant)) return latinNames(taxon).some((name) => !itsOwn(name) && holds(name));
     if (!kindOfListed) return true;
     // A kind of a listed plant. The verdict covers it, but some lists leave a kind out, so the title must say which kind it is.
-    const kind = wordsOf(plant.accepted_name).slice(wordsOf(taxon.accepted_name).length).filter((w) => !RANKS.has(w));
+    const kind = bareWords(plant.accepted_name).slice(bareWords(taxon.accepted_name).length);
     // A listed kind whose own name is the group's name ("kudzu") needs no other word. An unlisted one does: "cattail" doesn't say it is the native one.
     const sameName = listed.has(plant.usda_symbol) && plant.common_names.some((n) => wordsOf(n).join(" ") === words.join(" "));
-    // "robertianum subsp. robertianum": the kind's word is the group's own word again, so only the word with its rank in front says which kind it is.
-    const again = wordsOf(taxon.accepted_name), says = (w: string): boolean => (again.some((a) => sameLatin(a, w)) ? new RegExp(`\\b(?:var|ssp|subsp|variety|form|forma?)\\b\\.?\\s+${w}`).test(plainLetters(title)) : read.some((r) => sameLatin(r, w)));
-    return kind.length > 0 && !sameName && !kind.some(says);
+    return kind.length > 0 && !sameName && !kind.some(saysKind);
   };
   const firsts = new Set(read.flatMap((typed) => (known.has(typed) || typed.length < TYPO_LETTERS ? [typed] : [...byFirst.keys()].filter((w) => same(typed, w)))));
   return [...firsts].flatMap((w) => byFirst.get(w) ?? []).some(isOther);

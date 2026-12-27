@@ -168,7 +168,7 @@ describe("the answer page", () => {
     expect(page).toContain(offWords("off"));
     expect(page).not.toMatch(/Let AI|Anthropic/);
   });
-  it.each(["off", "OFF", "no", "false", "0"])("with AI_READER=%s it has no button either", async (value) => {
+  it.each(["off", "OFF", "no", "false", "0", "'off'", "disabled", "offf"])("with AI_READER=%s it has no button either", async (value) => {
     local();
     vi.stubEnv("AI_READER", value);
     expect(words(await result(query))).not.toMatch(/Let AI|Anthropic/);
@@ -224,12 +224,12 @@ describe("the answer page", () => {
 
 describe("what the texts say", () => {
   const texts = () => [Privacy, ExtensionPage].map((p) => words(renderToStaticMarkup(createElement(p))));
-  it("on: both pages say the title goes to my server and to Anthropic", () => {
+  it("on: both pages say the title goes to my server and, if the reader is on, to Anthropic", () => {
     vi.stubEnv("AI_READER_LOCAL", "on");
     const [privacy, extension] = texts();
     for (const line of ["When you let AI read a title", "Nothing goes to AI until you press it", "to Anthropic, the company that makes the AI", "saves the AI's answer for 30 days", "deleted within 2 days", "which can be the whole title"]) expect(privacy).toContain(line);
     for (const page of [privacy, extension]) expect(page).not.toMatch(/sends nothing (?:anywhere|to me)|The extension sends nothing\.|no AI service/);
-    expect(extension).toContain("Then the title goes to my server and to Anthropic");
+    expect(extension).toContain("Then the title goes to my server and, if the AI reader is on, to Anthropic");
   });
   it("off: neither page mentions AI reading", () => {
     if (aiOn("paste") || aiOn("extension")) return;
@@ -278,9 +278,9 @@ describe("the extension on a shop's page", () => {
     expect(card).toContain("f.readOnly = IN_SHOP;");
     expect(card).toContain("{ listing: quoted(listing), pageUrl: pageUrl && shortAddress(pageUrl) }");
     expect(card).toContain("(instead of ${quoted(v.input_text)})");
-    expect(card).toContain("!tooLong(name) && !namesListedOther(oneLine(name), plant, index, ON_LISTS)");
-    expect(card).toContain("&& printed.every((names) => names.some((p) => namesThis(p, plant, index)));"); // another plant's botanical name on the page beats the AI
-    expect(card.match(/!keepsWarning\(read, /g)).toHaveLength(2); // the card's button and the popup's
+    expect(card).toContain("pageAgrees(read, listing, plant, index, ON_LISTS)");
+    expect(card).toContain("pageAgrees(read, listing, plant, index, ON_LISTS);"); // another plant's botanical name on the page beats the AI
+    expect(card.match(/!agrees\(read, listing, /g)).toHaveLength(2); // the card's button and the popup's
     expect(card).toContain("const draft = () => (IN_SHOP ? d : {");
     expect(card).toContain("root.adoptedStyleSheets = [selectionLook()];");
     expect(card).toContain("c.removedNodes).some((n) => n.contains(host))"); // a card moved to another document and back would lose those colors

@@ -5,7 +5,7 @@
  * (on my own demo shop, the button in the card).
  */
 import type { PageNode, PageRead } from "../../lib/pagename";
-import { headings, namesThis, printedNames, readShopPage, textOf, type Clash, type Headings, type ShopRead } from "./printed-name";
+import { headings, printedNames, productTitles, readShopPage, textOf, type Clash, type Headings, type ShopRead } from "./printed-name";
 import { verdictFor, rowsFor } from "../../lib/verdict";
 import { RUNG_ICON, dateWords, entryWords, isSeedOnly, missingFor, missingWords, shownLimits, toneOf } from "../../lib/copy";
 import { chipWords } from "../../lib/dates";
@@ -19,7 +19,7 @@ import { needsName } from "../../lib/pick-rule";
 import { pickBox } from "./pick";
 import { askServer, GUESS_WHY, NO_READ, offWords, plantWords } from "../../lib/ai-reader/client";
 import { oneLine, tidyTitle, tooLong } from "../../lib/ai-reader/ask";
-import { namesListedOther } from "../../lib/ai-reader/name-words";
+import { pageAgrees } from "./page-agrees";
 import { quoted, shortAddress, shortened } from "../../lib/ai-reader/quoted";
 import { dataWith, verdictForAi, type AiPlant } from "../../lib/ai-reader/verdict";
 import { AI_BUTTON, AI_NOTICE, isShowPlant, NOT_THAT_PLANT, UNREAD } from "./ai-message";
@@ -231,10 +231,10 @@ const titleBlock = (title: string): HTMLElement => el("div", title, "margin:4px 
 
 const cardTitle = (listing: string): HTMLElement => { const box = titleBlock(shortened(listing)); box.setAttribute("style", box.getAttribute("style") + SMALL_BOX); return box; };
 
-/** The page can give me a name that isn't in the title the AI read. If that name holds a listed plant's name, or is too long to check, the AI's plant may not take its warning away. The same when the page prints another plant's botanical name. */
-const keepsWarning = ({ name, printed = [] }: ShopRead, ai: AiPlant): boolean => {
+/** The AI read only the title. The rest of the page may not speak against its plant. */
+const agrees = (read: ShopRead, listing: string, ai: AiPlant): boolean => {
   const { index } = dataWith(ai, bundle), plant = index.bySymbol.get(ai.symbol);
-  return plant !== undefined && !tooLong(name) && !namesListedOther(oneLine(name), plant, index, ON_LISTS) && printed.every((names) => names.some((p) => namesThis(p, plant, index)));
+  return plant !== undefined && pageAgrees(read, listing, plant, index, ON_LISTS);
 };
 
 /** For a title I couldn't read. On a shop's page the button is in the popup, and here I only say so. */
@@ -391,7 +391,7 @@ function buildCard(read: ShopRead, state: string, listing: string, ai?: AiPlant)
   if (v.rung === "NL" || v.rung === "ADV") for (const m of missingFor(bundle, state)) card.append(el("div", missingWords(state, m), SMALL));
   if (AI_HERE && !ai && !clash && !v.usda_symbol && !tooLong(listing)) {
     askable.add(card);
-    card.append(aiPanel(listing, (plant) => { if (!card.isConnected) return true; if (!keepsWarning(read, plant)) return false; swapCard(card, read, state, listing, plant); return true; }));
+    card.append(aiPanel(listing, (plant) => { if (!card.isConnected) return true; if (!agrees(read, listing, plant)) return false; swapCard(card, read, state, listing, plant); return true; }));
   }
   const listed = new Set(rowsFor(bundle, state).map((e) => e.usda_symbol));
   const swaps = swapsFor(v, swapsByState[state], index.bySymbol, listed);
@@ -471,7 +471,7 @@ function talkToPopup(): void {
     if (sender.id !== runtime.id || !isShowPlant(m) || !now?.unread || !hosts.get(now.card)?.isConnected) return;
     const { card, read, state, listing } = now;
     if (tidyTitle(listing) !== m.title) { reply(false); return; }
-    if (!keepsWarning(read, m.plant)) { reply(NOT_THAT_PLANT); return; }
+    if (!agrees(read, listing, m.plant)) { reply(NOT_THAT_PLANT); return; }
     swapCard(card, read, state, listing, m.plant);
     reply(true);
   });
@@ -494,18 +494,18 @@ const straight = (t: string): string => t.replace(/[\u061c\u200e\u200f\u202a-\u2
 const mine = globalThis as { badSeedTakeOff?: () => void };
 
 /** The botanical names on the page. A page whose own parts break the reading gives none, and then the title counts alone. */
-function printedHere(alsoNamed: string[][]): ReturnType<typeof printedNames> {
-  try { return printedNames(document.body, pageIndex, alsoNamed); } catch { return []; }
+function printedHere(alsoNamed: string[][], said: string[]): ReturnType<typeof printedNames> {
+  try { return printedNames(document.body, pageIndex, alsoNamed, said); } catch { return []; }
 }
 
 async function run() {
   if (IN_SHOP) { mine.badSeedTakeOff?.(); for (const old of document.querySelectorAll(`#${CARD_ID}`)) old.remove(); } // so the new state shows
   else if (document.getElementById(CARD_ID)) return;
   const s = signals();
-  const alsoNamed: string[][] = [], printed = printedHere(alsoNamed), read = readShopPage(s, printed, pageIndex, ON_LISTS, alsoNamed); // the printed botanical name first, then the title
+  const alsoNamed: string[][] = [], said: string[] = [], printed = printedHere(alsoNamed, said), read = readShopPage(s, printed, pageIndex, ON_LISTS, alsoNamed); // the printed botanical name first, then the title
   if (!read) return; // never a blank card
   const listing = [s.h1, s.ogTitle, read.name].map((t) => straight(t ?? "").trim()).find((t) => oneLine(t)) ?? ""; // some shops leave the heading empty
-  show({ ...read, name: straight(read.name), printed: [...printed.map((p) => [p.name]), ...(read.printed ?? [])] }, await savedState(), listing);
+  show({ ...read, name: straight(read.name), printed: [...printed.map((p) => [p.name]), ...(read.printed ?? [])], said, titles: productTitles(s, pageIndex) }, await savedState(), listing);
   if (AI_HERE && IN_SHOP) talkToPopup();
 }
 run();

@@ -325,4 +325,19 @@ Geranium robertianum subsp. robertianum seeds|Geranium robertianum subsp. robert
     expect(symbols.length).toBeGreaterThan(50);
     expect(cleared).toEqual([]);
   });
+  // A mark is no part of a name, as a sign or as letters at the end of a word.
+  test.each(["Norway Maple™ Cercis canadensis", "Norway MapleTM Cercis canadensis", "NORWAY MAPLESM CERCIS CANADENSIS", "Norway MapleⓇ Cercis canadensis", "Kudzuᵀᴹ Cercis canadensis", "Kudzur Cercis canadensis", "Eastern Redbud 'Norway MapleTM,'", "Eastern Redbud “Kudzuᵀᴹ,”", "Eastern Redbud 'Norway Maple!'"])(
+    "%s holds a listed plant's name", (title) => { const d = said(title, "Cercis canadensis"); expect([d.taxon, d.guess]).toEqual([null, undefined]); });
+  test("a mark after a variety changes nothing", () => expect(said("Eastern Redbud 'Forest Pansy'™ 1 gal", "Cercis canadensis").taxon?.accepted_name).toBe("Cercis canadensis"));
+  // My lists have one kind of these plants. The AI may name the other kind only when the title does, however the shop writes the rank.
+  test.each(`Wildflower Prunella vulgaris ssp vulgaris|Prunella vulgaris subsp. lanceolata
+Native Prunella vulgaris vulgaris plant|Prunella vulgaris subsp. lanceolata
+Prunella vulgaris|Prunella vulgaris subsp. lanceolata
+Native Veronica serpyllifolia serpyllifolia plant|Veronica serpyllifolia subsp. humifusa
+Wildflower Lupinus polyphyllus variety polyphyllus|Lupinus polyphyllus var. pallidipes
+Lupinus polyphyllus v. polyphyllus|Lupinus polyphyllus var. pallidipes`.split("\n").map((l) => l.split("|")))("%s doesn't say %s", (title, name) => {
+    const d = said(title, name);
+    expect([d.taxon, d.guess]).toEqual([null, undefined]);
+  });
+  test("a title that names the kind may still be a guess", () => expect(said("Prunella vulgaris lanceolata", "Prunella vulgaris subsp. lanceolata").guess?.accepted_name).toBe("Prunella vulgaris subsp. lanceolata"));
 });

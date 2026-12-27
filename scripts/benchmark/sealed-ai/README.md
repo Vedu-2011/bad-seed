@@ -128,3 +128,10 @@ The AI reader is switched on for a surface only if all of these hold on the seal
 - Dev set, same saved round 3 answers, no new model call. The sure rows didn't change. With every guess accepted: live paste + AI 62 right, 1 wrong; live extension + AI 60 right, 1 wrong;
   title-reading paste + AI 78 right, 0 wrong; title-reading extension + AI 74 right, 0 wrong. No goods named.
 - The question, the titles, the key, the marking and the keep rule are unchanged.
+
+## Seventh note, Dec 27 2026 (after eighteen break-in rounds, still before any sealed title was scored)
+- My own checks now read the title without trademark marks. The question sent to the AI is unchanged.
+- The AI may not choose a sub-kind of a species when my lists hold another sub-kind of it and the title doesn't say which. Ranks are read in more spellings.
+- Extension only: the page's own lines, labels, share title and data must not speak against the AI's plant. The scores here read titles, so they don't measure this rule. On 40 made-up honest pages it turned 3 right answers into "Can't tell".
+- Dev set, same saved round 3 answers, no new model call: every number is the same as in the sixth note, sure rows and guesses.
+- The question, the titles, the key, the marking and the keep rule are unchanged.

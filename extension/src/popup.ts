@@ -38,7 +38,9 @@ function offerAi(shopTitle: string): void {
   status.setAttribute("role", "status");
   const put = async (plant: ReadPlant): Promise<void> => {
     const shown: unknown = await chromeApi.tabs.sendMessage(tab, { type: SHOW_PLANT, title, plant }, { frameId: 0 }).catch(() => false);
-    if (mine === turn) status.textContent = shown === true ? "Done. The card on the page has the answer." : shown === NOT_THAT_PLANT ? NO_READ : "The card was closed or the page changed. Press “Check this page” again.";
+    if (mine !== turn) return;
+    if (shown === true) button.remove(); // the card has its answer, so there is nothing left to press
+    status.textContent = shown === true ? "Done. The card on the page has the answer." : shown === NOT_THAT_PLANT ? NO_READ : "The card was closed or the page changed. Press “Check this page” again.";
   };
   button.addEventListener("click", async () => {
     button.disabled = true;
