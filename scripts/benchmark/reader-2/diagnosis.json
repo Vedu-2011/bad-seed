@@ -1,0 +1,223 @@
+{
+ "set": "fresh 200 (dev), 200 plants, saved answers of tuning round 3",
+ "paste": {
+  "right": 43,
+  "variety": 0,
+  "wrong": 1,
+  "cant_tell": 156,
+  "cause": {
+   "a": 4,
+   "b": 11,
+   "c": 28,
+   "d": 113
+  },
+  "detail": {
+   "d only_a_group_word": {
+    "titles": 33,
+    "name_right": 32,
+    "name_other_variety": 0,
+    "name_wrong": 1,
+    "no_name": 0,
+    "plant_on_a_list": 15
+   },
+   "c ai_not_sure": {
+    "titles": 25,
+    "name_right": 16,
+    "name_other_variety": 0,
+    "name_wrong": 9,
+    "no_name": 0,
+    "plant_on_a_list": 4
+   },
+   "d words_left_over": {
+    "titles": 21,
+    "name_right": 21,
+    "name_other_variety": 0,
+    "name_wrong": 0,
+    "no_name": 0,
+    "plant_on_a_list": 6
+   },
+   "d names_a_listed_plant": {
+    "titles": 17,
+    "name_right": 14,
+    "name_other_variety": 0,
+    "name_wrong": 3,
+    "no_name": 0,
+    "plant_on_a_list": 8
+   },
+   "d other_everyday_name": {
+    "titles": 16,
+    "name_right": 13,
+    "name_other_variety": 0,
+    "name_wrong": 3,
+    "no_name": 0,
+    "plant_on_a_list": 11
+   },
+   "d words_not_its_name": {
+    "titles": 11,
+    "name_right": 11,
+    "name_other_variety": 0,
+    "name_wrong": 0,
+    "no_name": 0,
+    "plant_on_a_list": 3
+   },
+   "b name_not_in_plant_data": {
+    "titles": 11,
+    "name_right": 1,
+    "name_other_variety": 1,
+    "name_wrong": 9,
+    "no_name": 0,
+    "plant_on_a_list": 4
+   },
+   "d two_plants": {
+    "titles": 10,
+    "name_right": 7,
+    "name_other_variety": 0,
+    "name_wrong": 3,
+    "no_name": 0,
+    "plant_on_a_list": 3
+   },
+   "d goods": {
+    "titles": 4,
+    "name_right": 4,
+    "name_other_variety": 0,
+    "name_wrong": 0,
+    "no_name": 0,
+    "plant_on_a_list": 1
+   },
+   "a no_name": {
+    "titles": 4,
+    "name_right": 0,
+    "name_other_variety": 0,
+    "name_wrong": 0,
+    "no_name": 4,
+    "plant_on_a_list": 0
+   },
+   "c ai_says_several_plants": {
+    "titles": 3,
+    "name_right": 0,
+    "name_other_variety": 0,
+    "name_wrong": 3,
+    "no_name": 0,
+    "plant_on_a_list": 2
+   },
+   "d could_be_listed": {
+    "titles": 1,
+    "name_right": 1,
+    "name_other_variety": 0,
+    "name_wrong": 0,
+    "no_name": 0,
+    "plant_on_a_list": 0
+   }
+  }
+ },
+ "extension": {
+  "right": 39,
+  "variety": 0,
+  "wrong": 1,
+  "cant_tell": 160,
+  "cause": {
+   "a": 4,
+   "b": 11,
+   "c": 28,
+   "d": 117
+  },
+  "detail": {
+   "d only_a_group_word": {
+    "titles": 33,
+    "name_right": 32,
+    "name_other_variety": 0,
+    "name_wrong": 1,
+    "no_name": 0,
+    "plant_on_a_list": 15
+   },
+   "c ai_not_sure": {
+    "titles": 26,
+    "name_right": 17,
+    "name_other_variety": 0,
+    "name_wrong": 9,
+    "no_name": 0,
+    "plant_on_a_list": 4
+   },
+   "d words_left_over": {
+    "titles": 24,
+    "name_right": 24,
+    "name_other_variety": 0,
+    "name_wrong": 0,
+    "no_name": 0,
+    "plant_on_a_list": 6
+   },
+   "d names_a_listed_plant": {
+    "titles": 18,
+    "name_right": 15,
+    "name_other_variety": 0,
+    "name_wrong": 3,
+    "no_name": 0,
+    "plant_on_a_list": 8
+   },
+   "d other_everyday_name": {
+    "titles": 16,
+    "name_right": 13,
+    "name_other_variety": 0,
+    "name_wrong": 3,
+    "no_name": 0,
+    "plant_on_a_list": 11
+   },
+   "d words_not_its_name": {
+    "titles": 11,
+    "name_right": 11,
+    "name_other_variety": 0,
+    "name_wrong": 0,
+    "no_name": 0,
+    "plant_on_a_list": 3
+   },
+   "b name_not_in_plant_data": {
+    "titles": 11,
+    "name_right": 1,
+    "name_other_variety": 1,
+    "name_wrong": 9,
+    "no_name": 0,
+    "plant_on_a_list": 4
+   },
+   "d two_plants": {
+    "titles": 10,
+    "name_right": 7,
+    "name_other_variety": 0,
+    "name_wrong": 3,
+    "no_name": 0,
+    "plant_on_a_list": 3
+   },
+   "d goods": {
+    "titles": 4,
+    "name_right": 4,
+    "name_other_variety": 0,
+    "name_wrong": 0,
+    "no_name": 0,
+    "plant_on_a_list": 1
+   },
+   "a no_name": {
+    "titles": 4,
+    "name_right": 0,
+    "name_other_variety": 0,
+    "name_wrong": 0,
+    "no_name": 4,
+    "plant_on_a_list": 0
+   },
+   "c ai_says_several_plants": {
+    "titles": 2,
+    "name_right": 0,
+    "name_other_variety": 0,
+    "name_wrong": 2,
+    "no_name": 0,
+    "plant_on_a_list": 2
+   },
+   "d could_be_listed": {
+    "titles": 1,
+    "name_right": 1,
+    "name_other_variety": 0,
+    "name_wrong": 0,
+    "no_name": 0,
+    "plant_on_a_list": 0
+   }
+  }
+ }
+}
