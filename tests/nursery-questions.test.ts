@@ -7,6 +7,7 @@ import { PickedAnswer } from "../components/verdict/PickedAnswer";
 import { notListedBox } from "../extension/src/not-listed";
 import { pickBox } from "../extension/src/pick";
 import { loadBundle, loadIndex } from "../lib/data";
+import { YES, yesFor } from "../lib/confirm";
 import { compactBundle } from "../lib/ext-bundle";
 import { NOT_LISTED_TITLE, QUESTIONS_LABEL, nurseryQuestions, questionsCredit } from "../lib/nursery-questions";
 import { answerTyped } from "../lib/pick";
@@ -15,7 +16,8 @@ import { answerTyped } from "../lib/pick";
 vi.mock("../extension/bundle.json", () => ({ default: JSON.stringify(compactBundle(loadBundle(), {})) }));
 
 const plain = (html: string) => html.replace(/&#x27;/g, "'").replace(/&amp;/g, "&");
-const page = async (state: string, list: string) => plain(renderToStaticMarkup(await Result({ searchParams: Promise.resolve({ state, list }) })));
+const page = async (state: string, list: string, ok: string[] = []) => plain(renderToStaticMarkup(await Result({ searchParams: Promise.resolve({ state, list, ok }) })));
+const NINEBARK = yesFor("Physocarpus capitatus", "PHCA11"), BROOM = yesFor("Cytisus scoparius", "CYSC4"), POPPY = yesFor("Eschscholzia californica", "ESCA2");
 const count = (text: string, part: string) => text.split(part).length - 1;
 /** Every question is there, once each time the note shows, and in his order. */
 const inOrder = (text: string, state: string) => {
@@ -33,6 +35,8 @@ class Node {
   on: Record<string, () => void> = {};
   addEventListener(k: string, f: () => void) { this.on[k] = f; }
   focus() {}
+  remove() {}
+  querySelector() { return null; }
   append(...n: Node[]) { this.kids.push(...n); }
   replaceChildren(...n: Node[]) { this.kids = n; }
   get firstElementChild() { return this.kids[0] ?? null; }
@@ -41,7 +45,7 @@ class Node {
 }
 const el = (tag: string, text = "", style = "") => { const n = new Node(tag); n.textContent = text; if (style) n.setAttribute("style", style); return n as unknown as HTMLElement; };
 
-// The site and the card answer only for a confirmed plant or a full scientific name (lib/confirm.ts), so these lines use scientific names.
+// The site and the card answer only for a plant someone said yes to (lib/confirm.ts), so these checks say yes first.
 describe("the seven nursery questions", () => {
   it("are seven, and only the seed question changes outside California", () => {
     const ca = nurseryQuestions("CA"), ny = nurseryQuestions("NY");
@@ -70,7 +74,8 @@ describe("the seven nursery questions", () => {
 
 describe("a not-listed answer on the site", () => {
   it("says not listed doesn't mean safe, then asks the questions in order, already open", async () => {
-    const html = await page("CA", "Physocarpus capitatus");
+    expect(await page("CA", "Physocarpus capitatus")).not.toContain(NOT_LISTED_TITLE); // nothing before the yes
+    const html = await page("CA", "Physocarpus capitatus", [NINEBARK]);
     expect(html).toContain(`${NOT_LISTED_TITLE}.`);
     inOrder(html, "CA");
     expect(html).toContain(questionsCredit("CA"));
@@ -78,7 +83,7 @@ describe("a not-listed answer on the site", () => {
   });
 
   it("opens only the first one in a list, even when a listed plant comes before it", async () => {
-    const html = await page("CA", "Cytisus scoparius\nPhysocarpus capitatus\nEschscholzia californica");
+    const html = await page("CA", "Cytisus scoparius\nPhysocarpus capitatus\nEschscholzia californica", [BROOM, NINEBARK, POPPY]);
     expect(count(html, `${NOT_LISTED_TITLE}.`)).toBe(2);
     expect(count(html, '<details open="">')).toBe(1);
     const at = (part: string, from = 0) => html.indexOf(part, from);
@@ -88,13 +93,13 @@ describe("a not-listed answer on the site", () => {
   });
 
   it("stays off listed plants, names I can't read, and plants nobody has said yes to", async () => {
-    const html = await page("CA", "Cytisus scoparius\nMystery vine\nPacific ninebark");
+    const html = await page("CA", "Cytisus scoparius\nMystery vine\nPacific ninebark", [BROOM]);
     expect(html).not.toContain(NOT_LISTED_TITLE);
     expect(html).not.toContain(QUESTIONS_LABEL);
   });
 
   it("shows where I only have the federal list, without calling it California", async () => {
-    const html = await page("AZ", "Physocarpus capitatus");
+    const html = await page("AZ", "Physocarpus capitatus", [NINEBARK]);
     expect(html).toContain(NOT_LISTED_TITLE);
     inOrder(html, "AZ");
   });
@@ -113,6 +118,7 @@ describe("a not-listed answer on the site", () => {
 describe("a not-listed answer on the extension card", () => {
   afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
 
+  /** The card after the shopper says yes. */
   const card = async (title: string, state: string) => {
     const cards: Node[] = [];
     vi.stubGlobal("chrome", undefined);
@@ -126,7 +132,10 @@ describe("a not-listed answer on the extension card", () => {
     });
     await import("../extension/src/content");
     await vi.waitFor(() => expect(cards).toHaveLength(1));
-    return cards[0];
+    expect(cards[0].all()).not.toContain(NOT_LISTED_TITLE);
+    cards[0].find("button").find((b) => b.textContent === YES)!.on.click();
+    expect(cards).toHaveLength(2); // a yes draws the card again
+    return cards[1];
   };
 
   it("has the same note, questions and credit, with the questions folded", async () => {

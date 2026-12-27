@@ -1,15 +1,15 @@
 {
  "scored_at_commit": "251daf80b0d7a3d5fc7601f495775521b40d4cd4",
- "reader_commit": "d68091b",
+ "reader_commit": "23ad3e4",
  "paste": {
   "titles": 200,
   "answered_at_once": {
    "in_the_score": 64,
-   "now": 16
+   "now": 0
   },
   "asked": {
    "in_the_score": 47,
-   "now": 95
+   "now": 111
   },
   "cant_tell": {
    "in_the_score": 89,
@@ -23,11 +23,11 @@
   "titles": 200,
   "answered_at_once": {
    "in_the_score": 44,
-   "now": 11
+   "now": 0
   },
   "asked": {
    "in_the_score": 30,
-   "now": 63
+   "now": 74
   },
   "cant_tell": {
    "in_the_score": 126,

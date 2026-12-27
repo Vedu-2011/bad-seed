@@ -13,7 +13,7 @@ Made by Vedhanth Mellamputi for CrackleHacks 2026.
 - **See how it decides:** [/method](https://bad-seed.vercel.app/method).
 
 ## What it does
-- Asks "Is this the plant?" before it answers, because the name reader guessed wrong too often. It answers right away only when the title or page prints one plant's full scientific name, or when you type or pick the name yourself. [How I tested that](https://bad-seed.vercel.app/method#accuracy).
+- Asks "Is this the plant?" before it answers, because the name reader guessed wrong too often. It asks even when the title prints a scientific name. Only a name you type or pick yourself gets an answer right away. [How I tested that](https://bad-seed.vercel.app/method#accuracy).
 - Checks a plant name against 85 state and federal lists (48 states, Washington, D.C. and the federal noxious weed list).
 - Says what kind of list it is. "Banned from sale" appears only when I can quote the state's rule or its official page about it. A council list is called advice, not a law, and a plant that is only on California's watch list is called that, not invasive. For 77 plants on Indiana's list, the page also cites a state rule, so that list's line says "a state rule may apply".
 - Shows the list, its link, the date it prints (or “no date printed”) and the day I read it on every flagged answer.

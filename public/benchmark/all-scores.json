@@ -3300,8 +3300,13 @@
   },
   "at_once_now": {
    "source": "scripts/benchmark/confirm-first/after.json",
-   "paste": 16,
-   "extension": 11
+   "paste": 0,
+   "extension": 0
+  },
+  "asked_now": {
+   "source": "scripts/benchmark/confirm-first/after.json",
+   "paste": 111,
+   "extension": 74
   },
   "bar": {
    "question_path_unconfirmed_verdicts": 0,

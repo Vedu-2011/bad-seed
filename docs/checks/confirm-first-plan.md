@@ -110,3 +110,20 @@ This change was made after the score, so the scored numbers above stay as they a
 | "Can't tell" | 89 | 89 | 126 | 126 |
 
 No title gets an answer at once that didn't have one before, no first plant changed, and no question changed. So on these titles it only asks more. That isn't true of every page: with "English ivy" in the product data and "Hedera helix" in the heading, the older version asked and this one answers, because it reads the heading too.
+
+## The exception is out
+
+A third fresh reviewer, who saw no code, tried about 3,500 different inputs in the paste box and on made-up shop pages, and found wrong plants answered at once. The clearest one: "Melaleuca leucadendra" in
+Florida got the answer for *Melaleuca quinquenervia*, which is on the state's noxious weed list. USDA files the first name under the second plant, but GRIN keeps them as two species. No word on the line is
+unexplained, so a stricter word rule can't catch it. What was tried and what came back: `docs/reviews/third-review-098.md`.
+
+So I removed the exception, which is the one change the rules above allow. Every title and every pasted line now asks first. `after.mjs` ran the same 200 titles again and only counted (`after.json`, reader at 23ad3e4).
+The scored numbers stay as they are, and this is **not a new score**:
+
+| The same 200 titles | Paste box, scored | Paste box, now | Extension, scored | Extension, now |
+|---|---|---|---|---|
+| Answered at once | 64 | 0 | 44 | 0 |
+| Asked | 47 | 111 | 30 | 74 |
+| "Can't tell" | 89 | 89 | 126 | 126 |
+
+No first plant and no question changed. What this doesn't fix: for a name like that, the question still names the other species, and a name typed into the box on the card is still answered straight from USDA's table.
