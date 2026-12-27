@@ -1,0 +1,33 @@
+{
+ "reader_commit": "1b6f9b6",
+ "titles_sha256": "c80f8fab5e4d4763f981d384d6b6fc0747f0391b8ae8d989611527fb5e542dc7",
+ "answers_sha256": "6effefe890a241e34441cb55c16d2f313c7a2324179406efdf398a498d8ea0b0",
+ "titles_already_in_the_repo": {
+  "any": 0,
+  "of_four_words_or_more": 0
+ },
+ "paste_box": {
+  "titles": 100,
+  "one_plant": 90,
+  "right": 65,
+  "wrong": 0,
+  "cant_tell": 35,
+  "no_plant_and_said_so": 10,
+  "same_plant_other_name": 0,
+  "different_plant": 0,
+  "named": 65,
+  "passed": true
+ },
+ "extension": {
+  "titles": 100,
+  "one_plant": 90,
+  "right": 57,
+  "wrong": 0,
+  "cant_tell": 43,
+  "no_plant_and_said_so": 10,
+  "same_plant_other_name": 0,
+  "different_plant": 0,
+  "named": 57,
+  "passed": true
+ }
+}
