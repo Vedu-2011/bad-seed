@@ -8,16 +8,16 @@ fs.mkdirSync(out, { recursive: true });
 let fails = 0; const ok = (c, m) => { console.log(c ? "ok  " : "FAIL", m); if (!c) fails++; };
 const flat = (t) => t.replace(/\s+/g, " ").replace(/’/g, "'");
 const run = Date.now().toString(36).replace(/\d/g, "q"); // new words each run, so no saved answer is used
-const IVY = "Healthy English Ivy climber for your yard", MAYBE = `Zorbly ${run} Heddera Helix Climber`, NONE = `Quuxly ${run} Garden Wonder`, DOWN = `Brokenly ${run} Patio Star`;
+const IVY = "Healthy English Ivy climber for your yard", AGAINST = `Zorbly ${run} Ivy Alternative Climber`, NONE = `Quuxly ${run} Garden Wonder`, DOWN = `Brokenly ${run} Patio Star`;
 const asked = [];
-const reply = (title) => title === IVY || title === MAYBE ? { sells: "one_plant", names: [{ scientific_name: "Hedera helix", words: title }], sure: true } : { sells: "one_plant", names: [], sure: false };
+const reply = (title) => title === IVY || title === AGAINST ? { sells: "one_plant", names: [{ scientific_name: "Hedera helix", words: title }], sure: true } : { sells: "one_plant", names: [], sure: false };
 const fake = http.createServer((req, res) => {
   if (req.method === "GET") { // a shop page that allows no outside requests at all
     const h1 = new URL(req.url, FAKE).searchParams.get("t") ?? "";
     res.writeHead(200, { "content-type": "text/html", "content-security-policy": "default-src 'none'; connect-src 'none'" }); res.end(`<!doctype html><title>shop</title><main><h1>${h1}</h1></main>`); return;
   }
   let body = ""; req.on("data", (d) => { body += d; }); req.on("end", () => {
-    const text = JSON.stringify(JSON.parse(body).messages), title = [IVY, MAYBE, NONE, DOWN].find((t) => text.includes(t)) ?? ""; asked.push(title);
+    const text = JSON.stringify(JSON.parse(body).messages), title = [IVY, AGAINST, NONE, DOWN].find((t) => text.includes(t)) ?? ""; asked.push(title);
     if (!title || title === DOWN) { res.writeHead(500, { "content-type": "application/json" }); res.end('{"type":"error","error":{"type":"api_error","message":"down"}}'); return; }
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify({ id: "msg_x", type: "message", role: "assistant", model: "stand-in", content: [{ type: "text", text: JSON.stringify(reply(title)) }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 900, output_tokens: 120, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 } }));
@@ -38,7 +38,7 @@ for (const [view, width] of [["phone", 375], ["laptop", 1440]]) {
   ok(text.includes(IVY) && /AI read this line as Hedera helix/.test(text) && !/Let AI read/.test(text), `${view}: the read shows with the pasted words`);
   ok((await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) === 0, `${view}: no sideways scroll`); await p.screenshot({ path: `${out}/${view}-2-read.png`, fullPage: true });
   await p.goBack(); ok(!/read=/.test(p.url()), `${view}: Back returns to the first answer`);
-  await open(MAYBE); await p.getByRole("button", { name: "Let AI read it" }).click(); await p.getByText("AI's guess: English ivy (Hedera helix)").waitFor({ timeout: 8000 }); ok(/Can't tell/.test(await main()) && !/AI read this line as/.test(await main()), `${view}: a guess is called a guess, and the line stays can't tell`); await p.screenshot({ path: `${out}/${view}-4-guess.png`, fullPage: true });
+  await open(AGAINST); await p.getByRole("button", { name: "Let AI read it" }).click(); await p.getByText("The AI couldn't tell, or its answer").waitFor({ timeout: 8000 }); ok(/Can't tell/.test(await main()) && !/AI read this line as/.test(await main()), `${view}: a plant the title speaks against is refused, whatever the AI says`); await p.screenshot({ path: `${out}/${view}-4-refused.png`, fullPage: true });
   await open(`${NONE}`); await p.getByRole("button", { name: "Let AI read it" }).click(); await p.getByText("The AI couldn't tell, or its answer").waitFor(); ok(/Can't tell/.test(await main()), `${view}: AI can't tell either, and the answer stays`);
   await open(`${DOWN}`); await p.getByRole("button", { name: "Let AI read it" }).click(); await p.getByText("The AI didn't answer.").waitFor(); ok(/my own name reader/.test(await main()), `${view}: a broken AI is said out loud`); await p.screenshot({ path: `${out}/${view}-3-down.png`, fullPage: true });
   ok(!errs.length, `${view}: no page errors ${errs.slice(0, 2).join(" ; ")}`); await p.close();

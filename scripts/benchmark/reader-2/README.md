@@ -47,3 +47,18 @@ I expected b. It is d. The USDA names of plants on no list were already loaded, 
 - The site stops waiting for the AI after 8 seconds, so a slower answer of my reader counts as "Can't tell". A busy server, a dropped connection or a reply that isn't in the asked form is asked again, up to 6 times, for my reader and for plain Claude alike. The site doesn't ask again.
 - One score. No second run and no change to the reader before it. If a surface fails, the AI stays off there.
 - `../sealed-ai/score.mjs` and `made-up.mjs` are kept as the record of the first score. They refuse to run again, and their "every guess accepted" rows belong to the older reader.
+
+## Step 3: the result (Dec 27 2026, one run, `result.json`)
+
+| | Right | Other variety | Wrong | Can't tell | Goods named (of 30) |
+|---|---|---|---|---|---|
+| Paste box, live today | 21 | 1 | 11 | 167 | 0 |
+| Paste box with the AI | 110 | 1 | 14 | 75 | 0 |
+| Extension, live today | 15 | 0 | 7 | 178 | 0 |
+| Extension with the AI | 126 | 0 | 11 | 63 | 0 |
+| Plain Claude Opus 5.6 | 172 | 7 | 9 | 12 | 1 |
+
+**It fails the keep rule on both surfaces: 14 and 11 wrong, and plain Claude had 9. The AI stays off.**
+
+Where the wrong ones come from: 11 of the 14 and 7 of the 11 are answers the reader without AI gives today, before the AI is asked. The AI added 89 right and 3 wrong in the paste box, and 111 right and 4 wrong in the extension.
+The wrong ones are spread over several shops. The set is used up now, so it can't score another version.
