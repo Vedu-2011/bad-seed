@@ -292,6 +292,10 @@ A different file and other shops than the eight-state research above, and than N
 |---|---|---|---|---|
 | N34 | Second shop check: **11 of 192**, 5.7% (3.2 to 10.0); by shop 0.6 to 24.4 | `/audit`, `/method` | `public/data/audit-second-check.json` → `headline`, `ranges_95.redraw_sellers`; copied to `second_check` in `all-scores.json` by `scripts/score-ranges.mjs` | Other shops than N1. **AI + rules, not checked by a person**: always say so, with both ranges, and never add it to 6 of 74. Not in the write-up: there was no room under 12,000 characters |
 | N35 | California in the second check: **0 of 192**, 0.0% (0.0 to 2.0), plus **2 unclear** seed listings. Was 2 of 192, 1.0% (0.3 to 3.7) until Dec 25 | `/audit` | same file → `california_seed` | **A correction made after the count.** `/data` says it isn't settled whether California's sale rule covers seed, so both seed listings are unclear there. They still count in the 11, for Oregon and Wisconsin. Without them it would be 9 of 192, 4.7% (2.5 to 8.7), by shop 0.5 to 21.1 |
+| N36 | Answer key, second check: **54 of 64** agree (84.4%), and 22 of 26 on the 100 earlier titles | write-up (54 of 64), `/method` | `docs/checks/untested-results.json` → `answer_key`, `earlier_100`; made by `scripts/checks/results.py` | **FAIL**, the bar was 90%. 136 of the 200 titles can't be checked this way |
+| N37 | Whole shop pages: **51 of 192 right**, 0 wrong, 141 can't tell | write-up, `/method` | same file → `whole_pages` | **FAIL**, the bar was half right. One shop has 118 of the pages, 0 read |
+| N38 | State answers: **242 of 277** match a table an AI made | write-up, `/method` | same file → `state_answers` | **FAIL**, the bar was 95%. The other 35 are "Can't tell" |
+| N39 | Set 2, run once: paste box **65 right, 0 wrong, 35 can't tell**, extension 57, 0, 43 | `/method` | same file → `set2`; also in `all-scores.json` | PASS. Made-up titles, so easier than real ones |
 
 ## Numbers I chose NOT to use
 - 81.7% precision / 74.4% recall: in the held-out JSON, but I only use the right / wrong / can't tell counts (N5).
