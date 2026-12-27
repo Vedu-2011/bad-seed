@@ -111,7 +111,7 @@ CLAIMS = [
  ("results, the headline", rf"On {N} new shop titles, Bad Seed's first guess was the right plant {N} times", trio((200, ASK["first"]))),
  ("results, answered at once", rf"\| Answered at once, from a printed scientific name \({N} under today's stricter rule\) \| {N} \| {N} \|", trio((AFTER["now"], ASK["answered_at_once"]["titles"], ASK["answered_at_once"]["right"]))),
  ("results, asked first", rf"\| Asked \"Is this the plant\?\" \| {N} \| {N} \|", trio((CF["scores"]["paste"]["asked"]["titles"], CF["scores"]["paste"]["asked"]["first_right"]))),
- ("results, can't tell", rf"\| Said \"Can't tell\" and offered names to pick from \| {N} \| {N} \|", trio((CF["scores"]["paste"]["cant_tell"]["titles"], CF["scores"]["paste"]["cant_tell"]["first_right"]))),
+ ("results, can't tell", rf"\| Said \"Can't tell\" and offered names \({N} had none\) \| {N} \| {N} \|", trio((CF["scores"]["paste"]["suggestions"]["none"], CF["scores"]["paste"]["cant_tell"]["titles"], CF["scores"]["paste"]["cant_tell"]["first_right"]))),
  ("results, the shop audit", rf"At {N} shops I picked, {N} of {N} pages naming a regulated plant left open a state with a sale ban in force \({N} of the {N} were sold out\)", trio((c["sellers_read"], c["open_and_sale_ban_in_force"], c["page_confirms_species"], sold_out, c["open_and_sale_ban_in_force"]))),
  ("results, two states", rf"found {N} of Minnesota's {N} listed plants for sale with shipping there, and {N} of California's {N} \(those {N} as seed\)", trio((S["MN"]["plants_counted"], S["MN"]["listed_plants"], S["CA"]["plants_counted"], S["CA"]["listed_plants"], S["CA"]["plants_counted"]))),
  ("results, plain Claude against mine", rf"plain Claude got {N} right and mine got {N}\.", trio((CLAUDE[0], FRESH[0]))),

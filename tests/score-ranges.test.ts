@@ -75,7 +75,7 @@ describe("the write-up", () => {
       `| What it did with the ${paste.n} titles | Titles | First guess right |`,
       `| Answered at once, from a printed scientific name (${SCORES.ask_first.at_once_now.paste} under today's stricter rule) | ${paste.at_once.titles} | ${paste.at_once.titles - paste.at_once.wrong} |`,
       `| Asked "${QUESTION}" | ${paste.asked.titles} | ${paste.asked.right} |`,
-      `| Said "Can't tell" and offered names to pick from | ${cant.titles} | ${cant.first_right} |`,
+      `| Said "Can't tell" and offered names (${paste.nothing_offered} had none) | ${cant.titles} | ${cant.first_right} |`,
       `**The shop audit.** At ${countRow("audit-shops").rate.of} shops I picked, ${audit.count} of ${audit.of} pages naming a regulated plant left open a state with a sale ban in force (${countRow("audit-sold-out").rate.count} of the ${audit.count} were sold out).`,
       `I checked ${sellers} sellers against ${states.length === 8 ? "eight" : states.length} states' lists and found ${mn.count} of Minnesota's ${mn.of} listed plants for sale with shipping there, and ${ca.count} of California's ${ca.of} (those ${ca.count} as seed).`,
       "**Against plain AI, my reader loses.**",

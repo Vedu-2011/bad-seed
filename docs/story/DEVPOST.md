@@ -49,7 +49,7 @@ Butterfly bush is only on a watch list in California, but it's on Oregon's noxio
 |---|---|---|
 | Answered at once, from a printed scientific name (16 under today's stricter rule) | 64 | 64 |
 | Asked "Is this the plant?" | 47 | 47 |
-| Said "Can't tell" and offered names to pick from | 89 | 25 |
+| Said "Can't tell" and offered names (2 had none) | 89 | 25 |
 
 **The shop audit.** At 6 shops I picked, 6 of 74 pages naming a regulated plant left open a state with a sale ban in force (5 of the 6 were sold out). On Dec 23 I checked 19 sellers against eight states' lists and found 6 of Minnesota's 62 listed plants for sale with shipping there, and 3 of California's 175 (those 3 as seed).
 
