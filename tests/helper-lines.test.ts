@@ -61,7 +61,7 @@ describe("drafts say only what the person said", () => {
   it("a doubt isn't turned into a report", () => {
     expect(report("I don't think Green Acres shop sells english ivy in oregon", "Green Acres shop sells english ivy")).not.toMatch(/Green Acres/);
     expect(report("maybe Green Acres sells english ivy in oregon?", "Green Acres sells english ivy")).not.toMatch(/Green Acres/);
-    expect(report("Green Acres on Main sells english ivy in oregon, report it", "Green Acres on Main")).toMatch(/Green Acres on Main/);
+    expect(report("Green Acres on Main sells english ivy in oregon, report it", "Green Acres on Main")).not.toMatch(/Green Acres on Main/); // the shop is a blank they fill in
   });
   it("an added line needs every word from the person", () => {
     const ctx = newCtx({ state: "OR", allowed: ["OR"], said: "write my neighbor about their english ivy, tell them i can help dig it on saturday", page: "", list: [] });

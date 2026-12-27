@@ -111,9 +111,9 @@ it("\"this plant\" on a plant's own page is that plant, whatever the chat was ab
 describe("says what it did to the list", () => {
   const YARD = { state: "OR", list: [{ name: "butterfly bush" }, { name: "English ivy" }, { name: "lavender" }], listState: "OR" };
   const change = (o: object) => ({ tools: [{ name: "update_list", input: { state: "OR", add: [], remove: [], swap: [], replace_listed: false, clear: false, ...o } }] });
-  it("adds the change when the AI only repeats the verdicts", async () => {
+  it("says the change and what is listed", async () => {
     const { reply } = await withAI(ask("just swap the bad ones", YARD), [change({ replace_listed: true }), { say: "Butterfly bush and English ivy are both on Oregon's noxious weed list." }]);
-    expect(reply.text).toMatch(/^I put in \S.* for butterfly bush and \S.* for English ivy\. Butterfly bush/);
+    expect(reply.text).toMatch(/^Butterfly bush and English ivy are on Oregon's noxious weed list\. I put in \S.* for butterfly bush and \S.* for English ivy\./);
     const out = await withAI(ask("take out the ivy", YARD), [change({ remove: ["English ivy"] }), { say: "Butterfly bush is on Oregon's noxious weed list." }]);
     expect(out.reply.text).toMatch(/^I took out English ivy\./);
   });

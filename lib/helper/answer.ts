@@ -164,13 +164,13 @@ function owed(ctx: Ctx, text: string): Verdict[] {
   const lines = sentences(text), clears = lines.some((l) => /n['’]t on (?:any|a) list/i.test(l));
   // A changed list or a draft answers something else. So do swaps, when that's all they asked for and the words name the plant or a swap.
   const m = ctx.said.split("\n").at(-1) ?? "", low = text.toLowerCase();
-  const swapped = ctx.blocks.some((b) => b.kind === "swaps" || b.kind === "natives") && (ctx.blocks.some((b) => b.kind === "verdicts") || (JUST_SWAPS.test(m) && !ASKS_IF.test(m)))
+  const swapped = ctx.blocks.some((b) => b.kind === "swaps" || b.kind === "natives") && JUST_SWAPS.test(m) && !ASKS_IF.test(m)
     && ctx.verdicts.flatMap((v) => [v.common_name, v.name]).concat(ctx.swaps.flatMap((s) => [s.plant, ...s.picks.flatMap((p) => [p.common, p.name])])).some((n) => n && low.includes(n.toLowerCase()));
   if (!clears && (ctx.did.length > 0 || ctx.blocks.some((b) => b.kind === "draft" || b.kind === "list") || swapped)) return [];
   const check = nameCheck(), aside = setAside(ctx);
   const named = statesIn(m, check), places = named.length ? named : ctx.state ? [ctx.state] : [];
   const pairs = places.slice(0, 3).flatMap((st) => verdictsOf(plantsIn(m, check), st)).filter((v) => v.usda_symbol && isFlagged(v) && !aside(v));
-  const listed = lines.filter((l) => !NOT_THERE.test(l) && tells(l) && (!/\binstead of\b/i.test(l) || /\b(?:lists?|listed|banned|variety|allowed)\b/i.test(l)));
+  const listed = lines.filter((l) => !NOT_THERE.test(l) && tells(l) && (!/\b(?:instead|in place) of\b/i.test(l) || /\b(?:lists?|listed|banned|variety|allowed)\b/i.test(l)));
   const it = pairs.length === 1 && listed.some((l) => /\b(?:it|this one|that one|this plant)\b.*(?:\blists?\b|\blisted\b|\bbanned\b|\bvariety\b|\ballowed\b)/i.test(l));
   const checked = (v: Verdict) => ctx.verdicts.some((o) => o.usda_symbol === v.usda_symbol && o.state === v.state);
   const counted = listed.some((l) => COUNTED.test(l) || EVERY.test(l));
@@ -198,7 +198,7 @@ const STATES = 3;
 /** They named two or three states: every one gets its answer. More than that, and I say which ones I left off. */
 function everyState(ctx: Ctx, message: string): void {
   const named = statesIn(message, nameCheck()), names = [...new Set(ctx.verdicts.map((v) => v.input_text))];
-  if (named.length < 2 || !names.length || ctx.listChanged || ctx.drafted || ctx.blocks.some((b) => b.kind !== "verdicts")) return;
+  if (named.length < 2 || !names.length || ctx.listChanged || ctx.drafted || ctx.blocks.some((b) => ["draft", "list", "natives"].includes(b.kind))) return;
   const wasAI = ctx.ai;
   ctx.ai = false;
   for (const state of named.slice(0, STATES)) if (!ctx.verdicts.some((v) => v.state === state)) runTool(ctx, "check_plants", { names, state });

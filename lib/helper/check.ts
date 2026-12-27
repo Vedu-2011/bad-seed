@@ -1,4 +1,7 @@
 /**
+ * checkReply is NOT USED BY THE SITE since round 7 (sentences and kindWords are): the AI only picks what to look up and code writes every word, so there is no AI sentence to check.
+ * Kept with its tests in case AI words ever come back.
+ *
  * Reads every sentence the AI wrote before anyone sees it. A sentence shows only when each plant, state, number, date, quote, link and
  * verdict word in it matches what the tools found for this answer. When in doubt it is dropped, and code's own plain sentences stand in.
  */

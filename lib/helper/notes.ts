@@ -41,7 +41,7 @@ export function writeSighting(v: Verdict, where: string, short = false): Note {
 /** The sale report in a few lines, for someone who asked for it shorter. */
 export function shortReport(v: Verdict, where: string): string {
   const top = v.top!;
-  return ["Hello,", "", `This is about ${plantName(v)} that may be for sale.`, ...(where ? [`Listing: ${where}`] : []), "Page: (paste the link here)", "", `${entryWords(top)}. Source: ${top.source_url}`, "",
+  return ["Hello,", "", `This is about ${plantName(v)} that may be for sale.`, `Listing: ${where || "(the shop's name and town)"}`, "Page: (paste the link here)", "", `${entryWords(top)}. Source: ${top.source_url}`, "",
     "I may have the plant or the rule wrong, and you would know better than me. Thank you for looking at this.", "", "(your name)"].join("\n");
 }
 

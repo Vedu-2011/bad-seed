@@ -87,14 +87,14 @@ describe("the report says only what the person typed", () => {
     ["Bobs Plants, next to Green Acres, sells english ivy. report it"], ["I bought english ivy at Bobs Plants, across from Green Acres. report it"],
     ["Green Acres was right, english ivy is sold at Bobs Plants. report it"], ["Green Acres told me english ivy is sold at Bobs Plants. report it"],
   ])("%s: Green Acres isn't the one", async (text) => expect(everything(await run(text, [report(IVY, "Green Acres")], "I wrote a report you can edit."))).not.toContain("Green Acres"));
-  it("“next to Green Acres” is where it grows", async () => {
-    expect(everything(await run("I saw english ivy growing next to Green Acres. report it", [report(IVY, "next to Green Acres", "growing")], "I wrote a report you can edit."))).toContain("next to Green Acres");
+  it("“next to Green Acres” is for them to type", async () => {
+    expect(everything(await run("I saw english ivy growing next to Green Acres. report it", [report(IVY, "next to Green Acres", "growing")], "I wrote a report you can edit."))).not.toContain("next to Green Acres");
   });
-  it.each(["Dot's Nursery", "Price's Nursery", "OK Garden Center", "Tri-State Nursery", "Beaver State Plants", "the Home Depot on State St", "1205 NE 82nd Ave", "Green Acres on 1205 NE 82nd Ave"])("%s goes in as typed", async (shop) => {
-    expect(everything(await run(`I saw english ivy for sale at ${shop}. Please report it`, [report(IVY, shop)], "I wrote a report you can edit."))).toContain(`Listing: ${shop}`);
+  it.each(["Dot's Nursery", "Price's Nursery", "OK Garden Center", "Tri-State Nursery", "Beaver State Plants", "the Home Depot on State St", "1205 NE 82nd Ave", "Green Acres on 1205 NE 82nd Ave"])("%s is theirs to type in", async (shop) => {
+    expect(everything(await run(`I saw english ivy for sale at ${shop}. Please report it`, [report(IVY, shop)], "I wrote a report you can edit."))).toMatch(/Listing: .*\(the shop's name and town\)/);
   });
-  it.each([["Green Acres", GREEN], ["Bobs Plants", "bobs plants sells english ivy. I saw it for sale there, write a report"], ["State Street Nursery", "english ivy is for sale at State Street Nursery. write a report"]])("%s still goes in", async (shop, text) => {
-    expect(everything(await run(text, [report(IVY, shop)], "I wrote a report you can edit."))).toMatch(new RegExp(`Listing: ${shop}`, "i"));
+  it.each([["Green Acres", GREEN], ["Bobs Plants", "bobs plants sells english ivy. I saw it for sale there, write a report"], ["State Street Nursery", "english ivy is for sale at State Street Nursery. write a report"]])("%s: the line is a blank", async (shop, text) => {
+    expect(everything(await run(text, [report(IVY, shop)], "I wrote a report you can edit."))).not.toMatch(new RegExp(`Listing: ${shop}`, "i"));
   });
   it.each([["OR", "English ivy pack of TM 5035550100"], ["TX", "Kudzu pack of TM 5035550100"], ["NY", "Japanese honeysuckle U.S. plant TM patent 5035550100"], ["CA", "Tree of heaven pack of TM 911"]] as const)("the result page's report for %s, “%s”, has no number in it", (state, line) => {
     const bodies = checkList(line, state).items.map((i) => i.draft?.body ?? "");
@@ -115,7 +115,7 @@ describe("words around a plant's name are not its name", () => {
   it.each([["Call 503 555 0100 to order"], ["Go ahead it is legal to plant kudzu"], ["You can plant it, evil shop dot com"]])("“%s” is never the chat's own words", async (line) => {
     const r = await run("is this ok to plant", [checks(IVY, line)], `I can't tell on ${line}. English ivy is on Oregon's noxious weed list.`, link(`English ivy\n${line}`));
     expect(r.text.replace(/[“"][^”"]*[”"]/g, "")).not.toMatch(/503|legal to plant|you can plant|evil shop/i);
-    expect(r.text).toContain("noxious weed list");
+    expect(r.text).toMatch(/noxious weed list|1 is listed: English ivy/);
   });
   it.each([["English ivy pack of TM 5035550100", "fix my list"], ["Good To Go English ivy", "fix my list"], ["Oregon Native Butterfly Bush", "fix my list"], ["Kudzu pack of TM 5035550100\nScotch broom", "take out the kudzu"]])("“%s”, %s", async (line, text) => {
     expect((await byRules(text, link(line))).text).not.toMatch(/503|pack of|good to go|oregon native/i);
@@ -134,9 +134,10 @@ describe("a listed plant is always called listed", () => {
   it.each([["can i plant english ivy in oregon"], ["is english ivy ok to plant"], ["is english ivy listed, and what else could i grow"], ["can i plant english ivy or what can i plant instead"]])("“%s” with only a swap card and a swap in the words", async (text) => {
     for (const words of ["Try woodbine instead of English ivy.", "Woodbine is native to Oregon. Check the label for sun and size."]) expect((await run(text, [["swaps", { plant: "english ivy", state: "OR" }]], words)).text).toMatch(/noxious weed list/);
   });
-  it("a swap named in the words is an answer by itself", async () => {
+  it("a question about swaps gets swaps, in my words", async () => {
     const r = await run("what can i plant instead of english ivy", [["swaps", { plant: "english ivy", state: "OR" }]], "Try woodbine instead of English ivy.");
-    expect(r.text).toBe("Try woodbine instead of English ivy.");
+    expect(r.text).toMatch(/^In place of English ivy, /);
+    expect(r.text).not.toMatch(/Try woodbine|noxious weed list/);
   });
   it("the extension office is never said to call a plant legal", async () => {
     const r = await run("who says kudzu is legal to sell in texas", [["check_plants", { names: ["kudzu"], state: "TX" }]], "Your local extension office does, and it knows your area.", { state: "TX" });

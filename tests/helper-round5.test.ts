@@ -17,8 +17,8 @@ describe("what is the law", () => {
     expect((await run("can i plant english ivy in oregon?", [ivy], "Please don't plant it, and that's the law.")).text).not.toMatch(/the law/i);
     expect((await run("is english ivy ok in oregon?", [ivy], "I'd skip English ivy: that's the law.")).text).not.toMatch(/the law/i);
   });
-  it("the list still can be", async () => {
-    expect((await run("is english ivy ok in oregon?", [ivy], "English ivy is on Oregon's noxious weed list, and that's the law.")).text).toMatch(/that's the law/);
+  it("nor is the list, in the AI's words", async () => {
+    expect((await run("is english ivy ok in oregon?", [ivy], "English ivy is on Oregon's noxious weed list, and that's the law.")).text).toMatch(/^English ivy is on Oregon's noxious weed list\.(?!.*the law)/);
   });
   it("a list of some varieties doesn't name the plant", async () => {
     const r = await run("is english ivy listed in washington", [look(["english ivy"], "WA")], "English ivy is on Washington's noxious weed list.");
@@ -36,9 +36,9 @@ describe("\"it\" is the plant they asked about", () => {
     expect(hogweed.text).toMatch(/giant hogweed is/i);
     expect((await run("is red maple ok in oregon?", [["swaps", { plant: "english ivy", state: "OR" }]], "You could try vine maple instead of it.")).text).not.toMatch(/instead of it/);
   });
-  it("and it still works for the plant they did ask about", async () => {
-    expect((await run("is english ivy ok in oregon?", [look(["english ivy"], "OR")], "It is on Oregon's noxious weed list.")).text).toMatch(/^It is on Oregon's noxious weed list\./);
-    expect((await run("and is it ok?", [look(["english ivy"], "OR")], "I'd skip it.", { state: "OR" })).text).toMatch(/I'd skip it/);
+  it("and the plant they did ask about is named", async () => {
+    expect((await run("is english ivy ok in oregon?", [look(["english ivy"], "OR")], "It is on Oregon's noxious weed list.")).text).toMatch(/^English ivy is on Oregon's noxious weed list\./);
+    expect((await run("and is it ok?", [look(["english ivy"], "OR")], "I'd skip it.", { state: "OR" })).text).toMatch(/^English ivy is on Oregon's noxious weed list\./);
   });
 });
 
@@ -95,12 +95,12 @@ describe("reports and notes say what the person said", () => {
   const report = (details: string, seen = "for_sale"): Call => ["write_report", { plant: "english ivy", state: "OR", details, short: false, seen }];
   const note = (o: Record<string, unknown>): Call => ["write_note", { kind: "neighbor", plants: ["english ivy"], state: "OR", short: false, friendly: false, extra: "", ...o }];
   const said = async (text: string, call: Call) => everything(await run(text, [call], "I wrote a note you can edit and send yourself."));
-  it("a shop is named only when they said it has that plant", async () => {
+  it("no shop or park is named, so they type it in", async () => {
     expect(await said("Green Acres sells red maple. Is english ivy listed in oregon?", report("Green Acres"))).not.toMatch(/Green Acres/);
     expect(await said("does Green Acres sell english ivy in oregon? please check", report("Green Acres"))).not.toMatch(/Green Acres/);
     expect(await said("english ivy is growing at Pine Park in oregon and kids play at Elm School", report("Elm School", "growing"))).not.toMatch(/Elm School/);
-    expect(await said("I want to report english ivy for sale in oregon at Green Acres", report("Green Acres"))).toMatch(/Green Acres/);
-    expect(await said("english ivy is growing at Pine Park in oregon and kids play at Elm School", report("Pine Park", "growing"))).toMatch(/Pine Park/);
+    expect(await said("I want to report english ivy for sale in oregon at Green Acres", report("Green Acres"))).not.toMatch(/Green Acres/);
+    expect(await said("english ivy is growing at Pine Park in oregon and kids play at Elm School", report("Pine Park", "growing"))).not.toMatch(/Pine Park/);
   });
   it("the plant and the reader are the ones they named", async () => {
     expect(await said("I want to report Green Acres for selling scotch broom in oregon", report("Green Acres"))).not.toMatch(/ivy/i);

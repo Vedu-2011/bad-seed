@@ -32,7 +32,7 @@ describe("a note goes to the person they named", () => {
   it("with the line they asked for", async () => {
     const has = async (q: string, extra: string) => (await letter(q, note("neighbor", extra))).includes(extra);
     expect(await has("write my neighbor a note about english ivy and offer to help pull it", "I can help pull it.")).toBe(true);
-    expect(await has("write my neighbor about english ivy, my dad can help pull it", "My dad can help pull it.")).toBe(true);
+    expect(await has("write my neighbor about english ivy and say my dad can help pull it", "My dad can help pull it.")).toBe(true);
     expect(await has("write my neighbor about english ivy that says its climbing my fence", "It's climbing my fence.")).toBe(true);
     expect(await has("write my neighbor a note asking if they could trim english ivy", "Could you trim it?")).toBe(true);
     expect(await has("write my neighbor about english ivy but mention i can pay half", "I can pay half.")).toBe(true);
@@ -47,7 +47,7 @@ describe("a report says only what they saw", () => {
     ["can you write a report? green acres in salem is selling english ivy", "green acres in salem is selling english ivy"],
     ["i was at green acres in salem and saw english ivy for sale, can you help me report it?", "i was at green acres in salem"],
     ["i cant believe green acres is selling english ivy. how do i report it", "green acres is selling english ivy"],
-  ])("%s", async (q, words) => { expect(await letter(q, report(words))).toContain(`Listing: ${words}`); });
+  ])("%s", async (q, words) => { expect(await letter(q, report(words))).toMatch(/Listing: .*\(the shop's name and town\)/); });
   it("a plant that is growing isn't for sale", async () => {
     expect(await letter("english ivy is growing along the trail at mill park, report it", report("growing along the trail at mill park", "growing"))).toMatch(/growing in Oregon/);
     expect(await letter("i saw english ivy growing behind green acres nursery. report it", report("", "growing"))).toMatch(/growing in Oregon/);
@@ -103,8 +103,8 @@ describe("the plant and the state they asked about", () => {
   it("a plant they set aside isn't brought up", async () => {
     for (const q of ["i pulled out the english ivy, is red maple ok in oregon", "is red maple ok in oregon? not english ivy"]) expect((await run(q, [look(["red maple"])], "Red maple isn't on any list I check for Oregon.")).text).not.toMatch(/ivy/i);
   });
-  it("\"that's the law\" can follow the list it is about", async () => {
-    expect((await run("is english ivy ok in oregon?", [look(["english ivy"])], "English ivy is on Oregon's noxious weed list. That's the law.")).text).toMatch(/list\. That's the law\./);
+  it("\"that's the law\" is never said", async () => {
+    expect((await run("is english ivy ok in oregon?", [look(["english ivy"])], "English ivy is on Oregon's noxious weed list. That's the law.")).text).not.toMatch(/the law/);
     expect((await run("is english ivy ok in california?", [look(["english ivy"], "CA")], "English ivy is on California's invasive list. That's the law.")).text).not.toMatch(/the law\./);
   });
   it("a line about my site says so", async () => {
