@@ -68,8 +68,8 @@ export function statesIn(text: string, check?: NameCheck): string[] {
 
 /** The common signs of a message in another language: its alphabet, or a few everyday words. */
 export const isForeign = (m: string): boolean => /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]{2}/u.test(m) || /[¿¡ơưđạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữự]/i.test(m)
-  || /\b(?:hola|puedo|planta|plantar|quiero|agrega|agregar|mi lista|gracias|por favor|esta prohibid[oa]|bonjour|puis-je|est-ce|merci|ich|kann|darf|posso|proibid[oa]|obrigad[oa]|ciao|grazie|vietat[oa]|pwede|bawal)\b/i.test(m);
-export const isSpanish = (m: string): boolean => /[¿¡ñ]|\b(?:hola|puedo|plantar|quiero|agrega|agregar|mi lista|gracias|por favor|prohibid[oa])\b/i.test(m);
+  || /\b(?:hola|puedo|planta|plantar|quiero|agrega|agregar|mi lista|la lista|borra|borrar|quita|quitar|elimina|eliminar|gracias|por favor|esta prohibid[oa]|bonjour|puis-je|est-ce|merci|ich|kann|darf|posso|proibid[oa]|obrigad[oa]|ciao|grazie|vietat[oa]|pwede|bawal)\b/i.test(m);
+export const isSpanish = (m: string): boolean => /[¿¡ñ]|\b(?:hola|puedo|plantar|quiero|agrega|agregar|mi lista|la lista|borra|borrar|quita|quitar|elimina|eliminar|gracias|por favor|prohibid[oa])\b/i.test(m);
 
 /** Moving "from Oregon to Idaho" is a question about Idaho. */
 export function whereTo(text: string, states: string[]): string[] {
@@ -104,6 +104,8 @@ const EXACT = new Set(Object.values(STATE_NAMES).map((n) => n.toLowerCase().repl
 function nearState(text: string, code: string, known: string[], words: string[]): boolean {
   if (known.includes(code)) return true;
   const low = code.toLowerCase();
+  // "Borra mi lista": a word in Spanish, not Michigan.
+  if (/^(?:mi|la|de|al|ma)$/.test(low) && !text.includes(code) && isForeign(text)) return false;
   // "for me" isn't Maine and ", ok" isn't Oklahoma. "in me" and "Portland, OR" are.
   if (EVERYDAY.has(low) ? new RegExp(`\\bin\\s+(?:${low}|${code})\\s*(?:[,.?!)]|$|\\n|\\band\\b)`).test(text) || new RegExp(`,\\s*${code}\\b`).test(text) : words.includes(low)) return true;
   const name = STATE_NAMES[code].toLowerCase().split(" ");
@@ -131,8 +133,12 @@ export function looseStates(text: string, check?: NameCheck): string[] {
   const words = wordsOf(left);
   return Object.keys(STATE_NAMES).filter((c) => {
     const low = c.toLowerCase();
+    // "Mi", "la" and "de" are words in Spanish.
+    if (/^(?:mi|la|de|me|al|ma)$/.test(low) && isForeign(text)) return false;
     // "ct", "nj" and "tx" are nothing else in English.
     if (!WORDY.has(c) && new RegExp(`(?<![\\p{L}\\p{N}'])${low}(?![\\p{L}'])`, "u").test(left)) return true;
+    // "Is it ok in oh?" asks about Ohio.
+    if (low === "oh" && /\bin\s+oh\s*[?.!]*\s*$/i.test(left)) return true;
     if (!EVERYDAY.has(low) && new RegExp(`(?:\\bin|\\bfor|,)\\s+${low}\\s*(?:[,.?!]|$|and\\b)`, "i").test(left)) return true;
     return !new RegExp(`(?<!\\p{L})${low}(?!\\p{L})`, "iu").test(left) && nearState(left, c, known, words);
   }).slice(0, 2);

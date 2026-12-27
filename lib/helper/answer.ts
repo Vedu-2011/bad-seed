@@ -13,8 +13,10 @@ import { isForeign, onlyAState, plantsIn, statesIn, whereTo } from "./read";
 import { shorten } from "./shorten";
 import { titleOnly } from "./title";
 import { othersPlants, planOf } from "./plan";
+import { asTyped } from "./said";
 import { answerByRules, linesOut, listBefore, looseplants } from "./rules";
 import { everyday, elsewhere } from "./everyday";
+import { ownYard, stillThere } from "./where";
 import { DEMO_PLANTS } from "@/lib/demo-shop";
 import { notAnswered, setAside, surelyListed, kindsLine, newCtx, NO_STATE, overLines, plantBySymbol, plantOf, inOrder, runTool, safeName, TOOLS, TRAIT_LINE, WANTS_SWAP, sentenceFor, type Ctx } from "./tools";
 import { LIMITS, type HelpReply, type HelpRequest, type ListItem, type Turn, type Undo } from "./types";
@@ -83,7 +85,7 @@ const firstWords = (says: string[], first: string[] = []): string => {
   const fits = (s: string) => [...take, s].join(" ").split(/\s+/).length <= LIMITS.words;
   for (const s of all) if (first.includes(s) && fits(s)) take.add(s);
   for (const s of all) { if (take.has(s)) continue; if (!fits(s)) break; take.add(s); }
-  return all.filter((s) => take.has(s)).join(" ") || (says[0] ?? "");
+  return all.filter((s) => take.has(s)).map((s) => s.replace(/^\p{Ll}/u, (c) => c.toUpperCase())).join(" ") || (says[0] ?? "");
 };
 const MEMO = 420;
 /** The name that finds this plant again. A common name two plants share needs its Latin one. */
@@ -122,7 +124,7 @@ const showList = (l: ListItem[]) => JSON.stringify(l.map((i) => [i.name, i.was ?
 const SOMEONE = "(?:aunt(?:ie)?|uncle|friend|buddy|cousin|sister|brother|mom|mother|dad|father|grand\\w+|neighbou?r|boss|teacher|son|daughter|parents|wife|husband|coworker|roommate)s?";
 const THEIRS = new RegExp(`(?<!\\b(?:for|with|and|at|to|near|by|of) )\\b((?:my|our|a|some) (?:\\w+ )?${SOMEONE})(?: who)?(?: lives?| is|'s| are)?(?: (?:over|down|up|back|out))? (?:in|from) ([a-z][a-z.]+(?: [a-z.]+)?)`, "gi");
 /** "I'm not in Oregon" names no other state, so nothing moves. */
-const notThere = (message: string): string => statesIn(message).length !== 1 ? message : message.replace(/\b(visiting|coming|flying|driving|are|is|here|in|over|up|down) from ([a-z][a-z.]+(?: [a-z.]+)?)(?=.*\b(?:here|my (?:yard|garden|state|place)|our (?:yard|garden|state|place))\b)/gi, (all: string, how: string, place: string) => (statesIn(`in ${place}`).length ? `${how} from away` : all)).replace(/\b(?:not|n't|no longer) (?:live |living |located )?in ([a-z][a-z.]+(?: [a-z.]+)?)/gi, (all: string, place: string) => (statesIn(`in ${place}`).length ? "not there" : all));
+const notThere = (message: string): string => statesIn(message).length !== 1 ? message : message.replace(/\b(?:not|n't|no longer) (?:live |living |located )?in ([a-z][a-z.]+(?: [a-z.]+)?)/gi, (all: string, place: string) => (statesIn(`in ${place}`).length ? "not there" : all));
 /** "My aunt in Oregon wants me to take out the pear" is not a move to Oregon. */
 function notTheirState(message: string): string {
   if (!/\b(?:swap|replace|remove|delete|drop|take|add|put|fix|get rid)\b/i.test(message) || /\b(?:her|his|their|hers|theirs|she|he|they|there|with (?:me|us)|(?:i|we)(?:'m| am|'re| are)? (?:live|living|garden|gardening)|we(?:'re| are))\b/i.test(message)) return message;
@@ -307,10 +309,16 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   let message = titleOnly(req.turns.at(-1)?.text.trim() ?? "", check);
   if (message.includes("\n")) message = shorten(message);
   const page = readPage(req.page);
+  message = asTyped(message, req.list.length > 0 || page.list.length > 0);
 
   // "oregon", after I asked which state: put it with the question I couldn't answer yet.
   const asked = [...past].reverse().find((t) => t.role === "me")?.text ?? "";
-  if (req.list.length || req.state) message = notThere(message);
+  // "In L.A." is the city. "In LA" is Louisiana.
+  message = message.replace(/\b(in|near|around) l\.\s?a\.?(?![\p{L}\p{N}])/giu, "$1 California");
+  if (req.list.length || req.state) message = ownYard(notThere(message));
+  // "Can she plant it" after "my mom lives in Oregon" is about Oregon, and they still live where they did.
+  const there = stillThere(message, past, req.state);
+  if (there) message = `${message} (in ${there})`;
   const only = onlyAState(message, check, asked.includes(NO_STATE));
   const before = [...past].reverse().find((t) => t.role === "you")?.text ?? "";
   const joined = !!only && !!before && asked.includes(NO_STATE);
@@ -332,7 +340,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   // Right after an undo, the older list is the one they just undid. A second "put it back" must not bring that in again.
   const undone = /^I undid the last change/.test(past.at(-1)?.text ?? "");
   // Somebody else's yard, or a trip: the answer is for that state, and they still live where they did.
-  const stay = req.state && (othersPlants(message) || elsewhere(message)) ? req.state : "";
+  const stay = req.state && (there || othersPlants(message) || elsewhere(message)) ? req.state : "";
   /** The page's list is longer than I can take, and this answer is about all of it. */
   const rest = (ctx: Ctx) => { if (!req.list.length && page.over?.length && (ctx.listChanged || ctx.verdicts.length >= Math.min(LIMITS.listLines, page.list.length) - 5)) ctx.says.push(...overLines(ctx, page.over, ctx.state, "check")); };
   const done = (ctx: Ctx, text: string, mode: "ai" | "code", notice?: string) => { if (stay && !ctx.listChanged) ctx.state = stay; return finish(ctx, text, mode, from, undone && showList(ctx.list) === showList(list) ? undefined : req.undo, notice); };
@@ -351,7 +359,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
 
   if (!message) return plain("Type a plant and your state, and I'll check it.");
   // The state I put behind their question doesn't count against them.
-  if (message.length > LIMITS.message + (joined ? 40 : 0)) {
+  if (message.length > LIMITS.message + (joined || there ? 40 : 0)) {
     if (!message.includes("\n")) return plain(`That's a lot for me to read at once. Keep it under ${LIMITS.message} characters, or paste your plants one on each line.`);
     return byRules();
   }
