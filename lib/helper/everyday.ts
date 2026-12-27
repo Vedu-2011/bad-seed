@@ -205,7 +205,7 @@ export const elsewhere = (message: string): boolean => {
 /** "What if I moved to Oregon": the same plants checked there. The list stays where they live. */
 function whatIf(ctx: Ctx, message: string, m: string, plants: string[]): boolean {
   const live = ctx.list.filter((i) => !i.out).map((i) => i.name), to = statesIn(message, nameCheck());
-  if (!(WHAT_IF.test(m) || visits(m)) || !live.length || plants.length || to.length !== 1 || !ctx.listState || to[0] === ctx.listState || /\b(?:swap|replace|fix|change|write|note)\b/.test(m)) return false;
+  if (!(WHAT_IF.test(m) || visits(m) || (/\b(?:my|the|this) (?:whole )?(?:list|plants)\b/.test(m) && /\b(?:banned|illegal|legal|allowed|ok(?:ay)?|fine|listed|invasive|bad|noxious|prohibited|problem)\b/.test(m) && !/\b(?:i|we)(?:'m| am|'re| are|'ve| have)? (?:now |just )?(?:live|living|moved|moving|in)\b/.test(m))) || !live.length || plants.length || to.length !== 1 || !ctx.listState || to[0] === ctx.listState || /\b(?:swap|replace|fix|change|write|note)\b/.test(m)) return false;
   const home = ctx.listState;
   ctx.allowed.add(to[0]);
   runTool(ctx, "check_plants", { names: live, state: to[0] });
@@ -305,6 +305,11 @@ export function everyday(ctx: Ctx, message: string, turns: Turn[], page: Page, w
     const want = core !== m.replace(/[\s.!]+$/, "") ? WANT.exec(core)?.[1] : undefined;
     if (want && putBack(ctx, want.replace(/ (?:instead|back)$/, ""), was, true)) return true;
     if (outAndIn(ctx, core)) return true;
+  }
+  // "And here?" after an answer for another state.
+  if (ctx.state && !/\bfor sale\b[^.?]*\?/i.test([...turns].reverse().find((t) => t.role === "me")?.text ?? "") && /^(?:and |but |so |ok |what about |how about |is it (?:ok|okay|legal|fine|banned|allowed) )*(?:right )?(?:here|me|mine|us|for me|for us|(?:in |at )?(?:my|our) (?:yard|garden|state|place|house|home)|(?:back |at )?home)(?: then| too)?[?.!]*$/.test(m)) {
+    const same = lastPlants(ctx, turns, page.plant);
+    if (same.length) { runTool(ctx, "check_plants", { names: same, state: ctx.state }); return true; }
   }
   const plants = looseplants(message, nameCheck());
   const about = () => lastPlants(ctx, turns, page.plant);

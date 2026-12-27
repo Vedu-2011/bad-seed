@@ -9,7 +9,7 @@ import { readerNamed, saysWhere } from "./seen";
 import { allBut, BAD_WORDS, badOnes, BUT, nextStep, readerBefore, runTool, safeName, SAME_READER, someOf, WANTS_SWAP, type Ctx, strangers } from "./tools";
 import { best, fit } from "./everyday";
 import type { Page } from "./answer";
-import { ABOUT_ALL, ALL_MY_KIND, LAST_LINE, notTheList, ordered, othersPlants, sentencesOf, talksOfWiping, WHY_OUT, wipesAll } from "./plan";
+import { ABOUT_ALL, ALL_MY_KIND, LAST_LINE, notPlanting, notTheList, ordered, othersPlants, sentencesOf, talksOfWiping, WHY_OUT, wipesAll } from "./plan";
 import type { Turn } from "./types";
 
 const TOPIC_WORDS: [RegExp, Topic][] = [
@@ -104,6 +104,7 @@ export function looseplants(typed: string, check: NameCheck): string[] {
   readBefore.length = Math.min(readBefore.length, 4);
   return [...found];
 }
+const ASKS_BOTH = /^\W*(?:so |ok |but |and |hi |hey )?(?:is|are|does|do|will|would|can|could)\b(?!.*\b(?:add|put|remove|take|swap|replace|write|you)\b)/i;
 function readLoose(typed: string, check: NameCheck): string[] {
   const text = typed.replace(/\b(var|subsp|ssp|cv)\./gi, "$1");
   const known = plantsIn(text, check);
@@ -122,14 +123,23 @@ function readLoose(typed: string, check: NameCheck): string[] {
     const fresh = one.filter((w) => !have().includes(` ${w} `));
     if (fresh.length) { found.push(withFront(part, fresh.at(-1)!, check)); continue; }
     if (one.length) continue;
+    let slip = false;
     for (const size of [3, 2, 1]) {
-      const typo = words.map((_, i) => words.slice(i, i + size)).filter((w) => w.length === size && w.join("").length > 5 && !w.some((x) => PLAIN.has(x))).map((w) => w.join(" ")).find((w) => verdictOf(w, "CA").suggestion);
-      if (typo) { found.push(typo); break; }
+      const typo = words.map((_, i) => words.slice(i, i + size)).filter((w) => w.length === size && w.join("").length > 5 && w.some((x) => x.length > 3 && !PLAIN.has(x)) && !PLAIN.has(w[0])).map((w) => w.join(" ")).find((w) => verdictOf(w, "CA").suggestion);
+      if (typo) { found.push(typo); slip = true; break; }
     }
     // One plant of a typed list that I don't know: keep it, so the answer says I can't tell instead of dropping it.
     const name = words.filter((w) => !PLAIN.has(w)).join(" ");
-    if (isList && !found.includes(name) && name.length > 2 && words.length <= 4 && !words.some((w) => /^(?:redoing|hi|hello|hey|so|then|now|im|i|scared|have|is|are|was|do|does|what|which|my)$/.test(w))) found.push(name);
+    if (!slip && isList && !found.includes(name) && name.length > 2 && words.length <= 4 && !words.some((w) => /^(?:redoing|hi|hello|hey|so|then|now|im|i|scared|have|is|are|was|do|does|what|which|my)$/.test(w))) found.push(name);
   }
+  // "Is ivy killing my red maple?" asks about both.
+  if (ASKS_BOTH.test(text)) for (const part of text.split(/[?.!,;]+|\s+(?:than|like|near|next to|by|under|killing|choking|hurting|kill|hurt|choke|covering|covered in|strangling|instead of|as)\s+/i)) {
+    if (plantsIn(part, check).length) continue;
+    const kind = normalizeKey(part).split(" ").map((w) => [w, w.replace(/s$/, "")].find((x) => !PLAIN.has(x) && kindWords().has(x))).filter((w): w is string => !!w && !have().includes(` ${w} `)).at(-1);
+    if (kind) found.push(withFront(part, kind, check));
+  }
+  // "Cat's ear" goes by more than one full name.
+  if (/\bcat'?s?[ -]?ears?\b/i.test(text.replace(/[\u2018\u2019]/g, "'")) && !/\bcat'?s?[ -]?ear/i.test(found.join(" "))) found.push("cat's ear");
   return found.map((n) => n.replace(/^["\u201c\u201d\s]+|["\u201c\u201d\s]+$/g, "").replace(/^(?:or|and) /i, ""));
 }
 
@@ -489,8 +499,12 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   if (out.length && plants.length > out.length) plants = plants.filter((p) => !out.includes(p));
   // A name I don't know still goes on the list, as "can't tell".
   if (/\badd\b/.test(m) && !plants.length && strangers(ctx).length) return void list({ add: strangers(ctx) });
-  if (/\badd\b|\balso\b/.test(m) && plants.length) return void list({ add: plants });
-  if (plants.length > 1 && !othersPlants(message) && !notTheList(message) && /\b(?:plant(?:ing)?|plan(?:ning)?|redo(?:ing)?|thinking|want|buy(?:ing)?|getting|garden(?! cent)|yard|list)\b/.test(rest) && !/\b(?:tell|customers?|boss|same (?:(?:thing|plant|one|species) )?(?:as|or)|the same\b|difference|vs)\b/.test(m)) return void list({ add: plants, replace_listed: !hasList });
+  if (/\badd\b|\balso\b/.test(m) && plants.length) {
+    // "I'm not planting kudzu but add nandina", "add a red maple next to the ivy": only what they add.
+    const adds = looseplants(message.replace(/\b(?:i'?m|we'?re|i am|we are|i|we) (?:not|don'?t|won'?t|never) [^,.;!?]*?(?=,|\.|;|!|\b(?:but|so)\b)/gi, " ").replace(/\b(?:next to|near|beside|by|under|underneath|around|behind) (?:the|my|our|an?) [^,.;!?]*?(?=,|\.|;|!|\?|\band\b|$)/gi, " "), check);
+    return void list({ add: adds.length && adds.length < plants.length ? plants.filter((p) => adds.some((a) => normalizeKey(a) === normalizeKey(p))) : plants });
+  }
+  if (plants.length > 1 && !othersPlants(message) && !notPlanting(message) && !notTheList(message) && /\b(?:plant(?:ing)?|plan(?:ning)?|redo(?:ing)?|thinking|want|buy(?:ing)?|getting|garden(?! cent)|yard|list)\b/.test(rest) && !/\b(?:tell|customers?|boss|same (?:(?:thing|plant|one|species) )?(?:as|or)|the same\b|difference|vs)\b/.test(m)) return void list({ add: plants, replace_listed: !hasList });
   if (plants.length || (states.length > 1 && about.length)) {
     for (const s of states.length > 1 ? states.slice(0, 3) : [state]) runTool(ctx, "check_plants", { names: about, state: s });
     return;

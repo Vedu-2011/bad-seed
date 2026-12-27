@@ -96,10 +96,15 @@ const NOT_A_LIST = /\?|\b(?:remove|drop|delete|take|keep|leave|without|except|do
 
 /** Somebody else's plants: the neighbor's, the shop's, their mom's, or ones they saw somewhere. Those aren't their own list, unless they say "we" or "I" are planting them. */
 const OTHERS_PLANTS = /\b(?:neighbou?rs?|shops?|stores?|nursery|nurseries|garden cent(?:er|re)|depot|lowe'?s|walmart|costco|mom|mum|mother|dad|father|parents|aunt|uncle|sister|brother|grandm\w+|grandp\w+|cousins?|friends?|buddy|landlord|landlady|school|teacher|boss|hoa|city|town|park|church|library|he|she|they|someone|somebody|people|guy|lady)\b(?:'s|')?(?: (?:\w+ ){0,3}?)?(?:is|are|has|have|had|wants?|wanted|got|gets?|pulled|removed|took|dug|cut|killed|ripped|planted|chopped|lost|sells?|selling|planting|planted|plants|grows?|growing|likes?|loves?|puts?|bought|buys?|ordered|carries|stocks?)\b|\b(?:i|we) (?:just )?(?:saw|see|noticed|spotted|found|passed|drove|walked)\b|\b(?:his|her|their|the neighbou?r'?s?'?|(?:mom|mum|dad|aunt|uncle|sister|brother|friend|grandma|grandpa|cousin)'?s) (?:\w+ )?(?:yard|garden|house|place|patio|porch|balcony)\b/i;
-const OUR_OWN = /\b(?:and i|and me|we|we'?re|for me|with (?:me|us)|wants? me to|(?:bought|got|gave|brought|sent) (?:me|us)|our (?:own )?(?:school |class |front |back |community )?(?:garden|yard|beds?|plants|list|plan|project)|planning|(?:bought|got|ordered|picked up|took) (?:it|them|both|some|two|three|a few|\d+)|switch|swap|use|include|pull it|my (?:own )?(?:yard|garden|list|plants)|(?:to|on|onto) (?:the|my) list|i'?m|i am|i(?:'d| would)? (?:want|like|plan)|i'?ll)\b/i;
+const OUR_OWN = /\b(?:and i|and me|we|we'?re|for me|with (?:me|us)|wants? me to|(?:bought|got|gave|brought|sent) (?:me|us)|our (?:own )?(?:school |class |front |back |community )?(?:garden|yard|beds?|plants|list|plan|project)|(?<!\b(?:is|he's|she's|they're|they are|was|were|be) )planning|(?:bought|got|ordered|picked up|took) (?:it|them|both|some|two|three|a few|\d+)|switch|swap|use|include|pull it|my (?:own )?(?:yard|garden|list|plants)|(?:to|on|onto) (?:the|my) list|i'?m|i am|i(?:'d| would)? (?:want|like|plan)|i'?ll)\b/i;
 /** "My plants are next to the ivy": about their plants, and not a list of them. */
 export const notTheList = (text: string): boolean => !text.includes("\n") && MY_LIST_IS.test(text) && !listTheyGave(text);
-export const othersPlants = (text: string): boolean => { const t = text.replace(/[\u2018\u2019]/g, "'"); return !t.includes("\n") && OTHERS_PLANTS.test(t) && (!OUR_OWN.test(t.replace(/\bi'?m (?:visiting|at|helping)\b/gi, " "))); };
+/** "We saw kudzu on a hike" says what they saw, whoever "we" are. */
+const ONLY_SAW = /\b(?:i|we)(?:'ve| have)? (?:just |also )?(?:saw|see|seen|noticed|spotted|found|passed|drove|walked|hiked)\b/i;
+const FOR_US = /\b(?:want|wants|wanted|add|adding|plant(?:ing)?|buy(?:ing)?|bought|got|get|getting|order(?:ing|ed)?|picked up|put|use|include|like|love|plan(?:ning)?|thinking)\b|\b(?:my|our) (?:own )?(?:list|plan|plants)\b/i;
+/** "I'm not planting kudzu or nandina": nothing to put on the list. */
+export const notPlanting = (text: string): boolean => !text.includes("\n") && /\b(?:(?:i'?m|i am|we'?re|we are) (?:not|never)|(?:i|we) (?:won'?t|will not|don'?t|do not|didn'?t|did not|never|would(?:n'?t| not)|can'?t)(?: be| ever| want to| wanna| plan to| going to)*) (?:going to |gonna |even |ever )*(?:plant(?:ing)?|buy(?:ing)?|grow(?:ing)?|get(?:ting)?|order(?:ing)?|add(?:ing)?|put(?:ting)?|want(?:ing)?|have|having|us(?:e|ing))\b(?![^.;!?]*\b(?:but|just|only|instead)\b)/i.test(text.replace(/[\u2018\u2019]/g, "'")) && !/\?|\bwhy\b/.test(text);
+export const othersPlants = (text: string): boolean => { const t = text.replace(/[\u2018\u2019]/g, "'"); return !t.includes("\n") && OTHERS_PLANTS.test(t) && ((ONLY_SAW.test(t) && !FOR_US.test(t)) || !OUR_OWN.test(t.replace(/\bi'?m (?:visiting|at|helping)\b/gi, " "))); };
 /** "My list is lavender, salal and kudzu": as clear as it gets. "My list is missing salal" isn't. */
 const MY_LIST_IS = /(?<!\b(?:to|on|onto|in|into|from|off|for|out of|with) )\bmy (?:new |whole |own |full |final |actual |real |plant |garden |shopping )*(?:list|plants|picks)(?: (?:now |actually )?(?:is|are)(?: now| just| actually)?\b:?|:)/i;
 const LIST_SMALL = /\b(?:and|or|also|plus|some|an?|the|few|couple|maybe|just|only|please|now|native|natives|plants?|\d+)\b/gi;
@@ -157,7 +162,8 @@ function listTheyGave(text: string): string | null {
   const hit = MY_LIST_IS.exec(text);
   if (!hit || text.includes("\n")) return null;
   const said = text.slice(hit.index + hit[0].length), behind = /[.!?;]|,? (?:is|are|can|do|does|which|what) (?:it|they|any|all|these|those|this|that|that's|some|i|we|one|ones|of|the|bad|listed|banned|allowed|ok|okay)\b/i.exec(said);
-  const list = (behind ? said.slice(0, behind.index) : said).trim(), after = behind ? said.slice(behind.index) : "";
+  // "And my mom's roses" are not theirs to list.
+  const list = (behind ? said.slice(0, behind.index) : said).replace(/,?\s*(?:\band\b|&|\+|,)\s*(?:my |the |our )?(?:mom|mum|dad|mother|father|sister|brother|aunt|uncle|friend|neighbou?r|grandm\w+|grandp\w+|wife|husband)'?s [^,]*$/i, "").trim(), after = behind ? said.slice(behind.index) : "";
   // What comes behind may only ask about them. "But swap the kudzu" is a change to make.
   if (/\b(?:swap|replace|remove|delete|take|drop|add|write|note|report|fix|change)\b/i.test(after) || plants(after).length) return null;
   const parts = list.split(/,|&|\+|\/|\band\b/i).map((p) => p.trim()).filter(Boolean);
@@ -229,7 +235,8 @@ export function planOf(message: string, had: string[], mine: string[] = had): Pl
   if (othersPlants(text)) return plan;
   // "My list is kudzu and salal" is a list. "My plants are next to the ivy and the nandina" isn't.
   const given = listTheyGave(text);
-  if (given) { const all = plants(given); if (all.length > 1) return { ...plan, swaps: swaps.filter((s) => s.to), list: all }; }
+  // One plant is a whole list only when they say so: "my list is just English ivy".
+  if (given) { const all = plants(given); if (all.length > 1 || (all.length === 1 && /\b(?:just|only)\b/i.test(text))) return { ...plan, swaps: swaps.filter((s) => s.to), list: all }; }
   if (!pasted && MY_LIST_IS.test(text)) return plan;
   let rest = text.split("\n").filter((l) => !pasted || !isHeading(l)).join("\n").replace(ASKING, " ");
   if (kept.length < sentences.length) rest = kept.join(". ").replace(ASKING, " ");

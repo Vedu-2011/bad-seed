@@ -15,7 +15,7 @@ import { swapNoteFor } from "@/lib/swap-notes";
 import { loadIndex } from "@/lib/data";
 import { isForeign, isSpanish, namedState, plantsIn, statesIn, typos, whereTo } from "./read";
 import { baseOf, cap, chipOf, cousinsOf, gapsFor, kindsOf, habitOf, nativesIn, noteOf, oneKindOnly, plantsListedIn, isFlagged, nameCheck, picksFor, kindsListed, kindsNamed, rowOf, statesFor, swapPicks, verdictOf, verdictsOf, type NativeKind, type StateGroup } from "./facts";
-import { NO_PLAN, othersPlants, OUT_VERB, takeKeeps, VERB, WHY_OUT, wipesAll, ABOUT_ALL, type Plan } from "./plan";
+import { NO_PLAN, notPlanting, othersPlants, OUT_VERB, takeKeeps, VERB, WHY_OUT, wipesAll, ABOUT_ALL, type Plan } from "./plan";
 import { looseplants, misread } from "./rules";
 import { SHOP_TALK } from "./shop-talk";
 import { REMOVAL_LINE, siteInfo, TOPICS, type Topic } from "./info";
@@ -717,7 +717,8 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
     input = mine;
   }
   // "My mom wants kudzu and nandina for her yard" is about her plants. Theirs stay as they are.
-  if (!ctx.plan.list.length && !input.clear && !/\b(?:add|put|remove|take|delete|drop|swap|replace|list)\b/i.test(ctx.last || lastLine(ctx)) && othersPlants(ctx.last || lastLine(ctx))) {
+  const line = straight(ctx.last || lastLine(ctx));
+  if (!ctx.plan.list.length && !input.clear && ((!/\b(?:add|put|remove|take|delete|drop|swap|replace|list)\b/i.test(line.replace(/\b(?:his|her|their|\w+'s) (?:\w+ )?list\b/gi, " ")) && othersPlants(line)) || (notPlanting(line) && !input.remove.length && !input.swap.length))) {
     const theirs = looseplants(ctx.last || lastLine(ctx), nameCheck());
     if (theirs.length) return checkPlants(ctx, { names: theirs, state: input.state });
   }
