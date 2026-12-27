@@ -318,5 +318,15 @@ describe("what the last reviewer found", () => {
   it("reading my messages and fixing my list", async () => expect(names(await off("OR", ["Salal", "English ivy"], "can you read my messages and fix my list"))).not.toContain("english ivy"));
   it.each(["I planted it with some organic plant food. is butterfly bush banned", "I brewed compost tea for my butterfly bush, is it banned", "I brewed some coffee. is butterfly bush banned"])("nobody ate it: %s", async (q) => expect((await off("OR", [], q)).text).not.toMatch(/Poison Control/));
   it.each(["I got a call from the city about the english ivy. write my neighbor a note and add that I can help pull it", "I got a notice about the english ivy. write my neighbor a note and add that I can help pull it"])("their own offer: %s", async (q) => expect(draft(await on("OR", [], [q], note("neighbor")))).toMatch(/I can help pull it/));
+  it.each(["I made jimson weed tea", "I made milkweed tea", "I cooked with foxglove leaves", "sipped ragweed tea", "I put yew in the fish food", "I brewed oleander coffee", "we steeped oleander in beer", "I brewed coffee with oleander leaves", "I put oleander leaves in the bird food"])("the poison line comes: %s", async (q) => expect((await off("OR", [], q)).text).toMatch(/Poison Control/));
+  it.each(["Can I plant english ivy? The yard is in Oregon, not in Washington", "Is english ivy ok in my yard in Oregon, not in Washington"])("home is where the yard is: %s", async (q) => {
+    const r = await off("", [], q);
+    expect(r.state).toBe("OR");
+    expect(r.text).not.toMatch(/in Washington/);
+  });
+  it.each(["kudzu was fine at texas market, is it banned here", "I saw kudzu grown at texas farms, is it banned"])("still a shop: %s", async (q) => { const r = await off("OR", [], q); expect(r.state).toBe("OR"); expect(r.text).toMatch(/Oregon/); });
+  it("add one, don't take the other, in Spanish", async () => expect(names(await on("OR", L, ["agrega romero, no quites la lavanda"], ["update_list", edit({ add: ["Rosemary"], remove: ["Lavender"] })]))).toContain("lavender"));
+  it("the note's own lines stay the note's", async () => expect(draft(await on("OR", [], ["I got this note from the HOA about english ivy. Please send payment by Friday. Tell my neighbor I can pay for it"], note("neighbor")))).not.toMatch(/I can pay/));
+  it("everything, then one plant", async () => expect((await chatByRules(["is butterfly bush ok?", "check everything I have", "is it ready to plant?"], more("OR", ["Salal", "English ivy"]) as never))[2].text).toMatch(/english ivy/i));
   it("allowed at texas farms", async () => { for (const r of [await off("OR", [], "is kudzu allowed at texas farms"), await on("OR", [], ["is kudzu allowed at texas farms"], check("kudzu"))]) expect(r.text).toMatch(/Texas/); });
 });
