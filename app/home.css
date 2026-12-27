@@ -19,7 +19,6 @@ html:has(.home) { background:#123a28; scroll-padding-top:0; }
 .home main { padding:0; }
 .home :focus-visible { outline-color:var(--g); }
 .home :is(.hm-top, .hm-hero, .hm-band > .hm-w > .hm-lead) :focus-visible { outline-color:var(--y); }
-.home .hm-hero .hm-stage .hm-stamp .hm-src :focus-visible { outline-color:var(--g); } /* the answer card is cream, where yellow can't be seen */
 .hm-w { max-width:1200px; margin:auto; padding:0 24px; }
 
 /* menu */
@@ -32,8 +31,8 @@ html:has(.home) { background:#123a28; scroll-padding-top:0; }
 .home .hm-links a:hover { text-decoration:underline; text-decoration-color:currentColor; }
 
 /* first screen */
-/* A phone shows headline, checked listing, buttons, words, caption: the button comes before the words so it is on the first screen. A wide
-   screen puts the listing on the right with its caption under it, and centers the rest beside the listing (the two 1fr rows). */
+/* The page reads headline, checked listing, buttons, caption: a phone shows them in that order. A wide screen puts the listing on the
+   right with its caption under it, and centers the rest beside the listing (the two 1fr rows). */
 .hm-hgrid { display:grid; grid-template:1fr auto auto 1fr auto / minmax(0,5fr) minmax(0,6fr); column-gap:56px; padding-block:40px 96px; }
 .hm-hgrid h1 { grid-area:2 / 1; }
 .hm-stage { grid-area:1 / 2 / 5 / 3; }
@@ -72,8 +71,7 @@ html:has(.home) { background:#123a28; scroll-padding-top:0; }
 @media (pointer:fine) { .hm-cap a, .hm-src a { padding-block:4px; } } /* small text needs a little more than the site rule to be 24px tall; phones keep the bigger site rule */
 @keyframes hm-pop { from { opacity:0; transform:translateY(16px) scale(.94); } to { opacity:1; transform:none; } }
 
-/* the list check. The part after # in the address picks what the white panel shows: #my-list is the paste box, #sample is the sample
-   (no link on the page uses #sample any more; it stays for old links).
+/* the list check. The part after # in the address picks what the white panel shows: #my-list is the paste box, #sample is the sample.
    With anything else (the menu links), a box that has text in it stays open, so a half-typed list never disappears. */
 .hm-sec { padding:104px 0; }
 .hm-eyebrow { font-weight:700; color:#7a5b10; font-size:15px; margin:0 0 14px; }
@@ -135,7 +133,6 @@ html:has(.home) { background:#123a28; scroll-padding-top:0; }
 .hm-note { font-size:13px; color:var(--mut); margin:14px 0 13px; }
 .home .hm-foot { width:auto; margin:0; padding:40px 0 60px; color:var(--mut); font-size:14px; }
 
-@media (min-width:861px) and (max-width:900px) { .hm-stamp { top:96px; } } /* its lines wrap here, and it would cover the listing's name */
 @media (max-width:860px) {
   .hm-two { grid-template-columns:minmax(0,1fr); gap:40px; }
   .hm-hgrid { display:block; padding-block:8px 64px; }
@@ -157,6 +154,4 @@ html:has(.home) { background:#123a28; scroll-padding-top:0; }
   .hm-lede { font-size:19px; }
   #sample, #my-list { scroll-margin-top:24px; }
 }
-@media (min-width:400px) and (max-width:860px) { .hm-stamp { margin-top:-8px; } } /* the tilt lowers the price more on a wide card */
-@media (max-width:480px) and (max-height:740px) { .hm-stage { margin-top:12px; } .hm-shop img { aspect-ratio:5/1; } } /* a short phone: the answer and its source still fit */
 @media (prefers-reduced-motion:reduce) { .home .hm-btn { transition:none; } .hm-stamp, .hm-rows li { animation:none; } }
