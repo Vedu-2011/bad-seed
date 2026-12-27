@@ -1,0 +1,32 @@
+{
+ "misses": 27,
+ "whole_genus_on_a_list": 23,
+ "listed_under_another_name": 4,
+ "not_explained": 0,
+ "other_names": [
+  {
+   "id": "f006",
+   "answer": "Cornus kousa",
+   "state": "DE",
+   "printed_on_the_list_as": "Benthamidia japonica"
+  },
+  {
+   "id": "f164",
+   "answer": "Cornus kousa",
+   "state": "DE",
+   "printed_on_the_list_as": "Benthamidia japonica"
+  },
+  {
+   "id": "f167",
+   "answer": "Eremochloa ophiuroides",
+   "state": "NC",
+   "printed_on_the_list_as": "Eremochloa ophiuriodes"
+  },
+  {
+   "id": "f213",
+   "answer": "Eremochloa ophiuroides",
+   "state": "NC",
+   "printed_on_the_list_as": "Eremochloa ophiuriodes"
+  }
+ ]
+}

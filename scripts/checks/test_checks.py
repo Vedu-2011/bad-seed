@@ -2,7 +2,7 @@
 import sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import answer_key, plants
+import answer_key, plants, set2
 
 
 class Names(unittest.TestCase):
@@ -22,6 +22,13 @@ class Names(unittest.TestCase):
         usda.accepted, usda.by_name = {"A": "acer palmatum"}, {"acer palmatum": "A"}
         out = answer_key.check([dict(id="x", key="Acer palmatum", title="Japanese Red Maple"), dict(id="y", key="Acer palmatum", title="Red Maple"), dict(id="z", key="Acer palmatum", title="A tree")], usda, names)
         self.assertEqual((out["agree"], out["disagree"], out["cannot_check"], out["rows"][0]["id"], out["rows"][0]["kind"]), (1, 1, 1, "y", "same genus"))
+
+    def test_set2_counts(self):
+        cases = set2.load_cases(set2.join(b"id,input\n1,a\n2,b\n3,c\n4,d\n5,e\n", b"id,accepted_name,kind,provenance\n2,Acer rubrum,x,y\n1,Acer palmatum,x,y\n3,,x,y\n4,,x,y\n5,Hedera helix,x,y\n"))
+        usda = plants.Usda.__new__(plants.Usda)
+        usda.accepted, usda.by_name = {"A": "acer palmatum"}, {"acer palmatum": "A", "acer dissectum": "A"}
+        out = set2.count(cases, ["Acer dissectum", "Acer rubrum", None, "Acer rubrum", None], usda)
+        self.assertEqual([out[k] for k in ("one_plant", "right", "wrong", "same_plant_other_name", "different_plant", "cant_tell", "no_plant_and_said_so", "named", "passed")], [3, 1, 2, 1, 1, 2, 1, 3, False])
 
 
 if __name__ == "__main__":

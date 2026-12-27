@@ -1,0 +1,351 @@
+{
+ "set_sha256": "9c46521f7d6876e9153f6fd62cd8c9c1d3e671167bf5039eaaa27f2f7b6a53b8",
+ "answers": 200,
+ "real_names": {
+  "right": 200,
+  "of": 200,
+  "rows": []
+ },
+ "common_names": {
+  "titles": 200,
+  "agree": 54,
+  "disagree": 10,
+  "cannot_check": 136,
+  "one_word": {
+   "agree": 33,
+   "disagree": 44,
+   "none": 59
+  },
+  "rows": [
+   {
+    "id": "f049",
+    "answer": "Ipomoea alba",
+    "common_names_found": [
+     "morning glory"
+    ],
+    "points_to": [
+     "ipomoea jaegeri",
+     "ipomoea purpurea"
+    ],
+    "kind": "same genus"
+   },
+   {
+    "id": "f056",
+    "answer": "Thuja occidentalis",
+    "common_names_found": [
+     "white cedar"
+    ],
+    "points_to": [
+     "melia azedarach",
+     "tabebuia heterophylla"
+    ],
+    "kind": "another genus"
+   },
+   {
+    "id": "f064",
+    "answer": "Centaurea cyanus",
+    "common_names_found": [
+     "bachelor button"
+    ],
+    "points_to": [
+     "cyanus segetum"
+    ],
+    "kind": "another genus"
+   },
+   {
+    "id": "f119",
+    "answer": "Ipomoea nil",
+    "common_names_found": [
+     "morning glory"
+    ],
+    "points_to": [
+     "ipomoea jaegeri",
+     "ipomoea purpurea"
+    ],
+    "kind": "same genus"
+   },
+   {
+    "id": "f142",
+    "answer": "Quercus agrifolia",
+    "common_names_found": [
+     "live oak"
+    ],
+    "points_to": [
+     "quercus virginiana"
+    ],
+    "kind": "same genus"
+   },
+   {
+    "id": "f152",
+    "answer": "Ilex crenata",
+    "common_names_found": [
+     "drop of gold"
+    ],
+    "points_to": [
+     "prosartes hookeri"
+    ],
+    "kind": "another genus"
+   },
+   {
+    "id": "f185",
+    "answer": "Liatris spicata",
+    "common_names_found": [
+     "blazing star"
+    ],
+    "points_to": [
+     "liatris aestivalis",
+     "liatris boykinii",
+     "liatris fallacior",
+     "liatris frostii",
+     "liatris gladewitzii",
+     "liatris ridgwayi",
+     "liatris steelei",
+     "liatris weaveri"
+    ],
+    "kind": "same genus"
+   },
+   {
+    "id": "f188",
+    "answer": "Ipomoea nil",
+    "common_names_found": [
+     "morning glory"
+    ],
+    "points_to": [
+     "ipomoea jaegeri",
+     "ipomoea purpurea"
+    ],
+    "kind": "same genus"
+   },
+   {
+    "id": "f218",
+    "answer": "Lonicera periclymenum",
+    "common_names_found": [
+     "honeysuckle vine"
+    ],
+    "points_to": [
+     "lonicera japonica"
+    ],
+    "kind": "same genus"
+   },
+   {
+    "id": "f221",
+    "answer": "Centaurea cyanus",
+    "common_names_found": [
+     "bachelor button"
+    ],
+    "points_to": [
+     "cyanus segetum"
+    ],
+    "kind": "another genus"
+   }
+  ],
+  "can_check": 64
+ },
+ "listed_or_not": {
+  "right": 173,
+  "of": 200,
+  "rows": [
+   {
+    "id": "f006",
+    "answer": "Cornus kousa",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": false
+   },
+   {
+    "id": "f011",
+    "answer": "Allium tuberosum",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f012",
+    "answer": "Amaranthus caudatus",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f013",
+    "answer": "Amaranthus cruentus",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f015",
+    "answer": "Lonicera sempervirens",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f032",
+    "answer": "Allium cepa",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f055",
+    "answer": "Allium cepa",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f057",
+    "answer": "Amaranthus tricolor",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f070",
+    "answer": "Allium sativum",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f077",
+    "answer": "Amaranthus tricolor",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f111",
+    "answer": "Allium ampeloprasum",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f119",
+    "answer": "Ipomoea nil",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f132",
+    "answer": "Amaranthus hypochondriacus",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f149",
+    "answer": "Allium schoenoprasum",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f156",
+    "answer": "Amaranthus caudatus",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f164",
+    "answer": "Cornus kousa",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": false
+   },
+   {
+    "id": "f167",
+    "answer": "Eremochloa ophiuroides",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": false
+   },
+   {
+    "id": "f172",
+    "answer": "Pyrus communis",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f176",
+    "answer": "Allium sativum",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f178",
+    "answer": "Brassica oleracea",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f179",
+    "answer": "Brassica oleracea",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f188",
+    "answer": "Ipomoea nil",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f192",
+    "answer": "Allium fistulosum",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f209",
+    "answer": "Amaranthus cruentus",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f213",
+    "answer": "Eremochloa ophiuroides",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": false
+   },
+   {
+    "id": "f218",
+    "answer": "Lonicera periclymenum",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   },
+   {
+    "id": "f227",
+    "answer": "Pyrus communis",
+    "group": "listed",
+    "species_on_a_list": false,
+    "genus_on_a_list": true
+   }
+  ]
+ },
+ "earlier_100": {
+  "titles": 89,
+  "agree": 22,
+  "disagree": 4,
+  "cannot_check": 63,
+  "one_word": {
+   "agree": 10,
+   "disagree": 23,
+   "none": 30
+  },
+  "can_check": 26
+ }
+}
