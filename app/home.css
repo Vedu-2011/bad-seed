@@ -31,7 +31,13 @@ html:has(.home) { background:#123a28; scroll-padding-top:0; }
 .home .hm-links a:hover { text-decoration:underline; text-decoration-color:currentColor; }
 
 /* first screen */
-.hm-hgrid { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:56px; align-items:center; padding-block:40px 96px; }
+/* The page reads headline, checked listing, buttons, caption: a phone shows them in that order. A wide screen puts the listing on the
+   right with its caption under it, and centers the rest beside the listing (the two 1fr rows). */
+.hm-hgrid { display:grid; grid-template:1fr auto auto 1fr auto / minmax(0,5fr) minmax(0,6fr); column-gap:56px; padding-block:40px 96px; }
+.hm-hgrid h1 { grid-area:2 / 1; }
+.hm-stage { grid-area:1 / 2 / 5 / 3; }
+.hm-say { grid-area:3 / 1; }
+.hm-hgrid .hm-cap { grid-area:5 / 2; }
 .hm-lede { font-size:21px; max-width:30ch; margin:26px 0 8px; color:#e8e1cc; }
 .hm-fact { font-size:15px; color:#b9c7bb; margin:0 0 32px; }
 .hm-fact b { color:var(--y); }
@@ -57,11 +63,12 @@ html:has(.home) { background:#123a28; scroll-padding-top:0; }
 .hm-stamp p { margin:0; }
 .hm-stamp .hm-from { font-size:13px; color:var(--mut); display:flex; gap:8px; align-items:center; }
 .hm-from i { width:10px; height:10px; border-radius:50%; background:var(--y); box-shadow:inset 0 0 0 2px var(--g); }
-.hm-stamp .hm-name { font-family:var(--head); font-size:28px; margin:4px 0 10px; }
+.hm-stamp .hm-name { font-family:var(--head); font-size:28px; margin:4px 0 2px; }
+.hm-stamp .hm-sure { font-size:14px; margin-bottom:12px; }
 .hm-stamp .hm-chip { display:inline-block; background:var(--law); color:#fff; font-weight:700; border-radius:10px; padding:8px 12px; font-size:16px; }
 .hm-stamp .hm-src { font-size:13px; color:var(--mut); margin:10px 0 0; }
 .hm-cap { color:#9fb3a4; font-size:13px; margin:18px 0 13px; }
-@media (pointer:fine) { .hm-cap a { padding-block:4px; } } /* small text needs a little more than the site rule to be 24px tall; phones keep the bigger site rule */
+@media (pointer:fine) { .hm-cap a, .hm-src a { padding-block:4px; } } /* small text needs a little more than the site rule to be 24px tall; phones keep the bigger site rule */
 @keyframes hm-pop { from { opacity:0; transform:translateY(16px) scale(.94); } to { opacity:1; transform:none; } }
 
 /* the list check. The part after # in the address picks what the white panel shows: #my-list is the paste box, #sample is the sample.
@@ -127,12 +134,17 @@ html:has(.home) { background:#123a28; scroll-padding-top:0; }
 .home .hm-foot { width:auto; margin:0; padding:40px 0 60px; color:var(--mut); font-size:14px; }
 
 @media (max-width:860px) {
-  .hm-hgrid, .hm-two { grid-template-columns:minmax(0,1fr); gap:40px; }
-  .hm-hgrid { padding-block:16px 64px; }
+  .hm-two { grid-template-columns:minmax(0,1fr); gap:40px; }
+  .hm-hgrid { display:block; padding-block:8px 64px; }
+  .hm-say { display:flex; flex-direction:column; }
+  .hm-say .hm-btns { order:-1; margin-top:20px; }
   .hm-links a:not(:last-child) { display:none !important; }
-  .hm-stage { padding:28px 18px 26px; border-radius:28px; }
-  .hm-stamp { position:relative; top:auto; right:auto; width:88%; margin:-56px 0 0 auto; }
-  .hm-shop { width:78%; }
+  .hm-stage { margin-top:18px; padding:14px 14px 16px; border-radius:28px; }
+  .hm-shop img { aspect-ratio:10/3; object-position:50% 45%; } /* a short picture, so the answer is on the first screen */
+  .hm-add { display:none; }
+  .hm-stamp { position:relative; top:auto; right:auto; width:97%; margin:-18px 0 0 auto; padding:14px; }
+  .hm-stamp .hm-chip { font-size:15px; padding:8px 10px; }
+  .hm-shop { width:88%; }
   .hm-sec { padding:72px 0; }
   .hm-extsec { padding-top:0; }
   .hm-cards { grid-template-columns:1fr; }

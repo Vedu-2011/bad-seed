@@ -63,10 +63,10 @@ async function phone(b, w) {
   const tap = async (l) => { await l.scrollIntoViewIfNeeded(); await l.tap(); }; const see = (l) => l.waitFor({ state: "visible" }); const open = (u) => () => p.goto(BASE + u, { waitUntil: "load" });
   const card = p.locator("#bad-seed-card"), btn = (name, root = p) => root.getByRole("button", { name, exact: true }).first();
 
-  await stop("home", open("/"), () => see(p.getByRole("link", { name: "Try a sample garden" })));
+  await stop("home", open("/"), () => see(p.getByRole("link", { name: "Paste your own plants" })));
   await tabs("home page");
-  await stop("sample-garden", () => tap(p.getByRole("link", { name: "Try a sample garden" })), () => see(p.locator("#sample .hm-rows li").last()));
-  await stop("own-list", () => tap(p.getByRole("link", { name: "Check my own list" })), () => see(btn("Check my plants")));
+  await stop("sample-garden", () => p.locator("#sample .hm-rows").scrollIntoViewIfNeeded(), () => see(p.locator("#sample .hm-rows li").last()));
+  await stop("own-list", () => tap(p.getByRole("link", { name: "Paste your own plants" })), () => see(btn("Check my plants")));
   await stop("answer", async () => { const f = p.locator("#my-list textarea[name=list]"); await f.tap(); await f.fill("Tree of heaven"); await tap(btn("Check my plants")); await p.waitForURL(/\/result/, { waitUntil: "load" }); }, () => see(p.getByText("Is this the plant?").first()));
   await tabs("the question");
   await stop("pick-another", () => tap(p.locator("summary", { hasText: "No, pick another" })), () => see(p.getByLabel("Type the plant's name")));

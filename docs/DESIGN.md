@@ -2,12 +2,12 @@
 
 ## Home page, round 6 (Dec 24 2026, branch `look-draft`) — this section wins over everything below
 Vedhanth approved a static draft of this page on Dec 24. The page is that draft with real answers in it, section by section:
-hero (shop card with the red stamp) → sample garden or paste box (`#check`) → law or advice (`#lists`) → native swap → extension bar → footer.
+hero (the demo shop's Tree of Heaven listing, already answered, and one button to the paste box; Dec 27) → sample garden or paste box (`#check`) → law or advice (`#lists`) → native swap → extension bar → footer.
 
 | What | Where |
 |---|---|
 | Page, styles, data for it | `app/page.tsx`, `app/home.css` (everything under `.home`), `app/home-data.ts` |
-| The two buttons, and the paste box | `components/design/CheckActions.tsx`, `components/design/Hero.tsx` |
+| The buttons to the paste box, and the box | `components/design/CheckActions.tsx`, `components/design/Hero.tsx` |
 | Menu and footer of every other page | `components/design/SiteFrame.tsx` (home has its own) |
 | Compare the page with the draft | `scripts/draft-shots.mjs`, then `scripts/draft-diff.py` |
 
