@@ -7,6 +7,1234 @@
  },
  "titles": [
   {
+   "id": "newest200",
+   "name": "The newest 200 real shop titles",
+   "note": "Sealed, from 6 shops I hadn't tested on. One run, Dec 27, 2026. Code took the answers from the shops' own text.",
+   "rows": [
+    {
+     "id": "newest200-live-box",
+     "reader": "Paste box, live on Dec 27",
+     "source": "scripts/benchmark/live-reader-fix/result.json",
+     "n": 200,
+     "right": 42,
+     "variety": 0,
+     "wrong": 13,
+     "cant_tell": 145,
+     "coverage": {
+      "count": 55,
+      "of": 200,
+      "pct": 27.5,
+      "range_95": [
+       21.8,
+       34.1
+      ],
+      "whole": {
+       "pct": 28,
+       "range_95": [
+        22,
+        34
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 42,
+      "of": 200,
+      "pct": 21,
+      "range_95": [
+       15.9,
+       27.2
+      ],
+      "whole": {
+       "pct": 21,
+       "range_95": [
+        16,
+        27
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 13,
+      "of": 200,
+      "pct": 6.5,
+      "range_95": [
+       3.8,
+       10.8
+      ],
+      "whole": {
+       "pct": 7,
+       "range_95": [
+        4,
+        11
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 42,
+      "of": 55,
+      "pct": 76.4,
+      "range_95": [
+       63.7,
+       85.6
+      ],
+      "whole": {
+       "pct": 76,
+       "range_95": [
+        64,
+        86
+       ]
+      }
+     },
+     "wrong_plant_warnings": 7
+    },
+    {
+     "id": "newest200-live-ext",
+     "reader": "Extension, title only, live on Dec 27",
+     "source": "scripts/benchmark/live-reader-fix/result.json",
+     "n": 200,
+     "right": 26,
+     "variety": 0,
+     "wrong": 9,
+     "cant_tell": 165,
+     "coverage": {
+      "count": 35,
+      "of": 200,
+      "pct": 17.5,
+      "range_95": [
+       12.9,
+       23.4
+      ],
+      "whole": {
+       "pct": 18,
+       "range_95": [
+        13,
+        23
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 26,
+      "of": 200,
+      "pct": 13,
+      "range_95": [
+       9,
+       18.4
+      ],
+      "whole": {
+       "pct": 13,
+       "range_95": [
+        9,
+        18
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 9,
+      "of": 200,
+      "pct": 4.5,
+      "range_95": [
+       2.4,
+       8.3
+      ],
+      "whole": {
+       "pct": 5,
+       "range_95": [
+        2,
+        8
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 26,
+      "of": 35,
+      "pct": 74.3,
+      "range_95": [
+       57.9,
+       85.8
+      ],
+      "whole": {
+       "pct": 74,
+       "range_95": [
+        58,
+        86
+       ]
+      }
+     },
+     "wrong_plant_warnings": 8
+    },
+    {
+     "id": "newest200-fixed-box",
+     "reader": "Paste box, after the fix",
+     "source": "scripts/benchmark/live-reader-fix/result.json",
+     "n": 200,
+     "right": 36,
+     "variety": 0,
+     "wrong": 8,
+     "cant_tell": 156,
+     "coverage": {
+      "count": 44,
+      "of": 200,
+      "pct": 22,
+      "range_95": [
+       16.8,
+       28.2
+      ],
+      "whole": {
+       "pct": 22,
+       "range_95": [
+        17,
+        28
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 36,
+      "of": 200,
+      "pct": 18,
+      "range_95": [
+       13.3,
+       23.9
+      ],
+      "whole": {
+       "pct": 18,
+       "range_95": [
+        13,
+        24
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 8,
+      "of": 200,
+      "pct": 4,
+      "range_95": [
+       2,
+       7.7
+      ],
+      "whole": {
+       "pct": 4,
+       "range_95": [
+        2,
+        8
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 36,
+      "of": 44,
+      "pct": 81.8,
+      "range_95": [
+       68,
+       90.5
+      ],
+      "whole": {
+       "pct": 82,
+       "range_95": [
+        68,
+        90
+       ]
+      }
+     },
+     "wrong_plant_warnings": 4
+    },
+    {
+     "id": "newest200-fixed-ext",
+     "reader": "Extension, title only, after the fix",
+     "source": "scripts/benchmark/live-reader-fix/result.json",
+     "n": 200,
+     "right": 24,
+     "variety": 0,
+     "wrong": 5,
+     "cant_tell": 171,
+     "coverage": {
+      "count": 29,
+      "of": 200,
+      "pct": 14.5,
+      "range_95": [
+       10.3,
+       20
+      ],
+      "whole": {
+       "pct": 15,
+       "range_95": [
+        10,
+        20
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 24,
+      "of": 200,
+      "pct": 12,
+      "range_95": [
+       8.2,
+       17.2
+      ],
+      "whole": {
+       "pct": 12,
+       "range_95": [
+        8,
+        17
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 5,
+      "of": 200,
+      "pct": 2.5,
+      "range_95": [
+       1.1,
+       5.7
+      ],
+      "whole": {
+       "pct": 3,
+       "range_95": [
+        1,
+        6
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 24,
+      "of": 29,
+      "pct": 82.8,
+      "range_95": [
+       65.5,
+       92.4
+      ],
+      "whole": {
+       "pct": 83,
+       "range_95": [
+        65,
+        92
+       ]
+      }
+     },
+     "wrong_plant_warnings": 4
+    }
+   ]
+  },
+  {
+   "id": "left",
+   "name": "1,329 more titles from the same shops",
+   "note": "The ones that weren't picked for the 200. One run, Dec 27, 2026, after it.",
+   "rows": [
+    {
+     "id": "left-live-box",
+     "reader": "Paste box, live on Dec 27",
+     "source": "scripts/benchmark/live-reader-fix/practice-result.json",
+     "n": 1329,
+     "right": 255,
+     "variety": 0,
+     "wrong": 33,
+     "cant_tell": 1041,
+     "coverage": {
+      "count": 288,
+      "of": 1329,
+      "pct": 21.7,
+      "range_95": [
+       19.5,
+       24
+      ],
+      "whole": {
+       "pct": 22,
+       "range_95": [
+        20,
+        24
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 255,
+      "of": 1329,
+      "pct": 19.2,
+      "range_95": [
+       17.2,
+       21.4
+      ],
+      "whole": {
+       "pct": 19,
+       "range_95": [
+        17,
+        21
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 33,
+      "of": 1329,
+      "pct": 2.5,
+      "range_95": [
+       1.8,
+       3.5
+      ],
+      "whole": {
+       "pct": 2,
+       "range_95": [
+        2,
+        3
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 255,
+      "of": 288,
+      "pct": 88.5,
+      "range_95": [
+       84.3,
+       91.7
+      ],
+      "whole": {
+       "pct": 89,
+       "range_95": [
+        84,
+        92
+       ]
+      }
+     },
+     "wrong_plant_warnings": 6
+    },
+    {
+     "id": "left-live-ext",
+     "reader": "Extension, title only, live on Dec 27",
+     "source": "scripts/benchmark/live-reader-fix/practice-result.json",
+     "n": 1329,
+     "right": 128,
+     "variety": 0,
+     "wrong": 13,
+     "cant_tell": 1188,
+     "coverage": {
+      "count": 141,
+      "of": 1329,
+      "pct": 10.6,
+      "range_95": [
+       9.1,
+       12.4
+      ],
+      "whole": {
+       "pct": 11,
+       "range_95": [
+        9,
+        12
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 128,
+      "of": 1329,
+      "pct": 9.6,
+      "range_95": [
+       8.2,
+       11.3
+      ],
+      "whole": {
+       "pct": 10,
+       "range_95": [
+        8,
+        11
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 13,
+      "of": 1329,
+      "pct": 1,
+      "range_95": [
+       0.6,
+       1.7
+      ],
+      "whole": {
+       "pct": 1,
+       "range_95": [
+        1,
+        2
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 128,
+      "of": 141,
+      "pct": 90.8,
+      "range_95": [
+       84.9,
+       94.5
+      ],
+      "whole": {
+       "pct": 91,
+       "range_95": [
+        85,
+        95
+       ]
+      }
+     },
+     "wrong_plant_warnings": 6
+    },
+    {
+     "id": "left-fixed-box",
+     "reader": "Paste box, after the fix",
+     "source": "scripts/benchmark/live-reader-fix/practice-result.json",
+     "n": 1329,
+     "right": 241,
+     "variety": 0,
+     "wrong": 10,
+     "cant_tell": 1078,
+     "coverage": {
+      "count": 251,
+      "of": 1329,
+      "pct": 18.9,
+      "range_95": [
+       16.9,
+       21.1
+      ],
+      "whole": {
+       "pct": 19,
+       "range_95": [
+        17,
+        21
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 241,
+      "of": 1329,
+      "pct": 18.1,
+      "range_95": [
+       16.2,
+       20.3
+      ],
+      "whole": {
+       "pct": 18,
+       "range_95": [
+        16,
+        20
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 10,
+      "of": 1329,
+      "pct": 0.8,
+      "range_95": [
+       0.4,
+       1.4
+      ],
+      "whole": {
+       "pct": 1,
+       "range_95": [
+        0,
+        1
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 241,
+      "of": 251,
+      "pct": 96,
+      "range_95": [
+       92.8,
+       97.8
+      ],
+      "whole": {
+       "pct": 96,
+       "range_95": [
+        93,
+        98
+       ]
+      }
+     },
+     "wrong_plant_warnings": 1
+    },
+    {
+     "id": "left-fixed-ext",
+     "reader": "Extension, title only, after the fix",
+     "source": "scripts/benchmark/live-reader-fix/practice-result.json",
+     "n": 1329,
+     "right": 127,
+     "variety": 0,
+     "wrong": 1,
+     "cant_tell": 1201,
+     "coverage": {
+      "count": 128,
+      "of": 1329,
+      "pct": 9.6,
+      "range_95": [
+       8.2,
+       11.3
+      ],
+      "whole": {
+       "pct": 10,
+       "range_95": [
+        8,
+        11
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 127,
+      "of": 1329,
+      "pct": 9.6,
+      "range_95": [
+       8.1,
+       11.3
+      ],
+      "whole": {
+       "pct": 10,
+       "range_95": [
+        8,
+        11
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 1,
+      "of": 1329,
+      "pct": 0.1,
+      "range_95": [
+       0,
+       0.4
+      ],
+      "whole": {
+       "pct": 0,
+       "range_95": [
+        0,
+        0
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 127,
+      "of": 128,
+      "pct": 99.2,
+      "range_95": [
+       95.7,
+       99.9
+      ],
+      "whole": {
+       "pct": 99,
+       "range_95": [
+        96,
+        100
+       ]
+      }
+     },
+     "wrong_plant_warnings": 1
+    }
+   ]
+  },
+  {
+   "id": "third200",
+   "name": "A third 200 real shop titles",
+   "note": "This set showed me the problem on Dec 27, 2026. I built the fix from its mistakes, so “after the fix” is not a fair test here.",
+   "rows": [
+    {
+     "id": "third200-live-box",
+     "reader": "Paste box, live on Dec 27",
+     "source": "scripts/benchmark/live-reader-fix/before-after.json",
+     "n": 200,
+     "right": 21,
+     "variety": 1,
+     "wrong": 11,
+     "cant_tell": 167,
+     "coverage": {
+      "count": 33,
+      "of": 200,
+      "pct": 16.5,
+      "range_95": [
+       12,
+       22.3
+      ],
+      "whole": {
+       "pct": 17,
+       "range_95": [
+        12,
+        22
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 21,
+      "of": 200,
+      "pct": 10.5,
+      "range_95": [
+       7,
+       15.5
+      ],
+      "whole": {
+       "pct": 11,
+       "range_95": [
+        7,
+        16
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 11,
+      "of": 200,
+      "pct": 5.5,
+      "range_95": [
+       3.1,
+       9.6
+      ],
+      "whole": {
+       "pct": 6,
+       "range_95": [
+        3,
+        10
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 21,
+      "of": 33,
+      "pct": 63.6,
+      "range_95": [
+       46.6,
+       77.8
+      ],
+      "whole": {
+       "pct": 64,
+       "range_95": [
+        47,
+        78
+       ]
+      }
+     },
+     "wrong_plant_warnings": 4
+    },
+    {
+     "id": "third200-live-ext",
+     "reader": "Extension, title only, live on Dec 27",
+     "source": "scripts/benchmark/live-reader-fix/before-after.json",
+     "n": 200,
+     "right": 15,
+     "variety": 0,
+     "wrong": 7,
+     "cant_tell": 178,
+     "coverage": {
+      "count": 22,
+      "of": 200,
+      "pct": 11,
+      "range_95": [
+       7.4,
+       16.1
+      ],
+      "whole": {
+       "pct": 11,
+       "range_95": [
+        7,
+        16
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 15,
+      "of": 200,
+      "pct": 7.5,
+      "range_95": [
+       4.6,
+       12
+      ],
+      "whole": {
+       "pct": 8,
+       "range_95": [
+        5,
+        12
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 7,
+      "of": 200,
+      "pct": 3.5,
+      "range_95": [
+       1.7,
+       7
+      ],
+      "whole": {
+       "pct": 4,
+       "range_95": [
+        2,
+        7
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 15,
+      "of": 22,
+      "pct": 68.2,
+      "range_95": [
+       47.3,
+       83.6
+      ],
+      "whole": {
+       "pct": 68,
+       "range_95": [
+        47,
+        84
+       ]
+      }
+     },
+     "wrong_plant_warnings": 4
+    },
+    {
+     "id": "third200-fixed-box",
+     "reader": "Paste box, after the fix",
+     "source": "scripts/benchmark/live-reader-fix/before-after.json",
+     "n": 200,
+     "right": 19,
+     "variety": 0,
+     "wrong": 1,
+     "cant_tell": 180,
+     "coverage": {
+      "count": 20,
+      "of": 200,
+      "pct": 10,
+      "range_95": [
+       6.6,
+       14.9
+      ],
+      "whole": {
+       "pct": 10,
+       "range_95": [
+        7,
+        15
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 19,
+      "of": 200,
+      "pct": 9.5,
+      "range_95": [
+       6.2,
+       14.4
+      ],
+      "whole": {
+       "pct": 10,
+       "range_95": [
+        6,
+        14
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 1,
+      "of": 200,
+      "pct": 0.5,
+      "range_95": [
+       0.1,
+       2.8
+      ],
+      "whole": {
+       "pct": 1,
+       "range_95": [
+        0,
+        3
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 19,
+      "of": 20,
+      "pct": 95,
+      "range_95": [
+       76.4,
+       99.1
+      ],
+      "whole": {
+       "pct": 95,
+       "range_95": [
+        76,
+        99
+       ]
+      }
+     },
+     "wrong_plant_warnings": 1
+    },
+    {
+     "id": "third200-fixed-ext",
+     "reader": "Extension, title only, after the fix",
+     "source": "scripts/benchmark/live-reader-fix/before-after.json",
+     "n": 200,
+     "right": 13,
+     "variety": 0,
+     "wrong": 1,
+     "cant_tell": 186,
+     "coverage": {
+      "count": 14,
+      "of": 200,
+      "pct": 7,
+      "range_95": [
+       4.2,
+       11.4
+      ],
+      "whole": {
+       "pct": 7,
+       "range_95": [
+        4,
+        11
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 13,
+      "of": 200,
+      "pct": 6.5,
+      "range_95": [
+       3.8,
+       10.8
+      ],
+      "whole": {
+       "pct": 7,
+       "range_95": [
+        4,
+        11
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 1,
+      "of": 200,
+      "pct": 0.5,
+      "range_95": [
+       0.1,
+       2.8
+      ],
+      "whole": {
+       "pct": 1,
+       "range_95": [
+        0,
+        3
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 13,
+      "of": 14,
+      "pct": 92.9,
+      "range_95": [
+       68.5,
+       98.7
+      ],
+      "whole": {
+       "pct": 93,
+       "range_95": [
+        69,
+        99
+       ]
+      }
+     },
+     "wrong_plant_warnings": 1
+    }
+   ]
+  },
+  {
+   "id": "second200",
+   "name": "A second 200 real shop titles",
+   "note": "Run on Dec 27, 2026. I looked at its mistakes too, so “after the fix” is not a fair test here.",
+   "rows": [
+    {
+     "id": "second200-live-box",
+     "reader": "Paste box, live on Dec 27",
+     "source": "scripts/benchmark/live-reader-fix/before-after.json",
+     "n": 200,
+     "right": 31,
+     "variety": 0,
+     "wrong": 1,
+     "cant_tell": 168,
+     "coverage": {
+      "count": 32,
+      "of": 200,
+      "pct": 16,
+      "range_95": [
+       11.6,
+       21.7
+      ],
+      "whole": {
+       "pct": 16,
+       "range_95": [
+        12,
+        22
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 31,
+      "of": 200,
+      "pct": 15.5,
+      "range_95": [
+       11.1,
+       21.2
+      ],
+      "whole": {
+       "pct": 16,
+       "range_95": [
+        11,
+        21
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 1,
+      "of": 200,
+      "pct": 0.5,
+      "range_95": [
+       0.1,
+       2.8
+      ],
+      "whole": {
+       "pct": 1,
+       "range_95": [
+        0,
+        3
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 31,
+      "of": 32,
+      "pct": 96.9,
+      "range_95": [
+       84.3,
+       99.4
+      ],
+      "whole": {
+       "pct": 97,
+       "range_95": [
+        84,
+        99
+       ]
+      }
+     },
+     "wrong_plant_warnings": 0
+    },
+    {
+     "id": "second200-live-ext",
+     "reader": "Extension, title only, live on Dec 27",
+     "source": "scripts/benchmark/live-reader-fix/before-after.json",
+     "n": 200,
+     "right": 16,
+     "variety": 0,
+     "wrong": 1,
+     "cant_tell": 183,
+     "coverage": {
+      "count": 17,
+      "of": 200,
+      "pct": 8.5,
+      "range_95": [
+       5.4,
+       13.2
+      ],
+      "whole": {
+       "pct": 9,
+       "range_95": [
+        5,
+        13
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 16,
+      "of": 200,
+      "pct": 8,
+      "range_95": [
+       5,
+       12.6
+      ],
+      "whole": {
+       "pct": 8,
+       "range_95": [
+        5,
+        13
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 1,
+      "of": 200,
+      "pct": 0.5,
+      "range_95": [
+       0.1,
+       2.8
+      ],
+      "whole": {
+       "pct": 1,
+       "range_95": [
+        0,
+        3
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 16,
+      "of": 17,
+      "pct": 94.1,
+      "range_95": [
+       73,
+       99
+      ],
+      "whole": {
+       "pct": 94,
+       "range_95": [
+        73,
+        99
+       ]
+      }
+     },
+     "wrong_plant_warnings": 0
+    },
+    {
+     "id": "second200-fixed-box",
+     "reader": "Paste box, after the fix",
+     "source": "scripts/benchmark/live-reader-fix/before-after.json",
+     "n": 200,
+     "right": 30,
+     "variety": 0,
+     "wrong": 0,
+     "cant_tell": 170,
+     "coverage": {
+      "count": 30,
+      "of": 200,
+      "pct": 15,
+      "range_95": [
+       10.7,
+       20.6
+      ],
+      "whole": {
+       "pct": 15,
+       "range_95": [
+        11,
+        21
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 30,
+      "of": 200,
+      "pct": 15,
+      "range_95": [
+       10.7,
+       20.6
+      ],
+      "whole": {
+       "pct": 15,
+       "range_95": [
+        11,
+        21
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 0,
+      "of": 200,
+      "pct": 0,
+      "range_95": [
+       0,
+       1.9
+      ],
+      "whole": {
+       "pct": 0,
+       "range_95": [
+        0,
+        2
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 30,
+      "of": 30,
+      "pct": 100,
+      "range_95": [
+       88.6,
+       100
+      ],
+      "whole": {
+       "pct": 100,
+       "range_95": [
+        89,
+        100
+       ]
+      }
+     },
+     "wrong_plant_warnings": 0
+    },
+    {
+     "id": "second200-fixed-ext",
+     "reader": "Extension, title only, after the fix",
+     "source": "scripts/benchmark/live-reader-fix/before-after.json",
+     "n": 200,
+     "right": 14,
+     "variety": 0,
+     "wrong": 0,
+     "cant_tell": 186,
+     "coverage": {
+      "count": 14,
+      "of": 200,
+      "pct": 7,
+      "range_95": [
+       4.2,
+       11.4
+      ],
+      "whole": {
+       "pct": 7,
+       "range_95": [
+        4,
+        11
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 14,
+      "of": 200,
+      "pct": 7,
+      "range_95": [
+       4.2,
+       11.4
+      ],
+      "whole": {
+       "pct": 7,
+       "range_95": [
+        4,
+        11
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 0,
+      "of": 200,
+      "pct": 0,
+      "range_95": [
+       0,
+       1.9
+      ],
+      "whole": {
+       "pct": 0,
+       "range_95": [
+        0,
+        2
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 14,
+      "of": 14,
+      "pct": 100,
+      "range_95": [
+       78.5,
+       100
+      ],
+      "whole": {
+       "pct": 100,
+       "range_95": [
+        78,
+        100
+       ]
+      }
+     },
+     "wrong_plant_warnings": 0
+    }
+   ]
+  },
+  {
    "id": "real100",
    "name": "100 real shop titles",
    "note": "One run, Dec 23, 2026. AI wrote the answers.",
@@ -840,6 +2068,156 @@
       0,
       0
      ]
+    },
+    {
+     "id": "fresh200-fixed-box",
+     "reader": "Paste box, after the fix (not a fair test)",
+     "source": "scripts/benchmark/live-reader-fix/before-after.json",
+     "n": 200,
+     "right": 38,
+     "variety": 0,
+     "wrong": 0,
+     "cant_tell": 162,
+     "coverage": {
+      "count": 38,
+      "of": 200,
+      "pct": 19,
+      "range_95": [
+       14.2,
+       25
+      ],
+      "whole": {
+       "pct": 19,
+       "range_95": [
+        14,
+        25
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 38,
+      "of": 200,
+      "pct": 19,
+      "range_95": [
+       14.2,
+       25
+      ],
+      "whole": {
+       "pct": 19,
+       "range_95": [
+        14,
+        25
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 0,
+      "of": 200,
+      "pct": 0,
+      "range_95": [
+       0,
+       1.9
+      ],
+      "whole": {
+       "pct": 0,
+       "range_95": [
+        0,
+        2
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 38,
+      "of": 38,
+      "pct": 100,
+      "range_95": [
+       90.8,
+       100
+      ],
+      "whole": {
+       "pct": 100,
+       "range_95": [
+        91,
+        100
+       ]
+      }
+     },
+     "wrong_plant_warnings": 0
+    },
+    {
+     "id": "fresh200-fixed-ext",
+     "reader": "Extension, title only, after the fix (not a fair test)",
+     "source": "scripts/benchmark/live-reader-fix/before-after.json",
+     "n": 200,
+     "right": 29,
+     "variety": 0,
+     "wrong": 0,
+     "cant_tell": 171,
+     "coverage": {
+      "count": 29,
+      "of": 200,
+      "pct": 14.5,
+      "range_95": [
+       10.3,
+       20
+      ],
+      "whole": {
+       "pct": 15,
+       "range_95": [
+        10,
+        20
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 29,
+      "of": 200,
+      "pct": 14.5,
+      "range_95": [
+       10.3,
+       20
+      ],
+      "whole": {
+       "pct": 15,
+       "range_95": [
+        10,
+        20
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 0,
+      "of": 200,
+      "pct": 0,
+      "range_95": [
+       0,
+       1.9
+      ],
+      "whole": {
+       "pct": 0,
+       "range_95": [
+        0,
+        2
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 29,
+      "of": 29,
+      "pct": 100,
+      "range_95": [
+       88.3,
+       100
+      ],
+      "whole": {
+       "pct": 100,
+       "range_95": [
+        88,
+        100
+       ]
+      }
+     },
+     "wrong_plant_warnings": 0
     }
    ]
   },
@@ -1839,6 +3217,7 @@
   }
  ],
  "newer_is_live": false,
+ "fix_is_here": true,
  "cant_tell": [
   {
    "id": "goods-claude",
@@ -1933,6 +3312,50 @@
    "what": "Things that aren't plants",
    "reader": "Extension, title only, newer version",
    "source": "public/benchmark/fresh-200-after.json",
+   "right": {
+    "count": 30,
+    "of": 30,
+    "pct": 100,
+    "range_95": [
+     88.6,
+     100
+    ],
+    "whole": {
+     "pct": 100,
+     "range_95": [
+      89,
+      100
+     ]
+    }
+   }
+  },
+  {
+   "id": "goods-newest-box",
+   "what": "Things that aren't plants",
+   "reader": "Paste box, after the fix (newest test)",
+   "source": "scripts/benchmark/live-reader-fix/result.json",
+   "right": {
+    "count": 30,
+    "of": 30,
+    "pct": 100,
+    "range_95": [
+     88.6,
+     100
+    ],
+    "whole": {
+     "pct": 100,
+     "range_95": [
+      89,
+      100
+     ]
+    }
+   }
+  },
+  {
+   "id": "goods-newest-ext",
+   "what": "Things that aren't plants",
+   "reader": "Extension, title only, after the fix (newest test)",
+   "source": "scripts/benchmark/live-reader-fix/result.json",
    "right": {
     "count": 30,
     "of": 30,
@@ -2635,6 +4058,18 @@
    ]
   },
   "newer_draft_had_run_on": 119,
+  "newest_test": {
+   "source": "scripts/benchmark/live-reader-fix/result.json",
+   "shops": 6,
+   "bar": {
+    "wrong_at_most": 2,
+    "wrong_plant_warnings_at_most": 0
+   },
+   "passes": {
+    "paste": false,
+    "extension": false
+   }
+  },
   "plain_claude": {
    "source": "public/benchmark/fresh-200-speed.json",
    "titles": 230,

@@ -47,9 +47,10 @@ Report this listing writes a draft with the plant, the list and the link. You ch
 - **3 of 36, 3 of 38, 2 of 5 shops**: `public/data/audit-by-shop.json`: the shop with the most of the 74 (not the one with the most pages), and the others
 
 ## card-08.png
-On 100 real shop titles: 15 right, 1 wrong, 84 “Can’t tell”. 73 of those were plants it missed.
+On my first 100 real shop titles: 15 right, 1 wrong, 84 “Can’t tell”. My newest 200 went worse: 42 right, 13 wrong, 145 “Can’t tell”.
 
 - **15 / 1 / 84**: `public/benchmark/shop-titles.json`, `app_reader`: one run, before the reader’s plant names were last changed, answers written by AI, no botanist. 73 = `missed_resolvable`. Half the titles were picked because the shop’s text names a listed plant (13 of those 50 right, 2 of the other 50)
+- **42 / 13 / 145**: `scripts/benchmark/live-reader-fix/result.json`, the paste box that was live on Dec 27. The picture still shows only the older 100, so it looks better than the reader is
 - **64 / 14 / 22**: `public/benchmark/app-heldout.json`, `paste_box`, printed on https://bad-seed.vercel.app/method as set 1 (not a clean test)
 
 ## card-09.png

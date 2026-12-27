@@ -2,6 +2,7 @@ import { pageMeta } from "@/lib/site";
 import { AUDIT } from "@/lib/audit";
 import { SECOND, type Rate } from "@/lib/second-check";
 import { formatAsOf } from "@/lib/copy";
+import { readerRow } from "@/lib/scores";
 import css from "./audit.module.css";
 
 export const metadata = pageMeta({
@@ -14,6 +15,8 @@ export const metadata = pageMeta({
 const wholeDates = (t: string) => t.split(/(\d{4}-\d{2}-\d{2})/).map((x, i) => (i % 2 ? <span key={i} className={css.date}>{x}</span> : x));
 
 const Share = ({ r }: { r: Rate }) => <td><b>{r.hits} of {r.listings}</b><small>{r.rate_pct}%</small><small>{r.wilson_95[0]}–{r.wilson_95[1]}%</small></td>;
+
+const box = readerRow("newest200-live-box"), fixed = readerRow("newest200-fixed-box");
 
 /** ck3's shop-audit sentence, its numbers read from the published audit data (review 050: no placeholder, no typed counts). */
 export default function Audit() {
@@ -40,6 +43,12 @@ export default function Audit() {
         <summary>Why the checker says less than this</summary>
         <p>
           For this audit, Claude read each state’s own selling rule for these plants, one by one. The checker covers far more plants, and it says “banned from sale” only when the list row it uses has that line. So for the plants and states above, it says “on the noxious weed list”. That’s true, but it says less than the audit does.
+        </p>
+      </details>
+      <details className={css.more}>
+        <summary>Could a misread plant name change these counts?</summary>
+        <p>
+          The paste box does name the wrong plant sometimes. On my newest {box.n} real titles it was wrong {box.wrong} of the {box.coverage.count} times it named one, and {fixed.wrong} of {fixed.coverage.count} after a fix. But neither count here comes from the paste box. Both checks used a separate name reader. The first counted a listing only if its page names the same species, and the second only if the listing gives the plant’s scientific name. <a className={css.tall} href="/method#accuracy">See every name test</a>.
         </p>
       </details>
 

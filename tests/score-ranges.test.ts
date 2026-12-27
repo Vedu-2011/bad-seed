@@ -2,7 +2,9 @@ import fs from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import Audit from "@/app/audit/page";
 import Method from "@/app/method/page";
+import { RealTitleTests } from "@/components/method/RealTitleTests";
 import { ScoreRanges } from "@/components/method/ScoreRanges";
 import { todayISO } from "@/lib/dates";
 import { countRow, SCORES } from "@/lib/scores";
@@ -60,44 +62,47 @@ describe("the score file", () => {
 describe("the write-up", () => {
   it.each(Object.entries(devpostTables() as Record<string, string>))("holds the script's %s table word for word", (_, table) => expect(read("docs/story/DEVPOST.md")).toContain(table));
 
-  it("leads with how often it's wrong, then how much it misses, then plain Claude", () => {
-    const box = row("fresh200-box"), claude = row("fresh200-claude"), results = devpost.slice(devpost.indexOf("## Results"));
+  it("leads with the newest test, the fix and its missed limit, then the set that looked better, then plain Claude", () => {
+    const box = row("newest200-live-box"), fixed = row("newest200-fixed-box"), first = row("fresh200-box"), third = row("third200-live-box"), claude = row("fresh200-claude");
+    const { bar, passes } = SCORES.notes.newest_test, results = devpost.slice(devpost.indexOf("## Results"));
     const said = [
-      `**On ${box.n} fresh real shop titles, ${box.wrong} of Bad Seed's ${box.coverage.count} answers was wrong.** That's partly because it answers so few.`,
-      `It said "Can't tell" for the other ${box.cant_tell}, so it misses most real titles.`,
-      `Plain Claude reads far more of the same ${claude.n}, and ${claude.wrong} of its ${claude.coverage.count} answers were wrong.`,
-      `My ${box.coverage.count} answers are too few to say which one is wrong less often.`,
-      "| Reader, same 200 titles |",
+      `**On my newest ${box.n} real shop titles, Bad Seed's paste box was wrong ${box.wrong} of the ${box.coverage.count} times it named a plant.**`,
+      `It said "Can't tell" for the other ${box.cant_tell}.`,
+      `My fix got that to ${fixed.wrong} wrong of ${fixed.coverage.count}, but I had set a limit of ${bar.wrong_at_most}, so it isn't good enough yet.`,
+      `My first ${first.n}, on Dec 25, made it look better than it is: ${first.wrong} wrong of ${first.coverage.count}. The same code then got ${third.wrong} wrong of ${third.coverage.count} on a third set.`,
+      `but ${claude.wrong} of its ${claude.coverage.count} answers on the first ${claude.n} were wrong.`,
+      "| 200 real titles in each set |",
     ].map((line) => results.indexOf(line));
     expect(said[0]).toBe("## Results ".length);
     expect(said).toEqual([...said].sort((a, b) => a - b));
-    expect(box.variety).toBe(0); // or the first line would have to say so
-    // "Too few to say": the two wrong rates' 95% ranges overlap.
-    const wrongRange = (r: typeof box) => share(r.wrong, r.coverage.count).range_95 as [number, number];
-    expect(wrongRange(box)[1]).toBeGreaterThan(wrongRange(claude)[0]);
-    expect(wrongRange(claude)[1]).toBeGreaterThan(wrongRange(box)[0]);
+    expect(passes).toEqual({ paste: false, extension: false });
+    expect([box.variety, fixed.variety, first.variety]).toEqual([0, 0, 0]); // or these lines would have to say so
   });
 
-  it("shows the weak score beside plain Claude's, with sizes and ranges", () => {
+  it("shows every set of 200, good and bad, with sizes and ranges", () => {
     const rowsShown = read("docs/story/DEVPOST.md").split("\n").filter((l) => l.startsWith("| "));
-    for (const [id, who] of [["fresh200-box", "**Bad Seed's paste box**"], ["fresh200-claude", "**Plain Claude**"], ["fresh200-newer-box", "newer paste box"]]) {
-      const r = row(id), line = rowsShown.find((l) => l.includes(who));
-      expect(line, id).toContain(`| ${r.wrong} of ${r.coverage.count}${r.variety ? `, plus ${r.variety} wrong variety` : ""} | ${r.cant_tell} | ${r.right} (${r.right_of_all.whole.pct}%) |`);
+    for (const [id, who] of [
+      ["newest200-live-box", "**Newest set, Bad Seed's paste box** live on Dec 27"], ["newest200-fixed-box", "Newest set, after my fix"], ["third200-live-box", "Third set, live on Dec 27"],
+      ["second200-live-box", "Second set, live on Dec 27"], ["fresh200-box", "First set, live on Dec 25"], ["fresh200-claude", "First set, **plain Claude**"],
+    ]) {
+      const r = row(id), line = rowsShown.find((l) => l.startsWith(`| ${who} |`));
+      expect(line, id).toBe(`| ${who} | ${r.wrong} of ${r.coverage.count}${r.variety ? `, plus ${r.variety} wrong variety` : ""} | ${r.cant_tell} | ${r.right} (${r.right_of_all.whole.pct}%) |`);
     }
-    const range = (id: string) => row(id).right_of_all.whole.range_95.join(" to "), old = row("real100-box");
-    expect(devpost).toContain(`On the ${row("fresh200-box").n} titles, the 95% range for right answers is ${range("fresh200-box")}% for the paste box, ${range("fresh200-claude")}% for plain Claude and ${range("fresh200-newer-box")}% for the newer paste box.`);
-    expect(old.variety).toBe(0);
-    expect(devpost).toContain(`On ${old.n} earlier real titles, where an AI wrote the answer key, the paste box got ${old.right} right, ${old.wrong} wrong and ${old.cant_tell} "Can't tell" (${old.right_of_all.whole.pct}% right, range ${range("real100-box")}%).`);
+    const range = (id: string) => row(id).right_of_all.whole.range_95.join(" to "), old = row("real100-box"), ext = row("newest200-live-ext"), fixedExt = row("newest200-fixed-ext");
+    expect(devpost).toContain(`The 95% range for right answers is ${range("newest200-live-box")}% on the newest set, ${range("newest200-fixed-box")}% after the fix, and ${range("fresh200-claude")}% for plain Claude.`);
+    expect(devpost).toContain(`The extension got ${ext.wrong} wrong of ${ext.coverage.count} on the newest titles, and ${fixedExt.wrong} of ${fixedExt.coverage.count} after the fix.`);
+    expect([old.variety, ext.variety, fixedExt.variety]).toEqual([0, 0, 0]);
+    expect(devpost).toContain(`On ${old.n} earlier real titles, where an AI wrote the answer key, the paste box got ${old.right} right, ${old.wrong} wrong and ${old.cant_tell} "Can't tell".`);
     for (const [id, who] of [["audit-open", "Shop pages naming a regulated plant"], ["state-MN", "Minnesota's listed plants"], ["state-CA", "Plants on California's own noxious weed list"]]) {
       const { rate } = countRow(id), line = rowsShown.find((l) => l.includes(who));
       expect(line, id).toContain(`| ${rate.count} of ${rate.of} | ${rate.pct.toFixed(1)}% (${rate.range_95[0].toFixed(1)} to ${rate.range_95[1].toFixed(1)}) |`);
     }
     // The first result a reader meets is the weak one.
-    expect(rowsShown[1]).toContain("**Bad Seed's paste box**, live on Dec 25");
+    expect(rowsShown[1]).toContain("**Newest set, Bad Seed's paste box** live on Dec 27");
   });
 
   it("keeps each caveat beside the number that needs it", () => {
-    const soldOut = countRow("audit-sold-out").rate, seen = row("fresh200-newer-box").n - row("fresh81-newer-box").n;
+    const soldOut = countRow("audit-sold-out").rate;
     const stats = json("data/research/stats.json"), mn = stats.states.find((s: { state: string }) => s.state === "MN");
     for (const line of [
       `at ${countRow("audit-shops").rate.of} shops I picked; ${soldOut.count} of the ${soldOut.of} pages were sold out on Dec 20`,
@@ -105,17 +110,13 @@ describe("the write-up", () => {
       `all ${countRow("state-CA").rate.count} sold as seed, and I couldn't settle whether the sales rule covers seed`,
       `| ${countRow("state-CA").rate.count} of ${countRow("state-CA").rate.of} |`,
       "\"Wrong variety\" means the right plant but the wrong variety, and I don't count it as right",
-      `had already run on ${seen} of the ${row("fresh200-box").n} as a draft, so its score isn't a clean one`,
-      `On my ${row("set1-box").n} made-up titles the newer one got ${row("set1-newer-box").wrong} wrong to the site's ${row("set1-box").wrong}, too close to call`,
+      `The newest 200 titles come from ${SCORES.notes.newest_test.shops} shops, and about half were picked because the plant is on a list`,
       "Code made the answer key from the scientific name each shop prints, and no botanist checked it",
       "a plant can be on a list and still be legal to sell",
       "A 95% range shows how far a result could move just from which titles or pages I used.",
       "None of this means a seller broke a law",
       "I haven't measured whether it changes what people buy",
     ]) expect(devpost).toContain(line);
-    // "Too close to call": each reader's wrong count sits inside the other one's 95% range.
-    const [newer, box] = [row("set1-newer-box"), row("set1-box")], inside = (x: number, [low, high]: number[]) => x >= low! && x <= high!;
-    expect([inside(newer.wrong_of_all.whole.pct, box.wrong_of_all.whole.range_95), inside(box.wrong_of_all.whole.pct, newer.wrong_of_all.whole.range_95)]).toEqual([true, true]);
   });
 
   it("has the list and plant counts the app's own data gives", () => {
@@ -227,9 +228,39 @@ describe("/method", () => {
     expect(countRow("audit-shops-without-biggest").coverage).toMatchObject({ count: 3, of: 5 });
   });
 
-  it("says whether the newer version is on the site, on the page and in the write-up", () => {
+  it("says whether the newer version is on the site", () => {
     expect(page.includes("it isn't on the site or in the extension yet")).toBe(!SCORES.newer_is_live);
-    expect(devpost.includes("newer paste box, not on the site yet |")).toBe(!SCORES.newer_is_live);
+  });
+
+  it("shows every set of real titles before and after the fix, and says the fix misses its limit", () => {
+    const made = json("scripts/benchmark/live-reader-fix/result.json"), html = renderToStaticMarkup(createElement(RealTitleTests)), text = clean(html);
+    const lines = html.split("<tr>").slice(1).map((h) => clean(h.split("</tr>")[0]));
+    for (const set of ["newest200", "third200", "second200", "fresh200"]) for (const [short, who] of [["box", "Paste box"], ["ext", "Extension"]]) {
+      for (const [id, when] of [[set === "fresh200" ? `fresh200-${short}` : `${set}-live-${short}`, "before the fix"], [`${set}-fixed-${short}`, "after the fix"]]) {
+        const r = row(id!);
+        expect(lines, id).toContain(`${who}, ${when}${r.variety ? ` plus ${r.variety} wrong variety` : ""} ${r.right} ${r.wrong} ${r.cant_tell}`);
+      }
+    }
+    expect(row("third200-live-box").wrong).toBe(11); // the set that showed the problem
+    const counts = (id: string) => [row(id).right, row(id).wrong, row(id).cant_tell, row(id).wrong_plant_warnings];
+    const saved = (s: { right: number; wrong: number; cant_tell: number; wrong_plant_warnings: number }) => [s.right, s.wrong, s.cant_tell, s.wrong_plant_warnings];
+    for (const [id, key] of [["newest200-live-box", "live_paste"], ["newest200-live-ext", "live_extension"], ["newest200-fixed-box", "fixed_paste"], ["newest200-fixed-ext", "fixed_extension"]] as const) expect(counts(id), id).toEqual(saved(made.scores[key].plants));
+    expect(SCORES.notes.newest_test.passes).toEqual({ paste: false, extension: false });
+    expect(text).toContain("It still names the wrong plant too often.");
+    expect(text).toContain("it missed both");
+    expect(row("newest200-fixed-ext").wrong_plant_warnings).toBe(row("newest200-fixed-box").wrong_plant_warnings); // "in each"
+    expect(html).toContain(json("lib/unsure-names.json").source_url);
+    expect(page).toContain("It still names the wrong plant too often.");
+  });
+
+  it("never calls the reader almost always right, on any page or in the write-up", () => {
+    const words = /(almost|nearly|hardly|barely) (never|always|ever) (wrong|right)|(rarely|seldom|never) (wrong|names the wrong)/i;
+    for (const f of ["docs/story/DEVPOST.md", "docs/story/DEVPOST-FIELDS.md", "README.md", "app/page.tsx", "app/method/page.tsx", "app/audit/page.tsx", "app/extension/page.tsx", "components/method/RealTitleTests.tsx", "components/method/ScoreRanges.tsx", "components/method/CantTellYou.tsx"]) expect(flat(read(f)), f).not.toMatch(words);
+  });
+
+  it("tells /audit readers about the paste box's mistakes", () => {
+    const text = clean(renderToStaticMarkup(createElement(Audit))), box = row("newest200-live-box"), fixed = row("newest200-fixed-box");
+    expect(text).toContain(`On my newest ${box.n} real titles it was wrong ${box.wrong} of the ${box.coverage.count} times it named one, and ${fixed.wrong} of ${fixed.coverage.count} after a fix.`);
   });
 
   it("has the box of limits", () => {

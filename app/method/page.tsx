@@ -13,6 +13,7 @@ import { EVIDENCE, EVIDENCE_OPENED } from "@/lib/evidence";
 import { AUDIT } from "@/lib/audit";
 import { countRow, SCORES } from "@/lib/scores";
 import { CantTellYou } from "@/components/method/CantTellYou";
+import { RealTitleTests } from "@/components/method/RealTitleTests";
 import { ScoreRanges } from "@/components/method/ScoreRanges";
 import { PreloadFonts } from "@/components/design/PreloadFonts";
 import s from "./method.module.css";
@@ -115,10 +116,11 @@ export default function Method() {
       <h2 id="accuracy">How often I read the name right</h2>
       <p>Every score here is also in <a href="#ranges">one table</a>, with how many titles it used, its range and how often the reader gave an answer.</p>
       <p>Under it is <a href="#cant-tell-you">what this can't tell you</a>.</p>
-      <p>Two programs read plant names here. One is in the paste box and the extension, the parts you use. The other did my shop audit. I tested both on made-up shop titles, {appSet1.paste_box.total} in each set. I also tested the paste box and the extension on {real.app_reader.total} real ones.</p>
+      <p>Two programs read plant names here. One is in the paste box and the extension, the parts you use. The other did my shop audit. I tested both on made-up shop titles, {appSet1.paste_box.total} in each set. I also tested the paste box and the extension on real ones.</p>
 
       <h3>The paste box and the extension</h3>
-      <p><strong>Real titles:</strong> I ran both once on {real.app_reader.total} titles from real plant and seed shops, after I stopped changing the reader. The paste box got <strong>{real.app_reader.right} right, {real.app_reader.wrong} wrong</strong>, and said “Can't tell” on {real.app_reader.cant_tell}. The extension got {real.extension_reader.right} right, {real.extension_reader.wrong} wrong and {real.extension_reader.cant_tell} “Can't tell” from the title alone. “Can't tell” was the right answer for {real.titles_that_name_no_single_plant} of them. On {real.app_reader.missed_resolvable} the paste box missed the plant, so real titles are much harder for it than my made-up ones. AI wrote the answers, and no botanist checked them. Half the titles were picked because the shop's text names a listed plant. Since then I have added missing plants and names to the app and made small fixes to the reader, and I haven't run this test again.</p>
+      <RealTitleTests />
+      <p><strong>The oldest real titles:</strong> On Dec 23, 2026 I ran both once on {real.app_reader.total} titles from real plant and seed shops. The paste box got <strong>{real.app_reader.right} right, {real.app_reader.wrong} wrong</strong>, and said “Can't tell” on {real.app_reader.cant_tell}. The extension got {real.extension_reader.right} right, {real.extension_reader.wrong} wrong and {real.extension_reader.cant_tell} “Can't tell” from the title alone. “Can't tell” was the right answer for {real.titles_that_name_no_single_plant} of them. On {real.app_reader.missed_resolvable} the paste box missed the plant, so real titles are much harder for it than my made-up ones. AI wrote the answers, and no botanist checked them. Half the titles were picked because the shop's text names a listed plant. I haven't run this test again since then.</p>
       <p><strong>Made-up titles:</strong></p>
       <table className={s.scores}>
         <thead><tr><th scope="col">Titles</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">Can't tell</th></tr></thead>
@@ -131,12 +133,12 @@ export default function Method() {
           </tbody>
         ))}
       </table>
-      <p>In each set, {appSet1.paste_box.total - appSet1.paste_box.expected_resolvable} titles don't name one plant, so “Can't tell” is the right answer for those. On the rest it means I missed the plant. All {appSet1.paste_box.wrong} wrong answers on set 1 are the right plant under an older Latin name, like Japanese knotweed. My answer key uses the newer name, so I count them as wrong. I would rather say “Can't tell” than give you the wrong plant. I ran this on {formatAsOf(todayISO(new Date(appSet1.completed_at_utc)))} (commit {appSet1.reader_commit.slice(0, 7)}). I have not run the paste box or the extension on set 2, the sealed set below, so they have no clean score on made-up titles. The scores as JSON:</p>
+      <p>In each set, {appSet1.paste_box.total - appSet1.paste_box.expected_resolvable} titles don't name one plant, so “Can't tell” is the right answer for those. On the rest it means I missed the plant. All {appSet1.paste_box.wrong} wrong answers on set 1 are the right plant under an older Latin name, like Japanese knotweed. My answer key uses the newer name, so I count them as wrong. I ran this on {formatAsOf(todayISO(new Date(appSet1.completed_at_utc)))} (commit {appSet1.reader_commit.slice(0, 7)}). I have not run the paste box or the extension on set 2, the sealed set below, so they have no clean score on made-up titles. The scores as JSON:</p>
       <ul className={s.links}>
         <li><a href={APP_FILES.dev}>practice titles</a></li>
         <li><a href={APP_FILES.set1}>set 1, paste box and extension</a></li>
-        <li><a href={REAL_FILE}>real titles, paste box and extension</a></li>
-        <li><a href={REAL_PLAN_URL} target="_blank" rel="noreferrer">how I ran the real titles, with the limits</a></li>
+        <li><a href={REAL_FILE}>the oldest real titles, paste box and extension</a></li>
+        <li><a href={REAL_PLAN_URL} target="_blank" rel="noreferrer">how I ran the oldest real titles, with the limits</a></li>
       </ul>
 
       <h3>The shop audit's reader</h3>

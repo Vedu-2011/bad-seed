@@ -47,7 +47,7 @@ The rule behind every fix: when the words could mean a second plant, answer "Can
 1. **A second opinion on everyday names.** My names come from USDA PLANTS, which gives many everyday names to one plant only. A second public
    list, GRIN Taxonomy (USDA Agricultural Research Service, public domain, download of Nov 23 2026), says when another plant has the name too.
    `scripts/unsure-names.mjs` compares the two and writes `lib/unsure-names.json`: 996 names that no longer name one plant ("star jasmine").
-   I went through the names by hand and kept the ones US gardeners and the state lists use for one plant ("butterfly bush"), in
+   Claude went through the names one by one and kept the ones US gardeners and the state lists use for one plant ("butterfly bush"), in
    `lib/shared-names.json` under `used`. No shop title was used to build either file.
 2. **Words in front.** A word that makes the name another plant is no longer read as a variety: a place word ("coast live oak"), another
    genus ("Sedum Blue Spruce"), a word that either list has in front of that name for another plant, and any word at all when three or more
@@ -89,3 +89,35 @@ Tests: `tests/live-reader-fix.test.ts`, one title for each kind of mistake, in b
 
 Limits: only titles whose shop prints a scientific name can be here. A shop can print the wrong name. Some of the 6 shops belong to the same company, so
 their titles can be alike. The shop audit's own list of titles is kept on another computer. I could take out only the audit rows that are on this one.
+
+## 5. The result: it misses the bar
+
+Drawn and scored once on Dec 27 2026 at commit 57ca985 (`manifest.json`, `result.json`). The reader has not changed since.
+
+| Reader | Right | Wrong | Can't tell | Wrong when it answers | Wrong-plant warnings |
+|---|---|---|---|---|---|
+| Paste box, live on Dec 27 | 42 | 13 | 145 | 13 of 55 | 7 |
+| Paste box, after the fix | 36 | **8** | 156 | 8 of 44 | **4** |
+| Extension, live on Dec 27 | 26 | 9 | 165 | 9 of 35 | 8 |
+| Extension, after the fix | 24 | **5** | 171 | 5 of 29 | **4** |
+
+No wrong varieties, and none of the 30 other things was named. The bar was 2 wrong and 0 warnings, so neither the paste box nor the extension passes. The fix is better than what was live.
+200 titles are too few to say by how much.
+
+**Why it still misses.** All of the wrong answers are the reader's mistakes, not the key's. Two causes, in general words, because the sealed titles stay private:
+an everyday name that both name lists give to one plant, sold with another plant's variety name in front of it (this one makes most of the warnings), and a color or
+other describing word that is part of a different plant's everyday name.
+
+**A practice pool for the next fix.** `practice.mjs` ran after the score, on the 1,329 titles that were not drawn (`practice-result.json`):
+
+| Reader | Right | Wrong | Can't tell | Wrong when it answers | Wrong-plant warnings |
+|---|---|---|---|---|---|
+| Paste box, live on Dec 27 | 255 | 33 | 1,041 | 33 of 288 | 6 |
+| Paste box, after the fix | 241 | 10 | 1,078 | 10 of 251 | 1 |
+| Extension, live on Dec 27 | 128 | 13 | 1,188 | 13 of 141 | 6 |
+| Extension, after the fix | 127 | 1 | 1,201 | 1 of 128 | 1 |
+
+The names behind those wrong answers: honeysuckle, canna lily, yellow columbine, green phlox, mountain silverbell, blue penstemon, Dutch crocus, plains yucca and
+blue sedge. The next fix can be built on this pool without opening the sealed titles. It then needs its own new sealed set.
+
+`before-after.mjs` makes the counts for the three older sets (`before-after.json`), and `scripts/score-ranges.mjs` puts all of them on `/method`.

@@ -36,33 +36,36 @@ state's lists and puts a card on the page with the answer. A flagged plant's car
 *A 3-plant list: two swapped, the poppy stays.*
 
 ## Try it in 60 seconds
-No sign-in anywhere.
+No sign-in.
 1. **Open the demo shop and click "Tree of Heaven 5 Gal."** (https://bad-seed.vercel.app/demo-shop, a made-up shop). The card says "On California's noxious weed list".
 2. **In the card, change "Your state" to Pennsylvania.** Now it says "Banned from sale in Pennsylvania" and quotes the state's own words.
 3. **Switch back to California and press "Fix my cart".** You'll see 5 trees USDA lists as native to California, and a botanist's note about the cut wood.
-4. **Go back and click "Mystery Vine 2 Gal."** It says "Can't tell". Type "tree of heaven" in the box and press "Check this name" for its answer.
-5. **Paste your own list** on the home page: press "Check my own list", add plants and your state, then "Check my plants".
+4. **Go back and click "Mystery Vine 2 Gal."** It says "Can't tell". Type "tree of heaven" in the box and press "Check this name".
+5. **Paste your own list:** on the home page, press "Check my own list".
 
 **The real extension:** download https://bad-seed.vercel.app/bad-seed-extension.zip, unzip it, open `chrome://extensions`, turn on
 Developer mode, click "Load unpacked" and pick the folder. On any plant page, click the Bad Seed icon, pick your state and press
 "Check this page".
 
 ## Results
-**On 200 fresh real shop titles, 1 of Bad Seed's 40 answers was wrong.** That's partly because it answers so few. It said "Can't tell"
-for the other 160, so it misses most real titles.
+**On my newest 200 real shop titles, Bad Seed's paste box was wrong 13 of the 55 times it named a plant.** It said "Can't tell"
+for the other 145. My fix got that to 8 wrong of 44, but I had set a limit of 2, so it isn't good enough yet. The card shows the name it read, so check it.
 
-Plain Claude reads far more of the same 200, and 12 of its 188 answers were wrong. My 40 answers are too few to say which one is wrong less often.
+My first 200, on Dec 25, made it look better than it is: 1 wrong of 40. The same code then got 11 wrong of 33 on a third set.
+Plain Claude reads far more, but 12 of its 188 answers on the first 200 were wrong.
 
-| Reader, same 200 titles | Wrong when it answers | "Can't tell" | Right, out of 200 |
+| 200 real titles in each set | Wrong when it names a plant | "Can't tell" | Right, out of 200 |
 |---|---|---|---|
-| **Bad Seed's paste box**, live on Dec 25 | 1 of 40 | 160 | 39 (20%) |
-| **Plain Claude** | 12 of 188, plus 5 wrong variety | 12 | 171 (86%) |
-| Bad Seed's newer paste box, not on the site yet | 0 of 69, plus 1 wrong variety | 131 | 68 (34%) |
+| **Newest set, Bad Seed's paste box** live on Dec 27 | 13 of 55 | 145 | 42 (21%) |
+| Newest set, after my fix | 8 of 44 | 156 | 36 (18%) |
+| Third set, live on Dec 27 | 11 of 33, plus 1 wrong variety | 167 | 21 (11%) |
+| Second set, live on Dec 27 | 1 of 32 | 168 | 31 (16%) |
+| First set, live on Dec 25 | 1 of 40 | 160 | 39 (20%) |
+| First set, **plain Claude** | 12 of 188, plus 5 wrong variety | 12 | 171 (86%) |
 
-"Wrong variety" means the right plant but the wrong variety, and I don't count it as right. The newer paste box had already run on 119
-of the 200 as a draft, so its score isn't a clean one.
+"Wrong variety" means the right plant but the wrong variety, and I don't count it as right. The extension got 9 wrong of 35 on the newest titles, and 5 of 29 after the fix.
 
-The reader has no AI on purpose: a check costs no AI fee, and each flagged answer links its list and says when I read it.
+The reader has no AI on purpose, so a check costs no AI fee.
 
 **What the shop audit found.** A 95% range shows how far a result could move just from which titles or pages I used.
 
@@ -74,9 +77,8 @@ The reader has no AI on purpose: a check costs no AI fee, and each flagged answe
 
 **Creativity & Innovation:** Good lookups exist, like [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/), which shows every state at once. Bad Seed answers on the shop page.
 
-**Ranges and older tests.** On the 200 titles, the 95% range for right answers is 15 to 26% for the paste box, 80 to 90% for plain Claude and 28 to 41% for the newer paste box. On 100 earlier
-real titles, where an AI wrote the answer key, the paste box got 15 right, 1 wrong and 84 "Can't tell" (15% right, range 9 to 23%). On my
-100 made-up titles the newer one got 17 wrong to the site's 14, too close to call. `/method` has my other tests.
+**Ranges and older tests.** The 95% range for right answers is 16 to 27% on the newest set, 13 to 24% after the fix, and 80 to 90% for plain Claude. On 100 earlier
+real titles, where an AI wrote the answer key, the paste box got 15 right, 1 wrong and 84 "Can't tell". `/method` has every test.
 
 ## How I built it
 **Technical Implementation:** The app has to turn a title like "Butterfly Bush #2 container" into one plant, then look it up
@@ -115,28 +117,29 @@ found. 139 on no California or federal law list say "Invasive in wild areas, not
 list check is not a guarantee, because it can't catch bugs, snails or weed seeds in the pot. `/method` links hitchhiker planning (HACCP).
 
 **Not in the app yet.** A university professor told me knotweeds and their hybrids are hard to tell apart without DNA, and liked
-treating them as one group. An invasion ecologist said to check the states next door too. `/method` says neither is built.
+treating them as one group. An invasion ecologist said to check the states next door too.
 
 ## Honest limits
 A buyer can see the warning before paying, but I haven't measured whether it changes what people buy.
-- The 200 titles come from 8 shops, and half were picked because the plant is on a list. Code made the answer key from the scientific name each shop prints, and no botanist checked it.
+- The newest 200 titles come from 6 shops, and about half were picked because the plant is on a list. Code made the answer key from the scientific name each shop prints, and no botanist checked it.
 - I picked the 6 audit shops, so that result isn't the rate for all plant shops. It says which states a page leaves open, not what someone could have ordered.
 - Claude read the pages for the state check by written rules, and the counts depend on how strictly I read shipping. None of this means a seller broke a law.
 - Arizona and Massachusetts get the federal list only, and the app says so, because I couldn't read their current official lists.
 - The lists go out of date.
 
 ## What's next
+- Get the reader under my limit.
 - Read the lists again on a schedule.
 - Publish the extension on the Chrome Web Store.
 - Find the report office for more states, and add Arizona's and Massachusetts's own lists.
-- Send the shop audit and its anonymized data to the scientists who gave me advice.
+- Send the shop audit and its anonymized data to the scientists who advised me.
 
 ## How AI helped
 **No AI runs in the app or the extension.** Code makes every match and every verdict. (The shop audit's name reader has an
 optional Claude step.)
 
-Claude helped me plan the app and wrote most of the code. When I
-say I read or checked a list or a shop page, a script, Claude or OpenAI Codex did most of that reading. Codex wrote some data
+Claude helped me plan the app and wrote most of the code. A script, Claude or OpenAI Codex did most of the
+list and shop-page reading. Codex wrote some data
 scripts and tests, and reviewed my changes.
 
 ## Links
@@ -147,6 +150,6 @@ scripts and tests, and reviewed my changes.
 
 ## Sources
 - [California's noxious weed list](https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf)
-- The README links all 85 lists and credits every library, font and drawing I used.
+- The README links all 85 lists and credits everything I used.
 
 Not legal advice. Check with your state agriculture office before you buy or sell.
