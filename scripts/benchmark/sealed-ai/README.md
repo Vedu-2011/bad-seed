@@ -208,3 +208,20 @@ The AI reader is switched on for a surface only if all of these hold on the seal
 - In the extension the answer for a plant the shopper typed also stays when the shop renames the product or the page is checked again. Letters in boxes of their own are read as one word.
 - Dev set, same saved round 3 answers, no new model call: every number is the same as in the tenth note. Of the 43 made-up honest titles, 35 still get a sure answer.
 - The question, the key, the marking and the keep rule are unchanged. A title with a sign in a ring is now sent with a plain ® or ©; no dev title has one.
+
+## The one score, Dec 27 2026
+- The reader was frozen at 9d50c57 after the fifteenth note, and the sealed titles were scored once: `result.json`. It passes the keep rule on both surfaces. The made-up set 1 was scored once after that: `made-up-result.json`.
+- Everything below this line is newer than the score. The score belongs to 9d50c57, not to any later version.
+
+## Sixteenth note, Dec 27 2026 (after break-in round 26, after the score)
+- Titles: a name that a listed plant shares with others ("Yellow Loosestrife") no longer gives a sure answer for the plant that isn't listed, unless the title prints that plant's Latin name. Another plant's one-word name also counts when it is cut in two ("Parsley 'Erect Hedge'"). Letters with a line through them stop a sure answer.
+- In the extension the answer for a plant the shopper typed goes along when the shop's own code changes the page's address. The paste page says it right when the reader is off but an earlier AI read is still on the page.
+- Dev set, same saved answers of all three rounds, no new model call: every number is the same as in the tenth note. The question, the key, the marking and the keep rule are unchanged.
+
+## Seventeenth note, Dec 27 2026 (after break-in round 27, after the score)
+- Titles: another plant's everyday name is now looked for by its letters, so it counts in any order, joined to one word, cut in two, with a number as a digit, and in another spelling ("Round-Leaved", "HardyVine", "Heart Shaped", "3 Leaf").
+  A name that a listed plant goes by too stops a sure answer also when other plain words stand around it. A title of more than 20 words gets no sure answer.
+- In the extension a typed plant's answer stays with its own product also in a shop that swaps products in one page and gives them all one share title.
+- The paste page no longer says that my own reader did the lines AI read earlier, when a new press gets no answer.
+- Of 4,256 made-up honest titles 3,388 get a sure answer (3,381 before). Dev set, same saved answers of all three rounds, no new model call: every count of right, wrong and "Can't tell" is the same as in the tenth note.
+- The question, the key, the marking and the keep rule are unchanged.
