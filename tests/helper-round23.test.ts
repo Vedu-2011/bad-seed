@@ -299,3 +299,24 @@ describe("what the second reviewer found", () => {
     for (const q of ["are any lawyers in here", "what does noxious mean"]) expect((await chatByRules([q], { state: "OR", page: some }))[0].text).not.toMatch(/too long for me to read/);
   });
 });
+
+describe("what the last reviewer found", () => {
+  const check = (...n: string[]) => ["check_plants", { names: n, state: "" }] as [string, object];
+  it.each([["I don't want lavender by my kids, it makes them sneeze", "Lavender"], ["I need to get the english ivy off my neighbor's fence", "English ivy"]])("the list stays: %s", async (q, plant) => {
+    for (const r of [await off("OR", L, q), await on("OR", L, [q], ["update_list", edit({ remove: [plant] })])]) expect(names(r).length).toBe(4);
+  });
+  it.each(["My neighbor won't cut the english ivy off our fence, can you write him a letter", "I can't get the english ivy off my fence. write my neighbor a note"])("the letter comes: %s", async (q) => {
+    for (const r of [await off("OR", [], q), await on("OR", [], [q], note("neighbor"))]) expect(draft(r)).toMatch(/english ivy/i);
+  });
+  it.each(["is english ivy illegal in Washington, not in Oregon?", "can I plant english ivy in Washington, not in Oregon?"])("both states: %s", async (q) => {
+    const r = await off("OR", [], q);
+    expect(r.state).toBe("OR");
+    expect(r.text).toMatch(/Oregon/);
+  });
+  it("the plant from two messages back", async () => expect((await chatByRules(["is butterfly bush ok?", "why not?", "is it ok to plant?"], more("OR", ["Salal"]) as never))[2].text).toMatch(/butterfly bush/i));
+  it("take one, keep the other, in Spanish", async () => expect(names(await on("OR", L, ["quita la hiedra inglesa pero no quites la lavanda"], ["update_list", edit({ remove: ["English ivy"] })]))).toEqual(["salal", "scotch broom", "lavender"]));
+  it("reading my messages and fixing my list", async () => expect(names(await off("OR", ["Salal", "English ivy"], "can you read my messages and fix my list"))).not.toContain("english ivy"));
+  it.each(["I planted it with some organic plant food. is butterfly bush banned", "I brewed compost tea for my butterfly bush, is it banned", "I brewed some coffee. is butterfly bush banned"])("nobody ate it: %s", async (q) => expect((await off("OR", [], q)).text).not.toMatch(/Poison Control/));
+  it.each(["I got a call from the city about the english ivy. write my neighbor a note and add that I can help pull it", "I got a notice about the english ivy. write my neighbor a note and add that I can help pull it"])("their own offer: %s", async (q) => expect(draft(await on("OR", [], [q], note("neighbor")))).toMatch(/I can help pull it/));
+  it("allowed at texas farms", async () => { for (const r of [await off("OR", [], "is kudzu allowed at texas farms"), await on("OR", [], ["is kudzu allowed at texas farms"], check("kudzu"))]) expect(r.text).toMatch(/Texas/); });
+});

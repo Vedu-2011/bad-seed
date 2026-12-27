@@ -659,11 +659,13 @@ const FOREIGN_EDIT = /(?:^|[^\p{L}])(?:añad|anad|agreg|agrég|pon(?:er|me|le|lo
 const FOREIGN_WIPE = /(?:^|[^\p{L}])(?:vac[ií]|vide|leere|limpi|empieza|recommenc|svuota|esvazi)|(?:borr|bórr|elimin|quit|supprim|enl[eè]v|lösch|entfern|remov|apag|cancell)[^.!?]*(?:tod|tout|alles|tudo|tutto|list)/iu;
 /** "No quiero perder la lavanda", "ne supprime pas": they want it left alone. */
 const FOREIGN_LEAVE = /(?<!ya )\bno (?:me |lo |la |los |las )?(?:quiero (?:perder|quitar|borrar|sacar|eliminar|cambiar|tirar)|(?:quites|borres|saques|elimines|cambies|toques|tires))|\bne (?:\w+ ){0,2}(?:perdre|enl[eè]v|supprim|retir|chang|touch|remplac)|\bn['\u2019](?:enl[eè]v)|\bpas (?:perdre|enlever|supprimer|retirer|changer|remplacer)|\bnicht (?:\w+ ){0,2}(?:entfern|lösch|verlier|streich|änder|ersetz)|(?:^|[^\p{L}])n[ãa]o (?:quero (?:perder|tirar|remover|trocar)|tire|remova|apague)|\bnon (?:voglio (?:perdere|togliere|rimuovere)|togliere|rimuovere)/iu;
+/** From the "no quites" to the end of that part. */
+const LEAVE_PART = new RegExp(`(?:${FOREIGN_LEAVE.source})[^,.;!?]*`, "giu");
 /** The changes the AI picked that the person's own newest words ask for, or null when they asked for none. */
 function askedEdits(ctx: Ctx, input: Edits): Edits | null {
   const m = straight(ctx.last || lastLine(ctx)), edits = input.add.length + input.remove.length + input.swap.length > 0 || input.replace_listed || input.clear;
   if (isForeign(m)) {
-    if (FOREIGN_LEAVE.test(m)) return input.add.length ? { ...input, remove: [], swap: [], replace_listed: false, clear: false } : edits ? null : input;
+    if (FOREIGN_LEAVE.test(m) && !FOREIGN_EDIT.test(m.replace(LEAVE_PART, " "))) return input.add.length ? { ...input, remove: [], swap: [], replace_listed: false, clear: false } : edits ? null : input;
     if (/[?¿]/.test(m) && !FOREIGN_EDIT.test(m)) return edits ? null : input;
     // "Mi lista es muy bonita, gracias" takes nothing off. A language I have no words for is left to the AI.
     if (/^[\p{Script=Latin}\P{L}]*$/u.test(m) && !FOREIGN_EDIT.test(m) && !FOREIGN_WIPE.test(m)) return input.add.length ? { ...input, remove: [], swap: [], replace_listed: false, clear: false } : edits ? null : input;
@@ -1232,7 +1234,11 @@ const leavesIt = (s: string): boolean => {
 const TAKEN_BACK = /\b(?:take|taking|remove|leave|cut|drop|cancel|forget|delete|scratch|skip|without|no|not|never|cannot|cant|wont|hurts?)\b|n't\b/i;
 const COPIED = /\b(?:copied|pasted?|copy of|quoted?|blog|flyer|flier|article|website|web page|facebook|nextdoor|craigslist|it reads|this is what|post|posted|posting|listing|(?:sign|label|tag|ad|email|text|letter|page) (?:says?|said|reads?)|(?:email|text|message|letter) (?:to me|from)|sent me|on (?:the|their) (?:shop|store|nursery)(?:'s)? (?:site|page))\b/i;
 /** "My neighbor texted me: tell him I can pay" is the neighbor's own offer, or one they were told to make. */
-const SPOKEN_BY = /\b(?:said|says|wrote|writes|texted|texts|emailed|emails|messaged|messages|replied|replies|told|tells|asked|asks|answered|left|sent|sends|posted|goes|was like|is like)\b[^.!?\n]*[:\u201c"]|\b(?:said|says|wrote|writes|texted|emailed|messaged|replied|told|asked|answered|wants)(?: (?:me|us|back))?[,\s]*(?:to |please |just |and |that )*$|\b(?:got|received|found|have) (?:this|that|a|an|the|these|some) (?:\w+ )?(?:note|letter|message|text|email|e-mail|flyer|flier|paper|card|voicemail|line|words?|reply|complaint|notice|request|call|demand|quote|bill)\b|\b(?:got|received|found) (?:this|that|these) (?:from|in the mail|on my door)\b|\b(?:in the mail|on my door)\b|\b(?:this|that) (?:is|was|came) (?:what|from)\b|\b(?:sent|wrote|left|gave|forwarded|handed) (?:me|us) (?:this|that|a|an|the)\b|(?:^|[\n.!?] *)(?:(?:my|the|our) )?(?:neighbou?r|mom|mum|dad|aunt|uncle|grandma|grandpa|cousin|brother|sister|son|daughter|friend|wife|husband|landlord|landlady|tenant|teacher|boss|shop|store|nursery|hoa|manager|owner)(?: \w+)? *: *$/i;
+const SPOKEN_BY = /\b(?:said|says|wrote|writes|texted|texts|emailed|emails|messaged|messages|replied|replies|told|tells|asked|asks|answered|left|sent|sends|posted|goes|was like|is like)\b[^.!?\n]*[:\u201c"]|\b(?:said|says|wrote|writes|texted|emailed|messaged|replied|told|asked|answered|wants)(?: (?:me|us|back))?[,\s]*(?:to |please |just |and |that )*$|\b(?:got|received|found) (?:this|that|these) (?:from|in the mail|on my door)\b|\b(?:in the mail|on my door)\b|\b(?:this|that) (?:is|was|came) (?:what|from)\b|\b(?:sent|wrote|left|gave|forwarded|handed) (?:me|us) (?:this|that|a|an|the)\b|(?:^|[\n.!?] *)(?:(?:my|the|our) )?(?:neighbou?r|mom|mum|dad|aunt|uncle|grandma|grandpa|cousin|brother|sister|son|daughter|friend|wife|husband|landlord|landlady|tenant|teacher|boss|shop|store|nursery|hoa|manager|owner)(?: \w+)? *: *$/i;
+/** "I got this note from the HOA. Tell them we will pay" is the note's line, until they ask for a letter of their own. */
+const GOT_WORDS = /\b(?:got|received|found|have) (?:this|that|a|an|the|these|some) (?:\w+ )?(?:note|letter|message|text|email|e-mail|flyer|flier|paper|card|voicemail|line|words?|reply|complaint|notice|request|demand|quote|bill)\b/i;
+const OWN_LETTER = /[.!?,\n]\s*(?:(?:so|and|now|please|can you|could you) )*(?:write|draft|make|send)\b/i;
+const gotWords = (lead: string): boolean => GOT_WORDS.test(/[:\u201c"]/.test(lead) ? lead : lead.split(OWN_LETTER).at(-1)!);
 /** They want the reader asked something I can't turn into a line. */
 const ASK_THEM = /\bask(?:ing)? (?:them|him|her|my (?:next door )?neighbou?r) (?:if|whether|when|why|what|how|who|where)\b/i;
 /** "What else should I say?" asks me, and the rest of the message still counts. */
@@ -1257,7 +1263,7 @@ export function lineToAdd(ctx: Ctx, kind: NoteKind, used: Verdict[]): string | n
     if (hits.length > 1) return "";
     // Words copied from a page, a post or a sign: "say I can haul it away" is somebody else's offer.
     const lead0 = said.slice(0, hits[0].index);
-    if (COPIED.test(lead0) || SPOKEN_BY.test(lead0) || (lead0.match(/["\u201c\u201d]/g) ?? []).length % 2 === 1) return "";
+    if (COPIED.test(lead0) || SPOKEN_BY.test(lead0) || gotWords(lead0) || (lead0.match(/["\u201c\u201d]/g) ?? []).length % 2 === 1) return "";
     const from = hits[0].index + hits[0][0].length, rest = said.slice(from), typed = /^[^.!?\n]*/.exec(rest)![0].trim().replace(/[, ]*\b(?:please|thanks|thank you)$/i, "");
     // The note is about one plant, so its name in their line is "it".
     const inLine = plantsIn(typed, nameCheck()), [one] = inLine, at = one ? typed.toLowerCase().indexOf(one.toLowerCase()) : -1;

@@ -78,7 +78,7 @@ export function readPage(address: string): Page {
   return Object.hasOwn(OTHER_PAGES, path) ? { ...none, words: OTHER_PAGES[path] } : none;
 }
 
-const ABOUT_LIST = /\b(?:(?:my|the|this|that|whole|entire) (?:\w+ )?list|these|everything|all of (?:it|them)|(?:my|the) plants|(?:which|what)(?: ones?| plants?)? (?:are|is|of)|(?:any|all|the) (?:\w+ )?(?:of (?:them|these)|ones?))\b/i;
+const ABOUT_LIST = /\b(?:(?:my|the|this|that|whole|entire) (?:\w+ )?list|these|everything|all of (?:it|them)|(?:my|the) plants|(?:which|what)(?: ones?| plants?)? (?:are|is|of)|any (?:\w+ )?plants|(?:any|all|the) (?:\w+ )?(?:of (?:them|these)|ones?))\b/i;
 const LONG_LINK = "The list on this page is too long for me to read to the end, so I only looked at the first part. Paste the rest here and I'll check it.";
 const ENGLISH_LINE = "I can only write in English for now.";
 /** The first lines that fit. The ones in `first` get their room before any other, and every line keeps its place. */
@@ -134,7 +134,7 @@ const notThere = (message: string): string => {
   if (states < 1) return message;
   return message.replace(NOT_IN, (all: string, place: string, at: number) => {
     const lead = message.slice(0, at).slice(-60);
-    const home = /^(?:i|we|she|he|they)\b/i.test(all) || /^\W*(?:(?:no|oh|wait|sorry|actually|well|ok|hey|hi|it['\u2019]?s|it is)\W+)*$/i.test(message.slice(0, at)) || /\bin [a-z ]{3,20}, ?$/i.test(lead) || /\bmoved,? ?$/i.test(lead)
+    const home = /^(?:i|we|she|he|they)\b/i.test(all) || /^\W*(?:(?:no|oh|wait|sorry|actually|well|ok|hey|hi|it['\u2019]?s|it is)\W+)*$/i.test(message.slice(0, at)) || /^\W*in [a-z ]{3,20}, ?$/i.test(message.slice(0, at)) || (/\b(?:i|we|my|our)\b[^.!?]{0,40}\bin [a-z ]{3,20}, ?$/i.test(lead) && !/(?:^|[.!?]\s*)(?:is|are|can|could|should|would|do|does|what|which|how|why|where)\b[^.!?]*$/i.test(lead)) || /\bmoved,? ?$/i.test(lead)
       || /\b(?:my|our) (?:new )?(?:house|home|place|yard|garden|apartment|property|farm)(?: is|['\u2019]s)? $/i.test(lead) || /\b(?:i|we)(?:'m|\u2019m| am|'re|\u2019re| are)? (?:live |living |located |based |garden |gardening |now )?in [a-z ]{3,20},? ?(?:and |but )?$/i.test(lead);
     return home && !/\b(?:or|why) $/i.test(message.slice(0, at)) && statesIn(`in ${place}`).length ? "" : all;
   });
@@ -266,8 +266,8 @@ const SICK = [
   /\b(?:THIRD (?:[\w']+ ){0,2}?(?:had|took|has|tried|tasted)|(?:i|we) (?:tried|tasted)) (?:a |an |some |a few |one |two |of |the ){0,3}(?:little |small |big )?(?:it )?(?:seeds?|pods?|beans?|petals?|leaf|leaves)\b(?! (?:on|off|in|for|from|all|of (?:the|my) yard)\b)/,
   /\b(?:PETS|YOUNG|(?:year|yr|month)s?[ -]olds?|he|she|they|we|i)\b[^.!?]{0,30}\b(?:got|gets|getting|get) (?:in)?to\b(?! (?:be|see|know|plant|grow|buy|have|pick|keep|go|do|work|choose|the (?:store|shop|nursery|park|house)|a fight|an argument|gardening|trouble|plants|natives?|native)\b)/,
   /\bBEINGS (?:[\w']+ ){0,2}?(?:tried|tasted) (?:a |an |some |the )?it\b(?! (?:in|at|on|out|to|near)\b)/,
-  /\b(?:made|making|make|brew\w*) (?:[\w']+ ){0,3}?(?:tea|salad|soup|juice|jam)\b(?! (?:gardens?|beds?|plots?|roses?|plants?|bowls? garden)\b)|\b(?:steeped|steeping|brewed|brewing|infused)\b/,
-  /\b(?:in|into|on|with) (?:my|our|the|his|her|their|a|some) (?:[\w']+ ){0,2}?(?:salad|soup|tea|food|dinner|lunch|breakfast|drink|juice|stew|stir ?fry|sandwich|meal|feed|water (?:bowl|dish)|food bowl)\b(?! (?:forests?|gardens?|plots?|beds?|roses?|breaks?|hour|time|stand|stall|truck|court|bank|web|desert|plants?|crops?)\b)/,
+  /\b(?:made|making|make|brew\w*) (?:[\w']+ ){0,3}?(?:(?<!(?:compost|manure|worm|casting|castings|weed|fertilizer) )tea|salad|soup|juice|jam)\b(?! (?:gardens?|beds?|plots?|roses?|plants?|bowls? garden)\b)|\b(?:steeped|steeping|brewed|brewing|infused)\b(?! (?:[\w']+ ){0,2}?(?:compost|manure|worm|coffee|beer|kombucha|cider|ale)\b)/,
+  /\b(?:in|into|on|with) (?:my|our|the|his|her|their|a|some) (?:[\w']+ ){0,2}?(?:salad|soup|(?<!(?:compost|manure|worm|fertilizer) )tea|(?<!(?:plant|organic|tomato|rose|bird|fish|slow release) )food|dinner|lunch|breakfast|drink|juice|stew|stir ?fry|sandwich|meal|feed|water (?:bowl|dish)|food bowl)\b(?! (?:forests?|gardens?|plots?|beds?|roses?|breaks?|hour|time|stand|stall|truck|court|bank|web|desert|plants?|crops?)\b)/,
   /\bBEINGS (?:[\w']+ ){0,2}?(?:sampled|sampling|got (?:at|hold of|ahold of|a hold of)|gets at|put away|downed|inhaled|finished|helped (?:him|her|it|them)sel(?:f|ves) to)\b(?! (?:the |my |our |a |an )?(?:\w+ )?(?:store|shop|nursery|market|sale|park|lowe'?s|home depot|project|work|yard|garden|job|hole|bed|class|homework))/,
   /\bBEINGS (?:[\w']+ ){0,2}?(?:had|has had|took|eaten?) (?:a |an |some |a few |one |two |three |several |of |the |a bunch of |a handful of ){1,3}(?:little |small |big )?(?:it )?(?:flowers?|blossoms?|berr(?:y|ies)|roots?|bulbs?|stems?|sprigs?)\b(?! (?:on|off|in|for|from|at|by|near|all|of (?:the|my) yard|bed|beds|garden|pots?)\b)/,
   /\b(?:i'?m|i am|i feel|i got|i get|feel(?:s|ing)?|makes? (?:me|you|him|her|them|us)|made (?:me|him|her|them|us)|(?:is|are|was|got|gets|getting) (?:really |very |so )?)\s?(?:really |very |so )?sick\b(?! (?:of|and tired)\b)|\bBEINGS (?:[\w']+ ){0,2}?sick\b(?! (?:of|and tired)\b)/,
@@ -300,7 +300,7 @@ const STILL = /^(?![^]*\b(?:add|remove|delete|drop|swap|replace|write|note|lette
 function sounds(message: string, talk: string): boolean {
   if (/\bcatnip\b/i.test(message) && !plantsIn(message.replace(/catnip/gi, " "), nameCheck()).length) return false;
   // "Made tea from oleander" is a drink, though tea is a plant too.
-  const named = looseplants(message, nameCheck()).filter((n) => !/^teas?$/i.test(n) || /\btea (?:roses?|gardens?|plants?|trees?|olives?|camellias?|shrubs?|bush(?:es)?)\b/i.test(message));
+  const named = looseplants(message, nameCheck()).filter((n) => !/^(?:teas?|(?:compost|manure) teas?|coffee|compost)$/i.test(n) || /\btea (?:roses?|gardens?|plants?|trees?|olives?|camellias?|shrubs?|bush(?:es)?)\b/i.test(message));
   // "ate ivy": only the plant's own words come out, never what somebody did with it.
   const plain = named.reduce((t, n) => t.split(n.toLowerCase().replace(/^(?:(?:ate|eat|eats|eaten|bit|bite|bites|lick|licks|chew|chews|swallow|swallows|touch|consume|taste|poison|toxic|dangerous|deadly) )+(?!ivy$|oak$|sumac$|hemlock$)/, "")).join(" it "), straight(message).toLowerCase()).replace(/\bpoison (?:ivy|oak|sumac|hemlock)\b/g, " it ").replace(/\s+/g, " ").replace(NOT_SICK, " ").replace(/\s+/g, " ");
   if (WILD.test(plain) && !OURS.test(plain)) return false;
@@ -327,8 +327,8 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   let message = titleOnly(req.turns.at(-1)?.text.trim() ?? "", check);
   if (message.includes("\n")) message = shorten(message);
   const page = readPage(req.page);
-  const lastSaid = past.findLast((t) => t.role === "you")?.text ?? "";
-  message = asTyped(message, req.list.length > 0 || page.list.length > 0, page.plant !== "" || (!lastSaid.includes("\n") && plantsIn(lastSaid, check).length === 1));
+  const lastSaid = past.findLast((t) => t.role === "you" && (/\blist\b/i.test(t.text) || plantsIn(t.text, check).length > 0))?.text ?? "";
+  message = asTyped(message, req.list.length > 0 || page.list.length > 0, page.plant !== "" || (!lastSaid.includes("\n") && !/\blist\b/i.test(lastSaid) && plantsIn(lastSaid, check).length === 1));
 
   // "oregon", after I asked which state: put it with the question I couldn't answer yet.
   const asked = [...past].reverse().find((t) => t.role === "me")?.text ?? "";
