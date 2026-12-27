@@ -278,8 +278,8 @@ describe("the extension on a shop's page", () => {
     expect(card).toContain("f.readOnly = IN_SHOP;");
     expect(card).toContain("{ listing: quoted(listing), pageUrl: pageUrl && shortAddress(pageUrl) }");
     expect(card).toContain("(instead of ${quoted(v.input_text)})");
-    expect(card).toContain("pageAgrees(read, listing, plant, index, ON_LISTS)");
-    expect(card).toContain("pageAgrees(read, listing, plant, index, ON_LISTS);"); // another plant's botanical name on the page beats the AI
+    expect(card).toContain("pageAgrees(read, listing, plant, index, ON_LISTS, everyday())");
+    expect(card).toContain("pageAgrees(read, listing, plant, index, ON_LISTS, everyday());"); // another plant's botanical name on the page beats the AI
     expect(card.match(/!agrees\(read, listing, /g)).toHaveLength(2); // the card's button and the popup's
     expect(card).toContain("const draft = () => (IN_SHOP ? d : {");
     expect(card).toContain("root.adoptedStyleSheets = [selectionLook()];");

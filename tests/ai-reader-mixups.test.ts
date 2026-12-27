@@ -342,4 +342,25 @@ Native Lupinus polyphyllus subsp. polyphyllus var. pallidipes plant|Lupinus poly
     expect([d.taxon, d.guess]).toEqual([null, undefined]);
   });
   test("a title that names the kind may still be a guess", () => expect(said("Prunella vulgaris lanceolata", "Prunella vulgaris subsp. lanceolata").guess?.accepted_name).toBe("Prunella vulgaris subsp. lanceolata"));
+  // A kind of a listed plant goes by names of its own, and those are listed plants' names too.
+  test.each(`Brassica arvensis|Moricandia arvensis
+Chenopodium suecicum|Chenopodium opulifolium
+Allium arenicola|Allium geyeri var. tenerum
+Norway Maple-Acer rubrum 3 gal|Acer rubrum
+NorwayMaple Acer rubrum|Acer rubrum
+Fast Growing Purple Loosestrife Lythrum alatum for sale|Lythrum alatum
+Japanese Honeysuckle Zorblet (Lonicera sempervirens)|Lonicera sempervirens`.split("\n").map((l) => l.split("|")))("%s holds a listed plant's name, so it isn't even a guess for %s", (title, name) => {
+    expect(plant(name)).toBeDefined();
+    const { taxon, guess } = said(title, name);
+    expect([taxon, guess]).toEqual([null, undefined]);
+  });
+  // A joining word before a quote, or another plant's group at its end, makes the quote a second thing.
+  test.each(`Eastern Redbud x 'Limelight Hydrangea'|Cercis canadensis
+Red Maple by 'Snake Plant'|Acer rubrum
+Eastern Redbud for 'Bird House'|Cercis canadensis
+Butterfly Bush for 'Bird House'|Buddleja davidii
+Eastern Redbud 'Limelight Hydrangea' 2 ft tall|Cercis canadensis`.split("\n").map((l) => l.split("|")))("%s is no sure %s", (title, name) => expect(said(title, name).taxon).toBeNull());
+  test.each(`Burning Bush Euonymus Shrub|Euonymus alatus
+English Ivy Hedera Vine|Hedera helix
+Eastern Redbud 'Forest Pansy' 3 gal|Cercis canadensis`.split("\n").map((l) => l.split("|")))("%s is still %s", (title, name) => expect(said(title, name).taxon?.accepted_name).toBe(name));
 });

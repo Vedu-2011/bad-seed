@@ -91,6 +91,8 @@ const VARIETY = /(?<![\p{L}\d])['‘"“]([^'‘’"“”]{2,40})['’"”](?!\
 /** The title with each variety in quotes standing apart, so "Eastern Redbud 'Forest Pansy'" isn't about a pansy. A quoted word that a plant on my lists goes by stays where it is. */
 const varietyApart = (title: string, keep: boolean, listedBy: ReadonlyMap<string, unknown>): string =>
   title.replace(VARIETY, (all, name: string) => (wordsOf(name).some((w) => listedBy.has(w)) ? all : keep ? ` | ${name} | ` : " "));
+/** A word right before a quote that makes what is quoted a second thing. */
+const JOINED_QUOTE = /(?<![\p{L}\d])(?:x|×|by|for|n|and|with|on|from|of|to|in|near|under|w)[\s/.]*$/iu;
 /** Words that say how a plant grows or is sold. They never tell one plant from another, so they may stand anywhere. */
 const NO_NAME = /^(?:tall|wide|high|height|width|zones?|usda|hardiness|sun|full|part|partial|flowering|blooming|deciduous|ornamental|privacy|fast|growing|grower|fruiting|outdoor|indoor|landscape|landscaping|groundcover|mature|established|healthy|starter|nursery|grown|containers?|each|per|for|sale|free|shipping|ships?|shipped|now|your|yard|to|of|in|a|an|deer|resistant|drought|tolerant|low|maintenance|easy|care|and|with|x|by|size|quart|trade|bareroot|bare|root|roots|rooted|well|cutting|cuttings|qty|quantity|set|lot|var|ssp|subsp|sp|spp|cv|climber)$/;
 /** "Tree", "bush" and "vine" say how a plant grows, and "Sweet Pea Bush" is no sweet pea: the word has to fit this plant. Growth forms come from USDA. */
@@ -127,7 +129,7 @@ function turnsAway(part: string[], i: number, its: ReadonlySet<number>): boolean
  * `isOther` says which left-over words count. For an answer that is every one of them: it may be another plant, or a thing named after this one ("English Ivy Privacy
  * Screen"), and nobody can list all of those. For a guess a word that is in no plant's name ("Zorblet") may stay, because it is most often a variety's.
  */
-function turnedInto(printed: string, title: string, plant: Taxon, epithets: ReadonlySet<string>, isGroup: (w: string) => boolean, isOther: (w: string) => boolean): boolean {
+function turnedInto(printed: string, title: string, plant: Taxon, epithets: ReadonlySet<string>, isGuess: boolean, isGenus: (w: string) => boolean, isGroup: (w: string) => boolean, isOther: (w: string) => boolean): boolean {
   const free = (w: string) => w.length < 2 || SHOP_WORDS.test(w) || (SIZE_WORD.test(w) && growsSo(w, plant)) || NO_NAME.test(w);
   // "Wood's rose" is no wood rose, so the "s" stays here. "Broad-leaved", "broad leaf" and "broadleaf" are one word.
   const letters = (t: string) => plainLetters(t.replace(/['’]s(?!\p{L})/giu, "s"));
@@ -143,6 +145,8 @@ function turnedInto(printed: string, title: string, plant: Taxon, epithets: Read
   const own = [plant.accepted_name, ...plant.synonyms].flatMap(latinWords), quoted = [...printed.matchAll(VARIETY)].map((m) => wordList(m[1]));
   // A species word in quotes that isn't this plant's names another one, also when my data doesn't have that one.
   if (quoted.some((q) => q.some((w) => !VARIETY_LATIN.test(w) && !own.some((o) => sameLatin(w, o)) && (epithets.has(w) || (w.length > 5 && LATIN_LOOK.test(w)))))) return true;
+  // "Redbud by 'Snake Plant'" and "'Limelight Hydrangea'": a joining word before the quote, or another genus or kind of plant at its end, makes it a second thing.
+  if (!isGuess && [...printed.matchAll(VARIETY)].some((m) => { const last = wordList(m[1]).at(-1) ?? ""; return JOINED_QUOTE.test(printed.slice(0, m.index)) || (wordList(m[1]).length > 1 && (KIND_OF_PLANT.test(last) || (isGenus(last) && last !== genus))); })) return true;
   // 'Red maple, "Chanticleer"': a name in quotes in a part of its own may be another plant's.
   if (printed.replace(VARIETY, (q) => q.replace(/[^\p{L}'‘’"“”\s]/gu, " ")).split(LIST).some((p) => p.search(VARIETY) >= 0 && !wordList(p.replace(VARIETY, " ")).some((w) => !free(w)))) return true;
   return parts.some((part) => {
@@ -268,11 +272,11 @@ export function titleAgainst(title: string, plant: Taxon, index: NameIndex, list
     if (!printsGenus && besides.some((w) => known.has(single(w)) && (ABOUT.test(w) || KIND_OF_PLANT.test(w)) && !SHOP_WORDS.test(w))) return "could_be_listed";
     if (!isListed && [genus, ...typed, ...wordsOf(title)].some((w) => listedBy.has(single(w)))) return "could_be_listed";
   }
-  if (!guess) return turnedInto(title, apart, plant, epithets, () => false, () => true) ? "words_left_over" : null;
+  if (!guess) return turnedInto(title, apart, plant, epithets, false, (w) => index.species.has(w), () => false, () => true) ? "words_left_over" : null;
   // On a line with commas, "and" or a second sentence, a word that is left over may be a plant of its own: "Red Maple and Chanticleer".
   const joined = JOINS.test(apart) || /[.!?:]\s+\p{L}/u.test(apart);
   // "Pampas" beside an unlisted plant may be a listed one's name cut short.
   const isOther = (w: string): boolean => otherNaming(w) || (!listed.has(plant.usda_symbol) && listedWords.has(single(w))) || joined || SIZE_WORD.test(w) || /leaf$/.test(w) || (!everyday(w) && !isOwn(w) && (epithets.has(w) || (w.length > 5 && LATIN_LOOK.test(w))))
     || (!known.has(single(w)) && [...listedBy.keys()].some((n) => oneSlip(single(w), n) || soundsLike(w, n)));
-  return turnedInto(title, apart, plant, epithets, ownNaming, isOther) ? "words_left_over" : null;
+  return turnedInto(title, apart, plant, epithets, true, (w) => index.species.has(w), ownNaming, isOther) ? "words_left_over" : null;
 }

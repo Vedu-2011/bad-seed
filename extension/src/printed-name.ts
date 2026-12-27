@@ -137,7 +137,7 @@ export function unseen(at: PageNode): boolean {
 }
 
 /** `broken`: a link or a picture of another product stands before it or in it. `level`: the size of the heading the line is in, or 0. `at`: where its last words stand. `apart`: it is in a box that may be about another product. `guess`: only a class, a heading or a line of text says it is about something else, so a labelled name in it can still make the answer "Can't tell". */
-interface Line { text: string; other: boolean; guess: boolean; named: boolean; linked: boolean; level: number; at: PageNode | null; apart: boolean; before: boolean; broken: boolean }
+interface Line { text: string; other: boolean; guess: boolean; named: boolean; linked: boolean; level: number; at: PageNode | null; apart: boolean; before: boolean; broken: boolean; full?: string }
 
 const MAX_HEADINGS = 20, MAX_HEADING = 2000;
 /** What an element says, without the parts a shopper can't see, and with a space where a line breaks. */
@@ -237,7 +237,7 @@ function linesAfterTitle(root: PageNode, heading: PageNode | null, index: NameIn
     if (text && !started) { if (BARE_LABEL.test(text) || LABEL.test(text) || LABEL_NO_COLON.test(text) || BARE_LABEL.test(lines.at(-1)?.text ?? "") || (!line.linked && LOOSE_LABEL.test(text) && LATIN_IN.test(text)) || (!line.linked && text.length <= MAX_VALUE && (namedPlant(unbracket(text), index) || (text.length < SHORT_LINE && latinAnywhere(text, index).length)))) lines.push({ ...line, text: text.slice(0, MAX_LINE), before: true }); }
     else if (text) {
       if (OTHER_LINE.test(text) && text.length < SHORT_LINE && !otherLevel) otherLevel = 2;
-      lines.push({ ...line, text: text.slice(0, MAX_LINE), other: line.other || otherLevel > 0, broken });
+      lines.push({ ...line, text: text.slice(0, MAX_LINE), other: line.other || otherLevel > 0, broken, full: text.length > MAX_LINE ? text : undefined });
       // "Botanical Name:" further on in a long text.
       const later = text.length > MAX_LINE ? text.search(LONG_LABEL) : -1;
       if (later > 0) lines.push({ ...line, text: text.slice(later, later + MAX_LINE), other: line.other || otherLevel > 0, apart: true });
@@ -348,7 +348,14 @@ export function printedNames(root: PageNode, index: NameIndex, alsoNamed: string
   if (!title) for (const l of lines) l.apart = true; // no title of the top size, so what is printed can only make the answer "Can't tell"
   // "Celastrus" and "orbiculatus" on two lines are one name.
   for (const [i, l] of lines.entries()) { const next = lines[i + 1]?.text ?? "", genus = /(?:^|[:\s])([A-Z][a-z-]+)$/.exec(l.text)?.[1]; if (genus && l.text.length < SHORT_LINE && /^[a-z-]{3,}\b/.test(next) && index.species.has(genus.toLowerCase()) && startsWith(`${genus} ${next}`, index)) { l.text = `${l.text} ${next}`; lines.splice(i + 1, 1); } }
-  for (const { text, other, linked, before } of lines) if (!other && !linked && !before) { said.push(text); alsoNamed.push(...calledOnLine(text, index)); }
+  for (const [i, { text, other, linked, before, full }] of lines.entries()) {
+    if (!other && !linked && !before) { said.push(full ?? text); alsoNamed.push(...calledOnLine(text, index)); }
+    // "Is this a real plant?" "No, it is artificial." counts wherever the page puts its questions.
+    else if (other && ASKS_REAL.test(text)) { const answer = lines[i + 1]?.text ?? ""; if (/^\s*no\b/i.test(answer) || /\b(?:artificial|fake|faux|plastic|silk)\b/i.test(answer.replace(/\bnot (?:an? )?\w+/gi, " "))) said.push("Not a real plant"); }
+    else if (other && SAYS_FAKE.test(text)) said.push("Not a real plant"); // also under "Popular for a reason"
+    // "Which maple do I get?" "Norway Maple"
+    else if (other && ASKS_WHICH.test(text)) said.push(lines[i + 1]?.text ?? "");
+  }
   const told: Set<string>[] = []; // the plants each line of the product's own part names
   let carts = 0, price = -1;
   // The product's own part starts at the title. It stops at a heading, a link or a plant's name, because another product may start there,
@@ -515,6 +522,9 @@ function latinAnywhere(text: string, index: NameIndex): { name: string; from: nu
 const LATIN_ALL = /[A-Z][a-z-]+ (?:[x×] ?)?[a-z-]{3,}(?: (?:var|subsp|ssp)\.? [a-z-]+)?/g, LATIN_IN = new RegExp(LATIN_ALL.source), NAMING = /botanic|scientific|latin|binomial|taxonomic|species|\b(?:bot|sci)\.? name/i;
 const FACT_ENDS = /[,;|•·*▪●◦]|\s[-–—/]\s|\.\s/;
 /** A label anywhere in a long text. */
+const ASKS_REAL = /^\s*(?:is|are) (?:this|it|these|they)\b.*\b(?:real|live|living|alive)\b.*\?\s*$/i;
+const SAYS_FAKE = /^\s*(?:this|these|it) (?:is|are) (?:an? )?(?:artificial|fake|faux|plastic|silk)\b/i;
+const ASKS_WHICH = /^\s*(?:which|what)\b.*\b(?:do|will|would|does) (?:i|we|you|it) (?:get|receive|ship|send|sell|come)\b.*\?\s*$/i;
 const LONG_LABEL = /(?<!\p{L})(?:botanical|botanic|scientific|latin) names?\s*(?::|[-–—]\s)/iu;
 /** "Fatsia japonica": the shape of a Latin name, also when my data has no such genus. Only used where a shop marks a botanical name, or right under the title, and only to say "Can't tell". */
 const strangeLatin = (text: string, marked: boolean, index: NameIndex): string | null => {
@@ -676,6 +686,19 @@ export function productTitles(page: ShopSignals, index: NameIndex): string[] {
   const heading = keysOf(page.h1 ?? ""), tidy = (parts: string[]) => parts.map((t) => squash(t).slice(0, MAX_LINE)).filter((t) => t && !isShopName(t)), shares = (p: string) => keysOf(p).some((w) => heading.includes(w));
   const about = (parts: string[]) => { const mine = tidy(parts); return mine.some(shares) ? mine.filter(shares) : mine.slice(0, 1); };
   return [...tidy([dataName(page, index)]), ...about((page.ogTitle ?? "").split(SHARE_SPLIT)), ...tidy(page.others ?? []).filter((p) => shares(p) || GOODS.test(p) || OTHER_THING.test(p))];
+}
+/** What the page's data says its product is: "Category: Wallpaper". */
+export function dataKinds(jsonLd: string[]): string[] {
+  const found: string[] = [];
+  const look = (v: unknown, depth: number): void => {
+    if (depth > 6 || found.length > 20 || typeof v !== "object" || v === null) return;
+    if (Array.isArray(v)) { for (const one of v) look(one, depth + 1); return; }
+    const o = v as Record<string, unknown>;
+    if (/product/i.test(String(o["@type"]))) for (const kind of [o.category, o.material].flat()) if (typeof kind === "string") found.push(`Category: ${squash(kind.slice(0, MAX_LINE))}`);
+    for (const key of ["@graph", "mainEntity"]) look(o[key], depth + 1);
+  };
+  for (const text of jsonLd) try { look(JSON.parse(text), 0); } catch { /* broken data is never read */ }
+  return found;
 }
 /** What the share title and the page's data say that my own reader can't use: a Latin name my data doesn't have, or a thing ("Red Maple Cutting Board"). An empty entry agrees with no plant. */
 function titleDoubts(page: ShopSignals, index: NameIndex): string[][] {

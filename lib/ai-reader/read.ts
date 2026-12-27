@@ -6,7 +6,7 @@ import { askTitle, type Ask } from "./call";
 import { decide } from "./decide";
 import type { Listed } from "./name-words";
 import { readMark } from "./secret";
-import { countVisitor, holdSpend, KEEP_ANSWERS, settleSpend, type Store } from "./limits";
+import { countVisitor, dayOf, holdSpend, KEEP_ANSWERS, settleSpend, type Store } from "./limits";
 
 /** `mark` shows the result page that this answer came from here. */
 export interface ReadPlant { symbol: string; name: string; common: string; mark: string }
@@ -30,7 +30,9 @@ export async function readTitles(titles: string[], t: Tools): Promise<Answer> {
   const at = t.now();
   const counted = await countVisitor(t.store, t.address, titles.length, at, t.newSalt, t.secret);
   if (counted.stop) return allOff(titles.length, counted.stop);
-  const { payer } = counted, money = { hold: (m: number) => holdSpend(t.store, m, at, payer), settle: (h: number, u: number) => settleSpend(t.store, h, u, at, payer) };
+  const { payer } = counted,
+    // A visit that began before midnight (UTC) is counted under that day, so after midnight it can't buy anything on that day's money.
+    money = { hold: async (m: number) => (dayOf(t.now()) === dayOf(at) ? holdSpend(t.store, m, at, payer) : "store" as const), settle: (h: number, u: number) => settleSpend(t.store, h, u, at, payer) };
   const one = async (title: string): Promise<{ read: TitleRead; off: Off | null }> => {
     const key = answerKey(title);
     const usable = (reply: unknown): boolean => decide(reply, title, t.index, t.listed).why !== "bad_reply";

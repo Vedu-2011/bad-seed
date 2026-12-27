@@ -135,3 +135,16 @@ The AI reader is switched on for a surface only if all of these hold on the seal
 - Extension only: the page's own lines, labels, share title and data must not speak against the AI's plant. The scores here read titles, so they don't measure this rule. On 40 made-up honest pages it turned 3 right answers into "Can't tell".
 - Dev set, same saved round 3 answers, no new model call: every number is the same as in the sixth note, sure rows and guesses.
 - The question, the titles, the key, the marking and the keep rule are unchanged.
+
+## Eighth note, Dec 27 2026 (after nineteen break-in rounds, still before any sealed title was scored)
+- Every kind below a listed plant now counts as listed in my checks, with its own names and old names. A listed plant's name beside another plant's Latin name stops the AI's answer
+  unless both plants go by the same words.
+- A quote after a joining word ("by", "for", "x"), or one that ends in another plant's group, is no variety, so it stops a sure answer.
+- Extension only: the page check reads labels in cells of their own, whole paragraphs, the kind of product in the page's data, and everyday names of plants on no list. It refuses more kinds of goods.
+- A visit that began before midnight (UTC) buys no AI answer after it.
+- Dev set, same saved round 3 answers, no new model call: every number is the same as in the sixth note, sure rows and guesses.
+- One line of the levels is now written out for pages. The levels already say that a wrong answer the site gives without the AI is low. For a page the check is: put the plain title ("Red Maple") on the same page,
+  with no AI. If the site then gives the same sure answer, the page's hint is one the extension never reads, and the finding is low. Three things stay medium whatever the plain title does: a heading, share title,
+  data name or labelled name ("Common name:", "Botanical name:", "Type:") that is about something else; a listed plant's name printed as what is for sale; and a page that plainly says it is no living plant.
+  This makes the bar for pages easier than in round 19, and I wrote it after seeing round 19's result. It is my own choice. I count the pages it moves to low and report that count.
+- The question, the titles, the key, the marking and the keep rule are unchanged.

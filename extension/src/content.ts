@@ -5,7 +5,7 @@
  * (on my own demo shop, the button in the card).
  */
 import type { PageNode, PageRead } from "../../lib/pagename";
-import { headings, printedNames, productTitles, readShopPage, textOf, type Clash, type Headings, type ShopRead } from "./printed-name";
+import { dataKinds, headings, printedNames, productTitles, readShopPage, textOf, type Clash, type Headings, type ShopRead } from "./printed-name";
 import { verdictFor, rowsFor } from "../../lib/verdict";
 import { RUNG_ICON, dateWords, entryWords, isSeedOnly, missingFor, missingWords, shownLimits, toneOf } from "../../lib/copy";
 import { chipWords } from "../../lib/dates";
@@ -26,6 +26,7 @@ import { AI_BUTTON, AI_NOTICE, isShowPlant, NOT_THAT_PLANT, UNREAD } from "./ai-
 import raw from "../bundle.json";
 
 declare const __BS_AI_URL__: string | undefined; // set by the build; empty when the AI reader is off here
+declare const __BS_EVERYDAY__: string | undefined; // everyday names of plants on no list, one per line; empty when the AI reader is off here
 const AI_HERE = typeof __BS_AI_URL__ === "string" && __BS_AI_URL__ !== "";
 const { bundle, swapsByState } = expandBundle(raw);
 const pageIndex = indexFor(bundle);
@@ -231,10 +232,12 @@ const titleBlock = (title: string): HTMLElement => el("div", title, "margin:4px 
 
 const cardTitle = (listing: string): HTMLElement => { const box = titleBlock(shortened(listing)); box.setAttribute("style", box.getAttribute("style") + SMALL_BOX); return box; };
 
+let everydayKept: ReadonlySet<string> | null = null;
+const everyday = (): ReadonlySet<string> => (everydayKept ??= new Set((typeof __BS_EVERYDAY__ === "string" ? __BS_EVERYDAY__ : "").split("\n").filter(Boolean)));
 /** The AI read only the title. The rest of the page may not speak against its plant. */
 const agrees = (read: ShopRead, listing: string, ai: AiPlant): boolean => {
   const { index } = dataWith(ai, bundle), plant = index.bySymbol.get(ai.symbol);
-  return plant !== undefined && pageAgrees(read, listing, plant, index, ON_LISTS);
+  return plant !== undefined && pageAgrees(read, listing, plant, index, ON_LISTS, everyday());
 };
 
 /** For a title I couldn't read. On a shop's page the button is in the popup, and here I only say so. */
@@ -505,7 +508,7 @@ async function run() {
   const alsoNamed: string[][] = [], said: string[] = [], printed = printedHere(alsoNamed, said), read = readShopPage(s, printed, pageIndex, ON_LISTS, alsoNamed); // the printed botanical name first, then the title
   if (!read) return; // never a blank card
   const listing = [s.h1, s.ogTitle, read.name].map((t) => straight(t ?? "").trim()).find((t) => oneLine(t)) ?? ""; // some shops leave the heading empty
-  show({ ...read, name: straight(read.name), printed: [...printed.map((p) => [p.name]), ...(read.printed ?? [])], said, titles: productTitles(s, pageIndex) }, await savedState(), listing);
+  show({ ...read, name: straight(read.name), printed: [...printed.map((p) => [p.name]), ...(read.printed ?? [])], said: [...said, ...dataKinds(s.jsonLd)], titles: productTitles(s, pageIndex) }, await savedState(), listing);
   if (AI_HERE && IN_SHOP) talkToPopup();
 }
 run();

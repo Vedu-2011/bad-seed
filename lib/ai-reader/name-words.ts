@@ -85,6 +85,18 @@ export function holdsNameOf(words: string, taxon: Taxon, index: NameIndex): bool
 
 /** USDA symbols of the plants that are on a list in any state. */
 export type Listed = ReadonlySet<string>;
+const wideKept = new WeakMap<Listed, ReadonlySet<string>>();
+/** The listed plants and every kind below them. A list that names a species covers its kinds, so a kind's own names and old names count as listed too. */
+function withKinds(index: NameIndex, listed: Listed): ReadonlySet<string> {
+  const old = wideKept.get(listed);
+  if (old) return old;
+  const groups = new Set([...listed].flatMap((s) => index.bySymbol.get(s)?.accepted_name ?? []));
+  const isBelow = (name: string): boolean => { const words = name.split(" "); return words.some((_, i) => i > 1 && groups.has(words.slice(0, i).join(" "))); };
+  // The listed plants come last: where two names have the same letters ("burningbush", "Burning Bush"), the list's own spelling counts.
+  const made = new Set([...[...index.bySymbol.values()].filter((t) => isBelow(t.accepted_name) && !listed.has(t.usda_symbol)).map((t) => t.usda_symbol), ...listed]);
+  wideKept.set(listed, made);
+  return made;
+}
 interface ListedName { words: string[]; taxon: Taxon }
 const listedKept = new WeakMap<Listed, Map<string, ListedName[]>>();
 /** Every name of the plants my lists carry, by its first word. */
@@ -92,7 +104,7 @@ function listedByFirstWord(index: NameIndex, listed: Listed): Map<string, Listed
   const old = listedKept.get(listed);
   if (old) return old;
   const made = new Map<string, ListedName[]>();
-  for (const symbol of listed) {
+  for (const symbol of withKinds(index, listed)) {
     const taxon = index.bySymbol.get(symbol);
     if (!taxon) continue;
     for (const name of [taxon.accepted_name, ...taxon.synonyms, ...taxon.common_names, ...taxon.common_names.map(forwards)]) {
@@ -112,7 +124,7 @@ const gluedKept = new WeakMap<Listed, Map<string, string>>();
 function gluedNames(index: NameIndex, listed: Listed): Map<string, string> {
   const old = gluedKept.get(listed);
   if (old) return old;
-  const names = [...listed].flatMap((s) => { const t = index.bySymbol.get(s); return t ? [t.accepted_name, ...t.synonyms, ...t.common_names, ...t.common_names.map(forwards)] : []; });
+  const names = [...withKinds(index, listed)].flatMap((s) => { const t = index.bySymbol.get(s); return t ? [t.accepted_name, ...t.synonyms, ...t.common_names, ...t.common_names.map(forwards)] : []; });
   const made = new Map(names.filter((n) => wordsOf(n).length > 1 || !ORDINARY.has(wordsOf(n)[0])).map((n) => [lettersOf(n), n] as const).filter(([run]) => run.length >= MIN_GLUED));
   gluedKept.set(listed, made);
   return made;
@@ -141,9 +153,9 @@ const stuckOn = (typed: string, word: string): boolean => typed.startsWith(word)
 const under = (name: string, group: string): boolean => name.startsWith(`${group} `);
 /** True when my own reader takes the text for a listed plant that isn't this one or a kind of it, or can't choose and one of the choices is such a plant. */
 export function readsAsListed(text: string, plant: Taxon, index: NameIndex, listed: Listed): boolean {
-  const { usda_symbol, candidates = [] } = matchName(text, index);
+  const { usda_symbol, candidates = [] } = matchName(text, index), wide = withKinds(index, listed);
   return [usda_symbol, ...candidates].some((s) => {
-    const other = s && s !== plant.usda_symbol && listed.has(s) ? index.bySymbol.get(s) : undefined;
+    const other = s && s !== plant.usda_symbol && wide.has(s) ? index.bySymbol.get(s) : undefined;
     return other !== undefined && !under(other.accepted_name, plant.accepted_name);
   });
 }
@@ -152,7 +164,8 @@ export function readsAsListed(text: string, plant: Taxon, index: NameIndex, list
  * True when the title holds a whole name of a plant on my lists, in any word order, and the AI says it is some other plant. The AI may never talk
  * a warning away, so then the answer stays as it was. That also goes for a name both plants share, because the title doesn't say which one it is;
  * only the current Latin name of the AI's plant settles that. A longer name of the AI's plant around it is fine ("eastern burning bush"), and so
- * is its full Latin name when both plants are in one genus ("Butterfly bush, Buddleja alternifolia").
+ * is its full Latin name when both plants are in one genus and its own names have the same words ("Butterfly bush, Buddleja alternifolia"). "Norway
+ * maple, Acer rubrum" has a word that is only the listed plant's, so there the title names two plants.
  */
 export function namesListedOther(title: string, plant: Taxon, index: NameIndex, listed: Listed): boolean {
   const plain = asLetters(title);
@@ -189,13 +202,16 @@ function holdsListedOther(title: string, plant: Taxon, index: NameIndex, listed:
   const kind = kindWord(plant), species = bareWords(plant.accepted_name).slice(0, 2).join(" ");
   if (kind && !saysKind(kind) && !plant.common_names.some((n) => has(typedWords, bareWords(n)) && bareWords(n).length > 1)
     && [...listed].some((s) => { const t = s === plant.usda_symbol ? undefined : index.bySymbol.get(s); return t !== undefined && kindWord(t) !== undefined && bareWords(t.accepted_name).slice(0, 2).join(" ") === species; })) return true;
+  const everyday = plant.common_names.flatMap(wordsOf), groupWords = nameWords(index).naming.get(genusOf(plant));
+  /** A word that the AI's plant goes by as well: "butterfly" and "bush" in "alternate-leaf butterflybush", or its group's word. */
+  const isShared = (w: string): boolean => groupWords?.has(w) === true || everyday.some((own) => own.includes(w.replace(/i$/, "")));
   const isOther = ({ words, taxon }: ListedName): boolean => {
     if (taxon.usda_symbol === plant.usda_symbol || !holds(words)) return false;
     const itsOwn = (name: string[]) => name.join(" ") === current && current !== bareWords(taxon.accepted_name).join(" ");
     if (itsOwn(words)) return false;
     const kindOfListed = under(plant.accepted_name, taxon.accepted_name);
     if (under(taxon.accepted_name, plant.accepted_name)) return false; // the verdict already says the list names some kinds of it
-    if (latinInTitle && !kindOfListed && genusOf(taxon) === genusOf(plant)) return latinNames(taxon).some((name) => !itsOwn(name) && holds(name));
+    if (latinInTitle && !kindOfListed && genusOf(taxon) === genusOf(plant)) return !words.every(isShared) || latinNames(taxon).some((name) => !itsOwn(name) && holds(name));
     if (!kindOfListed) return true;
     // A kind of a listed plant. The verdict covers it, but some lists leave a kind out, so the title must say which kind it is.
     const kind = bareWords(plant.accepted_name).slice(bareWords(taxon.accepted_name).length);

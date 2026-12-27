@@ -45,7 +45,7 @@ export default function Privacy() {
       <p>The site only puts something on your clipboard when you press a copy button. It never reads your clipboard. There is nowhere to upload a photo or a file.</p>
 
       <h2>The extension</h2>
-      <p>The extension reads the page you have open only when you press “Check this page”. It looks through the page for the plant's name, on your computer, and checks that name against lists that came with the download. {extension ? "It sends nothing by itself. If you press “Let AI read the title”, the title goes to my server and then to Anthropic, as it says above." : "It sends nothing to me or to anyone else."}</p>
+      <p>The extension reads the page you have open only when you press “Check this page”. It looks through the page for the plant's name, on your computer, and checks that name against lists that came with the download. {extension ? "It sends nothing by itself. If you press “Let AI read the title”, the title goes to my server and, if the AI reader is on, to Anthropic, as it says above. A title of more than 300 characters is never sent." : "It sends nothing to me or to anyone else."}</p>
       <p>It saves one thing in Chrome on your computer: the state picked in its menu. It doesn't keep a history of the pages you check. The card sits on top of the shop's page. The shop can tell it is there, and a shop that tried hard could work out what it says, including your state, and could see the keys you press while you type in it.</p>
 
       <h2>Reports to a state office</h2>

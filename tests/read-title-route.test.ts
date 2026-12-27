@@ -89,6 +89,12 @@ describe("a normal question", () => {
     expect((await site({ store: clock, ask: vi.fn<Ask>(async () => { throw new Error("down"); }) }).send({ titles: ["Red maple"] })).body.off).toBe("ai_down");
     expect((await site({ store: clock, newSalt: () => "c".repeat(64) }).send({ titles: ["Red maple"] })).body.reads[0].status).toBe("plant");
   });
+  test("a visit that began before midnight asks no AI after it, because its day's money is closed", async () => {
+    let calls = 0; const ask = vi.fn<Ask>(async () => says(maple)), store = memoryStore(() => AT);
+    const res = await answerRequest(post({ titles: ["Red maple"] }), { on: true, env: { AI_READER_LOCAL: "on" }, log: () => {}, tools: () => ({ ask, store, index, listed: new Set<string>(), now: () => Date.parse(calls++ ? "2026-12-26T00:00:01Z" : "2026-12-25T23:59:59Z"), wait: async () => {}, newSalt: () => SALT, secret: SECRET }) });
+    expect(((await res.json()) as { reads: { status: string }[] }).reads[0].status).not.toBe("plant");
+    expect(ask).not.toHaveBeenCalled();
+  });
   test("a visitor with no share left doesn't hold a title up for the next one", async () => {
     const inner = memoryStore(() => AT), full: Store = { ...inner, addUpTo: async () => false };
     expect((await site({ store: full }).send({ titles: ["Red maple"] })).body.off).toBeTruthy();
