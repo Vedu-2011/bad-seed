@@ -370,6 +370,45 @@ function latinMeans(title: string, index: NameIndex): Taxon[][] {
 /** The plant's full Latin name, as printed. */
 const printsLatin = (title: string, plant: Taxon, index: NameIndex): boolean => latinMeans(title, index).some((plants) => plants.length === 1 && plants[0].usda_symbol === plant.usda_symbol);
 
+/** Every name in my data by its letters alone, so "Carex-luzulina", "gold en bush" and "snowbell, Japanese" are found too. */
+const lettersOf = (name: string): string => { const w = plainLetters(name.replace(/['’]s(?!\p{L})/giu, "s")).replace(/[×✕]/g, " x ").split(/[^\p{L}]+/u).filter(Boolean); return [...w.slice(0, -1), single(w.at(-1) ?? "")].join(""); };
+const spelled = new WeakMap<NameIndex, Map<string, Set<Taxon>>>();
+function byLetters(index: NameIndex): Map<string, Set<Taxon>> {
+  let all = spelled.get(index);
+  if (all) return all;
+  spelled.set(index, (all = new Map()));
+  const add = (name: string, t: Taxon) => { const key = lettersOf(name); if (key) all.set(key, (all.get(key) ?? new Set()).add(t)); };
+  for (const [key, hits] of index.byKey) for (const h of hits) {
+    add(key, h.taxon);
+    const w = key.split(" ");
+    if (w.length > 1 && h.kind === "common") add(`${w.at(-1)} ${w.slice(0, -1).join(" ")}`, h.taxon);
+  }
+  return all;
+}
+const MAX_NAME_WORDS = 6;
+/**
+ * Does the title print a whole name that only other plants have? "Japanese snowbell" is no slip of the pen for "Japanese snowball", and it is another plant beside a
+ * Latin name too. A name inside the plant's own longer name ("northern sedge" in "low northern sedge") says nothing, and neither does a plain word or a group's word.
+ */
+function printsOther(title: string, plant: Taxon, index: NameIndex): boolean {
+  const all = byLetters(index), { genera } = nameWords(index), words = plainLetters(title.replace(/['’]s(?!\p{L})/giu, "s")).replace(/[×✕]/g, " x ").split(/[^\p{L}]+/u).filter(Boolean);
+  const isKin = (t: Taxon) => t.usda_symbol === plant.usda_symbol || t.accepted_name.startsWith(`${plant.accepted_name} `) || plant.accepted_name.startsWith(`${t.accepted_name} `);
+  const own = new Set([plant.accepted_name, ...plant.synonyms, ...plant.common_names].flatMap(wordsOf)), its: [number, number][] = [], others: [number, number][] = [];
+  for (let from = 0; from < words.length; from++) for (let n = 1; n <= MAX_NAME_WORDS && from + n <= words.length; n++) {
+    const hits = all.get(lettersOf(words.slice(from, from + n).join(" ")));
+    if (!hits) continue;
+    if ([...hits].some(isKin)) its.push([from, from + n]);
+    else if (n > 1 || (!ORDINARY.has(single(words[from])) && !own.has(single(words[from])) && !NO_NAME.test(words[from]) && !SHOP_WORDS.test(words[from]) && !SIZE_WORD.test(words[from]) && !(genera.get(single(words[from]))?.has(plant.accepted_name.split(" ")[0].toLowerCase()) ?? false))) others.push([from, from + n]);
+  }
+  return others.some(([a, b]) => !its.some(([c, d]) => c <= a && b <= d));
+}
+
+/** "Snowbell" is a word for other plants than the snowballs, so it is no slip of the pen for "snowball". */
+function namesOtherGroup(word: string, plant: Taxon, index: NameIndex): boolean {
+  const groups = nameWords(index).genera.get(single(word));
+  return groups !== undefined && ![plant.accepted_name, ...plant.synonyms].some((n) => groups.has(n.split(" ")[0].toLowerCase()));
+}
+
 /** What stops a sure answer: something in the title speaks against the plant, or the title isn't a plain listing of it. */
 export const againstAnswer = (title: string, plant: Taxon, index: NameIndex, listed: Listed): Against | null =>
-  titleAgainst(title, plant, index, listed) ?? (isPlainListing(title, plant, PLANT_PICTURE, printsLatin(title, plant, index)) ? null : "not_a_plain_listing");
+  titleAgainst(title, plant, index, listed) ?? (printsOther(title, plant, index) ? "other_everyday_name" : isPlainListing(title, plant, PLANT_PICTURE, printsLatin(title, plant, index), (w) => namesOtherGroup(w, plant, index)) ? null : "not_a_plain_listing");

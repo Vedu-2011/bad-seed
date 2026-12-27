@@ -193,3 +193,11 @@ The AI reader is switched on for a surface only if all of these hold on the seal
 - In the extension the popup says "Checking the page…" after the press, and a page with more than 1,500 lines stays "Can't tell".
 - Dev set, same saved round 3 answers, no new model call: every number is the same as in the tenth note. Of the 43 made-up honest titles, 35 still get a sure answer.
 - The question, the titles, the key, the marking and the keep rule are unchanged.
+
+## Fourteenth note, Dec 27 2026 (same day, after break-in round 24, still before any sealed title was scored)
+- One more title rule: a whole name that only other plants have stops a sure answer, also when it is spelled with other spaces or hyphens, and also beside the AI plant's Latin name ("Japanese snowball (Japanese snowbell)", "hop sedge Carex-luzulina").
+  A slip of one letter isn't forgiven when the printed word is another plant group's own word. Names that two plants share apart from a space ("broomsedge", "broom sedge") are left as they were.
+- In the extension the answer for a plant the shopper typed stays on the card after "Check ..." is pressed. A word that goes on in the next tag is read whole, and a page with text deeper than I read stays "Can't tell".
+- The paste page's box says how many lines the AI can try, not how many I couldn't read.
+- Dev set, same saved round 3 answers, no new model call: every number is the same as in the tenth note. Of the 43 made-up honest titles, 35 still get a sure answer.
+- The question, the titles, the key, the marking and the keep rule are unchanged.

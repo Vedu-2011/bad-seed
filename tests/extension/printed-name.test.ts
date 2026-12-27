@@ -525,4 +525,15 @@ describe("a printed name my data doesn't have still stops an AI answer", () => {
   ])("%s doesn't", (_what, body, head) => {
     expect(agrees(said(T, body, head), "Acer rubrum")).toBe(true);
   });
+  // From break-in round 24. A word can go on in the next tag, and text can sit deeper than I read.
+  const near = (body: string) => { const lines: string[] = []; printedNames(bodyOf(docOf(shop(T, body))), index, [], [], lines); return lines; };
+  it.each(["You will receive a Nor<wbr>way maple.", "You will receive a <dfn>N</dfn>orway maple.", "You will receive a <x-cap>N</x-cap>orway maple."])("a line is kept as it shows on the screen: %s", (line) => {
+    expect(near(`<p>${line}</p><p>In stock</p>`)).toEqual(["You will receive a Norway maple."]);
+  });
+  it("two blocks are never one word", () => expect(near("<div>Nor</div><div>way maple</div><p>Red<br>maple</p>")).toEqual([]));
+  it("text deeper than I read makes a line too long for any answer from the AI", () => {
+    const deep = (n: number) => `${"<div>".repeat(n)}You will receive a Norway maple.${"</div>".repeat(n)}`;
+    expect(near(deep(20))).toEqual([]);
+    expect(near(deep(450)).some((l) => l.length > 6_000)).toBe(true);
+  });
 });

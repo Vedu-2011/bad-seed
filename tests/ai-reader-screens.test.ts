@@ -163,6 +163,7 @@ describe("the answer page", () => {
   it("offers AI for the lines it couldn't read, and says where they go before the press", async () => {
     local();
     const page = words(await result(query));
+    expect(page).toContain("AI can try one of your lines"); // not "I couldn't read one": the list can hold more lines I couldn't read
     expect(page).toContain("Let AI read it");
     expect(page).toContain("to my server, and from there it may go on to Anthropic");
   });

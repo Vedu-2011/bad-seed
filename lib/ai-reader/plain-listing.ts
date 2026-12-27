@@ -47,8 +47,8 @@ function fits(line: string, latin: boolean): boolean {
 
 const RANK = /^(?:var|ssp|subsp)$/;
 const QUOTED = /(?<![\p{L}\d])['‘"“]([^'‘’"“”]{2,40})['’"”](?!\p{L})/gu;
-/** `pictures`: the ones that go with any plant for sale. They count as a space between parts. `latin`: the title prints the plant's full Latin name. */
-export function isPlainListing(title: string, plant: Taxon, pictures: RegExp, latin = false): boolean {
+/** `pictures`: the ones that go with any plant for sale. They count as a space between parts. `latin`: the title prints the plant's full Latin name. `isNamed`: a word that stands for other plants, so it is no slip of the pen for this one's. */
+export function isPlainListing(title: string, plant: Taxon, pictures: RegExp, latin = false, isNamed: (word: string) => boolean = () => false): boolean {
   const marked = title.replace(QUOTED, " \u0001 ").replace(pictures, " ; ").replace(/['’]s(?!\p{L})/giu, "s").replace(/(\d\s*)(?:["”″“]|''|’’)/g, "$1 in ").replace(/(\d\s*)['’′]/g, "$1 ft ").replace(/[–—−]/g, "-");
   const text = plainLetters(marked).replace(/[×✕]/g, " x ");
   const leaf = (w: string) => w.replace(/lea[fv]e?[ds]$/, "leaf").replace(/flower(?:ed|s)$/, "flower");
@@ -67,7 +67,7 @@ export function isPlainListing(title: string, plant: Taxon, pictures: RegExp, la
     for (const [j, w] of name.entries()) {
       if (j > 0 && (tokens[at] === "-" || (tokens[at] === "." && RANK.test(name[j - 1])))) at++;
       const t = tokens[at];
-      if (t === undefined || !(sameLatin(t, w) || leaf(t) === leaf(w) || (j === name.length - 1 && single(t) === single(w)))) return 0;
+      if (t === undefined || !((sameLatin(t, w) && !isNamed(t)) || leaf(t) === leaf(w) || (j === name.length - 1 && single(t) === single(w)))) return 0;
       at++;
     }
     return at;

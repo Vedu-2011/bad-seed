@@ -42,17 +42,17 @@ export function AiRead({ ready, lines, guessed, state, list, pasted, read }: Pro
     if (found.size) router.push(`/result?${new URLSearchParams({ state, list, ...(pasted ? { pasted } : {}), read: at }).toString()}`, { scroll: false });
   }
 
-  const title = many ? `${lines.length} of your lines` : "one of your lines";
+  const title = many ? `${lines.length} of your lines` : "one of your lines"; // only the lines it may be asked about: one that is too long, or has a guess already, isn't in it
   if (!ready) return (
     <section className={s.panel} aria-labelledby="ai-read">
-      <h2 id="ai-read">I couldn&apos;t read {title}</h2>
+      <h2 id="ai-read">I couldn&apos;t read all of your list</h2>
       <p>{offWords("off")}</p>
     </section>
   );
   return (
     <section className={s.panel} aria-labelledby="ai-read">
-      <h2 id="ai-read">I couldn&apos;t read {title}</h2>
-      <p>AI can try. If you press the button, {many ? "those lines go" : "that line goes"} to my server, and from there {many ? "they" : "it"} may go on to Anthropic, the company that makes the AI. AI only suggests the plant&apos;s name. My code checks it against the USDA list, and the law lists decide. Send plant names only, nothing about yourself.</p>
+      <h2 id="ai-read">AI can try {title}</h2>
+      <p>I couldn&apos;t read {many ? "them" : "it"}. If you press the button, {many ? "those lines go" : "that line goes"} to my server, and from there {many ? "they" : "it"} may go on to Anthropic, the company that makes the AI. AI only suggests the plant&apos;s name. My code checks it against the USDA list, and the law lists decide. Send plant names only, nothing about yourself.</p>
       <div className={s.btns}>
         <button className={s.btn} type="button" onClick={ask} disabled={busy}>{busy ? "Reading…" : many ? `Let AI read ${lines.length} lines` : "Let AI read it"}</button>
       </div>

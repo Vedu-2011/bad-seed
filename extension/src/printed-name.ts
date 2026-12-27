@@ -35,6 +35,8 @@ const NEXT_LABEL = /\s+(?:[A-Z][\w-]*\s+){0,2}[A-Z][\w-]*\s*:.*$/;
 const NAME_CLASS = /(?:botanical|scientific|latin)(?:[-_ ]?name)?(?:$|[-_ ])/i;
 const PRODUCT_LINK = /\/(?:products?|items?|p|plants?|shop|catalog)\//i;
 const INLINE = new Set("A ABBR B BDI CITE EM FONT I LABEL MARK SMALL SPAN STRONG SUP SUB U".split(" "));
+/** Tags that start a line of their own on the screen. Any other one (a <wbr>, a shop's own tag) can stand in the middle of a word. */
+const BLOCK = new Set("ADDRESS ARTICLE ASIDE BLOCKQUOTE BODY BR BUTTON CAPTION CENTER DD DETAILS DIALOG DIV DL DT FIELDSET FIGCAPTION FIGURE FOOTER FORM H1 H2 H3 H4 H5 H6 HEADER HR IMG INPUT LEGEND LI MAIN MENU NAV OL P PRE SECTION SELECT SUMMARY TABLE TBODY TD TFOOT TH THEAD TR UL".split(" "));
 const SKIP = new Set("SCRIPT STYLE NOSCRIPT TEMPLATE TEXTAREA SELECT IFRAME SVG".split(" "));
 /** Parts of a page that are not about the plant on sale, unless they hold the page's own title. */
 const OTHER_TAGS = new Set("NAV HEADER FOOTER ARTICLE DIALOG BLOCKQUOTE".split(" "));
@@ -97,6 +99,8 @@ const staysOwn = (text: string): boolean => {
 const BETWEEN = /^(?:shipping|delivery|returns?|care|planting|growing|warranty|guarantee|reviews?|questions?|faqs?|size|sizes|options?|availability|pricing|price|quantity)\b[\w\s&,]*$/i;
 const OWN_LINES = 25, SHORT_LINE = 60;
 const MAX_NAMES = 40, MAX_LINES = 20_000, MAX_DEPTH = 400, MAX_LINE = 300, MAX_VALUE = 100, NEAR_TITLE = 3;
+/** Stands for text I don't reach. It is longer than any line an answer from the AI may have, so the page stays "Can't tell". */
+const TOO_DEEP = "x ".repeat(4_000);
 
 const tagOf = (n: PageNode): string => (n.tagName ?? "").toUpperCase();
 const attr = (n: PageNode, name: string): string => n.getAttribute?.(name) ?? "";
@@ -219,7 +223,7 @@ function showsOther(n: PageNode, title: string, index: NameIndex): boolean {
 
 const holds = (n: PageNode, tags: RegExp, depth = 0): boolean => { if (depth < MAX_DEPTH) for (let i = 0; i < n.childNodes.length; i++) if (tags.test(tagOf(n.childNodes[i])) || holds(n.childNodes[i], tags, depth + 1)) return true; return false; };
 /** The page's lines around its title, or all of them when there is no title. `before`: it stands above the title. `other` is true for a line in a part about something else. */
-function linesAfterTitle(root: PageNode, heading: PageNode | null, index: NameIndex): Line[] {
+function linesAfterTitle(root: PageNode, heading: PageNode | null, index: NameIndex, split: string[] = []): Line[] {
   const holdsTitle = new Set<PageNode>();
   const find = (n: PageNode, depth: number): boolean => {
     if (n === heading) { holdsTitle.add(n); return true; }
@@ -232,7 +236,9 @@ function linesAfterTitle(root: PageNode, heading: PageNode | null, index: NameIn
 
   const lines: Line[] = [], titleText = heading ? squash(textOf(heading)) : "", closedPanels = panelsOf(root);
   const blank = (): Line => ({ text: "", other: false, guess: true, named: false, linked: false, level: 0, at: null, apart: false, before: !started, broken: false });
-  let started = !heading, otherLevel = 0, broken = false, line = blank();
+  let started = !heading, otherLevel = 0, broken = false, line = blank(), whole = "", inWord = false;
+  /** A word can go on in the next tag: "Nor<wbr>way maple". `lines` has it in two parts, so the line as it shows on the screen is kept beside it. */
+  const endWhole = () => { if (inWord) split.push(squash(whole)); whole = ""; inWord = false; };
   const end = () => {
     const text = squash(line.text);
     if (text && !started) { if (BARE_LABEL.test(text) || LABEL.test(text) || LABEL_NO_COLON.test(text) || BARE_LABEL.test(lines.at(-1)?.text ?? "") || (!line.linked && LOOSE_LABEL.test(text) && LATIN_IN.test(text)) || (!line.linked && text.length <= MAX_VALUE && (namedPlant(unbracket(text), index) || (text.length < SHORT_LINE && latinAnywhere(text, index).length)))) lines.push({ ...line, text: text.slice(0, MAX_LINE), before: true }); }
@@ -289,20 +295,23 @@ function linesAfterTitle(root: PageNode, heading: PageNode | null, index: NameIn
       const c = n.childNodes[i], tag = tagOf(c);
       if (c.nodeType === 3) {
         const text = c.textContent ?? "";
+        if (started && !other && !linked && otherLevel === 0) { inWord ||= /\p{L}$/u.test(whole) && /^\p{L}/u.test(text); whole += text; }
         for (const [k, piece] of (keepsLines(n, text) ? text.split(/\r?\n/) : [text]).entries()) {
           if (k) end();
           if (piece.trim()) line = { before: !started, text: `${line.text}${/(?:^|\s)[A-Z]$/.test(line.text) && /^[a-z]/.test(piece) ? "" : " "}${piece}`, other: line.other || other, guess: line.guess && !sure, named: line.named || named, linked: line.linked || linked, level: line.level || inHeading, at: n, apart: line.apart || apart, broken: false };
         }
         continue;
       }
+      if (c.nodeType === 1 && depth > MAX_DEPTH && started && !other && !SKIP.has(tag) && /\p{L}/u.test(c.textContent ?? "")) split.push(TOO_DEEP);
       if (c.nodeType !== 1 || SKIP.has(tag) || depth > MAX_DEPTH) continue;
       const title = holdsTitle.has(c);
       const isHidden = !inTab && hidden(c), closed = isHidden && !opens(c) && (TOGGLES.test(words(c)) || closedPanels.has(attr(c, "id")) || (started && LABEL_WORD.test(c.textContent ?? "")));
       const tab = inTab || closed || opens(c);
       if (!title && !tab && isHidden) continue;
       if (c === heading) { end(); started = true; otherLevel = 0; continue; } // the title itself is read elsewhere
-      const inline = INLINE.has(tag) && !ownLine(c);
+      const inline = INLINE.has(tag) && !ownLine(c), isBlock = BLOCK.has(tag) || ownLine(c);
       if (!inline) end();
+      if (isBlock) endWhole();
       if (started && !broken && !title && !other && otherLevel === 0 && !aboutOther(c)) broken = leadsAway(c) || showsOther(c, titleText, index);
       const level = /^H[1-6]$/.test(tag) ? Number(tag[1]) : 0;
       if (level && started) {
@@ -316,10 +325,12 @@ function linesAfterTitle(root: PageNode, heading: PageNode | null, index: NameIn
       const elsewhere = !title && (aboutOther(c) || outside);
       walk(c, other || elsewhere, sure || ((other || elsewhere || otherLevel > 0) && surely(c)), named || NAME_CLASS.test(`${attr(c, "class")} ${attr(c, "itemprop")}`), linked || tag === "A", level || inHeading, tab, apart || closed || links === 1 || (!title && ((tag === "ASIDE" && !tab) || APART_CLASS.test(words(c)))), depth + 1);
       if (!inline) end();
+      if (isBlock) endWhole();
     }
   };
   walk(root, false, false, false, false, 0, false, false, 0);
   end();
+  endWhole();
   return lines;
 }
 
@@ -344,10 +355,10 @@ export interface Printed { name: string; own: boolean }
  * Every botanical name printed for the plant on sale: a "Botanical Name:" line, a part of the page marked as one, or a line of its own right under the title.
  * `alsoNamed` collects what the product's own part calls the plant in other ways: an everyday name on a line of its own, after a label or at the start of the
  * description, or a Latin name my data doesn't have. Each entry holds the plants one name can mean. `said`: every line under the title that isn't a link or
- * another product's part. `near`: lines under a heading like "Goes great with" that may still be about this product. Only an answer from the AI has to agree with these three.
+ * another product's part. `near`: lines under a heading like "Goes great with" that may still be about this product, and lines with a word that goes on in the next tag. Only an answer from the AI has to agree with these three.
  */
 export function printedNames(root: PageNode, index: NameIndex, alsoNamed: string[][] = [], said: string[] = [], near: string[] = []): Printed[] {
-  const { title, start: smaller } = headings(root, index), lines = linesAfterTitle(root, title ?? smaller ?? null, index), found: Printed[] = [], plants = new Set<string>(), above = new Set<string>(); // `above`: printed only over the title
+  const { title, start: smaller } = headings(root, index), split: string[] = [], lines = linesAfterTitle(root, title ?? smaller ?? null, index, split), found: Printed[] = [], plants = new Set<string>(), above = new Set<string>(); // `above`: printed only over the title
   if (!title) for (const l of lines) l.apart = true; // no title of the top size, so what is printed can only make the answer "Can't tell"
   // "Celastrus" and "orbiculatus" on two lines are one name.
   for (const [i, l] of lines.entries()) { const next = lines[i + 1]?.text ?? "", genus = /(?:^|[:\s])([A-Z][a-z-]+)$/.exec(l.text)?.[1]; if (genus && l.text.length < SHORT_LINE && /^[a-z-]{3,}\b/.test(next) && index.species.has(genus.toLowerCase()) && startsWith(`${genus} ${next}`, index)) { l.text = `${l.text} ${next}`; lines.splice(i + 1, 1); } }
@@ -362,6 +373,7 @@ export function printedNames(root: PageNode, index: NameIndex, alsoNamed: string
     // "Which maple do I get?" "Norway Maple"
     else if (other && ASKS_WHICH.test(text)) said.push(lines[i + 1]?.text ?? "");
   }
+  near.push(...split);
   const told: Set<string>[] = []; // the plants each line of the product's own part names
   let carts = 0, price = -1;
   // The product's own part starts at the title. It stops at a heading, a link or a plant's name, because another product may start there,

@@ -27,6 +27,9 @@ const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 /** The last pick on this page and the title it was made for: a new state answers for the same plant, a new title starts empty. */
 let last: { title: string; option: PickOption } | null = null;
 
+/** The shopper picked a plant for this title. Its answer stays on the card, also when AI's plant is checked after it. */
+export const hasPick = (title: string): boolean => last?.title === title;
+
 function answerBox({ option, v }: PickAnswer, { bundle, state }: PickFor, { el, link, SMALL, TONE }: Kit): HTMLElement {
   const box = el("div", "", "margin-top:10px;padding:10px;border-radius:8px;background:#E6DDBC");
   const head = el("div", `You picked: ${option.common ? `${cap(option.common)} (${option.name})` : option.name}`, "font-weight:700;outline:none");

@@ -465,3 +465,14 @@ describe("the page checks what the server checked", () => {
     expect(isGuess(line, items, at, index, listed)).toBe(false);
   });
 });
+
+// From break-in round 24: names one letter apart, and another plant's whole name beside the AI's plant.
+describe("a whole name that only other plants have", () => {
+  test.each([
+    ["Japanese snowball (Japanese snowbell)", "Viburnum plicatum"], ["Japanese snowball (snowbell, Japanese)", "Viburnum plicatum"], ["black gram (black grama)", "Vigna mungo"], ["butterweed: bitterweed 1 gal", "Packera glabella"],
+    ["latherleaf: leatherleaf 1 gal", "Colubrina asiatica"], ["Japanese snowbell 1 gal", "Viburnum plicatum"], ["cabbage tree (Brassica oleracea)", "Brassica oleracea"], ["red barberry (Morella rubra)", "Morella rubra"],
+    ["hop sedge Carex-luzulina", "Carex lupulina"], ["edible thistle (Cirsium-hillii) 1 gal", "Cirsium edule"],
+  ])("%s isn't a sure %s", (title, name) => expect(why(title, name)).not.toBe("read"));
+  test.each([["Japanese snowball - 1 gal", "Viburnum plicatum"], ["butterweed 1 gal", "Packera glabella"], ["Red Maple (Acer rubrum) 3 gal", "Acer rubrum"], ["English Ivy (Hedera-helix) 1 gal", "Hedera helix"]])(
+    "%s is still a sure %s", (title, name) => expect(why(title, name)).toBe("read"));
+});
