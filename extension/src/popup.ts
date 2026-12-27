@@ -1,5 +1,5 @@
 import { pickerStates } from "../../lib/states";
-import { askServer, GUESS_WHY, NO_READ, offWords, plantWords, READ_WHY } from "../../lib/ai-reader/client";
+import { askServer, NO_READ, offWords, plantWords, READ_WHY } from "../../lib/ai-reader/client";
 import { tidyTitle } from "../../lib/ai-reader/ask";
 import type { ReadPlant } from "../../lib/ai-reader/read";
 import { AI_BUTTON, AI_NOTICE, freshButton, isUnread, NOT_THAT_PLANT, SHOW_PLANT } from "./ai-message";
@@ -50,9 +50,9 @@ function offerAi(shopTitle: string): void {
     const answer = await askServer(__BS_AI_URL__, [title]), read = answer?.reads[0];
     if (mine !== turn) return;
     button.disabled = false;
-    if (read?.status !== "plant" && read?.status !== "guess") { status.textContent = answer && !answer.off ? NO_READ : offWords(answer?.off ?? null); return; }
+    if (read?.status !== "plant") { status.textContent = answer && !answer.off ? NO_READ : offWords(answer?.off ?? null); return; }
     // The page's answer stays until the shopper says this is the plant for sale.
-    status.textContent = read.status === "plant" ? `AI reads this title as ${plantWords(read.plant)}. ${READ_WHY}` : `AI's guess: ${plantWords(read.plant)}. ${GUESS_WHY}`;
+    status.textContent = `AI reads this title as ${plantWords(read.plant)}. ${READ_WHY}`;
     const pick = make("button", `Check ${read.plant.name}`) as HTMLButtonElement;
     pick.type = "button";
     freshButton(pick, () => { const here = document.activeElement === pick; pick.remove(); if (here) status.focus(); void put(read.plant); });

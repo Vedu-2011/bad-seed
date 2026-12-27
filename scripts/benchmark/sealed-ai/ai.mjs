@@ -13,7 +13,9 @@ import { PRIVATE } from "./pool.mjs";
 /** Under the job's $15. The worst price of every call is written down before it starts, so running calls count too. */
 const CAP_USD = 12, AT_ONCE = 6, TRIES = 6, TIMEOUT_MS = 120_000;
 const COSTS = "costs.jsonl";
-const PRICES = { "claude-haiku-5-5": [0.1, 0.5], "claude-opus-5-6": [4, 20] }; // dollars for a million tokens in and out, Dec 25 2026
+const PRICES = { "claude-haiku-5-5": [0.1, 0.5], "claude-sonnet-5-6": [2, 10], "claude-opus-5-6": [4, 20] }; // dollars for a million tokens in and out, Dec 25 2026
+/** Written to the cache costs 1.25 times the input price. Read back costs a tenth on Haiku and a twentieth on the other two. */
+const inTokens = (u, model) => u.input_tokens + 1.25 * (u.cache_creation_input_tokens ?? 0) + (model.includes("haiku") ? 0.1 : 0.05) * (u.cache_read_input_tokens ?? 0);
 /** A line cut off by a crash is skipped: its answer is asked for again, and its cost stays at the worst price written before the call. */
 export const readLines = (file) => (fs.existsSync(file) ? fs.readFileSync(file, "utf8").split("\n").flatMap((l) => { try { return l ? [JSON.parse(l)] : []; } catch { return []; } }) : []);
 /** Starts on a line of its own, even after a line that was cut off. */
@@ -30,24 +32,21 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 export async function shipped() {
   const outfile = path.join(REPO, ".cache/sealed-ai-reader.mjs");
   await build({
-    stdin: { contents: 'export { buildIndex, nameCheckFor } from "./lib/match"; export { listItems } from "./lib/clean"; export { isGuess, pasteNames } from "./lib/ai-reader/lines"; export { askParams } from "./lib/ai-reader/ask"; export { decide } from "./lib/ai-reader/decide"; export { usdaPlant } from "./lib/ai-reader/name-words"; export { readReply } from "./lib/ai-reader/call";', resolveDir: REPO, loader: "ts" },
+    stdin: { contents: 'export { buildIndex, nameCheckFor } from "./lib/match"; export { listItems } from "./lib/clean"; export { pasteNames } from "./lib/ai-reader/lines"; export { askParams } from "./lib/ai-reader/ask"; export { decide } from "./lib/ai-reader/decide"; export { usdaPlant } from "./lib/ai-reader/name-words"; export { readReply } from "./lib/ai-reader/call";', resolveDir: REPO, loader: "ts" },
     bundle: true, platform: "node", format: "esm", outfile, logLevel: "error",
   });
   const code = await import(`${outfile}?${Date.now()}`), read = (f) => JSON.parse(fs.readFileSync(path.join(REPO, "public-data/live", f), "utf8"));
   const bundle = read("bundle.json"), listed = new Set(bundle.entries.map((e) => e.usda_symbol));
   const index = code.buildIndex(bundle.taxa, read("names_other.json")), check = code.nameCheckFor(index);
-  return { ...code, index, decide: (reply, title) => code.decide(reply, title, index, listed), pasteNames: (title, taxon) => taxon !== null && code.pasteNames(title, taxon, index, listed, check),
-    pasteGuess: (title, taxon) => code.isGuess(title, code.listItems(title, Number.POSITIVE_INFINITY, check), taxon, index, listed) };
+  return { ...code, index, decide: (reply, title) => code.decide(reply, title, index, listed), pasteNames: (title, taxon) => taxon !== null && code.pasteNames(title, taxon, index, listed, check) };
 }
 
-/** The rule reader first, the AI only where it had no answer. On today's paste box the AI only counts when it fills every part of the line that was left (`pasteNames`).
- *  `guesses`: what comes out if the shopper accepts every guess the page shows. Without it a guess counts as "Can't tell", because that is what the page says. */
-export function behindRules(app, titles, saved, { guesses = false } = {}) {
+/** The rule reader first, the AI only where it had no answer. On today's paste box the AI only counts when it fills every part of the line that was left (`pasteNames`). */
+export function behindRules(app, titles, saved) {
   const read = saved.map((s, i) => app.decide(app.readReply(s.message), titles[i]));
   const fromAi = (i, surface) => {
-    const { taxon, guess } = read[i];
-    if (taxon && (surface !== "paste" || app.pasteNames(titles[i], taxon))) return taxon.accepted_name;
-    return guesses && guess && (surface !== "paste" || app.pasteGuess(titles[i], guess)) ? guess.accepted_name : null;
+    const { taxon } = read[i];
+    return taxon && (surface !== "paste" || app.pasteNames(titles[i], taxon)) ? taxon.accepted_name : null;
   };
   return (rules, surface) => rules.map((a, i) => a ?? fromAi(i, surface));
 }
@@ -82,7 +81,7 @@ async function askRows(rows, params, file, what, dir, makeClient) {
   const sdk = makeClient();
   let stop = null;
   const one = async (row) => {
-    const p = params(row.title), [dear, dearOut] = PRICES[p.model], worst = (p.max_tokens * dearOut + 8_000 * dear) / 1e6;
+    const p = params(row.title), [dear, dearOut] = PRICES[p.model], worst = (p.max_tokens * dearOut + 10_000 * dear) / 1e6;
     for (let n = 1; n <= TRIES; n++) {
       if (spent(dir) + worst > CAP_USD) throw new Error("at the money cap");
       const start = performance.now(), call = randomUUID(), note = { call, what, id: row.id, model: p.model };
@@ -90,7 +89,7 @@ async function askRows(rows, params, file, what, dir, makeClient) {
       try {
         const { content, stop_reason, usage, model } = await sdk.messages.create(p, { timeout: TIMEOUT_MS });
         const seconds = (performance.now() - start) / 1000;
-        save(COST, { ...note, model, usd: (usage.input_tokens * dear + usage.output_tokens * dearOut) / 1e6, in: usage.input_tokens, out: usage.output_tokens, seconds });
+        save(COST, { ...note, model, usd: (inTokens(usage, p.model) * dear + usage.output_tokens * dearOut) / 1e6, in: usage.input_tokens, out: usage.output_tokens, cached: usage.cache_read_input_tokens ?? 0, seconds });
         if (stop_reason === "schema_enforcement_failed") continue;
         return { id: row.id, asked: askedWith(row), message: { content: content.filter((c) => c.type === "text"), stop_reason, usage }, model, seconds };
       } catch (e) {

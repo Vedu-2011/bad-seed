@@ -9,11 +9,11 @@ import s from "./verdict.module.css";
 
 const AT_A_TIME = 10; // the server takes ten titles in one request
 
-/** `ready`: the server has what it needs to ask the AI. `guessed`: lines whose card shows the AI's guess. */
-interface Props { ready: boolean; lines: AiLine[]; guessed: number[]; state: string; list: string; pasted: string; read: string }
+/** `ready`: the server has what it needs to ask the AI. */
+interface Props { ready: boolean; lines: AiLine[]; state: string; list: string; pasted: string; read: string }
 
 /** A button, never automatic: the lines my own reader couldn't read go to the AI only when the person asks. */
-export function AiRead({ ready, lines, guessed, state, list, pasted, read }: Props) {
+export function AiRead({ ready, lines, state, list, pasted, read }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [asked, setAsked] = useState<(Asked & { at: string }) | null>(null), address = useSearchParams().get("read") ?? "";
@@ -21,7 +21,7 @@ export function AiRead({ ready, lines, guessed, state, list, pasted, read }: Pro
   useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
   const many = lines.length > 1;
   // A line that has an answer in the address and is still here: the page's own checks didn't take that answer.
-  const reads = parseReads(read), shown = { open: lines.map((l) => l.line), guessed, dropped: lines.some((l) => reads.has(l.line)), before: guessed.length > 0 || [...reads.keys()].some((l) => !lines.some((o) => o.line === l)) };
+  const reads = parseReads(read), shown = { open: lines.map((l) => l.line), dropped: lines.some((l) => reads.has(l.line)), before: [...reads.keys()].some((l) => !lines.some((o) => o.line === l)) };
 
   async function ask() {
     setBusy(true);
@@ -30,7 +30,7 @@ export function AiRead({ ready, lines, guessed, state, list, pasted, read }: Pro
     let off: Off | null = null, failed = false, answered = 0;
     for (let i = 0; i < lines.length && !failed; i += AT_A_TIME) {
       const part = lines.slice(i, i + AT_A_TIME), answer = await askServer("/api/read-title", part.map((l) => l.title));
-      answer?.reads.forEach((r, j) => { if (r.status !== "not_read") answered++; if (r.status === "plant" || r.status === "guess") found.set(part[j].line, `${r.plant.symbol}-${r.plant.mark}`); });
+      answer?.reads.forEach((r, j) => { if (r.status !== "not_read") answered++; if (r.status === "plant") found.set(part[j].line, `${r.plant.symbol}-${r.plant.mark}`); });
       off = answer?.off ?? off;
       failed = !answer || answer.off !== null;
     }
@@ -42,7 +42,7 @@ export function AiRead({ ready, lines, guessed, state, list, pasted, read }: Pro
     if (found.size) router.push(`/result?${new URLSearchParams({ state, list, ...(pasted ? { pasted } : {}), read: at }).toString()}`, { scroll: false });
   }
 
-  const title = many ? `${lines.length} of your lines` : "one of your lines"; // only the lines it may be asked about: one that is too long, or has a guess already, isn't in it
+  const title = many ? `${lines.length} of your lines` : "one of your lines"; // only the lines it may be asked about: one that is too long isn't in it
   if (!ready) return (
     <section className={s.panel} aria-labelledby="ai-read">
       <h2 id="ai-read">I couldn&apos;t read all of your list</h2>

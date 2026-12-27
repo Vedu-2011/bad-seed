@@ -17,7 +17,7 @@ import type { Verdict } from "../../lib/schema";
 import { swapNoteFor } from "../../lib/swap-notes";
 import { needsName } from "../../lib/pick-rule";
 import { freshCard, hasPick, withPick, pickBox } from "./pick";
-import { askServer, GUESS_WHY, NO_READ, offWords, plantWords, READ_WHY } from "../../lib/ai-reader/client";
+import { askServer, NO_READ, offWords, plantWords, READ_WHY } from "../../lib/ai-reader/client";
 import { oneLine, tidyTitle, tooLong } from "../../lib/ai-reader/ask";
 import { pageAgrees } from "./page-agrees";
 import { quoted, shortAddress, shortened } from "../../lib/ai-reader/quoted";
@@ -258,8 +258,8 @@ function aiPanel(listing: string, onPlant: (plant: AiPlant) => boolean): HTMLEle
     btn.disabled = true;
     status.textContent = "Reading…";
     const answer = await askServer("/api/read-title", [title]), read = answer?.reads[0];
-    if (read?.status === "plant" || read?.status === "guess") {
-      status.textContent = read.status === "plant" ? `AI reads this title as ${plantWords(read.plant)}. ${READ_WHY}` : `AI's guess: ${plantWords(read.plant)}. ${GUESS_WHY}`;
+    if (read?.status === "plant") {
+      status.textContent = `AI reads this title as ${plantWords(read.plant)}. ${READ_WHY}`;
       const pick = el("button", `Check ${read.plant.name}`, BTN) as HTMLButtonElement;
       pick.setAttribute("type", "button");
       freshButton(pick, () => { if (onPlant(read.plant)) return; pick.remove(); status.textContent = NO_READ; });

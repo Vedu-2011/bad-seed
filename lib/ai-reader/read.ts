@@ -10,8 +10,7 @@ import { countVisitor, dayOf, holdSpend, KEEP_ANSWERS, settleSpend, type Stop, t
 
 /** `mark` shows the result page that this answer came from here. */
 export interface ReadPlant { symbol: string; name: string; common: string; mark: string }
-/** "guess": the title has words my code can't explain, so the plant is no answer unless the shopper says it is theirs. */
-export type TitleRead = { status: "plant" | "guess"; plant: ReadPlant } | { status: "cant_tell" } | { status: "not_read" };
+export type TitleRead = { status: "plant"; plant: ReadPlant } | { status: "cant_tell" } | { status: "not_read" };
 export type Off = "off" | "visitor_limit" | "site_limit" | "store" | "ai_down";
 export interface Answer { reads: TitleRead[]; off: Off | null }
 export interface Tools { ask: Ask; store: Store; index: NameIndex; listed: Listed; address: string; now: () => number; wait: (ms: number) => Promise<void>; newSalt: () => string; secret: string }
@@ -83,8 +82,8 @@ export async function readTitles(titles: string[], t: Tools): Promise<Answer> {
       try { await t.store.clear(claim, mine); } catch { /* the claim runs out by itself */ }
     }
     // The saved reply goes through the same checks every time, so a new plant list counts at once.
-    const { taxon, guess } = decide(reply, title, t.index, t.listed), plant = taxon ?? guess;
-    return { read: plant ? { status: taxon ? "plant" : "guess", plant: { symbol: plant.usda_symbol, name: plant.accepted_name, common: plant.common_names[0] ?? "", mark: readMark(t.secret, title, plant.usda_symbol) } } : { status: "cant_tell" }, off: null };
+    const plant = decide(reply, title, t.index, t.listed).taxon;
+    return { read: plant ? { status: "plant", plant: { symbol: plant.usda_symbol, name: plant.accepted_name, common: plant.common_names[0] ?? "", mark: readMark(t.secret, title, plant.usda_symbol) } } : { status: "cant_tell" }, off: null };
   };
   // The same title twice is asked once.
   // One that grows past the limit when it is tidied is not asked at all: the AI would only see the start of it.

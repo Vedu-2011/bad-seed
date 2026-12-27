@@ -1,7 +1,7 @@
 /** The page an AI answer lands on. The AI only read the title, so its plant counts only if nothing else the page says about the product speaks against it. */
 import { oneLine, tooLong, unmarked } from "../../lib/ai-reader/ask";
-import { forwards, holdsNameOf, namesListedOther, ORDINARY, single, wordsOf, type Listed } from "../../lib/ai-reader/name-words";
-import { againstAnswer, GOODS, naming, OTHER_THING, titleAgainst } from "../../lib/ai-reader/title-says";
+import { forwards, namesListedOther, ORDINARY, single, wordsOf, type Listed } from "../../lib/ai-reader/name-words";
+import { GOODS, naming, OTHER_THING, titleAgainst } from "../../lib/ai-reader/title-says";
 import type { NameIndex } from "../../lib/match";
 import type { Taxon } from "../../lib/schema";
 import { namesThis, type ShopRead } from "./printed-name";
@@ -107,15 +107,11 @@ export function pageAgrees({ name, printed = [], said = [], near = [], titles = 
   if (pieces.some((s) => !COMPARES.test(s) && [...s.matchAll(/\(\s*([A-Z][a-z]{2,})\s+([a-z-]{4,})\b/g)].some(([, genus, kind]) => latinWords.has(genus.toLowerCase()) && !latinWords.has(kind)))) return false;
   // "Cornus mas" on a line of its own, under a title about another dogwood.
   if (said.some((line) => { const [, genus, kind] = /^\W*([A-Z][a-z]{2,})\s+([a-z-]{3,})\W*$/.exec(line) ?? []; return !!genus && latinWords.has(genus.toLowerCase()) && !latinWords.has(kind) && !isOwn(kind); })) return false;
-  // A guess has a word nobody can explain in its title already, so there the share title may have one too.
-  const guess = againstAnswer(unmarked(listing), plant, index, listed) !== null;
   return titles.every((t) => {
     const line = unmarked(t.replace(SELLING, " "));
     if (!line || oneLine(t) === oneLine(listing)) return true;
     if (!naming(line).length && !GOODS.test(line) && !THING.test(line) && !OTHER_THING.test(line)) return true; // "3 Gallon", "Live Plants for Sale"
     if (GOODS.test(line) || THING.test(line) || OTHER_THING.test(line) || namesListedOther(line, plant, index, listed) || namesAnother(line, ownNames, others)) return false;
-    const against = titleAgainst(line, plant, index, listed, guess);
-    // "Maple Trees" over a red maple says less than the title, and nothing against it. "Silver Maple" has a word of its own.
-    return against === null || (against === "only_a_group_word" && holdsNameOf(line, plant, index) && isOwn(line));
+    return titleAgainst(line, plant, index, listed) === null;
   });
 }

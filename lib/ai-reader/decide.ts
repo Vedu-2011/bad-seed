@@ -1,10 +1,10 @@
-/** Code checks everything the AI said. A name counts only if the USDA list has it, it means one plant, and the words the AI read it from are in the title and hold a name of that plant. */
+/** Code checks everything the AI said. A name counts only if the USDA list has it, it means one plant, the words the AI read it from are in the title, and nothing printed there speaks against it. */
 import { z } from "zod";
 import type { NameIndex } from "../match";
 import type { Taxon } from "../schema";
 import { MAX_NAMES, tidyTitle, tooLong, unmarked } from "./ask";
-import { holdsNameOf, namesListedOther, usdaPlant, type Listed } from "./name-words";
-import { againstAnswer, titleAgainst, type Against } from "./title-says";
+import { namesListedOther, usdaPlant, type Listed } from "./name-words";
+import { titleAgainst, type Against } from "./title-says";
 
 const Reply = z.strictObject({
   sells: z.enum(["one_plant", "several_plants", "not_a_plant", "unclear"]),
@@ -12,20 +12,10 @@ const Reply = z.strictObject({
   sure: z.boolean(),
 });
 
-export type Why = "read" | "bad_reply" | "title_too_long" | "not_one_plant" | "not_sure" | "words_not_in_title" | "not_in_usda_list" | "more_than_one_plant" | "words_not_its_name" | "names_a_listed_plant" | Against;
-/** `guess`: the AI's plant when only words nobody can explain speak against it. The shopper sees it as a guess, and it is never an answer. */
-export interface Decision { taxon: Taxon | null; why: Why; guess?: Taxon }
+export type Why = "read" | "bad_reply" | "title_too_long" | "not_one_plant" | "not_sure" | "words_not_in_title" | "not_in_usda_list" | "more_than_one_plant" | "names_a_listed_plant" | Against;
+export interface Decision { taxon: Taxon | null; why: Why }
 
 const letters = (s: string): string => ` ${s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
-
-/** The quoted words as they stand in the title, with the title's own commas and dashes between them, so the AI can't join two parts of it into one name. */
-function asInTitle(words: string, title: string): string[] {
-  const plain = title.normalize("NFKD").replace(/[\u0300-\u036f]/g, ""), at = [...plain.matchAll(/[\p{L}\p{N}]+/gu)], want = letters(words).trim().split(" ");
-  return at.flatMap((first, i) => {
-    const last = at[i + want.length - 1];
-    return last && want.every((w, j) => at[i + j][0].toLowerCase() === w) ? [plain.slice(first.index, last.index + last[0].length)] : [];
-  });
-}
 
 export function decide(raw: unknown, title: string, index: NameIndex, listed: Listed): Decision {
   const no = (why: Why): Decision => ({ taxon: null, why });
@@ -40,10 +30,9 @@ export function decide(raw: unknown, title: string, index: NameIndex, listed: Li
   const plants = names.map((n) => usdaPlant(n.scientific_name, index));
   if (plants.some((p) => !p)) return no("not_in_usda_list");
   if (new Set(plants.map((p) => p!.usda_symbol)).size > 1) return no("more_than_one_plant");
-  if (!names.some((n) => asInTitle(n.words, tidyTitle(title)).some((w) => holdsNameOf(unmarked(w), plants[0]!, index)))) return no("words_not_its_name");
+  // A listed plant's name in the title keeps its warning, whatever the AI made of it.
   if (namesListedOther(line, plants[0]!, index, listed)) return no("names_a_listed_plant");
-  const against = againstAnswer(line, plants[0]!, index, listed);
-  // Only a plant some list names is worth a guess. A guess that some plant is on no list could only talk a shopper out of a warning.
-  if (against) return !listed.has(plants[0]!.usda_symbol) || titleAgainst(line, plants[0]!, index, listed, true) ? no(against) : { ...no(against), guess: plants[0]! };
+  const against = titleAgainst(line, plants[0]!, index, listed);
+  if (against) return no(against);
   return { taxon: plants[0], why: "read" };
 }

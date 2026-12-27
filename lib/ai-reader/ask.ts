@@ -1,11 +1,12 @@
 /**
  * What the AI title reader asks. The AI only pulls plant names out of a title. It is never asked if a plant is banned:
  * lib/ai-reader/decide.ts checks every name against the USDA list, and the law lists decide the rest.
- * The sealed test (scripts/benchmark/sealed-ai) scores this exact file, so changing it after the freeze makes that score out of date.
+ * The sealed test (scripts/benchmark/reader-2) scores this exact file, so changing it after the freeze makes that score out of date.
  */
-export const AI_MODEL = "claude-haiku-5-5";
-export const AI_EFFORT = "high" as const;
-export const AI_MAX_TOKENS = 3000;
+export const AI_MODEL = "claude-sonnet-5-6";
+export const AI_EFFORT = "medium" as const;
+/** The longest answer in 230 dev titles was 511 tokens. A longer one is cut off and counts as no answer. */
+export const AI_MAX_TOKENS = 1200;
 export const MAX_TITLE_CHARS = 300;
 export const MAX_NAMES = 4;
 
@@ -61,7 +62,7 @@ export const tooLong = (title: string): boolean => oneLine(title).length > MAX_T
 export const askParams = (title: string) => ({
   model: AI_MODEL,
   max_tokens: AI_MAX_TOKENS,
-  system: SYSTEM,
+  system: [{ type: "text" as const, text: SYSTEM, cache_control: { type: "ephemeral" as const } }], // the same for every title, so it is read from the cache
   output_config: { effort: AI_EFFORT, format: { type: "json_schema" as const, schema: SCHEMA } },
   messages: [{ role: "user" as const, content: `Shop title, as a JSON string:\n${JSON.stringify(tidyTitle(title)).replace(/</g, "\\u003c")}` }],
 });

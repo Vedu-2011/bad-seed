@@ -6,7 +6,7 @@ import { meansOtherBefore } from "../title";
 import { MAX_AI_LINES, type Reads } from "./reads";
 import { oneLine, tidyTitle, tooLong, unmarked } from "./ask";
 import { holdsNameOf, namesListedOther, nameWords, plainLetters, readsAsListed, wordsOf, type Listed } from "./name-words";
-import { LIST_PARTS, naming, OTHER_THING, againstAnswer, titleAgainst } from "./title-says";
+import { LIST_PARTS, naming, OTHER_THING, titleAgainst } from "./title-says";
 
 export { parseReads, writeReads, type Reads } from "./reads";
 
@@ -29,35 +29,23 @@ const hasPlantWord = (text: string, index: NameIndex): boolean => {
 };
 
 /**
- * One line with the plant the AI read for it. The AI only answers for the parts my own reader couldn't read: every part it did read keeps its
- * own answer. A part that doesn't hold a name of the AI's plant keeps its own "Can't tell" too, unless it is only a loose end of the title ("Clethra, Ruby Spice").
- * The address can be typed by anyone, so the line must also hold no whole name of another plant on my lists, and nothing that speaks against the plant. Null means the read doesn't count.
+ * One line with the plant the AI read for it. The AI only answers for the parts my own reader couldn't read: every part it did read keeps its own answer.
+ * A line that is one thing, or that my reader could read nothing of, is what the AI answered about. On any other line a part has to hold a name of the AI's plant,
+ * and a part with some plant's word in it keeps its own "Can't tell". The line must hold no whole name of another plant on my lists, and nothing that speaks
+ * against the plant. Null means the read doesn't count.
  */
-export function splitByRead<I extends ListItem>(line: string, items: I[], plant: Taxon, index: NameIndex, listed: Listed, guess = false): { read: I[]; unread: I[] } | null {
+export function splitByRead<I extends ListItem>(line: string, items: I[], plant: Taxon, index: NameIndex, listed: Listed): { read: I[]; unread: I[] } | null {
   if (tooLong(line) || !plant.accepted_name.includes(" ")) return null; // a genus alone is no plant to check
   // The AI saw the line on one row. If a tab or a wide comma makes it another number of parts than the page shows, its answer may be about a part of its own.
   const parts = (t: string) => t.split(/[,，、;；\t]/).filter((p) => /\p{L}/u.test(p)).length;
   if (/\S\s*\t\s*\S/.test(line) || parts(line.normalize("NFKC")) !== parts(oneLine(line))) return null;
   const shown = unmarked(line), open = items.filter((i) => isUnread(i, index)); // without hidden or trademark marks, as in decide.ts
-  const warns = namesListedOther(shown, plant, index, listed) || open.some((i) => readsAsListed(unmarked(i.text), plant, index, listed));
-  const against = (text: string) => (guess ? titleAgainst(text, plant, index, listed, true) : againstAnswer(text, plant, index, listed));
-  if (warns || against(shown)) return null;
-  // On a line of several parts each one has to name the plant by itself. "Crimson King maple" can't borrow the name from "Red maple" next to it.
-  const itsName = open.filter((i) => holdsNameOf(unmarked(i.text), plant, index) && (items.length === 1 || against(unmarked(i.text)) === null));
-  if (!itsName.length) return null;
-  if (open.some((i) => !itsName.includes(i) && holdsNameOf(unmarked(i.text), plant, index))) return null; // another kind of the same group on the line
-  const unread = open.length < items.length ? itsName : open.filter((i) => itsName.includes(i) || !hasPlantWord(oneLine(i.text), index));
-  return { read: items.filter((i) => !unread.includes(i)), unread };
-}
-
-/** Is this plant only a guess for the line? Then the line stays "Can't tell", and the shopper may pick the plant. Only a line that is one thing gets a guess, so picking it changes nothing else. */
-export const isGuess = (line: string, items: ListItem[], plant: Taxon, index: NameIndex, listed: Listed): boolean =>
-  items.length === 1 && listed.has(plant.usda_symbol) && splitByRead(line, items, plant, index, listed) === null && splitByRead(line, items, plant, index, listed, true) !== null;
-
-/** The name to check when the shopper picks a guess: with the title's variety when I can read that, like an answer from the AI. */
-export function guessName(plant: Taxon, title: string, index: NameIndex): string {
-  const name = withVariety(plant.accepted_name, oneLine(title), plant, index);
-  return !/[,，、;；\n]/.test(name) && matchName(name, index).usda_symbol === plant.usda_symbol ? name : plant.accepted_name;
+  if (namesListedOther(shown, plant, index, listed) || open.some((i) => readsAsListed(unmarked(i.text), plant, index, listed)) || titleAgainst(shown, plant, index, listed)) return null;
+  const itsName = open.filter((i) => holdsNameOf(unmarked(i.text), plant, index));
+  if (open.length < items.length) return itsName.length ? { read: items.filter((i) => !itsName.includes(i)), unread: itsName } : null;
+  // "Crimson King, Zorbly fern": with the plant's name in one part, a part about some other plant stays open. With its name in none, the AI read the line as a whole.
+  const unread = itsName.length ? open.filter((i) => itsName.includes(i) || !hasPlantWord(oneLine(i.text), index)) : open;
+  return unread.length ? { read: items.filter((i) => !unread.includes(i)), unread } : null;
 }
 
 /** For the sealed test: does the whole pasted title come out as this one plant? */

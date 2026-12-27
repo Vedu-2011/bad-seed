@@ -1,8 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { ListEntry, Verdict } from "@/lib/schema";
-import type { Guess } from "@/lib/check";
-import { GUESS_WHY, plantWords } from "@/lib/ai-reader/client";
 import { HACCP_URL, ISCC_URL, RUNG_ICON, dateWords, entryWords, quoteLead, shownLimits, toneOf } from "@/lib/copy";
 import { hasUsdaPage, rowQuoteUrl, usdaUrl, type ReportDraft as Draft, type SwapPick } from "@/lib/actions";
 import { stateEnd } from "@/lib/states";
@@ -121,11 +119,9 @@ interface VerdictCardProps {
   recheck?: (name: string) => string;
   /** The plant the AI read this line as, when my own reader couldn't. */
   aiName?: string;
-  /** What the AI thinks it is, when I can't take that as the answer. */
-  guess?: Guess;
 }
 
-export function VerdictCard({ v, swaps, draft, missing, recheck, aiName, guess }: VerdictCardProps) {
+export function VerdictCard({ v, swaps, draft, missing, recheck, aiName }: VerdictCardProps) {
   return (
     <article className={s.card}>
       {/* No plant name to use as the heading on a "Can't tell" card, so the typed line is the heading. Looks the same. */}
@@ -138,12 +134,6 @@ export function VerdictCard({ v, swaps, draft, missing, recheck, aiName, guess }
       <p className={s.reason}>{v.reason}</p>
       {v.cultivar_note && <p className={s.small}>{v.cultivar_note}</p>}
       <NoteLinks v={v} />
-      {guess && recheck && (
-        <div className={s.missing}>
-          <p>AI&apos;s guess: <strong>{plantWords(guess)}</strong>. {GUESS_WHY}</p>
-          <p className={s.links}><Link href={recheck(guess.check)}>Check {guess.check}</Link></p>
-        </div>
-      )}
       <TryInstead v={v} recheck={recheck} />
       {needsName(v) && <NamePick key={`${v.state} ${v.input_text}`} state={v.state} />}
       {v.entries.length > 0 && <ul className={s.rows}>{v.entries.map((e, j) => <EntryRow e={e} key={j} />)}</ul>}

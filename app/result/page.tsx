@@ -49,9 +49,8 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
     const next = replace(at, replacement), read = writeReads(movedReads(reads, line, lineCount(next) - lineCount(list)));
     return `/result?${new URLSearchParams({ state: r.state, list: next, ...(pasted ? { pasted: String(pasted) } : {}), ...(read ? { read } : {}) }).toString()}`;
   };
-  const guessed = r.items.filter((i) => i.guess).map((i) => i.line);
   // A line the AI already answered isn't offered again, also when another part of it is still "Can't tell".
-  const askable = ai && !r.invalid ? linesForAi(list, loadIndex(), nameCheck, MAX_LINES).filter((l) => !guessed.includes(l.line) && r.items.some((i) => i.line === l.line && i.v.rung === "CT") && !r.items.some((i) => i.line === l.line && i.ai)) : [];
+  const askable = ai && !r.invalid ? linesForAi(list, loadIndex(), nameCheck, MAX_LINES).filter((l) => r.items.some((i) => i.line === l.line && i.v.rung === "CT") && !r.items.some((i) => i.line === l.line && i.ai)) : [];
   return (
     <>
       <PreloadFonts />
@@ -69,9 +68,9 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
       {pasted === "more" && !r.invalid && <p className={s.missing}>Your list was too long to read in one go, so I only checked the start of it. Check the rest in a second batch.</p>}
       {(r.capped || pasted) && pasted !== "more" && !r.invalid && <p className={s.missing}>You pasted {(pasted ?? r.total).toLocaleString("en-US")} {pasted ? "lines" : "plants"}. I checked the first {r.items.length}{pasted ? " plants" : ""}. Check the rest in a second batch.</p>}
       <FixMyCart cart={r.cart} />
-      {askable.length > 0 && <AiRead key={list} ready={readerReady(process.env)} lines={askable} guessed={guessed} state={r.state} list={list} pasted={pasted ? String(pasted) : ""} read={writeReads(reads)} />}
-      {r.items.map(({ v, swaps, draft, at, line, ai: aiName, guess }, i) => (
-        <VerdictCard key={i} v={v} swaps={swaps} draft={draft} missing={r.missing} recheck={recheckFor(at, line)} aiName={aiName} guess={guess} />
+      {askable.length > 0 && <AiRead key={list} ready={readerReady(process.env)} lines={askable} state={r.state} list={list} pasted={pasted ? String(pasted) : ""} read={writeReads(reads)} />}
+      {r.items.map(({ v, swaps, draft, at, line, ai: aiName }, i) => (
+        <VerdictCard key={i} v={v} swaps={swaps} draft={draft} missing={r.missing} recheck={recheckFor(at, line)} aiName={aiName} />
       ))}
       <p><a className={s.tap} href="/#my-list">Check another list</a> · <Link className={s.tap} href="/method">How I decide</Link></p>
     </>
