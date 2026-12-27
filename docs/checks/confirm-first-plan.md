@@ -56,3 +56,33 @@ On every 7th of them the check also draws the page and the card.
   So the result also shows how many titles were answered at once, asked about, and not recognized.
 - This test can show that nothing is answered before a yes. It can't show whether shoppers say yes to the wrong plant.
 - No change to the reader after the draw, and no second score. The only change allowed is to remove the exception.
+
+---
+
+## The result: both bars are met
+
+Drawn at commit 61178db and scored once, on Dec 27 2026, at commit 251daf8 (`scripts/benchmark/confirm-first/manifest.json` and `result.json`). The exception stays in.
+
+| 200 new titles | Paste box | Extension |
+|---|---|---|
+| Answers shown with no yes and no printed scientific name (bar: 0) | **0** | **0** |
+| Answered at once because the scientific name is printed | 64 | 44 |
+| ... for the wrong plant (bar: at most 1) | **0** | **0** |
+| Asked "Is this the plant?" | 47 | 30 |
+| ... naming the right plant | 47 | 30 |
+| "Can't tell", with plants to pick from or a box to type in | 89 | 126 |
+| **First plant named is right** | **136 of 200** | **100 of 200** |
+| **Right plant in the first three** | **152 of 200** | **108 of 200** |
+| Nothing suggested | 2 of 200 | 8 of 200 |
+
+The drawn pages agree with the code on every count, and after a yes every question led to an answer (50 titles in the paste box and 30 in the extension; 3 of the 50 are titles
+that make more than one card).
+
+**What this does not show**
+
+- **The exception had an easy test.** The answer key is the scientific name the shop prints, and the exception reads the scientific name in the title. It could only be wrong here if a shop's title and text
+  named two plants, or if the app read a printed name wrong. A shop that prints the wrong name would fool both.
+- **About half of the titles (108 of 200) print the scientific name.** On titles with everyday names only, the first suggestion is right less often. In the paste box, 72 of the 136 titles that got no answer at once had the right plant first.
+- **Under "Can't tell" the first plant offered is often wrong:** 61 of 89 in the paste box and 91 of 126 in the extension. The card says so ("Can't tell"), offers up to three, and gives no answer until one is picked.
+- 0 wrong of 64 still leaves room for up to about 6 in 100 (95% range 0 to 5.7%), and 0 of 44 for up to about 8 in 100.
+- Nobody has measured how often a shopper says yes to the wrong plant.
