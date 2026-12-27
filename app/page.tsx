@@ -56,7 +56,7 @@ export default function Home() {
                   {demo.source && <p className="hm-src">Source: {demo.source.name} · read {demo.source.readOn}</p>}
                 </div>
               </div>
-              <p className="hm-cap">My Chrome extension, after you say yes to the plant, on a <a href={`/demo-shop/${demo.slug}`}>made-up shop page</a>. Drawing: {demo.credit.replace(" (public domain)", "")}.</p>
+              <p className="hm-cap">My Chrome extension on a <a href={`/demo-shop/${demo.slug}`}>made-up shop page</a>. Drawing: {demo.credit.replace(" (public domain)", "")}.</p>
             </div>
           </div>
         </section>
@@ -76,7 +76,8 @@ export default function Home() {
                     <li key={r.name}><div><b>{r.name}</b><small>{r.why}</small></div><span className={`hm-v is-${r.tone}`}>{r.says}</span></li>
                   ))}
                 </ul>
-                <p className="hm-full"><a href={resultHref(SAMPLE_GARDEN)}>See the full answers <Arrow /></a></p>
+                <p className="hm-said">For this sample, I already said yes to each plant.</p>
+                <p className="hm-full"><a href={resultHref(SAMPLE_GARDEN)}>Check these four yourself <Arrow /></a></p>
               </div>
               <div id="my-list"><CheckForm stats={h.stats} defaultState={h.state} isSample={h.isSample} /></div>
             </div>

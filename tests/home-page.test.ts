@@ -6,6 +6,10 @@ import { describe, expect, it } from "vitest";
 import Home from "@/app/page";
 import { SAMPLE_GARDEN, homeData, resultHref } from "@/app/home-data";
 import { checkList } from "./matcher-list";
+import { ANSWER, cards, text } from "./shop-page";
+import Result from "@/app/result/page";
+import { checkList as asTyped } from "@/lib/check";
+import { QUESTION, YES, yesFor } from "@/lib/confirm";
 import { effectOf, formatAsOf, readWords, RUNG_LABEL } from "@/lib/copy";
 import { loadBundle, loadStates } from "@/lib/data";
 import { todayISO } from "@/lib/dates";
@@ -54,7 +58,7 @@ describe("home page answers come from the checker", () => {
       expect(words(rows[i])).toContain(anywhere ? "Not on a California list" : "Not on any list I read");
     });
   });
-  it("the full answers open the normal check with the same four plants", () => {
+  it("the link under the rows opens the normal check with the same four plants", () => {
     expect(page).toContain(`href="${resultHref(SAMPLE_GARDEN).replace(/&/g, "&amp;")}"`);
     expect(new URL(resultHref(SAMPLE_GARDEN), "http://x").searchParams.get("list")).toBe(SAMPLE_GARDEN);
   });
@@ -71,6 +75,46 @@ describe("home page answers come from the checker", () => {
     expect(swaps.map((s) => s.common.toLowerCase())).toContain(h.swap!.name.toLowerCase());
     expect(words(between('<div class="hm-swap"', "</section>"))).toContain(h.swap!.name);
     expect(source).toContain("{swap && (");
+  });
+});
+
+describe("the sample garden asks first", () => {
+  const lines = asTyped(SAMPLE_GARDEN, "CA").items;
+  const open = async (href: string, ok: string[] = []) => {
+    const q = new URL(href, "http://x").searchParams;
+    return renderToStaticMarkup(await Result({ searchParams: Promise.resolve({ state: q.get("state")!, list: q.get("list")!, ok: [...q.getAll("ok"), ...ok] }) }));
+  };
+  const link = between('<p class="hm-full"', "</p>").match(/href="([^"]+)"/)![1].replace(/&amp;/g, "&");
+
+  it("the rows say the yes was mine, and the link promises a check, not answers", () => {
+    const panel = words(between('<div id="sample"', '<div id="my-list"'));
+    expect(panel).toContain("I already said yes to each plant");
+    expect(panel).toContain("Check these four yourself");
+    expect(panel).not.toMatch(/full answers/i);
+    expect(SAMPLE_GARDEN.split("\n")).toHaveLength(4);
+  });
+  it("the link opens four questions, each with a yes button, and no answer", async () => {
+    expect(link).not.toContain("ok=");
+    const html = await open(link);
+    expect(cards(html)).toHaveLength(4);
+    for (const c of cards(html)) {
+      expect(text(c)).toContain(QUESTION);
+      expect(text(c)).toContain(YES);
+      expect(text(c)).not.toMatch(ANSWER);
+    }
+    expect(text(html)).not.toMatch(/Fix my cart|Report this/);
+  });
+  it("saying yes to one plant answers that one only", async () => {
+    const best = lines[0].reading!;
+    if (best.kind !== "ask") throw new Error("the first sample line is not a question");
+    const all = cards(await open(link, [yesFor(lines[0].text, best.best.symbol)]));
+    expect(text(all[0])).toMatch(ANSWER);
+    for (const c of all.slice(1)) expect(text(c)).not.toMatch(ANSWER);
+  });
+  it("four yeses give the same answers as the rows on the home page", () => {
+    const yeses = lines.map((it) => { if (it.reading?.kind !== "ask") throw new Error(`${it.text} is not a question`); return yesFor(it.text, it.reading.best.symbol); });
+    const tone = { BAN: "law", LAW: "law", ADV: "adv", NL: "ok" } as Record<string, string>;
+    expect(asTyped(SAMPLE_GARDEN, "CA", undefined, yeses).items.map((it) => tone[it.v!.rung])).toEqual(h.sample.map((r) => r.tone));
   });
 });
 
