@@ -56,6 +56,8 @@ textarea.field { min-height: 260px; font-family: ui-monospace, Menlo, monospace;
 .tap { display: inline-block; padding: 8px 0; }
 /* On a touch screen links in a list, or side by side in a sentence, get a 44px line each, so two never share the same spot. */
 @media (pointer: coarse) { .swaps li { padding: 9px 0; } .small.office { margin-top: 14px; } .fixes li { padding: 11px 0; } .each { display: block; padding: 11px 0; } .dot { display: none; } }
+/* Room between the Cal-IPC note's last link and the source link under it. */
+@media (pointer: coarse) { .row .calipc { padding-bottom: 10px; } }
 .small { font-size: 15px; opacity: .85; margin: 8px 0 0; }
 @media (min-width: 900px) { .card, .panel { padding: 22px 26px; } }
 /* "Type the plant's name" under a "Can't tell" (NamePick). */
