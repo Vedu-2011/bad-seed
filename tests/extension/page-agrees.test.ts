@@ -23,9 +23,8 @@ describe("a page around a title the AI read", () => {
   test("doesn't when the label stands in a cell of its own", () => expect(agrees({ said: ["Common Name", "Katsura", "Full sun"] })).toBe(false));
   test.each(["Red Maple Hardwood Board", "Red Maple Plank", "Red Maple Guitar", "Red Maple Bonsai Pot", "Wood Cutting Board", "Canvas Wall Art 16x20", "Cercidiphyllum japonicum Tree 3 gal", "Red Maple Cercidiphyllum japonicum", "Norway Maple", "Norway MapleTM Acer Tree"])(
     "doesn't when the share title or the data is: %s", (title) => expect(agrees({ titles: [title] })).toBe(false));
-  test("a guess has a word nobody can explain, and the share title may have it too, but never a listed plant", () => {
-    expect(agrees({ titles: ["Red Maple Zorblet 1 gal"] })).toBe(false);
-    expect(agrees({ titles: ["Red Maple Zorblet 3 gal"] }, "Red Maple Zorblet 1 gal")).toBe(true);
+  test("a share title with a word nobody can explain agrees, but never one with a listed plant", () => {
+    expect(agrees({ titles: ["Red Maple Zorblet 1 gal"] })).toBe(true);
     expect(agrees({ titles: ["Norway Maple Zorblet"] }, "Red Maple Zorblet 1 gal")).toBe(false);
   });
   // From break-in round 19.

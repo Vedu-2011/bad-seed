@@ -41,6 +41,8 @@ export function splitByRead<I extends ListItem>(line: string, items: I[], plant:
   if (/\S\s*\t\s*\S/.test(line) || parts(line.normalize("NFKC")) !== parts(oneLine(line))) return null;
   const shown = unmarked(line), open = items.filter((i) => isUnread(i, index)); // without hidden or trademark marks, as in decide.ts
   if (namesListedOther(shown, plant, index, listed) || open.some((i) => readsAsListed(unmarked(i.text), plant, index, listed)) || titleAgainst(shown, plant, index, listed)) return null;
+  // "Red maple, Crimson King maple": my reader gave the plant to one part, so that part is what the AI answered about.
+  if (items.some((i) => !isUnread(i, index) && matchName(i.text, index).usda_symbol === plant.usda_symbol)) return null;
   const itsName = open.filter((i) => holdsNameOf(unmarked(i.text), plant, index));
   if (open.length < items.length) return itsName.length ? { read: items.filter((i) => !itsName.includes(i)), unread: itsName } : null;
   // "Crimson King, Zorbly fern": with the plant's name in one part, a part about some other plant stays open. With its name in none, the AI read the line as a whole.

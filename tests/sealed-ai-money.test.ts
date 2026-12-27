@@ -9,7 +9,7 @@ import { askAll, behindRules, calls, plainParams, readLines, spent } from "../sc
 let dir = "", asked: string[] = [];
 beforeEach(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), "sealed-ai-")); asked = []; });
 const rows = Array.from({ length: 14 }, (_, i) => ({ id: `t${i}`, title: `Made-up plant ${i}` }));
-const params = plainParams("claude-haiku-5-5"), WORST = (params("x").max_tokens * 0.5 + 8_000 * 0.1) / 1e6;
+const params = plainParams("claude-haiku-5-5"), WORST = (params("x").max_tokens * 0.5 + 10_000 * 0.1) / 1e6;
 type Create = (p: { messages: { content: string }[] }) => Promise<unknown>;
 const reply = { content: [{ type: "text", text: "{}" }], stop_reason: "end_turn", usage: { input_tokens: 1000, output_tokens: 100 }, model: "claude-haiku-5-5" };
 const run = (create: Create = async () => reply, ask = params, some = rows) =>
@@ -49,7 +49,7 @@ describe("paid title runs", () => {
   });
   test("stop before the cap", async () => {
     fs.writeFileSync(file("costs.jsonl"), `${JSON.stringify({ call: "old", usd: 12 - 2.5 * WORST })}\n`);
-    await expect(run(() => new Promise((done) => setTimeout(() => done({ ...reply, usage: { input_tokens: 8000, output_tokens: params("x").max_tokens } }), 5)))).rejects.toThrow("at the money cap");
+    await expect(run(() => new Promise((done) => setTimeout(() => done({ ...reply, usage: { input_tokens: 10_000, output_tokens: params("x").max_tokens } }), 5)))).rejects.toThrow("at the money cap");
     expect(asked).toHaveLength(2);
     expect(spent(dir)).toBeLessThanOrEqual(12);
   });
@@ -60,12 +60,8 @@ describe("paid title runs", () => {
 });
 
 test("the AI only counts where the rules had no answer, and in the paste box only when it fills the whole line", () => {
-  const app = { readReply: (m: string) => m, decide: (reply: string) => (reply.endsWith("?") ? { taxon: null, guess: { accepted_name: reply } } : { taxon: reply ? { accepted_name: reply } : null }), pasteGuess: (title: string) => title !== "split", pasteNames: (title: string, taxon: unknown) => taxon !== null && title !== "split" };
+  const app = { readReply: (m: string) => m, decide: (reply: string) => ({ taxon: reply ? { accepted_name: reply } : null }), pasteNames: (title: string, taxon: unknown) => taxon !== null && title !== "split" };
   const withAi = behindRules(app, ["a", "split", "c", "d"], ["A ai", "B ai", "", "D ai"].map((message) => ({ message })));
   expect(withAi([null, null, null, "D rules"], "paste")).toEqual(["A ai", null, null, "D rules"]);
   expect(withAi([null, null, null, "D rules"], "extension")).toEqual(["A ai", "B ai", null, "D rules"]);
-  const saved = ["A?", "B?", "C ai", "D?"].map((message) => ({ message })), titles = ["a", "split", "c", "d"], rules = [null, null, null, "D rules"];
-  expect(behindRules(app, titles, saved)(rules, "extension")).toEqual([null, null, "C ai", "D rules"]); // a guess is "Can't tell"
-  expect(behindRules(app, titles, saved, { guesses: true })(rules, "paste")).toEqual(["A?", null, "C ai", "D rules"]);
-  expect(behindRules(app, titles, saved, { guesses: true })(rules, "extension")).toEqual(["A?", "B?", "C ai", "D rules"]);
 });

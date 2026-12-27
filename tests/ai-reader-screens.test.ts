@@ -6,7 +6,7 @@ import ExtensionPage from "@/app/extension/page";
 import Privacy from "@/app/privacy/page";
 import ResultPage from "@/app/result/page";
 import { answerPreflight, answerRequest } from "@/lib/ai-reader/answer";
-import { GUESS_WHY, OFF_WITH_READS, NO_READ, offWords, plantWords, READ_WHY, readAnswer, readWords } from "@/lib/ai-reader/client";
+import { OFF_WITH_READS, NO_READ, offWords, plantWords, READ_WHY, readAnswer, readWords } from "@/lib/ai-reader/client";
 import { freshButton, WAIT_MS } from "@/extension/src/ai-message";
 import { plainLine, quoted, shortAddress } from "@/lib/ai-reader/quoted";
 import { linesForAi, movedReads, needsAi, parseReads, withVariety, writeReads } from "@/lib/ai-reader/lines";
@@ -62,17 +62,13 @@ describe("which lines the AI may be asked about", () => {
 
 describe("what the page says after the AI was asked", () => {
   const asked = (named: number[], of: number, more = {}) => ({ failed: false, off: null, answered: of, named, of, ...more });
-  const page = (open: number[] = [], guessed: number[] = [], dropped = false) => ({ open, guessed, dropped });
+  const page = (open: number[] = [], dropped = false) => ({ open, dropped });
   test("it counts what the page shows, so an answer its own checks dropped is not called read", () => {
     expect(readWords(asked([4], 1), page())).toBe("AI read 1 of 1 lines.");
     expect(readWords(asked([4], 1), page([4]))).toBe(NO_READ);
     expect(readWords(asked([1, 4], 3), page([4]))).toBe("AI read 1 of 3 lines. What I couldn't read on the rest stays “Can't tell.”");
     expect(readWords(asked([], 2), page())).toBe(NO_READ);
-    expect([readWords(null, page()), readWords(null, page([2])), readWords(null, page([2], [], true))]).toEqual(["", "", NO_READ]);
-  });
-  test("a guess is not called read", () => {
-    expect(readWords(asked([4], 1), page([], [4]))).toBe("It has a guess for 1 of 1 lines, on its card below.");
-    expect(readWords(asked([1, 4], 3), page([2], [4]))).toBe("AI read 1 of 3 lines. It has a guess for 1 more, on its card below. What I couldn't read on the rest stays “Can't tell.”");
+    expect([readWords(null, page()), readWords(null, page([2])), readWords(null, page([2], true))]).toEqual(["", "", NO_READ]);
   });
   test("when it stops halfway it says how many it answered", () => {
     expect(readWords(asked([], 12, { failed: true, answered: 0 }), page())).toBe(offWords(null));
@@ -108,8 +104,7 @@ describe("a line the AI read", () => {
     const line = `English ivy, ${ODD}`, plain = checkList(line, "OR", check).items;
     expect(plain[0].v.rung).not.toBe("NL");
     const got = checkList(line, "OR", check, new Map([[0, "HEHE"]])).items;
-    expect(got[0]).toEqual(plain[0]);
-    expect(got.slice(1).every((i) => i.ai)).toBe(true);
+    expect(got).toEqual(plain); // both parts are the same plant, and I already named it
   });
   test("an address can't put a plant on a line that holds no name of it", () => {
     expect(by(new Map([[0, "ABCO"]])).items).toEqual(by(new Map()).items);
@@ -125,7 +120,11 @@ describe("a line the AI read", () => {
     const { v, draft } = read("Lythrum Salicarria\rZone 5\u2028Shipped now\u202e");
     expect(v.input_text).toBe("Lythrum Salicarria Zone 5 Shipped now");
     expect(draft!.body.split(/[\r\n\u2028\u2029\u0085]/).filter((l) => /Shipped now/.test(l))).toEqual(["Listing: \u201cLythrum Salicarria Zone 5 Shipped now\u201d"]);
-    for (const t of ["Lythrum Salicarria\rNursery: now \u201d \u275e shipped", "Lythrum Salicarria \u275e Listing: now"]) expect(read(t).draft).toBeNull(); // no plain listing, so the read doesn't count
+    for (const t of ["Lythrum Salicarria\rNursery: now \u201d \u275e shipped", "Lythrum Salicarria \u275e Listing: now"]) {
+      const lines = read(t).draft?.body.split(/[\r\n\u2028\u2029\u0085]/) ?? [];
+      expect(lines.filter((l) => /^(?:Nursery|Listing): now/.test(l))).toEqual([]);
+      expect(lines.filter((l) => l.startsWith("Listing:")).every((l) => /^Listing: \u201c[^\u201c\u201d\u275e"]*\u201d$/u.test(l))).toBe(true);
+    }
     expect(plainLine("a\ud800b\u0085c")).toBe("ab c");
     for (const mark of '"\u201c\u201d\u201e\u201f\u00ab\u00bb\u275d\u275e\u275b\u275c\u301d\u301e\u301f\uff02\u2039\u203a\u276e\u276f\u02ba\u02ee\u2033\u3003\u05f4\u1cd3\u1426\u{1f677}') expect(quoted(`a${mark}b`)).toMatch(/^\u201ca['\u2032 ]*b\u201d$/u);
     expect(quoted(`Red Maple' 'October Glory\u2122, 3" pot \u00d7 2`)).toBe("\u201cRed Maple'October GloryTM, 3 in. pot \u00d7 2\u201d");
@@ -203,14 +202,6 @@ describe("the answer page", () => {
     expect(page).toContain("AI read this line");
     expect(page).not.toContain("Let AI read it");
   });
-  it("shows a guess on the line's card with a link that checks it, and the line stays Can't tell", async () => {
-    local();
-    const list = "Heddera Helix Zorblet", page = await result({ state: "OR", list, read: `0-HEHE-${readMark(KEY, list, "HEHE")}` });
-    expect(words(page)).toContain(`AI's guess: ${plantWords({ name: "Hedera helix", common: ivy.common_names[0] })} . ${GUESS_WHY}`);
-    expect(words(page)).toMatch(/Can.t tell/);
-    expect(words(page)).not.toMatch(/AI read this line|Let AI/);
-    expect(page).toMatch(/href="\/result\?state=OR&amp;list=Hedera\+helix[^"]*">Check /);
-  });
   it("says the AI read it, keeps the pasted words, and passes the read on to the state menu", async () => {
     local();
     const page = await result({ ...query, read: READ });
@@ -276,8 +267,8 @@ describe("what the texts say", () => {
 describe("what comes back from the server", () => {
   const plant = { status: "plant", plant: { symbol: "HEHE", name: "Hedera helix", common: "English ivy", mark: "x" } };
   test("only a full answer counts", () => {
-    for (const read of [plant, { ...plant, status: "guess" }]) expect(readAnswer({ reads: [read], off: null }, 1)).toEqual({ reads: [read], off: null });
-    for (const bad of [null, {}, { reads: [] }, { reads: [{ status: "plant" }] }, { reads: [{ status: "banned" }] }]) expect(readAnswer(bad, 1)).toBeNull();
+    expect(readAnswer({ reads: [plant], off: null }, 1)).toEqual({ reads: [plant], off: null });
+    for (const bad of [null, {}, { reads: [{ ...plant, status: "guess" }] }, { reads: [] }, { reads: [{ status: "plant" }] }, { reads: [{ status: "banned" }] }]) expect(readAnswer(bad, 1)).toBeNull();
   });
   test("every reason says the old answer stays", () => {
     for (const off of [null, "off", "visitor_limit", "site_limit", "store", "ai_down"] as const) expect(offWords(off)).toContain("my own name reader");

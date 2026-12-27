@@ -60,7 +60,7 @@ export const plainAnswer = (message) => {
 
 export function mustBePushed() {
   if (git(["status", "--porcelain", "--", "scripts/benchmark", "lib", "public-data", "extension/src"])) throw new Error("Commit first");
-  if (git(["ls-remote", "origin", "refs/heads/ai-reader-live"]).split("\t")[0] !== git(["rev-parse", "HEAD"])) throw new Error("Push first");
+  if (git(["ls-remote", "origin", "refs/heads/reader-2"]).split("\t")[0] !== git(["rev-parse", "HEAD"])) throw new Error("Push first");
 }
 
 /** One run at a time, so two can't answer the same title or pass the cap together. A killed run leaves the file behind: look that nothing is running, then move it away. */

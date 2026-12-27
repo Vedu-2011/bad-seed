@@ -1,12 +1,12 @@
 /**
  * What the title itself says against the AI's plant. The AI may fill in what a title leaves open, but it may never go against what is printed there:
  * another plant's Latin name, words like "not" and "alternative", or a name a law list prints. Everything here is a real contradiction. Words my code
- * can't explain are no reason to say "Can't tell": on the 200 dev titles that rule threw away 60 right names to stop 1 wrong one (scripts/benchmark/reader-2).
+ * can't explain are no reason to say "Can't tell": on the 200 dev titles those rules threw away 64 right names to stop 1 wrong one (scripts/benchmark/reader-2).
  */
 import { normalizeKey } from "../clean";
 import { type NameIndex } from "../match";
 import type { Taxon } from "../schema";
-import { nameWords, ORDINARY, plainLetters, sameLatin, single, wordsOf, type Listed } from "./name-words";
+import { holdsNameOf, nameWords, ORDINARY, plainLetters, sameLatin, single, wordsOf, type Listed } from "./name-words";
 
 /** Things sold for a plant, or made to look like one. "Vase-shaped" and "ground cover" are about real plants, so "vase" alone counts and "cover" doesn't. */
 export const GOODS = new RegExp(`\\b(?:${`fertilizers? aprons? art artificial assortment bandanas? banners? blankets? bookmarks? books? bouquet bowls? bracelets? brooch(?:es)? calendars? candles? canvas capsules? cards? charcoal chips coasters? collection control cookies? cookie cutters? costumes? crochet curtains? cutters? decals? decor decorations? doormats? dried
@@ -19,6 +19,8 @@ export const OTHER_THING = /\b(?:alternatives?|replac(?:e|es|ing|ements?)|substi
 const OTHER_KIND = /^(?:native|american|sterile|seedless|noninvasive)$/;
 /** What stands between the things in a list. A dash or round brackets can also stand between two names of one plant. */
 export const LIST_PARTS = /[&+,;/|[\]\t•·、・‧∙●▪■◦»«›‹>~*→✦★]|\b(?:and|or|with|plus|vs|versus)\b/gi;
+/** Where a title can go on to a second plant: every mark above, and a dash, a dot or brackets too. */
+const PART = new RegExp(`${LIST_PARTS.source}|[():]|\\s[-–—]\\s|\\.\\s`, "gi");
 /** Sizes and counts: "1 gal", "3 pack". */
 const SIZE_WORD = /^(?:gal|gallons?|qt|quarts?|pint|pot|pots|inch|inches|in|ft|feet|cm|pack|packs|count|ct|plugs?|trees?|shrubs?|bush|bushes|vines?|seeds?|seedlings?|bulbs?|bare|roots?|x)$/;
 /** Words about the plant that is on sale, which make no plant of their own: "shade tree", "2 ft tall". */
@@ -37,7 +39,7 @@ const LIST_PRINTS = /\b(?:thorny acacias?|gum arabic trees?|swamp morning[\s-]?g
 const STRUCK = /\p{L}[\u0334-\u0338\u20d2\u20d3\u20e5\u20e6\u20ea\u20eb]/u; // a line through a letter says the word doesn't count
 const oddLetters = (title: string): boolean => STRUCK.test(title.normalize("NFKD")) || title.normalize("NFKD").split(/[^\p{L}\p{M}]+/u).some((w) => !/^[a-zæœøßłðþ\p{M}]*$/iu.test(w));
 
-export type Against = "mixed_letters" | "about_something_else" | "could_be_listed" | "another_kind" | "other_species_word" | "other_genus";
+export type Against = "mixed_letters" | "about_something_else" | "could_be_listed" | "another_kind" | "other_species_word" | "other_genus" | "second_plant";
 
 const latinWords = (name: string): string[] => plainLetters(name).replace(/[×✕]/g, " ").split(/[^\p{L}-]+/u).filter((w) => w.length > 2);
 const epithetsKept = new WeakMap<NameIndex, Set<string>>();
@@ -66,6 +68,19 @@ function latinMeans(title: string, index: NameIndex): Taxon[][] {
   });
 }
 
+/** A size, a count or a price of its own: "1 gal", "2 x", "$4.99". */
+const OWN_SIZE = /\$\s?\d|\d\s*(?:x\b|-?\s*(?:gal|gallons?|qt|quarts?|pack|packs|count|ct|plugs?|seeds?|bulbs?|inch|in|ft|cm)\b)/i;
+/**
+ * "Chinese chestnut - Crimson Pygmy barberry": a part of its own with another group's word in it and no name of this plant. The other plant may be the banned one.
+ * "Eastern redbud 1 gal, dog strangling vine 1 gal": two parts that each have a name and a size are two things, whatever the second one is.
+ */
+function hasSecondPlant(title: string, plant: Taxon, ownWords: Set<string>, index: NameIndex): boolean {
+  const { genera } = nameWords(index), genus = latinWords(plant.accepted_name)[0], parts = title.split(PART).filter((p) => /\p{L}/u.test(p));
+  const isOther = (w: string) => genera.has(w) && !genera.get(w)!.has(genus) && !ownWords.has(w) && !ORDINARY.has(w);
+  if (parts.filter((p) => OWN_SIZE.test(p) && naming(p).length).length > 1) return true;
+  return parts.length > 1 && parts.some((p) => wordsOf(p).some(isOther) && !holdsNameOf(p, plant, index));
+}
+
 /** The first thing in the title that speaks against this plant, or null. */
 export function titleAgainst(title: string, plant: Taxon, index: NameIndex, listed: Listed): Against | null {
   if (oddLetters(title)) return "mixed_letters";
@@ -91,5 +106,5 @@ export function titleAgainst(title: string, plant: Taxon, index: NameIndex, list
   }
   if (!hasSpecies && typed.some((w) => !everyday(w) && !isOwn(w) && !ownGenera.has(w) && !VARIETY_LATIN.test(w) && inGenus(w))) return "other_species_word";
   if (typed.some((w) => index.species.has(w) && !everyday(w) && !ownGenera.has(w) && !isOwn(w))) return "other_genus";
-  return null;
+  return hasSecondPlant(title, plant, ownWords, index) ? "second_plant" : null;
 }

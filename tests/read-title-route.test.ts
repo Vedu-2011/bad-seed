@@ -226,12 +226,12 @@ describe("limits", () => {
   test("a good call gives back what it didn't use; a failed call keeps all of it counted", async () => {
     const day = `micros:${dayOf(AT)}`, good = memoryStore(() => AT), bad = memoryStore(() => AT);
     await site({ store: good }).send({ titles: ["Red maple"] });
-    expect(Number(await good.get(day))).toBe(1000 * 0.1 + 500 * 0.5);
+    expect(Number(await good.get(day))).toBe(1000 * 2 + 500 * 10);
     const got = await site({ store: bad, ask: vi.fn<Ask>(async () => { throw new Error("timeout"); }) }).send({ titles: ["Red maple"] });
     expect(got.body).toEqual({ reads: [{ status: "not_read" }], off: "ai_down" });
     expect(Number(await bad.get(day))).toBe(worstCost(askParams("Red maple")));
   });
-  test("the most a call can cost covers its longest answer", () => expect(worstCost(askParams("x"))).toBeGreaterThan(AI_MAX_TOKENS * 0.5));
+  test("the most a call can cost covers its longest answer", () => expect(worstCost(askParams("x"))).toBeGreaterThan(AI_MAX_TOKENS * 10));
   test.each([["a store that is down", broken, "store"], ["no store", null, "off"]])("%s means no AI", async (_, store, off) => {
     const { send, ask } = site({ store });
     expect((await send({ titles: ["Red maple"] })).body).toEqual({ reads: [{ status: "not_read" }], off });
