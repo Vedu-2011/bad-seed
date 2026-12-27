@@ -4,7 +4,7 @@ import type { NameIndex } from "../match";
 import type { Taxon } from "../schema";
 import { MAX_NAMES, tidyTitle, tooLong, unmarked } from "./ask";
 import { holdsNameOf, namesListedOther, usdaPlant, type Listed } from "./name-words";
-import { titleAgainst, type Against } from "./title-says";
+import { againstAnswer, titleAgainst, type Against } from "./title-says";
 
 const Reply = z.strictObject({
   sells: z.enum(["one_plant", "several_plants", "not_a_plant", "unclear"]),
@@ -42,7 +42,7 @@ export function decide(raw: unknown, title: string, index: NameIndex, listed: Li
   if (new Set(plants.map((p) => p!.usda_symbol)).size > 1) return no("more_than_one_plant");
   if (!names.some((n) => asInTitle(n.words, tidyTitle(title)).some((w) => holdsNameOf(w, plants[0]!, index)))) return no("words_not_its_name");
   if (namesListedOther(line, plants[0]!, index, listed)) return no("names_a_listed_plant");
-  const against = titleAgainst(line, plants[0]!, index, listed);
+  const against = againstAnswer(line, plants[0]!, index, listed);
   // Only a plant some list names is worth a guess. A guess that some plant is on no list could only talk a shopper out of a warning.
   if (against) return !listed.has(plants[0]!.usda_symbol) || titleAgainst(line, plants[0]!, index, listed, true) ? no(against) : { ...no(against), guess: plants[0]! };
   return { taxon: plants[0], why: "read" };

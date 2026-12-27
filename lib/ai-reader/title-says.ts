@@ -5,6 +5,7 @@
 import { normalizeKey } from "../clean";
 import { type NameIndex } from "../match";
 import type { Taxon } from "../schema";
+import { isPlainListing } from "./plain-listing";
 import { forwards, nameWords, oneSlip, ORDINARY, plainLetters, sameLatin, single, usdaPlant, wordsOf, type Listed } from "./name-words";
 
 /** Things sold for a plant, or made to look like one. "Vase-shaped" and "ground cover" are about real plants, so "vase" alone counts and "cover" doesn't. */
@@ -47,7 +48,7 @@ const SHOP_WORDS = /^(?:live|fresh|organic|potted|plants?|large|small|big|young|
 const VARIETY_LATIN = /^(?:variegat|alb|nan|compact|aure|rose|rubr|superb|grandiflor|gracillim|zebrin|purpure|atropurpure|pendul|glauc|erect|fastigiat|plen|flore|major|minor|maxim|splenden|elegan|magnific|robust|prostrat)(?:a|us|um|is|e|s|i|ior|iu)?$/;
 const LATIN_END = /(?:ensis|ense|oides|folia|folium|folius|ata|atum|atus|osa|osum|osus|ica|icum|icus|ana|anum|anus|ina|inum|inus|ii|ella|ellum|escens|ifera|iferum|ulata|ulatum)$/;
 
-export type Against = "mixed_letters" | "goods" | "about_something_else" | "another_kind" | "other_species_word" | "other_genus" | "other_everyday_name" | "two_plants" | "could_be_listed" | "only_a_group_word" | "words_left_over";
+export type Against = "mixed_letters" | "goods" | "about_something_else" | "another_kind" | "other_species_word" | "other_genus" | "other_everyday_name" | "two_plants" | "could_be_listed" | "only_a_group_word" | "words_left_over" | "not_a_plain_listing";
 
 const latinWords = (name: string): string[] => plainLetters(name).replace(/[×✕]/g, " ").split(/[^\p{L}-]+/u).filter((w) => w.length > 2);
 
@@ -341,3 +342,7 @@ export function titleAgainst(title: string, plant: Taxon, index: NameIndex, list
     || (!known.has(single(w)) && [...listedBy.keys()].some((n) => oneSlip(single(w), n) || soundsLike(w, n)));
   return turnedInto(title, apart, plant, epithets, true, (w) => index.species.has(w), ownNaming, isOther) ? "words_left_over" : null;
 }
+
+/** What stops a sure answer: something in the title speaks against the plant, or the title isn't a plain listing of it. */
+export const againstAnswer = (title: string, plant: Taxon, index: NameIndex, listed: Listed): Against | null =>
+  titleAgainst(title, plant, index, listed) ?? (isPlainListing(title, plant, PLANT_PICTURE) ? null : "not_a_plain_listing");

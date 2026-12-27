@@ -113,9 +113,11 @@ describe("a line the AI read", () => {
     }
   });
   test("a made-up link can't write lines of its own into the report draft or the card", () => {
-    const [{ v, draft }] = checkList("Lythrum Salicarria\rZone 5: full\u2028Nursery: now \u201d \u275e shipped\u202e", "NY", check, new Map([[0, "LYSA2"]])).items;
-    expect(v.input_text).toBe("Lythrum Salicarria Zone 5: full Nursery: now \u201d \u275e shipped");
-    expect(draft!.body.split(/[\r\n\u2028\u2029\u0085]/).filter((l) => /Nursery: now/.test(l))).toEqual(["Listing: \u201cLythrum Salicarria Zone 5: full Nursery: now ' shipped\u201d"]);
+    const read = (t: string) => checkList(t, "NY", check, new Map([[0, "LYSA2"]])).items[0];
+    const { v, draft } = read("Lythrum Salicarria\rZone 5\u2028Shipped now\u202e");
+    expect(v.input_text).toBe("Lythrum Salicarria Zone 5 Shipped now");
+    expect(draft!.body.split(/[\r\n\u2028\u2029\u0085]/).filter((l) => /Shipped now/.test(l))).toEqual(["Listing: \u201cLythrum Salicarria Zone 5 Shipped now\u201d"]);
+    for (const t of ["Lythrum Salicarria\rNursery: now \u201d \u275e shipped", "Lythrum Salicarria \u275e Listing: now"]) expect(read(t).draft).toBeNull(); // no plain listing, so the read doesn't count
     expect(plainLine("a\ud800b\u0085c")).toBe("ab c");
     for (const mark of '"\u201c\u201d\u201e\u201f\u00ab\u00bb\u275d\u275e\u275b\u275c\u301d\u301e\u301f\uff02\u2039\u203a\u276e\u276f\u02ba\u02ee\u2033\u3003\u05f4\u1cd3\u1426\u{1f677}') expect(quoted(`a${mark}b`)).toMatch(/^\u201ca['\u2032 ]*b\u201d$/u);
     expect(quoted(`Red Maple' 'October Glory\u2122, 3" pot \u00d7 2`)).toBe("\u201cRed Maple'October GloryTM, 3 in. pot \u00d7 2\u201d");

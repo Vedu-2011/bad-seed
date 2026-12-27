@@ -1,7 +1,7 @@
 /** The page an AI answer lands on. The AI only read the title, so its plant counts only if nothing else the page says about the product speaks against it. */
 import { oneLine, tooLong, unmarked } from "../../lib/ai-reader/ask";
 import { forwards, holdsNameOf, namesListedOther, ORDINARY, single, wordsOf, type Listed } from "../../lib/ai-reader/name-words";
-import { GOODS, naming, OTHER_THING, titleAgainst } from "../../lib/ai-reader/title-says";
+import { againstAnswer, GOODS, naming, OTHER_THING, titleAgainst } from "../../lib/ai-reader/title-says";
 import type { NameIndex } from "../../lib/match";
 import type { Taxon } from "../../lib/schema";
 import { namesThis, type ShopRead } from "./printed-name";
@@ -108,7 +108,7 @@ export function pageAgrees({ name, printed = [], said = [], near = [], titles = 
   // "Cornus mas" on a line of its own, under a title about another dogwood.
   if (said.some((line) => { const [, genus, kind] = /^\W*([A-Z][a-z]{2,})\s+([a-z-]{3,})\W*$/.exec(line) ?? []; return !!genus && latinWords.has(genus.toLowerCase()) && !latinWords.has(kind) && !isOwn(kind); })) return false;
   // A guess has a word nobody can explain in its title already, so there the share title may have one too.
-  const guess = titleAgainst(unmarked(listing), plant, index, listed) !== null;
+  const guess = againstAnswer(unmarked(listing), plant, index, listed) !== null;
   return titles.every((t) => {
     const line = unmarked(t.replace(SELLING, " "));
     if (!line || oneLine(t) === oneLine(listing)) return true;

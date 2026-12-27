@@ -6,7 +6,7 @@ import { meansOtherBefore } from "../title";
 import { MAX_AI_LINES, type Reads } from "./reads";
 import { oneLine, tidyTitle, tooLong, unmarked } from "./ask";
 import { holdsNameOf, namesListedOther, nameWords, plainLetters, readsAsListed, wordsOf, type Listed } from "./name-words";
-import { LIST_PARTS, naming, OTHER_THING, titleAgainst } from "./title-says";
+import { LIST_PARTS, naming, OTHER_THING, againstAnswer, titleAgainst } from "./title-says";
 
 export { parseReads, writeReads, type Reads } from "./reads";
 
@@ -40,9 +40,10 @@ export function splitByRead<I extends ListItem>(line: string, items: I[], plant:
   if (/\S\s*\t\s*\S/.test(line) || parts(line.normalize("NFKC")) !== parts(oneLine(line))) return null;
   const shown = unmarked(line), open = items.filter((i) => isUnread(i, index)); // without hidden or trademark marks, as in decide.ts
   const warns = namesListedOther(shown, plant, index, listed) || open.some((i) => readsAsListed(unmarked(i.text), plant, index, listed));
-  if (warns || titleAgainst(shown, plant, index, listed, guess)) return null;
+  const against = (text: string) => (guess ? titleAgainst(text, plant, index, listed, true) : againstAnswer(text, plant, index, listed));
+  if (warns || against(shown)) return null;
   // On a line of several parts each one has to name the plant by itself. "Crimson King maple" can't borrow the name from "Red maple" next to it.
-  const itsName = open.filter((i) => holdsNameOf(unmarked(i.text), plant, index) && (items.length === 1 || titleAgainst(unmarked(i.text), plant, index, listed, guess) === null));
+  const itsName = open.filter((i) => holdsNameOf(unmarked(i.text), plant, index) && (items.length === 1 || against(unmarked(i.text)) === null));
   if (!itsName.length) return null;
   if (open.some((i) => !itsName.includes(i) && holdsNameOf(unmarked(i.text), plant, index))) return null; // another kind of the same group on the line
   const unread = open.length < items.length ? itsName : open.filter((i) => itsName.includes(i) || !hasPlantWord(oneLine(i.text), index));

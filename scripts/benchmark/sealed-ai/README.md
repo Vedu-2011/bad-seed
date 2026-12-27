@@ -179,3 +179,10 @@ The AI reader is switched on for a surface only if all of these hold on the seal
 - Extension only: "Check ..." ignores a press in its first 0.7 seconds and a key that is held down. The press reads the page again, and a page that changed is not checked.
 - Dev set, same saved round 3 answers, no new model call: every number is the same as in the tenth note, sure rows and guesses.
 - The question, the titles, the key, the marking and the keep rule are unchanged.
+
+## Twelfth note, Dec 27 2026 (same day, before break-in round 23, still before any sealed title was scored)
+- A sure answer now also needs a plain listing (`lib/ai-reader/plain-listing.ts`): the whole title has to be the plant's own name, a variety in quotes, and phrases from short lists (sizes, counts, prices, "live plant", "full sun", "free shipping"), each whole and in its place.
+  Reason: every round found another way to put harmless words together so that they say something else. A list of bad titles never ends, so this lists the good ones. The older checks stay.
+- What it costs: nothing on the dev set. Of 43 made-up honest titles, 35 got a sure answer before and 35 after.
+- Dev set, same saved round 3 answers, no new model call: every number is the same as in the tenth note, sure rows and guesses.
+- The question, the titles, the key, the marking and the keep rule are unchanged.
