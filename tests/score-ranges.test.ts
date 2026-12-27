@@ -60,18 +60,40 @@ describe("the score file", () => {
 describe("the write-up", () => {
   it.each(Object.entries(devpostTables() as Record<string, string>))("holds the script's %s table word for word", (_, table) => expect(read("docs/story/DEVPOST.md")).toContain(table));
 
+  it("leads with how often it's wrong, then how much it misses, then plain Claude", () => {
+    const box = row("fresh200-box"), claude = row("fresh200-claude"), results = devpost.slice(devpost.indexOf("## Results"));
+    const said = [
+      `**On ${box.n} fresh real shop titles, ${box.wrong} of Bad Seed's ${box.coverage.count} answers was wrong.** That's partly because it answers so few.`,
+      `It said "Can't tell" for the other ${box.cant_tell}, so it misses most real titles.`,
+      `Plain Claude reads far more of the same ${claude.n}, and ${claude.wrong} of its ${claude.coverage.count} answers were wrong.`,
+      `My ${box.coverage.count} answers are too few to say which one is wrong less often.`,
+      "| Reader, same 200 titles |",
+    ].map((line) => results.indexOf(line));
+    expect(said[0]).toBe("## Results ".length);
+    expect(said).toEqual([...said].sort((a, b) => a - b));
+    expect(box.variety).toBe(0); // or the first line would have to say so
+    // "Too few to say": the two wrong rates' 95% ranges overlap.
+    const wrongRange = (r: typeof box) => share(r.wrong, r.coverage.count).range_95 as [number, number];
+    expect(wrongRange(box)[1]).toBeGreaterThan(wrongRange(claude)[0]);
+    expect(wrongRange(claude)[1]).toBeGreaterThan(wrongRange(box)[0]);
+  });
+
   it("shows the weak score beside plain Claude's, with sizes and ranges", () => {
     const rowsShown = read("docs/story/DEVPOST.md").split("\n").filter((l) => l.startsWith("| "));
-    for (const [id, who] of [["fresh200-box", "**Bad Seed's paste box** on 200"], ["fresh200-claude", "**Plain Claude** on the same 200"], ["fresh200-newer-box", "newer paste box on the same 200"], ["real100-box", "paste box on 100 earlier real titles"]]) {
-      const r = row(id), [low, high] = r.right_of_all.whole.range_95, line = rowsShown.find((l) => l.includes(who));
-      expect(line, id).toContain(`| ${r.right} right, ${r.variety ? `${r.variety} wrong variety, ` : ""}${r.wrong} wrong, ${r.cant_tell} "Can't tell" | ${r.right_of_all.whole.pct}% right (${low} to ${high}) |`);
+    for (const [id, who] of [["fresh200-box", "**Bad Seed's paste box**"], ["fresh200-claude", "**Plain Claude**"], ["fresh200-newer-box", "newer paste box"]]) {
+      const r = row(id), line = rowsShown.find((l) => l.includes(who));
+      expect(line, id).toContain(`| ${r.wrong} of ${r.coverage.count}${r.variety ? `, plus ${r.variety} wrong variety` : ""} | ${r.cant_tell} | ${r.right} (${r.right_of_all.whole.pct}%) |`);
     }
+    const range = (id: string) => row(id).right_of_all.whole.range_95.join(" to "), old = row("real100-box");
+    expect(devpost).toContain(`On the ${row("fresh200-box").n} titles, the 95% range for right answers is ${range("fresh200-box")}% for the paste box, ${range("fresh200-claude")}% for plain Claude and ${range("fresh200-newer-box")}% for the newer paste box.`);
+    expect(old.variety).toBe(0);
+    expect(devpost).toContain(`On ${old.n} earlier real titles, where an AI wrote the answer key, the paste box got ${old.right} right, ${old.wrong} wrong and ${old.cant_tell} "Can't tell" (${old.right_of_all.whole.pct}% right, range ${range("real100-box")}%).`);
     for (const [id, who] of [["audit-open", "Shop pages naming a regulated plant"], ["state-MN", "Minnesota's listed plants"], ["state-CA", "Plants on California's own noxious weed list"]]) {
       const { rate } = countRow(id), line = rowsShown.find((l) => l.includes(who));
       expect(line, id).toContain(`| ${rate.count} of ${rate.of} | ${rate.pct.toFixed(1)}% (${rate.range_95[0].toFixed(1)} to ${rate.range_95[1].toFixed(1)}) |`);
     }
     // The first result a reader meets is the weak one.
-    expect(rowsShown[1]).toContain("**Bad Seed's paste box** on 200");
+    expect(rowsShown[1]).toContain("**Bad Seed's paste box**, live on Dec 25");
   });
 
   it("keeps each caveat beside the number that needs it", () => {
@@ -81,13 +103,13 @@ describe("the write-up", () => {
       `at ${countRow("audit-shops").rate.of} shops I picked; ${soldOut.count} of the ${soldOut.of} pages were sold out on Dec 20`,
       `out of ${stats.sellers_checked} sellers I checked (${mn.plants_counted_by_kind["Specially regulated"]} of the ${mn.plants_counted} plants can still be sold, with extra rules)`,
       `all ${countRow("state-CA").rate.count} sold as seed, and I couldn't settle whether the sales rule covers seed`,
-      "an AI wrote the answer key",
-      `The "some" I found for sale are the ${countRow("state-CA").rate.count} in the last row of my results`,
+      `My tagline says shoppers can still buy plants like these. I found ${countRow("state-CA").rate.count} for sale to California, the ones in the last row.`,
       "\"Wrong variety\" means the right plant but the wrong variety, and I don't count it as right",
-      `had already run on ${seen} of the ${row("fresh200-box").n}, so its score isn't a clean one`,
-      `On my ${row("set1-box").n} made-up titles it got ${row("set1-newer-box").wrong} wrong to the site's ${row("set1-box").wrong}, too close to call`,
+      `had already run on ${seen} of the ${row("fresh200-box").n} as a draft, so its score isn't a clean one`,
+      `On my ${row("set1-box").n} made-up titles the newer one got ${row("set1-newer-box").wrong} wrong to the site's ${row("set1-box").wrong}, too close to call`,
       "Code made the answer key from the scientific name each shop prints, and no botanist checked it",
-      "being listed doesn't always mean a plant is banned",
+      "a plant can be on a list and still be legal to sell",
+      "A 95% range shows how far a result could move just from which titles or pages I used.",
       "None of this means a seller broke a law",
       "I haven't measured whether it changes what people buy",
     ]) expect(devpost).toContain(line);
@@ -106,8 +128,8 @@ describe("the write-up", () => {
     expect(devpost).toContain(`which is ${quoted.size} states so far`);
     const california = californiaCount(entries, json("public-data/live/lists.json"), todayISO()), listed = california.headline;
     expect(new Set(entries.filter((e) => e.state === "CA" || e.state === "US").map((e) => `${e.state}|${e.list_name}`)).size).toBe(4);
-    expect(devpost).toContain(`The ${listed} in my tagline counts California plants on four lists`);
-    expect(devpost).toContain(`${california.law} of them are on a law list, but the other ${california.advice} have no line of their own on one`);
+    expect(devpost).toContain(`The ${listed} in my tagline counts plants on four lists for California, one of them federal. Being listed doesn't always mean banned: ${california.law} have their own line on a law list, and the other ${california.advice} are mostly there as advice.`);
+    expect(devpost.indexOf(String(listed))).toBe(devpost.indexOf(`${listed} in my tagline`)); // said where the number first appears
     expect(read("docs/story/DEVPOST-FIELDS.md")).toContain(`**Tagline:** ${listed} plants are listed noxious or invasive in California.`);
   });
 
@@ -207,7 +229,7 @@ describe("/method", () => {
 
   it("says whether the newer version is on the site, on the page and in the write-up", () => {
     expect(page.includes("it isn't on the site or in the extension yet")).toBe(!SCORES.newer_is_live);
-    expect(devpost.includes("It isn't on the site yet.")).toBe(!SCORES.newer_is_live);
+    expect(devpost.includes("newer paste box, not on the site yet |")).toBe(!SCORES.newer_is_live);
   });
 
   it("has the box of limits", () => {

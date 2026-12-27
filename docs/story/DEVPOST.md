@@ -11,6 +11,9 @@ invasive plants online and have them shipped to Minnesota. About 80% of the inva
 could be bought online, including many that are regulated in Minnesota. That 80% is the news story's number, not mine
 ([CBS Minnesota, Apr 24 2025](https://www.cbsnews.com/minnesota/news/dangers-buying-invasive-plants-online)).
 
+The 457 in my tagline counts plants on four lists for California, one of them federal. Being listed doesn't always mean
+banned: 268 have their own line on a law list, and the other 189 are mostly there as advice.
+
 I built Bad Seed because people shouldn't have to know their state's weed law just to buy a plant.
 
 ## What the warning card says
@@ -37,25 +40,23 @@ Developer mode, click "Load unpacked" and pick the folder. On any plant page, cl
 "Check this page".
 
 ## Results
-**How well the app reads plant names**
+**On 200 fresh real shop titles, 1 of Bad Seed's 40 answers was wrong.** That's partly because it answers so few. It said "Can't tell"
+for the other 160, so it misses most real titles.
 
-| Reader | Result | Percent (95% range) |
-|---|---|---|
-| **Bad Seed's paste box** on 200 fresh real shop titles | 39 right, 1 wrong, 160 "Can't tell" | 20% right (15 to 26) |
-| **Plain Claude** on the same 200 | 171 right, 5 wrong variety, 12 wrong, 12 "Can't tell" | 86% right (80 to 90) |
-| Bad Seed's newer paste box on the same 200 | 68 right, 1 wrong variety, 0 wrong, 131 "Can't tell" | 34% right (28 to 41) |
-| Bad Seed's paste box on 100 earlier real titles (an AI wrote the answer key) | 15 right, 1 wrong, 84 "Can't tell" | 15% right (9 to 23) |
+Plain Claude reads far more of the same 200, and 12 of its 188 answers were wrong. My 40 answers are too few to say which one is wrong less often.
 
-The first result is bad. The app misses most real shop titles. On these it's rarely wrong, partly because it answers so few. Plain
-Claude reads them much better. The newer paste box reads more. On my 100 made-up titles it got 17 wrong to the site's 14, too close to
-call. It isn't on the site yet. An earlier draft of it had already run on 119 of the 200, so its score isn't a clean one.
+| Reader, same 200 titles | Wrong when it answers | "Can't tell" | Right, out of 200 |
+|---|---|---|---|
+| **Bad Seed's paste box**, live on Dec 25 | 1 of 40 | 160 | 39 (20%) |
+| **Plain Claude** | 12 of 188, plus 5 wrong variety | 12 | 171 (86%) |
+| Bad Seed's newer paste box, not on the site yet | 0 of 69, plus 1 wrong variety | 131 | 68 (34%) |
+
+"Wrong variety" means the right plant but the wrong variety, and I don't count it as right. The newer paste box had already run on 119
+of the 200 as a draft, so its score isn't a clean one.
 
 The reader has no AI on purpose: a check costs no AI fee, and each flagged answer links its list and says when I read it.
 
-"Wrong variety" means the right plant but the wrong variety, and I don't count it as right. The ranges show how far a score could move
-just from which titles or pages I used. My other tests are on `/method`.
-
-**What the shop audit found**
+**What the shop audit found.** A 95% range shows how far a result could move just from which titles or pages I used.
 
 | What I counted | Found | Percent (95% range) |
 |---|---|---|
@@ -63,9 +64,13 @@ just from which titles or pages I used. My other tests are on `/method`.
 | Minnesota's listed plants I found for sale with shipping there, out of 19 sellers I checked (2 of the 6 plants can still be sold, with extra rules) | 6 of 62 | 9.7% (4.5 to 19.5) |
 | Plants on California's own noxious weed list I found the same way (all 3 sold as seed, and I couldn't settle whether the sales rule covers seed) | 3 of 175 | 1.7% (0.6 to 4.9) |
 
-The 457 in my tagline counts California plants on four lists, and being listed doesn't always mean a plant is banned. 268 of them are
-on a law list, but the other 189 have no line of their own on one. The "some" I found for sale are the 3 in the last row of my results. Good lookups already exist, like
-[RISCC's viewer](https://www.riscctools.org/regulatory-visualization/), which shows every state at once. But you have to leave the shop page to use them.
+My tagline says shoppers can still buy plants like these. I found 3 for sale to California, the ones in the last row.
+
+Good lookups already exist, like [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/), which shows every state at once. But you have to leave the shop page to use them.
+
+**Ranges and older tests.** On the 200 titles, the 95% range for right answers is 15 to 26% for the paste box, 80 to 90% for plain Claude and 28 to 41% for the newer paste box. On 100 earlier
+real titles, where an AI wrote the answer key, the paste box got 15 right, 1 wrong and 84 "Can't tell" (15% right, range 9 to 23%). On my
+100 made-up titles the newer one got 17 wrong to the site's 14, too close to call. `/method` has my other tests.
 
 ## How I built it
 **Technical Implementation:** The app has to turn a title like "Butterfly Bush #2 container" into one plant, and then say what
@@ -84,10 +89,9 @@ on Dec 20, 2026 at 11:09 AM PT, after the 8:15 AM start.
 - **Tests.** More than 1,200 automated tests.
 
 ## What experts told me, and what I changed
-**Dr. Cynthia Huebner, Research Botanist, USDA Forest Service (Northern Research Station).** I asked where and
-when to plant the native swap after cutting down a tree of heaven. She told me its effect on the soil fades once it is
-removed, and how fast depends on rain, soil type and soil microbes. She suggested: "The wood from the tree(s) could be mulched and moved to a spot where the compounds can be allowed to leach
-out and then used as mulch for the planting area." Her study: [Huebner 2025, Invasive Plant Science and Management](https://doi.org/10.1017/inp.2025.10034).
+**A research botanist at the USDA Forest Service.** I asked where and when to plant the native swap after cutting down a tree of heaven. The
+answer: its effect on the soil fades once it's removed, and how fast depends on rain, soil type and soil microbes. The wood can be
+chipped, left somewhere else to leach, then used as mulch.
 **What I changed:** the tree-of-heaven swap note now says all of this, and that the timing is still being studied.
 
 **A plant-invasion researcher at a university** told me a cultivar should spread less

@@ -20,12 +20,15 @@ again, and knows the 200-title scores and /method's score table. The "Where it i
 each number is now. I planted 13 wrong numbers in the new write-up and it caught all 13. Its limits: it only knows the sentences it has a pattern for, and for counts like "6 of 74" and "67 / 15 / 18" it checks that the
 group is one of the real ones, so it can't tell when two real ones are swapped. It can't check N15 (private notes), N18 (a cited paper) or N28 (`scripts/benchmark/ranges.py` does those).
 
+**Updated Dec 26 2026 (mb3 030)** for the write-up that opens Results with how often a named plant is wrong: it now checks that opening, the new results table, the three ranges, the 100 earlier titles and the 457 split
+against the data. I planted 25 wrong numbers in the new write-up and it caught all 25. The sample output further down is from before this change.
+
 Run it from the repo root after any change to the data or the write-ups. `TESTS` is the total your own test run printed:
 
 ```sh
 sed -n '/^```python$/,/^```$/p' docs/story/NUMBERS.md | sed '1d;$d' > /tmp/recount.py
 npx next start -p 3062 &   # after npm run build
-BASE=http://localhost:3062 TESTS=1337 python3 /tmp/recount.py
+BASE=http://localhost:3062 TESTS=1351 python3 /tmp/recount.py
 ```
 
 ```python
@@ -79,9 +82,10 @@ PLAIN = [(r["right"], r["wrong"], r["cant_tell"]) for r in T.values() if not r["
 SCORES = {trio(x) for x in (set1, set2, set2ai, base, app, ext, dev, real, realext, *PLAIN)}; VARIETY = {trio(x) for x in MIXED}
 RATES = [x[k] for x in AS["audit"] + AS["states"] + AS["cant_tell"] for k in ("rate", "coverage", "right") if x.get(k)] # /method's table of audit, state and Can't tell counts
 SEED2 = S2["california_seed"]; LESS = SEED2["total_if_these_listings_did_not_count_at_all"] # the 2 seed listings on /audit, and the count without them
+FRESH, CLAUDE, NEWER = ((r["right"], *([r["variety"]] if r["variety"] else []), r["wrong"], r["cant_tell"]) for r in (T["fresh200-box"], T["fresh200-claude"], T["fresh200-newer-box"]))
 OF = {trio(x) for x in [(r_hit, r_of), (r_shops, len(rest)), (c["open_and_sale_ban_in_force"], c["page_confirms_species"]), (c["page_blocks_every_listed_state"], c["page_confirms_species"]), (c["sale_ban_listings_by_shop_count"], c["sellers_read"]),
  *[(t["plants_counted"], t["listed_plants"]) for t in S.values()], *[(low(k)["plants_low"], S[k]["plants_counted"], S[k]["listed_plants"]) for k in S if S[k].get("open_question")],
- (second["count"], second["of"]), (AS["second_check"]["row"]["coverage"]["count"], second["of"]), (S["CA"]["sellers_counted"], s["sellers_checked"]),
+ *[(x[-2], sum(x) - x[-1]) for x in (FRESH, CLAUDE, NEWER)], (second["count"], second["of"]), (AS["second_check"]["row"]["coverage"]["count"], second["of"]), (S["CA"]["sellers_counted"], s["sellers_checked"]),
  (app[2], sum(app)), (app[0], app[0] + app[1]), (real[0], real[0] + real[1]), *[(g["right"], 50) for g in shop["app_reader"]["by_group"].values()], (real[2], sum(real)), (set1[2], sum(set1)), (cant_ship, rows), (sum(x["rows_checked"] for x in J("data/research/recheck.json")), rows), *[(g["hits"], g["listings"]) for k in ("pages_with_a_state_list", "california_page_rule") for g in S2[k].values()], (S2["biggest_seller"]["without_it"]["hits"], S2["biggest_seller"]["without_it"]["listings"]), (52, 55), (2, 3), (49, 89), *[(x["count"], x["of"]) for x in RATES]]} # by hand: 52 of 55 is what Minnesota was before its list was loaded; 2 of 3 is the native plants in Dr. Huebner's study; 49 of 89 is from Beaury and others, 2023, cited on /method
 def wilson(k, m, z=1.96): # the 95% ranges in the results table
     p, d = k / m, 1 + z * z / m; mid, half = p + z * z / (2 * m), z * (p * (1 - p) / m + z * z / (4 * m * m)) ** .5
@@ -89,10 +93,15 @@ def wilson(k, m, z=1.96): # the 95% ranges in the results table
 share = lambda x: (str(x["hits"]), str(x["listings"]), *(f"{y:.1f}" for y in (100 * x["hits"] / x["listings"], *wilson(x["hits"], x["listings"])))) # worked out again here, not copied
 PCT, P1 = rf"{N}% right \({N} to {N}\)", r"(\d+\.\d)%?" # the last column of the write-up's table
 pct = lambda k, m: tuple(str(round(x)) for x in (100 * k / m, *wilson(k, m)))
-FRESH, CLAUDE, NEWER = ((r["right"], *([r["variety"]] if r["variety"] else []), r["wrong"], r["cant_tell"]) for r in (T["fresh200-box"], T["fresh200-claude"], T["fresh200-newer-box"]))
 CLAIMS = [
- *[(f"results table, {name}", rf"{row} \| {N} right, {N} wrong, {N} \"Can't tell\" \| {PCT}", (*trio(x), *pct(x[0], sum(x)))) for name, row, x in (("paste box, 200 titles", "Bad Seed's paste box on 200 fresh real shop titles", FRESH), ("paste box, 100 titles", r"Bad Seed's paste box on 100 earlier real titles \([^)]*\)", real))],
- *[(f"results table, {name}", rf"{row} \| {N} right, {N} wrong variety, {N} wrong, {N} \"Can't tell\" \| {PCT}", (*trio(x), *pct(x[0], sum(x)))) for name, row, x in (("plain Claude, 200 titles", "Plain Claude on the same 200", CLAUDE), ("newer paste box, 200 titles", "Bad Seed's newer paste box on the same 200", NEWER))],
+ *[(f"results table, {name}", rf"\| {row} \| {N} of {N} \| {N} \| {N} \({N}%\) \|", tuple(str(y) for y in (x[-2], sum(x) - x[-1], x[-1], x[0], round(100 * x[0] / sum(x))))) for name, row, x in (("paste box, 200 titles", "Bad Seed's paste box, live on Dec 25", FRESH),)],
+ *[(f"results table, {name}", rf"\| {row} \| {N} of {N}, plus {N} wrong variety \| {N} \| {N} \({N}%\) \|", tuple(str(y) for y in (x[2], sum(x) - x[3], x[1], x[3], x[0], round(100 * x[0] / sum(x))))) for name, row, x in (("plain Claude, 200 titles", "Plain Claude", CLAUDE), ("newer paste box, 200 titles", "Bad Seed's newer paste box, not on the site yet", NEWER))],
+ ("results, wrong when it answers", rf"On {N} fresh real shop titles, {N} of Bad Seed's {N} answers was wrong", trio((sum(FRESH), FRESH[1], sum(FRESH[:2])))), ("results, coverage", rf"It said \"Can't tell\" for the other {N}, so", (str(FRESH[2]),)),
+ ("results, plain Claude wrong when it answers", rf"of the same {N}, and {N} of its {N} answers were wrong\. My {N} answers", trio((sum(CLAUDE), CLAUDE[2], sum(CLAUDE[:3]), sum(FRESH[:2])))),
+ ("results, the three ranges", rf"On the {N} titles, the 95% range for right answers is {N} to {N}% for the paste box, {N} to {N}% for plain Claude and {N} to {N}%", (str(sum(FRESH)), *(y for x in (FRESH, CLAUDE, NEWER) for y in pct(x[0], sum(x))[1:]))),
+ ("results, 100 earlier titles", rf"On {N} earlier real titles.{{1,60}}?got {N} right, {N} wrong and {N} \"Can't tell\" \({N}% right, range {N} to {N}%\)", (str(sum(real)), *trio(real), *pct(real[0], sum(real)))),
+ ("newer paste box on made-up titles", rf"newer one got {N} wrong to the site's {N}", trio((T["set1-newer-box"]["wrong"], T["set1-box"]["wrong"]))), ("California plants for sale, the tagline line", rf"I found {N} for sale to California, the ones in the last row", (str(S["CA"]["plants_counted"]),)), ("draft had already run on", rf"already run on {N} of the {N} as a draft", trio((T["fresh200-newer-box"]["n"] - T["fresh81-newer-box"]["n"], sum(FRESH)))),
+ ("California split, said short", rf"in my tagline counts plants on four lists for California, one of them federal\. Being listed doesn't always mean banned: {N} have their own line on a law list, and the other {N} are mostly there as advice", trio((len(law), len(advice)))),
  *[(f"results table, {name}", rf"\| {row}[^|]*\| {N} of {N} \| {P1} \({P1} to {P1}\)", (str(k), str(m), *(f"{x:.1f}" for x in (100 * k / m, *wilson(k, m))))) for name, row, k, m in (("audit", "Shop pages naming a regulated plant", c["open_and_sale_ban_in_force"], c["page_confirms_species"]), *((S[x]["state_name"], start, S[x]["plants_counted"], S[x]["listed_plants"]) for x, start in (("MN", "Minnesota's listed plants I found"), ("CA", "Plants on California's own noxious weed list I found"))))],
  ("second check, rate and range", rf"That's {P1}, with a 95% range of {P1} to {P1}\.", tuple(f"{x:.1f}" for x in (second["pct"], *wilson(second["count"], second["of"])))), ("second check, range by shop", rf"Grouped by shop, the range is {P1} to {P1}\.", tuple(f"{x:.1f}" for x in by_shop)),
  ("second check, California before and after", rf"California went from {N} of {N} \({P1}, range {P1} to {P1}\) to {N} of {N} \({P1}, range {P1} to {P1}\)\.", (*share(SEED2["california_before"]), *share(SEED2["california_after"]))),

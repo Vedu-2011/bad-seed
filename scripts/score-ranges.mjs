@@ -213,25 +213,23 @@ const tenth = (s) => `${s.pct.toFixed(1)}% (${s.range_95[0].toFixed(1)} to ${s.r
  *  Every other score stays on /method. Each caveat a row needs is counted from the same files. */
 export function devpostTables(all = build()) {
   const readers = new Map(all.titles.flatMap((t) => t.rows).map((r) => [r.id, r])), counts = new Map([...all.audit, ...all.states].map((r) => [r.id, r]));
-  const size = { real200: readers.get("fresh200-box").n, real100: readers.get("real100-box").n };
-  const said = (r) => `${r.right} right, ${r.variety ? `${r.variety} wrong variety, ` : ""}${r.wrong} wrong, ${r.cant_tell} "Can't tell"`;
-  const reader = (id, what) => { const r = readers.get(id); return [what, said(r), `${r.right_of_all.whole.pct}% right (${r.right_of_all.whole.range_95[0]} to ${r.right_of_all.whole.range_95[1]})`]; };
+  const size = readers.get("fresh200-box").n;
+  const reader = (id, what) => { const r = readers.get(id); return [what, `${r.wrong} of ${r.coverage.count}${r.variety ? `, plus ${r.variety} wrong variety` : ""}`, r.cant_tell, `${r.right} (${r.right_of_all.whole.pct}%)`]; };
   const count = (id, what) => { const { rate } = counts.get(id); return [what, `${rate.count} of ${rate.of}`, tenth(rate)]; };
   const soldOut = counts.get("audit-sold-out").rate, shops = counts.get("audit-shops").rate.of;
   const states = json(FILES.states), stillLegal = states.states.find((s) => s.state === "MN").plants_counted_by_kind["Specially regulated"];
   const names = [
-    reader("fresh200-box", `**Bad Seed's paste box** on ${size.real200} fresh real shop titles`),
-    reader("fresh200-claude", `**Plain Claude** on the same ${size.real200}`),
-    reader("fresh200-newer-box", `Bad Seed's newer paste box on the same ${size.real200}`),
-    reader("real100-box", `Bad Seed's paste box on ${size.real100} earlier real titles (an AI wrote the answer key)`),
+    reader("fresh200-box", "**Bad Seed's paste box**, live on Dec 25"),
+    reader("fresh200-claude", "**Plain Claude**"),
+    reader("fresh200-newer-box", `Bad Seed's newer paste box${all.newer_is_live ? "" : ", not on the site yet"}`),
   ];
   const audit = [
     count("audit-open", `Shop pages naming a regulated plant that leave open a state with a sale ban in force (at ${shops} shops I picked; ${soldOut.count} of the ${soldOut.of} pages were sold out on Dec 20)`),
     count("state-MN", `Minnesota's listed plants I found for sale with shipping there, out of ${states.sellers_checked} sellers I checked (${stillLegal} of the ${counts.get("state-MN").rate.count} plants can still be sold, with extra rules)`),
     count("state-CA", `Plants on California's own noxious weed list I found the same way (all ${counts.get("state-CA").rate.count} sold as seed, and I couldn't settle whether the sales rule covers seed)`),
   ];
-  const table = (head, rows) => [head, "|---|---|---|", ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n");
-  return { names: table("| Reader | Result | Percent (95% range) |", names), audit: table("| What I counted | Found | Percent (95% range) |", audit) };
+  const table = (head, rows) => [head, `|${"---|".repeat(head.split("|").length - 2)}`, ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n");
+  return { names: table(`| Reader, same ${size} titles | Wrong when it answers | "Can't tell" | Right, out of ${size} |`, names), audit: table("| What I counted | Found | Percent (95% range) |", audit) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
