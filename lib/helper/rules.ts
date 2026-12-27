@@ -6,9 +6,9 @@ import type { Topic } from "./info";
 import { stateName } from "@/lib/states";
 import { isForeign, looseStates, onlyAState, plantsIn, statesIn, whereTo } from "./read";
 import { saysWhere } from "./seen";
-import { runTool, WANTS_SWAP, type Ctx, strangers } from "./tools";
+import { runTool, someOf, WANTS_SWAP, type Ctx, strangers } from "./tools";
 import type { Page } from "./answer";
-import { ABOUT_ALL, notTheList, othersPlants, wipesAll } from "./plan";
+import { ABOUT_ALL, ALL_MY_KIND, LAST_LINE, notTheList, othersPlants, wipesAll } from "./plan";
 import type { Turn } from "./types";
 
 const TOPIC_WORDS: [RegExp, Topic][] = [
@@ -58,7 +58,7 @@ const TOPIC_WORDS: [RegExp, Topic][] = [
 ];
 
 /** Words that are never a misspelled plant. */
-const PLAIN = new Set(("planning hoping going trying thinking wants wanted found finds finding likes liked loves loved needs needed grabbed brought brings picked picks puts keeps kept gave gives let lets told tells said says thinks asked asks both each every either neither lowes depot walmart costco online i im i'm me my mine you your we us our it its this that these those them they their he she him her his hers the a an and or not no yes is are was be been am do does did can could should will would have has had want need get got take took make made put "
+const PLAIN = new Set(("visiting planning hoping going trying thinking wants wanted found finds finding likes liked loves loved needs needed grabbed brought brings picked picks puts keeps kept gave gives let lets told tells said says thinks asked asks both each every either neither lowes depot walmart costco online i im i'm me my mine you your we us our it its this that these those them they their he she him her his hers the a an and or not no yes is are was be been am do does did can could should will would have has had want need get got take took make made put "
   + "plant plants planting planted grow growing grown buy buying bought sell sells selling sold swap swaps check list lists state states ban bans banned legal illegal allowed listed noxious invasive bad good best better okay ok sure please "
   + "thanks thank instead something anything everything else other another more less some any all which what whats when where why who how about near around here there yard garden front back shop store nursery neighbor neighbors neighbour "
   + "polite politely nicer kinder report write note letter email message shorter short longer fix clean remove add drop delete out off in on of for from with without to into tell show give help look find know move moving moved bring from same two three four native live living lived kind kinds type sorry forget extension reliable source sources version one ones ask asked says said new old home house big little think thinking really just like only also maybe trees tree bush bushes flower flowers "
@@ -180,6 +180,13 @@ function inAndOut(m: string): { add: string[]; remove: string[] } {
   }
   return { add: add.filter((p) => !remove.includes(p)), remove };
 }
+/** Takes those lines out before the yard answers get a look. */
+export function linesOut(ctx: Ctx, message: string): boolean {
+  const m = message.toLowerCase().replace(/[’‘]/g, "'"), live = ctx.list.filter((i) => !i.out).map((i) => i.name);
+  const remove = !live.length ? [] : LAST_LINE.test(m) ? [live.at(-1)!] : ALL_MY_KIND.test(m) ? someOf(ctx, m, () => false) ?? [] : [];
+  if (remove.length) runTool(ctx, "update_list", { state: ctx.state, add: [], remove, swap: [], replace_listed: false, clear: false });
+  return remove.length > 0;
+}
 /** What they say to leave out of an add. */
 const NOT_THESE = /(?:\b(?:but (?:not|no)|except(?: for)?|without)\b|,\s*not\b)([^.;:!?,\n]*)/g;
 const ADDS_AND_MORE = /\b(?:remov\w*|delet\w*|drop\w*|swap\w*|switch\w*|replac\w*|trad\w*|chang\w*|take|get rid|out|off|fix|clean|instead|back)\b/;
@@ -268,7 +275,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   if (!known && !ctx.askedSeen && /\bmulch\b|\bhome depot\b|\blowe'?s\b|\bcoupon/.test(m)) return void topic("prices_and_shops");
   if (!known && /\b(?:find|have|know|has) my plant\b/.test(m)) return void topic("which_plant");
   // They typed their plants again, so that is their list now. A pasted list is only checked, unless they ask for more.
-  if (ctx.plan.list.length) return void list({ add: ctx.plan.list, swap: ctx.plan.swaps, replace_listed: !message.includes("\n") || ctx.plan.fix });
+  if (ctx.plan.list.length) return void list({ add: ctx.plan.list, swap: ctx.plan.swaps, replace_listed: (!hasList && !message.includes("\n")) || ctx.plan.fix });
   if (hasList && message.includes("\n") && ctx.plan.swaps.some((s) => s.to)) return void list({ swap: ctx.plan.swaps, add: ctx.plan.more });
   if (message.includes("\n") && listItems(lines, 3, check).length > 1) return void list({ add: plants });
   // "Swap the bad ones but keep the ivy"
@@ -429,7 +436,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   // A name I don't know still goes on the list, as "can't tell".
   if (/\badd\b/.test(m) && !plants.length && strangers(ctx).length) return void list({ add: strangers(ctx) });
   if (/\badd\b|\balso\b/.test(m) && plants.length) return void list({ add: plants });
-  if (plants.length > 1 && !othersPlants(message) && !notTheList(message) && /\b(?:plant(?:ing)?|plan(?:ning)?|redo(?:ing)?|thinking|want|buy(?:ing)?|getting|garden(?! cent)|yard|list)\b/.test(rest) && !/\b(?:tell|customers?|boss|same (?:(?:thing|plant|one|species) )?(?:as|or)|the same\b|difference|vs)\b/.test(m)) return void list({ add: plants, replace_listed: true });
+  if (plants.length > 1 && !othersPlants(message) && !notTheList(message) && /\b(?:plant(?:ing)?|plan(?:ning)?|redo(?:ing)?|thinking|want|buy(?:ing)?|getting|garden(?! cent)|yard|list)\b/.test(rest) && !/\b(?:tell|customers?|boss|same (?:(?:thing|plant|one|species) )?(?:as|or)|the same\b|difference|vs)\b/.test(m)) return void list({ add: plants, replace_listed: !hasList });
   if (plants.length || (states.length > 1 && about.length)) {
     for (const s of states.length > 1 ? states.slice(0, 3) : [state]) runTool(ctx, "check_plants", { names: about, state: s });
     return;

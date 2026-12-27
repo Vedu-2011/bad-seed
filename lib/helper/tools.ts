@@ -623,7 +623,7 @@ const BAD_WORDS = /\b(?:bad|listed|banned|bans?|illegal|unlawful|invasives?|noxi
 const BUT = /\b(?:(?:everything|all\b[^.;!?]{0,20}?|anything|every\w* \w+|list) (?:but|except(?: for)?|besides|other than|apart from|aside from)|(?:keep|leave|want|have) (?:only|just)|(?:only|just) (?:keep|leave|want))\b/i;
 const KINDS_OF: [RegExp, NativeKind][] = [[/\btrees?\b/i, "tree"], [/\b(?:shrubs?|bush(?:es)?)\b/i, "shrub"], [/\b(?:vines?|climbers?)\b/i, "vine"], [/\bgrass(?:es)?\b/i, "grass"], [/\bflowers?\b/i, "flower"]];
 /** Which of their plants a "clear" is really about when it isn't about all of them: "remove all the maples", "delete everything invasive", "keep only the salal". */
-function someOf(ctx: Ctx, m: string, named: (n: string) => boolean): string[] | null {
+export function someOf(ctx: Ctx, m: string, named: (n: string) => boolean): string[] | null {
   const live = ctx.list.filter((i) => !i.out), sym = (n: string) => verdictsOf([n], ctx.state || ctx.listState || ANY_STATE)[0];
   const but = BUT.exec(m);
   if (but) {
@@ -718,7 +718,7 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
   }
   // "Add this" only adds. A shop title may say "take out the ivy", and that isn't their wish.
   if (ctx.list.length > 0 && ONLY_ADDS.test(lastLine(ctx)) && !TAKES.test(lastLine(ctx).replace(/["\u201c][^"\u201c\u201d\n]*["\u201d]?/g, " ")) && !isForeign(lastLine(ctx))) input = { ...input, remove: [], swap: [], replace_listed: false, clear: false };
-  if (input.clear && ctx.list.length > 0 && !WIPES.test(lastLine(ctx)) && !isForeign(lastLine(ctx))) input = { ...input, clear: false };
+  if (input.clear && ctx.list.length > 0 && !WIPES.test(lastLine(ctx)) && !wipesAll(lastLine(ctx)) && !isForeign(lastLine(ctx))) input = { ...input, clear: false };
   // They typed their plants again: that is the list now, and the old one is let go.
   const fresh = ctx.plan.list.length > 0 && !ctx.replanned;
   const old = fresh ? ctx.list : [];

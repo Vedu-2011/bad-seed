@@ -69,6 +69,12 @@ describe("emptying the list", () => {
   it("keeps only the ones they name", async () => {
     expect(rows(await ai("keep only salal and red maple", [edit({ remove: ["English ivy"] })], YARD))).toEqual(["Salal", "Red maple"]);
   });
+  it.each([["get rid of the last line", ["English ivy", "Salal", "Scotch broom"]], ["take the last one off my list", ["English ivy", "Salal", "Scotch broom"]], ["delete all my trees", ["English ivy", "Salal", "Scotch broom"]], ["nuke my list", []], ["trash my list", []]])("AI off: %s", async (t, left) => {
+    expect(rows(await off(t as string, YARD))).toEqual(left);
+  });
+  it("adding plants doesn't swap the others", async () => {
+    expect(rows(await off("I found kudzu and lavender, planning to buy them all", YARD))).toEqual([...ALL, "kudzu", "lavender"]);
+  });
   it("AI off: clear and add in one go", async () => {
     expect(rows(await off("clear my list and add rosemary", YARD))).toEqual(["rosemary"]);
   });
@@ -106,6 +112,10 @@ describe("other people's plants", () => {
       expect(r.state).toBe("OR");
       expect(r.listState).toBe("OR");
     }
+  });
+  it("visitors from another state don't move the garden", async () => {
+    for (const more of [YARD, { state: "OR" }]) expect((await off("my kids are visiting from Idaho, is english ivy ok here", more)).text).toMatch(/Oregon's noxious weed list/);
+    expect((await off("visiting texas next week, is english ivy banned there", YARD)).text).not.toMatch(/“visiting”/);
   });
   it("moving there does change it", async () => {
     expect((await off("I live in Idaho, is english ivy ok", YARD)).state).toBe("ID");
@@ -197,4 +207,15 @@ describe("long messages stay quick", () => {
     await ai(text, [edit({ clear: true })], YARD);
     expect(Date.now() - t).toBeLessThan(4000);
   }, 20000);
+});
+
+describe("the patterns are whole", () => {
+  it("none was built from a word that hadn't loaded yet", async () => {
+    const { vi } = await import("vitest");
+    vi.resetModules();
+    const Real = RegExp, bad: string[] = [];
+    globalThis.RegExp = new Proxy(Real, { construct(t, a: [string, string]) { if (String(a[0]).includes("undefined")) bad.push(String(a[0]).slice(0, 60)); return new t(...a); } });
+    try { await import("@/app/api/help/route"); } finally { globalThis.RegExp = Real; }
+    expect(bad).toEqual([]);
+  });
 });

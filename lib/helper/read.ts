@@ -153,7 +153,7 @@ export function onlyAState(text: string, check?: NameCheck, asked = false): stri
 }
 
 /** Words in front of a plant that belong to the sentence, not the name. */
-const LEAD = /^(?:(?:and|or|also|maybe|some|a|an|the|my|our|plus|have|got|get|want|wanted|buy|buying|plant|planting|add|adding|thinking|about|of|with|like|is|are|can|i|im|i'm|to|then|remove|swap|check|do|does|what|whats|what's|take|out|put|in|few|couple|two|three|for|on|me|new|more|lots|neighbors?|neighbor's)\s+)+/i;
+const LEAD = /^(?:(?:and|or|also|maybe|some|a|an|the|my|our|plus|have|got|get|want|wanted|buy|buying|plant|planting|add|adding|thinking|about|of|with|like|is|are|can|i|im|i'm|to|then|remove|swap|check|do|does|what|whats|what's|take|out|put|in|few|couple|two|three|for|on|me|new|more|lots|visiting|neighbors?|neighbor's)\s+)+/i;
 /** The plants a message names. A pasted list gives every line; a sentence gives the names the data knows, longest first. */
 export function plantsIn(typed: string, check: NameCheck): string[] {
   // "var." is part of a Latin name, not the end of a sentence.
