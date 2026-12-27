@@ -47,7 +47,9 @@ async function steps({ where, page, sent, box, chip, shot, shared, atLeast }) {
   await input.fill(""); await input.pressSequentially("w".repeat(130), { delay: 0 }); ok((await input.inputValue()).length === 100, `${where}: typing stops at 100 letters`); await input.press("Enter"); await say.filter({ hasText: NONE }).waitFor(); await shot("7-long");
   await enter('<img src=x onerror="window.hit=1"> 日本 🌱'); await say.filter({ hasText: NONE }).waitFor(); ok(!(await page.evaluate(() => window.hit)) && await box.locator("img").count() === 0, `${where}: odd characters stay plain text`); await shot("8-odd");
   const after = sent.slice(mark).filter((r) => !/\/plant-names $/.test(r)); ok(!after.some((r) => /burning|oak|hawkweed|maple|glimmer|wwww|onerror|EUAL|sweetflag/i.test(r)), `${where}: nothing typed or picked was sent (${after.length} other requests)`);
-  ok(await page.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length) === 0, `${where}: nothing saved`);
+  // The site's chat keeps its own state in this tab, as /privacy says. Nothing else may be saved, and nothing typed here may be in it.
+  const saved = await page.evaluate(() => { const { "bad-seed-chat": chat = "", ...rest } = { ...sessionStorage }; return { chat, other: Object.keys(rest).length + localStorage.length + document.cookie.length }; });
+  ok(saved.other === 0 && (where.startsWith("site") || saved.chat === "") && !/burning|oak|hawkweed|maple|glimmerwort|wwww|onerror|EUAL|sweetflag/i.test(saved.chat), `${where}: nothing typed was saved`);
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${where}: no sideways scroll`);
   const small = await box.locator("button,input").evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height < 44).length); ok(small === 0, `${where}: everything to tap is 44 px tall`);
   await enter("burning bush"); await box.getByText(NOTE).waitFor();
