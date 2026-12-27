@@ -41,10 +41,13 @@ describe("what the page says is what the code does", () => {
     expect(uses(/(?:from |import\()"[^"]*motion\/(?:HomeMotion|home)"/g).filter((u) => !old.includes(u.split(": ")[0]))).toEqual([]);
     expect(said).toContain("doesn't use cookies, and it doesn't save anything in your browser");
   });
-  it("two requests from the page's own code: an empty one that wakes my server, and the names file, which gets nothing typed", () => {
-    expect(uses(/\bfetch\([^)]*/g)).toEqual(['components/design/Hero.tsx: fetch("/result", { priority: "low" }', "components/verdict/pick-data.ts: fetch(NAMES_FILE"]);
+  it("three requests from my own code: an empty one that wakes my server, the names file, which gets nothing typed, and the AI reader's, which only a button press sends", () => {
+    expect(uses(/\bfetch\([^)]*/g)).toEqual(['components/design/Hero.tsx: fetch("/result", { priority: "low" }', "components/verdict/pick-data.ts: fetch(NAMES_FILE", "lib/ai-reader/client.ts: fetch(url, {\n      method: \"POST\", headers: { \"content-type\": \"application/json\" }, body: JSON.stringify({ titles }"]);
     expect(uses(/NAMES_FILE = [^;]*/g)).toEqual(['components/verdict/pick-data.ts: NAMES_FILE = "/plant-names"']);
     expect(said).toContain("What you type in that box isn't sent to my server and isn't saved.");
+    expect(uses(/\baskServer\([^)]*/g).filter((u) => !u.startsWith("lib/"))).toEqual([
+      'components/verdict/AiRead.tsx: askServer("/api/read-title", part.map((l', 'extension/src/content.ts: askServer("/api/read-title", [title]', 'extension/src/popup.ts: askServer(__BS_AI_URL__, [title]',
+    ]);
   });
   it("the clipboard is only written, and nothing takes a file, a photo or a place", () => {
     expect(uses(/clipboard\.\w+/g).every((u) => u.endsWith("clipboard.writeText"))).toBe(true);
@@ -56,8 +59,12 @@ describe("what the page says is what the code does", () => {
     expect(manifest.permissions).toEqual(["storage", "activeTab", "scripting"]);
     for (const key of ["host_permissions", "content_scripts", "background", "optional_permissions", "externally_connectable"]) expect(manifest).not.toHaveProperty(key);
     expect(uses(/storage\.local\.set\([^)]*|store\.set\([^)]*/g).map((u) => u.replace(/^.*?: /, ""))).toEqual(expect.arrayContaining(["storage.local.set({ state: select.value }"]));
-    expect(uses(/(?:storage\.local|store)\.set\((?!\{ state\b)[^)]*/g)).toEqual([]);
-    expect(said).toContain("It saves one thing in Chrome on your computer: the state you picked.");
+    // The other store is my server's: it keeps the AI's answers, and the page says so.
+    // The claim is a random mark for the few seconds a title is being asked about; it holds nothing about the visitor.
+    expect(uses(/(?:storage\.local|store)\.set\((?!\{ state\b)[^)]*/g).sort()).toEqual(["lib/ai-reader/read.ts: store.set(key, text, KEEP_ANSWERS"]);
+    expect(uses(/store\.clear\([^)]*/g)).toEqual(["lib/ai-reader/read.ts: store.clear(claim, mine"]);
+    expect(uses(/store\.first\([^,)]*/g).sort()).toEqual(["lib/ai-reader/limits.ts: store.first(`salt:${day}`", "lib/ai-reader/read.ts: store.first(claim", "lib/ai-reader/read.ts: store.first(key"]);
+    expect(said).toContain("It saves one thing in Chrome on your computer: the state picked in its menu.");
   });
   it("the card is on the shop's page, so the page never says the shop can't read it", () => {
     expect(said).toContain("a shop that tried hard could work out what it says, including your state");

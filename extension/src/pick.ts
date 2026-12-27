@@ -1,6 +1,6 @@
 /**
  * "Type the plant's name" on the page card: the same box, search and words as the site's (lib/pick.ts), built with textContent only.
- * Nothing typed here is sent or saved. The pick lives in memory until the page or the box is gone.
+ * Nothing typed here is sent or saved. The pick lives in memory until the page is gone or the box is changed.
  */
 import { dateWords, entryWords, missingFor, missingWords, RUNG_ICON, shownLimits, toneOf } from "../../lib/copy";
 import { chipWords } from "../../lib/dates";
@@ -15,7 +15,9 @@ export interface Kit {
   link: (text: string, href: string) => HTMLElement;
   BTN_ALT: string; FIELD: string; SMALL: string; TONE: Record<string, string>;
 }
-export interface PickFor { title: string; state: string; bundle: DataBundle; index: NameIndex }
+/** What the page calls the product, in its heading and in its data. */
+export interface Product { heading: string; name: string }
+export interface PickFor { product: Product; state: string; bundle: DataBundle; index: NameIndex }
 
 const INPUT_ID = "bad-seed-pick";
 const SAY_ID = "bad-seed-pick-say";
@@ -24,8 +26,34 @@ const MORE_NAMES = "The Bad Seed website knows more plant names than this card."
 const ROW = "display:block;width:100%;box-sizing:border-box;min-height:44px;margin:6px 0 0;padding:8px 10px;border:0;border-radius:8px;background:#E6DDBC;color:#14180F;font:inherit;font-size:15px;text-align:left;overflow-wrap:anywhere;cursor:pointer";
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-/** The last pick on this page and the title it was made for: a new state answers for the same plant, a new title starts empty. */
-let last: { title: string; option: PickOption } | null = null;
+/**
+ * The last pick, where it was made and what the page called the product then: a new state answers for the same plant, a new product starts empty.
+ * "Check this page" runs all of this code again, so the pick is kept where the next run finds it. In the extension the page can't see it there.
+ */
+interface Pick { page: string; headings: string[]; names: string[]; option: PickOption }
+const kept = globalThis as { badSeedPick?: Pick | null };
+const pageNow = (): string => { const at = (globalThis as { location?: Location }).location; return at ? `${at.origin}${at.pathname}` : ""; };
+/** The pick whose answer is on the card right now, and the one that goes along to the card that takes its place. */
+let onCard: Pick | null = null, moving: Pick | null = null;
+/** Many shops give every product the same share title or the same heading, so the address, the heading and the name in the page's data all have to be the same. */
+const lastPick = ({ heading, name }: Product): Pick | null => {
+  const last = kept.badSeedPick;
+  return moving ?? (last && last.page === pageNow() && last.headings.includes(heading) && last.names.includes(name) ? last : null);
+};
+
+/** The shopper picked a plant for this product. Its answer stays on the card, also when AI's plant is checked after it. */
+export const hasPick = (product: Product): boolean => lastPick(product) !== null;
+/** A card for a product starts without one, until its box shows an answer. */
+export const freshCard = (): void => { onCard = null; };
+/**
+ * `build` makes a new card in the place of this one, for the same product. The shop's own code may have changed the page's address or what it calls the product
+ * ("..., 5 gallon") while the card was up, so the pick goes along from the card itself. At another address it stays with this card only: that page may be
+ * another product's, and a new check there starts empty.
+ */
+export function withPick<T>({ heading, name }: Product, build: () => T): T {
+  moving = onCard && onCard.page === pageNow() ? { ...onCard, headings: [...new Set([...onCard.headings, heading])], names: [...new Set([...onCard.names, name])] } : onCard;
+  try { return build(); } finally { moving = null; }
+}
 
 function answerBox({ option, v }: PickAnswer, { bundle, state }: PickFor, { el, link, SMALL, TONE }: Kit): HTMLElement {
   const box = el("div", "", "margin-top:10px;padding:10px;border-radius:8px;background:#E6DDBC");
@@ -51,7 +79,7 @@ function answerBox({ option, v }: PickAnswer, { bundle, state }: PickFor, { el, 
 }
 
 export function pickBox(ask: PickFor, kit: Kit): HTMLElement {
-  const { title, state, bundle, index } = ask;
+  const { product, state, bundle, index } = ask;
   const { el, BTN_ALT, FIELD } = kit;
   const wrap = el("div", "", "margin-top:10px");
   wrap.setAttribute("aria-live", "off"); // the card is a live region; only the short line below should speak while someone types
@@ -67,15 +95,15 @@ export function pickBox(ask: PickFor, kit: Kit): HTMLElement {
   say.setAttribute("role", "status");
   const out = el("div");
 
-  const answer = (a: PickAnswer, focus: boolean) => {
-    last = { title, option: a.option };
+  const answer = (a: PickAnswer, focus: boolean, from?: Pick) => {
+    kept.badSeedPick = onCard = from ?? { page: pageNow(), headings: [product.heading], names: [product.name], option: a.option };
     say.textContent = "";
     const box = answerBox(a, ask, kit);
     out.replaceChildren(box);
     if (focus) (box.firstElementChild as HTMLElement | null)?.focus();
   };
   const list = (options: PickOption[], words: string) => {
-    last = null;
+    kept.badSeedPick = onCard = null;
     say.textContent = words;
     out.replaceChildren();
     if (!options.length) return;
@@ -102,6 +130,7 @@ export function pickBox(ask: PickFor, kit: Kit): HTMLElement {
   input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); check(); } });
   button.addEventListener("click", check);
   wrap.append(label, input, button, say, out);
-  if (last?.title === title) answer(answerPick(last.option, state, bundle, index), false);
+  const last = lastPick(product);
+  if (last) answer(answerPick(last.option, state, bundle, index), false, last);
   return wrap;
 }
