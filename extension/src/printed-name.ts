@@ -10,6 +10,7 @@ import type { Taxon } from "../../lib/schema";
 import { isShopWord, isSlip, meansOtherAfter, meansOtherBefore } from "../../lib/title";
 import { holdsNameOf, namesListedOther, nameWords, ORDINARY, usdaPlant, wordsOf, type Listed } from "../../lib/ai-reader/name-words";
 import { GOODS, OTHER_THING } from "../../lib/ai-reader/title-says";
+import { THING } from "./things";
 
 const QUOTE = "['‘’\"“”]";
 const LATIN = /^[A-Z][a-z-]+ (?:[x×] ?)?[A-Za-z-]{3,}/;
@@ -341,14 +342,17 @@ export interface Printed { name: string; own: boolean }
  * Every botanical name printed for the plant on sale: a "Botanical Name:" line, a part of the page marked as one, or a line of its own right under the title.
  * `alsoNamed` collects what the product's own part calls the plant in other ways: an everyday name on a line of its own, after a label or at the start of the
  * description, or a Latin name my data doesn't have. Each entry holds the plants one name can mean. `said`: every line under the title that isn't a link or
- * another product's part. Only an answer from the AI has to agree with these two.
+ * another product's part. `near`: lines under a heading like "Goes great with" that may still be about this product. Only an answer from the AI has to agree with these three.
  */
-export function printedNames(root: PageNode, index: NameIndex, alsoNamed: string[][] = [], said: string[] = []): Printed[] {
+export function printedNames(root: PageNode, index: NameIndex, alsoNamed: string[][] = [], said: string[] = [], near: string[] = []): Printed[] {
   const { title, start: smaller } = headings(root, index), lines = linesAfterTitle(root, title ?? smaller ?? null, index), found: Printed[] = [], plants = new Set<string>(), above = new Set<string>(); // `above`: printed only over the title
   if (!title) for (const l of lines) l.apart = true; // no title of the top size, so what is printed can only make the answer "Can't tell"
   // "Celastrus" and "orbiculatus" on two lines are one name.
   for (const [i, l] of lines.entries()) { const next = lines[i + 1]?.text ?? "", genus = /(?:^|[:\s])([A-Z][a-z-]+)$/.exec(l.text)?.[1]; if (genus && l.text.length < SHORT_LINE && /^[a-z-]{3,}\b/.test(next) && index.species.has(genus.toLowerCase()) && startsWith(`${genus} ${next}`, index)) { l.text = `${l.text} ${next}`; lines.splice(i + 1, 1); } }
-  for (const [i, { text, other, linked, before, full }] of lines.entries()) {
+  for (const [i, { text, other, guess, linked, before, full }] of lines.entries()) {
+    if (other && guess && !linked && !before) near.push(full ?? text);
+    // "You get:" and then a link with the plant's name: the link is part of that sentence.
+    if (linked && !other && !before && (GETS.test(lines[i - 1]?.text ?? "") || LINK_SAYS.test(text))) said.push(full ?? text);
     if (!other && !linked && !before) { said.push(full ?? text); alsoNamed.push(...calledOnLine(text, index)); }
     // "Is this a real plant?" "No, it is artificial." counts wherever the page puts its questions.
     else if (other && ASKS_REAL.test(text)) { const answer = lines[i + 1]?.text ?? ""; if (/^\s*no\b/i.test(answer) || /\b(?:artificial|fake|faux|plastic|silk)\b/i.test(answer.replace(/\bnot (?:an? )?\w+/gi, " "))) said.push("Not a real plant"); }
@@ -554,7 +558,7 @@ const namesAPlant = (text: string, index: NameIndex): boolean => { const { usda_
 export interface Clash { why: "differ" | "several" | "shop"; plants: string[] }
 /** `clash`: the page names more than one plant, so the answer is "Can't tell". The title's own plant always comes first, so its warning is never lost. */
 /** For an answer from the AI: `printed`, the names it has to agree with; `said`, the page's own lines; `titles`, what the share title and the data call the product. */
-export interface ShopRead extends PageRead { clash?: Clash; printed?: string[][]; said?: string[]; titles?: string[] }
+export interface ShopRead extends PageRead { clash?: Clash; printed?: string[][]; said?: string[]; near?: string[]; titles?: string[] }
 
 /** Is this printed name the plant? A name my data doesn't have still agrees when only the genus is spelled one letter off ("Buddleia davidii"), or it stops at the genus. */
 export function namesThis(printed: string, plant: Taxon, index: NameIndex): boolean {
@@ -576,6 +580,9 @@ const sameWords = (a: string, b: string): boolean => {
 export interface ShopSignals extends PageSignals { others?: string[]; shop?: string[] }
 interface Title { signals: PageSignals; other: string[]; doubts: string[] }
 const SHOP_NAME = /\b(?:nurser(?:y|ies)|gardens?|shops?|stores?|farms?|plants|greenhouses?|growers?|market|supply|seeds|company|co|inc|llc|com)\b/i;
+const GETS = /\b(?:gets?|receive|buy(?:ing)?|ordering|sell(?:ing)?|ships? as|this is(?: an?| the)?|item|product|plant|tree|species|variety)\s*:?\s*$/i;
+/** The same, when the link stands in the sentence itself. */
+const LINK_SAYS = /^\W*(?:you(?:['’]ll| will| are|['’]re)? (?:get|receive|buy|buying|ordering)|this (?:(?:tree|plant|shrub|vine) )?is|(?:we|i)(?:['’]ll| will)? (?:ship|send|sell)|(?:sold|ships|shipped) as|(?:item|product|plant|tree|species|variety|common name)\s*:)/i;
 const SHARE_SPLIT = /[|–—]|\s-\s/;
 const keysOf = (text: string): string[] => normalizeKey(text).split(" ").filter((w) => w && !isShopWord(w));
 
@@ -681,11 +688,12 @@ export function readShopPage(page: ShopSignals, printed: Printed[], index: NameI
   return read && agree.length ? { ...read, printed: agree } : read;
 }
 const dataName = (page: ShopSignals, index: NameIndex): string => readPage({ jsonLd: page.jsonLd, ogTitle: null, h1: null, labelled: null }, index)?.name ?? "";
-/** What the share title, the data and other big headings call the product: the parts that share a word with the heading. When no part does, all of them. A part with only the shop's name says nothing. */
+/** What the share title, the data and other big headings call the product. Every part of the share title counts, except the shop's own name. */
 export function productTitles(page: ShopSignals, index: NameIndex): string[] {
-  const heading = keysOf(page.h1 ?? ""), tidy = (parts: string[]) => parts.map((t) => squash(t).slice(0, MAX_LINE)).filter((t) => t && !isShopName(t)), shares = (p: string) => keysOf(p).some((w) => heading.includes(w));
-  const about = (parts: string[]) => { const mine = tidy(parts); return mine.some(shares) ? mine.filter(shares) : mine.slice(0, 1); };
-  return [...tidy([dataName(page, index)]), ...about((page.ogTitle ?? "").split(SHARE_SPLIT)), ...tidy(page.others ?? []).filter((p) => shares(p) || GOODS.test(p) || OTHER_THING.test(p))];
+  const heading = keysOf(page.h1 ?? ""), glued = (t: string) => normalizeKey(t).replace(/ /g, ""), shops = (page.shop ?? []).map((n) => glued(n.replace(/^www\./, "")));
+  const isShops = (t: string) => isShopName(t) || (SHOP_NAME.test(t) && !THING.test(t) && !GOODS.test(t) && !hasGroupWord(t, index)) || shops.some((n) => { const p = glued(t); return p.length > 2 && (n === p || (p.length > 5 && n.startsWith(p))); });
+  const tidy = (parts: string[]) => parts.map((t) => squash(t).slice(0, MAX_LINE)).filter((t) => t && !isShopName(t)), shares = (p: string) => keysOf(p).some((w) => heading.includes(w));
+  return [...tidy([dataName(page, index)]), ...tidy((page.ogTitle ?? "").split(SHARE_SPLIT)).filter((p) => !isShops(p)), ...tidy(page.others ?? []).filter((p) => shares(p) || GOODS.test(p) || THING.test(p) || OTHER_THING.test(p))];
 }
 /** What the page's data says its product is: "Category: Wallpaper". */
 export function dataKinds(jsonLd: string[]): string[] {

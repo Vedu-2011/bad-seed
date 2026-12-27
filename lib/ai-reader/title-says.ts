@@ -124,12 +124,16 @@ function turnsAway(part: string[], i: number, its: ReadonlySet<number>): boolean
   if (/^(?:set|lot)$/.test(w)) return after !== "of";
   return /^(?:pots?|containers?|roots?|nursery|growers?|landscap(?:e|ing))$/.test(w) && (its.has(i - 1) || before === "and") && !/^(?:grown|pots?|containers?)$/.test(after);
 }
+/** A part that ends in a joining word points at the plant instead of naming it ("containers for:", "resistant to:"), and pots with no size of their own are what is for sale. */
+const POINTS_AT = /(?<!\p{L})(?:for|to|of|with|by|from|on|under|near)\s*(?:[^\p{L}\p{N}\s$#-]|\s-+\s|$)/u, SET_OF_POTS = /(?<!\p{L})(?:sets?|lots?|packs?) of \d*\s*(?:\p{L}+ ){0,2}(?:pots?|containers?|planters?)(?!\p{L})/u;
+const sellsAround = (line: string): boolean => POINTS_AT.test(line) || SET_OF_POTS.test(line)
+  || line.split(/[,;:|()[\]]|\s-+\s/).some((part) => /(?<!\p{L})(?:pots|containers?|pot)\s*$/u.test(part) && !/\d|(?<!\p{L})(?:in|gal|gallon|quart|qt|pint|trade|inch|deep|grown)(?!\p{L})/u.test(part));
 /**
  * A word next to the plant's name that turns it into something else: "small celandine", "pots for English ivy", or a word some other plant goes by.
  * `isOther` says which left-over words count. For an answer that is every one of them: it may be another plant, or a thing named after this one ("English Ivy Privacy
  * Screen"), and nobody can list all of those. For a guess a word that is in no plant's name ("Zorblet") may stay, because it is most often a variety's.
  */
-function turnedInto(printed: string, title: string, plant: Taxon, epithets: ReadonlySet<string>, isGuess: boolean, isGenus: (w: string) => boolean, isGroup: (w: string) => boolean, isOther: (w: string) => boolean): boolean {
+function turnedInto(printed: string, title: string, plant: Taxon, epithets: ReadonlySet<string>, isGuess: boolean, isGenus: (w: string) => boolean, isGroup: (w: string) => boolean, isOther: (w: string) => boolean, isOtherGroup: (w: string) => boolean = () => false): boolean {
   const free = (w: string) => w.length < 2 || SHOP_WORDS.test(w) || (SIZE_WORD.test(w) && growsSo(w, plant)) || NO_NAME.test(w);
   // "Wood's rose" is no wood rose, so the "s" stays here. "Broad-leaved", "broad leaf" and "broadleaf" are one word.
   const letters = (t: string) => plainLetters(t.replace(/['’]s(?!\p{L})/giu, "s"));
@@ -139,14 +143,18 @@ function turnedInto(printed: string, title: string, plant: Taxon, epithets: Read
   let line = letters(title).replace(/\b(var|ssp|subsp|cv|spp?|f)\./g, "$1 ");
   for (const n of names) if (n.length > 1) line = line.replace(new RegExp(`(?<!\\p{L})${n.at(-1)}\\s*,\\s*${n.slice(0, -1).join("\\s+")}(?!\\p{L})`, "gu"), n.join(" "));
   line = line.replace(/,\s*(?=(?:large|small|big|tall|perennial|annual|evergreen|deciduous)(?!\p{L}))/gu, " ");
-  const parts = line.split(/[^\p{L}\p{M}\s-]|\s-+\s|\s-+|-+\s/u).map(wordList).filter((p) => p.some((w) => !free(w))), genus = single(wordList(plant.accepted_name)[0]);
+  // Parts with only shop words can still say that something else is for sale: "Pots for: English Ivy", "English Ivy | Set of 2 pots".
+  if (!isGuess && sellsAround(line)) return true;
+  const bits = line.split(/[^\p{L}\p{M}\s-]|\s-+\s|\s-+|-+\s/u).map(wordList), parts = bits.filter((p) => p.some((w) => !free(w)));
+  if (!isGuess && bits.some((p) => p.length > 0 && !parts.includes(p) && p.some((w, i) => !/^(?:set|lot)$/.test(w) && turnsAway(p, i, new Set())))) return true;
+  const genus = single(wordList(plant.accepted_name)[0]);
   // Only the last word of a name can be many: "sugar maples", but "woods rose" is no wood rose.
   const same = (a: string, b: string, last: boolean) => (last && single(a) === single(b)) || sameLatin(a, b);
   const own = [plant.accepted_name, ...plant.synonyms].flatMap(latinWords), quoted = [...printed.matchAll(VARIETY)].map((m) => wordList(m[1]));
   // A species word in quotes that isn't this plant's names another one, also when my data doesn't have that one.
   if (quoted.some((q) => q.some((w) => !VARIETY_LATIN.test(w) && !own.some((o) => sameLatin(w, o)) && (epithets.has(w) || (w.length > 5 && LATIN_LOOK.test(w)))))) return true;
   // "Redbud by 'Snake Plant'" and "'Limelight Hydrangea'": a joining word before the quote, or another genus or kind of plant at its end, makes it a second thing.
-  if (!isGuess && [...printed.matchAll(VARIETY)].some((m) => { const last = wordList(m[1]).at(-1) ?? ""; return JOINED_QUOTE.test(printed.slice(0, m.index)) || (wordList(m[1]).length > 1 && (KIND_OF_PLANT.test(last) || (isGenus(last) && last !== genus))); })) return true;
+  if (!isGuess && [...printed.matchAll(VARIETY)].some((m) => { const last = wordList(m[1]).at(-1) ?? ""; return JOINED_QUOTE.test(printed.slice(0, m.index)) || (wordList(m[1]).length > 1 && (KIND_OF_PLANT.test(last) || (isGenus(last) && last !== genus) || isOtherGroup(last))); })) return true;
   // 'Red maple, "Chanticleer"': a name in quotes in a part of its own may be another plant's.
   if (printed.replace(VARIETY, (q) => q.replace(/[^\p{L}'‘’"“”\s]/gu, " ")).split(LIST).some((p) => p.search(VARIETY) >= 0 && !wordList(p.replace(VARIETY, " ")).some((w) => !free(w)))) return true;
   return parts.some((part) => {
@@ -272,7 +280,13 @@ export function titleAgainst(title: string, plant: Taxon, index: NameIndex, list
     if (!printsGenus && besides.some((w) => known.has(single(w)) && (ABOUT.test(w) || KIND_OF_PLANT.test(w)) && !SHOP_WORDS.test(w))) return "could_be_listed";
     if (!isListed && [genus, ...typed, ...wordsOf(title)].some((w) => listedBy.has(single(w)))) return "could_be_listed";
   }
-  if (!guess) return turnedInto(title, apart, plant, epithets, false, (w) => index.species.has(w), () => false, () => true) ? "words_left_over" : null;
+  /** The last word of a quoted name that other plants go by: "Meyer Lemon". A variety that is called so ("Forest Pansy") is Can't tell too. */
+  const isOtherGroup = (w: string): boolean => genera.has(single(w)) && !ownNaming(w);
+  if (!guess) {
+    // "Low northern sedge" is one plant and "northern sedge" another: a size word in front can make another plant's whole name.
+    if (!latinInTitle && others.some((at) => at.length > 1 && at.some((i) => ownAt.has(i)) && !whole.some((own) => own.length >= at.length && at.every((i) => own.includes(i))))) return "other_everyday_name";
+    return turnedInto(title, apart, plant, epithets, false, (w) => index.species.has(w), () => false, () => true, isOtherGroup) ? "words_left_over" : null;
+  }
   // On a line with commas, "and" or a second sentence, a word that is left over may be a plant of its own: "Red Maple and Chanticleer".
   const joined = JOINS.test(apart) || /[.!?:]\s+\p{L}/u.test(apart);
   // "Pampas" beside an unlisted plant may be a listed one's name cut short.

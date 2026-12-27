@@ -6,7 +6,7 @@ import { askTitle, type Ask } from "./call";
 import { decide } from "./decide";
 import type { Listed } from "./name-words";
 import { readMark } from "./secret";
-import { countVisitor, dayOf, holdSpend, KEEP_ANSWERS, settleSpend, type Store } from "./limits";
+import { countVisitor, dayOf, holdSpend, KEEP_ANSWERS, settleSpend, type Stop, type Store } from "./limits";
 
 /** `mark` shows the result page that this answer came from here. */
 export interface ReadPlant { symbol: string; name: string; common: string; mark: string }
@@ -22,6 +22,9 @@ export const answerKey = (title: string): string => `answer:${createHash("sha256
 /** Only one visitor at a time asks about a title. The others wait for that answer, so many requests at once can't fish for the answer they like. */
 const CLAIM_SECONDS = 20, WAITS = [500, 1_000, 2_000, 2_000, 2_500];
 
+/** Nothing is asked in the last seconds of a day (UTC), so a question can't go out on one day's money and be answered on the next. */
+const LATE_MS = 5_000;
+
 export const allOff = (titles: number, off: Off): Answer => ({ reads: Array.from({ length: titles }, () => ({ status: "not_read" as const })), off });
 
 const parsed = (text: string): unknown => { try { return JSON.parse(text) as unknown; } catch { return null; } };
@@ -32,7 +35,17 @@ export async function readTitles(titles: string[], t: Tools): Promise<Answer> {
   if (counted.stop) return allOff(titles.length, counted.stop);
   const { payer } = counted,
     // A visit that began before midnight (UTC) is counted under that day, so after midnight it can't buy anything on that day's money.
-    money = { hold: async (m: number) => (dayOf(t.now()) === dayOf(at) ? holdSpend(t.store, m, at, payer) : "store" as const), settle: (h: number, u: number) => settleSpend(t.store, h, u, at, payer) };
+    today = () => dayOf(t.now()) === dayOf(at) && dayOf(t.now() + LATE_MS) === dayOf(at),
+    money = {
+      hold: async (m: number): Promise<Stop | null> => {
+        if (!today()) return "store";
+        const stop = await holdSpend(t.store, m, at, payer);
+        if (stop || today()) return stop;
+        await settleSpend(t.store, m, 0, at, payer); // the day ended while the store was working, and nothing was asked
+        return "store";
+      },
+      settle: (h: number, u: number) => settleSpend(t.store, h, u, at, payer),
+    };
   const one = async (title: string): Promise<{ read: TitleRead; off: Off | null }> => {
     const key = answerKey(title);
     const usable = (reply: unknown): boolean => decide(reply, title, t.index, t.listed).why !== "bad_reply";

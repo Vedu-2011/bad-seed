@@ -95,6 +95,20 @@ describe("a normal question", () => {
     expect(((await res.json()) as { reads: { status: string }[] }).reads[0].status).not.toBe("plant");
     expect(ask).not.toHaveBeenCalled();
   });
+  // The store can take a second to answer, and the day can end in that second. From break-in round 20.
+  test("a day that ends while the money is being set aside asks nothing, and the money is given back", async () => {
+    let now = Date.parse("2026-12-25T23:59:50Z"), held = 0, back = 0; const inner = memoryStore(() => now), ask = vi.fn<Ask>(async () => says(maple));
+    const store: Store = { ...inner, addUpTo: async (key, by, limit, seconds) => { const ok = await inner.addUpTo(key, by, limit, seconds); if (by > 100) { held += by; now = Date.parse("2026-12-26T00:00:01Z"); } return ok; }, giveBack: async (key, by) => { back += by; await inner.giveBack(key, by); } };
+    const res = await answerRequest(post({ titles: ["Red maple"] }), { on: true, env: { AI_READER_LOCAL: "on" }, log: () => {}, tools: () => ({ ask, store, index, listed: new Set<string>(), now: () => now, wait: async () => {}, newSalt: () => SALT, secret: SECRET }) });
+    expect(((await res.json()) as { reads: { status: string }[] }).reads[0].status).not.toBe("plant");
+    expect(ask).not.toHaveBeenCalled();
+    expect(held).toBeGreaterThan(0); expect(back).toBe(held);
+  });
+  test("the last seconds of a day ask nothing", async () => {
+    const ask = vi.fn<Ask>(async () => says(maple));
+    await answerRequest(post({ titles: ["Red maple"] }), { on: true, env: { AI_READER_LOCAL: "on" }, log: () => {}, tools: () => ({ ask, store: memoryStore(() => AT), index, listed: new Set<string>(), now: () => Date.parse("2026-12-25T23:59:57Z"), wait: async () => {}, newSalt: () => SALT, secret: SECRET }) });
+    expect(ask).not.toHaveBeenCalled();
+  });
   test("a visitor with no share left doesn't hold a title up for the next one", async () => {
     const inner = memoryStore(() => AT), full: Store = { ...inner, addUpTo: async () => false };
     expect((await site({ store: full }).send({ titles: ["Red maple"] })).body.off).toBeTruthy();

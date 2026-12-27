@@ -159,7 +159,7 @@ describe("the answer page", () => {
     local();
     const page = words(await result(query));
     expect(page).toContain("Let AI read it");
-    expect(page).toContain("to my server and then to Anthropic");
+    expect(page).toContain("to my server. If the AI reader is on and has no saved answer, it goes on to Anthropic");
   });
   it.each([["key", "ANTHROPIC_API_KEY"], ["place for the counts", "AI_READER_LOCAL_COUNTS"]])("without its %s it says the AI is off and my own reader answered, and has no button", async (_, name) => {
     local();

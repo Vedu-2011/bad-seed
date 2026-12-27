@@ -148,3 +148,15 @@ The AI reader is switched on for a surface only if all of these hold on the seal
   data name or labelled name ("Common name:", "Botanical name:", "Type:") that is about something else; a listed plant's name printed as what is for sale; and a page that plainly says it is no living plant.
   This makes the bar for pages easier than in round 19, and I wrote it after seeing round 19's result. It is my own choice. I count the pages it moves to low and report that count.
 - The question, the titles, the key, the marking and the keep rule are unchanged.
+
+## Ninth note, Dec 27 2026 (after twenty break-in rounds, still before any sealed title was scored)
+- The AI's guess is offered only when its plant is itself on a law or advice list. A guess of any other plant can clear a warning the title deserves, so the line stays "Can't tell". This replaces the first point of the sixth note.
+- A sure answer now also stops at: a listed plant's one-word name that isn't an everyday word of the AI's own plant; words in quotes that end in another plant's group word, so `'Forest Pansy'` is "Can't tell" from the AI
+  (the site without the AI still answers it); a longer everyday name of another plant around the AI's plant; and a title that sells pots, or sells something for the plant.
+- One thing is still accepted as low: goods in quotes after a plant's name (`'Wax Melts'`) are read as a variety's name, as the site does without the AI.
+- Extension only: the value beside "Type", "Category" and the like must be a word for a living plant. The value beside "Common name" must be the plant's own name. More ways of saying "not alive" are known, and names split over two lines are joined.
+  This makes the page check stricter. It costs honest pages: of 69 made-up honest pages from rounds 19 and 20, 56 still get the right answer, and the scores here don't measure that.
+- Nothing new is asked in the last 5 seconds of a day (UTC), and money held for a question that is then not asked is given back.
+- Dev set, same saved round 3 answers, no new model call. The sure rows didn't change. With every guess accepted: live paste + AI 52 right, 1 wrong; live extension + AI 48 right, 1 wrong; title-reading paste + AI 76 right, 0 wrong;
+  title-reading extension + AI 66 right, 0 wrong. No goods named. So the guess rule costs 10, 12, 2 and 8 right answers.
+- The question, the titles, the key, the marking and the keep rule are unchanged.

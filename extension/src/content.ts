@@ -248,7 +248,8 @@ function aiPanel(listing: string, onPlant: (plant: AiPlant) => boolean): HTMLEle
     return panel;
   }
   const title = tidyTitle(listing);
-  panel.append(el("div", AI_NOTICE), titleBlock(title));
+  const notice = el("div", AI_NOTICE);
+  panel.append(notice, titleBlock(title));
   const btn = el("button", AI_BUTTON, BTN) as HTMLButtonElement;
   btn.setAttribute("type", "button");
   const status = el("div", "", "margin-top:6px");
@@ -264,6 +265,7 @@ function aiPanel(listing: string, onPlant: (plant: AiPlant) => boolean): HTMLEle
       pick.setAttribute("type", "button");
       pick.addEventListener("click", () => { if (onPlant(read.plant)) return; pick.remove(); status.textContent = NO_READ; });
       btn.remove();
+      notice.remove(); // it's about the button that is gone: checking the plant sends nothing
       panel.append(pick);
       return;
     }
@@ -497,18 +499,18 @@ const straight = (t: string): string => t.replace(/[\u061c\u200e\u200f\u202a-\u2
 const mine = globalThis as { badSeedTakeOff?: () => void };
 
 /** The botanical names on the page. A page whose own parts break the reading gives none, and then the title counts alone. */
-function printedHere(alsoNamed: string[][], said: string[]): ReturnType<typeof printedNames> {
-  try { return printedNames(document.body, pageIndex, alsoNamed, said); } catch { return []; }
+function printedHere(alsoNamed: string[][], said: string[], near: string[]): ReturnType<typeof printedNames> {
+  try { return printedNames(document.body, pageIndex, alsoNamed, said, near); } catch { return []; }
 }
 
 async function run() {
   if (IN_SHOP) { mine.badSeedTakeOff?.(); for (const old of document.querySelectorAll(`#${CARD_ID}`)) old.remove(); } // so the new state shows
   else if (document.getElementById(CARD_ID)) return;
   const s = signals();
-  const alsoNamed: string[][] = [], said: string[] = [], printed = printedHere(alsoNamed, said), read = readShopPage(s, printed, pageIndex, ON_LISTS, alsoNamed); // the printed botanical name first, then the title
+  const alsoNamed: string[][] = [], said: string[] = [], near: string[] = [], printed = printedHere(alsoNamed, said, near), read = readShopPage(s, printed, pageIndex, ON_LISTS, alsoNamed); // the printed botanical name first, then the title
   if (!read) return; // never a blank card
   const listing = [s.h1, s.ogTitle, read.name].map((t) => straight(t ?? "").trim()).find((t) => oneLine(t)) ?? ""; // some shops leave the heading empty
-  show({ ...read, name: straight(read.name), printed: [...printed.map((p) => [p.name]), ...(read.printed ?? [])], said: [...said, ...dataKinds(s.jsonLd)], titles: productTitles(s, pageIndex) }, await savedState(), listing);
+  show({ ...read, name: straight(read.name), printed: [...printed.map((p) => [p.name]), ...(read.printed ?? [])], said: [...said, ...dataKinds(s.jsonLd)], near, titles: productTitles(s, pageIndex) }, await savedState(), listing);
   if (AI_HERE && IN_SHOP) talkToPopup();
 }
 run();

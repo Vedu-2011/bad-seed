@@ -204,14 +204,16 @@ function holdsListedOther(title: string, plant: Taxon, index: NameIndex, listed:
     && [...listed].some((s) => { const t = s === plant.usda_symbol ? undefined : index.bySymbol.get(s); return t !== undefined && kindWord(t) !== undefined && bareWords(t.accepted_name).slice(0, 2).join(" ") === species; })) return true;
   const everyday = plant.common_names.flatMap(wordsOf), groupWords = nameWords(index).naming.get(genusOf(plant));
   /** A word that the AI's plant goes by as well: "butterfly" and "bush" in "alternate-leaf butterflybush", or its group's word. */
-  const isShared = (w: string): boolean => groupWords?.has(w) === true || everyday.some((own) => own.includes(w.replace(/i$/, "")));
+  const isEveryday = (w: string): boolean => everyday.some((own) => own.includes(w.replace(/i$/, "")));
+  // "Alfalfa" is one plant's whole name, so the clovers beside it in the group don't go by it.
+  const isShared = (w: string): boolean => groupWords?.has(w) === true || isEveryday(w);
   const isOther = ({ words, taxon }: ListedName): boolean => {
     if (taxon.usda_symbol === plant.usda_symbol || !holds(words)) return false;
     const itsOwn = (name: string[]) => name.join(" ") === current && current !== bareWords(taxon.accepted_name).join(" ");
     if (itsOwn(words)) return false;
     const kindOfListed = under(plant.accepted_name, taxon.accepted_name);
     if (under(taxon.accepted_name, plant.accepted_name)) return false; // the verdict already says the list names some kinds of it
-    if (latinInTitle && !kindOfListed && genusOf(taxon) === genusOf(plant)) return !words.every(isShared) || latinNames(taxon).some((name) => !itsOwn(name) && holds(name));
+    if (latinInTitle && !kindOfListed && genusOf(taxon) === genusOf(plant)) return !words.every((w) => isShared(w) && (words.length > 1 || isEveryday(w))) || latinNames(taxon).some((name) => !itsOwn(name) && holds(name));
     if (!kindOfListed) return true;
     // A kind of a listed plant. The verdict covers it, but some lists leave a kind out, so the title must say which kind it is.
     const kind = bareWords(plant.accepted_name).slice(bareWords(taxon.accepted_name).length);

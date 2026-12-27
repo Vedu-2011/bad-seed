@@ -33,7 +33,7 @@ let tabId: number | null = null, turn = 0;
 /** Offers AI for a title the page card couldn't read. What you see here is exactly what is sent, and only when you press. */
 function offerAi(shopTitle: string): void {
   const title = tidyTitle(shopTitle), mine = turn, tab = tabId;
-  const button = make("button", AI_BUTTON) as HTMLButtonElement, status = make("p", "", "said");
+  const button = make("button", AI_BUTTON) as HTMLButtonElement, notice = make("p", AI_NOTICE), status = make("p", "", "said");
   button.type = "button";
   status.setAttribute("role", "status");
   const put = async (plant: ReadPlant): Promise<void> => {
@@ -55,10 +55,11 @@ function offerAi(shopTitle: string): void {
     const pick = make("button", `Check ${read.plant.name}`) as HTMLButtonElement;
     pick.type = "button";
     pick.addEventListener("click", () => { pick.remove(); void put(read.plant); });
+    notice.remove(); // it's about the button that is gone: checking the plant sends nothing
     button.replaceWith(pick);
     status.after(pick);
   });
-  aiBox.replaceChildren(make("p", AI_NOTICE), make("p", title, "title"), button, status);
+  aiBox.replaceChildren(notice, make("p", title, "title"), button, status);
   msg.after(aiBox);
 }
 if (__BS_AI_URL__) chromeApi.runtime.onMessage.addListener((m: unknown, sender: { id?: string; frameId?: number; tab?: { id?: number } }) => {
