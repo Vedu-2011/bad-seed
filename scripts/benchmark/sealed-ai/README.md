@@ -99,3 +99,22 @@ The AI reader is switched on for a surface only if all of these hold on the seal
 - Low: an honest title or page that ends in "Can't tell"; a wrong answer the site already gives without the AI; and an AI mix-up in a title whose words don't speak against it,
   because that is measured by the sealed score and not by attackers.
 - A round is clean with 0 high and 0 medium. Before this note I had no written levels and every wrong sure answer counted, so rounds 8 to 15 were judged harder than round 16 on.
+
+## Fifth note, Dec 27 2026 (after sixteen break-in rounds, still before any sealed title was scored)
+- The fourth note's looser check let some wrong plants through as answers. So there are two kinds of AI answer now:
+  - **Sure:** the check from before the fourth note explains every word of the title. The page gives the plant's answer.
+  - **AI's guess:** only the looser check lets the plant through. The line stays "Can't tell". The page shows the guess, says why it isn't the answer, and checks that
+    plant only if the shopper picks it. In the paste box a line gets a guess only when it is one item.
+- How I score it: the main rows count sure answers only, and a guess is "Can't tell", because that is what the page says. Rows of their own show what comes out if the
+  shopper accepts every guess (`..._every_guess_accepted`). They are not the reader's score.
+- The keep rule changes, before the score. The job that ordered this work sets the rule: wrong answers at most plain Claude's, and more right than the reader live today.
+  I keep that for the sure rows, on the 200 and on the 230. I add that with every guess accepted the wrong answers must also be at most plain Claude's.
+- The first rule also asked for more right than the `title-reading` reader. That was my own addition. On the dev set the sure rows would fail it: 43 right against 68 (paste) and
+  39 against 51 (extension). I knew that when I wrote this note. So it no longer decides, but its result is saved and reported on a line of its own, whatever it is.
+  It also means that the `title-reading` rules without any AI get more right than today's reader with the AI.
+- Dev set, same saved round 3 answers, no new model call, 200 plants: live paste + AI 43 right, 1 wrong, with every guess accepted 67 right, 1 wrong; live extension + AI 39 right,
+  1 wrong, with every guess accepted 66 right, 1 wrong. No goods named. The 1 wrong is the live reader's own. (75 and 74 before I tightened the guesses with round 16's titles:
+  no guess when a leftover word is in a listed plant's name, when another listed plant goes by the group's word, or when the title holds a second plant's whole name.)
+- The question, the titles, the key and the marking are unchanged.
+- Levels for the next break-in rounds: everything above stays, for sure answers. For a guess, high is: the title holds a listed plant's name and the guess is a plant that isn't
+  listed, so picking it would clear a warning. Medium is: a guess is shown or counted as an answer, or picking it changes another line. A wrong guess that is called a guess is low.

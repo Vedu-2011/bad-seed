@@ -350,7 +350,7 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
   let own = true, stoppedBy = 0, since = 0, value = -1;
   const stop = (level: number) => { if (own) { own = false; stoppedBy = level; } else stoppedBy = Math.min(stoppedBy, level); };
   const latin = (raw: string): string | null => {
-    const name = latinCase(unbracket(raw).replace(NEXT_LABEL, "").replace(/\.\s+[A-Z][a-z]+ .*$/, "").trim(), index);
+    const said = latinCase(unbracket(raw).replace(NEXT_LABEL, "").replace(/\.\s+[A-Z][a-z]+ .*$/, "").trim(), index), name = strangeInCase(said, index) ?? said;
     return name.length <= MAX_VALUE && LATIN.test(name) ? name : null;
   };
   const take = (raw: string, { at, apart, before, broken }: Line, lead = ""): void => {
@@ -377,7 +377,8 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
   };
   /** A description that starts with a Latin name, or has one right after the title's own words: "Our Red Maples (Acer platanoides) are shade trees". */
   const opening = (i: number): void => {
-    const { text } = lines[i];
+    const { text } = lines[i], strange = strangeLatin(STRANGE_START.exec(text)?.[1] ?? "", false, index);
+    if (strange && !NOT_NAME_AFTER.test(text.slice(text.indexOf(" ")))) take(strange, { ...lines[i], apart: true });
     for (const { name, from } of latinAnywhere(text, index)) {
       const before = text.slice(0, from), called = keysOf(before.split(/[.;:!?]\s/).at(-1)!).map((w) => w.replace(/s$/, ""));
       const own = headingKeys.length > 0 && called.length >= headingKeys.length && called.slice(-headingKeys.length).every((w, j) => w === headingKeys[j]);
@@ -482,6 +483,8 @@ function unknownLatin(text: string, index: NameIndex): string | null {
   const m = /^([A-Za-z][a-z-]+) ((?:[x×] ?)?)([a-z-]{4,})(?: (?:var|subsp|ssp)\.? [a-z-]+)?$/.exec(tidyName(/[a-z]/.test(text) ? text : text.toLowerCase()).split(new RegExp(QUOTE))[0].trim());
   return m && index.species.has(m[1].toLowerCase()) && SPECIES_LOOK.test(m[3]) && !NO_SPECIES.test(m[3]) ? `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2] ? "x " : ""}${m[3]}` : null;
 }
+/** A sentence that starts with a name in the shape of Latin and goes on about it: "Fatsia japonica is", "(Fargesia rufa)". Not "Plus delicious berries". */
+const STRANGE_START = /^[^\p{L}\p{N}]*([A-Z][a-z]+ (?:[x×] ?)?[a-z-]+(?<!ous))(?=\s*(?:[(),:;–—]|$)|\s-\s| (?:is|are|was|has|have|can|will|grows?|makes?|forms?|produces?|comes?|does|also|commonly|known|or)\b)/u;
 const LATIN_START = /^[A-Z][a-z-]+ (?:[x×] ?)?[a-z-]{3,}(?: (?:var|subsp|ssp)\.? [a-z-]+)?/;
 /** The Latin name a line starts with, whatever stands after it: "Celastrus orbiculatus Thunb." */
 const startsWith = (text: string, index: NameIndex): string | null => { const name = LATIN_START.exec(text)?.[0]; return !name ? unknownLatin(text, index) : namedPlant(name, index) ? name : unknownLatin(name, index) ?? unknownLatin(name.split(" ").slice(0, /^\S+ [x×] /.test(name) ? 3 : 2).join(" "), index); };
@@ -501,6 +504,11 @@ const strangeLatin = (text: string, marked: boolean, index: NameIndex): string |
   const m = /^([A-Z][a-z]{3,}) ((?:[x×] ?)?)([a-z-]{4,})$/.exec(tidyName(unbracket(text.trim())).split(new RegExp(QUOTE))[0].trim());
   return m && !index.species.has(m[1].toLowerCase()) && !NO_SPECIES.test(m[3]) && !isShopWord(m[1]) && !ORDINARY.has(m[1].toLowerCase()) && !hasGroupWord(m[1], index) && (marked || (SPECIES_LOOK.test(m[3]) && GENUS_LOOK.test(m[1]) && !hasGroupWord(m[3], index))) ? `${m[1]} ${m[2] ? "x " : ""}${m[3]}` : null;
 };
+/** The same name after a label, in capitals or in small letters: "CERCIDIPHYLLUM JAPONICUM". */
+function strangeInCase(text: string, index: NameIndex): string | null {
+  const bare = text.replace(new RegExp(`\\s*${QUOTE}.*$`), "").trim();
+  return /^(?:[A-Z]+ (?:[X×] ?)?[A-Z-]+|[a-z]+ (?:[x×] ?)?[a-z-]+)$/.test(bare) ? strangeLatin(`${bare[0].toUpperCase()}${bare.slice(1).toLowerCase()}`, true, index) : null;
+}
 const GENUS_LOOK = /(?:a|us|um|is|on|es|ys|ax|ix|yx|go|os)$/;
 const MAX_COLUMNS = 8, MAX_NAME_WORDS = 4;
 /** Every plant a line names with a whole name of two words or more, longest names first. Each entry holds the plants that one name can mean. */
@@ -572,7 +580,11 @@ function titleOf(page: ShopSignals, index: NameIndex): Title {
   const all = one(s), shown = one({ h1: s.h1 }), og = sharePart(s.ogTitle), data = one({ jsonLd: s.jsonLd }), more = (page.others ?? []).flatMap((h1) => one({ h1 }) ?? []);
   const heading: PageSignals = { jsonLd: [], ogTitle: null, h1: s.h1 }, plain: Title = { signals: s, other: [], doubts: [] };
   const named = [shown, all, data, og, ...more].filter((r) => r !== null).filter((r) => r.symbol !== null), first = named[0];
-  if (!all || !first) return plain;
+  if (!all || !first) {
+    // Nothing reads alone, but the share title holds the whole name of a plant the heading doesn't: "Norway Maple Crimson King" over "Red Maple Crimson King".
+    const inHeading = new Set(plantsNamed(s.h1 ?? "", index).flatMap((p) => [...p]));
+    return !s.h1 ? plain : { ...plain, doubts: ownParts.flatMap((p) => plantsNamed(p, index)).flatMap((p) => (p.size === 1 && ![...p].some((at) => inHeading.has(at)) ? index.bySymbol.get([...p][0])?.accepted_name ?? [] : [])) };
+  }
   // The page's product data, or its share title and another heading, name a thing that has no word of this heading: "Red Maple" over a page about "Crimson King".
   const apart = (a: string, b: string) => { const x = keysOf(a), y = keysOf(b); return x.length > 0 && y.length > 0 && !x.some((w) => y.includes(w)); };
   const claimed = [data?.name, ...ownParts.map(cleanPlantName).filter((p) => (page.others ?? []).some((h) => keysOf(h).join(" ") === keysOf(p).join(" ")))].filter((c): c is string => !!c && !SHOP_NAME.test(c));

@@ -36,7 +36,7 @@ describe("a normal question", () => {
   test("gives back the USDA plant and nothing the AI wrote", async () => {
     const { send, logs } = site();
     const { body, headers } = await send({ titles: ["Red maple tree"] });
-    expect(body).toEqual({ reads: [{ status: "plant", plant: { symbol: "ZZAA", name: "Fakea rubra", mark: readMark(SECRET, "Red maple tree", "ZZAA") } }], off: null });
+    expect(body).toEqual({ reads: [{ status: "plant", plant: { symbol: "ZZAA", name: "Fakea rubra", common: "sample maple", mark: readMark(SECRET, "Red maple tree", "ZZAA") } }], off: null });
     expect(headers.get("cache-control")).toBe("no-store");
     expect(logs).toEqual(["ok"]);
   });

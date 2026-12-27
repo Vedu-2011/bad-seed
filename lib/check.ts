@@ -1,7 +1,7 @@
 /** Server side: check a pasted list for one state and build everything the result page shows. */
 import { loadBundle, loadIndex, loadSwaps, loadStates } from "./data";
 import { listItems, type ListItem, type NameCheck } from "./clean";
-import { splitByRead, type Reads } from "./ai-reader/lines";
+import { guessName, isGuess, splitByRead, type Reads } from "./ai-reader/lines";
 import { loadListed } from "./ai-reader/listed";
 import { plainLine, quoted } from "./ai-reader/quoted";
 import { verdictForAi } from "./ai-reader/verdict";
@@ -29,7 +29,9 @@ export function federalOnlyNotice(st: string, hasSeedLaw: boolean): string {
 }
 
 /** One line of the answer: the item, its place in the pasted list, and the plant the AI read when my own reader couldn't. */
-interface CheckedItem extends ListItem { at: number; line: number; ai?: Taxon }
+interface CheckedItem extends ListItem { at: number; line: number; ai?: Taxon; guess?: Guess }
+/** What the AI thinks a line is when words in it could make it another plant. The line stays "Can't tell". `check` is the name to check if the shopper says it's theirs. */
+export interface Guess { name: string; common: string; check: string }
 
 /** Every item of the paste. The parts of a line only the AI could read become one item; a part my own reader understood is never changed by `reads`. */
 function itemsWithReads(text: string, nameCheck: NameCheck, reads: Reads): CheckedItem[] {
@@ -38,6 +40,7 @@ function itemsWithReads(text: string, nameCheck: NameCheck, reads: Reads): Check
   return text.split(/\r?\n/).flatMap((l, line): CheckedItem[] => {
     const items = listItems(l, Number.POSITIVE_INFINITY, nameCheck).map((i) => ({ ...i, at: at++, line }));
     const ai = reads.has(line) ? index.bySymbol.get(reads.get(line)!) : undefined, split = ai && splitByRead(l, items, ai, index, loadListed());
+    if (ai && !split && isGuess(l, items, ai, index, loadListed())) return [{ ...items[0], guess: { name: ai.accepted_name, common: ai.common_names[0] ?? "", check: guessName(ai, l, index) } }];
     if (!split) return items;
     const text = split.read.length ? split.unread.map((i) => i.text).join(", ") : l.trim();
     return [...split.read, { text, at: split.unread[0].at, line, ai }].sort((a, b) => a.at - b.at);
@@ -80,7 +83,7 @@ export function checkList(text: string, wanted: string | undefined, nameCheck: N
     total: all.length,
     capped: all.length > MAX_LINES,
     missing,
-    items: verdicts.map((v, i) => ({ v: { ...v, input_text: plainLine(v.input_text) }, swaps: swapsOf(v), draft: reportDraft(v, { listing: quoted(v.input_text) }), at: lines[i].at, line: lines[i].line, ai: lines[i].ai?.accepted_name })),
+    items: verdicts.map((v, i) => ({ v: { ...v, input_text: plainLine(v.input_text) }, swaps: swapsOf(v), draft: reportDraft(v, { listing: quoted(v.input_text) }), at: lines[i].at, line: lines[i].line, ai: lines[i].ai?.accepted_name, guess: v.rung === "CT" ? lines[i].guess : undefined })),
     // A line that reads two ways goes into the fixed cart as typed, commas kept, so pasting it back still asks (codex review 060 round 2).
     cart: fixCart(verdicts.map((v, i) => (lines[i].raw ? { ...v, input_text: lines[i].raw } : v)), swapsOf),
   };

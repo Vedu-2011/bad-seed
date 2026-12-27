@@ -488,3 +488,21 @@ describe("the wrong plant's Latin name, wherever the page prints it", () => {
     ["its own old name", page("Red Maple", "<p>Also known as Acer rubrum</p>"), "Red Maple"],
   ])("keeps its answer: %s", (_what, html, want) => { const r = read(html); expect(r.clash).toBeUndefined(); expect(symbol(r.name)).toBe(symbol(want)); });
 });
+
+describe("a printed name my data doesn't have still stops an AI answer", () => {
+  const read = (h1: string, body: string, head = "") => readHtml(`<html><head>${head}</head><body><main><h1>${h1}</h1>${body}</main></body></html>`), far = "<p>$20.00</p><p>In stock</p><p>Ships in spring</p><p>Free delivery</p>";
+  it.each(["CERCIDIPHYLLUM JAPONICUM", "cercidiphyllum japonicum", "Cercidiphyllum japonicum", "CERCIDIPHYLLUM JAPONICUM 'RUBY'"])("a label that says %s", (n) => {
+    expect(read("Red Maple", label(n)).clash?.why).toBe("differ");
+  });
+  it.each(["<p>Cercidiphyllum japonicum is a shade tree with round leaves that turn yellow in the fall.</p>", "<p><em>Cercidiphyllum japonicum</em> is a shade tree with round leaves that turn yellow in the fall.</p>", "<p>(Fargesia rufa) A bamboo in clumps for shade, with soft green leaves all year round.</p>"])("a description that opens with it: %s", (line) => {
+    expect(read("Red Maple", far + line).clash?.why).toBe("differ");
+  });
+  it.each(["This plant is a shade tree with round leaves that turn yellow in the fall and it grows fast.", "Gorgeous color all year round makes this tree a favorite in the garden and in a pot.", "Plus delicious berries in the late summer, for you and for the birds in the garden.", "Bonus fragrant flowers open in May and last for weeks, even in a hot and dry garden."])("ordinary words don't: %s", (line) => {
+    expect(read("Red Maple", `${far}<p>${line}</p>`).clash).toBeUndefined();
+  });
+  it("a share title with another plant's whole name, over a heading I can't read", () => {
+    const og = (t: string) => `<meta property="og:title" content="${t}">`;
+    expect(read("Red Maple Zorbly King", "", og("Norway Maple Zorbly King")).printed).toEqual(["Acer platanoides"]);
+    for (const same of ["Red Maple Zorbly King", "Red Maple Zorbly King | Green Acres", "Zorbly King"]) expect(read("Red Maple Zorbly King", "", og(same)).printed ?? []).toEqual([]);
+  });
+});

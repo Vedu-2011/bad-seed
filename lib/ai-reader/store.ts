@@ -1,5 +1,6 @@
 /** Where the counts and saved answers live: Upstash Redis, over its web address. Without one the AI stays off. */
 import type { Store } from "./limits";
+import { serverSecret } from "./secret";
 import { localTest } from "./surfaces";
 
 const PREFIX = "badseed:ai-reader:";
@@ -72,3 +73,6 @@ export function storeFor(env: Record<string, string | undefined>): Store | null 
   if (!localTest(env) || env.AI_READER_LOCAL_COUNTS !== "yes") return null;
   return (local ??= memoryStore());
 }
+
+/** True when the server has what it needs to ask the AI: its key and a place for the counts. It says nothing about either. */
+export const readerReady = (env: Record<string, string | undefined>): boolean => serverSecret(env) !== "" && storeFor(env) !== null;

@@ -1,7 +1,7 @@
 /** Server only: marks made with a secret that never leaves the server. The API key itself is never written into a mark. */
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { tidyTitle } from "./ask";
-import type { Reads } from "./reads";
+import { READ_MARK_CHARS, symbolIn, type Reads } from "./reads";
 
 type Env = Record<string, string | undefined>;
 export const serverSecret = (env: Env): string => (env.ANTHROPIC_API_KEY ?? "").trim();
@@ -12,7 +12,6 @@ const mark = (secret: string, use: "read link" | "visitor", text: string): Buffe
 
 export const visitorMark = (secret: string, text: string): string => mark(secret, "visitor", text).toString("hex").slice(0, 32);
 
-const READ_MARK_CHARS = 22;
 /** Says that this server's AI step gave this plant for this title. */
 export const readMark = (secret: string, title: string, symbol: string): string => mark(secret, "read link", JSON.stringify([tidyTitle(title), symbol])).toString("base64url").slice(0, READ_MARK_CHARS);
 
@@ -20,9 +19,9 @@ export const readMark = (secret: string, title: string, symbol: string): string 
 export function givenReads(reads: Reads, list: string, secret: string): Reads {
   const lines = list.split(/\r?\n/);
   return new Map(secret ? [...reads].filter(([line, read]) => {
-    const cut = read.indexOf("-"), right = Buffer.from(readMark(secret, lines[line] ?? "", read.slice(0, cut))), got = Buffer.from(read.slice(cut + 1));
-    return cut > 0 && got.length === right.length && timingSafeEqual(got, right);
+    const symbol = symbolIn(read), right = Buffer.from(readMark(secret, lines[line] ?? "", symbol)), got = Buffer.from(read.slice(symbol.length + 1));
+    return symbol !== "" && got.length === right.length && timingSafeEqual(got, right);
   }) : []);
 }
 /** Only the plant's symbol, for checkList. */
-export const symbolsOf = (reads: Reads): Reads => new Map([...reads].map(([line, read]) => [line, read.split("-")[0]]));
+export const symbolsOf = (reads: Reads): Reads => new Map([...reads].map(([line, read]) => [line, symbolIn(read)]));

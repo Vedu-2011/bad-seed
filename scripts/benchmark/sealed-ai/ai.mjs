@@ -30,19 +30,26 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 export async function shipped() {
   const outfile = path.join(REPO, ".cache/sealed-ai-reader.mjs");
   await build({
-    stdin: { contents: 'export { buildIndex, nameCheckFor } from "./lib/match"; export { pasteNames } from "./lib/ai-reader/lines"; export { askParams } from "./lib/ai-reader/ask"; export { decide } from "./lib/ai-reader/decide"; export { usdaPlant } from "./lib/ai-reader/name-words"; export { readReply } from "./lib/ai-reader/call";', resolveDir: REPO, loader: "ts" },
+    stdin: { contents: 'export { buildIndex, nameCheckFor } from "./lib/match"; export { listItems } from "./lib/clean"; export { isGuess, pasteNames } from "./lib/ai-reader/lines"; export { askParams } from "./lib/ai-reader/ask"; export { decide } from "./lib/ai-reader/decide"; export { usdaPlant } from "./lib/ai-reader/name-words"; export { readReply } from "./lib/ai-reader/call";', resolveDir: REPO, loader: "ts" },
     bundle: true, platform: "node", format: "esm", outfile, logLevel: "error",
   });
   const code = await import(`${outfile}?${Date.now()}`), read = (f) => JSON.parse(fs.readFileSync(path.join(REPO, "public-data/live", f), "utf8"));
   const bundle = read("bundle.json"), listed = new Set(bundle.entries.map((e) => e.usda_symbol));
   const index = code.buildIndex(bundle.taxa, read("names_other.json")), check = code.nameCheckFor(index);
-  return { ...code, index, decide: (reply, title) => code.decide(reply, title, index, listed), pasteNames: (title, taxon) => taxon !== null && code.pasteNames(title, taxon, index, listed, check) };
+  return { ...code, index, decide: (reply, title) => code.decide(reply, title, index, listed), pasteNames: (title, taxon) => taxon !== null && code.pasteNames(title, taxon, index, listed, check),
+    pasteGuess: (title, taxon) => code.isGuess(title, code.listItems(title, Number.POSITIVE_INFINITY, check), taxon, index, listed) };
 }
 
-/** The rule reader first, the AI only where it had no answer. On today's paste box the AI only counts when it fills every part of the line that was left (`pasteNames`). */
-export function behindRules(app, titles, saved) {
-  const plants = saved.map((s, i) => app.decide(app.readReply(s.message), titles[i]).taxon);
-  return (rules, surface) => rules.map((a, i) => a ?? (surface !== "paste" || app.pasteNames(titles[i], plants[i]) ? plants[i]?.accepted_name ?? null : null));
+/** The rule reader first, the AI only where it had no answer. On today's paste box the AI only counts when it fills every part of the line that was left (`pasteNames`).
+ *  `guesses`: what comes out if the shopper accepts every guess the page shows. Without it a guess counts as "Can't tell", because that is what the page says. */
+export function behindRules(app, titles, saved, { guesses = false } = {}) {
+  const read = saved.map((s, i) => app.decide(app.readReply(s.message), titles[i]));
+  const fromAi = (i, surface) => {
+    const { taxon, guess } = read[i];
+    if (taxon && (surface !== "paste" || app.pasteNames(titles[i], taxon))) return taxon.accepted_name;
+    return guesses && guess && (surface !== "paste" || app.pasteGuess(titles[i], guess)) ? guess.accepted_name : null;
+  };
+  return (rules, surface) => rules.map((a, i) => a ?? fromAi(i, surface));
 }
 
 /** The plain question, word for word the one from the fresh 200. Haiku gets it with its own thinking default, like Opus. */

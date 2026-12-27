@@ -4,7 +4,7 @@ import path from "node:path";
 import fs from "node:fs";
 import { DATA } from "../fresh-200/pool.mjs";
 import { loadNames, mark } from "../fresh-200/names.mjs";
-import { askAll, shipped, speed, spent } from "./ai.mjs";
+import { askAll, behindRules, shipped, speed, spent } from "./ai.mjs";
 import { freshRows } from "./pool.mjs";
 
 const round = Number(process.argv[2]);
@@ -15,13 +15,17 @@ const replies = saved.map((s) => app.readReply(s.message));
 const decided = replies.map((r, i) => app.decide(r, rows[i].title));
 const ai = decided.map((d) => d.taxon?.accepted_name ?? null);
 const live = (f) => JSON.parse(fs.readFileSync(path.join(DATA, "titles-fresh-200", f), "utf8")).answers;
-const pasteNames = rows.map((r, i) => app.pasteNames(r.title, decided[i].taxon));
+const titles = rows.map((r) => r.title), sure = behindRules(app, titles, saved), accepted = behindRules(app, titles, saved, { guesses: true });
 const show = (label, answers) => {
   const m = rows.map((r, i) => mark(answers[i], r.key, names)), of = (k, plants) => m.filter((x, i) => x === k && (rows[i].key !== null) === plants).length;
   console.log(label.padEnd(26), `right ${of("right", true)} · variety ${of("variety", true)} · wrong ${of("wrong", true)} · can't tell ${of("cant_tell", true)} · goods named ${of("wrong", false)}`);
 };
 show("AI alone", ai);
-for (const [label, f] of [["live paste + AI", "answers-live_paste_box.json"], ["live extension + AI", "answers-live_extension_title_only.json"], ["title-reading paste + AI", "after-paste_box-80aebe329693.json"], ["title-reading ext + AI", "after-extension_title_only-80aebe329693.json"]]) show(label, live(f).map((a, i) => a ?? (label !== "live paste + AI" || pasteNames[i] ? ai[i] : null)));
+for (const [label, f, surface] of [["live paste", "answers-live_paste_box.json", "paste"], ["live extension", "answers-live_extension_title_only.json", "extension"], ["title-reading paste", "after-paste_box-80aebe329693.json", "title-reading"], ["title-reading ext", "after-extension_title_only-80aebe329693.json", "title-reading"]]) {
+  show(label, live(f));
+  show(`${label} + AI`, sure(live(f), surface));
+  show("  every guess accepted", accepted(live(f), surface));
+}
 show("plain Claude", live("answers-plain_claude.json"));
 // Why the code said can't tell, and what the AI's first name would have been worth.
 const tally = {};

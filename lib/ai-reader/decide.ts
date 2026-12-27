@@ -13,7 +13,8 @@ const Reply = z.strictObject({
 });
 
 export type Why = "read" | "bad_reply" | "title_too_long" | "not_one_plant" | "not_sure" | "words_not_in_title" | "not_in_usda_list" | "more_than_one_plant" | "words_not_its_name" | "names_a_listed_plant" | Against;
-export interface Decision { taxon: Taxon | null; why: Why }
+/** `guess`: the AI's plant when only words nobody can explain speak against it. The shopper sees it as a guess, and it is never an answer. */
+export interface Decision { taxon: Taxon | null; why: Why; guess?: Taxon }
 
 const letters = (s: string): string => ` ${s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
 
@@ -42,6 +43,6 @@ export function decide(raw: unknown, title: string, index: NameIndex, listed: Li
   if (!names.some((n) => asInTitle(n.words, tidyTitle(title)).some((w) => holdsNameOf(w, plants[0]!, index)))) return no("words_not_its_name");
   if (namesListedOther(tidyTitle(title), plants[0]!, index, listed)) return no("names_a_listed_plant");
   const against = titleAgainst(tidyTitle(title), plants[0]!, index, listed);
-  if (against) return no(against);
+  if (against) return titleAgainst(tidyTitle(title), plants[0]!, index, listed, true) ? no(against) : { ...no(against), guess: plants[0]! };
   return { taxon: plants[0], why: "read" };
 }

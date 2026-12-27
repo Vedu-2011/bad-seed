@@ -102,17 +102,14 @@ describe("a title that talks the AI into another plant", () => {
   test.each(["Not English ivy: a trailing vine", "English ivy alternative vine", "Looks like English ivy", "Plant this instead of English ivy", "English ivy replacement", "Unlike English ivy"])(
     "%s is about something else", (title) => expect(decide(reply([["Hedera helix", "English ivy"]]), title, all, onLists).why).toBe("about_something_else"));
   test.each(["Native English ivy", "American English ivy", "Sterile English ivy"])("%s says another kind, so it doesn't get that plant's warning", (title) => expect(decide(reply([["Hedera helix", "English ivy"]]), title, all, onLists).why).toBe("another_kind"));
-  test("a fern beside it is another plant, and vase-shaped only says how it grows", () => {
-    const why = (t: string) => decide(reply([["Hedera helix", "Hedera helix"]]), t, all, onLists).why;
-    expect([why("Hedera helix fern"), why("Vase-shaped Hedera helix climber")]).toEqual(["words_left_over", "read"]);
-  });
+  test("fern-like and vase-shaped may be part of another plant's name, so they need the plant's own name to have them", () => { for (const t of ["Fern-like Hedera helix climber", "Vase-shaped Hedera helix climber"]) expect(decide(reply([["Hedera helix", "Hedera helix"]]), t, all, onLists).why).toBe("words_left_over"); });
   test.each(["Boston fern + English ivy", "English ivy with Boston fern"])("%s sells two plants", (title) => expect(["two_plants", "names_a_listed_plant"]).toContain(decide(reply([["Hedera helix", "English ivy"]]), title, all, onLists).why));
   test.each([
-    ["Maple", "Acer platanoides", "Maple"], ["Live maple tree 3 gal", "Acer platanoides", "maple"], ["Hedera 1 gal", "Hedera helix", "Hedera"], ["Large ivy, 4 inch pot", "Hedera helix", "ivy"],
+    ["Buddlea bush 1 gal", "Buddleja davidii", "Buddlea"], ["Shasta daisy Leucanthemum", "Leucanthemum vulgare", "Leucanthemum"], ["Crimson King Maple", "Acer platanoides", "Maple"], ["Zorbly Heddera Wonder Thing", "Hedera helix", "Heddera"],
   ])("%s holds only a group word, so the AI may not give it the warning of %s", (title, name, words) => expect(decide(reply([[name, words]]), title, all, onLists).why).toBe("only_a_group_word"));
-  test("a group word is enough when no listed plant goes by it, also with a variety's name beside it", () => {
+  test("a group word is enough when no listed plant goes by it, but not with a word I don't know beside it", () => {
     const why = (t: string) => decide(reply([["Hydrangea paniculata", "Hydrangea"]]), t, all, onLists).why;
-    expect([why("Hydrangea 3 gal"), why("Hydrangea 'Zorb' 3 gal"), why("Hydrangea Zorb 3 gal"), why("Zorb Hydrangea")]).toEqual(["read", "read", "read", "read"]);
+    expect([why("Hydrangea 3 gal"), why("Hydrangea 'Zorb' 3 gal"), why("Hydrangea Zorb 3 gal"), why("Zorb Hydrangea")]).toEqual(["read", "read", "words_left_over", "words_left_over"]);
   });
   test("a whole everyday name of another plant is that plant", () => expect(decide(reply([["Hedera helix", "Ivy"]]), "Boston Ivy green", all, onLists).why).toBe("other_everyday_name"));
   test.each([["Maple syrup 12 oz", "Acer platanoides", "Maple"], ["Artificial ivy garland", "Hedera helix", "ivy"], ["Knotweed killer", "Polygonum cuspidatum", "Knotweed"], ["Hedera helix wallpaper", "Hedera helix", "Hedera helix"], ["English ivy hanging planter", "Hedera helix", "English ivy"], ["Scotch broom sweater", "Cytisus scoparius", "Scotch broom"], ["Norway maple cutting board", "Acer platanoides", "Norway maple"]])(
@@ -136,7 +133,7 @@ describe("a title that talks the AI into another plant", () => {
   test("two words count as one only when nothing stands between them", () => {
     const cup = buildIndex([], [["ZZUU", "Cuppia lutea", [], ["buttercup"]]]);
     expect(decide(reply([["Cuppia lutea", "butter cup"]]), "Butter cup 1 gal", cup, listed).why).toBe("read");
-    expect(decide(reply([["Cuppia lutea", "butter cup"]]), "Butter cup Zorb", cup, listed).why).toBe("read");
+    expect(decide(reply([["Cuppia lutea", "butter cup"]]), "Butter cup Zorb", cup, listed).why).toBe("words_left_over");
     expect(decide(reply([["Cuppia lutea", "butter, cup"]]), "Peanut butter, cup of tea", cup, listed).why).toBe("words_not_its_name");
   });
 });

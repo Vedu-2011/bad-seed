@@ -60,8 +60,12 @@ describe("paid title runs", () => {
 });
 
 test("the AI only counts where the rules had no answer, and in the paste box only when it fills the whole line", () => {
-  const app = { readReply: (m: string) => m, decide: (reply: string) => ({ taxon: reply ? { accepted_name: reply } : null }), pasteNames: (title: string, taxon: unknown) => taxon !== null && title !== "split" };
+  const app = { readReply: (m: string) => m, decide: (reply: string) => (reply.endsWith("?") ? { taxon: null, guess: { accepted_name: reply } } : { taxon: reply ? { accepted_name: reply } : null }), pasteGuess: (title: string) => title !== "split", pasteNames: (title: string, taxon: unknown) => taxon !== null && title !== "split" };
   const withAi = behindRules(app, ["a", "split", "c", "d"], ["A ai", "B ai", "", "D ai"].map((message) => ({ message })));
   expect(withAi([null, null, null, "D rules"], "paste")).toEqual(["A ai", null, null, "D rules"]);
   expect(withAi([null, null, null, "D rules"], "extension")).toEqual(["A ai", "B ai", null, "D rules"]);
+  const saved = ["A?", "B?", "C ai", "D?"].map((message) => ({ message })), titles = ["a", "split", "c", "d"], rules = [null, null, null, "D rules"];
+  expect(behindRules(app, titles, saved)(rules, "extension")).toEqual([null, null, "C ai", "D rules"]); // a guess is "Can't tell"
+  expect(behindRules(app, titles, saved, { guesses: true })(rules, "paste")).toEqual(["A?", null, "C ai", "D rules"]);
+  expect(behindRules(app, titles, saved, { guesses: true })(rules, "extension")).toEqual(["A?", "B?", "C ai", "D rules"]);
 });

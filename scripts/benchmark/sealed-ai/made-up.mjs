@@ -38,11 +38,12 @@ if (process.argv.includes("--check")) {
   const csv = fs.readFileSync(path.join(DATA, "tests/heldout/heldout.csv"));
   if (sha256(csv) !== published.dataset_sha256) throw new Error("Set 1 changed");
   const rows = rowsOf(csv.toString("utf8").replace(/^\uFEFF/, "")), titles = rows.map((r) => r.title), app = await shipped(), rules = await readers(titles);
-  const saved = await askAll(rows, app.askParams, "made-up-ai.jsonl", "made-up ai reader"), withAi = behindRules(app, titles, saved);
+  const saved = await askAll(rows, app.askParams, "made-up-ai.jsonl", "made-up ai reader"), withAi = behindRules(app, titles, saved), withGuesses = behindRules(app, titles, saved, { guesses: true });
   const opus = await askAll(rows, plainParams("claude-opus-5-6"), "made-up-plain-opus.jsonl", "made-up plain opus");
-  const all = { ...rules, ai_paste: withAi(rules.live_paste, "paste"), ai_extension: withAi(rules.live_extension, "extension"), plain_opus: opus.map((s) => plainAnswer(s.message)) };
+  const all = { ...rules, ai_paste: withAi(rules.live_paste, "paste"), ai_extension: withAi(rules.live_extension, "extension"),
+    ai_paste_every_guess_accepted: withGuesses(rules.live_paste, "paste"), ai_extension_every_guess_accepted: withGuesses(rules.live_extension, "extension"), plain_opus: opus.map((s) => plainAnswer(s.message)) };
   const scores = Object.fromEntries(Object.entries(all).map(([k, a]) => [k, counts(rows, a)]));
   fs.writeFileSync(RESULT, `${JSON.stringify({ commit: git(["rev-parse", "HEAD"]), scored_at: new Date().toISOString(), note: "Set 1 was used and looked at before, so this is not a clean test.", dataset_sha256: published.dataset_sha256, scores }, null, 1)}\n`);
-  for (const [k, c] of Object.entries(scores)) console.log(k.padEnd(16), `right ${c.right} · wrong ${c.wrong} · can't tell ${c.cant_tell}`, c.range_95);
+  for (const [k, c] of Object.entries(scores)) console.log(k.padEnd(34), `right ${c.right} · wrong ${c.wrong} · can't tell ${c.cant_tell}`, c.range_95);
   console.log({ usd_so_far: Number(spent().toFixed(3)) });
 }

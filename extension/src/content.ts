@@ -17,7 +17,7 @@ import type { Verdict } from "../../lib/schema";
 import { swapNoteFor } from "../../lib/swap-notes";
 import { needsName } from "../../lib/pick-rule";
 import { pickBox } from "./pick";
-import { askServer, NO_READ, offWords } from "../../lib/ai-reader/client";
+import { askServer, GUESS_WHY, NO_READ, offWords, plantWords } from "../../lib/ai-reader/client";
 import { oneLine, tidyTitle, tooLong } from "../../lib/ai-reader/ask";
 import { namesListedOther } from "../../lib/ai-reader/name-words";
 import { quoted, shortAddress, shortened } from "../../lib/ai-reader/quoted";
@@ -241,7 +241,7 @@ const keepsWarning = ({ name, printed = [] }: ShopRead, ai: AiPlant): boolean =>
 function aiPanel(listing: string, onPlant: (plant: AiPlant) => boolean): HTMLElement {
   const panel = el("div", "", "margin-top:8px;padding:10px;border-radius:8px;background:#E6DDBC;font-size:14px");
   if (IN_SHOP) {
-    panel.append(el("div", `AI can try this title. Press “${AI_BUTTON}” in the Bad Seed popup. If the popup is closed, open it from your toolbar and check this page again.`));
+    panel.append(el("div", `AI may be able to read this title. Press “${AI_BUTTON}” in the Bad Seed popup. If the popup is closed, open it from your toolbar and check this page again.`));
     return panel;
   }
   const title = tidyTitle(listing);
@@ -255,6 +255,15 @@ function aiPanel(listing: string, onPlant: (plant: AiPlant) => boolean): HTMLEle
     status.textContent = "Reading…";
     const answer = await askServer("/api/read-title", [title]), read = answer?.reads[0];
     if (read?.status === "plant" && onPlant(read.plant)) return;
+    if (read?.status === "guess") {
+      status.textContent = `AI's guess: ${plantWords(read.plant)}. ${GUESS_WHY}`;
+      const pick = el("button", `Check ${read.plant.name}`, BTN) as HTMLButtonElement;
+      pick.setAttribute("type", "button");
+      pick.addEventListener("click", () => { if (onPlant(read.plant)) return; pick.remove(); status.textContent = NO_READ; });
+      btn.remove();
+      panel.append(pick);
+      return;
+    }
     status.textContent = answer && !answer.off ? NO_READ : offWords(answer?.off ?? null);
     btn.disabled = false;
   });

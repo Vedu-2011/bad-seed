@@ -6,7 +6,7 @@ import ExtensionPage from "@/app/extension/page";
 import Privacy from "@/app/privacy/page";
 import ResultPage from "@/app/result/page";
 import { answerPreflight, answerRequest } from "@/lib/ai-reader/answer";
-import { NO_READ, offWords, readAnswer, readWords } from "@/lib/ai-reader/client";
+import { GUESS_WHY, NO_READ, offWords, plantWords, readAnswer, readWords } from "@/lib/ai-reader/client";
 import { plainLine, quoted, shortAddress } from "@/lib/ai-reader/quoted";
 import { linesForAi, movedReads, needsAi, parseReads, withVariety, writeReads } from "@/lib/ai-reader/lines";
 import { givenReads, readMark, symbolsOf, visitorMark } from "@/lib/ai-reader/secret";
@@ -17,7 +17,7 @@ import { usdaPlant } from "@/lib/ai-reader/name-words";
 import { loadBundle, loadIndex } from "@/lib/data";
 import { indexFor, nameCheckFor } from "@/lib/match";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/result", useRouter: () => ({ push: () => {} }) }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/result", useRouter: () => ({ push: () => {} }), useSearchParams: () => new URLSearchParams() }));
 afterEach(() => vi.unstubAllEnvs());
 
 const index = loadIndex(), check = nameCheckFor(index);
@@ -60,14 +60,24 @@ describe("which lines the AI may be asked about", () => {
 });
 
 describe("what the page says after the AI was asked", () => {
-  const asked = (found: number[], of: number, failed = false) => ({ failed, off: null, found, of });
-  test("an answer the page's own checks dropped is not counted as read", () => {
-    expect(readWords(asked([4], 1), [])).toBe("");
-    expect(readWords(asked([4], 1), [4])).toBe(NO_READ);
-    expect(readWords(asked([1, 4], 3), [4])).toBe("AI read 1 of 3 lines. The rest stay “Can't tell.”");
-    expect(readWords(asked([4], 12, true), [4])).toBe(offWords(null));
-    expect(readWords(asked([], 2), [])).toBe(NO_READ);
-    expect([readWords(null, []), readWords(null, [2])]).toEqual(["", NO_READ]);
+  const asked = (named: number[], of: number, more = {}) => ({ failed: false, off: null, answered: of, named, of, ...more });
+  const page = (open: number[] = [], guessed: number[] = [], dropped = false) => ({ open, guessed, dropped });
+  test("it counts what the page shows, so an answer its own checks dropped is not called read", () => {
+    expect(readWords(asked([4], 1), page())).toBe("AI read 1 of 1 lines.");
+    expect(readWords(asked([4], 1), page([4]))).toBe(NO_READ);
+    expect(readWords(asked([1, 4], 3), page([4]))).toBe("AI read 1 of 3 lines. The rest stay “Can't tell.”");
+    expect(readWords(asked([], 2), page())).toBe(NO_READ);
+    expect([readWords(null, page()), readWords(null, page([2])), readWords(null, page([2], [], true))]).toEqual(["", "", NO_READ]);
+  });
+  test("a guess is not called read", () => {
+    expect(readWords(asked([4], 1), page([], [4]))).toBe("It has a guess for 1 of 1 lines, on its card below.");
+    expect(readWords(asked([1, 4], 3), page([2], [4]))).toBe("AI read 1 of 3 lines. It has a guess for 1 more, on its card below. The rest stay “Can't tell.”");
+  });
+  test("when it stops halfway it says how many it answered", () => {
+    expect(readWords(asked([], 12, { failed: true, answered: 0 }), page())).toBe(offWords(null));
+    const half = readWords(asked([4], 12, { failed: true, answered: 10, off: "visitor_limit" }), page([5]));
+    expect(half).toContain("It answered 10 of 12 lines. AI read 1 of 12 lines.");
+    expect(half).toContain("my own name reader");
   });
 });
 
@@ -139,17 +149,32 @@ describe("a line the AI read", () => {
 
 describe("the answer page", () => {
   const query = { state: "OR", list: `${ODD}\nEnglish ivy` }, KEY = "made-up key", READ = `0-HEHE-${readMark(KEY, ODD, "HEHE")}`;
-  const local = () => { vi.stubEnv("AI_READER_LOCAL", "on"); vi.stubEnv("ANTHROPIC_API_KEY", KEY); };
+  const local = () => { vi.stubEnv("AI_READER_LOCAL", "on"); vi.stubEnv("ANTHROPIC_API_KEY", KEY); vi.stubEnv("AI_READER_LOCAL_COUNTS", "yes"); };
   it("has no AI button and ignores reads while the AI reader is off", async () => {
     const page = await result({ ...query, read: READ });
     if (aiOn("paste")) return;
     expect(page).not.toMatch(/Let AI|Anthropic|AI read/);
   });
   it("offers AI for the lines it couldn't read, and says where they go before the press", async () => {
-    vi.stubEnv("AI_READER_LOCAL", "on");
+    local();
     const page = words(await result(query));
     expect(page).toContain("Let AI read it");
     expect(page).toContain("to my server and then to Anthropic");
+  });
+  it.each([["key", "ANTHROPIC_API_KEY"], ["place for the counts", "AI_READER_LOCAL_COUNTS"]])("without its %s it says the AI is off and my own reader answered, and has no button", async (_, name) => {
+    local();
+    vi.stubEnv(name, ""); vi.stubEnv("KV_REST_API_URL", ""); vi.stubEnv("KV_REST_API_TOKEN", "");
+    const page = words(await result(query));
+    expect(page).toContain(offWords("off"));
+    expect(page).not.toMatch(/Let AI|Anthropic/);
+  });
+  it("shows a guess on the line's card with a link that checks it, and the line stays Can't tell", async () => {
+    local();
+    const list = "Heddera Helix Zorblet", page = await result({ state: "OR", list, read: `0-HEHE-${readMark(KEY, list, "HEHE")}` });
+    expect(words(page)).toContain(`AI's guess: ${plantWords({ name: "Hedera helix", common: ivy.common_names[0] })} . ${GUESS_WHY}`);
+    expect(words(page)).toMatch(/Can.t tell/);
+    expect(words(page)).not.toMatch(/AI read this line|Let AI/);
+    expect(page).toMatch(/href="\/result\?state=OR&amp;list=Hedera\+helix[^"]*">Check /);
   });
   it("says the AI read it, keeps the pasted words, and passes the read on to the state menu", async () => {
     local();
@@ -214,9 +239,9 @@ describe("what the texts say", () => {
 });
 
 describe("what comes back from the server", () => {
-  const plant = { status: "plant", plant: { symbol: "HEHE", name: "Hedera helix", mark: "x" } };
+  const plant = { status: "plant", plant: { symbol: "HEHE", name: "Hedera helix", common: "English ivy", mark: "x" } };
   test("only a full answer counts", () => {
-    expect(readAnswer({ reads: [plant], off: null }, 1)).toEqual({ reads: [plant], off: null });
+    for (const read of [plant, { ...plant, status: "guess" }]) expect(readAnswer({ reads: [read], off: null }, 1)).toEqual({ reads: [read], off: null });
     for (const bad of [null, {}, { reads: [] }, { reads: [{ status: "plant" }] }, { reads: [{ status: "banned" }] }]) expect(readAnswer(bad, 1)).toBeNull();
   });
   test("every reason says the old answer stays", () => {

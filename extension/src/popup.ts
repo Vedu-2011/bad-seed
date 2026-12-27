@@ -1,6 +1,7 @@
 import { pickerStates } from "../../lib/states";
-import { askServer, NO_READ, offWords } from "../../lib/ai-reader/client";
+import { askServer, GUESS_WHY, NO_READ, offWords, plantWords } from "../../lib/ai-reader/client";
 import { tidyTitle } from "../../lib/ai-reader/ask";
+import type { ReadPlant } from "../../lib/ai-reader/read";
 import { AI_BUTTON, AI_NOTICE, isUnread, NOT_THAT_PLANT, SHOW_PLANT } from "./ai-message";
 
 declare const __BS_STATES__: string[];
@@ -35,15 +36,25 @@ function offerAi(shopTitle: string): void {
   const button = make("button", AI_BUTTON) as HTMLButtonElement, status = make("p", "", "said");
   button.type = "button";
   status.setAttribute("role", "status");
+  const put = async (plant: ReadPlant): Promise<void> => {
+    const shown: unknown = await chromeApi.tabs.sendMessage(tab, { type: SHOW_PLANT, title, plant }, { frameId: 0 }).catch(() => false);
+    if (mine === turn) status.textContent = shown === true ? "Done. The card on the page has the answer." : shown === NOT_THAT_PLANT ? NO_READ : "The card was closed or the page changed. Press “Check this page” again.";
+  };
   button.addEventListener("click", async () => {
     button.disabled = true;
     status.textContent = "Reading…";
     const answer = await askServer(__BS_AI_URL__, [title]), read = answer?.reads[0];
     if (mine !== turn) return;
     button.disabled = false;
-    if (read?.status !== "plant") { status.textContent = answer && !answer.off ? NO_READ : offWords(answer?.off ?? null); return; }
-    const shown: unknown = await chromeApi.tabs.sendMessage(tab, { type: SHOW_PLANT, title, plant: read.plant }, { frameId: 0 }).catch(() => false);
-    if (mine === turn) status.textContent = shown === true ? "Done. The card on the page has the answer." : shown === NOT_THAT_PLANT ? NO_READ : "The page changed. Press “Check this page” again.";
+    if (read?.status === "plant") { await put(read.plant); return; }
+    if (read?.status !== "guess") { status.textContent = answer && !answer.off ? NO_READ : offWords(answer?.off ?? null); return; }
+    // Only a guess: the page's answer stays until the shopper says this is their plant.
+    status.textContent = `AI's guess: ${plantWords(read.plant)}. ${GUESS_WHY}`;
+    const pick = make("button", `Check ${read.plant.name}`) as HTMLButtonElement;
+    pick.type = "button";
+    pick.addEventListener("click", () => { pick.remove(); void put(read.plant); });
+    button.replaceWith(pick);
+    status.after(pick);
   });
   aiBox.replaceChildren(make("p", AI_NOTICE), make("p", title, "title"), button, status);
   msg.after(aiBox);

@@ -10,21 +10,30 @@ const OFF_WORDS: Record<Off, string> = {
 };
 export const FALLBACK = "So I used my own name reader, and its answer stays as it is.";
 export const offWords = (off: Off | null): string => `${off ? OFF_WORDS[off] : "The AI reader didn't answer."} ${FALLBACK}`;
-/** Some lines got their answer before the AI stopped, so only the rest keep mine. */
-export const partWords = (off: Off | null, found: number, of: number): string => `${off ? OFF_WORDS[off] : "The AI reader didn't answer."} It read ${found} of ${of} lines before that. The other lines keep my own name reader's answer.`;
-export interface Asked { failed: boolean; off: Off | null; found: number[]; of: number }
-/** What to say after the AI was asked. `dropped`: lines whose answer the page didn't take, because it failed the page's own checks. */
-export function readWords(asked: Asked | null, dropped: number[]): string {
-  if (!asked) return dropped.length ? NO_READ : "";
-  const kept = asked.found.filter((l) => !dropped.includes(l)).length;
-  if (asked.failed) return kept ? partWords(asked.off, kept, asked.of) : offWords(asked.off);
-  return kept === 0 ? NO_READ : kept < asked.of ? `AI read ${kept} of ${asked.of} lines. The rest stay “Can't tell.”` : "";
+/** `answered`: how many lines the AI answered, also with "can't tell". `named`: the lines it gave a plant for. `of`: how many it was asked. */
+export interface Asked { failed: boolean; off: Off | null; answered: number; named: number[]; of: number }
+/** The lines as the page shows them now. `open`: still without a plant or a guess. `guessed`: the AI's guess is on the card. `dropped`: the address has a plant for an open line, and the page didn't take it. */
+export interface Shown { open: number[]; guessed: number[]; dropped: boolean }
+/** What to say after the AI was asked. It counts what is on the page, so a plant that failed the page's own checks is never called read. */
+export function readWords(asked: Asked | null, { open, guessed, dropped }: Shown): string {
+  if (!asked) return dropped ? NO_READ : "";
+  const taken = asked.named.filter((l) => !open.includes(l)), guesses = taken.filter((l) => guessed.includes(l)).length, read = taken.length - guesses;
+  const counts = [read ? `AI read ${read} of ${asked.of} lines.` : "", guesses ? `It has a guess for ${guesses}${read ? " more" : ` of ${asked.of} lines`}, on ${guesses > 1 ? "their cards" : "its card"} below.` : ""].filter(Boolean).join(" ");
+  if (asked.failed) {
+    if (!asked.answered) return offWords(asked.off);
+    const stopped = asked.off && asked.off !== "ai_down" ? OFF_WORDS[asked.off] : "The AI stopped answering.";
+    return [stopped, `It answered ${asked.answered} of ${asked.of} lines.`, counts, "Every other line keeps my own name reader's answer."].filter(Boolean).join(" ");
+  }
+  return !taken.length ? NO_READ : taken.length < asked.of ? `${counts} The rest stay “Can't tell.”` : counts;
 }
+/** The words around a guess, on the site and in the extension. */
+export const plantWords = (p: { name: string; common: string }): string => (p.common ? `${p.common} (${p.name})` : p.name);
+export const GUESS_WHY = "Some words in the title could change which plant it is, so I don't take this as the answer. If that's your plant, check it.";
 export const NO_READ = "The AI couldn't tell, or its answer didn't pass my checks. So this stays “Can't tell.”";
 
 const isRead = (r: unknown): r is TitleRead => {
-  const x = r as { status?: unknown; plant?: { symbol?: unknown; name?: unknown; mark?: unknown } } | null;
-  return x?.status === "cant_tell" || x?.status === "not_read" || (x?.status === "plant" && typeof x.plant?.symbol === "string" && typeof x.plant.name === "string" && typeof x.plant.mark === "string");
+  const x = r as { status?: unknown; plant?: { symbol?: unknown; name?: unknown; common?: unknown; mark?: unknown } } | null;
+  return x?.status === "cant_tell" || x?.status === "not_read" || ((x?.status === "plant" || x?.status === "guess") && typeof x.plant?.symbol === "string" && typeof x.plant.name === "string" && typeof x.plant.common === "string" && typeof x.plant.mark === "string");
 };
 /** Null when the answer isn't one, so the caller falls back to the old reader. */
 export function readAnswer(body: unknown, titles: number): Answer | null {
