@@ -22,7 +22,7 @@ state's lists and puts a card on the page with the answer. For a flagged plant, 
 **Design & Presentation:** Finding plain words was the hardest part, because a plant can be on a list and still be legal to sell.
 - **The words follow the kind of list.** It says "Banned from sale" only when I have a quoted line that bars or limits sales, which is 13 states so far. A state weed list that's law gets "On the noxious weed list", and a council's list usually gets "advice, not a law".
 - **The answer depends on your state.** Butterfly bush is only on a watch list in California, but in Oregon it's on the noxious weed list.
-- **It gives you something to do.** "Fix my cart" swaps a flagged plant for one USDA lists as native to your state, but most listed plants don't have a swap yet. For most plants on a law list, "Report this listing" writes a note to the state agriculture office that you send yourself. The office's address is filled in for 3 states (California, Oregon and Washington).
+- **It gives you something to do.** "Fix my cart" swaps a flagged plant for one USDA lists as native to your state, but most listed plants don't have a swap yet. For most plants on a law list, "Report this listing" writes a note to the state agriculture office that you send yourself. The office's address is filled in for California, Oregon and Washington.
 
 ## Try it in 60 seconds
 No sign-in anywhere.
@@ -46,14 +46,14 @@ Developer mode, click "Load unpacked" and pick the folder. On any plant page, cl
 | Bad Seed's newer paste box on the same 200 | 68 right, 1 wrong variety, 0 wrong, 131 "Can't tell" | 34% right (28 to 41) |
 | Bad Seed's paste box on 100 earlier real titles (an AI wrote the answer key) | 15 right, 1 wrong, 84 "Can't tell" | 15% right (9 to 23) |
 
-The first result is bad. The app misses most real shop titles. On these it's rarely wrong, partly because it answers so few. Plain
-Claude reads them much better. The newer paste box reads more. On my 100 made-up titles it got 17 wrong to the site's 14, too close to
+The first result is bad. The app misses most real titles. On these it's rarely wrong, partly because it answers so few. Plain
+Claude reads them better. The newer paste box reads more. On my 100 made-up titles it got 17 wrong to the site's 14, too close to
 call. It isn't on the site yet. An earlier draft of it had already run on 119 of the 200, so its score isn't a clean one.
 
 The reader has no AI on purpose: a check costs no AI fee, and each flagged answer links its list and says when I read it.
 
 "Wrong variety" means the right plant but the wrong variety, and I don't count it as right. The ranges show how far a score could move
-just from which titles or pages I used. My other tests are on `/method`.
+by chance. My other tests are on `/method`.
 
 **What the shop audit found**
 
@@ -64,15 +64,15 @@ just from which titles or pages I used. My other tests are on `/method`.
 | Plants on California's own noxious weed list I found the same way (all 3 sold as seed, and I couldn't settle whether the sales rule covers seed) | 3 of 175 | 1.7% (0.6 to 4.9) |
 
 The 457 in my tagline counts California plants on four lists, and being listed doesn't always mean a plant is banned. 268 of them are
-on a law list, but the other 189 have no line of their own on one. The "some" I found for sale are the 3 in the last row of my results. Good lookups already exist, like
-[RISCC's viewer](https://www.riscctools.org/regulatory-visualization/), which shows every state at once. But you have to leave the shop page to use them.
+on a law list, but the other 189 have no line of their own on one. The "some" I found for sale are the 3 in the last row of my results. Good lookups exist, like
+[RISCC's viewer](https://www.riscctools.org/regulatory-visualization/), which shows every state at once, but you have to leave the shop page to use them.
 
 ## How I built it
 **Technical Implementation:** The app has to turn a title like "Butterfly Bush #2 container" into one plant, and then say what
 your state's lists say about it.
 
 Before Dec 20 I planned the app, with Claude's help. That meant reading state rules and 10 shops' terms, choosing the idea, and writing
-down where each state's list is, how the app should work and what it should say. On Dec 19 the federal list and 7 states' lists were also
+down where each list is and how the app should work. On Dec 19 the federal list and 7 states' lists were also
 downloaded and searched to write 40 test cases. The code, and the list data the app uses, were made during the event. My first commit was
 on Dec 20, 2026 at 11:09 AM PT, after the 8:15 AM start.
 
@@ -80,7 +80,7 @@ on Dec 20, 2026 at 11:09 AM PT, after the 8:15 AM start.
 - **Names.** Almost every plant is matched to its [USDA PLANTS](https://plants.usda.gov) symbol, with synonyms and common names. When the reader sees that a name fits more than one plant, it says "Can't tell" and shows the ones it found.
 - **Verdicts.** The website and the extension run the same code. The extension checks on your computer and sends nothing. The website's paste box sends your list to my server, but not to an AI.
 - **Shop audit.** A crawler read 6 shops on Dec 20, 2026. It obeyed robots.txt and never logged in or ordered. For the pages that left a listed state open, Claude also read that state's selling rule. I name no shop, and `/audit` has the counts.
-- **State check.** On Dec 23 I checked online sellers against eight states' own lists, and anyone can download the rows from `/data`.
+- **State check.** On Dec 23 I checked sellers against eight states' own lists. The rows are on `/data`.
 - **Tests.** More than 1,200 automated tests.
 
 ## What experts told me, and what I changed
@@ -108,17 +108,19 @@ treating them as one group. An invasion ecologist said to check the states next 
 
 ## Honest limits
 **Impact & Sustainability:** A buyer can see the warning before paying, but I haven't measured whether it changes what people buy.
-- The 200 titles come from 8 shops, and half were picked because the plant is on a list. Code made the answer key from the scientific name each shop prints, and no botanist checked it.
-- I picked the 6 audit shops, so that result isn't the rate for all plant shops. It says which states a page leaves open, not what someone could have ordered.
+- The 200 titles come from 8 shops, and half were picked because the plant is on a list. Code made the answer key from the scientific name each shop prints, and no botanist checked it. Code compared it with common names in the titles: 54 of the 64 it could check agree. I wanted 90%.
+- On 192 saved shop pages the extension got 51 right, 0 wrong and 141 "Can't tell". I wanted half right.
+- 242 of 277 state answers match a table an AI made. I wanted 95%. The other 35 are "Can't tell".
+- I picked the 6 audit shops, so that isn't the rate for all plant shops. It says which states a page leaves open, not what someone could order.
 - Claude read the pages for the state check by written rules, and the counts depend on how strictly I read shipping. None of this means a seller broke a law.
 - Arizona and Massachusetts get the federal list only, and the app says so, because I couldn't read their current official lists.
 - The lists go out of date.
 
 ## What's next
 - Read the lists again on a schedule.
-- Publish the extension on the Chrome Web Store so people don't need Developer mode.
-- Find the report office for more states, and add Arizona's and Massachusetts's own lists.
-- Write up the shop audit and send it, with the anonymized data, to the scientists who gave me advice.
+- Publish the extension on the Chrome Web Store.
+- Find the report office for more states, and add Arizona's and Massachusetts's lists.
+- Send the anonymized shop audit to the scientists who gave me advice.
 
 ## How AI helped
 **No AI runs in the app or the extension.** Code makes every match and every verdict. (The shop audit's name reader has an
@@ -126,7 +128,7 @@ optional Claude step.)
 
 Claude helped me plan the app and wrote most of the code. When I
 say I read or checked a list or a shop page, a script, Claude or OpenAI Codex did most of that reading. Codex wrote some data
-scripts and tests. It also reviewed my changes, and the part that splits names at commas took 9 rounds.
+scripts and tests. It also reviewed my changes.
 
 ## Links
 - Demo video (2:19): https://youtu.be/_MNdHv0tTf0

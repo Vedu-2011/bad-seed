@@ -122,3 +122,7 @@ Added December 25, after the pages were read. None of these changes how a hit is
   - If neither listing counted for any state, it would be 9 of 192 (4.7%, 2.5 to 8.7; by shop 0.5 to 21.1; by plant 1.1 to 9.1).
 - **Oregon.** Both hits in Oregon are these two seed listings. Oregon's rule exempts "agricultural seed". I read that as not covering tree and shrub seed, the same as on my state data page.
 - **What the public table leaves out.** The table no longer has the shop number or the stock column. One shop holds more than half of the counted listings, so its number could be guessed, and a stock wording can point to a shop. The totals by shop, the range from redrawing whole shops, and the stock counts still come from those columns, which I keep in a private file. I also sorted the rows by plant and gave them new numbers, because the old order could be turned back into a list grouped by shop. I took shop and listing numbers and one quote from a shop page out of the notes above for the same reason. No count changed because of this. It's a courtesy, not a guarantee: someone could still match some listings to a shop, for example with the shop numbers in my state data.
+
+### Added December 27, 2026
+
+- **The last search ran.** The note above says a last search for state notes didn't run. It has now, on the 146 pages with no state list. A script found 121 different lines and Claude read all of them. None limits where the plant ships, so no outcome changed. No person has checked this. The method and the reasons are in `docs/checks/untested-results.md`.

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import raw from "../public/data/audit-second-check.json";
+import { UNTESTED } from "./untested";
 
 /**
  * The second listing check (Dec 25, 12 other shops). Every number comes from docs/impact/audit-300/result.json, which
@@ -61,6 +62,8 @@ const named = (names: Record<string, string>, key: string) => {
 const most = (c: Record<string, number>) => Object.entries(c).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 
 const { hits, listings } = d.headline;
+const notes = UNTESTED.state_notes;
+if (notes.pages !== d.outcomes.no_state_list || notes.missed !== 0) throw new Error("The search for missed state notes no longer fits this check: rewrite its line first.");
 const tried = listings + Object.values(d.left_out).reduce((a, b) => a + b, 0);
 const topState = most(d.hits_by_state)[0]![0];
 const { without_it: rest, ...big } = d.biggest_seller;
@@ -101,7 +104,7 @@ export const SECOND = {
   shopsWithNone: d.sellers.read - d.sellers.with_a_counted_listing,
   limits: [
     `One shop gave ${big.listings} of the ${listings} listings and ${big.hits} of the ${hits}. Without it, it’s ${rest.hits} of ${rest.listings} (${rest.rate_pct}%). Grouped by plant, the range is ${d.ranges_95.redraw_plants[0]}% to ${d.ranges_95.redraw_plants[1]}%.`,
-    `${d.outcomes.no_state_list} of the ${listings} pages don’t say which states they ship to. I count those as “no”, so the real number could be higher. If every one of them were open to a state with a ban, it would be ${d.ceiling_if_every_unclear_one_is_a_hit.hits}.`,
+    `${d.outcomes.no_state_list} of the ${listings} pages don’t say which states they ship to. I count those as “no”, so the real number could be higher. If every one of them were open to a state with a ban, it would be ${d.ceiling_if_every_unclear_one_is_a_hit.hits}. On December 27, 2026, a script searched those ${notes.pages} pages for state notes I had missed. Claude read the ${notes.lines_read} lines it found, and none of them limits where the plant ships.`,
     `${named(STATES, topState)} is open on ${d.hits_by_state[topState]} of the ${hits}. If I read its rule wrong, ${d.hits_left_without_one_states_rule[topState]} are left. One of them rests only on Vermont’s rule. I read the final proposed text, and the state says it took effect June 16, 2026.`,
     `${inCode.listings} of the listings are at a shop whose state list is in the page’s code, not in the text you see. ${inCode.hits} of the ${hits} depends on it.`,
     "Wisconsin, Illinois, Vermont and Oregon can allow some of this with a permit. No page I counted as found mentions one. States that keep their sale bans on a separate list are left out, as in the first check.",

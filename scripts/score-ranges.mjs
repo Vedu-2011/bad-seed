@@ -23,6 +23,7 @@ const FILES = {
   set1AuditAi: `${BENCH}/resolver-ai-heldout.json`,
   set2Audit: `${BENCH}/resolver-frozen-sealed-v2.json`,
   set2AuditAi: `${BENCH}/resolver-ai-sealed-v2.json`,
+  set2App: "docs/checks/runs/set2.json",
   real100: `${BENCH}/shop-titles.json`,
   fresh: `${BENCH}/fresh-200-baselines.json`,
   freshNewer: `${BENCH}/fresh-200-after.json`,
@@ -65,6 +66,9 @@ function readerRow(id, reader, source, t) {
 /** Titles where "Can't tell" is the right answer. */
 const cantTellRow = (id, what, reader, source, right, n) => ({ id, what, reader, source, right: share(right, n) });
 
+/** The paste box or the extension on set 2 (docs/checks/untested-plan.md, test 3). That file calls the total "titles". */
+const set2App = (who) => { const t = json(FILES.set2App)[who]; return { ...t, total: t.titles }; };
+
 const BOX = "Paste box", EXT = "Extension, title only";
 
 function titleTests() {
@@ -100,9 +104,11 @@ function titleTests() {
       readerRow("set1-older-box", `${BOX}, before Dec 23`, FILES.set1Older, json(FILES.set1Older)),
       readerRow("set1-exact", "Exact names only", FILES.set1Exact, json(FILES.set1Exact)),
     ] },
-    { id: "set2", name: "Set 2, 100 sealed made-up titles", note: "The clean test for the audit's reader.", rows: [
+    { id: "set2", name: "Set 2, 100 sealed made-up titles", note: "The clean test. The paste box and the extension ran on it once, on Dec 27, 2026.", rows: [
       readerRow("set2-audit", "Audit's reader", FILES.set2Audit, json(FILES.set2Audit)),
       readerRow("set2-audit-ai", "Audit's reader, with AI", FILES.set2AuditAi, json(FILES.set2AuditAi)),
+      readerRow("set2-box", `${BOX}, live on Dec 27`, FILES.set2App, set2App("paste_box")),
+      readerRow("set2-ext", "Extension, live on Dec 27", FILES.set2App, set2App("extension")),
     ] },
     { id: "practice", name: "100 practice titles", note: "I tuned on these, so this is not a fair test.", rows: [
       readerRow("practice-box", BOX, FILES.practice, practice.paste_box),

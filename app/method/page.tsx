@@ -12,7 +12,9 @@ import { EXPERTS, type ExpertNote } from "@/lib/experts";
 import { EVIDENCE, EVIDENCE_OPENED } from "@/lib/evidence";
 import { AUDIT } from "@/lib/audit";
 import { countRow, SCORES } from "@/lib/scores";
+import { UNTESTED } from "@/lib/untested";
 import { CantTellYou } from "@/components/method/CantTellYou";
+import { NotRunBefore } from "@/components/method/NotRunBefore";
 import { ScoreRanges } from "@/components/method/ScoreRanges";
 import { PreloadFonts } from "@/components/design/PreloadFonts";
 import s from "./method.module.css";
@@ -118,11 +120,11 @@ export default function Method() {
       <p>Two programs read plant names here. One is in the paste box and the extension, the parts you use. The other did my shop audit. I tested both on made-up shop titles, {appSet1.paste_box.total} in each set. I also tested the paste box and the extension on {real.app_reader.total} real ones.</p>
 
       <h3>The paste box and the extension</h3>
-      <p><strong>Real titles:</strong> I ran both once on {real.app_reader.total} titles from real plant and seed shops, after I stopped changing the reader. The paste box got <strong>{real.app_reader.right} right, {real.app_reader.wrong} wrong</strong>, and said “Can't tell” on {real.app_reader.cant_tell}. The extension got {real.extension_reader.right} right, {real.extension_reader.wrong} wrong and {real.extension_reader.cant_tell} “Can't tell” from the title alone. “Can't tell” was the right answer for {real.titles_that_name_no_single_plant} of them. On {real.app_reader.missed_resolvable} the paste box missed the plant, so real titles are much harder for it than my made-up ones. AI wrote the answers, and no botanist checked them. Half the titles were picked because the shop's text names a listed plant. Since then I have added missing plants and names to the app and made small fixes to the reader, and I haven't run this test again.</p>
+      <p><strong>Real titles:</strong> I ran both once on {real.app_reader.total} titles from real plant and seed shops, after I stopped changing the reader. The paste box got <strong>{real.app_reader.right} right, {real.app_reader.wrong} wrong</strong>, and said “Can't tell” on {real.app_reader.cant_tell}. The extension got {real.extension_reader.right} right, {real.extension_reader.wrong} wrong and {real.extension_reader.cant_tell} “Can't tell” from the title alone. “Can't tell” was the right answer for {real.titles_that_name_no_single_plant} of them. On {real.app_reader.missed_resolvable} the paste box missed the plant, so real titles are much harder for it than my made-up ones. AI wrote the answers, and no botanist checked them. On Dec 27 code compared those answers with the common names in the titles. It could check {UNTESTED.earlier_100.can_check}, and {UNTESTED.earlier_100.agree} agree, which is under the {UNTESTED.earlier_100.bar_pct}% I had set as a pass. Half the titles were picked because the shop's text names a listed plant. Since then I have added missing plants and names to the app and made small fixes to the reader, and I haven't run this test again.</p>
       <p><strong>Made-up titles:</strong></p>
       <table className={s.scores}>
         <thead><tr><th scope="col">Titles</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">Can't tell</th></tr></thead>
-        {([["Practice titles", "I tuned on these, so this is not a fair test", appDev], ["Set 1", "I had already seen the audit reader's mistakes on it, so this is not a clean test", appSet1]] as const).map(([name, note, score]) => (
+        {([["Practice titles", "I tuned on these, so this is not a fair test", appDev], ["Set 1", "I had already seen the audit reader's mistakes on it, so this is not a clean test", appSet1], ["Set 2", "Sealed until I ran it once, on Dec 27, so this is the clean test", UNTESTED.set2]] as const).map(([name, note, score]) => (
           <tbody key={name}>
             <tr><th scope="rowgroup" colSpan={4}>{name}<small>{note}</small></th></tr>
             {([["Paste box", score.paste_box], ["Extension", score.extension]] as const).map(([who, t]) => (
@@ -131,7 +133,7 @@ export default function Method() {
           </tbody>
         ))}
       </table>
-      <p>In each set, {appSet1.paste_box.total - appSet1.paste_box.expected_resolvable} titles don't name one plant, so “Can't tell” is the right answer for those. On the rest it means I missed the plant. All {appSet1.paste_box.wrong} wrong answers on set 1 are the right plant under an older Latin name, like Japanese knotweed. My answer key uses the newer name, so I count them as wrong. I would rather say “Can't tell” than give you the wrong plant. I ran this on {formatAsOf(todayISO(new Date(appSet1.completed_at_utc)))} (commit {appSet1.reader_commit.slice(0, 7)}). I have not run the paste box or the extension on set 2, the sealed set below, so they have no clean score on made-up titles. The scores as JSON:</p>
+      <p>In each set, {appSet1.paste_box.total - appSet1.paste_box.expected_resolvable} titles don't name one plant, so “Can't tell” is the right answer for those. On the rest it means I missed the plant. All {appSet1.paste_box.wrong} wrong answers on set 1 are the right plant under an older Latin name, like Japanese knotweed. My answer key uses the newer name, so I count them as wrong. I would rather say “Can't tell” than give you the wrong plant. I ran this on {formatAsOf(todayISO(new Date(appSet1.completed_at_utc)))} (commit {appSet1.reader_commit.slice(0, 7)}). Until Dec 27 I hadn't run the paste box or the extension on set 2, so they had no clean score. Now they do: {UNTESTED.set2.paste_box.wrong + UNTESTED.set2.extension.wrong === 0 ? "neither one named a wrong plant" : `${UNTESTED.set2.paste_box.wrong} and ${UNTESTED.set2.extension.wrong} wrong`}. But made-up titles are easier than real ones. The scores as JSON:</p>
       <ul className={s.links}>
         <li><a href={APP_FILES.dev}>practice titles</a></li>
         <li><a href={APP_FILES.set1}>set 1, paste box and extension</a></li>
@@ -147,13 +149,15 @@ export default function Method() {
       </ul>
       <p>So the AI step got {count(onSet2.right, "more name", "more names")} right on the clean set and {count(onSet1.right, "more name", "more names")} right on the other, and it added {count(onSet1.wrong + onSet2.wrong, "wrong answer", "wrong answers")}. Many of the {bench.wrong} wrong answers on set 1 are plants the USDA list files under a different name than the shop used (for example Japanese knotweed), and no AI step is allowed to fix that.</p>
       <p>The AI step is small on purpose. It runs only when my rules find no match for a name, and it can only <em>suggest</em> a scientific name. My code accepts the suggestion only if it matches a name or synonym on the USDA list exactly, and a suggestion that names only a species, when the USDA list has named varieties of it, stays “Can't tell”. Anything else stays “Can't tell”. The AI only suggests which plant a title names. It never decides a verdict, a list or a law. With no key, an error or a timeout, the reader gives the rules-only answer, and the paste box and the extension don't use it at all.</p>
-      <p>Each score is one run. Set 1 rules-only ran on {formatAsOf(bench.completed_at_utc.slice(0, 10))} (commit {bench.resolver_commit.slice(0, 7)}); the other three ran with the final reader (commit {sealedAi.resolver_commit.slice(0, 7)}). Only the AI step changed between those two commits, so the rules-only and AI numbers compare like for like. None of these tests, for either program, reads a whole shop page or checks whether each state's answer is right. The scores as JSON:</p>
+      <p>Each score is one run. Set 1 rules-only ran on {formatAsOf(bench.completed_at_utc.slice(0, 10))} (commit {bench.resolver_commit.slice(0, 7)}); the other three ran with the final reader (commit {sealedAi.resolver_commit.slice(0, 7)}). Only the AI step changed between those two commits, so the rules-only and AI numbers compare like for like. These tests only use titles. Whole shop pages and state answers have <a href="#pages-and-states">their own tests</a>. The scores as JSON:</p>
       <ul className={s.links}>
         <li><a href={BENCHMARK_FILES.v1Rules}>set 1, rules only</a></li>
         <li><a href={BENCHMARK_FILES.v1Ai}>set 1, with AI</a></li>
         <li><a href={BENCHMARK_FILES.sealedRules}>set 2, rules only</a></li>
         <li><a href={BENCHMARK_FILES.sealedAi}>set 2, with AI</a></li>
       </ul>
+
+      <NotRunBefore />
 
       <ScoreRanges />
 

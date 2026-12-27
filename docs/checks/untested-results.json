@@ -1,0 +1,127 @@
+{
+ "ran_on": "2026-12-27",
+ "reader_commit": "1b6f9b6",
+ "lines": {
+  "found": 47,
+  "tested": 15
+ },
+ "recount_of_6": {
+  "ran": false,
+  "needs": "the first check's files, which are on the MacBook"
+ },
+ "answer_key": {
+  "titles": 200,
+  "agree": 54,
+  "disagree": 10,
+  "can_check": 64,
+  "cannot_check": 136,
+  "agree_pct": 84.4,
+  "bar_pct": 90,
+  "passed": false
+ },
+ "answer_key_names": {
+  "right": 200,
+  "of": 200,
+  "passed": true
+ },
+ "answer_key_lists": {
+  "right": 173,
+  "of": 200,
+  "passed": false,
+  "whole_genus": 23,
+  "other_name": 4,
+  "not_explained": 0
+ },
+ "earlier_100": {
+  "titles": 89,
+  "agree": 22,
+  "disagree": 4,
+  "can_check": 26,
+  "cannot_check": 63,
+  "agree_pct": 84.6,
+  "bar_pct": 90,
+  "passed": false
+ },
+ "set2": {
+  "paste_box": {
+   "titles": 100,
+   "one_plant": 90,
+   "right": 65,
+   "wrong": 0,
+   "cant_tell": 35,
+   "passed": true
+  },
+  "extension": {
+   "titles": 100,
+   "one_plant": 90,
+   "right": 57,
+   "wrong": 0,
+   "cant_tell": 43,
+   "passed": true
+  }
+ },
+ "state_notes": {
+  "pages": 146,
+  "lines_read": 121,
+  "pages_with_a_line": 41,
+  "missed": 0,
+  "passed": true,
+  "known": 46,
+  "known_found": 45
+ },
+ "whole_pages": {
+  "pages": 192,
+  "shops": 10,
+  "right": 51,
+  "right_pct": 26.6,
+  "different_plant": 0,
+  "cant_tell": 141,
+  "range_95": [
+   20.8,
+   33.2
+  ],
+  "range_95_by_shop": [
+   6.0,
+   84.8
+  ],
+  "bar_pct": 50,
+  "passed": false,
+  "biggest_shop": {
+   "pages": 118,
+   "right": 0
+  },
+  "other_shops": {
+   "pages": 74,
+   "right": 51
+  }
+ },
+ "state_answers": {
+  "cells": 277,
+  "plants": 40,
+  "states": 7,
+  "same": 242,
+  "same_pct": 87.4,
+  "same_words": 240,
+  "cant_tell": 35,
+  "shared_names": [
+   "black-eyed Susan",
+   "Chinese wisteria",
+   "fountain grass",
+   "Mexican feather grass",
+   "purple loosestrife"
+  ],
+  "missed_law_list": 0,
+  "bar_pct": 95,
+  "passed": false,
+  "with_scientific_names": {
+   "same": 270,
+   "same_words": 268
+  }
+ },
+ "hand_check": {
+  "rows": 25,
+  "drawn_from": 192,
+  "seed": 20261227,
+  "done": false
+ }
+}

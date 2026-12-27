@@ -1530,7 +1530,7 @@
   {
    "id": "set2",
    "name": "Set 2, 100 sealed made-up titles",
-   "note": "The clean test for the audit's reader.",
+   "note": "The clean test. The paste box and the extension ran on it once, on Dec 27, 2026.",
    "rows": [
     {
      "id": "set2-audit",
@@ -1675,6 +1675,154 @@
        "pct": 100,
        "range_95": [
         96,
+        100
+       ]
+      }
+     }
+    },
+    {
+     "id": "set2-box",
+     "reader": "Paste box, live on Dec 27",
+     "source": "docs/checks/runs/set2.json",
+     "n": 100,
+     "right": 65,
+     "variety": 0,
+     "wrong": 0,
+     "cant_tell": 35,
+     "coverage": {
+      "count": 65,
+      "of": 100,
+      "pct": 65,
+      "range_95": [
+       55.3,
+       73.6
+      ],
+      "whole": {
+       "pct": 65,
+       "range_95": [
+        55,
+        74
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 65,
+      "of": 100,
+      "pct": 65,
+      "range_95": [
+       55.3,
+       73.6
+      ],
+      "whole": {
+       "pct": 65,
+       "range_95": [
+        55,
+        74
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 0,
+      "of": 100,
+      "pct": 0,
+      "range_95": [
+       0,
+       3.7
+      ],
+      "whole": {
+       "pct": 0,
+       "range_95": [
+        0,
+        4
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 65,
+      "of": 65,
+      "pct": 100,
+      "range_95": [
+       94.4,
+       100
+      ],
+      "whole": {
+       "pct": 100,
+       "range_95": [
+        94,
+        100
+       ]
+      }
+     }
+    },
+    {
+     "id": "set2-ext",
+     "reader": "Extension, live on Dec 27",
+     "source": "docs/checks/runs/set2.json",
+     "n": 100,
+     "right": 57,
+     "variety": 0,
+     "wrong": 0,
+     "cant_tell": 43,
+     "coverage": {
+      "count": 57,
+      "of": 100,
+      "pct": 57,
+      "range_95": [
+       47.2,
+       66.3
+      ],
+      "whole": {
+       "pct": 57,
+       "range_95": [
+        47,
+        66
+       ]
+      }
+     },
+     "right_of_all": {
+      "count": 57,
+      "of": 100,
+      "pct": 57,
+      "range_95": [
+       47.2,
+       66.3
+      ],
+      "whole": {
+       "pct": 57,
+       "range_95": [
+        47,
+        66
+       ]
+      }
+     },
+     "wrong_of_all": {
+      "count": 0,
+      "of": 100,
+      "pct": 0,
+      "range_95": [
+       0,
+       3.7
+      ],
+      "whole": {
+       "pct": 0,
+       "range_95": [
+        0,
+        4
+       ]
+      }
+     },
+     "right_of_answered": {
+      "count": 57,
+      "of": 57,
+      "pct": 100,
+      "range_95": [
+       93.7,
+       100
+      ],
+      "whole": {
+       "pct": 100,
+       "range_95": [
+        94,
         100
        ]
       }
