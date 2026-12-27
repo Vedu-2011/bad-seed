@@ -37,10 +37,13 @@ export function arrive(m: Memory, page: string): Memory {
   const state = (new URLSearchParams(page.slice(8)).get("state") ?? "").toUpperCase();
   const own = m.link ? m.own : m.list.length ? { list: m.list, listState: m.listState } : m.own ?? m.undo;
   if (given) {
-    // Back on the page of their own list, after someone's link: that list is the one in use again.
+    if (!m.link) return { ...m, at: page };
     const lines = (new URLSearchParams(page.slice(8)).get("list") ?? "").split("\n").map((l) => l.trim().toLowerCase());
-    if (!m.link || !own || !own.list.filter((i) => !i.out).every((i) => lines.includes(i.name.trim().toLowerCase()))) return { ...m, at: page };
-    return { ...m, at: page, list: own.list, listState: own.listState, state: own.listState || m.state, link: false, own: undefined, undo: undefined, undoLink: undefined,
+    const shows = (list: ListItem[]) => list.some((i) => !i.out) && list.filter((i) => !i.out).every((i) => lines.includes(i.name.trim().toLowerCase()));
+    // The page I linked after changing the link's list.
+    if (shows(m.list) && m.state === state) return { ...m, at: page };
+    // Back on the page of their own list, after someone's link: that list is the one in use again.
+    if (own && shows(own.list)) return { ...m, at: page, list: own.list, listState: own.listState, state: own.listState || m.state, link: false, own: undefined, undo: undefined, undoLink: undefined,
       items: note(m.items, "You're back on your own list, so that's the one I'm using now.") };
   }
   const now = Object.hasOwn(STATE_NAMES, state) ? state : m.state;

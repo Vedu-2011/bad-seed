@@ -29,7 +29,7 @@ describe("\"not on any list\" is only said of a plant no state lists", () => {
     expect((await run(q, [check(plants)], say, { state: "NE" })).text).not.toMatch(/(?:not on|isn't on|None of these are on|Neither is on|didn't find English ivy on) (?:any|a) list\./i);
   });
   it("with the state named it still shows", async () => {
-    expect((await run("is english ivy ok", [check(["english ivy"])], "English ivy isn't on a list in Nebraska.", { state: "NE" })).text).toMatch(/English ivy isn't on a list in Nebraska/);
+    expect((await run("is english ivy ok", [check(["english ivy"])], "English ivy isn't on a list in Nebraska.", { state: "NE" })).text).toMatch(/English ivy isn't on any list I check for Nebraska/);
   });
   it("and so does a plant nobody lists", async () => {
     expect((await run("is red maple ok", [check(["red maple"])], "Red maple isn't on any list.", { state: "NE" })).text).toMatch(/Red maple isn't on any list/);
@@ -71,9 +71,9 @@ describe("a report's listing line is a shop, a place or the plant, never a claim
     [["I was at Green Acres yesterday.", "They had kudzu for sale. Report it."], "Green Acres"],
     [["Report kudzu for sale at Green Acres Nursery in Texas."], "at Green Acres Nursery"],
     [["I saw kudzu for sale.", "It was at the garden shop on Main Street", "report the kudzu"], "the garden shop on Main Street"],
-  ])("a shop they did name goes in: %s", async (said, details) => {
+  ])("a shop they did name is still a blank they fill in: %s", async (said, details) => {
     const turns = said.map((text) => ({ role: "you" as const, text }));
-    expect(draft(await run("", [report("kudzu", "TX", details)], "I wrote a report you can edit.", { state: "TX", turns }))).toContain(`Listing: ${details}`);
+    expect(draft(await run("", [report("kudzu", "TX", details)], "I wrote a report you can edit.", { state: "TX", turns }))).toMatch(/Listing: .*\(the shop's name and town\)/);
   });
 });
 
@@ -190,8 +190,8 @@ describe("asks the first try at these fixes read wrongly", () => {
     expect(names(await byRules("remove the english ivy. sorry, keep that lavender though", mine("english ivy", "lavender")))).toEqual(["lavender"]);
     expect(names(await byRules("remove the english ivy, no wait, keep that", mine("english ivy", "lavender")))).toEqual(["english ivy", "lavender"]);
   });
-  it.each(["Oregon Native Plant Nursery", "Federal Way Garden Center", "Court Street Nursery", "Fine Gardens"])("a shop called %s goes in the report", async (shop) => {
-    expect(draft(await run(`english ivy is for sale at ${shop}. write a report`, [["write_report", { plant: "english ivy", state: "OR", details: shop, seen: "for_sale", short: false }]], "I wrote a report you can edit."))).toContain(`Listing: ${shop}`);
+  it.each(["Oregon Native Plant Nursery", "Federal Way Garden Center", "Court Street Nursery", "Fine Gardens"])("a shop called %s is a blank in the report", async (shop) => {
+    expect(draft(await run(`english ivy is for sale at ${shop}. write a report`, [["write_report", { plant: "english ivy", state: "OR", details: shop, seen: "for_sale", short: false }]], "I wrote a report you can edit."))).toMatch(/Listing: .*\(the shop's name and town\)/);
   });
 });
 

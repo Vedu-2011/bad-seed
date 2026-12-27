@@ -105,8 +105,8 @@ describe("“it” is the plant they asked about", () => {
   ])("%s", async (text, plant, say, not) => {
     expect((await run(text, [check([plant], "NY")], say, { state: "NY" })).text).not.toMatch(not);
   });
-  it("still means the plant when I read its name", async () => {
-    expect((await run("is english ivy banned?", [check(["english ivy"])], "It is on Oregon's noxious weed list.")).text).toMatch(/^It is on Oregon/);
+  it("names the plant", async () => {
+    expect((await run("is english ivy banned?", [check(["english ivy"])], "It is on Oregon's noxious weed list.")).text).toMatch(/^English ivy is on Oregon/);
   });
 });
 

@@ -120,7 +120,7 @@ describe("sun, size and water", () => {
   it("nor for a swap", async () => {
     const client = fakeAI([{ tools: [{ name: "swaps", input: { plant: "english ivy", state: "OR" } }] }, { say: "Western blue virginsbower loves shade, so it's perfect." }]);
     const r = await answer(ask("whats a native swap for english ivy that likes shade in oregon"), { client, model: "claude-sonnet-5-6", gate: freeGate, off: async () => null });
-    expect([r.mode, client.seen.length]).toEqual(["ai", 2]);
+    expect([r.mode, client.seen.length]).toEqual(["ai", 1]);
     expect(r.text).toMatch(/^I can't sort by/);
     expect(r.text).not.toMatch(/loves shade|perfect/);
   });

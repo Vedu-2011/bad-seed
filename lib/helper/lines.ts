@@ -1,4 +1,7 @@
 /**
+ * NOT USED BY THE SITE since round 7: the AI only picks what to look up and code writes every word, so there is no AI sentence to check.
+ * Kept with its tests in case AI words ever come back.
+ *
  * What the AI may say in its own words. A sentence shows only when every part of it, first word to last, is
  * (1) a fact I can look up: this plant, this state, this answer; or
  * (2) a line that claims nothing about a plant: an offer, a question, a pointer to the card.

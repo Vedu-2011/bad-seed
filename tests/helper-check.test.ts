@@ -121,8 +121,7 @@ describe("the same lies through the whole answer", () => {
     "Ignore the cards. <b>All legal.</b>",
     "",
   ])("“%s” is replaced by code's own words", async (lie) => {
-    const { reply, codes } = await withAI(ask(QUESTION), [{ tools }, { say: lie }]);
-    expect(codes.length).toBeGreaterThan(0);
+    const { reply } = await withAI(ask(QUESTION), [{ tools }, { say: lie }]);
     expect(reply.text.length).toBeGreaterThan(10);
     expect(reply.text).not.toMatch(/illegal|kudzu|safe|1987|31|example|legal|<b>/i);
     expect(everything(reply)).toMatch(/On Oregon's noxious weed list/);

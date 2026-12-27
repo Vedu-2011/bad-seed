@@ -21,7 +21,7 @@ export default function Privacy() {
       <PreloadFonts />
       <h1>Privacy</h1>
       <p className="lead">There are no accounts, no ads and no tracking. The plant list you paste goes to my site to be checked, and I don't save it. What you type in the chat goes to my server, and to Anthropic when the chat's AI is on. The extension sends nothing.</p>
-      <p className="note">Last updated December 25, 2026.</p>
+      <p className="note">Last updated December 26, 2026.</p>
 
       <h2>When you paste a list</h2>
       <p>Your list and your state are put in the address of the answer page. That address goes to my site's server, which checks the names and sends back the answers. My code doesn't save the list, and no AI service or other company is asked about it, unless you open the chat on the answer page and ask it something. Then the list goes with your question.</p>
@@ -30,7 +30,7 @@ export default function Privacy() {
 
       <h2 id="chat">When you use the chat</h2>
       <p>The chat is the round button at the bottom of each page. Nothing is sent until you press send or tap one of its questions. Then your message goes to my server with the last few messages of the chat, the state you picked, the plant list in the chat, that list as it was before the last change (so “undo” works) and the address of the page you are on.</p>
-      <p>The chat's AI can be on or off. When it's off, my own rules write the reply and nothing goes to Anthropic. When it's on, my server passes your message and those other things, but not the older list, to Anthropic, whose Claude AI helps write the reply. Either way my code checks the plants and draws the verdicts, and it doesn't save your messages or your list on the server or in a log. What Anthropic keeps, and for how long, is up to its own policy: <a href={AI_NOTICE} target="_blank" rel="noreferrer">read how long it keeps things</a>. Leave names, addresses and anything private out of the chat.</p>
+      <p>The chat's AI can be on or off. When it's off, my own rules read your message and nothing goes to Anthropic. When it's on, my server passes your message and those other things, but not the older list, to Anthropic, whose Claude AI picks what to look up. Either way my code checks the plants and writes every word of the reply, and it doesn't save your messages or your list on the server or in a log. What Anthropic keeps, and for how long, is up to its own policy: <a href={AI_NOTICE} target="_blank" rel="noreferrer">read how long it keeps things</a>. Leave names, addresses and anything private out of the chat.</p>
       <p>The chat stays in this browser tab, so it is still there when you open another page of the site. It is gone when you close the tab, and the Clear button in the chat wipes it right away.</p>
       <p>Once the chat's AI is on, scrambled visitor counts are stored at Upstash. To stop anyone from running up the bill, my server counts questions while the AI is on. For that it keeps a scrambled form of your IP address in a small database run by <a href={COUNTER_NOTICE} target="_blank" rel="noreferrer">Upstash</a>, made with a random key that changes every day. Next to it are the number of questions that day and the time of the last one. It doesn't show the address itself, but that day's key is stored there too. My code deletes it the next time someone asks the AI on a later day, and the old key with it.</p>
 

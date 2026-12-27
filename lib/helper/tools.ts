@@ -493,7 +493,9 @@ const wantedIn = (text: string): string[] => text.replace(/[\u2018\u2019]/g, "'"
 });
 
 function checkPlants(ctx: Ctx, input: { names: string[]; state: string }): ToolResult {
-  const every = cleanNames(input.names, MANY), wanted = every.slice(0, LIMITS.listLines);
+  const given = cleanNames(input.names, MANY);
+  // The AI said which tool but not which plant: the ones in the message are the ones they mean.
+  const every = given.length || !ctx.ai ? given : cleanNames(plantsIn(ctx.last || lastLine(ctx), nameCheck()), MANY), wanted = every.slice(0, LIMITS.listLines);
   if (wanted.length === 0) return info(ctx, "which_plant");
   const state = pickState(ctx, input.state);
   if (!state) return askState(ctx);
@@ -589,7 +591,7 @@ function askedEdits(ctx: Ctx, input: Edits): Edits | null {
   const near = ` ${stems(m)} `, sym = (n: string) => verdictsOf([n], ctx.state || ANY_STATE)[0];
   const named = (n: string) => stems(n).split(" ").some((w) => w.length > 2 && near.includes(` ${w} `)) || looseplants(m, nameCheck()).some((w) => { const a = sym(w), b = sym(n); return !!b?.usda_symbol && (a?.usda_symbol === b.usda_symbol || a?.suggestion === n); });
   // "Take the bad ones off" is only the listed ones, and a plant they didn't name or point at stays where it is.
-  const may = (n: string) => { const v = sym(n); return named(n) || (BAD_ONES.test(m) ? !!v && isFlagged(v) : POINTS.test(m)); };
+  const may = (n: string) => { const v = sym(n); return named(n) || (answered && ctx.said.split("\n").some((t) => ` ${stems(t)} `.includes(` ${stems(n)} `))) || (BAD_ONES.test(m) ? !!v && isFlagged(v) : POINTS.test(m)); };
   const before = [ctx.said, ctx.heard, ctx.page, ...ctx.had, ...ctx.list.map((i) => i.name)].map((t) => ` ${stems(t)} `);
   const known = (n: string) => named(n) || before.some((t) => t.includes(` ${stems(n)} `)) || /\b(?:add|put|something|anything|natives?|instead)\b/i.test(m);
   const out = { ...input, add: input.add.filter(known), remove: input.remove.filter(may), swap: input.swap.filter((x) => may(x.from)) };
@@ -1057,9 +1059,9 @@ function nativesTool(ctx: Ctx, input: { state: string; kind: string; not: string
 const stands = (l: { line: string; next: string; later: string }, part: string) => !DOUBT.test(l.line.replace(part, " ")) && !DOUBT.test(l.next) && !TOOK_BACK.test(l.later);
 
 /** What comes right before a line for the note: "add that", "and say", "tell her". */
-const ADD_THIS = /\b(?:(?:add|say|saying|mention|include|adding|mentioning)(?: (?:in|also|a line|something))?(?: (?:to (?:it|the note|them|him|her)))?(?: (?:that|saying|about how))?|(?:tell|let) (?:them|him|her|my (?:next door )?neighbou?r)(?: know)?(?: that)?)[,:]? +(?=(?:i|we|my|it|its|please|can you|could you|will you|would you)\b)|\boffer to +|\bask (?:(?:them|him|her|my neighbou?r) )?(?:if|whether) (?:they|he|she)(?: could| can| would| will|'d) +/gi;
+const ADD_THIS = /\b(?:(?:add|say|says|saying|mention|include|adding|mentioning)(?: (?:in|also|a line|something))?(?: (?:to (?:it|the note|them|him|her)))?(?: (?:that|saying|about how))?|(?:tell|let) (?:them|him|her|my (?:next door )?neighbou?r)(?: know)?(?: that)?)[,:]? +(?=(?:i|we|my|it|its|please|can you|could you|will you|would you)\b)|\boffer to +|\bask(?:ing)? (?:(?:them|him|her|my neighbou?r) )?(?:if|whether) (?:they|he|she)(?: could| can| would| will|'d) +/gi;
 /** Anything that ties an offer to something else, or takes it back. Half of such a line would say something they didn't. */
-const STRINGS = /\b(?:if|unless|until|till|when|whenever|once|after|before|provided|providing|assuming|except|excluding|depending|depends|as long|so long|in exchange|in return|in trade|for (?:half|part|a (?:fee|price)|\w+ (?:dollars|bucks))|only|but|though|although|otherwise|or|then|instead|just kidding|kidding|joking|jk|lol|not really|never ?mind|actually)\b/i;
+const STRINGS = /\b(?:if|unless|until|till|when|whenever|once|after|before|provided|providing|assuming|except|excluding|depending|depends|as long|so long|in exchange|in return|in trade|(?<!\bpay )for (?:half|part|a (?:fee|price)|\w+ (?:dollars|bucks))|only|but|though|although|otherwise|or|then|instead|just kidding|kidding|joking|jk|lol|not really|never ?mind|actually)\b/i;
 /** The end of a line that is for me: "and make it shorter". */
 const FOR_ME = /\b(?:and|then|also)\b[^.!?]*\b(?:make|keep|sign|send|change|write|rewrite|shorten|say|tell|add|don't|do not|leave|remove|take out|report|check|swap|give me|show me)\b/i;
 /** Their own line, turned to face the reader: "help her dig out her ivy" is "help you dig out your ivy". Null when a word could mean the reader or the plant. */
@@ -1071,18 +1073,21 @@ function facing(line: string): string | null {
 }
 /** The line they asked me to put in the note, the whole of it. "" when they asked but only part of it could go in, and null when they never asked. */
 export function lineToAdd(ctx: Ctx): string | null {
-  const turns = ctx.said.split("\n"), now = straight(ctx.last || lastLine(ctx));
+  const turns = ctx.said.split("\n"), plainly = (t: string) => straight(t).replace(/\b(?:do not|don't|never) forget to\b/gi, "please"), now = plainly(ctx.last || lastLine(ctx));
   // "Make it shorter" keeps the line from the message before.
   const again = !plantsIn(now, nameCheck()).length && (SHORTER.test(now) || /\b(?:shorter|nicer|kinder|friendl\w+|polite\w*|softer|warmer)\b/i.test(now));
-  for (const said of [now, ...(again ? turns.slice(0, -1).reverse().map(straight) : [])]) {
+  for (const said of [now, ...(again ? turns.slice(0, -1).reverse().map(plainly) : [])]) {
     const hits = [...said.matchAll(ADD_THIS)].filter((h) => !NO_BEFORE.test((said.slice(0, h.index).replace(KIND_NO, " ").split(NEW_PART).at(-1)) ?? ""));
     if (!hits.length) { if (ADD_THIS.test(said)) { ADD_THIS.lastIndex = 0; return null; } continue; }
     if (hits.length > 1) return "";
-    const from = hits[0].index + hits[0][0].length, rest = said.slice(from), line = /^[^.!?\n]*/.exec(rest)![0].trim().replace(/[, ]*\b(?:please|thanks|thank you)$/i, "");
+    const from = hits[0].index + hits[0][0].length, rest = said.slice(from), typed = /^[^.!?\n]*/.exec(rest)![0].trim().replace(/[, ]*\b(?:please|thanks|thank you)$/i, "");
+    // The note is about one plant, so its name in their line is "it".
+    const about = [...new Set(plantsIn(said, nameCheck()).map(normalizeKey))], [one] = plantsIn(typed, nameCheck()), at = one ? typed.toLowerCase().indexOf(one.toLowerCase()) : -1;
+    const line = about.length === 1 && at >= 0 ? `${typed.slice(0, at).replace(/\b(?:the|her|his|their|that|this) $/i, "")}it${typed.slice(at + one.length)}` : typed;
     // What they say right after can change what they meant.
     if (!line || STRINGS.test(line) || FOR_ME.test(line) || /^\W*(?:only|unless|if|but|except|not|just|jk|lol|haha|kidding|never ?mind|actually|and|or|for|as long|in (?:exchange|return))\b/i.test(rest.slice(/^[^.!?\n]*/.exec(rest)![0].length))) return "";
-    const lead = hits[0][0].toLowerCase(), mine = /^offer/.test(lead) ? `I could ${line}` : /^ask/.test(lead) ? `Could you ${line}?` : line;
-    const to = facing(mine.replace(/\bi\b/g, "I").replace(/\bi'/g, "I'"));
+    const lead = hits[0][0].toLowerCase(), mine = /^offer/.test(lead) ? `I can ${line}` : /^ask/.test(lead) ? `${/ (?:can|will) *$/.test(lead) ? "Can" : "Could"} you ${line}?` : line;
+    const to = facing((/^\?/.test(rest.slice(/^[^.!?\n]*/.exec(rest)![0].length)) && !mine.endsWith("?") ? `${mine}?` : mine).replace(/\bi\b/g, "I").replace(/\bi'/g, "I'").replace(/^its (?=\w+ing\b)/i, "It's "));
     return to === null ? "" : cap(to);
   }
   return null;
@@ -1201,7 +1206,7 @@ function reportTool(ctx: Ctx, input: { plant: string; state: string; seen: strin
     return reply(ctx, [sentenceFor(v), ctx.askedSeen ? "I still need to know how you saw it. Say “for sale” or “growing”, or tap one." : ASKED_SEEN], { plants: [forAI(v)], draft: false });
   }
   if (spotted === "growing") return sightingTool(ctx, v, short);
-  const draft = reportDraft(v, { listing: plantOf(v) });
+  const draft = reportDraft(v, { listing: `${plantOf(v)}, at (the shop's name and town)` });
   ctx.blocks.push({ kind: "verdicts", rows: [rowOf(v)] });
   const p = plantOf(v);
   if (!draft) {
@@ -1421,6 +1426,8 @@ export function runTool(ctx: Ctx, name: string, raw: unknown): ToolResult {
         ctx.nudged = true;
         return { ok: false, data: { error: "If their message names a plant in another language, call check_plants with its Latin name. If it doesn't, call site_info again." } };
       }
+      // "Which plant do you mean?" when the message names one would be a wrong answer.
+      if (topic === "which_plant" && ctx.ai && plantsIn(lastLine(ctx), nameCheck()).length > 0) return checkPlants(ctx, { names: [], state: "" });
       return info(ctx, topic);
     }
     default: return { ok: false, data: { error: "unknown tool" } };

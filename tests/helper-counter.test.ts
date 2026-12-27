@@ -89,12 +89,12 @@ describe("the counter itself", () => {
   const look = { tools: [{ name: "check_plants", input: { names: Array.from({ length: 40 }, () => "Dwarf English ivy ".repeat(11)), state: "OR" } }] };
   const holds = async (text: string, name: string) => {
     const held: number[] = [], gate = { reserve: async (m: number) => { held.push(m); return null; }, settle: async () => {} };
-    const { reply } = await withAI(ask(text, { state: "OR", list: Array.from({ length: 50 }, () => ({ name })), listState: "OR" }), [look, look, { say: "English ivy is on Oregon's noxious weed list." }], { model: "claude-sonnet-5-6", gate });
+    const { reply } = await withAI(ask(text, { state: "OR", list: Array.from({ length: 50 }, () => ({ name })), listState: "OR" }), [{ tools: [{ ...look.tools[0], name: "send_email" }] }, look, look], { model: "claude-sonnet-5-6", gate });
     return { held, reply };
   };
   it("the biggest everyday question fits in what one call may hold", async () => {
     const { held, reply } = await holds(`is english ivy ok ${"x".repeat(550)}`, "Dwarf English ivy ".repeat(11));
-    expect(held).toHaveLength(3);
+    expect(held).toHaveLength(2); // one try, and one more only because its step could not run
     expect(Math.max(...held)).toBeLessThan(ONE_CALL_MICROS);
     expect(reply.notice).toBeUndefined();
   });
