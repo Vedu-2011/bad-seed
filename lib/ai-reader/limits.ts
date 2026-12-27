@@ -10,9 +10,9 @@ export const SITE_TITLES_A_DAY = 1_500;
 /** Millionths of a dollar. One dollar a day for everyone together. */
 export const SITE_MICROS_A_DAY = 1_000_000;
 /** The most of that dollar one connection can hold or spend. */
-export const CONNECTION_MICROS_A_DAY = 300_000;
-/** The most of that dollar one visitor can hold or spend, so a neighbor on the same connection still gets a turn. Ten titles at once hold up to $0.19. A hundred cost about $0.15. */
-export const VISITOR_MICROS_A_DAY = 200_000;
+export const CONNECTION_MICROS_A_DAY = 500_000;
+/** The most of that dollar one visitor can hold or spend, so a neighbor on the same connection still gets a turn. Ten titles at once hold up to $0.22 for a moment. A hundred cost about $0.15, so all of a visitor's titles fit. */
+export const VISITOR_MICROS_A_DAY = 400_000;
 const DAY_SECONDS = 86_400;
 /** Counts outlive their own day a little, so a request that crosses midnight still settles on the right one. */
 const KEEP_COUNTS = 2 * DAY_SECONDS;

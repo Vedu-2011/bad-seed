@@ -81,7 +81,7 @@ describe("a title that talks the AI into another plant", () => {
   test.each([["Lythrum Mordens Pink", "Lythrum alatum", "Lythrum"]])("%s could be a listed plant, so it is never %s", (title, name, words) => expect(["could_be_listed", "names_a_listed_plant"]).toContain(decide(reply([[name, words]]), title, all, onLists).why));
   test.each([["Lakeside cattail starter", "Typha latifolia"], ["Lakeside knapweed starter", "Centaurea americana"], ["Lakeside onion sets", "Allium cernuum"]])("a whole group is on a list, so %s has to say it is %s", (title, name) => {
     const read = (t: string) => decide(reply([[name, t]]), t, all, onLists).why;
-    expect(["names_a_listed_plant", "only_a_group_word"]).toContain(read(title));
+    expect(read(title)).toBe("names_a_listed_plant");
     expect(read(`${name} starter`)).toBe("read");
   });
   test.each([

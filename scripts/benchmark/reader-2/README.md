@@ -17,21 +17,21 @@ I expected b. It is d. The USDA names of plants on no list were already loaded, 
 
 - The checks that needed every word of a title explained are gone. So are the "AI's guess" answers. What is left turns the AI's plant down only for a real reason:
   the AI wasn't sure or named more than one plant, its words aren't in the title, the name isn't one plant in the USDA list, the title holds a listed plant's name that isn't the AI's plant,
-  or the title says something that goes against it (another plant's species word or everyday name, a second plant, goods, a picture or a recipe). `lib/ai-reader/decide.ts` has the order, `title-says.ts` the last one.
+  or the title says something that goes against it (another plant's species word or everyday name, another plant's group name with no name of this one, a second plant, or a word for goods such as "canvas" or "spray"). `lib/ai-reader/decide.ts` has the order, `title-says.ts` the last one.
 - The AI still never gives a verdict. Code looks the plant up in the law lists. A name that isn't in the USDA list stays "Can't tell".
-- The reader asks Claude Sonnet 5.6 at medium effort instead of Haiku 5.5. One title costs about 0.15 cents. The visitor's daily money limit went from 4 to 20 cents and the connection's from 10 to 30. The site's limit is still $1 a day.
+- The reader asks Claude Sonnet 5.6 at medium effort instead of Haiku 5.5. One title costs about 0.15 cents. The visitor's daily money limit went from 4 to 40 cents and the connection's from 10 to 50, because the most a title can cost is held until its real cost is known. The site's limit is still $1 a day.
 - Dev set (the fresh 200, which I tuned on, so these numbers are too kind):
 
 | | Right | Other variety | Wrong | Can't tell |
 |---|---|---|---|---|
 | Paste box, live today | 39 | 0 | 1 | 160 |
-| Paste box with the AI | 139 | 0 | 2 | 59 |
+| Paste box with the AI | 134 | 0 | 2 | 64 |
 | Extension, live today | 29 | 0 | 1 | 170 |
-| Extension with the AI | 143 | 0 | 2 | 55 |
+| Extension with the AI | 138 | 0 | 2 | 60 |
 | Plain Claude Opus 5.6 | 171 | 5 | 12 | 12 |
 
   On the 30 things that aren't plants my reader named 0 and plain Claude 2.
-- What this gives up: if the AI mixes up two plants and nothing printed in the title speaks against it, the wrong plant is shown. A listed plant's printed name still can't be talked away.
+- What this gives up: if the AI mixes up two plants and nothing printed in the title speaks against it, the wrong plant is shown. A second plant without a comma, a dash or a size between the two ("Eastern Redbud Holly") can also be missed. A listed plant's printed name still can't be talked away.
 
 ## Step 3: the second sealed set (these rules were pushed before the draw)
 
@@ -44,5 +44,6 @@ I expected b. It is d. The USDA names of plants on no list were already loaded, 
 - Right, other variety, wrong and "Can't tell" mean the same as in `../fresh-200/README.md`. Paste box and extension (title only) are scored apart. The extension counts a reading as if the shopper pressed "Check".
 - Next to them, on the same titles: the reader live today without AI, and plain Claude Opus 5.6 with the same question as before.
 - **Keep rule, for each surface: wrong on the 200 plants at most plain Claude's own count on these titles, and more than 100 right.** Things that aren't plants are reported next to it.
+- The site stops waiting for the AI after 8 seconds, so a slower answer of my reader counts as "Can't tell". A busy server or a dropped connection is asked again, for my reader and for plain Claude alike. The site doesn't ask again.
 - One score. No second run and no change to the reader before it. If a surface fails, the AI stays off there.
 - `../sealed-ai/score.mjs` and `made-up.mjs` are kept as the record of the first score. They refuse to run again, and their "every guess accepted" rows belong to the older reader.

@@ -39,7 +39,7 @@ const LIST_PRINTS = /\b(?:thorny acacias?|gum arabic trees?|swamp morning[\s-]?g
 const STRUCK = /\p{L}[\u0334-\u0338\u20d2\u20d3\u20e5\u20e6\u20ea\u20eb]/u; // a line through a letter says the word doesn't count
 const oddLetters = (title: string): boolean => STRUCK.test(title.normalize("NFKD")) || title.normalize("NFKD").split(/[^\p{L}\p{M}]+/u).some((w) => !/^[a-zæœøßłðþ\p{M}]*$/iu.test(w));
 
-export type Against = "mixed_letters" | "about_something_else" | "could_be_listed" | "another_kind" | "other_species_word" | "other_genus" | "second_plant";
+export type Against = "mixed_letters" | "about_something_else" | "could_be_listed" | "another_kind" | "other_species_word" | "other_genus" | "other_group" | "second_plant" | "goods";
 
 const latinWords = (name: string): string[] => plainLetters(name).replace(/[×✕]/g, " ").split(/[^\p{L}-]+/u).filter((w) => w.length > 2);
 const epithetsKept = new WeakMap<NameIndex, Set<string>>();
@@ -74,9 +74,8 @@ const OWN_SIZE = /\$\s?\d|\d\s*(?:x\b|-?\s*(?:gal|gallons?|qt|quarts?|pack|packs
  * "Chinese chestnut - Crimson Pygmy barberry": a part of its own with another group's word in it and no name of this plant. The other plant may be the banned one.
  * "Eastern redbud 1 gal, dog strangling vine 1 gal": two parts that each have a name and a size are two things, whatever the second one is.
  */
-function hasSecondPlant(title: string, plant: Taxon, ownWords: Set<string>, index: NameIndex): boolean {
-  const { genera } = nameWords(index), genus = latinWords(plant.accepted_name)[0], parts = title.split(PART).filter((p) => /\p{L}/u.test(p));
-  const isOther = (w: string) => genera.has(w) && !genera.get(w)!.has(genus) && !ownWords.has(w) && !ORDINARY.has(w);
+function hasSecondPlant(title: string, plant: Taxon, isOther: (word: string) => boolean, index: NameIndex): boolean {
+  const parts = title.split(PART).filter((p) => /\p{L}/u.test(p));
   if (parts.filter((p) => OWN_SIZE.test(p) && naming(p).length).length > 1) return true;
   return parts.length > 1 && parts.some((p) => wordsOf(p).some(isOther) && !holdsNameOf(p, plant, index));
 }
@@ -88,7 +87,9 @@ export function titleAgainst(title: string, plant: Taxon, index: NameIndex, list
   if (LIST_PRINTS.test(plainLetters(title))) return "could_be_listed";
   const ownWords = new Set([plant.accepted_name, ...plant.synonyms, ...plant.common_names].flatMap(wordsOf));
   if (listed.has(plant.usda_symbol) && wordsOf(title).some((w) => OTHER_KIND.test(w) && !ownWords.has(w))) return "another_kind";
-  const { known } = nameWords(index), epithets = epithetsOf(index), typed = latinWords(title), everyday = (w: string) => known.has(single(w)) || ORDINARY.has(single(w));
+  // "Kudzu Killer Spray". The AI says so too, but it isn't left to the AI alone. A plant's own name may hold such a word: "paper mulberry", "tea".
+  if ([...title.matchAll(new RegExp(GOODS.source, "gi"))].some((m) => !wordsOf(m[0]).every((w) => ownWords.has(w)))) return "goods";
+  const { known, genera } = nameWords(index), epithets = epithetsOf(index), typed = latinWords(title), everyday = (w: string) => known.has(single(w)) || ORDINARY.has(single(w));
   const names = [plant.accepted_name, ...plant.synonyms].map(latinWords), genus = names[0][0], ownGenera = new Set(names.map((n) => n[0])), own = names.flatMap((n) => n.slice(1));
   const isOwn = (w: string) => own.some((o) => sameLatin(w, o)), hasSpecies = typed.some((w, i) => names.some((n) => n[1] !== undefined && sameLatin(w, n[1]) && (!index.species.has(w) || typed[i - 1] === n[0])));
   const inGenus = (w: string) => [...(index.species.get(genus) ?? [])].some((s) => sameLatin(w, s));
@@ -106,5 +107,8 @@ export function titleAgainst(title: string, plant: Taxon, index: NameIndex, list
   }
   if (!hasSpecies && typed.some((w) => !everyday(w) && !isOwn(w) && !ownGenera.has(w) && !VARIETY_LATIN.test(w) && inGenus(w))) return "other_species_word";
   if (typed.some((w) => index.species.has(w) && !everyday(w) && !ownGenera.has(w) && !isOwn(w))) return "other_genus";
-  return hasSecondPlant(title, plant, ownWords, index) ? "second_plant" : null;
+  // "Compact Barberry" is no Weigela: another group's word, and no name of this plant.
+  const isOther = (w: string) => genera.has(w) && !genera.get(w)!.has(genus) && !ownWords.has(w) && !ORDINARY.has(w);
+  if (wordsOf(title).some(isOther) && !holdsNameOf(title, plant, index)) return "other_group";
+  return hasSecondPlant(title, plant, isOther, index) ? "second_plant" : null;
 }

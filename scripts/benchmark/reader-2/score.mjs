@@ -14,11 +14,12 @@ import { PRIVATE } from "./pool.mjs";
 const RESULT = path.join(HERE, "result.json"), STARTED = path.join(PRIVATE, "SCORE-STARTED.json"), LIVE = "1b6f9b6", MORE_RIGHT_THAN = 100;
 /** The reader that is live today. This branch adds the AI next to it and may not change it. lib/check.ts calls the reader for the site; --check shows its answers stay the same. */
 const LIVE_READER = ["lib", "public-data", "scripts/benchmark/app-names.mjs", "scripts/ext-names.mjs", ":(exclude)lib/ai-reader", ":(exclude)lib/check.ts"];
-if (fs.existsSync(RESULT)) throw new Error("These titles were already scored");
+if (fs.existsSync(RESULT) || git(["log", "--all", "--format=%h", "--", "scripts/benchmark/reader-2/result.json"])) throw new Error("These titles were already scored");
 mustBePushed();
 if (git(["diff", "--name-only", LIVE, "HEAD", "--", ...LIVE_READER])) throw new Error("The live reader is not the one that is live");
 const set = fs.readFileSync(path.join(PRIVATE, "set.json")), manifest = JSON.parse(fs.readFileSync(path.join(HERE, "manifest.json"), "utf8"));
 if (sha256(set) !== manifest.private_files_sha256["set.json"]) throw new Error("The sealed titles changed");
+if (git(["diff", "--name-only", manifest.rules_commit, "HEAD", "--", "lib", "public-data", "scripts", ":(exclude)scripts/benchmark/reader-2/manifest.json"])) throw new Error("The reader or the scorer changed after the draw");
 
 const app = await shipped(), names = loadNames(), live = appReaders(REPO);
 if (process.argv.includes("--check")) {
@@ -36,7 +37,9 @@ const rows = JSON.parse(set), titles = rows.map((r) => r.title);
 const rules = { paste: (await live.paste_box(titles)).answers, extension: (await live.extension_title_only(titles)).answers };
 const ai = await askAll(rows, app.askParams, "reader-2-ai.jsonl", "reader-2 sealed ai reader");
 const plain = await askAll(rows, plainParams("claude-opus-5-6"), "reader-2-plain-opus.jsonl", "reader-2 sealed plain opus");
-const withAi = behindRules(app, titles, ai);
+/** The site stops waiting after 8 seconds and says "Can't tell", so a slower answer counts as none here. */
+const inTime = ai.map((s) => (s.seconds * 1000 > app.CALL_MS ? { ...s, message: { ...s.message, stop_reason: "too_slow" } } : s));
+const withAi = behindRules(app, titles, inTime);
 const readers = {
   live_paste: rules.paste, live_extension: rules.extension, ai_paste: withAi(rules.paste, "paste"), ai_extension: withAi(rules.extension, "extension"),
   plain_claude: plain.map((s) => plainAnswer(s.message)),

@@ -263,7 +263,7 @@ describe("limits", () => {
     expect((await send({ titles: ["Red maple x"] }, { ...own, "x-real-ip": "2001:db8:1:1::1" })).body.off).toBe("visitor_limit");
     expect((await send({ titles: ["Red maple y"] }, { ...own, "x-real-ip": "2001:db8:1:2::1" })).body.off).toBe("ai_down");
   });
-  test("a hundred normal titles fit in one visitor's share", () => expect(100 * (1500 * 0.1 + 300 * 0.5) + 10 * worstCost(askParams("x".repeat(300)))).toBeLessThan(VISITOR_MICROS_A_DAY + 20_000));
+  test("a hundred titles at the usual $0.0015 fit in one visitor's share, with ten more of the dearest titles waiting for an answer", () => expect(100 * 1_500 + 10 * Math.max(...["x", "<", "\"", "\u{20000}"].map((c) => worstCost(askParams(c.repeat(300)))))).toBeLessThanOrEqual(VISITOR_MICROS_A_DAY));
   test("a hold a later limit refuses is given back everywhere", async () => {
     const store = memoryStore(() => AT), day = dayOf(AT), payer = { visitor: "v", connection: "c" };
     await store.addUpTo(`micros:${day}`, SITE_MICROS_A_DAY, SITE_MICROS_A_DAY, 60);
