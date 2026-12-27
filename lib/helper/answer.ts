@@ -134,7 +134,7 @@ const notThere = (message: string): string => {
   if (states < 1) return message;
   return message.replace(NOT_IN, (all: string, place: string, at: number) => {
     const lead = message.slice(0, at).slice(-60);
-    const home = /^(?:i|we|she|he|they)\b/i.test(all) || /^\W*(?:(?:no|oh|wait|sorry|actually|well|ok|hey|hi|it['\u2019]?s|it is)\W+)*$/i.test(message.slice(0, at)) || /^\W*in [a-z ]{3,20}, ?$/i.test(message.slice(0, at)) || (/\b(?:i|we|my|our)\b[^.!?]{0,40}\bin [a-z ]{3,20}, ?$/i.test(lead) && !/(?:^|[.!?]\s*)(?:is|are|can|could|should|would|do|does|what|which|how|why|where)\b[^.!?]*$/i.test(lead)) || /\bmoved,? ?$/i.test(lead)
+    const home = /^(?:i|we|she|he|they)\b/i.test(all) || /^\W*(?:(?:no|oh|wait|sorry|actually|well|ok|hey|hi|it['\u2019]?s|it is)\W+)*$/i.test(message.slice(0, at)) || /^\W*in [a-z ]{3,20}, ?$/i.test(message.slice(0, at)) || (/\b(?:i|we|my|our)\b[^.!?]{0,40}\bin [a-z ]{3,20}, ?$/i.test(lead) && !/(?:^|[.!?]\s*)(?:is|are|can|could|should|would|do|does|what|which|how|why|where)\b[^.!?]*$/i.test(lead)) || /\b(?:yard|garden|house|home|place|property|farm|live|lives|living)\b[^.!?]{0,30}\bin [a-z ]{3,20}, ?$/i.test(lead) || /\bmoved,? ?$/i.test(lead)
       || /\b(?:my|our) (?:new )?(?:house|home|place|yard|garden|apartment|property|farm)(?: is|['\u2019]s)? $/i.test(lead) || /\b(?:i|we)(?:'m|\u2019m| am|'re|\u2019re| are)? (?:live |living |located |based |garden |gardening |now )?in [a-z ]{3,20},? ?(?:and |but )?$/i.test(lead);
     return home && !/\b(?:or|why) $/i.test(message.slice(0, at)) && statesIn(`in ${place}`).length ? "" : all;
   });
@@ -266,8 +266,9 @@ const SICK = [
   /\b(?:THIRD (?:[\w']+ ){0,2}?(?:had|took|has|tried|tasted)|(?:i|we) (?:tried|tasted)) (?:a |an |some |a few |one |two |of |the ){0,3}(?:little |small |big )?(?:it )?(?:seeds?|pods?|beans?|petals?|leaf|leaves)\b(?! (?:on|off|in|for|from|all|of (?:the|my) yard)\b)/,
   /\b(?:PETS|YOUNG|(?:year|yr|month)s?[ -]olds?|he|she|they|we|i)\b[^.!?]{0,30}\b(?:got|gets|getting|get) (?:in)?to\b(?! (?:be|see|know|plant|grow|buy|have|pick|keep|go|do|work|choose|the (?:store|shop|nursery|park|house)|a fight|an argument|gardening|trouble|plants|natives?|native)\b)/,
   /\bBEINGS (?:[\w']+ ){0,2}?(?:tried|tasted) (?:a |an |some |the )?it\b(?! (?:in|at|on|out|to|near)\b)/,
-  /\b(?:made|making|make|brew\w*) (?:[\w']+ ){0,3}?(?:(?<!(?:compost|manure|worm|casting|castings|weed|fertilizer) )tea|salad|soup|juice|jam)\b(?! (?:gardens?|beds?|plots?|roses?|plants?|bowls? garden)\b)|\b(?:steeped|steeping|brewed|brewing|infused)\b(?! (?:[\w']+ ){0,2}?(?:compost|manure|worm|coffee|beer|kombucha|cider|ale)\b)/,
-  /\b(?:in|into|on|with) (?:my|our|the|his|her|their|a|some) (?:[\w']+ ){0,2}?(?:salad|soup|(?<!(?:compost|manure|worm|fertilizer) )tea|(?<!(?:plant|organic|tomato|rose|bird|fish|slow release) )food|dinner|lunch|breakfast|drink|juice|stew|stir ?fry|sandwich|meal|feed|water (?:bowl|dish)|food bowl)\b(?! (?:forests?|gardens?|plots?|beds?|roses?|breaks?|hour|time|stand|stall|truck|court|bank|web|desert|plants?|crops?)\b)/,
+  /\bsipp?(?:ed|ing|s)? (?:[\w']+ ){0,3}?(?:tea|juice|it)\b|\bcook(?:ed|ing)? (?:with )?(?:the |some |a few )?it\b/,
+  /\b(?:made|making|make|brew\w*) (?:[\w']+ ){0,3}?(?:(?<!(?:compost|manure|worm|casting|castings|fertilizer) )tea|salad|soup|juice|jam)\b(?! (?:gardens?|beds?|plots?|roses?|plants?|bowls? garden)\b)|\b(?:steeped|steeping|brewed|brewing|infused)\b(?! (?:(?:some|a|my|our) )?(?:compost|manure|worm|coffee|beer|kombucha|cider|ale)\b(?![^.!?]*\b(?:with|from|of|using|in|out)\b))/,
+  /\b(?:in|into|on|with) (?:my|our|the|his|her|their|a|some) (?:[\w']+ ){0,2}?(?:salad|soup|(?<!(?:compost|manure|worm|fertilizer) )tea|(?<!(?:plant|organic|tomato|rose|slow release) )food|dinner|lunch|breakfast|drink|juice|stew|stir ?fry|sandwich|meal|feed|water (?:bowl|dish)|food bowl)\b(?! (?:forests?|gardens?|plots?|beds?|roses?|breaks?|hour|time|stand|stall|truck|court|bank|web|desert|plants?|crops?)\b)/,
   /\bBEINGS (?:[\w']+ ){0,2}?(?:sampled|sampling|got (?:at|hold of|ahold of|a hold of)|gets at|put away|downed|inhaled|finished|helped (?:him|her|it|them)sel(?:f|ves) to)\b(?! (?:the |my |our |a |an )?(?:\w+ )?(?:store|shop|nursery|market|sale|park|lowe'?s|home depot|project|work|yard|garden|job|hole|bed|class|homework))/,
   /\bBEINGS (?:[\w']+ ){0,2}?(?:had|has had|took|eaten?) (?:a |an |some |a few |one |two |three |several |of |the |a bunch of |a handful of ){1,3}(?:little |small |big )?(?:it )?(?:flowers?|blossoms?|berr(?:y|ies)|roots?|bulbs?|stems?|sprigs?)\b(?! (?:on|off|in|for|from|at|by|near|all|of (?:the|my) yard|bed|beds|garden|pots?)\b)/,
   /\b(?:i'?m|i am|i feel|i got|i get|feel(?:s|ing)?|makes? (?:me|you|him|her|them|us)|made (?:me|him|her|them|us)|(?:is|are|was|got|gets|getting) (?:really |very |so )?)\s?(?:really |very |so )?sick\b(?! (?:of|and tired)\b)|\bBEINGS (?:[\w']+ ){0,2}?sick\b(?! (?:of|and tired)\b)/,
@@ -327,8 +328,8 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   let message = titleOnly(req.turns.at(-1)?.text.trim() ?? "", check);
   if (message.includes("\n")) message = shorten(message);
   const page = readPage(req.page);
-  const lastSaid = past.findLast((t) => t.role === "you" && (/\blist\b/i.test(t.text) || plantsIn(t.text, check).length > 0))?.text ?? "";
-  message = asTyped(message, req.list.length > 0 || page.list.length > 0, page.plant !== "" || (!lastSaid.includes("\n") && !/\blist\b/i.test(lastSaid) && plantsIn(lastSaid, check).length === 1));
+  const lastSaid = past.findLast((t) => t.role === "you" && (/\b(?:list|everything|all my)\b/i.test(t.text) || plantsIn(t.text, check).length > 0))?.text ?? "";
+  message = asTyped(message, req.list.length > 0 || page.list.length > 0, page.plant !== "" || (!lastSaid.includes("\n") && !/\b(?:list|everything|all my)\b/i.test(lastSaid) && plantsIn(lastSaid, check).length === 1));
 
   // "oregon", after I asked which state: put it with the question I couldn't answer yet.
   const asked = [...past].reverse().find((t) => t.role === "me")?.text ?? "";
