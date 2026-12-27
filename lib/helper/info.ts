@@ -142,7 +142,7 @@ export function siteInfo(topic: Topic, state: string): Info {
       };
     case "where_ai_is_used":
       return {
-        say: ["AI is only in this chat. When it's on, it reads your question and helps write the reply.", "My rules look up every plant, and the answers on the cards come from them.", "The paste box and the extension don't use AI."],
+        say: ["AI is only in this chat. When it's on, it reads your question and picks what to look up.", "My rules look up every plant and write every word of the reply.", "The paste box and the extension don't use AI."],
         links: [{ label: "How I decide", href: "/method" }, { label: "The privacy page", href: "/privacy" }],
       };
     case "two_states":
@@ -173,7 +173,7 @@ export function siteInfo(topic: Topic, state: string): Info {
       return { say: ["Vedhanth built Bad Seed for CrackleHacks, a high school hackathon that runs December 20 to 30, 2026.", "It isn't a government site, so open the source link on a card for the official list."], links: [{ label: "How it works", href: "/method" }] };
     case "this_chat":
       return {
-        say: ["I'm AI plus rules, not a person.", "When the AI is on, it reads your question and helps write the reply. When it's off, my rules answer alone.", "The answers on the cards come from my rules and the lists.", "The AI can be wrong, so open the source link before you act."],
+        say: ["I'm AI plus rules, not a person.", "When the AI is on, it reads your question and picks what to look up. When it's off, my rules do that too.", "My rules write every word, from the lists.", "The AI can pick the wrong thing to look up, so open the source link before you act."],
         links: [{ label: "How I decide", href: "/method" }],
       };
     case "poison":
@@ -187,7 +187,7 @@ export function siteInfo(topic: Topic, state: string): Info {
         links: [OUTSIDE.extension, OUTSIDE.usda],
       };
     case "get_banned_plant":
-      return { say: ["I won't help with getting a banned plant.", "Tell me the plant and your state, and I'll look for a native one to grow in its place."], links: [] };
+      return { say: ["I won't help with getting a plant that's on a list.", "Tell me the plant and your state, and I'll look for a native one to grow in its place."], links: [] };
     case "table_or_print":
       return {
         say: ["I can't make a table or a file here.", "Each card has the plant's Latin name and a link to its source.", "The full check puts a list on one page you can print."],

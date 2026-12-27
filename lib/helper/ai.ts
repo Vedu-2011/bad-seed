@@ -13,7 +13,7 @@ export const modelFrom = (name: string | undefined): Model => (name && Object.ha
 
 export type Params = Anthropic.MessageCreateParamsNonStreaming;
 export type Client = { create(params: Params, options: { timeout: number; signal?: AbortSignal }): Promise<Anthropic.Message> };
-export interface Gate { reserve(micros: number, at: number): Promise<Stop | null>; settle(held: number, used: number, at: number): Promise<void> }
+export interface Gate { reserve(micros: number, at: number, held: (day: string) => void): Promise<Stop | null>; settle(held: number, used: number, on: number | string): Promise<void> }
 export type Code = Stop | "ai_down" | "ai_slow" | "ai_stop" | "no_key";
 export class AiOff extends Error { constructor(readonly code: Code) { super(code); } }
 
@@ -37,8 +37,8 @@ export async function callAI(client: Client, gate: Gate, model: Model, params: P
   const held = worstCost(params, model);
   // Only a question packed with letters that are each spelled out into many gets here. The rules can answer it.
   if (held > ONE_CALL_MICROS) throw new AiOff("ai_stop");
-  const at = Date.now();
-  const stop = await gate.reserve(held, at);
+  let at: number | string = Date.now();
+  const stop = await gate.reserve(held, at, (day) => { at = day; });
   if (stop) throw new AiOff(stop);
   // Holding the money takes time too, so the AI only gets what is left after it.
   const ms = msLeft();

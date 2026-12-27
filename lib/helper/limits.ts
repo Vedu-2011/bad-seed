@@ -99,8 +99,8 @@ function trusted(store: CounterStore): CounterStore {
     async write(key, value, tag) { const saved = await store.write(key, value, tag); if (saved) note(value); return saved; },
   };
 }
-/** Holds back the most one AI call can cost before it is made. */
-export async function reserve(store: CounterStore, micros: number, now: number = Date.now()): Promise<Stop | null> {
+/** Holds back the most one AI call can cost before it is made. `held` hears which day it was counted on: just after midnight that can be a newer day than the call's own. */
+export async function reserve(store: CounterStore, micros: number, now: number = Date.now(), held: (day: string) => void = () => {}): Promise<Stop | null> {
   const day = todayISO(new Date(now));
   try {
     return await inTime(change(trusted(store), SPEND, Spend, NEW_SPEND, (s) => {
@@ -108,15 +108,17 @@ export async function reserve(store: CounterStore, micros: number, now: number =
       const today = s.day >= day ? s.dayMicros : 0;
       if (s.totalMicros + micros > CAPS.totalMicros) return "site_total";
       if (today + micros > CAPS.dayMicros) return "site_day";
-      return { n: s.n + 1, day: s.day > day ? s.day : day, dayMicros: today + micros, totalMicros: s.totalMicros + micros };
+      const on = s.day > day ? s.day : day;
+      held(on);
+      return { n: s.n + 1, day: on, dayMicros: today + micros, totalMicros: s.totalMicros + micros };
     }));
   } catch { return "store"; }
 }
-/** Gives back what the call didn't use, to the day it was held (`now` is when that was). If this fails the full amount stays counted, so the count is never too low. */
-export async function settle(store: CounterStore, held: number, used: number, now: number = Date.now()): Promise<void> {
+/** Gives back what the call didn't use, to the day it was counted on. If this fails the full amount stays counted, so the count is never too low. */
+export async function settle(store: CounterStore, held: number, used: number, on: number | string = Date.now()): Promise<void> {
   const back = held - used;
   if (back === 0) return;
-  const day = todayISO(new Date(now));
+  const day = typeof on === "string" ? on : todayISO(new Date(on));
   try {
     await inTime(change(trusted(store), SPEND, Spend, NEW_SPEND, (s) => ({
       n: s.n + 1, day: s.day, dayMicros: s.day === day ? Math.max(0, s.dayMicros - back) : s.dayMicros, totalMicros: Math.max(0, s.totalMicros - back),

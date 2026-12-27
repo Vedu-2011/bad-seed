@@ -27,6 +27,9 @@ const AT_SHOP = new RegExp(`\\b(?:at|in|on|from|by|inside|visited) (?:(?!and|or|
 const SELL = /(?<!\bto )\b(?:sells?|carry|carries|stocks?|stocked)\b|\b(?:selling|seller|sold|carrying|stocking|listing)\b|\b(?:for|on) sale\b|\bin stock\b|\bon (?:the |a )?(?:shelf|shelves)\b|\bbought\b|\$ ?\d|\b\d+ (?:dollars|bucks)\b/i;
 /** "The house next door is for sale" sells no plant. */
 const OTHER_SALE = /\b(?:real estate|hous\w*|home(?! depot)|farm|cabin|place|property|lot|land|condo|apartment|barn|car|truck|boat)\b/i;
+/** "Cornell Farm sells it" is a shop with Farm in its name, and a farm that sells plants is a seller too. */
+const FARM_SHOP = /\b(?:[A-Z][\w']*\s+)+Farms?\b|\bfarms?\b(?= (?:stand|shop|store|market|(?:that |who |which )?(?:sells?|carr(?:y|ies)|stocks?|is selling|are selling|has it for sale)))/g;
+const otherSale = (t: string) => OTHER_SALE.test(t.replace(FARM_SHOP, " "));
 /** "I bought tomatoes at the garden shop" */
 const OTHER_BUY = /\b(?:bought|buy|buying|got|ordered) (?!it\b|them\b|one\b|this\b|that\b)[a-z]/i;
 const GREW = /\b(?:planted|grow(?:s|ing|n)?|grew|all over|all along|full of|cover(?:s|ed|ing)|climb(?:s|ed|ing)|creep(?:s|ing)|crept|spread(?:s|ing)?|tak(?:es|en|ing) over|took over|invad(?:es|ed|ing)|sprout(?:s|ed|ing)|wild)\b/i;
@@ -74,7 +77,7 @@ function weigh(parts: Part[], answering: boolean): Weight {
   const w: Weight = { sale: 0, grew: 0, saleSaid: false, grewSaid: false, glimpse: false, mixed: false, two: false, plain: false };
   for (const { text, named, others } of parts) {
     const own = named ? 2 : 0, shop = SHOP_WORD.test(text);
-    const sells = SELL.test(text) && !OTHER_SALE.test(text) && (named || !OTHER_BUY.test(text));
+    const sells = SELL.test(text) && !otherSale(text) && (named || !OTHER_BUY.test(text));
     const grows = GREW.test(text) && (named || !OTHER_GROW.test(text));
     if (sells) { w.saleSaid = true; w.sale = Math.max(w.sale, 3 + own); }
     else if ((AT_SHOP.test(text) && (named || !OTHER_BUY.test(text))) || (answering && shop)) w.sale = Math.max(w.sale, 2 + own);

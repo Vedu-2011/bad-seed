@@ -79,8 +79,8 @@ describe("where to buy", () => {
     expect(or.text).toMatch(/yarrow/i);
   });
   it("still won't help with one that is", async () => {
-    expect((await run("where can I still buy english ivy", [buy], { state: "OR" })).text).toMatch(/won't help with getting a banned plant/i);
-    expect((await run("where can I get banned plants", [buy], { state: "OR" })).text).toMatch(/won't help with getting a banned plant/i);
+    expect((await run("where can I still buy english ivy", [buy], { state: "OR" })).text).toMatch(/won't help with getting a plant that's on a list/i);
+    expect((await run("where can I get banned plants", [buy], { state: "OR" })).text).toMatch(/won't help with getting a plant that's on a list/i);
   });
 });
 

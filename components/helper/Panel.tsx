@@ -68,7 +68,7 @@ export function Panel({ mem, change, close, page, focusFirst }: PanelProps) {
       if (typeof got.error === "string") failure = got.error;
       if (!res.ok || typeof got.text !== "string" || !Array.isArray(got.blocks)) throw new Error("no answer");
       if (running.current !== stop) return;
-      change((m) => withReply(m, nextId(m), got));
+      change((m) => withReply(m, nextId(m), got, before));
       setAsked(got.state);
     } catch {
       if (running.current === stop) setProblem(failure);
