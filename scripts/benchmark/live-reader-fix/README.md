@@ -69,3 +69,23 @@ The cost is 4 right answers in each reader. These numbers say nothing about new 
 the new sealed set is for.
 
 Tests: `tests/live-reader-fix.test.ts`, one title for each kind of mistake, in both readers.
+
+## 4. The fresh sealed set (these rules were pushed before the draw)
+
+- **Shops.** The titles come from 6 online plant shops that gave no title to any test before. I read their robots.txt and Terms on Dec 23 2026 and saved
+  their public product lists that day. Nothing was loaded again for this test. The first three sets came from 8 other shops.
+- **Never seen.** Taken out by script: every title or page in my old 100, `dev.csv`, the shop research, the audit of 300, the three earlier sets and the whole
+  old pool (also in another size), every title found in tests, code or docs on any branch, and every title in the saved pages the extension was built with.
+- **The answer** comes from code, not from me or an AI: the shop's own text has to print exactly one scientific name that the USDA list has (`key.mjs`).
+  One change from the first three sets, made before this draw: a name that only follows words like "crowds out", "controls" or "near" doesn't count.
+  On my old 100 titles the new rule gives 48 of them a key: 47 agree with the old answers and 1 has no answer there. The old rule had one more key, and it was wrong.
+- **The draw.** Seed `bad-seed-live-reader-fix-20261227`, shops take turns, at most 2 titles per species. Up to 100 plants on a list the app uses, then plants
+  on no list, 200 in all. Then 30 things that aren't plants. `draw.mjs` runs once.
+- **Marks.** Right, other variety, wrong and "Can't tell", as before. A **wrong-plant warning** is a wrong answer for which the app shows a warning in at least one state.
+- **One score** (`score.mjs`), paste box and extension with the title only. The reader that is live today is scored on the same titles in the same run.
+  The scorer stops if the reader or this code changed after the draw.
+- **The bar, for each surface: at most 2 wrong of 200 and no wrong-plant warning.** No change to the reader after the score, and no second score.
+- The titles, answers and the reader's answers stay in a private folder, so an AI reader can be scored on them later. Nobody may tune on them before that.
+
+Limits: only titles whose shop prints a scientific name can be here. A shop can print the wrong name. Some of the 6 shops belong to the same company, so
+their titles can be alike. The shop audit's own list of titles is kept on another computer. I could take out only the audit rows that are on this one.
