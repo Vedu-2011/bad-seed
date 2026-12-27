@@ -40,7 +40,7 @@ export function decide(raw: unknown, title: string, index: NameIndex, listed: Li
   const plants = names.map((n) => usdaPlant(n.scientific_name, index));
   if (plants.some((p) => !p)) return no("not_in_usda_list");
   if (new Set(plants.map((p) => p!.usda_symbol)).size > 1) return no("more_than_one_plant");
-  if (!names.some((n) => asInTitle(n.words, tidyTitle(title)).some((w) => holdsNameOf(w, plants[0]!, index)))) return no("words_not_its_name");
+  if (!names.some((n) => asInTitle(n.words, tidyTitle(title)).some((w) => holdsNameOf(unmarked(w), plants[0]!, index)))) return no("words_not_its_name");
   if (namesListedOther(line, plants[0]!, index, listed)) return no("names_a_listed_plant");
   const against = againstAnswer(line, plants[0]!, index, listed);
   // Only a plant some list names is worth a guess. A guess that some plant is on no list could only talk a shopper out of a warning.

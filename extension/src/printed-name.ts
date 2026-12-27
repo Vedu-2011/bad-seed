@@ -203,6 +203,12 @@ const LABEL_WORD = /botanic|scientific|latin|binomial|species/i;
 const keepsLines = (n: PageNode, text: string): boolean => /\n/.test(text) && LABEL_WORD.test(text) && (tagOf(n) === "PRE" || /^(?:pre|break-spaces)/.test(styleOf(n)?.whiteSpace ?? ""));
 /** A SPAN the page shows as a line of its own. Only looked up near a label. */
 const ownLine = (n: PageNode): boolean => { const text = n.textContent ?? ""; return text.length < MAX_LINE && LABEL_WORD.test(text) && /^(?:block|flex|grid|table|list-item)/.test(styleOf(n)?.display ?? ""); };
+/** Boxes that stand beside each other on the screen, like the letters of an animated heading. A word goes on from one to the next. */
+function besideLast(n: PageNode, parent: PageNode): boolean {
+  if (tagOf(n) === "BR" || tagOf(n) === "HR") return false;
+  const look = styleOf(n), around = styleOf(parent);
+  return look !== null && (/^(?:inline|contents|ruby)/.test(look.display) || /^(?:left|right|inline-)/.test(look.cssFloat ?? "") || (/flex$/.test(around?.display ?? "") && !/^column/.test(around?.flexDirection ?? "")) || /grid$/.test(around?.display ?? ""));
+}
 /** A link to another page of this shop, which may be another product. Not a link about sizes or shipping, a bigger picture, or this same page. */
 function leadsAway(n: PageNode): boolean {
   const href = attr(n, "href").trim();
@@ -309,9 +315,11 @@ function linesAfterTitle(root: PageNode, heading: PageNode | null, index: NameIn
       const tab = inTab || closed || opens(c);
       if (!title && !tab && isHidden) continue;
       if (c === heading) { end(); started = true; otherLevel = 0; continue; } // the title itself is read elsewhere
-      const inline = INLINE.has(tag) && !ownLine(c), isBlock = BLOCK.has(tag) || ownLine(c);
+      const inline = INLINE.has(tag) && !ownLine(c);
+      /** Only asked in the middle of a word, or between the words of a heading cut into letters, because looking up how each box is shown takes time. */
+      const endsWord = (): boolean => ownLine(c) || (BLOCK.has(tag) && !((inWord ? /\p{L}\s*$/u : /\p{L}$/u).test(whole) && besideLast(c, n)));
       if (!inline) end();
-      if (isBlock) endWhole();
+      if (endsWord()) endWhole();
       if (started && !broken && !title && !other && otherLevel === 0 && !aboutOther(c)) broken = leadsAway(c) || showsOther(c, titleText, index);
       const level = /^H[1-6]$/.test(tag) ? Number(tag[1]) : 0;
       if (level && started) {
@@ -325,7 +333,7 @@ function linesAfterTitle(root: PageNode, heading: PageNode | null, index: NameIn
       const elsewhere = !title && (aboutOther(c) || outside);
       walk(c, other || elsewhere, sure || ((other || elsewhere || otherLevel > 0) && surely(c)), named || NAME_CLASS.test(`${attr(c, "class")} ${attr(c, "itemprop")}`), linked || tag === "A", level || inHeading, tab, apart || closed || links === 1 || (!title && ((tag === "ASIDE" && !tab) || APART_CLASS.test(words(c)))), depth + 1);
       if (!inline) end();
-      if (isBlock) endWhole();
+      if (endsWord()) endWhole();
     }
   };
   walk(root, false, false, false, false, 0, false, false, 0);

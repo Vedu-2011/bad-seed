@@ -12,8 +12,8 @@ export const COMMON_WORD_GENERA = 15;
 const MIN_LETTERS = 3, TYPO_LETTERS = 6;
 
 export const plainLetters = (s: string): string => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/(\p{L}{3})['’]s(?!\p{L})/gu, "$1").replace(/['’]/g, "");
-/** One plant or many: "bushes", "elms" and "lilies" come out the same as "bush", "elm" and "lily". */
-export const single = (w: string): string => (w.length < 4 ? w : w.replace(/(?:ies|y)$/, "i").replace(/(ss|sh|ch|x|z|to)es$/, "$1").replace(/([^s])s$/, "$1"));
+/** One plant or many: "bushes", "elms" and "lilies" come out the same as "bush", "elm" and "lily". "Ladys" is "lady's" without its mark. */
+export const single = (w: string): string => (w.length < 4 ? w : w.replace(/(?:ies|y|(?<=.{3})ys)$/, "i").replace(/(ss|sh|ch|x|z|to)es$/, "$1").replace(/([^s])s$/, "$1"));
 
 /** Last words of everyday names that are also ordinary words or shop words. They count only inside the whole name: "red shrub" names nothing. */
 export const ORDINARY = new Set(`annual california chicken climber cream dwarf ground horse house hummingbird native norway pearl penny river rock smooth wild

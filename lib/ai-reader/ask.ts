@@ -42,16 +42,18 @@ export const SCHEMA = {
   additionalProperties: false,
 };
 
+/** Signs in a ring that would turn into a plain letter, so "Maple Ⓡ" would read "Maple R". */
+const signs = (title: string): string => title.replace(/[Ⓡⓡ🄬🄪🅪]/gu, "®").replace(/[Ⓒⓒ🄫]/gu, "©").replace(/ᵗᵐ|ˢᵐ/gu, "™");
 /** The whole title on one line. Invisible and control characters can hide text from a shopper, so nobody gets them, and half a character breaks a link. */
 export const oneLine = (title: string): string =>
-  title.replace(/\p{Cs}+/gu, "").normalize("NFKC").replace(/[\p{Default_Ignorable_Code_Point}\u2800]+/gu, "").normalize("NFKC").replace(/[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Zl}\p{Zp}]+/gu, " ").replace(/\s+/g, " ").trim()
+  signs(title.replace(/\p{Cs}+/gu, "")).normalize("NFKC").replace(/[\p{Default_Ignorable_Code_Point}\u2800]+/gu, "").normalize("NFKC").replace(/[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Zl}\p{Zp}]+/gu, " ").replace(/\s+/g, " ").trim()
     .replace(/(\p{M}{2})\p{M}+/gu, "$1"); // a pile of accents would draw over the lines above and below
 
 /** What the AI gets. */
 export const tidyTitle = (title: string): string => oneLine(title).slice(0, MAX_TITLE_CHARS).replace(/[\uD800-\uDBFF]$/, "").trim();
-const MARKS = /[™℠®Ⓡⓡ©Ⓒ🅪🄪🄫🄬]|ᵀᴹ|ˢᴹ|ᵗᵐ|ˢᵐ/gu, GLUED_MARK = /(?<=\p{L}{3})(?:TM|tm|(?<=\p{Ll})(?:SM|R))(?![\p{L}\p{M}])/gu;
-/** One line without trademark marks, as a sign ("Maple™") or as letters at the end of a word ("MapleTM"). They are no part of a name. My own checks read this. The AI gets the title as it is. */
-export const unmarked = (title: string): string => oneLine(oneLine(title.replace(MARKS, " ")).replace(GLUED_MARK, " "));
+const MARKS = /[®©]/gu, GLUED_MARK = /(?<![\p{L}\p{M}])(?:TM|SM)(?![\p{L}\p{M}])|(?<=\p{L}{3})(?:TM|tm|(?<=\p{Ll})(?:SM|R))(?![\p{L}\p{M}])/gu;
+/** One line without trademark marks, as a sign ("Maple™") or as letters alone or at the end of a word ("Maple TM", "MapleTM"). They are no part of a name. My own checks read this. The AI gets the title as it is. The marks come off the tidied title, so the server and the page always judge the same text. */
+export const unmarked = (title: string): string => oneLine(oneLine(title).replace(MARKS, " ").replace(GLUED_MARK, " "));
 /** The AI would only see the start of it, and the rest could name another plant. */
 export const tooLong = (title: string): boolean => oneLine(title).length > MAX_TITLE_CHARS;
 

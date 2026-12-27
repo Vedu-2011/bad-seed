@@ -16,7 +16,7 @@ import { offeredStates, pickerStates, stateName } from "../../lib/states";
 import type { Verdict } from "../../lib/schema";
 import { swapNoteFor } from "../../lib/swap-notes";
 import { needsName } from "../../lib/pick-rule";
-import { hasPick, pickBox } from "./pick";
+import { hasPick, movePick, pickBox } from "./pick";
 import { askServer, GUESS_WHY, NO_READ, offWords, plantWords, READ_WHY } from "../../lib/ai-reader/client";
 import { oneLine, tidyTitle, tooLong } from "../../lib/ai-reader/ask";
 import { pageAgrees } from "./page-agrees";
@@ -369,7 +369,7 @@ function buildCard(read: ShopRead, state: string, listing: string, ai?: AiPlant)
   if (v.usda_symbol) card.append(el("div", v.common_name ? `${cap(v.common_name)} (${v.name})` : v.name, "font-weight:700;margin:2px 0 6px"));
   card.append(el("div", `${RUNG_ICON[v.rung]} ${chipWords({ ...v, state })}`, `display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;${TONE[toneOf(v)]}`));
   if (v.reason) card.append(el("div", v.reason, "margin-top:6px;overflow-wrap:anywhere"));
-  if (needsName(v) || (ai && hasPick(name))) card.append(pickBox({ title: name, state, bundle, index }, { el, link, BTN_ALT, FIELD, SMALL, TONE }));
+  if (needsName(v) || (ai && hasPick([listing, name]))) card.append(pickBox({ titles: [listing, name], state, bundle, index }, { el, link, BTN_ALT, FIELD, SMALL, TONE }));
   if (clash?.plants.length && !ai) card.append(clashLines(clash, state));
   if (v.cultivar_note) card.append(el("div", v.cultivar_note, SMALL));
   if (v.links?.length) {
@@ -479,6 +479,7 @@ function talkToPopup(): void {
     if (tidyTitle(now.listing) !== m.title || !fresh || tidyTitle(fresh.listing) !== m.title || fresh.read.clash || verdictFor(fresh.read.name, state, bundle, pageIndex).usda_symbol) { reply(false); return; }
     const { read, listing } = fresh;
     if (!agrees(read, listing, m.plant)) { reply(NOT_THAT_PLANT); return; }
+    movePick([now.listing, now.read.name], [listing, read.name]);
     swapCard(card, read, state, listing, m.plant);
     reply(true);
   });

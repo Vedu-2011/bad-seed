@@ -403,6 +403,35 @@ function printsOther(title: string, plant: Taxon, index: NameIndex): boolean {
   return others.some(([a, b]) => !its.some(([c, d]) => c <= a && b <= d));
 }
 
+interface Spread { words: string[]; plants: Set<Taxon> }
+const spreadKept = new WeakMap<NameIndex, Map<string, Spread[]>>();
+/** The words of a name one by one, each as one plant. */
+const eachWord = (text: string): string[] => plainLetters(text).split(/[^\p{L}]+/u).filter(Boolean).map(single);
+/** Every everyday name of two words or more, by its first word. */
+function byFirst(index: NameIndex): Map<string, Spread[]> {
+  let all = spreadKept.get(index);
+  if (all) return all;
+  spreadKept.set(index, (all = new Map()));
+  const names = new Map<string, Spread>();
+  for (const t of index.bySymbol.values()) for (const name of t.common_names) {
+    const words = eachWord(name).sort(), key = words.join(" ");
+    if (words.length > 1) names.set(key, { words, plants: (names.get(key)?.plants ?? new Set<Taxon>()).add(t) });
+  }
+  for (const one of names.values()) all.set(one.words[0], [...(all.get(one.words[0]) ?? []), one]);
+  return all;
+}
+/**
+ * Are all the words of an everyday name that only other plants have somewhere in the title? "Lobelia plant 'Great Blue'" is great blue lobelia, whatever stands between
+ * the words. A name that is a piece of the plant's own longer name says nothing.
+ */
+function holdsOther(title: string, plant: Taxon, index: NameIndex): boolean {
+  const words = eachWord(title), all = byFirst(index), count = (list: string[], w: string) => list.filter((o) => o === w).length;
+  const isKin = (t: Taxon) => t.usda_symbol === plant.usda_symbol || t.accepted_name.startsWith(`${plant.accepted_name} `) || plant.accepted_name.startsWith(`${t.accepted_name} `);
+  const inside = (part: string[], list: string[]) => part.every((w) => count(list, w) >= count(part, w));
+  const found = [...new Set(words)].flatMap((w) => all.get(w) ?? []).filter((s) => inside(s.words, words)), its = found.filter((s) => [...s.plants].some(isKin));
+  return found.some((s) => !its.some((own) => inside(s.words, own.words)));
+}
+
 /** "Snowbell" is a word for other plants than the snowballs, so it is no slip of the pen for "snowball". */
 function namesOtherGroup(word: string, plant: Taxon, index: NameIndex): boolean {
   const groups = nameWords(index).genera.get(single(word));
@@ -411,4 +440,4 @@ function namesOtherGroup(word: string, plant: Taxon, index: NameIndex): boolean 
 
 /** What stops a sure answer: something in the title speaks against the plant, or the title isn't a plain listing of it. */
 export const againstAnswer = (title: string, plant: Taxon, index: NameIndex, listed: Listed): Against | null =>
-  titleAgainst(title, plant, index, listed) ?? (printsOther(title, plant, index) ? "other_everyday_name" : isPlainListing(title, plant, PLANT_PICTURE, printsLatin(title, plant, index), (w) => namesOtherGroup(w, plant, index)) ? null : "not_a_plain_listing");
+  titleAgainst(title, plant, index, listed) ?? (printsOther(title, plant, index) || holdsOther(title, plant, index) ? "other_everyday_name" : isPlainListing(title, plant, PLANT_PICTURE, printsLatin(title, plant, index), (w) => namesOtherGroup(w, plant, index)) ? null : "not_a_plain_listing");

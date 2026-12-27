@@ -3,8 +3,9 @@ import { checkList } from "../lib/check";
 import { loadIndex } from "../lib/data";
 import { nameCheckFor } from "../lib/match";
 import { listItems } from "../lib/clean";
+import { tidyTitle, unmarked } from "../lib/ai-reader/ask";
 import { decide } from "../lib/ai-reader/decide";
-import { isGuess, splitByRead } from "../lib/ai-reader/lines";
+import { isGuess, needsAi, splitByRead } from "../lib/ai-reader/lines";
 import { loadListed } from "../lib/ai-reader/listed";
 import { usdaPlant } from "../lib/ai-reader/name-words";
 
@@ -475,4 +476,25 @@ describe("a whole name that only other plants have", () => {
   ])("%s isn't a sure %s", (title, name) => expect(why(title, name)).not.toBe("read"));
   test.each([["Japanese snowball - 1 gal", "Viburnum plicatum"], ["butterweed 1 gal", "Packera glabella"], ["Red Maple (Acer rubrum) 3 gal", "Acer rubrum"], ["English Ivy (Hedera-helix) 1 gal", "Hedera helix"]])(
     "%s is still a sure %s", (title, name) => expect(why(title, name)).toBe("read"));
+});
+
+// From break-in round 25: another plant's name with its words apart, and marks that the server and the page read differently.
+describe("another plant's name in pieces", () => {
+  test.each([
+    ["Lobelia plant 'Great Blue' seeds", "Lobelia ×speciosa"], ["Foxglove plant 'Purple False' seeds", "Digitalis purpurea"], ["Phlox plant 'Wild Blue' 1 gal", "Phlox ×procumbens"], ["Phlox cv. 'Wild Blue'", "Phlox ×procumbens"],
+    ["Sorrel plant 'Creeping Ladys' seeds", "Rumex acetosella"], ["Sorrel plant \"Creeping Lady's\" seeds", "Rumex acetosella"], ["Parsley plant 'Rocky Mountain Indian' seeds", "Petroselinum crispum"],
+  ])("%s isn't a sure %s", (title, name) => expect(why(title, name)).not.toBe("read"));
+  test.each([["Red Maple 'October Glory' 3 gal", "Acer rubrum"], ["Eastern Redbud 'Rising Sun' live plant", "Cercis canadensis"]])(
+    "%s is still a sure %s", (title, name) => expect(why(title, name)).toBe("read"));
+});
+
+describe("the server and the page judge the same words", () => {
+  test.each(["Burning Bush Ⓡ 1 gal", "Burning Bush ⓡ 1 gal", "Burning Bush ™ 1 gal", "Burning Bush ℠ 1 gal", "Burning Bush Ⓒ", "BurningⓇBush", "Burning™Bush 1 gal", "Bur™ning Bush", "Burning Bushᵗᵐ", "Burning Bush ˢᵐ", "Burning Bush 🄬", "Ｂurning Bush"])(
+    "%s", (title) => {
+      expect(unmarked(tidyTitle(title))).toBe(unmarked(title));
+      if (!needsAi(title, index, check)) return; // my own reader knows it, so the AI is never asked
+      const at = plant("Euonymus alatus"), sent = why(tidyTitle(title), "Euonymus alatus", tidyTitle(title)) === "read", shown = splitByRead(title, listItems(title, Number.POSITIVE_INFINITY, check), at, index, listed) !== null;
+      expect(shown).toBe(sent);
+    });
+  test("a sign in a ring never turns into a letter", () => expect(tidyTitle("Burning Bush Ⓡ 1 gal")).toBe("Burning Bush ® 1 gal"));
 });

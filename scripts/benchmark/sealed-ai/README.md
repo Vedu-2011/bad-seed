@@ -201,3 +201,10 @@ The AI reader is switched on for a surface only if all of these hold on the seal
 - The paste page's box says how many lines the AI can try, not how many I couldn't read.
 - Dev set, same saved round 3 answers, no new model call: every number is the same as in the tenth note. Of the 43 made-up honest titles, 35 still get a sure answer.
 - The question, the titles, the key, the marking and the keep rule are unchanged.
+
+## Fifteenth note, Dec 27 2026 (same day, after break-in round 25, still before any sealed title was scored)
+- One more title rule: when all the words of an everyday name that only other plants have stand somewhere in the title, in any order, the answer isn't sure ("Lobelia plant 'Great Blue' seeds" is great blue lobelia).
+- Trademark signs in a ring no longer turn into a letter, and the server and the page judge the same tidied text, so they can't disagree about a mark.
+- In the extension the answer for a plant the shopper typed also stays when the shop renames the product or the page is checked again. Letters in boxes of their own are read as one word.
+- Dev set, same saved round 3 answers, no new model call: every number is the same as in the tenth note. Of the 43 made-up honest titles, 35 still get a sure answer.
+- The question, the key, the marking and the keep rule are unchanged. A title with a sign in a ring is now sent with a plain ® or ©; no dev title has one.
