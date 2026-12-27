@@ -153,6 +153,7 @@ const HAUL = /^(?:so |and |also |yesterday |today |last week |well )*(?:i|we)(?:
 /** The plant is only part of a story or a place in the yard. Nobody asked for the list to change. */
 function leaveList(ctx: Ctx, m: string, plants: string[]): boolean {
   if (!plants.length) return false;
+  if (/\b(?:write|draft|note|letter|report|email|message)\b/.test(m)) return false;
   const how = /\bhow (?:do|can|would|should|to)\b|\bbest way to\b|\bany tips\b/.test(m);
   // "I want to plant ivy to keep people off my fence" is about planting it.
   if (/\b(?:plant|buy|grow|put in|use)\b.*\bto (?:keep|stop)\b/.test(m)) return false;

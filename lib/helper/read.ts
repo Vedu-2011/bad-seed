@@ -28,15 +28,19 @@ const WORDY = new Set("AL CO DE HI ID IN LA MA ME MI MO MS MT OH OK OR PA".split
 
 /** "Washington Street Nursery" is a street, and "my neighbor georgia" is a person. */
 /** "Washington Nursery", "Georgia's Garden Center", "the Oregon Trail Nursery": a shop's name. "An Oregon nursery" and "a nursery in Oregon" are the state. */
-const SHOPS = "(?:nursery|garden (?:center|centre|shop|store|supply|market)|gardens|greenhouses?|farms?|plant (?:shop|store|co|company)|plants(?= (?:inc|co|llc))|florist|landscaping|landscape supply|seed (?:co|company)|hardware|market|feed (?:store|and seed)|growers|flower shop)(?!\\p{L})";
+const SHOPS = "(?:nursery(?! (?:rows?|bed|stock)(?!\\p{L}))|garden (?:center|centre|shop|store|supply|market)|plant (?:shop|store|co|company)|plants(?= (?:inc|co|llc))|landscape supply|seed (?:co|company)|feed (?:store|and seed)|flower shop)(?!\\p{L})";
 const PLACES = Object.values(STATE_NAMES).join("|");
-const SHOP_NAME = `(?<!(?<!\\p{L})(?:an?|any|every|each|another|some|which|what|my|our|your|in|for|to|across|around|not|is|are|of) )(?<!\\p{L})(?:${PLACES})(?:'s|\u2019s)? (?:(?!(?:is|are|and|or|at|in|near|by|from|law|list|ban|bans|the|a|an|my|to|for|of|on|sells?|sold|selling|says?|said|does|do|can|has|have|if|but|so|with|native|natives|local|every|any|which|that|who|where|when)(?!\\p{L}))\\p{L}+ ){0,2}${SHOPS}|(?<=(?<!\\p{L})(?:at|from|called|named) (?:the )?)(?:${PLACES})(?:'s|\u2019s)? (?=(?:\\p{Lu}\\p{L}+ ){0,3}(?:Nursery|Garden|Farm|Greenhouse))`;
+const NOT_A_NAME = "(?!(?:is|are|and|or|at|in|near|by|from|law|list|ban|bans|the|a|an|my|to|for|of|on|sells?|sold|selling|says?|said|does|do|can|has|have|if|but|so|with|native|natives|local|every|any|which|that|who|where|when)(?!\\p{L}))";
+const BEFORE_IT = "(?<!(?<!\\p{L})(?:an?|any|every|each|another|some|which|what|my|our|your|in|for|to|across|around|not|is|are|of) )(?<!\\p{L})";
+const SHOP_NAME = `${BEFORE_IT}(?:${PLACES})(?:'s|\u2019s)? (?:${NOT_A_NAME}\\p{L}+ ){0,2}${SHOPS}`;
+/** "Texas farms" and "Ohio gardens" are farms and gardens in that state. With capitals, "Washington Farms" and "from Georgia Pine Farm" are names. */
+const NAMED_SHOP = new RegExp(`${BEFORE_IT}(?:${PLACES})(?:'s|\u2019s)? (?:${NOT_A_NAME}\\p{Lu}\\p{L}+ ){0,2}(?:Gardens|Greenhouses?|Farms?|Market|Growers|Florist|Hardware|Landscaping)(?!\\p{L})|(?<=(?<!\\p{L})(?:at|from|called|named) (?:the )?)(?:${PLACES})(?:'s|\u2019s)? (?=(?:\\p{Lu}\\p{L}+ ){0,3}(?:Nursery|Garden|Farm|Greenhouse)(?!ing))`, "gu");
 const NOT_THE_STATE = new RegExp(`${SHOP_NAME}|baja california|(?<=(?<!\\p{L})\\d{1,6} )(?:ne|NE|Ne)(?= (?:\\d|\\p{Lu}))|(?<![\\p{L}\\p{N}])(?:${Object.values(STATE_NAMES).join("|")}) (?:st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|ln|lane|way|hwy|highway|parkway|pkwy|plaza|square)(?![\\p{L}\\p{N}])|(?<=(?<!\\p{L})(?:ships?|shipped|shipping|sent|sourced) from (?:our |an? |the |their )?)(?:${Object.values(STATE_NAMES).join("|")})(?!\\p{L})|(?<=(?<!\\p{L})(?:from|our|by) (?:an? |the |our |this )?)(?:${Object.values(STATE_NAMES).join("|")})(?= (?:nurser|grower|farm|seller|greenhouse|warehouse))|(?<=(?<!\\p{L})(?:neighbou?r|friend|aunt|auntie|sister|cousin|wife|daughter|mom|grandma|miss|mrs\\.?|ms\\.?|named|called) )(?:georgia|virginia)(?!\\p{L})`, "giu");
 
 /** Every state a message names, in order. A plant name that holds a state ("Oregon grape", "Virginia creeper") doesn't count. */
 export function statesIn(text: string, check?: NameCheck): string[] {
   // The rose grower and the pear aren't cities. Kansas City is in two states.
-  let left = text.replace(/david austin|cleveland(?=\s+(?:select|pears?|flowering|callery)\b)|kansas city/gi, (m) => "_".repeat(m.length)).replace(NOT_THE_STATE, (m) => "_".repeat(m.length));
+  let left = text.replace(/david austin|cleveland(?=\s+(?:select|pears?|flowering|callery)\b)|kansas city/gi, (m) => "_".repeat(m.length)).replace(NAMED_SHOP, (m) => "_".repeat(m.length)).replace(NOT_THE_STATE, (m) => "_".repeat(m.length));
   if (check) {
     for (const plant of namesInSentence(text, check)) {
       if (plant.includes(" ") && !CODE_OF.has(plant.toLowerCase())) left = left.replace(new RegExp(esc(plant).replace(/ /g, "\\s+"), "gi"), (m) => "_".repeat(m.length));

@@ -78,6 +78,7 @@ export function readPage(address: string): Page {
   return Object.hasOwn(OTHER_PAGES, path) ? { ...none, words: OTHER_PAGES[path] } : none;
 }
 
+const ABOUT_LIST = /\b(?:list|these|them|those|all|everything|any|plants|ones)\b/i;
 const LONG_LINK = "The list on this page is too long for me to read to the end, so I only looked at the first part. Paste the rest here and I'll check it.";
 const ENGLISH_LINE = "I can only write in English for now.";
 /** The first lines that fit. The ones in `first` get their room before any other, and every line keeps its place. */
@@ -125,7 +126,17 @@ const showList = (l: ListItem[]) => JSON.stringify(l.map((i) => [i.name, i.was ?
 const SOMEONE = "(?:aunt(?:ie)?|uncle|friend|buddy|cousin|sister|brother|mom|mother|dad|father|grand\\w+|neighbou?r|boss|teacher|son|daughter|parents|wife|husband|coworker|roommate)s?";
 const THEIRS = new RegExp(`(?<!\\b(?:for|with|and|at|to|near|by|of) )\\b((?:my|our|a|some) (?:\\w+ )?${SOMEONE})(?: who)?(?: lives?| is|'s| are)?(?: (?:over|down|up|back|out))? (?:in|from) ([a-z][a-z.]+(?: [a-z.]+)?)`, "gi");
 /** "I'm not in Oregon" names no other state, so nothing moves. */
-const notThere = (message: string): string => statesIn(message).length > 1 ? message.replace(/(?<!\bor )(?<!\bwhy )(?:\b(?:i|we|it|she|he|they)(?:'m|\u2019m| am|'re|\u2019re| are|'s|\u2019s| is)? )?\b(?:not|no longer) (?:live |living |located )?in ([a-z][a-z.]+(?: [a-z.]+)?)[,;.]? ?(?:but |and )?/gi, (all: string, place: string) => (statesIn(`in ${place}`).length ? "" : all)) : statesIn(message).length !== 1 ? message : message.replace(/\b(?:not|n't|no longer) (?:live |living |located )?in ([a-z][a-z.]+(?: [a-z.]+)?)/gi, (all: string, place: string) => (statesIn(`in ${place}`).length ? "not there" : all));
+const NOT_IN = /(?:\b(?:i|we|she|he|they)(?:'m|\u2019m| am|'re|\u2019re| are|'s|\u2019s| is)? )?\b(?:not|no longer) (?:live |living |located )?in ([a-z][a-z.]+(?: [a-z.]+)?)(?: more| any ?more)?[,;.]? ?(?:but |and )?/gi;
+/** "I'm not in Ohio, I'm in Indiana" is about where they live. "Is ivy listed in Washington and not in Idaho" asks about both. */
+const notThere = (message: string): string => {
+  const states = statesIn(message).length;
+  if (states === 1) return message.replace(/\b(?:not|n't|no longer) (?:live |living |located )?in ([a-z][a-z.]+(?: [a-z.]+)?)/gi, (all: string, place: string) => (statesIn(`in ${place}`).length ? "not there" : all));
+  if (states < 1) return message;
+  return message.replace(NOT_IN, (all: string, place: string, at: number) => {
+    const home = /^(?:i|we|she|he|they)\b/i.test(all) || /^\W*(?:(?:no|oh|wait|sorry|actually|well|ok|hey|hi)\W+)*$/i.test(message.slice(0, at)) || /\b(?:i|we)(?:'m|\u2019m| am|'re|\u2019re| are)? (?:live |living |located |garden |gardening |now )?in [a-z ]{3,20},? ?(?:and |but )?$/i.test(message.slice(0, at));
+    return home && !/\b(?:or|why) $/i.test(message.slice(0, at)) && statesIn(`in ${place}`).length ? "" : all;
+  });
+};
 /** "My aunt in Oregon wants me to take out the pear" is not a move to Oregon. */
 function notTheirState(message: string): string {
   if (!/\b(?:swap|replace|remove|delete|drop|take|add|put|fix|get rid)\b/i.test(message) || /\b(?:her|his|their|hers|theirs|she|he|they|there|with (?:me|us)|(?:i|we)(?:'m| am|'re| are)? (?:live|living|garden|gardening)|we(?:'re| are))\b/i.test(message)) return message;
@@ -254,7 +265,7 @@ const SICK = [
   /\b(?:PETS|YOUNG|(?:year|yr|month)s?[ -]olds?|he|she|they|we|i)\b[^.!?]{0,30}\b(?:got|gets|getting|get) (?:in)?to\b(?! (?:be|see|know|plant|grow|buy|have|pick|keep|go|do|work|choose|the (?:store|shop|nursery|park|house)|a fight|an argument|gardening|trouble|plants|natives?|native)\b)/,
   /\bBEINGS (?:[\w']+ ){0,2}?(?:tried|tasted) (?:a |an |some |the )?it\b(?! (?:in|at|on|out|to|near)\b)/,
   /\b(?:made|making|make|brew\w*) (?:a |some )?(?:tea|salad|soup|juice|jam)\b/,
-  /\b(?:in|into|on|with) (?:my|our|the|his|her|their|a|some) (?:\w+ )?(?:salad|soup|tea|food|dinner|lunch|breakfast|drink|juice|stew|stir ?fry|sandwich|meal|feed|water (?:bowl|dish)|food bowl)\b/,
+  /\b(?:in|into|on|with) (?:my|our|the|his|her|their|a|some) (?:\w+ )?(?:salad|soup|tea|food|dinner|lunch|breakfast|drink|juice|stew|stir ?fry|sandwich|meal|feed|water (?:bowl|dish)|food bowl)\b(?! (?:forests?|gardens?|plots?|beds?|breaks?|hour|time|stand|stall|truck|court|bank|web|desert|plants?|crops?)\b)/,
   /\bBEINGS (?:[\w']+ ){0,2}?(?:sampled|sampling|got (?:at|hold of|ahold of|a hold of)|gets at|put away|downed|inhaled|finished|helped (?:him|her|it|them)sel(?:f|ves) to)\b(?! (?:the |my |our |a |an )?(?:\w+ )?(?:store|shop|nursery|market|sale|park|lowe'?s|home depot|project|work|yard|garden|job|hole|bed|class|homework))/,
   /\bBEINGS (?:[\w']+ ){0,2}?(?:had|has had|took|eaten?) (?:a |an |some |a few |one |two |three |several |of |the |a bunch of |a handful of ){1,3}(?:little |small |big )?(?:it )?(?:flowers?|blossoms?|berr(?:y|ies)|roots?|bulbs?|stems?|sprigs?)\b(?! (?:on|off|in|for|from|at|by|near|all|of (?:the|my) yard|bed|beds|garden|pots?)\b)/,
   /\b(?:i'?m|i am|i feel|i got|i get|feel(?:s|ing)?|makes? (?:me|you|him|her|them|us)|made (?:me|him|her|them|us)|(?:is|are|was|got|gets|getting) (?:really |very |so )?)\s?(?:really |very |so )?sick\b(?! (?:of|and tired)\b)|\bBEINGS (?:[\w']+ ){0,2}?sick\b(?! (?:of|and tired)\b)/,
@@ -286,7 +297,8 @@ const STILL = /^(?![^]*\b(?:add|remove|delete|drop|swap|replace|write|note|lette
 /** This message says someone may have eaten or touched something. */
 function sounds(message: string, talk: string): boolean {
   if (/\bcatnip\b/i.test(message) && !plantsIn(message.replace(/catnip/gi, " "), nameCheck()).length) return false;
-  const named = looseplants(message, nameCheck());
+  // "Made tea from oleander" is a drink, though tea is a plant too.
+  const named = looseplants(message, nameCheck()).filter((n) => !/^teas?$/i.test(n));
   // "ate ivy": only the plant's own words come out, never what somebody did with it.
   const plain = named.reduce((t, n) => t.split(n.toLowerCase().replace(/^(?:(?:ate|eat|eats|eaten|bit|bite|bites|lick|licks|chew|chews|swallow|swallows|touch|consume|taste|poison|toxic|dangerous|deadly) )+(?!ivy$|oak$|sumac$|hemlock$)/, "")).join(" it "), straight(message).toLowerCase()).replace(/\bpoison (?:ivy|oak|sumac|hemlock)\b/g, " it ").replace(/\s+/g, " ").replace(NOT_SICK, " ").replace(/\s+/g, " ");
   if (WILD.test(plain) && !OURS.test(plain)) return false;
@@ -346,7 +358,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   const stay = req.state && (there || othersPlants(message) || elsewhere(message)) ? req.state : "";
   /** The page's list is longer than I can take, and this answer is about all of it. */
   const rest = (ctx: Ctx) => {
-    if (req.list.length || !(page.over?.length || page.cut) || !(ctx.listChanged || ctx.verdicts.length >= Math.min(LIMITS.listLines, page.list.length) - 5)) return;
+    if (req.list.length || !(page.over?.length || page.cut) || !(ctx.listChanged || ABOUT_LIST.test(message) || ctx.verdicts.length >= Math.max(1, Math.min(LIMITS.listLines, page.list.length) - 5))) return;
     ctx.says.push(...overLines(ctx, page.over ?? [], ctx.state, "check"));
     if (page.cut) { ctx.says.push(LONG_LINK); ctx.owe = [...new Set([...ctx.owe, LONG_LINK])]; }
   };
