@@ -9,7 +9,7 @@ export function TitleSets() {
       <tbody>
         {SCORES.title_sets.map((r) => (
           <tr key={r.id}>
-            <th scope="row">{r.name}{r.variety > 0 && <small>plus {r.variety} wrong variety</small>}{r.wrong > 0 && !!r.wrong_plant_warnings && <small>{r.wrong_plant_warnings} of the wrong ones would warn about a plant that isn&apos;t for sale</small>}</th>
+            <th scope="row">{r.name}{r.variety > 0 && <small>plus {r.variety} wrong variety</small>}{r.wrong > 0 && !!r.wrong_plant_warnings && <small>{r.wrong_plant_warnings} warned about the wrong plant</small>}</th>
             <td>{r.right}</td><td>{r.wrong}</td><td>{r.no_answer}</td>
           </tr>
         ))}

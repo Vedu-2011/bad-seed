@@ -41,6 +41,19 @@ async function run(name) {
         await page.waitForTimeout(300);
         check(await img.evaluate((el) => el.decode().then(() => el.naturalWidth > 0, () => false)), at, "picture loads on scroll");
       }
+      // Ask first, on the site and on the shop card: no answer until the yes, and the answer after it.
+      for (const [where, url, box] of [["site", "/result?state=CA&list=Scotch+broom", "main"], ["card", "/demo-shop/scotch-broom", "#bad-seed-card"]]) {
+        await page.goto(BASE + url);
+        const part = page.locator(box), answer = part.getByText("On California's noxious weed list").first();
+        await part.getByText("Is this the plant?").waitFor();
+        check((await answer.count()) === 0, at, `${where}: asks, and shows no answer yet`);
+        await part.getByText("No, pick another").click();
+        check(await part.getByLabel("Type the plant's name").isVisible(), at, `${where}: "No, pick another" opens the name box`);
+        await part.getByRole("button", { name: "Yes, check it" }).focus();
+        await page.keyboard.press("Enter");
+        await answer.waitFor();
+        check(await part.getByText("You said this is Scotch broom (Cytisus scoparius).").isVisible(), at, `${where}: a yes by keyboard shows the answer and the plant it is for`);
+      }
       check(errors.length === 0, at, "no console errors", errors.join(" | "));
     }
   } finally { await browser.close(); }

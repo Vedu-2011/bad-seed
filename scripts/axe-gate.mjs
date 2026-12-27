@@ -28,6 +28,14 @@ const visit = async (w, h, url, reduced) => {
   await page.waitForTimeout(url === "/" ? 3200 : 400);
   if (url === "/") for (const d of DEPTHS) { await page.evaluate((y) => window.scrollTo(0, y), d * h); await page.waitForTimeout(1300); await scan(page, `${tag} at ${d}`); }
   else await scan(page, tag);
+  // Where the page asks first: the question was scanned above; now with "No, pick another" open, and the answer after a yes.
+  if (/list=|demo-shop\//.test(url)) {
+    await page.getByText("No, pick another").first().click();
+    await scan(page, `${tag}, picking another`);
+    await page.getByRole("button", { name: "Yes, check it" }).first().click();
+    await page.getByText("You said this is").first().waitFor();
+    await scan(page, `${tag}, after a yes`);
+  }
   await ctx.close();
 };
 await Promise.all([[375, 812], [1440, 900]].flatMap(([w, h]) => [visit(w, h, "/", true), ...PAGES.map((p) => visit(w, h, p, false))]));

@@ -60,7 +60,10 @@ async function site(width) {
   const where = `site ${width}`, list = (state, ...lines) => `/result?${new URLSearchParams({ state, list: lines.join("\n") })}`;
   const { ctx, page, sent, errs } = await open(width, list("NY", TITLE, "Kudzu", TITLE_2));
   const cards = page.locator("article"), boxOf = (i) => cards.nth(i).locator("div", { has: page.getByLabel("Type the plant's name") }).first();
-  ok(await page.getByLabel("Type the plant's name").count() === 2 && await cards.nth(1).getByLabel("Type the plant's name").count() === 0, `${where}: a box under each name not found, none under Kudzu`);
+  const shown = (box) => box.getByLabel("Type the plant's name").filter({ visible: true }).count();
+  ok(await shown(page) === 2 && await shown(cards.nth(1)) === 0 && /Is this the plant\?/.test(await cards.nth(1).innerText()), `${where}: a box under each name not found; Kudzu asks, with its box behind “No, pick another”`);
+  await cards.nth(1).locator("summary", { hasText: "No, pick another" }).click(); ok(await shown(cards.nth(1)) === 1, `${where}: “No, pick another” opens the box`);
+  await cards.nth(1).getByRole("button", { name: "Yes, check it" }).click(); await cards.nth(1).getByText("You said this is Kudzu").waitFor(); await page.waitForLoadState("networkidle"); ok(await page.getByLabel("Type the plant's name").count() === 2, `${where}: after the yes, Kudzu has its answer and no box`);
   ok(!sent.some((r) => r.includes("/plant-names")), `${where}: the names file waits until the box is used`);
   const cart = await page.locator("main").innerText();
   const shot = async (name) => { const size = page.viewportSize(); await page.setViewportSize({ width, height: 1700 }); await cards.first().screenshot({ path: `${out}/site-${width}-${name}.png` }); await page.setViewportSize(size); };
@@ -71,7 +74,7 @@ async function site(width) {
   ok(cart.split("Type the plant's name")[0] === (await page.locator("main").innerText()).split("Type the plant's name")[0], `${where}: everything above the box is the same as before the picks`);
   await page.locator("select").first().selectOption("NH"); await Promise.all([page.waitForURL(/state=NH/), page.locator("form:has(select) button").first().click()]); await page.waitForLoadState("networkidle");
   ok(await page.getByText(NOTE).count() === 0 && await page.getByLabel("Type the plant's name").first().inputValue() === "", `${where}: a new state starts with an empty box and no old answer`); await page.screenshot({ path: `${out}/site-${width}-10-new-state.png` });
-  await page.goto(BASE + list(NO_LIST, "Burning bush")); ok(await page.getByLabel("Type the plant's name").count() === 0, `${where}: ${NO_LIST} has no lists of its own: a known plant gets no box`); await page.screenshot({ path: `${out}/site-${width}-11-no-list-known.png`, fullPage: true });
+  await page.goto(BASE + list(NO_LIST, "Burning bush")); await page.getByRole("button", { name: "Yes, check it" }).click(); await page.getByText("You said this is Burning bush").waitFor(); ok(await page.getByLabel("Type the plant's name").count() === 0, `${where}: ${NO_LIST} has no lists of its own: a plant with a yes gets no box`); await page.screenshot({ path: `${out}/site-${width}-11-no-list-known.png`, fullPage: true });
   await page.goto(BASE + list(NO_LIST, TITLE)); await page.getByLabel("Type the plant's name").fill("burning bush"); await page.getByLabel("Type the plant's name").press("Enter"); await page.getByText(NOTE).waitFor(); ok(/federal/i.test(await cards.first().innerText()), `${where}: there, a pick says it only has the federal list`); await cards.first().screenshot({ path: `${out}/site-${width}-12-no-list-pick.png` });
   // "Check as 2 plants" on the first line moves the cards along by one: a pick must not land under another listing.
   await page.goto(BASE + list("NY", "Spurge, Myrtle", TITLE, TITLE_2)); const last = page.locator("article", { hasText: `You typed: ${TITLE_2}` }).getByLabel("Type the plant's name"); await last.fill("burning bush"); await last.press("Enter"); await page.getByText(NOTE).waitFor();
@@ -92,7 +95,7 @@ async function card(width) {
   await root.locator("#bad-seed-state").selectOption("NH"); await root.getByText(NOTE).waitFor(); const nh = await flat(root); ok(/New Hampshire/.test(nh) && /Euonymus alatus/.test(nh) && await root.locator("#bad-seed-pick").inputValue() === "", `${where}: a new state answers for the same plant`); await root.getByText(NOTE).scrollIntoViewIfNeeded(); await shot("9-new-state");
   await root.locator("#bad-seed-state").selectOption(NO_LIST); await root.getByText(/federal/i).first().waitFor(); ok(true, `${where}: ${NO_LIST}: the pick says only the federal list is loaded`); await shot("10-no-list");
   await page.goto(BASE + "/test-shop/two"); await root.waitFor(); await more(); ok(await root.locator("#bad-seed-pick").inputValue() === "" && await root.getByText(NOTE).count() === 0, `${where}: a second title starts with an empty box`); await shot("11-second-title");
-  await page.goto(BASE + "/test-shop/known"); await root.waitFor(); ok(await root.locator("#bad-seed-pick").count() === 0, `${where}: a title it can read gets no box`); await shot("12-known");
+  await page.goto(BASE + "/test-shop/known"); await root.waitFor(); ok(await root.locator("#bad-seed-pick").count() === 0, `${where}: a title it can read asks first, and has no box until “No, pick another”`); await shot("12-known");
   ok(errs.length === 0 && !!input, `${where}: no page errors ${errs.slice(0, 2)}`); await ctx.close();
 }
 for (const w of [375, 1440]) if (!only || Number(only) === w) await Promise.all([site, card].map((run) => run(w).catch((e) => ok(false, `${run.name} ${w} stopped: ${String(e).slice(0, 500)}`))));

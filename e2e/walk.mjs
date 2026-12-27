@@ -29,19 +29,23 @@ for (const [view, opt] of Object.entries(VIEWS)) { if (only && only !== view) co
       return o; });
     if (r.side > 0) bad.push(`${name}: SIDEWAYS ${r.side}px`); for (const s of new Set(r.small)) bad.push(`${name}: SMALL ${s}`); for (const s of new Set(r.cut)) bad.push(`${name}: CUT ${s}`); for (const s of r.anchors) bad.push(`${name}: ANCHOR ${s}`); for (const l of r.links) links.add(l); }
   const links = new Set(); const has = async (name, txt) => { const body = (await p.locator("body").innerText()).replace(/\s+/g, " ").replace(/[‘’]/g, "'"); if (!body.toLowerCase().includes(txt.replace(/[‘’]/g, "'").toLowerCase())) bad.push(`${name}: NUMBER missing "${txt}"`); };
+  // Nothing is answered before a yes: the question is there, and no answer, swap or draft is.
+  const asked = async (box) => { await see(box.getByText("Is this the plant?").first()); const t = await box.innerText(); if (/noxious weed list|Not on any list|advice, not a law|Banned from sale|Fix my cart|Report this listing/i.test(t)) throw new Error("answered before a yes"); };
   const see = (l) => l.waitFor({ state: "visible", timeout: 6000 }); const url = (r) => p.waitForURL(r, { timeout: 6000, waitUntil: "load" });
   const nav = async (path, text) => { await p.evaluate(() => scrollTo(0, 0)); await tap(p.locator(`header a[href="${path}"]`)); };
 
   await go("home", () => p.goto(BASE + "/", { waitUntil: "load" }), () => see(p.getByRole("link", { name: "Try a sample garden" })));
   const intro = Date.now(); await p.waitForFunction((v) => document.querySelector(".hm-fact b")?.textContent === v, n(X.ca.plants), { timeout: 8000 }).catch(() => bad.push("home: NUMBER headline never settles on " + X.ca.plants)); steps.push({ name: "headline settled", ms: Date.now() - intro, ok: true }); await p.screenshot({ path: `${out}/${view}-01-home-settled.png` });
   await go("sample-garden", () => tap(p.getByRole("link", { name: "Try a sample garden" })), async () => { const rows = p.locator("#sample .hm-rows li"); await see(rows.last()); const said = (await rows.allInnerTexts()).join(" | "); for (const t of ["Law list", "Advice list", "Not listed"]) if (!said.includes(t)) throw new Error(`no "${t}" row in: ${said}`); });
-  await go("sample-answers", () => tap(p.getByRole("link", { name: "See the full answers" })), async () => { await url(/\/result\?/); await see(p.getByText("On California's noxious weed list").first()); });
+  await go("sample-answers", () => tap(p.getByRole("link", { name: "See the full answers" })), async () => { await url(/\/result\?/); await asked(p.locator("main")); });
+  await go("sample-yes", () => tap(p.getByRole("button", { name: "Yes, check it" }).first()), () => see(p.getByText("On California's noxious weed list").first()));
   await go("the-sum", () => p.goto(BASE + "/method#count", { waitUntil: "load" }), () => see(p.getByRole("heading", { name: `Where the ${n(X.ca.plants)} comes from` })));
   for (const t of [`${n(X.own)} are on California's own lists`, `${n(X.federalOnly)} more count because of the federal list`]) await has("the-sum", t);
   await go("home-again", () => p.goto(BASE + "/", { waitUntil: "load" }), () => see(p.getByRole("link", { name: "Check my own list" })));
   await go("own-list", () => tap(p.getByRole("link", { name: "Check my own list" })), () => see(p.locator("#my-list textarea[name=list]")));
   await go("type-plant", async () => { const f = p.locator("#my-list textarea[name=list]"); await tap(f); await f.fill(""); await p.keyboard.type("Tree of heaven", { delay: 45 }); }, async () => {}, false);
-  await go("check-plant", () => tap(p.getByRole("button", { name: "Check my plants" })), async () => { await url(/\/result/); await see(p.getByText("On California's noxious weed list").first()); });
+  await go("check-plant", () => tap(p.getByRole("button", { name: "Check my plants" })), async () => { await url(/\/result/); await asked(p.locator("main")); });
+  await go("say-yes", () => tap(p.getByRole("button", { name: "Yes, check it" })), () => see(p.getByText("On California's noxious weed list").first()));
   await go("fix-my-cart", () => tap(p.getByRole("button", { name: "Fix my cart" })), () => see(p.getByRole("region", { name: "Your new list" })));
   await go("copy-new-list", () => tap(p.getByRole("button", { name: "Copy new list" })), () => see(p.getByText("Copied.").first()), false);
   await go("report-draft", async () => { const s = p.locator("summary", { hasText: "Report this listing" }).first(); await s.scrollIntoViewIfNeeded(); await tap(s); }, () => see(p.getByRole("button", { name: "Copy draft" }).first()));
@@ -55,8 +59,9 @@ for (const [view, opt] of Object.entries(VIEWS)) { if (only && only !== view) co
   await go("extension", () => nav("/extension"), async () => { await url(/\/extension/); await see(p.getByRole("link", { name: /Download the extension/ })); }); await has("extension", X.extStates);
   await dl(/Download the extension/, "zip");
   await go("demo-shop", async () => { const l = p.getByRole("link", { name: /demo shop/i }).first(); await l.scrollIntoViewIfNeeded(); await tap(l); }, async () => { await url(/\/demo-shop$/); await see(p.getByRole("link", { name: /Scotch Broom/ }).first()); });
-  await go("demo-card", () => tap(p.getByRole("link", { name: /Scotch Broom/ }).first()), async () => { await url(/scotch-broom/); await see(p.locator("#bad-seed-card")); });
+  await go("demo-card", () => tap(p.getByRole("link", { name: /Scotch Broom/ }).first()), async () => { await url(/scotch-broom/); await asked(p.locator("#bad-seed-card")); });
   const card = p.locator("#bad-seed-card");
+  await go("card-yes", () => tap(card.getByRole("button", { name: "Yes, check it" })), () => see(card.getByText("On California's noxious weed list").first()));
   await go("card-fix", async () => { const l = card.getByRole("button", { name: "Fix my cart" }); await l.scrollIntoViewIfNeeded(); await tap(l); }, () => see(card.getByRole("button", { name: "Copy swap" })));
   await go("card-report", async () => { const l = card.getByRole("button", { name: "Report this listing" }); await l.scrollIntoViewIfNeeded(); await tap(l); }, () => see(card.getByRole("button", { name: "Copy draft" })));
   await go("audit", () => nav("/audit"), async () => { await url(/\/audit/); await see(p.getByRole("heading", { level: 1 })); }); await has("audit", X.audit.join(" of "));

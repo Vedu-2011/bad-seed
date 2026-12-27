@@ -23,7 +23,7 @@ export default function Extension() {
         <li>Unzip the file.</li>
         <li>In Chrome, open <code>chrome://extensions</code> and turn on Developer mode.</li>
         <li>Click “Load unpacked” and choose the unzipped folder.</li>
-        <li>Open a plant page. Click the puzzle piece at the top right of Chrome, then Bad Seed. Pick your state and press “Check this page”.</li>
+        <li>Open a plant page. Click the puzzle piece at the top right of Chrome, then Bad Seed. Pick your state and press “Check this page”. If the card asks “Is this the plant?”, say yes only if it names the right one.</li>
       </ol>
       <p>No install, or on a phone? <Link href="/demo-shop">Try the card on the made-up demo shop.</Link></p>
       <h2>Privacy</h2>

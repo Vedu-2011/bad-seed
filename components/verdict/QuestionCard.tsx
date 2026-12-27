@@ -47,7 +47,7 @@ export function QuestionCard({ line: { text, reading }, state, id, recheck }: Qu
           <button type="submit" form={YES_FORM} formAction={`/result#${id}`} name="ok" value={yesFor(text, best.symbol)} className={s.btn}>{YES}</button>
         </div>
         <details className={s.report}>
-          <summary className={s.summary}>{NO}</summary>
+          <summary className={s.btnAlt}>{NO}</summary>
           <Options options={others} text={text} id={id} label="Other plants it could be" />
           {picker}
         </details>
