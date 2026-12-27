@@ -11,7 +11,7 @@ export function coreOf(m: string): string {
 export const THAT = "(?:that|it|this|those|them|everything|all of (?:it|that)|what you (?:just )?did|(?:(?:all|both) )?(?:of )?(?:the |my |your |those )?(?:last |whole |previous )?(?:change|changes|swap|swaps|edit|edits|step|one|thing))";
 const UNDO = [
   new RegExp(`^(?:undo|un-?do|revert|reverse|roll ?back|cancel|unswap|un-swap)(?: ${THAT})?$`),
-  /^(?:go|(?:change|put|switch|swap|set|bring|take|turn|roll|get) (?:it|that|them|those|everything|(?:my|the) list|things)) back(?: (?:to )?(?:how|the way|what|like|where) .{2,40}| to .{0,20}\b(?:before|had|was|were|first|original|old|normal)\b.{0,20})?$/,
+  /^(?:go|(?:change|put|switch|swap|set|bring|take|turn|roll|get) (?:it|that|those|everything|(?:my|the) list|things|(?:them|those)(?: both| all)?|(?:both|all)(?: of (?:it|them|those))?)) back(?: (?:to )?(?:how|the way|what|like|where) .{2,40}| to .{0,20}\b(?:before|had|was|were|first|original|old|normal)\b.{0,20})?$/,
   // "Give me my list" only asks to see it. It has to say "back" or "the old one".
   /^(?:i |we )?(?:want|give me|need|get me|get|use) (?:my |the )?(?:(?:old|original|previous) (?:list|one|version)|(?:first|last) (?:list|version))(?: back)?$/,
   /^(?:i |we )?(?:want|give me|need|get me|get) (?:back (?:my|the) list|(?:my|the) list back)$/,
@@ -19,9 +19,12 @@ const UNDO = [
   /^(?:swap|switch|change|put|go) (?:it |them |that )?back$/,
   /^(?:i |we )(?:want|need|liked?) (?:it|that|them|those|everything|(?:the|my) list) (?:back|the way it was|how it was|like it was|like before)(?: (?:to|how|the way|like) .{2,30})?$/,
   /^(?:restore|bring back|put back) (?:it|that|them|everything|(?:my|the) list)$/,
+  /^my list (?:is|has|got|went) (?:all )?(?:gone|empty|disappeared|vanished|deleted|lost|missing)[\s,.!]*(?:(?:and )?(?:i want|please|can you|could you|now)? ?(?:get|bring|put|give me|want) (?:it|that|my list) back)?$/,
   /^(?:that(?:'s| is| was)|it was) not what i (?:wanted|meant|asked for)$/,
 ];
 /** True when the ask itself (see coreOf) is an undo. */
 export const isUndo = (core: string): boolean => UNDO.some((re) => re.test(core));
+/** "Oops" says it too, but only right after I changed something. */
+export const isOops = (m: string): boolean => /^(?:(?:oh no|oh|no|oops|whoops|wait|sorry|uh oh|ah|hey|actually|dang|darn|shoot)\b[\s,.!]*)*(?:(?:oops|whoops|uh oh|(?:that|it|this) was (?:a|an|my) (?:mistake|accident)|my (?:mistake|bad)|(?:wrong|i (?:hit|pressed|clicked|tapped|typed) the wrong) (?:one|button|thing|plant)|i (?:did not|didn'?t) (?:mean|want) (?:to(?: do (?:that|it|this))?|that|it|this)(?: to happen)?|by accident)[\s,.!]*)+(?:sorry|please)?[\s.!]*$/.test(m);
 /** The same, for a message as they typed it. */
 export const asksUndo = (message: string): boolean => message.length <= 200 && !message.includes("\n") && isUndo(coreOf(message.toLowerCase().replace(/[\u2018\u2019`]/g, "'").replace(/\s+/g, " ").trim()));

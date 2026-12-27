@@ -13,7 +13,7 @@ import { isForeign, looseStates, onlyAState, statesIn, whereTo } from "./read";
 import { lastPlants, looseplants, nativeKind, onList, readerIn } from "./rules";
 import { nextStep, NO_STATE, NOT_FOUND_LINE, plantOf, quoted, runTool, safeName, said as sayable, sentenceFor, WANTS_SWAP, type Ctx } from "./tools";
 import type { Page } from "./answer";
-import { coreOf, isUndo, THAT } from "@/lib/undo-words";
+import { coreOf, isOops, isUndo, THAT } from "@/lib/undo-words";
 import type { ListItem, Turn, Undo } from "./types";
 
 const BACK = [
@@ -292,7 +292,9 @@ export function everyday(ctx: Ctx, message: string, turns: Turn[], page: Page, w
   // "The ivy you swapped out" is the ivy.
   const core = coreOf(m).replace(/ (?:that |which )?you(?:'ve)? (?:just )?(?:swapped|switched|replaced|removed|dropped|deleted|took)(?: (?:out|off|away))?$/, ""), hasList = ctx.list.length > 0;
   const redo = /^redo(?: (?:it|that|the (?:swap|swaps|change|changes)))?$/.test(core) && /^I undid the last change/.test(turns.at(-1)?.text ?? "");
-  if (redo || isUndo(core)) { undo(ctx, was); return true; }
+  // "Oops", or "keep it" about the plant I just took out, right after my change.
+  const did = turns.at(-1)?.text ?? "", changed = !!was && /\bI (?:took out|put in|put .{1,200} back on your list|added .{1,200} to your list|started your list over)\b|\byour list (?:is )?empty\b/i.test(did) || (!!was && !/\bwrote a draft\b/.test(did) && /^(?:please |and |also |ok |can you )*add\b/i.test(turns.filter((t) => t.role === "you").at(-1)?.text ?? ""));
+  if (redo || isUndo(core) || (changed && (isOops(m) || (/\bI took out\b|\byour list (?:is )?empty\b/i.test(did) && !/\bwrote a draft\b/.test(did) && /^(?:keep|leave) (?:it|that|this|them|those|both)(?: both| all)?$/.test(core))))) { undo(ctx, was); return true; }
   if (hasList && /^(?:keep|leave) (?:it|that|this|(?:the|my) list)(?: (?:as is|as it is|alone|like that|like this|that way|the way it is))?$/.test(core)) {
     ctx.says.push("I left your list as it is.");
     return true;
