@@ -24,14 +24,14 @@ state's lists and puts a card on the page with the answer. For a flagged plant, 
 
 **Design & Presentation:** Finding plain words was the hardest part, because a plant can be on a list and still be legal to sell.
 - **The words follow the kind of list.** It says "Banned from sale" only when I have a quoted line that bars or limits sales, which is 13 states so far. A state weed list that's law gets "On the noxious weed list", and a council's list usually gets "advice, not a law".
-- **The answer depends on your state.** Butterfly bush is only on a watch list in California, but in Oregon it's on the noxious weed list.
-- **It gives you something to do.** "Fix my cart" swaps a flagged plant for one USDA lists as native to your state, but most listed plants don't have a swap yet. For most plants on a law list, "Report this listing" writes a note to the state agriculture office that you send yourself. The office's address is filled in for 3 states (California, Oregon and Washington).
+- **The answer depends on your state.** Butterfly bush is only on a watch list in California, but it's on Oregon's noxious weed list.
+- **It gives you something to do.** "Fix my cart" swaps a flagged plant for one USDA lists as native to your state, but most listed plants don't have a swap yet. For most plants on a law list, "Report this listing" writes a note to the state agriculture office that you send yourself. The office's address is filled in for 3 states (CA, OR and WA).
 
 ## Try it in 60 seconds
 No sign-in anywhere.
 1. **Open the demo shop and click "Tree of Heaven 5 Gal."** (https://bad-seed.vercel.app/demo-shop, a made-up shop). The card says "On California's noxious weed list".
 2. **In the card, change "Your state" to Pennsylvania.** Now it says "Banned from sale in Pennsylvania" and quotes the state's own words.
-3. **Switch back to California and press "Fix my cart".** You'll see 5 trees USDA lists as native to California, and a USDA Forest Service botanist's note about the cut wood.
+3. **Switch back to California and press "Fix my cart".** You'll see 5 trees USDA lists as native to California, and a botanist's note about the cut wood.
 4. **Go back and click "Mystery Vine 2 Gal."** It says "Can't tell". Type "tree of heaven" in the box and press "Check this name" for its answer.
 5. **Paste your own list** on the home page: press "Check my own list", put one plant per line, pick a state and press "Check my plants".
 
@@ -64,17 +64,17 @@ The reader has no AI on purpose: a check costs no AI fee, and each flagged answe
 | Minnesota's listed plants I found for sale with shipping there, out of 19 sellers I checked (2 of the 6 plants can still be sold, with extra rules) | 6 of 62 | 9.7% (4.5 to 19.5) |
 | Plants on California's own noxious weed list I found the same way (all 3 sold as seed, and I couldn't settle whether the sales rule covers seed) | 3 of 175 | 1.7% (0.6 to 4.9) |
 
-My tagline says shoppers can still buy plants like these. I found 3 for sale to California, the ones in the last row.
+About the "some" in my tagline: I found 3 for sale to California, the ones in the last row.
 
-Good lookups already exist, like [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/), which shows every state at once. But you have to leave the shop page to use them.
+Good lookups exist, like [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/), which shows every state at once. But you have to leave the shop page.
 
 **Ranges and older tests.** On the 200 titles, the 95% range for right answers is 15 to 26% for the paste box, 80 to 90% for plain Claude and 28 to 41% for the newer paste box. On 100 earlier
 real titles, where an AI wrote the answer key, the paste box got 15 right, 1 wrong and 84 "Can't tell" (15% right, range 9 to 23%). On my
 100 made-up titles the newer one got 17 wrong to the site's 14, too close to call. `/method` has my other tests.
 
 ## How I built it
-**Technical Implementation:** The app has to turn a title like "Butterfly Bush #2 container" into one plant, and then say what
-your state's lists say about it.
+**Technical Implementation:** The app has to turn a title like "Butterfly Bush #2 container" into one plant, then look it up
+on your state's lists.
 
 Before Dec 20 I planned the app, with Claude's help. That meant reading state rules and 10 shops' terms, choosing the idea, and writing
 down where each state's list is, how the app should work and what it should say. On Dec 19 the federal list and 7 states' lists were also
@@ -85,13 +85,14 @@ on Dec 20, 2026 at 11:09 AM PT, after the 8:15 AM start.
 - **Names.** Almost every plant is matched to its [USDA PLANTS](https://plants.usda.gov) symbol, with synonyms and common names. When the reader sees that a name fits more than one plant, it says "Can't tell" and shows the ones it found.
 - **Verdicts.** The website and the extension run the same code. The extension checks on your computer and sends nothing. The website's paste box sends your list to my server, but not to an AI.
 - **Shop audit.** A crawler read 6 shops on Dec 20, 2026. It obeyed robots.txt and never logged in or ordered. For the pages that left a listed state open, Claude also read that state's selling rule. I name no shop, and `/audit` has the counts.
-- **State check.** On Dec 23 I checked online sellers against eight states' own lists, and anyone can download the rows from `/data`.
+- **State check.** On Dec 23 I checked online sellers against eight states' own lists, and the rows are on `/data`.
 - **Tests.** More than 1,200 automated tests.
 
 ## What experts told me, and what I changed
-**A research botanist at the USDA Forest Service.** I asked where and when to plant the native swap after cutting down a tree of heaven. The
-answer: its effect on the soil fades once it's removed, and how fast depends on rain, soil type and soil microbes. The wood can be
-chipped, left somewhere else to leach, then used as mulch.
+**Dr. Cynthia Huebner, Research Botanist, USDA Forest Service (Northern Research Station).** I asked where and
+when to plant the native swap after cutting down a tree of heaven. She told me its effect on the soil fades once it is
+removed, and how fast depends on rain, soil type and soil microbes. She suggested: "The wood from the tree(s) could be mulched and moved to a spot where the compounds can be allowed to leach
+out and then used as mulch for the planting area." Her study: [Huebner 2025, Invasive Plant Science and Management](https://doi.org/10.1017/inp.2025.10034).
 **What I changed:** the tree-of-heaven swap note now says all of this, and that the timing is still being studied.
 
 **A plant-invasion researcher at a university** told me a cultivar should spread less
@@ -120,9 +121,9 @@ treating them as one group. An invasion ecologist said to check the states next 
 
 ## What's next
 - Read the lists again on a schedule.
-- Publish the extension on the Chrome Web Store so people don't need Developer mode.
+- Publish the extension on the Chrome Web Store.
 - Find the report office for more states, and add Arizona's and Massachusetts's own lists.
-- Write up the shop audit and send it, with the anonymized data, to the scientists who gave me advice.
+- Send the shop audit and its anonymized data to the scientists who gave me advice.
 
 ## How AI helped
 **No AI runs in the app or the extension.** Code makes every match and every verdict. (The shop audit's name reader has an
@@ -130,7 +131,7 @@ optional Claude step.)
 
 Claude helped me plan the app and wrote most of the code. When I
 say I read or checked a list or a shop page, a script, Claude or OpenAI Codex did most of that reading. Codex wrote some data
-scripts and tests. It also reviewed my changes, and the part that splits names at commas took 9 rounds.
+scripts and tests, and reviewed my changes.
 
 ## Links
 - Demo video (2:19): https://youtu.be/_MNdHv0tTf0

@@ -103,7 +103,7 @@ describe("the write-up", () => {
       `at ${countRow("audit-shops").rate.of} shops I picked; ${soldOut.count} of the ${soldOut.of} pages were sold out on Dec 20`,
       `out of ${stats.sellers_checked} sellers I checked (${mn.plants_counted_by_kind["Specially regulated"]} of the ${mn.plants_counted} plants can still be sold, with extra rules)`,
       `all ${countRow("state-CA").rate.count} sold as seed, and I couldn't settle whether the sales rule covers seed`,
-      `My tagline says shoppers can still buy plants like these. I found ${countRow("state-CA").rate.count} for sale to California, the ones in the last row.`,
+      `About the "some" in my tagline: I found ${countRow("state-CA").rate.count} for sale to California, the ones in the last row.`,
       "\"Wrong variety\" means the right plant but the wrong variety, and I don't count it as right",
       `had already run on ${seen} of the ${row("fresh200-box").n} as a draft, so its score isn't a clean one`,
       `On my ${row("set1-box").n} made-up titles the newer one got ${row("set1-newer-box").wrong} wrong to the site's ${row("set1-box").wrong}, too close to call`,
