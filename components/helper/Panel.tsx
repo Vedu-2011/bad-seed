@@ -62,14 +62,14 @@ export function Panel({ mem, change, close, page, focusFirst }: PanelProps) {
     setProblem("");
     const slow = setTimeout(() => stop.abort(), WAIT);
     let failure = OFFLINE;
-    const sent = requestFor(before, words, page);
+    const { undo } = requestFor(before, words, page);
     try {
-      const res = await fetch("/api/help", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(sent), signal: stop.signal });
+      const res = await fetch("/api/help", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(requestFor(before, words, page)), signal: stop.signal });
       const got = await res.json() as HelpReply & { error?: string };
       if (typeof got.error === "string") failure = got.error;
       if (!res.ok || typeof got.text !== "string" || !Array.isArray(got.blocks)) throw new Error("no answer");
       if (running.current !== stop) return;
-      change((m) => withReply(m, nextId(m), got, before, !!before.undo && !sent.undo));
+      change((m) => withReply(m, nextId(m), got, before, !!before.undo && !undo));
       setAsked(got.state);
     } catch {
       if (running.current === stop) setProblem(failure);
