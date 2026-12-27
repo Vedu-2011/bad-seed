@@ -17,15 +17,23 @@ banned: 268 have their own line on a law list, and the other 189 are mostly ther
 I built Bad Seed because people shouldn't have to know their state's weed law just to buy a plant.
 
 ## What the warning card says
-**Creativity & Innovation:** You open a plant page and press "Check this page". If Bad Seed can read the plant's name, it checks your
-state's lists and puts a card on the page with the answer. For a flagged plant, the card also shows the list it came from and the day I read it.
+You open a plant page and press "Check this page". If Bad Seed can read the plant's name, it checks your
+state's lists and puts a card on the page with the answer. A flagged plant's card also shows the list it came from and the day I read it.
 
-![The card: tree of heaven is "Banned from sale in Pennsylvania"](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/080/2-card-pennsylvania.jpg)
+![The card on a shop page](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/writeup-3/1-card.jpg)
+*The card on my made-up demo shop.*
 
 **Design & Presentation:** Finding plain words was the hardest part, because a plant can be on a list and still be legal to sell.
 - **The words follow the kind of list.** It says "Banned from sale" only when I have a quoted line that bars or limits sales, which is 13 states so far. A state weed list that's law gets "On the noxious weed list", and a council's list usually gets "advice, not a law".
 - **The answer depends on your state.** Butterfly bush is only on a watch list in California, but it's on Oregon's noxious weed list.
-- **It gives you something to do.** "Fix my cart" swaps a flagged plant for one USDA lists as native to your state, but most listed plants don't have a swap yet. For most plants on a law list, "Report this listing" writes a note to the state agriculture office that you send yourself. The office's address is filled in for 3 states (CA, OR and WA).
+
+![Two cards for one plant](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/writeup-3/2-two-states.jpg)
+*Same plant, two states.*
+
+**Impact & Sustainability:** "Fix my cart" swaps a flagged plant for one USDA lists as native to your state, but most listed plants don't have a swap yet. For most plants on a law list, "Report this listing" writes a note to the state agriculture office that you send yourself. The office's address is filled in for 3 states (CA, OR and WA).
+
+![Fix my cart](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/writeup-3/3-fix-my-cart.jpg)
+*A 3-plant list: two swapped, the poppy stays.*
 
 ## Try it in 60 seconds
 No sign-in anywhere.
@@ -33,7 +41,7 @@ No sign-in anywhere.
 2. **In the card, change "Your state" to Pennsylvania.** Now it says "Banned from sale in Pennsylvania" and quotes the state's own words.
 3. **Switch back to California and press "Fix my cart".** You'll see 5 trees USDA lists as native to California, and a botanist's note about the cut wood.
 4. **Go back and click "Mystery Vine 2 Gal."** It says "Can't tell". Type "tree of heaven" in the box and press "Check this name" for its answer.
-5. **Paste your own list** on the home page: press "Check my own list", put one plant per line, pick a state and press "Check my plants".
+5. **Paste your own list** on the home page: press "Check my own list", add plants and your state, then "Check my plants".
 
 **The real extension:** download https://bad-seed.vercel.app/bad-seed-extension.zip, unzip it, open `chrome://extensions`, turn on
 Developer mode, click "Load unpacked" and pick the folder. On any plant page, click the Bad Seed icon, pick your state and press
@@ -64,9 +72,7 @@ The reader has no AI on purpose: a check costs no AI fee, and each flagged answe
 | Minnesota's listed plants I found for sale with shipping there, out of 19 sellers I checked (2 of the 6 plants can still be sold, with extra rules) | 6 of 62 | 9.7% (4.5 to 19.5) |
 | Plants on California's own noxious weed list I found the same way (all 3 sold as seed, and I couldn't settle whether the sales rule covers seed) | 3 of 175 | 1.7% (0.6 to 4.9) |
 
-About the "some" in my tagline: I found 3 for sale to California, the ones in the last row.
-
-Good lookups exist, like [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/), which shows every state at once. But you have to leave the shop page.
+**Creativity & Innovation:** Good lookups exist, like [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/), which shows every state at once. Bad Seed answers on the shop page.
 
 **Ranges and older tests.** On the 200 titles, the 95% range for right answers is 15 to 26% for the paste box, 80 to 90% for plain Claude and 28 to 41% for the newer paste box. On 100 earlier
 real titles, where an AI wrote the answer key, the paste box got 15 right, 1 wrong and 84 "Can't tell" (15% right, range 9 to 23%). On my
@@ -112,7 +118,7 @@ list check is not a guarantee, because it can't catch bugs, snails or weed seeds
 treating them as one group. An invasion ecologist said to check the states next door too. `/method` says neither is built.
 
 ## Honest limits
-**Impact & Sustainability:** A buyer can see the warning before paying, but I haven't measured whether it changes what people buy.
+A buyer can see the warning before paying, but I haven't measured whether it changes what people buy.
 - The 200 titles come from 8 shops, and half were picked because the plant is on a list. Code made the answer key from the scientific name each shop prints, and no botanist checked it.
 - I picked the 6 audit shops, so that result isn't the rate for all plant shops. It says which states a page leaves open, not what someone could have ordered.
 - Claude read the pages for the state check by written rules, and the counts depend on how strictly I read shipping. None of this means a seller broke a law.
@@ -136,13 +142,11 @@ scripts and tests, and reviewed my changes.
 ## Links
 - Demo video (2:19): https://youtu.be/_MNdHv0tTf0
 - Site: https://bad-seed.vercel.app
-- How it decides: https://bad-seed.vercel.app/method
-- Shop audit: https://bad-seed.vercel.app/audit
-- Listing data: https://bad-seed.vercel.app/data
+- On the site: `/method` (how it decides), `/audit` and `/data`
 - Code: https://github.com/Vedu-2011/bad-seed
 
 ## Sources
-- [California's noxious weed list](https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf) and [Minnesota's](https://www.lrl.mn.gov/docs/2026/mandated/260239.pdf)
+- [California's noxious weed list](https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf)
 - The README links all 85 lists and credits every library, font and drawing I used.
 
 Not legal advice. Check with your state agriculture office before you buy or sell.

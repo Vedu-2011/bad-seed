@@ -335,6 +335,6 @@ Count it: `node scripts/california-count.mjs` (test: `tests/california-count.tes
 - One of the 189 is a seaweed (*Undaria*, on Cal-IPC's list), and a few times a list names both a species and its subspecies, which count as two.
 - 75 of the 76 cards say "watch list". The other is Japanese dodder: the law lists name dodders as a group, so its card says "Depends on the variety". It isn't counted by its own name.
 - Only California is split this way. Some other states' lists have watch plants too, and those still count in their states and say "invasive list". `/method` says so.
-- "Online shoppers can still buy some" (tagline and video line 2, Dec 23): 3 plants on California's noxious weed list (joint-vetch, tree of
+- "Online shoppers can still buy some" (video line 2; the tagline until Dec 27): 3 plants on California's noxious weed list (joint-vetch, tree of
   heaven, Scotch broom) for sale with shipping to California, from 2 of the 19 sellers I checked, Dec 23, 2026
   (`data/research/stats.json`). All 3 are in the 457, all 3 are named in 3 CCR 4500, and all 3 were sold as seed. Keep the word "some". It doesn't say a sale is illegal.
