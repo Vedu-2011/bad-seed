@@ -1,0 +1,308 @@
+{
+ "date_used": "2026-12-27",
+ "plants": 40,
+ "states": 7,
+ "cells": 277,
+ "same_kind": 242,
+ "same_words": 240,
+ "app_missed_a_law_list": 0,
+ "passed": false,
+ "rows": [
+  {
+   "input": "purple loosestrife",
+   "state": "CA",
+   "table": "LAW",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "purple loosestrife",
+   "state": "TX",
+   "table": "BAN",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "purple loosestrife",
+   "state": "NY",
+   "table": "BAN",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "purple loosestrife",
+   "state": "OH",
+   "table": "BAN",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "purple loosestrife",
+   "state": "WA",
+   "table": "LAW",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "purple loosestrife",
+   "state": "FL",
+   "table": "LAW",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "purple loosestrife",
+   "state": "PA",
+   "table": "BAN",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "Japanese barberry",
+   "state": "PA",
+   "table": "VAR",
+   "app": "BAN",
+   "differs_on": "words",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "Chinese wisteria",
+   "state": "CA",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "Chinese wisteria",
+   "state": "TX",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "Chinese wisteria",
+   "state": "NY",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "Chinese wisteria",
+   "state": "OH",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "Chinese wisteria",
+   "state": "WA",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "Chinese wisteria",
+   "state": "FL",
+   "table": "ADV",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "Chinese wisteria",
+   "state": "PA",
+   "table": "ADV",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "fountain grass",
+   "state": "CA",
+   "table": "ADV",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "fountain grass",
+   "state": "TX",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "fountain grass",
+   "state": "NY",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "fountain grass",
+   "state": "OH",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "fountain grass",
+   "state": "WA",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "fountain grass",
+   "state": "FL",
+   "table": "ADV",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "fountain grass",
+   "state": "PA",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "Mexican feather grass",
+   "state": "CA",
+   "table": "ADV",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "Mexican feather grass",
+   "state": "TX",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "Mexican feather grass",
+   "state": "NY",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "Mexican feather grass",
+   "state": "OH",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "Mexican feather grass",
+   "state": "WA",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "Mexican feather grass",
+   "state": "FL",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "Mexican feather grass",
+   "state": "PA",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "yellow flag iris",
+   "state": "CA",
+   "table": "LAW",
+   "app": "ADV",
+   "differs_on": "words",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "black-eyed Susan",
+   "state": "CA",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "black-eyed Susan",
+   "state": "TX",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "black-eyed Susan",
+   "state": "NY",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "black-eyed Susan",
+   "state": "OH",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "black-eyed Susan",
+   "state": "WA",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "black-eyed Susan",
+   "state": "FL",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "black-eyed Susan",
+   "state": "PA",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  }
+ ]
+}

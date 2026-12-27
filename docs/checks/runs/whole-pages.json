@@ -1,0 +1,27 @@
+{
+ "pages": 192,
+ "shops": 10,
+ "right": 51,
+ "different_plant": 0,
+ "cant_tell": 141,
+ "no_card": 0,
+ "named": 51,
+ "right_read_from": {
+  "label": 2,
+  "title": 49
+ },
+ "right_95": [
+  20.8,
+  33.2
+ ],
+ "right_95_whole_shops": [
+  6.0,
+  84.8
+ ],
+ "different_of_named_95": [
+  0,
+  7.0
+ ],
+ "passed": false,
+ "different_plants": []
+}
