@@ -131,3 +131,29 @@ export function whereSeen(said: string, v: Verdict, hint: string, answering = fa
 
 const NEIGHBOR = /^(?:neighbou?r|nabor|neibor|naybor)(?:s|'s|s')?$/i;
 export const isNeighbor = (w: string): boolean => NEIGHBOR.test(w) || (/^n/i.test(w) && w.length > 5 && typos(normalizeKey(w).replace(/s$/, ""), "neighbor") <= 2);
+
+const SHOPS = /^(?:shops?|stores?|nursery|nurseries|cent(?:er|re)|sellers?|depot|lowe'?s|walmart|costco)$/i;
+export const GROUPS = /^(?:mom|mum|mother|dad|father|parents?|aunt|auntie|uncle|grandma|grandpa|grandparents|cousin|brother|sister|son|daughter|kids?|children|wife|husband|partner|nephew|niece|friends?|roommates?|housemates?|tenants?|renters?|coworkers?|landlord|landlady|gardener|landscaper|mayor|hoa|board|council|city|town|school|teacher|principal|coach|boss|club|church|class)$/i;
+/** Nobody I have a word for, so it's written like a note to a neighbor: "the lady across the street". */
+const SOMEBODY = /^(?:lady|guy|man|woman|people|folks|couple|owners?)$/i;
+const IN_FRONT = "(?:(?:next[- ]door|across the street|local|garden|plant|nice|old|new|elderly|own|whole) )*";
+const TO_WHOM = [
+  new RegExp(`\\b(?:write|tell|text|email|send|give|draft|make|do|note|letter|message|line|something) (?:(?:a|an|the|my|our|me|this|that) )?(?:(?:nice|polite|short|friendly|quick|little|kind) )*(?:(?:note|letter|message|email|text|one|another|another one) )?(?:(?:to|for) )?(?:(?:my|our|the|a|that|their) )?${IN_FRONT}([a-z]+)`, "gi"),
+  // "No, it's for the shop"
+  new RegExp(`\\b(?:no|nope|actually|wait|sorry|oops|meant?|it'?s|this is|that'?s)\\b[, ]*(?:it'?s |this is |i meant? )?(?:for|to) (?:my|our|the|a) ${IN_FRONT}([a-z]+)`, "gi"),
+  // "Same for the shop", "can I send it to my HOA too?"
+  new RegExp(`\\b(?:one|another|same|it|this|that|version|copy)\\b[^.!?]{0,12}? (?:for|to|with) (?:my|our|the|a|his|her) ${IN_FRONT}([a-z]+)`, "gi"),
+];
+/** Who a letter is for, when they say it in these words. */
+export function readerNamed(text: string): "nursery" | "neighbor" | "group" | "" {
+  const m = text.replace(/[\u2018\u2019]/g, "'");
+  for (const re of TO_WHOM) for (const hit of m.matchAll(re)) {
+    const who = hit[1], after = m.slice(hit.index + hit[0].length);
+    const known = GROUPS.test(who) || SOMEBODY.test(who) || isNeighbor(who);
+    // "The city nursery", "my friend's shop" and "the guy at the nursery" are shops.
+    if (SHOPS.test(who) || (known && /^(?:'?s)? (?:(?:at|from|in) (?:the|my|our|that) )?(?:garden |plant |flower )?(?:shop|store|nursery|garden cent)/i.test(after))) return "nursery";
+    if (isNeighbor(who) || SOMEBODY.test(who)) return "neighbor";
+    if (GROUPS.test(who)) return "group";
+  }
+  return "";
+}

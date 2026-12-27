@@ -5,8 +5,8 @@ import { isFlagged, nameCheck, picksFor, swapPicks, verdictOf } from "./facts";
 import type { Topic } from "./info";
 import { stateName } from "@/lib/states";
 import { isForeign, looseStates, onlyAState, plantsIn, statesIn, whereTo } from "./read";
-import { saysWhere } from "./seen";
-import { allBut, BAD_WORDS, badOnes, BUT, nextStep, runTool, safeName, someOf, WANTS_SWAP, type Ctx, strangers } from "./tools";
+import { readerNamed, saysWhere } from "./seen";
+import { allBut, BAD_WORDS, badOnes, BUT, nextStep, readerBefore, runTool, safeName, SAME_READER, someOf, WANTS_SWAP, type Ctx, strangers } from "./tools";
 import { best, fit } from "./everyday";
 import type { Page } from "./answer";
 import { ABOUT_ALL, ALL_MY_KIND, LAST_LINE, notTheList, ordered, othersPlants, sentencesOf, talksOfWiping, WHY_OUT, wipesAll } from "./plan";
@@ -345,17 +345,21 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   if (/\bcommon names?\b/.test(m) && !known) return void topic("why_cant_tell");
   const wrote = [...turns].reverse().find((t) => t.role === "you" && /\b(?:write|note|letter|email|tell|report)\b/i.test(t.text));
   const adds = m.match(/\badd (?:that )?((?:i|we|my|if|she|he|they)\b.{4,140})$/);
-  if (adds && wrote && about.length) return void runTool(ctx, "write_note", { kind: readerIn(wrote.text), plants: about, state, short: false, friendly: false });
+  // Who they name now, or who the note before was for.
+  const reader = (): "nursery" | "neighbor" | "group" => readerNamed(message) || readerBefore(ctx.said) || readerIn(wrote?.text ?? "");
+  if (adds && wrote && about.length) return void runTool(ctx, "write_note", { kind: reader(), plants: about, state, short: false, friendly: false });
   const unsaid = /\b(?:take|leave|cut)\b[^.!?]*\b(?:line|offer|part|sentence)\b[^.!?]*\bout\b|\b(?:take|leave|cut) out\b[^.!?]*\b(?:line|offer|part|sentence)\b|\b(?:remove|delete|drop)\b[^.!?]*\b(?:line|offer|sentence)\b/.test(m);
-  const shorter = /\b(?:shorter|shorten|simpler|too long)\b/.test(m), nicer = /\b(?:nicer|kinder|friendl\w+|polite\w*|softer|less (?:harsh|mean|rude))\b/.test(m);
-  if (wrote && !plants.length && (shorter || nicer || unsaid) && about.length) {
+  const shorter = /\b(?:shorter|shorten|simpler|too long)\b/.test(m), nicer = /\b(?:nicer|kinder|friendl\w+|polite\w*|softer|gentle\w*|gently|warm\w*|less (?:harsh|mean|rude))\b/.test(m);
+  // "More formal" and "fix the spelling" right after a letter are about the letter.
+  const restyle = /\bwrote a draft\b/.test(turns.at(-1)?.text ?? "") && (/\b(?:formal|casual|professional|wordy|wordier|concise|brief(?:er)?|tone|longer|direct|serious)\b/.test(m) || /\b(?:fix|check|correct) (?:the |my |any |your )?(?:spelling|grammar|typos?|punctuation)\b|\bsign (?:it|(?:the|this|my) (?:note|letter))\b/.test(m) || (!!readerNamed(message) && m.length < 60 && /\b(?:one|another|same|it|that|this|copy|version)\b/.test(m)));
+  if (wrote && !plants.length && (shorter || nicer || unsaid || restyle) && about.length) {
     const nth = nthPlant(wrote.text, choices);
     if (/\breport\b/i.test(wrote.text)) return void runTool(ctx, "write_report", { plant: (nth.length ? nth : about)[0], state, seen: "", short: true });
-    return void runTool(ctx, "write_note", { kind: readerIn(wrote.text), plants: nth.length ? nth : about, state, short: shorter, friendly: nicer });
+    return void runTool(ctx, "write_note", { kind: reader(), plants: nth.length ? nth : about, state, short: shorter || /\b(?:less wordy|too wordy|concise|brief(?:er)?)\b/.test(m), friendly: nicer });
   }
   if (!known && /\b(?:leaf|leaves|petals?|stems?|thorns?|berries)\b/.test(m) && !/\b(?:swap|instead|native)/.test(m)) return void topic("identify");
   // "Write one for the broom too" goes to the same reader as the note before.
-  const kind = wrote && readerIn(m) === "nursery" && !/\b(?:shop|store|nursery|seller|garden cent(?:er|re))\b/.test(m) && /\b(?:one|another|same|too|also|as well)\b/.test(m) ? readerIn(wrote.text) : readerIn(m);
+  const kind = readerNamed(message) || (wrote && readerIn(m) === "nursery" && !/\b(?:shop|store|nursery|seller|garden cent(?:er|re))\b/.test(m) && (/\b(?:one|another|same|too|also|as well)\b/.test(m) || SAME_READER.test(m)) ? readerBefore(ctx.said) || readerIn(wrote.text) : readerIn(m));
   if (/\bone (?:sentence|line)\b|\bfor (?:the|my) (?:kids?|children|students?|class)\b/.test(m) && about.length) return void runTool(ctx, "write_note", { kind: "sentence", plants: about, state, short: true });
   const story = [m, ...spoken].join(" ").toLowerCase();
   // The plant I just asked about, the one named after "report", or the only listed one.
@@ -384,7 +388,8 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   if (hasList && wipesAll(message)) {
     // "Clear my list. What is kudzu?" empties it and answers. Only what they say to put in goes in.
     const asked = sentencesOf(message).filter((s) => !wipesAll(s) && /\?|^\W*(?:what|is|are|can|which|how|does|do)\b/i.test(s)).flatMap((s) => looseplants(s, check));
-    list({ clear: true, add: plants.filter((p) => !asked.includes(p)) });
+    const gone = sentencesOf(message).flatMap((s) => s.split(/,/)).filter((s) => /\b(?:gone|dead|died|dug up|pulled|ripped out|all out)\b/i.test(s)).flatMap((s) => looseplants(s, check));
+    list({ clear: true, add: plants.filter((p) => !asked.includes(p) && !gone.includes(p)) });
     return void (asked.length && runTool(ctx, "check_plants", { names: asked, state }));
   }
   const pulled = hasList && !NOT_PULLED.test(message) ? pulledIn(message) : { gone: [], rest: "" };
