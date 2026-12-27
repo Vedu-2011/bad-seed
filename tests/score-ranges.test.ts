@@ -65,34 +65,57 @@ describe("the score file", () => {
 describe("the write-up", () => {
   it.each(Object.entries(devpostTables() as Record<string, string>))("holds the script's %s table word for word", (_, table) => expect(read("docs/story/DEVPOST.md")).toContain(table));
 
-  it("leads with the plain sentence, then every set of 200, then what the newest one means", () => {
-    const { paste, extension, prints_scientific_name: printed, fourth_prints_scientific_name: fourth, at_once_now: now } = SCORES.ask_first, results = devpost.slice(devpost.indexOf("## Results"));
+  // Words, small table, two paragraphs, in this order, and nothing else in the section.
+  it("answers in one sentence, one small table and two short paragraphs", () => {
+    const { paste } = SCORES.ask_first, results = devpost.slice(devpost.indexOf("## Results"), devpost.indexOf("## After the warning"));
+    const cant = paste.cant_tell, audit = countRow("audit-open").rate, mn = countRow("state-MN").rate, ca = countRow("state-CA").rate, claude = row("fresh200-claude"), first = SCORES.title_sets[0];
+    const { sellers_checked: sellers, states } = json("data/research/stats.json");
     const said = [
-      `**${SENTENCE}**`,
-      `| ${paste.n} real titles in each set | Right | Wrong | No answer yet |`,
-      ...SCORES.title_sets.map((r) => `| ${r.id === "ask-first" ? `**${r.name}**` : r.name} | ${r.right} | ${r.wrong}${r.variety ? `, plus ${r.variety} wrong variety` : ""} | ${r.no_answer} |`),
-      "| First set, **plain Claude** instead |",
-      "\"No answer yet\" means it said \"Can't tell\" or asked first.",
-      `In the fifth set, all ${paste.at_once.titles} answers came from a printed scientific name. Zero wrong could still mean up to ${Math.round(paste.at_once.wrong_share.whole.range_95[1])} in 100.`,
-      `The first plant it named was right for ${paste.first_right.count} of ${paste.first_right.of} titles, and the right one was in its first three for ${paste.top3_right.count}. This set is easier: ${printed} titles print the scientific name (${fourth} did in the fourth), and the script skipped titles that name a variety or two plants.`,
-      `When it said "Can't tell", its first suggestion was wrong ${paste.cant_tell.first_wrong} of ${paste.cant_tell.titles} times.`,
-      `it would answer ${now.paste} of those ${paste.at_once.titles} at once and ask about the other ${paste.at_once.titles - now.paste}.`,
-      `The extension gave ${extension.at_once.titles} answers, ${extension.at_once.wrong} wrong (up to ${Math.round(extension.at_once.wrong_share.whole.range_95[1])} in 100), and would give ${now.extension} now. Its first plant was right for ${extension.first_right.count}.`,
-      "Plain Claude named far more plants",
-      "**What the shop audit found.**",
+      `**On ${paste.n} new shop titles, Bad Seed's first guess was the right plant ${paste.first_right.count} times, and it never gave an answer without a yes, unless the title printed the plant's full scientific name.**`,
+      `| What it did with the ${paste.n} titles | Titles | First guess right |`,
+      `| Answered at once, from a printed scientific name | ${paste.at_once.titles} | ${paste.at_once.titles - paste.at_once.wrong} |`,
+      `| Asked "${QUESTION}" | ${paste.asked.titles} | ${paste.asked.right} |`,
+      `| Said "Can't tell" and offered names to pick from | ${cant.titles} | ${cant.first_right} |`,
+      `**The shop audit.** At ${countRow("audit-shops").rate.of} shops I picked, ${audit.count} of ${audit.of} pages naming a regulated plant left open a state with a sale ban in force (${countRow("audit-sold-out").rate.count} of the ${audit.count} were sold out).`,
+      `I checked ${sellers} sellers against ${states.length === 8 ? "eight" : states.length} states' lists and found ${mn.count} of Minnesota's ${mn.of} listed plants for sale with shipping there, and ${ca.count} of California's ${ca.of}, all as seed.`,
+      "**Against plain AI, my reader loses.**",
+      `plain Claude got ${claude.right} right and mine got ${first.right}.`,
+      "it can't warn you about the wrong plant unless you agree to it. The one exception is a printed full scientific name. I haven't run Claude on the new titles.",
     ].map((line) => results.indexOf(line));
     expect(said).not.toContain(-1);
     expect(said[0]).toBe("## Results ".length);
     expect(said).toEqual([...said].sort((x, y) => x - y));
-    expect(paste.at_once.titles).toBe(200 - paste.no_answer); // "all": no other answer was given
+    expect(paste.at_once.titles + paste.asked.titles + cant.titles).toBe(paste.n);
+    expect(paste.at_once.titles - paste.at_once.wrong + paste.asked.right + cant.first_right).toBe(paste.first_right.count);
+    expect(json("scripts/benchmark/confirm-first/result.json").scores.paste.verdicts_before_a_yes.question_path).toBe(0); // "never gave an answer without a yes"
     expect(row("fresh200-claude").coverage.count).toBeGreaterThan(Math.max(...SCORES.title_sets.map((r) => r.n - r.no_answer)));
   });
 
-  it("keeps the older test and the audit's rows with their ranges", () => {
+  it("ends with every set of 200, what the newest one means, then the shop audit", () => {
+    const { paste, extension, prints_scientific_name: printed, fourth_prints_scientific_name: fourth, at_once_now: now } = SCORES.ask_first, results = devpost.slice(devpost.indexOf("## Full test numbers"));
+    const said = [
+      SENTENCE,
+      `| ${paste.n} real titles in each set | Right | Wrong | No answer yet |`,
+      ...SCORES.title_sets.map((r) => `| ${r.id === "ask-first" ? `**${r.name}**` : r.name} | ${r.right} | ${r.wrong}${r.variety ? `, plus ${r.variety} wrong variety` : ""} | ${r.no_answer} |`),
+      "| First set, **plain Claude** instead |",
+      "\"No answer yet\" means it said \"Can't tell\" or asked first.",
+      `The fifth set is the one in Results. Zero wrong could still mean up to ${Math.round(paste.at_once.wrong_share.whole.range_95[1])} in 100.`,
+      `The right plant was in its first three for ${paste.top3_right.count} titles, but after a "Can't tell" its first name was wrong ${paste.cant_tell.first_wrong} of ${paste.cant_tell.titles} times. This set is easier: ${printed} titles print the scientific name (${fourth} did in the fourth), and the script skipped titles that name a variety or two plants.`,
+      `it would answer ${now.paste} of those ${paste.at_once.titles} at once and ask about the other ${paste.at_once.titles - now.paste}.`,
+      `The extension gave ${extension.at_once.titles} answers, ${extension.at_once.wrong} wrong (up to ${Math.round(extension.at_once.wrong_share.whole.range_95[1])} in 100), and would give ${now.extension} now. Its first plant was right for ${extension.first_right.count}.`,
+      "**What the shop audit found.**",
+      "My older tests are on https://bad-seed.vercel.app/method.",
+    ].map((line) => results.indexOf(line));
+    expect(said).not.toContain(-1);
+    expect(said).toEqual([...said].sort((x, y) => x - y));
+    expect(results.slice("## Full test numbers".length)).not.toContain("## "); // the last section
+  });
+
+  it("keeps plain Claude's row and the audit's rows with their ranges, and the older test on /method", () => {
     const rowsShown = read("docs/story/DEVPOST.md").split("\n").filter((l) => l.startsWith("| ")), old = row("real100-box"), claude = row("fresh200-claude");
     expect(rowsShown).toContain(`| First set, **plain Claude** instead | ${claude.right} | ${claude.wrong}, plus ${claude.variety} wrong variety | ${claude.cant_tell} |`);
     expect(old.variety).toBe(0);
-    expect(devpost).toContain(`On ${old.n} earlier real titles, where an AI wrote the answer key, the paste box got ${old.right} right, ${old.wrong} wrong and ${old.cant_tell} "Can't tell".`);
+    expect(page).toContain(`${old.reader} ${old.right} right, ${old.wrong} wrong`);
     for (const [id, who] of [["audit-open", "Shop pages naming a regulated plant"], ["state-MN", "Minnesota's listed plants"], ["state-CA", "Plants on California's own noxious weed list"]]) {
       const { rate } = countRow(id), line = rowsShown.find((l) => l.includes(who));
       expect(line, id).toContain(`| ${rate.count} of ${rate.of} | ${rate.pct.toFixed(1)}% (${rate.range_95[0].toFixed(1)} to ${rate.range_95[1].toFixed(1)}) |`);
@@ -109,13 +132,13 @@ describe("the write-up", () => {
     const soldOut = countRow("audit-sold-out").rate;
     const stats = json("data/research/stats.json"), mn = stats.states.find((s: { state: string }) => s.state === "MN");
     for (const line of [
-      `at ${countRow("audit-shops").rate.of} shops I picked; ${soldOut.count} of the ${soldOut.of} pages were sold out on Dec 20`,
-      `out of ${stats.sellers_checked} sellers I checked (${mn.plants_counted_by_kind["Specially regulated"]} of the ${mn.plants_counted} plants can still be sold, with extra rules)`,
-      `all ${countRow("state-CA").rate.count} sold as seed, and I couldn't settle whether the sales rule covers seed`,
+      `at ${countRow("audit-shops").rate.of} shops I picked; ${soldOut.count} of the ${soldOut.of} were sold out on Dec 20`,
+      `at ${stats.sellers_checked} sellers (${mn.plants_counted_by_kind["Specially regulated"]} of the ${mn.plants_counted} can still be sold, with extra rules)`,
+      `all ${countRow("state-CA").rate.count} sold as seed; I couldn't settle whether the sales rule covers seed`,
       `| ${countRow("state-CA").rate.count} of ${countRow("state-CA").rate.of} |`,
       "\"Wrong variety\" is the right plant in the wrong variety, so not right.",
       `The fifth set comes from ${SCORES.ask_first.shops} shops, and half its titles were picked because the plant is on a list`,
-      "You can still say yes to the wrong plant. I haven't measured how often people do, or if the warning changes what they buy.",
+      "You can still say yes to the wrong plant. No shoppers took part in my tests. I haven't measured how often people do, or if the warning changes what they buy.",
       "Code made the answer key from the scientific name each shop prints, and no botanist checked it",
       "a plant can be on a list and still be legal to sell",
       "A 95% range shows how far a result could move just from which pages I used.",
@@ -142,7 +165,7 @@ describe("the write-up", () => {
     const text = read("docs/story/DEVPOST.md");
     expect(text.length).toBeLessThan(12_000);
     expect(text).not.toMatch(/[\u2013\u2014]/);
-    expect(text).toContain("\nI built Bad Seed because people shouldn't have to know their state's weed law just to buy a plant.\n");
+    expect(text.startsWith("I built Bad Seed because people shouldn't have to know their state's weed law just to buy a plant.\n")).toBe(true);
   });
 });
 

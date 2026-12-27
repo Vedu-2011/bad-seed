@@ -28,6 +28,9 @@ against the data. I planted 25 wrong numbers in the new write-up and it caught a
 **Updated Dec 27 2026 (af3 080)** for the write-up that opens Results with the newest 200 titles: it now checks that opening, every row of the names table, the extension's scores and the ranges
 against `all-scores.json`. The sample output further down is from before this change.
 
+**Updated Dec 27 2026 (af3 095)** for the write-up with a short Results section and "Full test numbers" at the end: it now checks the headline, each row of the small table, the shop audit paragraph and the plain Claude line.
+The 100 earlier titles left the write-up. They are on /method.
+
 Run it from the repo root after any change to the data or the write-ups. `TESTS` is the total your own test run printed:
 
 ```sh
@@ -105,13 +108,18 @@ pct = lambda k, m: tuple(str(round(x)) for x in (100 * k / m, *wilson(k, m)))
 CLAIMS = [
  *[(f"title sets, {r['name']}", rf"\| {r['name']} \| {N} \| {N}{f', plus {N} wrong variety' if r['variety'] else ''} \| {N} \|", tuple(str(r[k]) for k in ("right", "wrong", "variety", "no_answer") if k != "variety" or r[k])) for r in SETS],
  ("title sets, plain Claude", rf"\| First set, plain Claude instead \| {N} \| {N}, plus {N} wrong variety \| {N} \|", trio((CLAUDE[0], CLAUDE[2], CLAUDE[1], CLAUDE[3]))),
- ("fifth set, answers from the scientific name", rf"In the fifth set, all {N} answers came from a printed scientific name", (str(ASK["answered_at_once"]["titles"]),)),
- ("fifth set, first and first three", rf"The first plant it named was right for {N} of {N} titles, and the right one was in its first three for {N}\. This set is easier: {N} titles print the scientific name \({N} did in the fourth\)", trio((ASK["first"], 200, ASK["top3"], PRINTED, PRINTED4))),
+ ("results, the headline", rf"On {N} new shop titles, Bad Seed's first guess was the right plant {N} times", trio((200, ASK["first"]))),
+ ("results, answered at once", rf"\| Answered at once, from a printed scientific name \| {N} \| {N} \|", trio((ASK["answered_at_once"]["titles"], ASK["answered_at_once"]["right"]))),
+ ("results, asked first", rf"\| Asked \"Is this the plant\?\" \| {N} \| {N} \|", trio((CF["scores"]["paste"]["asked"]["titles"], CF["scores"]["paste"]["asked"]["first_right"]))),
+ ("results, can't tell", rf"\| Said \"Can't tell\" and offered names to pick from \| {N} \| {N} \|", trio((CF["scores"]["paste"]["cant_tell"]["titles"], CF["scores"]["paste"]["cant_tell"]["first_right"]))),
+ ("results, the shop audit", rf"At {N} shops I picked, {N} of {N} pages naming a regulated plant left open a state with a sale ban in force \({N} of the {N} were sold out\)", trio((c["sellers_read"], c["open_and_sale_ban_in_force"], c["page_confirms_species"], sold_out, c["open_and_sale_ban_in_force"]))),
+ ("results, two states", rf"found {N} of Minnesota's {N} listed plants for sale with shipping there, and {N} of California's {N}, all as seed", trio((S["MN"]["plants_counted"], S["MN"]["listed_plants"], S["CA"]["plants_counted"], S["CA"]["listed_plants"]))),
+ ("results, plain Claude against mine", rf"plain Claude got {N} right and mine got {N}\.", trio((CLAUDE[0], FRESH[0]))),
+ ("fifth set, first three and Can't tell", rf"The right plant was in its first three for {N} titles, but after a \"Can't tell\" its first name was wrong {N} of {N} times\. This set is easier: {N} titles print the scientific name \({N} did in the fourth\)", trio((ASK["top3"], CF["scores"]["paste"]["cant_tell"]["first_wrong"], CF["scores"]["paste"]["cant_tell"]["titles"], PRINTED, PRINTED4))),
  ("fifth set, the range", rf"Zero wrong could still mean up to {N} in 100", (str(round(T5["range_95"][1])),)),
  ("fifth set, the stricter rule", rf"it would answer {N} of those {N} at once and ask about the other {N}\.", trio((AFTER["now"], AFTER["in_the_score"], AFTER["in_the_score"] - AFTER["now"]))),
  ("fifth set, the extension", rf"The extension gave {N} answers, {N} wrong \(up to {N} in 100\), and would give {N} now\. Its first plant was right for {N}\.", trio((ASKEXT["answered_at_once"]["titles"], ASKEXT["answered_at_once"]["wrong"], round(wilson(ASKEXT["answered_at_once"]["wrong"], ASKEXT["answered_at_once"]["titles"])[1]), AFTEREXT["now"], ASKEXT["first"]))),
  ("fifth set, shops", rf"The fifth set comes from {N} shops", (str(NEWSHOPS),)),
- ("results, 100 earlier titles", rf"On {N} earlier real titles.{{1,60}}?got {N} right, {N} wrong and {N} \"Can't tell\"", (str(sum(real)), *trio(real))),
  ("GRIN and the practice titles, on /method", rf"I also ran both on the {N} titles.{{1,120}}?got {N} wrong out of {N} before the fix and {N} out of {N} after it", (n(T["left-live-box"]["n"]), *trio((T["left-live-box"]["wrong"], T["left-live-box"]["coverage"]["count"], T["left-fixed-box"]["wrong"], T["left-fixed-box"]["coverage"]["count"])))), ("draft had already run on", rf"already run on {N} of the {N} titles", trio((T["fresh200-newer-box"]["n"] - T["fresh81-newer-box"]["n"], sum(FRESH)))),
  ("California split, said short", rf"in my tagline counts plants on four lists for California, one of them federal\. Being listed doesn't always mean banned: {N} have their own line on a law list, and the other {N} are mostly there as advice", trio((len(law), len(advice)))),
  *[(f"results table, {name}", rf"\| {row}[^|]*\| {N} of {N} \| {P1} \({P1} to {P1}\)", (str(k), str(m), *(f"{x:.1f}" for x in (100 * k / m, *wilson(k, m))))) for name, row, k, m in (("audit", "Shop pages naming a regulated plant", c["open_and_sale_ban_in_force"], c["page_confirms_species"]), *((S[x]["state_name"], start, S[x]["plants_counted"], S[x]["listed_plants"]) for x, start in (("MN", "Minnesota's listed plants I found"), ("CA", "Plants on California's own noxious weed list I found"))))],

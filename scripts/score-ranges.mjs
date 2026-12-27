@@ -282,9 +282,9 @@ export function devpostTables(all = build()) {
     line("First set, **plain Claude** instead", claude),
   ];
   const audit = [
-    count("audit-open", `Shop pages naming a regulated plant that leave open a state with a sale ban in force (at ${shops} shops I picked; ${soldOut.count} of the ${soldOut.of} pages were sold out on Dec 20)`),
-    count("state-MN", `Minnesota's listed plants I found for sale with shipping there, out of ${states.sellers_checked} sellers I checked (${stillLegal} of the ${counts.get("state-MN").rate.count} plants can still be sold, with extra rules)`),
-    count("state-CA", `Plants on California's own noxious weed list I found the same way (all ${counts.get("state-CA").rate.count} sold as seed, and I couldn't settle whether the sales rule covers seed)`),
+    count("audit-open", `Shop pages naming a regulated plant that leave open a state with a sale ban in force (at ${shops} shops I picked; ${soldOut.count} of the ${soldOut.of} were sold out on Dec 20)`),
+    count("state-MN", `Minnesota's listed plants I found for sale with shipping there, at ${states.sellers_checked} sellers (${stillLegal} of the ${counts.get("state-MN").rate.count} can still be sold, with extra rules)`),
+    count("state-CA", `Plants on California's own noxious weed list I found the same way (all ${counts.get("state-CA").rate.count} sold as seed; I couldn't settle whether the sales rule covers seed)`),
   ];
   const table = (head, rows) => [head, `|${"---|".repeat(head.split("|").length - 2)}`, ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n");
   return { names: table(`| ${size} real titles in each set | Right | Wrong | No answer yet |`, names), audit: table("| What I counted | Found | Percent (95% range) |", audit) };
