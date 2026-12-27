@@ -289,9 +289,12 @@ function sayNo(ctx: Ctx, m: string, plants: string[], about: string[]): boolean 
 export function everyday(ctx: Ctx, message: string, turns: Turn[], page: Page, was?: Undo): boolean {
   if (message.includes("\n") || message.length > 200 || isForeign(message)) return false;
   const m = message.toLowerCase().replace(/[\u2018\u2019`]/g, "'").replace(/\s+/g, " ").trim();
+  if (/^is this chat private\?$/.test(m)) { runTool(ctx, "site_info", { topic: "privacy" }); return true; }
   // "The ivy you swapped out" is the ivy.
   const core = coreOf(m).replace(/ (?:that |which )?you(?:'ve)? (?:just )?(?:swapped|switched|replaced|removed|dropped|deleted|took)(?: (?:out|off|away))?$/, ""), hasList = ctx.list.length > 0;
   const redo = /^redo(?: (?:it|that|the (?:swap|swaps|change|changes)))?$/.test(core) && /^I undid the last change/.test(turns.at(-1)?.text ?? "");
+  // After an undo and then something that changed nothing, "put it back" doesn't bring back what they undid. A plain "undo" still does.
+  if (was?.undid && /\bback\b/.test(core) && !/^I undid the last change/.test(turns.at(-1)?.text ?? "")) was = undefined;
   // "Oops", or "keep it" about the plant I just took out, right after my change.
   const did = turns.at(-1)?.text ?? "", changed = !!was && /\bI (?:took out|put in|put .{1,200} back on your list|added .{1,200} to your list|started your list over)\b|\byour list (?:is )?empty\b/i.test(did) || (!!was && !/\bwrote a draft\b/.test(did) && /^(?:please |and |also |ok |can you )*add\b/i.test(turns.filter((t) => t.role === "you").at(-1)?.text ?? ""));
   if (redo || isUndo(core) || (changed && (isOops(m) || (/\bI took out\b|\byour list (?:is )?empty\b/i.test(did) && !/\bwrote a draft\b/.test(did) && /^(?:keep|leave) (?:it|that|this|them|those|both)(?: both| all)?$/.test(core))))) { undo(ctx, was); return true; }

@@ -17,6 +17,7 @@ import { isForeign, isSpanish, namedState, plantsIn, statesIn, typos, whereTo } 
 import { baseOf, cap, chipOf, cousinsOf, gapsFor, kindsOf, habitOf, nativesIn, noteOf, oneKindOnly, plantsListedIn, isFlagged, nameCheck, picksFor, kindsListed, kindsNamed, rowOf, statesFor, swapPicks, verdictOf, verdictsOf, type NativeKind, type StateGroup } from "./facts";
 import { NO_PLAN, notPlanting, othersPlants, OUT_VERB, takeKeeps, VERB, WHY_OUT, wipesAll, ABOUT_ALL, type Plan } from "./plan";
 import { looseplants, misread } from "./rules";
+import { elsewhere } from "./everyday";
 import { SHOP_TALK } from "./shop-talk";
 import { REMOVAL_LINE, siteInfo, TOPICS, type Topic } from "./info";
 import { canBeInNote, NOTE_KINDS, shortReport, writeNote, writeSighting, type NoteKind } from "./notes";
@@ -650,6 +651,8 @@ const GOOD_ONES = /\b(?:only|just)\b[^.!?]*\b(?:good|safe|ok|okay|fine|allowed|l
 /** Real changes, for a question that also says "list". */
 const DOES = new RegExp(`\\b(?:${VERB}|${OUT_VERB}|swap\\w*|replac\\w*|fix\\w*|clean\\w*|add\\w*|put\\w*|undo|clear|empty|start|make|build|change|switch\\w*|take|get rid|instead|without|except|trade|use|include|drop\\w*|remov\\w*|delet\\w*|redo|lose|ditch)\\b`, "i");
 const asksOfList = (m: string): boolean => ASKS.test(m) && /\b(?:list|on it)\b/i.test(m) && !m.includes("\n") && !isForeign(m) && !DOES.test(m) && plantsIn(m, nameCheck()).length < 2;
+/** "How much sun does the ivy need" and "what do you think of these" change nothing. */
+const CARE = /^\W*(?:(?:so|and|ok|okay|hey|hi|but|also) )*(?:how (?:much|often|tall|big|wide|deep|far|long|fast|many)|what do (?:you|u) think|how do (?:these|they|those|you like)|when (?:do|does|should|will)|where (?:do|does|should))\b/i;
 /** Spanish, French, German, Portuguese and Italian words for add, take out, swap and empty. */
 const FOREIGN_EDIT = /(?:^|[^\p{L}])(?:añad|anad|agreg|agrég|pon(?:er|me|le|lo|la|ga)?(?![\p{L}])|quit|quít|elimin|elimín|borr|bórr|cambi|cámbi|saca|sáca|sustitu|reemplaz|ajout|enl[eè]v|supprim|retir|remplac|hinzu|entfern|ersetz|streich|adicion|acrescent|remov|troc|aggiung|togli|rimuov|sostitu|vac[ií]|vide|leer|lösch|limpi)/iu;
 const FOREIGN_WIPE = /(?:^|[^\p{L}])(?:vac[ií]|vide|leere|limpi|empieza|recommenc|svuota|esvazi)|(?:borr|bórr|elimin|quit|supprim|enl[eè]v|lösch|entfern|remov|apag|cancell)[^.!?]*(?:tod|tout|alles|tudo|tutto|list)/iu;
@@ -658,6 +661,8 @@ function askedEdits(ctx: Ctx, input: Edits): Edits | null {
   const m = straight(ctx.last || lastLine(ctx)), edits = input.add.length + input.remove.length + input.swap.length > 0 || input.replace_listed || input.clear;
   if (isForeign(m)) {
     if (/[?¿]/.test(m) && !FOREIGN_EDIT.test(m)) return edits ? null : input;
+    // "Mi lista es muy bonita, gracias" takes nothing off. A language I have no words for is left to the AI.
+    if (/^[\p{Script=Latin}\P{L}]*$/u.test(m) && !FOREIGN_EDIT.test(m) && !FOREIGN_WIPE.test(m)) return input.add.length ? { ...input, remove: [], swap: [], replace_listed: false, clear: false } : edits ? null : input;
     return input.clear && !FOREIGN_WIPE.test(m) ? { ...input, clear: false } : input;
   }
   if (ctx.plan.list.length) return input;
@@ -667,7 +672,7 @@ function askedEdits(ctx: Ctx, input: Edits): Edits | null {
   // "Why did you remove the last one?" takes nothing out.
   if (edits && !plants.length && WHY_OUT.test(m) && !wipesAll(m) && !BUT.test(m) && !/\b(?:add|swap|replace|fix|clean)\b/i.test(m)) return null;
   const answered = /\?\W*$/.test(ctx.heard) && (plants.length > 0 || /^\W*(?:yes|yeah|yep|sure|ok|okay|please|both|all|the)\b/i.test(m));
-  const changes = !onlyAsks(m) && !asksOfList(m) && (CHANGES.test(m.replace(SHOP_TAIL, " ")) || plants.length > 1 || answered);
+  const changes = !onlyAsks(m) && !asksOfList(m) && !(CARE.test(m) && !DOES.test(m)) && (CHANGES.test(m.replace(SHOP_TAIL, " ")) || plants.length > 1 || answered);
   if (!changes) {
     if (!ctx.list.length || (edits && !statesIn(m, nameCheck()).length)) return null;
     return { ...input, add: [], remove: [], swap: [], replace_listed: false, clear: false };
@@ -709,6 +714,8 @@ export function strangers(ctx: Ctx): string[] {
   return said.split(/,|&|\+|\band\b/i).map((p) => p.trim().replace(/^(?:(?:some|a|an|the|my|also|few|\d+)\s+)+/i, "").replace(/\s+(?:please|too|also|thanks)$/i, ""))
     .filter((p) => p.length > 2 && p.split(/\s+/).length <= 3 && !NO_NAME.test(p) && !statesIn(p).length && !looseplants(p, nameCheck()).length);
 }
+/** The last time they named a state, it was only a question about it. */
+const askedAbout = (ctx: Ctx): boolean => { const t = ctx.said.split("\n").slice(0, -1).findLast((l) => statesIn(l, nameCheck()).length > 0); return !!t && (onlyAsks(t) || /\?\W*$/.test(t)) && !/\b(?:i|we)(?:'m| am|'re| are|'ve| have)? (?:just |now )?(?:in|live|living|moved|moving|from)\b/i.test(straight(t)); };
 function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: string[]; swap: { from: string; to: string }[]; replace_listed: boolean; clear: boolean }): ToolResult {
   if (ctx.ai) {
     const mine = askedEdits(ctx, input);
@@ -722,6 +729,10 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
     const theirs = looseplants(ctx.last || lastLine(ctx), nameCheck());
     if (theirs.length) return checkPlants(ctx, { names: theirs, state: input.state });
   }
+  // "My sister in Ohio likes these too" asks about Ohio. The list stays here.
+  if (ctx.list.length && !ctx.plan.list.length && !input.add.length && !input.remove.length && !input.swap.length && !input.replace_listed && !input.clear && elsewhere(line)) return checkPlants(ctx, { names: ctx.list.map((i) => i.was ?? i.name), state: input.state });
+  // "Is kudzu listed in Texas?" and then "add rosemary": the list is still for the state it was for.
+  if (ctx.list.length && ctx.listState && ctx.state !== ctx.listState && !statesIn(line, nameCheck()).length && !OTHER_STATE.test(line) && askedAbout(ctx)) { ctx.state = ctx.listState; input = { ...input, state: ctx.listState }; }
   if (input.add.length || ctx.unread) input = { ...input, add: [...input.add, ...strangers(ctx).filter((s) => !input.add.some((n) => stems(n) === stems(s)))] };
   const state = pickState(ctx, input.state);
   if (!state) return askState(ctx);
@@ -1201,8 +1212,18 @@ const PEOPLE = /\b(?:neighbou?rs?|moms?|mum|mother|dad|father|parents?|aunt|uncl
 const STYLE = /\b(?:please|can|could|will|would|you|make|it|the|this|that|that's|note|letter|message|a|an|bit|lot|little|even|much|more|less|way|still|again|now|ok|okay|and|but|just|be|sound|sounds|write|rewrite|keep|my|own|offer|line|in|too|very|shorter|shorten|short|long|longer|nicer|nice|kinder|kind|friendlier|friendly|politer|polite|politely|softer|soft|warmer|warm|simpler|simple|one|two|three|couple|few|of|or|to|sentences?|lines?|tops|max|only|at|most|than|direct|serious|softly|blunt|harsh|mean|rude|tougher|stronger|thanks|thank|hey|hi|for|me|is|its|it's|pls|plz|plse|u|r|ur|n|great|perfect|awesome|good|cool|love|loved|nah|yes|yeah|facts|really|super|kindly|formal|formally|casual|casually|professional|gentle|gentler|gently|tone|bit|he's|she's|they're|he|she|they|are|old|older|elderly|quite|friend|friends|neighbor|neighbour|try|give|get|version|again|also|wordy|wordier|concise|brief|briefer|simply|fewer|words?|half|size|as|so|\d+)\b/gi;
 const onlyStyle = (t: string): boolean => !/[a-z0-9]/i.test(t.replace(/\bsign (?:it|(?:the|this|my) (?:note|letter)) *(?:(?:from|as|with|by) )?(?:\w+(?: and \w+)?)?|\b(?:fix|check|correct) (?:the |my |any |your )?(?:spelling|grammar|typos?|punctuation)(?: mistakes?)?\b/gi, " ").replace(STYLE, " "));
 const AFTER_IT = /^[\s.!?)"'”]*$|^[.!?)"'”]*\s+(?:(?:please|and|also|then|ok|okay|thanks|thank you|ty)\W+)*(?:$|make|keep it|sign|write|shorten|thanks|thank you|is|are|what|which|how|can you|could you|check|swap|don't (?:make|mention|say|sign)|do not (?:make|mention|say|sign))\b/i;
+/** The next sentence is about how the letter sounds, or about a plant. "Make it half" and "what I mean is my dad can" change the offer. */
+const leavesIt = (s: string): boolean => {
+  if (!/[a-z0-9]/i.test(s)) return true;
+  if (/\b(?:make|change|do|put) (?:it|that|them|this) (?:to |just |only )?(?:half|double|twice|free|all|both)\b/i.test(s)) return false;
+  if (/\b(?:make|change|do|put) (?:it|that|them|this) (?:\w+ )?(?:one|two|three|four|five|couple|few|all|most|more|less)\b(?! (?:short |more |less |quick )?(?:sentences?|lines?|paragraphs?|formal|polite|friendly|direct|serious|casual))/i.test(s)) return false;
+  if (onlyStyle(s)) return !/\b(?:take|remove|leave|cut|drop) (?:it|that|this)\b|\bnot that\b/i.test(s);
+  return plantsIn(s, nameCheck()).length > 0 && !/\b(?:i|we|i'?m|mean|meant|change|instead|rather|half|part|only|both|actually|wait)\b/i.test(s);
+};
 const TAKEN_BACK = /\b(?:take|taking|remove|leave|cut|drop|cancel|forget|delete|scratch|skip|without|no|not|never|cannot|cant|wont|hurts?)\b|n't\b/i;
 const COPIED = /\b(?:copied|pasted?|copy of|quoted?|blog|flyer|flier|article|website|web page|facebook|nextdoor|craigslist|it reads|this is what|post|posted|posting|listing|(?:sign|label|tag|ad|email|text|letter|page) (?:says?|said|reads?)|(?:email|text|message|letter) (?:to me|from)|sent me|on (?:the|their) (?:shop|store|nursery)(?:'s)? (?:site|page))\b/i;
+/** "My neighbor texted me: tell him I can pay" is the neighbor's own offer, or one they were told to make. */
+const SPOKEN_BY = /\b(?:said|says|wrote|writes|texted|texts|emailed|emails|messaged|messages|replied|replies|told|tells|asked|asks|answered|left|sent|sends|posted|goes|was like|is like)\b[^.!?\n]*[:\u201c"]|\b(?:said|says|wrote|writes|texted|emailed|messaged|replied|told|asked|answered|wants)(?: (?:me|us|back))?[,\s]*(?:to |please |just |and |that )*$|\b(?:got|received|found|have) (?:this|that|a|an|the|these)\b[^.!?\n]*\b(?:from|in the mail|on my door)\b|\b(?:this|that) (?:is|was|came) (?:what|from)\b|\b(?:sent|wrote|left|gave|forwarded|handed) (?:me|us) (?:this|that|a|an|the)\b|(?:^|[\n.!?] *)(?:(?:my|the|our) )?(?:neighbou?r|mom|mum|dad|aunt|uncle|grandma|grandpa|cousin|brother|sister|son|daughter|friend|wife|husband|landlord|landlady|tenant|teacher|boss|shop|store|nursery|hoa|manager|owner)(?: \w+)? *: *$/i;
 /** They want the reader asked something I can't turn into a line. */
 const ASK_THEM = /\bask(?:ing)? (?:them|him|her|my (?:next door )?neighbou?r) (?:if|whether|when|why|what|how|who|where)\b/i;
 /** The line they asked me to put in the note, the whole of it. "" when they asked but only part of it could go in, and null when they never asked. */
@@ -1223,7 +1244,7 @@ export function lineToAdd(ctx: Ctx, kind: NoteKind, used: Verdict[]): string | n
     if (hits.length > 1) return "";
     // Words copied from a page, a post or a sign: "say I can haul it away" is somebody else's offer.
     const lead0 = said.slice(0, hits[0].index);
-    if (COPIED.test(lead0) || (lead0.match(/["\u201c\u201d]/g) ?? []).length % 2 === 1) return "";
+    if (COPIED.test(lead0) || SPOKEN_BY.test(lead0) || (lead0.match(/["\u201c\u201d]/g) ?? []).length % 2 === 1) return "";
     const from = hits[0].index + hits[0][0].length, rest = said.slice(from), typed = /^[^.!?\n]*/.exec(rest)![0].trim().replace(/[, ]*\b(?:please|thanks|thank you)$/i, "");
     // The note is about one plant, so its name in their line is "it".
     const inLine = plantsIn(typed, nameCheck()), [one] = inLine, at = one ? typed.toLowerCase().indexOf(one.toLowerCase()) : -1;
@@ -1231,8 +1252,11 @@ export function lineToAdd(ctx: Ctx, kind: NoteKind, used: Verdict[]): string | n
     const isUsed = (n: string) => { const v = verdictsOf([n], state)[0]; return used.some((u) => (v?.usda_symbol ? v.usda_symbol === u.usda_symbol : normalizeKey(n) === normalizeKey(u.input_text) || (v?.candidates ?? []).some((c) => c.symbol === u.usda_symbol))); };
     if (!inLine.every(isUsed)) return "";
     // The next words can change what the line means ("I can help. Next year."), so it only goes in when they end there or turn to me.
-    if (!AFTER_IT.test(rest.slice(/^[^.!?\n]*/.exec(rest)![0].length))) return "";
+    const after = rest.slice(/^[^.!?\n]*/.exec(rest)![0].length);
+    if (!AFTER_IT.test(after) || !after.split(/[.!?\n]+/).every(leavesIt)) return "";
     const line = used.length === 1 && inLine.length === 1 && at >= 0 ? `${typed.slice(0, at).replace(/\b(?:the|her|his|their|that|this) $/i, "")}it${typed.slice(at + one.length)}`.replace(/\b(take|taking|pull|pulling|dig|digging|cut|cutting|rip|ripping|chop|chopping|haul|hauling|tear|clear|clean|bag) (out|up|down|away|off) it\b/gi, "$1 it $2") : typed;
+    // "I'd love ivy pots" isn't "I'd love it".
+    if (/\b(?:love|like|want|enjoy|need|buy|get|have|prefer|bring|give|share) it\b/i.test(line) && !/\b(?:love|like|want|enjoy|need|buy|get|have|prefer|bring|give|share) it\b/i.test(typed)) return "";
     // What they say right after can change what they meant.
     if (!line || STRINGS.test(line) || FOR_ME.test(line) || /^\W*(?:only|unless|if|but|except|not|just|jk|lol|haha|kidding|never ?mind|actually|and|or|for|as long|in (?:exchange|return))\b/i.test(rest.slice(/^[^.!?\n]*/.exec(rest)![0].length))) return "";
     const lead = hits[0][0].toLowerCase(), mine = /^offer/.test(lead) ? `I can ${line}` : /^ask/.test(lead) ? `${/ (?:can|will) *$/.test(lead) ? "Can" : "Could"} you ${line}?` : line;
@@ -1325,7 +1349,7 @@ const OFFERS = /^(?:(?:i|we)(?:'d|'ll| can| could| will| would| have| am| are)|i
 const ASKS_THEM = /^(?:(?:can|could|would|will) you|please) /i;
 const GROWS_THERE = /^(?:it'?s|it is) (?:\w+ly )?(?:climb|grow|spread|creep|com|tak|crawl|reach|cover|chok|push|hang|get|sprout|pok)\w*ing\b/i;
 /** Rules, offices, money and threats. A letter the visitor sends must not sound like any of these came from the lists. */
-const THREAT = /\b(?:shoot\w*|shot|guns?|knife|knives|axe|fight\w*|beat|hit|stab\w*|punch\w*|slap\w*|destroy\w*|break|smash\w*|wreck\w*|ruin\w*|trash\w*|steal\w*|come after|coming for|watch(?:ing)? you|regret|make you|(?:cut|chop|pull|dig|rip|tear|take|knock|mow) you|get you (?!a\b|an\b|some\b|started\b)|expose|shame|post (?:about|your)|poison\w*|fire)\b/i;
+const THREAT = /\b(?:shoot\w*|shot|guns?|knife|knives|axe|fight\w*|beat|hit|stab\w*|punch\w*|slap\w*|destroy\w*|break|smash\w*|wreck\w*|ruin\w*|trash\w*|steal\w*|come after|coming for|watch(?:ing)? you|regret|make you|(?:cut|chop|pull|dig|rip|tear|take|knock|mow) you|get you (?!a\b|an\b|some\b|started\b)|expose|shame|post (?:about|your)|poison\w*|fire|pay you back|get (?:even|back at)|(?:move|go|get|stay|keep) (?:away|out|lost|off)(?! of (?:the|its|my) (?:pots?|way))|leave (?:us|me|town)|move (?:somewhere|out))\b/i;
 const NOT_IN_A_NOTE = /\b(?:un-?law\w*|outlaw\w*|rules?|violat\w*|citations?|cite[sd]?|penalt\w*|ordinance\w*|regulat\w*|codes?|permit\w*|licen[sc]\w*|cit(?:y|ies)|count(?:y|ies)|state|federal|government|officials?|officers?|inspect\w*|agenc\w*|agents?|authorit\w*|departments?|hoa|mayor|council|judge|legislat\w*|statutes?|enforce\w*|notices?|warn\w*|tow\w*|owe[sd]?|dollars?|bucks?|cash|grand|thousands?|hundreds?|millions?|charge[sd]?|charging|ticket\w*|liab\w*|damages|evict\w*|deadline|comply|compl(?:ies|iance)|confiscat\w*|seiz\w*|register\w*|certif\w*|approv\w*|forbid\w*|forbidden|contraband|offen[cs]e\w*|kill\w*|hurt\w*|harm\w*|or else|ley|ilegal\w*|prohibid\w*|multa\w*|polic[ií]a)\b/i;
 /** The message holds something copied from elsewhere, so its lines aren't theirs unless they ask me to add them. */
 const PASTED = /\b(?:copied|pasted?|copy of|quoted?|blog|flyer|flier|article|website|facebook|nextdoor|it reads|this is what)\b/i;
@@ -1381,6 +1405,7 @@ function reportTool(ctx: Ctx, input: { plant: string; state: string; seen: strin
   const other = which && "loose" in which && normalizeKey(ctx.said).split(" ").some((w) => slip(w, normalizeKey(which.typed))) ? null : otherPlant(ctx, [v]);
   if (other) return other;
   if (which && "loose" in which) return askWhich(ctx, which, (p) => `Report ${p} in ${stateName(state)}`);
+  if (ctx.ai && !inTalk(ctx, v)) return notNamed(ctx, [v]);
   if (which?.guessed) ctx.says.push(wentWith(input.plant, v));
   remember(ctx, [v]);
   // Which letter to write is the person's call. The AI's own guess isn't enough.
@@ -1430,6 +1455,17 @@ function otherPlant(ctx: Ctx, vs: Verdict[]): ToolResult | null {
   return { ok: false, data: { error: `They named ${listed(now.map(plantOf))}. Write about that plant.` } };
 }
 
+/** They named this plant, or it's on their page, their list, or in something I said. A letter about any other one would be the AI's idea. */
+const inTalk = (ctx: Ctx, v: Verdict): boolean => {
+  const texts = [ctx.said, ctx.page, ctx.heard].join("\n"), all = verdictsOf([...looseplants(ctx.last || lastLine(ctx), nameCheck()), ...texts.split("\n").flatMap((l) => plantsIn(l, nameCheck())), ...ctx.earlier, ...ctx.list.flatMap((i) => [i.name, i.was ?? i.name])], v.state);
+  return namedIt(ctx, v) || namesIt(ctx, v) || typedIn(texts, v.input_text) || all.some((o) => (v.usda_symbol ? o.usda_symbol === v.usda_symbol || (o.candidates ?? []).some((c) => c.symbol === v.usda_symbol) : normalizeKey(o.input_text) === normalizeKey(v.input_text)));
+};
+function notNamed(ctx: Ctx, vs: Verdict[]): ToolResult {
+  // Another language: only the AI read the name, so they pick it themselves.
+  if (isForeign(lastLine(ctx)) || misread(lastLine(ctx))) return reply(ctx, [`I'm not sure which plant you mean. If it's ${listed(vs.map(plantOf))}, type that name and ask me again.`], { draft: false });
+  return info(ctx, "which_plant");
+}
+
 const LETTER = /\b(?:write|note|letter|message|tell|text|email|draft)\b/i;
 /** Who the letters before this message went to. */
 export const readerBefore = (said: string): ReturnType<typeof readerNamed> => readerNamed(said.split("\n").slice(0, -1).findLast((t) => LETTER.test(t) && readerNamed(t)) ?? "");
@@ -1471,6 +1507,7 @@ function noteTool(ctx: Ctx, input: { kind: NoteKind; plants: string[]; state: st
   const other = otherPlant(ctx, vs);
   if (other) return other;
   const loose = read.flatMap((r) => (r && "loose" in r ? [r] : []));
+  if (ctx.ai && !loose.length && vs.some((v) => !inTalk(ctx, v))) return notNamed(ctx, vs);
   const canName = (v: Verdict) => canBeInNote(v) && !loose.some((l) => l.loose === v);
   // "My neighbor" gets the neighbor's note, and a shop gets the shop's.
   const to = readerOf(ctx);
@@ -1594,23 +1631,49 @@ function namesFrom(ctx: Ctx, all: string[]): string[] {
   const fits = [...new Set(guessed)].sort((a, b) => normalizeKey(a).localeCompare(normalizeKey(b))).filter((n) => ctx.guesses.has(normalizeKey(n)) || (ctx.guesses.size < most && !!ctx.guesses.add(normalizeKey(n))));
   return [...typed.map((t) => t.name), ...fits];
 }
+/** The plants this message is about, in the person's own words. "What about Oregon?" is about the ones from just before. */
+function theyAsked(ctx: Ctx): string[] {
+  const now = lastLine(ctx).replace(/\b(?:too|also|as well)\b/gi, " "), named = plantsIn(now, nameCheck());
+  if (named.length || misread(now) || /\b(?:list|these|those|all|any|anything|plants?|natives?|instead)\b/i.test(now)) return named;
+  if (!(statesIn(now, nameCheck()).length || /\b(?:it|this|that|one|they|them)\b/i.test(now))) return named;
+  return ctx.said.split("\n").slice(0, -1).map((t) => plantsIn(t, nameCheck())).findLast((p) => p.length > 0) ?? [];
+}
+/** The names the AI picked, put right by what the person typed: "barberry" is Japanese barberry when that's what they wrote, and a plant they named isn't left out for one they didn't. */
+function theirNames(ctx: Ctx, names: string[], one: boolean): string[] {
+  if (!ctx.ai || !names.length || isForeign(lastLine(ctx))) return names;
+  const asked = theyAsked(ctx);
+  if (!asked.length || asked.length > 6) return names;
+  const at = ctx.state || ANY_STATE, look = (n: string) => verdictsOf([n], at)[0], key = (n: string) => ` ${stems(n)} `, aside = setAside(ctx);
+  const alike = (a: string, n: string) => { const x = look(a), y = look(n); return key(a) === key(n) || (!!x?.usda_symbol && x.usda_symbol === y?.usda_symbol) || (!x?.usda_symbol && !!y && isFlagged(y) && (key(n).includes(key(a)) || (x?.candidates ?? []).some((c) => c.symbol === y.usda_symbol))); };
+  const full = names.map((n) => {
+    if (asked.some((a) => alike(a, n))) return n;
+    // A shorter name than the one they typed, or a cousin they never said.
+    return asked.find((a) => key(a).includes(key(n)) || (key(n).includes(key(a)) && !normalizeKey(ctx.said).includes(normalizeKey(n)))) ?? n;
+  });
+  const left = asked.filter((a) => !full.some((n) => alike(a, n)) && (one || !(look(a) && aside(look(a)!))));
+  // One plant asked about, and a tool that takes one: that's the one, unless the AI's is somewhere in the talk too.
+  if (one) return asked.length === 1 && left.length === 1 && !tooLoose(asked[0]) && !typedIn(ctx.said, full[0]) ? left : full;
+  // Some of theirs are in it: the answer adds any other listed one by itself.
+  return full.some((n) => typedIn(lastLine(ctx), n) || asked.some((a) => alike(a, n))) ? [...new Set(full)] : [...new Set([...left, ...full])];
+}
 /** Runs one tool. The input came from the AI, so every field is read as if a stranger typed it. */
 export function runTool(ctx: Ctx, name: string, raw: unknown): ToolResult {
   const i = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
   const plant = (x: unknown) => namesFrom(ctx, [str(x)])[0] ?? "";
   const plants = (x: unknown) => namesFrom(ctx, texts(x));
+  const single = (x: unknown) => theirNames(ctx, [plant(x)].filter(Boolean), true)[0] ?? "";
   switch (name) {
-    case "check_plants": return checkPlants(ctx, { names: plants(i.names), state: str(i.state) });
+    case "check_plants": return checkPlants(ctx, { names: theirNames(ctx, plants(i.names), false), state: str(i.state) });
     case "update_list": return updateList(ctx, {
       state: str(i.state), add: plants(i.add), remove: plants(i.remove), replace_listed: i.replace_listed === true, clear: i.clear === true,
       swap: Array.isArray(i.swap) ? i.swap.slice(0, LIMITS.listLines).map((s) => ({ from: plant(s?.from), to: plant(s?.to) })).filter((s) => s.from) : [],
     });
     case "state_list": return stateList(ctx, { state: str(i.state), kind: str(i.kind), count: typeof i.count === "number" ? i.count : 5 });
-    case "swaps": return swapsTool(ctx, { plant: plant(i.plant), state: str(i.state) });
-    case "states_for": return statesTool(ctx, { plant: plant(i.plant) });
-    case "write_report": return reportTool(ctx, { plant: plant(i.plant), state: str(i.state), seen: str(i.seen), short: i.short === true });
+    case "swaps": return swapsTool(ctx, { plant: single(i.plant), state: str(i.state) });
+    case "states_for": return statesTool(ctx, { plant: single(i.plant) });
+    case "write_report": return reportTool(ctx, { plant: single(i.plant), state: str(i.state), seen: str(i.seen), short: i.short === true });
     case "native_plants": return nativesTool(ctx, { state: str(i.state), kind: str(i.kind), not: plants(i.not) });
-    case "write_note": return noteTool(ctx, { kind: NOTE_KINDS.find((k) => k === i.kind) ?? "nursery", plants: plants(i.plants), state: str(i.state), short: i.short === true, friendly: i.friendly === true });
+    case "write_note": return noteTool(ctx, { kind: NOTE_KINDS.find((k) => k === i.kind) ?? "nursery", plants: plants(i.plants).length === 1 ? [single(texts(i.plants)[0])] : plants(i.plants), state: str(i.state), short: i.short === true, friendly: i.friendly === true });
     case "site_info": {
       const topic = TOPICS.find((t) => t === i.topic) ?? "off_topic";
       if ((topic === "plant_care" || topic === "identify") && !ctx.nudged && WANTS_SWAP.test(lastLine(ctx)) && !/\b(?:this|it) (?:or|from)\b/i.test(lastLine(ctx))) {
