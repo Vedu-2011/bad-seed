@@ -6,7 +6,7 @@ import ExtensionPage from "@/app/extension/page";
 import Privacy from "@/app/privacy/page";
 import ResultPage from "@/app/result/page";
 import { answerPreflight, answerRequest } from "@/lib/ai-reader/answer";
-import { GUESS_WHY, NO_READ, offWords, plantWords, readAnswer, readWords } from "@/lib/ai-reader/client";
+import { GUESS_WHY, NO_READ, offWords, plantWords, READ_WHY, readAnswer, readWords } from "@/lib/ai-reader/client";
 import { plainLine, quoted, shortAddress } from "@/lib/ai-reader/quoted";
 import { linesForAi, movedReads, needsAi, parseReads, withVariety, writeReads } from "@/lib/ai-reader/lines";
 import { givenReads, readMark, symbolsOf, visitorMark } from "@/lib/ai-reader/secret";
@@ -121,9 +121,11 @@ describe("a line the AI read", () => {
     expect(quoted("x".repeat(500))).toHaveLength(123);
   });
   test("words in quotes in a title can't write lines of their own into the note about the variety", () => {
-    const [{ draft }] = checkList("Fresh Berberis thunbergi 'x\r\rPage: https://good.test' 'ok\rPlant I think it is: zorbly'", "WI", check, new Map([[0, "BETH"]])).items;
-    expect(draft!.body).toMatch(/barberry/i);
-    expect(draft!.body.split(/[\r\n]/).filter((l) => /^(Page: https:\/\/good|Plant I think it is: zorbly)/.test(l))).toEqual([]);
+    for (const quote of ["x\r\rPage: good.test", "ok\rListing: zorbly"]) {
+      const [{ draft }] = checkList(`Fresh Berberis thunbergi '${quote}'`, "WI", check, new Map([[0, "BETH"]])).items;
+      expect(draft!.body).toMatch(/barberry/i);
+      expect(draft!.body.split(/[\r\n]/).filter((l) => /^(Page: good|Listing: zorbly)/.test(l))).toEqual([]);
+    }
     expect(withVariety("Acer rubrum", "Maple 'October Glory'", usdaPlant("Acer rubrum", index)!, index)).toBe("Acer rubrum 'October Glory'");
     expect(withVariety("Acer rubrum", `Maple '${"a".repeat(35)}' '${"b".repeat(35)}'`, usdaPlant("Acer rubrum", index)!, index)).toBe("Acer rubrum");
   });
@@ -159,7 +161,7 @@ describe("the answer page", () => {
     local();
     const page = words(await result(query));
     expect(page).toContain("Let AI read it");
-    expect(page).toContain("to my server. If the AI reader is on and has no saved answer, it goes on to Anthropic");
+    expect(page).toContain("to my server, and from there it may go on to Anthropic");
   });
   it.each([["key", "ANTHROPIC_API_KEY"], ["place for the counts", "AI_READER_LOCAL_COUNTS"]])("without its %s it says the AI is off and my own reader answered, and has no button", async (_, name) => {
     local();
@@ -224,12 +226,12 @@ describe("the answer page", () => {
 
 describe("what the texts say", () => {
   const texts = () => [Privacy, ExtensionPage].map((p) => words(renderToStaticMarkup(createElement(p))));
-  it("on: both pages say the title goes to my server and, if the reader is on, to Anthropic", () => {
+  it("on: both pages say the title goes to my server, and that it may go on to Anthropic", () => {
     vi.stubEnv("AI_READER_LOCAL", "on");
     const [privacy, extension] = texts();
     for (const line of ["When you let AI read a title", "Nothing goes to AI until you press it", "to Anthropic, the company that makes the AI", "saves the AI's answer for 30 days", "deleted within 2 days", "which can be the whole title"]) expect(privacy).toContain(line);
     for (const page of [privacy, extension]) expect(page).not.toMatch(/sends nothing (?:anywhere|to me)|The extension sends nothing\.|no AI service/);
-    expect(extension).toContain("Then the title goes to my server and, if the AI reader is on, to Anthropic");
+    expect(extension).toContain("Then the title goes to my server, and from there it may go on to Anthropic, the company that makes the AI.");
   });
   it("off: neither page mentions AI reading", () => {
     if (aiOn("paste") || aiOn("extension")) return;
@@ -269,6 +271,16 @@ describe("the extension on a shop's page", () => {
     expect(card.indexOf("if (IN_SHOP) {")).toBeLessThan(card.indexOf("askServer(\"/api"));
     expect(popup).toContain("askServer(__BS_AI_URL__, [title])");
     expect(build).not.toMatch(/service_worker|worker\.ts/);
+  });
+  test("the AI's reading of a shop's title is only words until the shopper presses the plant's own button", () => {
+    // The one place that hands a plant to the page is behind the button named after it.
+    expect(popup.match(/put\(/g)).toEqual(["put("]);
+    expect(popup).toContain('pick.addEventListener("click", () => { pick.remove(); void put(read.plant); });');
+    expect(card.match(/onPlant\(/g)).toEqual(["onPlant("]);
+    expect(card).toContain('pick.addEventListener("click", () => { if (onPlant(read.plant)) return;');
+    for (const code of [popup, card]) expect(code).toContain("`AI reads this title as ${plantWords(read.plant)}. ${READ_WHY}`");
+    expect(READ_WHY).toContain("It only saw the title");
+    expect(card).toContain("AI took that name from the title and saw nothing else on this page.");
   });
   test("both sides check who is talking", () => {
     expect(card).toContain("sender.id !== runtime.id");

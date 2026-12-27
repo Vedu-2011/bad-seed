@@ -1,5 +1,5 @@
 import { pickerStates } from "../../lib/states";
-import { askServer, GUESS_WHY, NO_READ, offWords, plantWords } from "../../lib/ai-reader/client";
+import { askServer, GUESS_WHY, NO_READ, offWords, plantWords, READ_WHY } from "../../lib/ai-reader/client";
 import { tidyTitle } from "../../lib/ai-reader/ask";
 import type { ReadPlant } from "../../lib/ai-reader/read";
 import { AI_BUTTON, AI_NOTICE, isUnread, NOT_THAT_PLANT, SHOW_PLANT } from "./ai-message";
@@ -39,7 +39,6 @@ function offerAi(shopTitle: string): void {
   const put = async (plant: ReadPlant): Promise<void> => {
     const shown: unknown = await chromeApi.tabs.sendMessage(tab, { type: SHOW_PLANT, title, plant }, { frameId: 0 }).catch(() => false);
     if (mine !== turn) return;
-    if (shown === true) button.remove(); // the card has its answer, so there is nothing left to press
     status.textContent = shown === true ? "Done. The card on the page has the answer." : shown === NOT_THAT_PLANT ? NO_READ : "The card was closed or the page changed. Press “Check this page” again.";
   };
   button.addEventListener("click", async () => {
@@ -48,16 +47,16 @@ function offerAi(shopTitle: string): void {
     const answer = await askServer(__BS_AI_URL__, [title]), read = answer?.reads[0];
     if (mine !== turn) return;
     button.disabled = false;
-    if (read?.status === "plant") { await put(read.plant); return; }
-    if (read?.status !== "guess") { status.textContent = answer && !answer.off ? NO_READ : offWords(answer?.off ?? null); return; }
-    // Only a guess: the page's answer stays until the shopper says this is their plant.
-    status.textContent = `AI's guess: ${plantWords(read.plant)}. ${GUESS_WHY}`;
+    if (read?.status !== "plant" && read?.status !== "guess") { status.textContent = answer && !answer.off ? NO_READ : offWords(answer?.off ?? null); return; }
+    // The page's answer stays until the shopper says this is the plant for sale.
+    status.textContent = read.status === "plant" ? `AI reads this title as ${plantWords(read.plant)}. ${READ_WHY}` : `AI's guess: ${plantWords(read.plant)}. ${GUESS_WHY}`;
     const pick = make("button", `Check ${read.plant.name}`) as HTMLButtonElement;
     pick.type = "button";
     pick.addEventListener("click", () => { pick.remove(); void put(read.plant); });
     notice.remove(); // it's about the button that is gone: checking the plant sends nothing
     button.replaceWith(pick);
     status.after(pick);
+    pick.focus();
   });
   aiBox.replaceChildren(notice, make("p", title, "title"), button, status);
   msg.after(aiBox);

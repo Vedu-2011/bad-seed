@@ -2,11 +2,11 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { buildIndex, type NameOnly } from "../lib/match";
 import { AI_MAX_TOKENS } from "../lib/ai-reader/ask";
 import { answerRequest } from "../lib/ai-reader/answer";
-import { worstCost, type Ask, type Reply } from "../lib/ai-reader/call";
+import { CALL_MS, worstCost, type Ask, type Reply } from "../lib/ai-reader/call";
 import { askParams } from "../lib/ai-reader/ask";
 import { CONNECTION_TITLES_A_DAY, countVisitor, dayOf, SITE_MICROS_A_DAY, SITE_TITLES_A_DAY, holdSpend, settleSpend, VISITOR_MICROS_A_DAY, VISITOR_TITLES_A_DAY, type Store } from "../lib/ai-reader/limits";
 import { readMark, visitorMark } from "../lib/ai-reader/secret";
-import { answerKey } from "../lib/ai-reader/read";
+import { answerKey, LATE_MS } from "../lib/ai-reader/read";
 import { memoryStore, redisStore, storeFor } from "../lib/ai-reader/store";
 import { addressOf, networkOf } from "../lib/ai-reader/visitor";
 import { aiOn } from "../lib/ai-reader/surfaces";
@@ -97,16 +97,17 @@ describe("a normal question", () => {
   });
   // The store can take a second to answer, and the day can end in that second. From break-in round 20.
   test("a day that ends while the money is being set aside asks nothing, and the money is given back", async () => {
-    let now = Date.parse("2026-12-25T23:59:50Z"), held = 0, back = 0; const inner = memoryStore(() => now), ask = vi.fn<Ask>(async () => says(maple));
+    let now = Date.parse("2026-12-25T23:59:40Z"), held = 0, back = 0; const inner = memoryStore(() => now), ask = vi.fn<Ask>(async () => says(maple));
     const store: Store = { ...inner, addUpTo: async (key, by, limit, seconds) => { const ok = await inner.addUpTo(key, by, limit, seconds); if (by > 100) { held += by; now = Date.parse("2026-12-26T00:00:01Z"); } return ok; }, giveBack: async (key, by) => { back += by; await inner.giveBack(key, by); } };
     const res = await answerRequest(post({ titles: ["Red maple"] }), { on: true, env: { AI_READER_LOCAL: "on" }, log: () => {}, tools: () => ({ ask, store, index, listed: new Set<string>(), now: () => now, wait: async () => {}, newSalt: () => SALT, secret: SECRET }) });
     expect(((await res.json()) as { reads: { status: string }[] }).reads[0].status).not.toBe("plant");
     expect(ask).not.toHaveBeenCalled();
     expect(held).toBeGreaterThan(0); expect(back).toBe(held);
   });
+  test("the last seconds of a day are longer than the wait for an answer", () => expect(LATE_MS).toBeGreaterThan(CALL_MS));
   test("the last seconds of a day ask nothing", async () => {
     const ask = vi.fn<Ask>(async () => says(maple));
-    await answerRequest(post({ titles: ["Red maple"] }), { on: true, env: { AI_READER_LOCAL: "on" }, log: () => {}, tools: () => ({ ask, store: memoryStore(() => AT), index, listed: new Set<string>(), now: () => Date.parse("2026-12-25T23:59:57Z"), wait: async () => {}, newSalt: () => SALT, secret: SECRET }) });
+    await answerRequest(post({ titles: ["Red maple"] }), { on: true, env: { AI_READER_LOCAL: "on" }, log: () => {}, tools: () => ({ ask, store: memoryStore(() => AT), index, listed: new Set<string>(), now: () => Date.parse("2026-12-25T23:59:51Z"), wait: async () => {}, newSalt: () => SALT, secret: SECRET }) });
     expect(ask).not.toHaveBeenCalled();
   });
   test("a visitor with no share left doesn't hold a title up for the next one", async () => {

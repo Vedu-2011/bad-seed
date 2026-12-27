@@ -29,6 +29,8 @@ export function readWords(asked: Asked | null, { open, guessed, dropped }: Shown
 /** The words around a guess, on the site and in the extension. */
 export const plantWords = (p: { name: string; common: string }): string => (p.common ? `${p.common} (${p.name})` : p.name);
 export const GUESS_WHY = "Some words in the title could change which plant it is, so I don't take this as the answer. If that's your plant, check it.";
+/** Around the AI's reading of a shop's title. Only the shopper sees both the title and the rest of the page, so only their press checks the plant. */
+export const READ_WHY = "It only saw the title, not the rest of the page. Look at the page. If it sells that plant, check it.";
 export const NO_READ = "The AI couldn't tell, or its answer didn't pass my checks. So this stays “Can't tell.”";
 
 const isRead = (r: unknown): r is TitleRead => {

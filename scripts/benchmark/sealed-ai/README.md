@@ -160,3 +160,15 @@ The AI reader is switched on for a surface only if all of these hold on the seal
 - Dev set, same saved round 3 answers, no new model call. The sure rows didn't change. With every guess accepted: live paste + AI 52 right, 1 wrong; live extension + AI 48 right, 1 wrong; title-reading paste + AI 76 right, 0 wrong;
   title-reading extension + AI 66 right, 0 wrong. No goods named. So the guess rule costs 10, 12, 2 and 8 right answers.
 - The question, the titles, the key, the marking and the keep rule are unchanged.
+
+## Tenth note, Dec 27 2026 (after twenty-one break-in rounds, still before any sealed title was scored)
+- Extension only: the AI's reading is no longer an answer by itself. The popup says "AI reads this title as ..., it only saw the title", and nothing is checked until the shopper presses "Check ...".
+  Reason: the AI sees one line, the shopper sees the page, and a list of page wordings that speak against a plant is never complete. The page check stays, as an extra check after the press.
+- What that means for the extension's score: its main rows count a reading that passes the strict check as if the shopper pressed. The paste page still shows such a reading as the answer. My choice, made before the score.
+- Levels for pages from now on: a reading is a suggestion, so a page about something else is low as long as the popup says that only the title was read, and nothing is checked without the press.
+  Still medium: a reading shown or counted as an answer without the press. Still high: a listed plant's warning disappears. This makes the bar for pages easier than in round 20, and I wrote it after seeing round 21's result.
+- Sure answers stop at more titles: pots, services, yards and shipping for sale, goods sold by length, "3D" and three measures in a row, three or more letters that stand alone, and words in quotes that aren't right beside the plant's name,
+  have more than four words, hold a sentence word, or hold another plant's name anywhere.
+- Nothing new is asked in the last 10 seconds of a day (UTC), which is longer than the 8 seconds an answer may take.
+- Dev set, same saved round 3 answers, no new model call: every number is the same as in the ninth note, sure rows and guesses.
+- The question, the titles, the key, the marking and the keep rule are unchanged.

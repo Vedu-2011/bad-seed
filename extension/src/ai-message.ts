@@ -15,5 +15,5 @@ export const isShowPlant = (m: unknown): m is ShowPlant => {
   const x = m as ShowPlant | null;
   return x?.type === SHOW_PLANT && typeof x.title === "string" && typeof x.plant?.symbol === "string" && typeof x.plant.name === "string";
 };
-export const AI_NOTICE = "If you press this, the title below goes to my server and, if the AI reader is on, to Anthropic, the company that makes the AI. Nothing else from the page goes. AI only suggests the name. The law lists decide.";
+export const AI_NOTICE = "If you press this, the title below goes to my server, and from there it may go on to Anthropic, the company that makes the AI. Nothing else from the page goes. AI only suggests the name. The law lists decide.";
 export const AI_BUTTON = "Let AI read the title";

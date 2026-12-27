@@ -265,7 +265,9 @@ function linesAfterTitle(root: PageNode, heading: PageNode | null, index: NameIn
     if (depth < MAX_DEPTH) for (let i = 0; i < n.childNodes.length; i++) if (isCard(n.childNodes[i], head, depth + 1)) return true;
     return false;
   };
-  const aboutOther = (n: PageNode): boolean => OTHER_TAGS.has(tagOf(n)) || OTHER_ROLES.test(attr(n, "role")) || OTHER_CLASS.test(words(n))
+  /** Two common shop themes put the product's own text in an article, or in a box that only a quick-add window hides. */
+  const boxWords = (n: PageNode): string => words(n).replace(/\bquick-add-hidden\b/gi, " "), ownText = (n: PageNode): boolean => tagOf(n) === "ARTICLE" && /\bproduct(?:view)?[-_]{1,2}description\b/i.test(words(n));
+  const aboutOther = (n: PageNode): boolean => (OTHER_TAGS.has(tagOf(n)) && !ownText(n)) || OTHER_ROLES.test(attr(n, "role")) || OTHER_CLASS.test(boxWords(n))
     || OTHER_THING_TYPE.test(attr(n, "itemtype")) || /review/i.test(attr(n, "itemprop"));
   /** A box with a "Details" heading, or a label that stands before its first product, holds more than another product's card. */
   const ownFacts = (box: PageNode): boolean => {

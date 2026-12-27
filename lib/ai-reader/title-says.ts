@@ -93,6 +93,8 @@ const varietyApart = (title: string, keep: boolean, listedBy: ReadonlyMap<string
   title.replace(VARIETY, (all, name: string) => (wordsOf(name).some((w) => listedBy.has(w)) ? all : keep ? ` | ${name} | ` : " "));
 /** A word right before a quote that makes what is quoted a second thing. */
 const JOINED_QUOTE = /(?<![\p{L}\d])(?:x|×|by|for|n|and|with|on|from|of|to|in|near|under|w)[\s/.]*$/iu;
+/** Words of a sentence, and of things that are no plant. A variety's name has none of them. */
+const SAYS = /^(?:no|not|none|it|its|is|isnt|are|this|that|a|an|only|too|also|free|included|plus|photo|photos|picture|pictures|image|pdf|seedling|seedlings|lamp|gift|copy)$/;
 /** Words that say how a plant grows or is sold. They never tell one plant from another, so they may stand anywhere. */
 const NO_NAME = /^(?:tall|wide|high|height|width|zones?|usda|hardiness|sun|full|part|partial|flowering|blooming|deciduous|ornamental|privacy|fast|growing|grower|fruiting|outdoor|indoor|landscape|landscaping|groundcover|mature|established|healthy|starter|nursery|grown|containers?|each|per|for|sale|free|shipping|ships?|shipped|now|your|yard|to|of|in|a|an|deer|resistant|drought|tolerant|low|maintenance|easy|care|and|with|x|by|size|quart|trade|bareroot|bare|root|roots|rooted|well|cutting|cuttings|qty|quantity|set|lot|var|ssp|subsp|sp|spp|cv|climber)$/;
 /** "Tree", "bush" and "vine" say how a plant grows, and "Sweet Pea Bush" is no sweet pea: the word has to fit this plant. Growth forms come from USDA. */
@@ -120,13 +122,23 @@ function turnsAway(part: string[], i: number, its: ReadonlySet<number>): boolean
   }
   if (w === "free") return !/^(?:shipping|ship)$/.test(after);
   if (/^(?:care|maintenance)$/.test(w)) return !/^(?:easy|low)$/.test(before);
+  if (w === "shipping") return !/^(?:free|fast|for|with|and)$/.test(before) && !/^(?:now|in|to|free)$/.test(after);
+  if (w === "landscaping") return !/^(?:for|and|in)$/.test(before);
   if (w === "growing") return !/^(?:fast|low)$/.test(before);
   if (/^(?:set|lot)$/.test(w)) return after !== "of";
-  return /^(?:pots?|containers?|roots?|nursery|growers?|landscap(?:e|ing))$/.test(w) && (its.has(i - 1) || before === "and") && !/^(?:grown|pots?|containers?)$/.test(after);
+  return /^(?:pots?|containers?|roots?|nursery|growers?|landscap(?:e|ing))$/.test(w) && (its.has(i - 1) || before === "and" || (/^(?:trees?|shrubs?|bush(?:es)?|vines?|plants?)$/.test(before) && its.has(i - 2))) && !/^(?:grown|pots?|containers?)$/.test(after);
 }
 /** A part that ends in a joining word points at the plant instead of naming it ("containers for:", "resistant to:"), and pots with no size of their own are what is for sale. */
 const POINTS_AT = /(?<!\p{L})(?:for|to|of|with|by|from|on|under|near)\s*(?:[^\p{L}\p{N}\s$#-]|\s-+\s|$)/u, SET_OF_POTS = /(?<!\p{L})(?:sets?|lots?|packs?) of \d*\s*(?:\p{L}+ ){0,2}(?:pots?|containers?|planters?)(?!\p{L})/u;
-const sellsAround = (line: string): boolean => POINTS_AT.test(line) || SET_OF_POTS.test(line)
+/** Sold by length, like a cloth, or pots and services with their own "for sale". */
+const BY_LENGTH = /(?<!\p{L})(?:by|per) (?:the |a )?(?:yards?|foot|feet|meters?|metres?|inch|roll)(?!\p{L})/u;
+/** "Your container for sale", "Yard for sale". A plant in a container, or in a 3 gallon container, may be for sale. */
+const SELLS_POTS = /(?<!\p{L})(?<!(?:in|in a|gal|gallon|qt|quart|inch) )(?:pots|containers?|planters?|nursery|nurseries|landscap(?:e|ing)|shipping|yards?|gardens?|root|cuttings? by \p{L}+) for (?:sale|rent|hire)(?!\p{L})/u;
+/** "3D", and three measures in a row, are a print's or a board's. */
+const MEASURED = /(?<![\p{L}\d])3[\s-]?d(?![\p{L}\d])|\d\s*(?:ft|feet|in|inch|inches|cm)?\s*[x×]\s*[\d/]+\s*(?:ft|feet|in|inch|inches|cm)?\s*[x×]\s*\d/u;
+/** Letters that stand alone spell a word nobody checked: "F A K E", "H-O-S-T-A". */
+const SPELLED = /(?<![\p{L}\p{M}])(?:\p{L}[^\p{L}\p{M}\p{N}]+){2,}\p{L}(?![\p{L}\p{M}])/u;
+const sellsAround = (line: string): boolean => POINTS_AT.test(line) || SET_OF_POTS.test(line) || BY_LENGTH.test(line) || SELLS_POTS.test(line) || SPELLED.test(line) || MEASURED.test(line)
   || line.split(/[,;:|()[\]]|\s-+\s/).some((part) => /(?<!\p{L})(?:pots|containers?|pot)\s*$/u.test(part) && !/\d|(?<!\p{L})(?:in|gal|gallon|quart|qt|pint|trade|inch|deep|grown)(?!\p{L})/u.test(part));
 /**
  * A word next to the plant's name that turns it into something else: "small celandine", "pots for English ivy", or a word some other plant goes by.
@@ -154,7 +166,13 @@ function turnedInto(printed: string, title: string, plant: Taxon, epithets: Read
   // A species word in quotes that isn't this plant's names another one, also when my data doesn't have that one.
   if (quoted.some((q) => q.some((w) => !VARIETY_LATIN.test(w) && !own.some((o) => sameLatin(w, o)) && (epithets.has(w) || (w.length > 5 && LATIN_LOOK.test(w)))))) return true;
   // "Redbud by 'Snake Plant'" and "'Limelight Hydrangea'": a joining word before the quote, or another genus or kind of plant at its end, makes it a second thing.
-  if (!isGuess && [...printed.matchAll(VARIETY)].some((m) => { const last = wordList(m[1]).at(-1) ?? ""; return JOINED_QUOTE.test(printed.slice(0, m.index)) || (wordList(m[1]).length > 1 && (KIND_OF_PLANT.test(last) || (isGenus(last) && last !== genus) || isOtherGroup(last))); })) return true;
+  if (!isGuess && [...printed.matchAll(VARIETY)].some((m) => {
+    const said = wordList(m[1]), last = said.at(-1) ?? "";
+    if (JOINED_QUOTE.test(printed.slice(0, m.index)) || said.length > 4 || (said.length > 1 && (KIND_OF_PLANT.test(last) || said.some((w) => SAYS.test(w) || (isGenus(w) && w !== genus) || isOtherGroup(w))))) return true;
+    // A variety's name stands right beside its plant's. "Red Maple for your yard 'Photo Only'" says something else in quotes.
+    const beside = [wordList(printed.slice(0, m.index)).at(-1), wordList(printed.slice(m.index + m[0].length))[0]];
+    return !beside.some((w) => w !== undefined && (KIND_OF_PLANT.test(w) || /^(?:cv|var|variety|cultivar)$/.test(w) || isGroup(w) || names.some((n) => n.some((own, j) => same(w, own, j === n.length - 1)))));
+  })) return true;
   // 'Red maple, "Chanticleer"': a name in quotes in a part of its own may be another plant's.
   if (printed.replace(VARIETY, (q) => q.replace(/[^\p{L}'‘’"“”\s]/gu, " ")).split(LIST).some((p) => p.search(VARIETY) >= 0 && !wordList(p.replace(VARIETY, " ")).some((w) => !free(w)))) return true;
   return parts.some((part) => {

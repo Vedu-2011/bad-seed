@@ -31,7 +31,7 @@ for (const [view, width] of [["phone", 375], ["laptop", 1440]]) {
   const open = (list) => p.goto(`${BASE}/result?${new URLSearchParams({ state: "OR", list })}`), main = async () => flat(await p.locator("main").innerText());
   const before = asked.length; await open(`${IVY}\nScotch broom`); await p.waitForTimeout(600);
   ok(asked.length === before, `${view}: nothing goes to the AI before the press`);
-  ok(/to my server and then to Anthropic/.test(await main()), `${view}: it says where the line goes`); await p.screenshot({ path: `${out}/${view}-1-ask.png`, fullPage: true });
+  ok(/to my server, and from there it may go on to Anthropic/.test(await main()), `${view}: it says where the line goes`); await p.screenshot({ path: `${out}/${view}-1-ask.png`, fullPage: true });
   await p.addScriptTag({ content: axeSource }); const axe = await p.evaluate(() => window.axe.run(document)); ok(axe.violations.length === 0, `${view}: axe ${axe.violations.map((v) => v.id).join(",") || "clean"}`);
   await p.getByRole("button", { name: "Let AI read it" }).click(); await p.waitForURL(/read=0-HEHE/);
   await p.getByText("AI read this line as").waitFor(); const text = await main();
@@ -61,18 +61,19 @@ const cardFor = async (title) => { await page.goto(`http://localhost:3059/?t=${e
 const until = async (re) => { for (let i = 0; i < 40; i++) { const t = flat(await inCard("text")); if (re.test(t)) return t; await page.waitForTimeout(250); } return flat(await inCard("text")); };
 const before = asked.length;
 await cardFor(IVY); await askAi.waitFor(); let t = flat(await inCard("text"));
-ok(/Can't tell/.test(t) && /in the Bad Seed popup/.test(t) && asked.length === before, "the card says can't tell, points to the popup, and sends nothing by itself"); await page.screenshot({ path: `${out}/ext-1-card.png` });
+ok(/Can't tell/.test(t) && /Bad Seed popup can ask AI/.test(t) && asked.length === before, "the card says can't tell, points to the popup, and sends nothing by itself"); await page.screenshot({ path: `${out}/ext-1-card.png` });
 ok(!(await inCard("click", "Let AI read the title")), "the card on a shop's page has no send button");
-ok((await pop.locator(".ai .title").innerText()) === IVY && /goes to my server and then to Anthropic/.test(await pop.locator(".ai").innerText()), "the popup shows the exact title and where it goes");
+ok((await pop.locator(".ai .title").innerText()) === IVY && /goes to my server, and from there it may go on to Anthropic/.test(await pop.locator(".ai").innerText()), "the popup shows the exact title and where it goes");
 await pop.setViewportSize({ width: 300, height: 560 }); await pop.screenshot({ path: `${out}/ext-2-popup.png`, fullPage: true });
 await pop.evaluate(axeSource); const popAxe = await pop.evaluate(() => window.axe?.run(document.querySelector(".ai"))); ok(popAxe && popAxe.violations.length === 0, `popup: axe ${popAxe ? popAxe.violations.map((v) => v.id).join(",") || "clean" : "did not load"}`);
-await askAi.press("Enter"); await popSays(/Done\. The card/); t = await until(/as: Hedera helix/);
-ok(/AI read it as: Hedera helix/.test(t) && t.includes(IVY) && /Oregon/.test(t), `the card shows the read and the law answer: ${t.slice(0, 160)}`); await page.screenshot({ path: `${out}/ext-3-read.png` });
-await inCard("pick", "WA"); t = await until(/Washington's|in Washington/); ok(/as: Hedera helix/.test(t), "another state keeps the read");
+await askAi.press("Enter"); await popSays(/AI reads this title as Hedera helix/); ok(/It only saw the title/.test(await pop.locator(".ai").innerText()) && /Can't tell/.test(flat(await inCard("text"))), "the AI's reading is only words until I press"); await pop.screenshot({ path: `${out}/ext-2b-read.png`, fullPage: true });
+const pick = pop.getByRole("button", { name: "Check Hedera helix" }); await pick.press("Enter"); await popSays(/Done\. The card/); t = await until(/checked: Hedera helix/);
+ok(/You checked: Hedera helix/.test(t) && t.includes(IVY) && /Oregon/.test(t), `the card shows the read and the law answer: ${t.slice(0, 160)}`); await page.screenshot({ path: `${out}/ext-3-read.png` });
+await inCard("pick", "WA"); t = await until(/Washington's|in Washington/); ok(/checked: Hedera helix/.test(t), "another state keeps the read");
 await cardFor(DOWN); await askAi.waitFor(); await askAi.press("Enter"); await popSays(/didn't answer/); ok(/my own name reader/.test(await pop.locator(".ai").innerText()), "a broken AI is said out loud in the popup");
 await cardFor(NONE); await askAi.waitFor(); await askAi.press("Enter"); await popSays(/couldn't tell, or its answer/); ok(/Can't tell/.test(flat(await inCard("text"))), "AI can't tell either, and the card stays");
 await cardFor("English Ivy"); await page.waitForTimeout(500); ok((await askAi.count()) === 0, "no AI button on a title I can read");
-await cardFor(`${IVY} two`); await askAi.waitFor(); await page.goto("http://localhost:3059/?t=Other"); const sent = asked.length; await askAi.press("Enter"); await popSays(/The page changed/); ok(asked.length === sent + 1, "an answer for a page that is gone changes nothing and says so");
+await cardFor(`${IVY} two`); await askAi.waitFor(); await page.goto("http://localhost:3059/?t=Other"); const sent = asked.length; await askAi.press("Enter"); await pick.press("Enter"); await popSays(/the page changed/); ok(asked.length === sent + 1, "an answer for a page that is gone changes nothing and says so");
 // A shop that hides marks in its title, loads its own font under my font's name, and restyles everything.
 await page.route("**/evil*", (r) => r.fulfill({ contentType: "text/html", body: `<!doctype html><style>@font-face{font-family:"Hanken Grotesk";src:local("Courier New")}*{-webkit-text-fill-color:transparent!important;zoom:3!important;direction:rtl!important}</style><h1>Quuxly Odd Wonder\u202e</h1>` }));
 await page.goto("http://localhost:3059/evil"); await page.bringToFront(); await pop.evaluate(() => document.getElementById("check").click()); await page.locator("#bad-seed-card").waitFor({ state: "attached" }); await askAi.waitFor();
@@ -115,6 +116,6 @@ await shopPage(`<script type="application/ld+json">{"@type":"Product","name":"En
 const letter = JSON.parse(await inside("draft"))[0].join("\n"); ok(/^Listing: \u201cEnglish Ivy plant\u201d$/m.test(letter) && /^Page: http:\/\/localhost:3059\/evil$/m.test(letter), "an empty heading and a long address leave a clean draft");
 for (const hidden of ["burningbush", "Zorbly Pueraria wonder montana"]) {
   await shopPage(`<script type="application/ld+json">{"@type":"Product","name":"${hidden}"}</script><h1>${IVY}</h1>`); const wasSaying = await inCard("text"); await askAi.waitFor();
-  const shownTitle = await pop.locator(".ai .title").innerText(); await askAi.press("Enter"); await popSays(/couldn't tell, or its answer/); ok((await inCard("text")) === wasSaying, `a page that also names a listed plant keeps its answer (AI read ${JSON.stringify(shownTitle)})`);
+  const shownTitle = await pop.locator(".ai .title").innerText(); await askAi.press("Enter"); await pick.press("Enter"); await popSays(/couldn't tell, or its answer/); ok((await inCard("text")) === wasSaying, `a page that also names a listed plant keeps its answer (AI read ${JSON.stringify(shownTitle)})`);
 }
 await ctx.close(); fake.close(); console.log(fails ? `${fails} FAILED` : "ALL OK"); process.exit(fails ? 1 : 0);

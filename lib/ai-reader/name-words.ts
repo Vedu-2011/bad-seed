@@ -174,7 +174,7 @@ export function namesListedOther(title: string, plant: Taxon, index: NameIndex, 
 const LOOKS: Record<string, string> = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "$": "s", "@": "a" };
 /** "Burn1ng bush" and "b u r n i n g bush" the way a person reads them. */
 const asLetters = (title: string): string => title.replace(/(?<=\p{L})[013457$@](?=\p{L})/gu, (c) => LOOKS[c])
-  .replace(/(?<![\p{L}\p{M}])(?:\p{L}[\s.·_-]+){3,}\p{L}(?![\p{L}\p{M}])/gu, (run) => run.replace(/[^\p{L}]/gu, ""));
+  .replace(/(?<![\p{L}\p{M}])(?:\p{L}[^\p{L}\p{M}\p{N}]+){3,}\p{L}(?![\p{L}\p{M}])/gu, (run) => run.replace(/[^\p{L}]/gu, ""));
 function holdsListedOther(title: string, plant: Taxon, index: NameIndex, listed: Listed): boolean {
   if (readsAsListed(title, plant, index, listed)) return true;
   const byFirst = listedByFirstWord(index, listed), { known } = nameWords(index), typedWords = wordsOf(title).filter((w) => !RANKS.has(w));

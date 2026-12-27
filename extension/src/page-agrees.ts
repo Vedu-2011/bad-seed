@@ -42,6 +42,7 @@ const sentences = (line: string): string[] => line.split(/(?<=[.!?;•·|])\s+/u
 const MAX_TEXT = 6_000;
 /** Room for the longest names on the lists, with a word or two between. */
 const NEAR_WORDS = 7;
+const SIZED = /\d+(?:[./]\d+)?\s*-?\s*(?:inch(?:es)?|in\.?|feet|foot|ft\.?|gal(?:lons?)?|quarts?|qt\.?)(?!\p{L})/giu;
 
 const isThing = (value: string): boolean => GOODS.test(value) || THING.test(value) || /\bwood(?:en)?\b/i.test(value);
 const saysNoPlant = (line: string): boolean => NO_PLANT.test(line.replace(IS_REAL, " "));
@@ -74,7 +75,8 @@ export function pageAgrees({ name, printed = [], said = [], near = [], titles = 
   if ([...said, ...near].some((line) => line.length > MAX_TEXT)) return false;
   const own = new Set([listing, plant.accepted_name, ...plant.synonyms, ...plant.common_names].flatMap(wordsOf)), ownNames = new Set(plant.common_names.flatMap((n) => [wordsOf(n).join(" "), wordsOf(forwards(n)).join(" ")]));
   const isOwn = (text: string): boolean => naming(text).every((w) => w.length < 3 || own.has(single(w)));
-  const holdsListed = (text: string): boolean => namesListedOther(unmarked(text), plant, index, listed);
+  /** "Plant 12 inches apart" and "one plant in a 4 inch pot" don't name inch plant. */
+  const holdsListed = (text: string): boolean => namesListedOther(unmarked(text.replace(SIZED, " ")), plant, index, listed);
   /** In a sentence the words of a name stand together. "English ivy covers walls and shady ground" doesn't name ground ivy. */
   const namesListed = (text: string): boolean => {
     if (!holdsListed(text)) return false;

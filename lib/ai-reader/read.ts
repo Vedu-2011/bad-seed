@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import type { NameIndex } from "../match";
 import { askParams, tidyTitle, tooLong } from "./ask";
-import { askTitle, type Ask } from "./call";
+import { askTitle, CALL_MS, type Ask } from "./call";
 import { decide } from "./decide";
 import type { Listed } from "./name-words";
 import { readMark } from "./secret";
@@ -22,8 +22,8 @@ export const answerKey = (title: string): string => `answer:${createHash("sha256
 /** Only one visitor at a time asks about a title. The others wait for that answer, so many requests at once can't fish for the answer they like. */
 const CLAIM_SECONDS = 20, WAITS = [500, 1_000, 2_000, 2_000, 2_500];
 
-/** Nothing is asked in the last seconds of a day (UTC), so a question can't go out on one day's money and be answered on the next. */
-const LATE_MS = 5_000;
+/** Nothing is asked so late in a day (UTC) that its answer could come on the next one. The wait for an answer ends after CALL_MS. */
+export const LATE_MS = CALL_MS + 2_000;
 
 export const allOff = (titles: number, off: Off): Answer => ({ reads: Array.from({ length: titles }, () => ({ status: "not_read" as const })), off });
 

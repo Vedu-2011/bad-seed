@@ -17,7 +17,7 @@ import type { Verdict } from "../../lib/schema";
 import { swapNoteFor } from "../../lib/swap-notes";
 import { needsName } from "../../lib/pick-rule";
 import { pickBox } from "./pick";
-import { askServer, GUESS_WHY, NO_READ, offWords, plantWords } from "../../lib/ai-reader/client";
+import { askServer, GUESS_WHY, NO_READ, offWords, plantWords, READ_WHY } from "../../lib/ai-reader/client";
 import { oneLine, tidyTitle, tooLong } from "../../lib/ai-reader/ask";
 import { pageAgrees } from "./page-agrees";
 import { quoted, shortAddress, shortened } from "../../lib/ai-reader/quoted";
@@ -244,7 +244,7 @@ const agrees = (read: ShopRead, listing: string, ai: AiPlant): boolean => {
 function aiPanel(listing: string, onPlant: (plant: AiPlant) => boolean): HTMLElement {
   const panel = el("div", "", "margin-top:8px;padding:10px;border-radius:8px;background:#E6DDBC;font-size:14px");
   if (IN_SHOP) {
-    panel.append(el("div", `AI may be able to read this title. Press “${AI_BUTTON}” in the Bad Seed popup. If the popup is closed, open it from your toolbar and check this page again.`));
+    panel.append(el("div", `The Bad Seed popup can ask AI to read this title. If the popup is closed, open it from your toolbar and check this page again.`));
     return panel;
   }
   const title = tidyTitle(listing);
@@ -258,15 +258,15 @@ function aiPanel(listing: string, onPlant: (plant: AiPlant) => boolean): HTMLEle
     btn.disabled = true;
     status.textContent = "Reading…";
     const answer = await askServer("/api/read-title", [title]), read = answer?.reads[0];
-    if (read?.status === "plant" && onPlant(read.plant)) return;
-    if (read?.status === "guess") {
-      status.textContent = `AI's guess: ${plantWords(read.plant)}. ${GUESS_WHY}`;
+    if (read?.status === "plant" || read?.status === "guess") {
+      status.textContent = read.status === "plant" ? `AI reads this title as ${plantWords(read.plant)}. ${READ_WHY}` : `AI's guess: ${plantWords(read.plant)}. ${GUESS_WHY}`;
       const pick = el("button", `Check ${read.plant.name}`, BTN) as HTMLButtonElement;
       pick.setAttribute("type", "button");
       pick.addEventListener("click", () => { if (onPlant(read.plant)) return; pick.remove(); status.textContent = NO_READ; });
       btn.remove();
       notice.remove(); // it's about the button that is gone: checking the plant sends nothing
       panel.append(pick);
+      pick.focus();
       return;
     }
     status.textContent = answer && !answer.off ? NO_READ : offWords(answer?.off ?? null);
@@ -359,7 +359,7 @@ function buildCard(read: ShopRead, state: string, listing: string, ai?: AiPlant)
     head.append(brand, size, close);
     card.append(head);
   } else card.append(brand);
-  if (ai) card.append(el("div", "The shop's title:", "margin:4px 0 0"), cardTitle(listing), el("div", `AI read it as: ${ai.name}. AI can be wrong, so make sure it's the plant you mean.`, "margin:4px 0"));
+  if (ai) card.append(el("div", "The shop's title:", "margin:4px 0 0"), cardTitle(listing), el("div", `You checked: ${ai.name}. AI took that name from the title and saw nothing else on this page. AI can be wrong, so make sure this is the plant for sale.`, "margin:4px 0"));
   else if (clash) card.append(el("div", "The shop's title:", "margin:4px 0 0"), cardTitle(listing));
   else {
     const line = el("div", "I read this as: ", "margin:4px 0");

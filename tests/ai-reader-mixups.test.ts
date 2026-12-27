@@ -4,7 +4,7 @@ import { loadIndex } from "../lib/data";
 import { nameCheckFor } from "../lib/match";
 import { listItems } from "../lib/clean";
 import { decide } from "../lib/ai-reader/decide";
-import { splitByRead } from "../lib/ai-reader/lines";
+import { isGuess, splitByRead } from "../lib/ai-reader/lines";
 import { loadListed } from "../lib/ai-reader/listed";
 import { usdaPlant } from "../lib/ai-reader/name-words";
 
@@ -397,4 +397,43 @@ Eastern Redbud 'Limelight Hydrangea' 2 ft tall|Cercis canadensis`.split("\n").ma
   test.each(`Burning Bush Euonymus Shrub|Euonymus alatus
 English Ivy Hedera Vine|Hedera helix
 Eastern Redbud 'Rising Sun' 3 gal|Cercis canadensis`.split("\n").map((l) => l.split("|")))("%s is still %s", (title, name) => expect(said(title, name).taxon?.accepted_name).toBe(name));
+  // Something else is for sale, or the quote is no variety's name. From break-in round 21.
+  test.each(`Pots for sale - Red Maple
+Red maple tree container for sale
+Eastern Redbud tree shipping container for sale|Cercis canadensis
+Yard for sale - Red Maple
+Nursery for sale - Red Maple
+Landscaping: Red Maple
+Red maple tree landscaping
+Red Maple tree shipping
+Red Maple by the yard
+3D Red Maple Tree
+Red Maple 2 x 4 x 8 ft
+Red Maple & H O S T A
+Red Maple F A K E
+Red Maple K/U/D/Z/U
+Red Maple & K*U*D*Z*U
+Red Maple (K, U, D, Z, U)
+Red Maple 'Weigela Seedling' for your yard
+Red Maple for your yard "River Birch White"
+Red Maple "Weigela, 2 gal" for your yard
+Red Maple for your yard 'Photo Only'
+Red Maple "No Plant Included"
+Red Maple for your yard "It Is A Lamp"`.split("\n").map((l) => l.split("|")))("%s has no sure answer", (title, name = "Acer rubrum") => expect(said(title, name).taxon).toBeNull());
+  test.each(["Red Maple 'October Glory'", "'October Glory' Red Maple", "Red Maple Tree 'Autumn Blaze' 3 gal", "Red Maple cv. 'October Glory'", "Red Maple tree for sale", "Red Maple tree in 3 gallon container for sale", "Red Maple container grown 1 gal", "Red Maple tree free shipping", "Red Maple tree for landscaping", "Red Maple 4 in x 4 in pot"])(
+    "%s is still a red maple", (title) => expect(said(title, "Acer rubrum").taxon?.accepted_name).toBe("Acer rubrum"));
+});
+
+describe("the page checks what the server checked", () => {
+  const one = (line: string, name: string) => ({ items: listItems(line, Number.POSITIVE_INFINITY, check), at: plant(name) });
+  test.each([["fast growing\u2122 Cercis canadensis eastern redbud plant", "Cercis canadensis"], ["fast growing\u2122 Yellow Iris drought tolerant", "Iris pseudacorus"]])("a trademark sign in %s doesn't make the page say less than the server", (line, name) => {
+    const { items, at } = one(line, name), said = decide({ sells: "one_plant", names: [{ scientific_name: name, words: line }], sure: true }, line, index, listed);
+    expect(said.taxon?.accepted_name).toBe(name);
+    expect(isGuess(line, items, at, index, listed)).toBe(false);
+    expect(splitByRead(line, items, at, index, listed)).not.toBeNull();
+  });
+  test("a plant that is on no list is never shown as a guess", () => {
+    const line = "Zorblet Eastern Redbud", { items, at } = one(line, "Cercis canadensis");
+    expect(isGuess(line, items, at, index, listed)).toBe(false);
+  });
 });
