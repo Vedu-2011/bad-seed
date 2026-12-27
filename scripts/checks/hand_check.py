@@ -20,6 +20,7 @@ CALL = {
 }
 
 
+SHOW = {"nj_pl2025c290.txt": "no person shall sell"}  # the check's own quote there is only the law's title, so show the line about selling
 NO_SALE = {x["id"]: x["no_sale"] for x in json.loads((AUDIT / "out/facts.json").read_text()) if x["no_sale"]}
 
 
@@ -31,9 +32,10 @@ def sale_rules():
     """The rule quotes the check itself used, with the words around each one. (state, plant) -> (what it says, quote)"""
     sys.path.insert(0, str(AUDIT / "scripts"))
     import judge
-    flat = lambda s: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s)))
+    flat = lambda s: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s)).replace("\ufffd", " "))
     out = {}
     for key, (says, file, quote) in judge.SALE.items():
+        quote = SHOW.get(file, quote)
         text = flat((AUDIT / "rules" / file).read_text(errors="replace")) if file else ""
         at = text.lower().find(flat(quote).lower()) if text else -1
         out[key] = (says, "..." + text[max(0, at - 160):at + len(quote) + 160].strip() + "..." if at >= 0 else quote)
@@ -77,7 +79,7 @@ def sheet_row(n, r, find_rows, sale):
 
 
 STYLE = """body{font:17px/1.5 system-ui;margin:0 auto;max-width:860px;padding:24px;background:#f4f1ea;color:#1d2a1f}
-section{background:#fff;border-radius:14px;padding:18px 22px;margin:18px 0}h2{margin:0 0 6px;font-size:21px}p{margin:8px 0}
+p{overflow-wrap:anywhere}section{background:#fff;border-radius:14px;padding:18px 22px;margin:18px 0}h2{margin:0 0 6px;font-size:21px}p{margin:8px 0}
 .call{background:#e4efdf;border-radius:8px;padding:8px 12px;font-weight:600}.find{background:#ffe0cf}label{margin-right:22px;font-weight:600}
 input[type=text]{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:0;border-radius:8px;background:#f4f1ea;margin-top:8px}
 button{font:inherit;font-weight:600;padding:12px 18px;border:0;border-radius:10px;background:#24512f;color:#fff}details{margin:8px 0}a{color:#1d5b86}textarea{width:100%;height:160px}"""
