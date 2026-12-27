@@ -56,10 +56,14 @@ function rankOf(key: string, words: string[], name: string): number | null {
   return words.length > 1 && words.every((w) => padded.includes(` ${w}`)) ? 4 : null;
 }
 
+/** Some lists print their own note inside a name: "Houndstongue (County Noxious Weed)". That is an answer, so it never shows as part of a name. */
+const LIST_NOTE = /\s*\([^()]*\b(?:noxious|invasive|prohibited|banned|quarantined?|exotics?|except)\b[^()]*\)/gi;
+export const nameOnly = (common: string): string => common.replace(LIST_NOTE, "").trim();
+
 export function optionFor(t: Taxon, fits?: Named): PickOption {
   return {
     symbol: t.usda_symbol,
-    common: fits?.kind === "common" ? fits.shown : t.common_names[0] ?? "",
+    common: nameOnly(fits?.kind === "common" ? fits.shown : t.common_names[0] ?? ""),
     name: t.accepted_name,
     ...(fits?.kind === "synonym" ? { other: fits.shown } : {}),
   };

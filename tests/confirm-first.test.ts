@@ -13,6 +13,8 @@ import { loadBundle, loadIndex, loadSwaps } from "../lib/data";
 import { DEMO_PLANTS } from "../lib/demo-shop";
 import { compactBundle, expandBundle } from "../lib/ext-bundle";
 import { indexFor, nameOnlyFor, type NameOnly } from "../lib/match";
+import { printedNames, readPage } from "../lib/pagename";
+import { findPlants } from "../lib/pick";
 import { DataBundle } from "../lib/schema";
 import { verdictFor } from "../lib/verdict";
 import { ANSWER, cards, focus, shop, text, type Node } from "./shop-page";
@@ -86,6 +88,18 @@ describe("the question", () => {
     expect(it.reading).toMatchObject({ kind: "cant", picker: true });
     expect(text(await page("Ivy", "OR"))).toContain(ONE_OF_THESE);
   });
+  it("a list's own note inside a common name never shows before a yes, or while typing in the name box", async () => {
+    const noted = [...index.bySymbol.values()].flatMap((t) => t.common_names.filter((c) => /noxious|exotics|\(except/i.test(c)).map((c) => [t, c] as const));
+    expect(noted.length).toBeGreaterThan(5);
+    for (const [, c] of noted) {
+      for (const line of [c, c.replace(/\s*\(.*/, "")]) {
+        const { items } = checkList(line, "CA");
+        expect(JSON.stringify(items.flatMap((it) => (it.reading ? [it.reading.kind === "ask" ? [it.reading.best, it.reading.others] : it.reading.options] : []))), line).not.toMatch(/noxious|exotics|except/i);
+        expect(JSON.stringify(findPlants(line, index).options), line).not.toMatch(/noxious|exotics|except/i);
+      }
+    }
+    expect(text(await page("Woolyleaf Bursage", "CA"))).not.toMatch(/noxious/i);
+  });
   it("never suggests a whole genus, the same plant twice, or more than it says", () => {
     for (const t of TITLES) {
       const got = closestPlants(t, index);
@@ -122,6 +136,10 @@ describe("after a yes", () => {
     expect(saidYes([yes, undoFor("Scotch broom")], "Scotch broom", index)).toBeNull();
     expect(saidYes([yes, yesFor("Scotch broom", "GENIS")], "Scotch broom", index)?.symbol).toBe("GENIS");
     for (const junk of ["", ".", "CYSC4", "ZZZZ99." + yes.split(".")[1], "__proto__." + yes.split(".")[1], "<b>.x"]) expect(saidYes([junk], "Scotch broom", index), junk).toBeNull();
+  });
+  it("two lines in another alphabet are two lines, so one yes never answers both", () => {
+    const lines = ["常春藤", "玫瑰", "🌹", "玫瑰 rose", "常春藤 rose"];
+    for (const one of lines) for (const two of lines) expect(!!saidYes([yesFor(one, "HEHE")], two, index), `${one} ${two}`).toBe(one === two);
   });
   it("one yes answers one line, and the page keeps it when another line is answered", async () => {
     const html = await page("Scotch broom\nEnglish ivy", "OR", [yesFor("Scotch broom", "CYSC4"), "junk"]);
@@ -164,6 +182,51 @@ describe("the one exception: the full scientific name is printed", () => {
   ])("“%s” still asks: a genus, a subspecies, a cross, a second plant or a comparison", (line) => {
     for (const it of checkList(line, "OR").items) if (scientificIn([it.text], index).symbols.length !== 1 || !scientificIn([it.text], index).sure) expect(it.v, it.text).toBeNull();
     expect(scientificIn([line], index).sure && scientificIn([line], index).symbols.length === 1).toBe(false);
+  });
+  it.each([
+    ["Phragmites australis v. americanus", "NY"], ["Phragmites australis 'Americanus'", "NY"], ["Phragmites australis (native)", "NY"], ["Phragmites australis sbsp. americanus", "NY"],
+    ["Phragmites australis americanus", "NY"], ["Viburnum opulus v. americanum", "OR"], ["Hedera helix ×canariensis", "OR"], ["Hedera helix cv. Baltica", "OR"], ["Hedera helix [canariensis]", "OR"],
+    ...["silk garland", "plastic vine", "control spray", "remover", "mimic", "print", "'Glacier'"].map((w) => [`Hedera helix ${w}`, "OR"]),
+  ])("“%s” in %s asks: a word I can't explain may make it another plant, or no plant", async (line, state) => {
+    for (const it of checkList(line, state).items) expect(it.v, it.text).toBeNull();
+    for (const c of cards(await page(line, state))) expect(text(c)).not.toMatch(ANSWER);
+  });
+  it("no word of a subspecies or variety I know gets through, for any listed species, however it is written", () => {
+    let tried = 0;
+    for (const t of index.bySymbol.values()) {
+      const [, species, kin] = /^([A-Z][a-z]+ [a-z-]+) (?:subsp\.|ssp\.|var\.|f\.) ([a-z-]+)$/.exec(t.accepted_name) ?? [];
+      if (!species) continue;
+      tried++;
+      for (const line of [`${species} ${kin}`, `${species} v. ${kin}`, `${species} '${kin}'`, `${species} (${kin})`]) {
+        const got = scientificIn([line], index);
+        // The species' own name again ("Vinca minor var. minor") is still that species, unless the lists keep the two apart.
+        expect(got.sure && got.symbols[0] !== t.usda_symbol, line).toBe(false);
+      }
+    }
+    expect(tried).toBeGreaterThan(20);
+  });
+  it("still answers with only the plant's own names and shop words around it", () => {
+    for (const line of ["Hedera helix, English ivy, 4 inch pot", "English Ivy Vine (Hedera helix) 3 plants", "Hedera helix seeds"]) expect(scientificIn([line], index), line).toEqual({ symbols: ["HEHE"], sure: true });
+  });
+  it("asks when the heading a shopper sees is another plant than the page's hidden name", () => {
+    const at = (h1: string, name: string) => {
+      const s = { jsonLd: [JSON.stringify({ "@type": "Product", name })], ogTitle: null, h1 };
+      return readName(verdictFor(readPage(s, index)!.name, "OR", bundle, index), index, printedNames(s)).kind;
+    };
+    expect(at("Hedera helix 4 in pot", "Hedera helix 4 in pot")).toBe("scientific");
+    expect(at("English Ivy", "Hedera helix 4 in pot")).toBe("scientific");
+    expect(at("Boston Fern 6 in pot", "Hedera helix 4 in pot")).toBe("ask");
+    expect(at("Vinca minor", "Hedera helix 4 in pot")).toBe("ask");
+  });
+  it("“Not this plant?” works on it too: the line is a question until there is a yes, also after the page is loaded again", async () => {
+    const line = "Hedera helix", html = await page(line, "OR"), undo = undoFor(line);
+    expect(text(html)).toContain(PICK_AGAIN);
+    expect(html).toContain(`value="${undo}"`);
+    const back = await page(line, "OR", [undo]);
+    expect(text(cards(back)[0]!)).toContain(QUESTION);
+    expect(text(cards(back)[0]!)).not.toMatch(ANSWER);
+    expect(back.match(/<form id="say-yes".*?<\/form>/s)![0]).toContain(undo);
+    expect(checkList(line, "OR", undefined, [undo, yesFor(line, "HEHE")]).items[0]).toMatchObject({ how: "yes", checked: { symbol: "HEHE" } });
   });
   it("counts a name on the page's own label, but not when the title and the label name two plants", () => {
     const read = (name: string, texts: string[]) => readName(verdictFor(name, "OR", bundle, index), index, texts).kind;
@@ -231,6 +294,26 @@ describe("on a shop page, the card gives no answer before a yes", () => {
     body.button("Check this name").click();
     expect(body.all()).toContain("You picked: ");
     expect(body.all()).toMatch(ANSWER);
+  });
+
+  it("after a pick, “Not this plant?” on a title it can't tell keeps the keyboard in the card", async () => {
+    const body = await shop("Ivy", "OR");
+    body.every().find((n) => n.getAttribute("aria-label") === ONE_OF_THESE)!.kids[0].kids[0].click();
+    expect(body.all()).toMatch(ANSWER);
+    body.button(PICK_AGAIN).click();
+    expect(focus()?.all()).toContain("Can't tell");
+    expect(body.all()).not.toMatch(ANSWER);
+  });
+
+  it("“Not this plant?” takes back an answer from a printed scientific name, and a new state still asks", async () => {
+    const body = await shop("Hedera helix 4 in pot", "OR");
+    expect(body.all()).toMatch(ANSWER);
+    body.button(PICK_AGAIN).click();
+    expect(body.all()).toContain(QUESTION);
+    expect(body.all()).not.toMatch(ANSWER);
+    expect(focus()?.all()).toContain(QUESTION);
+    body.button(YES).click();
+    expect(body.all()).toContain("You said this is ");
   });
 
   it("a new state keeps the yes, and asks again when there was none", async () => {

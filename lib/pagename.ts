@@ -40,8 +40,8 @@ function productTitle(s: PageSignals): string | null {
   return null;
 }
 
-/** The places a page prints this product's name: its title, and its "Botanical Name:" line. */
-export const printedNames = (s: PageSignals): string[] => [productTitle(s), s.labelled].filter((t): t is string => !!t);
+/** The places a page prints this product's name: the title I read, the heading a shopper sees, and its "Botanical Name:" line. */
+export const printedNames = (s: PageSignals): string[] => [...new Set([productTitle(s), s.h1?.trim(), s.labelled].filter((t): t is string => !!t))];
 
 /** "Butterfly Bush, Black Knight" → "Black Knight Butterfly Bush"; "Milkweed, Common (Asclepias)" → "Common Milkweed". One comma only. */
 function flippedTitle(title: string): string | null {

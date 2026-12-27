@@ -1,13 +1,13 @@
 /**
  * Ask before answering. A shop title or a pasted line never gets a verdict by itself: it becomes a question ("Is this the plant?"), or a
  * "Can't tell" with a few plants to pick from. The lists answer only for a plant the shopper said yes to or picked.
- * One exception: the text prints one plant's full scientific name, so nothing was guessed (`scientificIn`).
+ * One exception: the text prints one plant's full scientific name and nothing else that could matter, so nothing was guessed (`scientificIn`).
  *
  * A `Reading` has no verdict in it on purpose: it carries names only, so a page that shows one can't show an answer by mistake.
  */
-import { normalizeKey, quotedOf } from "./clean";
+import { cleanPlantName, normalizeKey, quotedOf } from "./clean";
 import { matchName, sharedNameKin, type NameIndex } from "./match";
-import { namesOf, optionFor, type Named, type PickOption } from "./pick";
+import { nameOnly, namesOf, optionFor, type Named, type PickOption } from "./pick";
 import type { DataBundle, Taxon, Verdict } from "./schema";
 import { isShopWord, isTypeWord, meansOtherAfter, meansOtherBefore } from "./title";
 import { verdictFor, verdictFromMatch } from "./verdict";
@@ -36,13 +36,17 @@ export const confirmedWords = (o: PickOption): string => `You said this is ${pla
 /** A short mark of the line's words, so a yes never carries over to a line that has changed. */
 function markOf(text: string): string {
   let h = 5381;
-  for (const ch of normalizeKey(text)) h = ((h * 33) ^ ch.codePointAt(0)!) >>> 0;
+  // The key keeps Latin letters only, so the rest is added: two lines in another alphabet are not the same line.
+  const key = normalizeKey(text), rest = (text.match(/[^\p{Script=Latin}\P{L}]/gu) ?? []).join("");
+  for (const ch of key + rest || text.trim()) h = ((h * 33) ^ ch.codePointAt(0)!) >>> 0;
   return h.toString(36);
 }
 /** What a "yes" sends: the plant, and the mark of the line's words. Two lines with the same words share one yes. */
 export const yesFor = (text: string, symbol: string): string => `${symbol}.${markOf(text)}`;
 /** Takes the yes for this line back, so it is a question again. */
 export const undoFor = (text: string): string => `.${markOf(text)}`;
+/** True when the shopper pressed "Not this plant?" on this line last, so even a printed scientific name is a question again. */
+export const tookBack = (yeses: string[], text: string): boolean => yeses.filter((y) => y.split(".")[1] === markOf(text)).pop() === undoFor(text);
 /** The plant the shopper said this line is, or null. The last one wins. A yes for other words, or for a plant I don't have, counts for nothing. */
 export function saidYes(yeses: string[], text: string, index: NameIndex): PickOption | null {
   const mark = markOf(text);
@@ -54,11 +58,24 @@ export function saidYes(yeses: string[], text: string, index: NameIndex): PickOp
 const RANK = /^(?:ssp|subsp|subspecies|var|variety|f|forma|x)$/;
 
 /**
+ * True when a text says nothing but the plant's scientific name (`printed`), its own common names, and shop words like "3 gal" or "vine".
+ * Any other word may make it another plant or no plant at all ("v. americanus", "(native)", "'Americanus'", "silk", "remover"). There is no
+ * list of such words: a word I can't explain means I ask.
+ */
+function saysOnly(text: string, t: Taxon, printed: string[]): boolean {
+  const keys = [...printed, ...t.common_names.map(normalizeKey), normalizeKey(t.accepted_name)].filter(Boolean).sort((a, b) => b.length - a.length);
+  let left = ` ${normalizeKey(cleanPlantName(text))} `;
+  for (const key of new Set(keys)) while (left.includes(` ${key} `)) left = left.replace(` ${key} `, " | ");
+  return left.split(" ").every((w) => !w || w === "|" || isShopWord(w) || isTypeWord(w));
+}
+
+/**
  * The plants whose full scientific name (genus and species) is printed in these texts. `sure` is false when anything around the name could
- * make it another plant: a subspecies, a cross, a second genus, or words like "alternative to".
+ * make it another plant: a subspecies, a cross, a second genus, words like "alternative to", or any word `saysOnly` can't explain.
  */
 export function scientificIn(texts: string[], index: NameIndex): { symbols: string[]; sure: boolean } {
   const symbols = new Set<string>(), genera = new Set<string>(), loose = new Set<string>();
+  const printed = new Set<string>();
   let sure = true;
   for (const text of texts) {
     const words = normalizeKey(text).split(" ");
@@ -68,6 +85,7 @@ export function scientificIn(texts: string[], index: NameIndex): { symbols: stri
       const key = keys.find((k) => index.sciKeys.has(k));
       if (!key) { if (index.genera.has(words[i])) loose.add(words[i]); continue; }
       const end = i + cross + 2;
+      printed.add(key);
       // Every plant that uses these two words counts, so a name two plants share is never sure.
       for (const h of index.byKey.get(key) ?? []) symbols.add(h.taxon.usda_symbol);
       genera.add(words[i]);
@@ -78,6 +96,8 @@ export function scientificIn(texts: string[], index: NameIndex): { symbols: stri
     }
   }
   if ([...loose].some((g) => !genera.has(g))) sure = false;
+  const only = symbols.size === 1 ? index.bySymbol.get([...symbols][0]) : undefined;
+  if (!only || !texts.every((text) => saysOnly(text, only, [...printed]))) sure = false;
   return { symbols: [...symbols], sure };
 }
 
@@ -147,7 +167,7 @@ const speciesOf = (name: string): string => normalizeKey(name).replace(/ x /, " 
 function optionIn(text: string, t: Taxon): PickOption {
   const typed = ` ${normalizeKey(text)} `;
   const used = t.common_names.filter((c) => typed.includes(` ${normalizeKey(c)} `)).sort((a, b) => b.length - a.length)[0];
-  return { ...optionFor(t), ...(used ? { common: used } : {}) };
+  return { ...optionFor(t), ...(used ? { common: nameOnly(used) } : {}) };
 }
 
 const SHARED_NAME = "More than one plant goes by that name, so I won't guess.";
@@ -156,9 +176,10 @@ const NO_PLANT = "I can't tell what plant this is.";
 /**
  * What to show for a title or line before the shopper has said anything. `texts` are the places the shop prints a name (a page's title and its
  * "Botanical Name:" line); a pasted line is its own only text. `v` is the answer the lists would give, used only to know which plants the
- * matcher could mean: none of its words get out of here, apart from the ones that say how to retype a line.
+ * matcher could mean: none of its words get out of here, apart from the ones that say how to retype a line. `ask` asks even when a full
+ * scientific name is printed, for a shopper who said that isn't the plant.
  */
-export function readName(v: Verdict, index: NameIndex, texts: string[] = [v.input_text]): Reading {
+export function readName(v: Verdict, index: NameIndex, texts: string[] = [v.input_text], ask = false): Reading {
   const text = v.input_text;
   if (v.split?.length) {
     const two = !!v.candidates?.length;
@@ -168,7 +189,7 @@ export function readName(v: Verdict, index: NameIndex, texts: string[] = [v.inpu
   const m = matchName(text, index);
   const printed = scientificIn(texts, index);
   const matched = v.usda_symbol ?? m.usda_symbol;
-  if (matched && printed.sure && printed.symbols.length === 1 && printed.symbols[0] === matched) return { kind: "scientific", option: optionsFor([matched], text, index)[0] };
+  if (!ask && matched && printed.sure && printed.symbols.length === 1 && printed.symbols[0] === matched) return { kind: "scientific", option: optionsFor([matched], text, index)[0] };
   // A sentence or a link: the matcher may read a plant off its end, but the card has to say what to type instead.
   const meant = v.suggestion ? index.byKey.get(normalizeKey(v.suggestion)) ?? [] : [];
   const shared = [...(v.candidates ?? []).map((c) => c.symbol), ...(m.candidates ?? []), ...(meant.length > 1 ? meant.map((h) => h.taxon.usda_symbol) : [])];

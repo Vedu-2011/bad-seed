@@ -8,7 +8,7 @@ import { RUNG_ICON } from "../../lib/copy";
 import { ROW, pickBox, pickedFor, type Kit, type PickFor } from "./pick";
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-/** The card's first line that matters: keyboard focus lands here after a yes. */
+/** The card's first line that matters: keyboard focus lands here after a yes, and after taking one back. */
 export const HEADING_ID = "bad-seed-heading";
 
 export function askBox(reading: Exclude<Reading, { kind: "scientific" }>, ask: PickFor, onYes: (o: PickOption) => void, kit: Kit & { BTN: string }): HTMLElement {
@@ -33,7 +33,10 @@ export function askBox(reading: Exclude<Reading, { kind: "scientific" }>, ask: P
     return ul;
   };
   if (reading.kind === "cant") {
-    wrap.append(el("div", `${RUNG_ICON.CT} ${CANT_TELL}`, `display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;${TONE.na}`), el("div", reading.say, "margin-top:6px;overflow-wrap:anywhere"));
+    const top = el("div", `${RUNG_ICON.CT} ${CANT_TELL}`, `display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;outline:none;${TONE.na}`);
+    top.id = HEADING_ID;
+    top.setAttribute("tabindex", "-1");
+    wrap.append(top, el("div", reading.say, "margin-top:6px;overflow-wrap:anywhere"));
     if (reading.options.length) wrap.append(el("div", ONE_OF_THESE, "margin-top:8px;font-weight:700"), options(reading.options, ONE_OF_THESE));
     if (reading.picker) wrap.append(pickBox(ask, kit));
     return wrap;

@@ -214,8 +214,11 @@ function makeRoom(phone: boolean) {
   else if (!phone && pagePadding !== null) { style.paddingBottom = pagePadding; pagePadding = null; }
 }
 
-/** What the page prints, how I read it, and the plant the shopper said it is. The yes lives in memory until the page is gone. */
-interface Listing { read: PageRead; texts: string[]; title: string; yes: PickOption | null }
+/**
+ * What the page prints, how I read it, and the plant the shopper said it is. `ask` is set once they said a plant I named is wrong, so a
+ * printed scientific name is a question too. Both live in memory until the page is gone.
+ */
+interface Listing { read: PageRead; texts: string[]; title: string; yes: PickOption | null; ask?: boolean }
 
 /** The same card again, after a yes, a new pick or a new state. An open sheet stays open, and the keyboard goes to `focus`. */
 function again(card: HTMLElement, listing: Listing, state: string, focus: string): void {
@@ -228,9 +231,9 @@ function again(card: HTMLElement, listing: Listing, state: string, focus: string
 
 /** Before a yes there is no verdict to show: `v` exists only for a plant the shopper confirmed, or one whose full scientific name is on the page. */
 function buildCard(listing: Listing, state: string): HTMLElement {
-  const { read: { name, from }, texts, title, yes } = listing;
+  const { read: { name, from }, texts, title, yes, ask } = listing;
   const guess = yes ? null : verdictFor(name, state, bundle, index);
-  const reading = guess && readName(guess, index, texts);
+  const reading = guess && readName(guess, index, texts, ask);
   const phone = isPhone(), roomy = thumbs(); // roomy: big links need big gaps, or they cover their neighbours
   const card = el("div", "", phone ? PHONE + SHORT : WIDE);
   card.id = CARD_ID;
@@ -302,12 +305,10 @@ function buildCard(listing: Listing, state: string): HTMLElement {
   if (swaps.length) toggle(card, "Fix my cart", () => fixPanel(v, swaps));
   const pageUrl = (globalThis as any).location?.href as string | undefined;
   if (reportDraft(v)) toggle(card, "Report this listing", () => reportPanel(v, title, pageUrl));
-  if (yes) {
-    const other = el("button", PICK_AGAIN, BTN_ALT);
-    other.setAttribute("type", "button");
-    other.addEventListener("click", () => again(card, { ...listing, yes: null }, state, HEADING_ID));
-    card.append(other);
-  }
+  const other = el("button", PICK_AGAIN, BTN_ALT);
+  other.setAttribute("type", "button");
+  other.addEventListener("click", () => again(card, { ...listing, yes: null, ask: true }, state, HEADING_ID));
+  card.append(other);
   card.append(picker);
   if (v.usda_symbol && hasUsdaPage(v.usda_symbol)) {
     const more = el("div", "", SMALL + (roomy ? ";padding:10px 0" : ""));

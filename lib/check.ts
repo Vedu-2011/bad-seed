@@ -5,7 +5,7 @@ import { verdictFor, verdictForReadings, rowsFor } from "./verdict";
 import { nameCheckFor } from "./match";
 import { fixCart, reportDraft, swapsFor, type CartVerdict, type ReportDraft, type SwapPick } from "./actions";
 import { withNextStep } from "./dead-end";
-import { readName, saidYes, yesFor, verdictOnceConfirmed, type Reading } from "./confirm";
+import { readName, saidYes, tookBack, yesFor, verdictOnceConfirmed, type Reading } from "./confirm";
 import type { PickOption } from "./pick";
 import { missingFor, missingWords } from "./copy";
 import { STATE_NAMES, stateName } from "./states";
@@ -68,7 +68,7 @@ export function checkList(text: string, wanted: string | undefined, nameCheck: N
   const items = lines.map((l): CheckedLine => {
     const yes = saidYes(yeses, l.text, index);
     const guess = yes ? null : guessFor(l, state, nameCheck);
-    const reading = guess && readName(guess, index);
+    const reading = guess && readName(guess, index, undefined, tookBack(yeses, l.text));
     if (reading && reading.kind !== "scientific") return { text: l.text, reading, v: null };
     const checked = yes ?? (reading as Extract<Reading, { kind: "scientific" }>).option;
     const v = guess ?? verdictOnceConfirmed(l.text, checked, state, bundle, index);
