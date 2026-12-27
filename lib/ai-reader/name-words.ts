@@ -183,7 +183,9 @@ function holdsListedOther(title: string, plant: Taxon, index: NameIndex, listed:
     const kind = wordsOf(plant.accepted_name).slice(wordsOf(taxon.accepted_name).length).filter((w) => !RANKS.has(w));
     // A listed kind whose own name is the group's name ("kudzu") needs no other word. An unlisted one does: "cattail" doesn't say it is the native one.
     const sameName = listed.has(plant.usda_symbol) && plant.common_names.some((n) => wordsOf(n).join(" ") === words.join(" "));
-    return kind.length > 0 && !sameName && !kind.some((w) => read.some((r) => sameLatin(r, w)));
+    // "robertianum subsp. robertianum": the kind's word is the group's own word again, so only the word with its rank in front says which kind it is.
+    const again = wordsOf(taxon.accepted_name), says = (w: string): boolean => (again.some((a) => sameLatin(a, w)) ? new RegExp(`\\b(?:var|ssp|subsp|variety|form|forma?)\\b\\.?\\s+${w}`).test(plainLetters(title)) : read.some((r) => sameLatin(r, w)));
+    return kind.length > 0 && !sameName && !kind.some(says);
   };
   const firsts = new Set(read.flatMap((typed) => (known.has(typed) || typed.length < TYPO_LETTERS ? [typed] : [...byFirst.keys()].filter((w) => same(typed, w)))));
   return [...firsts].flatMap((w) => byFirst.get(w) ?? []).some(isOther);

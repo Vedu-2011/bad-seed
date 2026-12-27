@@ -2,6 +2,7 @@
  * What the title itself says against the AI's plant. The AI may fill in what a title leaves open, but it may never go against a word that is
  * printed there, and it may never pick an unlisted plant when the title could just as well mean a listed one.
  */
+import { normalizeKey } from "../clean";
 import { type NameIndex } from "../match";
 import type { Taxon } from "../schema";
 import { forwards, nameWords, oneSlip, ORDINARY, plainLetters, sameLatin, single, usdaPlant, wordsOf, type Listed } from "./name-words";
@@ -157,8 +158,15 @@ function turnedInto(printed: string, title: string, plant: Taxon, epithets: Read
     return part.some((w, i) => !its.has(i) && (free(w) ? turnsAway(part, i, its) : isOther(w)));
   });
 }
+/** Is the name in quotes another plant's whole everyday name ('Common Hackberry')? One word ('Lampshade') or a made-up name ('Forest Pansy') is a variety's name. */
+const quotesOtherPlant = (title: string, isKin: (t: Taxon) => boolean, index: NameIndex): boolean => [...title.matchAll(VARIETY)].some((m) => {
+  const key = normalizeKey(m[1]), hits = key.includes(" ") ? index.byKey.get(key) ?? index.byKey.get(key.replace(/s$/, "")) ?? [] : [];
+  return hits.length > 0 && !hits.some((h) => isKin(h.taxon));
+});
+/** "Texas umbrella tree" is another tree than umbrella tree: English names grow at the front. True when no whole name of the plant stands without such a word before it. */
+const namesInFront = (words: string[], whole: number[][]): boolean => !whole.some(([from]) => words.slice(0, from).every((w) => w.length < 2 || SHOP_WORDS.test(w) || SIZE_WORD.test(w) || NO_NAME.test(w)));
 /** Everyday names that a list prints beside its plant and that my names data doesn't have. The AI may not say which plant they mean. */
-const LIST_PRINTS = /\b(?:thorny acacias?|gum arabic trees?|swamp morning[\s-]?glor(?:y|ies)|exotic bur[\s-]?reeds?|three[\s-]cornered jacks?|devil thorns?|giant sensitive[\s-]?plants?|(?:apricot|one[\s-]?leaf|two[\s-]?leaf|red|yellow) cape[\s-]?tulips?|(?:marine|slender) naiads?|(?:little )?floating hearts?|water clovers?|kapok trees?|mile[\s-]a[\s-]minute weeds?|wand loosestrifes?|black swallow[\s-]?worts?)\b/u;
+const LIST_PRINTS = /\b(?:thorny acacias?|gum arabic trees?|swamp morning[\s-]?glor(?:y|ies)|exotic bur[\s-]?reeds?|three[\s-]cornered jacks?|devil thorns?|giant sensitive[\s-]?plants?|(?:apricot|one[\s-]?leaf|two[\s-]?leaf|red|yellow) cape[\s-]?tulips?|(?:marine|slender) naiads?|(?:little )?floating hearts?|water clovers?|kapok trees?|mile[\s-]a[\s-]minute weeds?|wand loosestrifes?|black swallow[\s-]?worts?|asiatic dewflowers?|wart[\s-]?removing herbs?)\b/u;
 /** "Kudzoo" for "kudzu": the same consonants, in a word that is no plant's. */
 const soundsLike = (a: string, b: string): boolean => {
   if (b.length < 5 || Math.abs(a.length - b.length) > 2) return false;
@@ -227,7 +235,13 @@ export function titleAgainst(title: string, plant: Taxon, index: NameIndex, list
   if (others.length && !ownName && !latinInTitle) return "other_everyday_name";
   // Two whole names with nothing between them ("English ivy angel's trumpet"), or "tomato" for a nightshade: not even a guess.
   if (guess && others.some((at) => !at.some((i) => ownAt.has(i)))) return "two_plants";
-  if (guess && !ownName && !latinInTitle && oneWord.some((i) => !ownAt.has(i))) return "other_everyday_name";
+  if (!ownName && !latinInTitle && oneWord.some((i) => !ownAt.has(i))) return "other_everyday_name";
+  if (!guess && !latinInTitle && quotesOtherPlant(title, kin, index)) return "two_plants";
+  // "Polkadots" is one plant's name and "polkadot plant" another's: many of the second is written like the first.
+  if (!latinInTitle && oneWord.some((i) => words[i] !== single(words[i]) && !ownAt.has(i) && !ownWords.has(words[i]) && (index.byKey.get(words[i]) ?? []).some((h) => h.kind === "common" && !kin(h.taxon)))) return "other_everyday_name";
+  // Lists and shops use everyday names my data doesn't have ("Japanese arrowroot"), so a group's word plus a word I can't explain could be a listed plant's name.
+  // A guess that could clear a warning needs the plant's own whole name or its species word, and an everyday name with nothing unexplained in front of it.
+  if (guess && !listed.has(plant.usda_symbol) && !typed.some((w) => !everyday(w) && isOwn(w)) && !latinInTitle && (!ownName || namesInFront(words, whole))) return "could_be_listed";
   if ((JOINS.test(apart) || /\s[-–—]+\s/.test(apart)) && others.some((at) => !at.some((i) => ownAt.has(i)))) return "two_plants";
   if (namesOtherAlone(apart, kin, ownGenera, index)) return "two_plants";
   // "Camellia • Sasanqua camellia": a group's name in a part of its own is a second thing for sale.

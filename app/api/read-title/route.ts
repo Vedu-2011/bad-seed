@@ -3,7 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { answerPreflight, answerRequest } from "@/lib/ai-reader/answer";
 import { serverSecret } from "@/lib/ai-reader/secret";
 import type { Ask } from "@/lib/ai-reader/call";
-import { storeFor } from "@/lib/ai-reader/store";
+import { storeFor, switchedOff } from "@/lib/ai-reader/store";
 import { aiOn, localTest } from "@/lib/ai-reader/surfaces";
 import { loadIndex } from "@/lib/data";
 import { loadListed } from "@/lib/ai-reader/listed";
@@ -22,7 +22,7 @@ export const OPTIONS = (req: Request): Response => answerPreflight(req);
 
 export function POST(req: Request): Promise<Response> {
   return answerRequest(req, {
-    on: (aiOn("paste") || aiOn("extension")) && process.env.AI_READER !== "off",
+    on: (aiOn("paste") || aiOn("extension")) && !switchedOff(process.env),
     env: process.env,
     log: (code) => { process.stdout.write(`read-title ${code}\n`); },
     tools: () => {

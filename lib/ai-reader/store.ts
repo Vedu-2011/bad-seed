@@ -74,5 +74,7 @@ export function storeFor(env: Record<string, string | undefined>): Store | null 
   return (local ??= memoryStore());
 }
 
-/** True when the server has what it needs to ask the AI: its key and a place for the counts. It says nothing about either. */
-export const readerReady = (env: Record<string, string | undefined>): boolean => serverSecret(env) !== "" && storeFor(env) !== null;
+/** The owner's switch: AI_READER=off, in any letters, turns the AI off without a new release. */
+export const switchedOff = (env: Record<string, string | undefined>): boolean => /^\s*(?:off|no|false|0)\s*$/i.test(env.AI_READER ?? "");
+/** True when the server has what it needs to ask the AI: its key, a place for the counts, and the switch not off. It doesn't say which one is missing. */
+export const readerReady = (env: Record<string, string | undefined>): boolean => !switchedOff(env) && serverSecret(env) !== "" && storeFor(env) !== null;

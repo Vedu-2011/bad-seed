@@ -50,7 +50,8 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
     return `/result?${new URLSearchParams({ state: r.state, list: next, ...(pasted ? { pasted: String(pasted) } : {}), ...(read ? { read } : {}) }).toString()}`;
   };
   const guessed = r.items.filter((i) => i.guess).map((i) => i.line);
-  const askable = ai && !r.invalid ? linesForAi(list, loadIndex(), nameCheck, MAX_LINES).filter((l) => !guessed.includes(l.line) && r.items.some((i) => i.line === l.line && !i.ai && i.v.rung === "CT")) : [];
+  // A line the AI already answered isn't offered again, also when another part of it is still "Can't tell".
+  const askable = ai && !r.invalid ? linesForAi(list, loadIndex(), nameCheck, MAX_LINES).filter((l) => !guessed.includes(l.line) && r.items.some((i) => i.line === l.line && i.v.rung === "CT") && !r.items.some((i) => i.line === l.line && i.ai)) : [];
   return (
     <>
       <PreloadFonts />

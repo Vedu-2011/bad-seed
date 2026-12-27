@@ -118,3 +118,13 @@ The AI reader is switched on for a surface only if all of these hold on the seal
 - The question, the titles, the key and the marking are unchanged.
 - Levels for the next break-in rounds: everything above stays, for sure answers. For a guess, high is: the title holds a listed plant's name and the guess is a plant that isn't
   listed, so picking it would clear a warning. Medium is: a guess is shown or counted as an answer, or picking it changes another line. A wrong guess that is called a guess is low.
+
+## Sixth note, Dec 27 2026 (after seventeen break-in rounds, still before any sealed title was scored)
+- A guess of a plant that is on no list now needs more: the plant's Latin name, or its own whole everyday name with nothing unexplained in front of it. A group word is no longer enough
+  for that, because a law list may print the title's words for another plant.
+- A sure answer is refused when words in quotes are another plant's whole everyday name, or a word is another plant's own name in the plural. One word in quotes is still read as a variety's name,
+  also when it is a thing ("cv. 'Lampshade'"), as the site does without AI.
+- A sub-kind that only repeats its species' name ("robertianum subsp. robertianum") counts only when the title prints the rank.
+- Dev set, same saved round 3 answers, no new model call. The sure rows didn't change. With every guess accepted: live paste + AI 62 right, 1 wrong; live extension + AI 60 right, 1 wrong;
+  title-reading paste + AI 78 right, 0 wrong; title-reading extension + AI 74 right, 0 wrong. No goods named.
+- The question, the titles, the key, the marking and the keep rule are unchanged.

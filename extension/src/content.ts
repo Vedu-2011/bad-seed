@@ -234,7 +234,7 @@ const cardTitle = (listing: string): HTMLElement => { const box = titleBlock(sho
 /** The page can give me a name that isn't in the title the AI read. If that name holds a listed plant's name, or is too long to check, the AI's plant may not take its warning away. The same when the page prints another plant's botanical name. */
 const keepsWarning = ({ name, printed = [] }: ShopRead, ai: AiPlant): boolean => {
   const { index } = dataWith(ai, bundle), plant = index.bySymbol.get(ai.symbol);
-  return plant !== undefined && !tooLong(name) && !namesListedOther(oneLine(name), plant, index, ON_LISTS) && printed.every((p) => namesThis(p, plant, index));
+  return plant !== undefined && !tooLong(name) && !namesListedOther(oneLine(name), plant, index, ON_LISTS) && printed.every((names) => names.some((p) => namesThis(p, plant, index)));
 };
 
 /** For a title I couldn't read. On a shop's page the button is in the popup, and here I only say so. */
@@ -494,18 +494,18 @@ const straight = (t: string): string => t.replace(/[\u061c\u200e\u200f\u202a-\u2
 const mine = globalThis as { badSeedTakeOff?: () => void };
 
 /** The botanical names on the page. A page whose own parts break the reading gives none, and then the title counts alone. */
-function printedHere(): ReturnType<typeof printedNames> {
-  try { return printedNames(document.body, pageIndex); } catch { return []; }
+function printedHere(alsoNamed: string[][]): ReturnType<typeof printedNames> {
+  try { return printedNames(document.body, pageIndex, alsoNamed); } catch { return []; }
 }
 
 async function run() {
   if (IN_SHOP) { mine.badSeedTakeOff?.(); for (const old of document.querySelectorAll(`#${CARD_ID}`)) old.remove(); } // so the new state shows
   else if (document.getElementById(CARD_ID)) return;
   const s = signals();
-  const printed = printedHere(), read = readShopPage(s, printed, pageIndex, ON_LISTS); // the printed botanical name first, then the title
+  const alsoNamed: string[][] = [], printed = printedHere(alsoNamed), read = readShopPage(s, printed, pageIndex, ON_LISTS, alsoNamed); // the printed botanical name first, then the title
   if (!read) return; // never a blank card
   const listing = [s.h1, s.ogTitle, read.name].map((t) => straight(t ?? "").trim()).find((t) => oneLine(t)) ?? ""; // some shops leave the heading empty
-  show({ ...read, name: straight(read.name), printed: [...printed.map((p) => p.name), ...(read.printed ?? [])] }, await savedState(), listing);
+  show({ ...read, name: straight(read.name), printed: [...printed.map((p) => [p.name]), ...(read.printed ?? [])] }, await savedState(), listing);
   if (AI_HERE && IN_SHOP) talkToPopup();
 }
 run();

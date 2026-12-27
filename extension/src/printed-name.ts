@@ -337,8 +337,12 @@ function latinCase(text: string, index: NameIndex): string {
 /** `own`: printed where the product itself is described, so it can say more than the title does. Any other name can only make the answer "Can't tell". */
 export interface Printed { name: string; own: boolean }
 
-/** Every botanical name printed for the plant on sale: a "Botanical Name:" line, a part of the page marked as one, or a line of its own right under the title. */
-export function printedNames(root: PageNode, index: NameIndex): Printed[] {
+/**
+ * Every botanical name printed for the plant on sale: a "Botanical Name:" line, a part of the page marked as one, or a line of its own right under the title.
+ * `alsoNamed` collects what the product's own part calls the plant in other ways: an everyday name on a line of its own, after a label or at the start of the
+ * description, or a Latin name my data doesn't have. Each entry holds the plants one name can mean. Only an answer from the AI has to agree with them.
+ */
+export function printedNames(root: PageNode, index: NameIndex, alsoNamed: string[][] = []): Printed[] {
   const { title, start: smaller } = headings(root, index), lines = linesAfterTitle(root, title ?? smaller ?? null, index), found: Printed[] = [], plants = new Set<string>(), above = new Set<string>(); // `above`: printed only over the title
   if (!title) for (const l of lines) l.apart = true; // no title of the top size, so what is printed can only make the answer "Can't tell"
   // "Celastrus" and "orbiculatus" on two lines are one name.
@@ -413,6 +417,7 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
     if (other) { if (line.guess) unsure.push(i); continue; } // another product's part, or what looks like one
     if (found.length >= MAX_NAMES && plants.size > 1) break; // "several plants" already
     if (own && i - since > OWN_LINES) stop(2);
+    if (own && !linked && !before) alsoNamed.push(...calledOnLine(text, index));
     const bare = BARE_LABEL.test(text), plain = LABEL_NO_COLON.exec(text), follows = plain && namedPlant(plain[1], index) ? plain : null, kind = SPECIES.exec(text), species = kind && namedPlant(kind[1], index) ? kind : null, label = bare ? null : LABEL.exec(text) ?? LABEL_LATER.exec(text) ?? follows ?? species, said = bare ? "" : label?.[1];
     const nextText = lines[i + 1]?.other === false ? lines[i + 1].text : "", row = GENUS_ROW.exec(text), kindRow = SPECIES_ROW.exec(text);
     const oneWord = /^[A-Za-z-]{3,}$/.exec(nextText)?.[0] ?? "", both = [GENUS_IN.exec(text)?.[1], SPECIES_IN.exec(text)?.[1]];
@@ -475,6 +480,15 @@ export function printedNames(root: PageNode, index: NameIndex): Printed[] {
   unsure.forEach(doubtful);
   return found;
 }
+const COMMON_LABEL = /^\s*(?:(?:common|plant|product|other|english|local) )+names?\s*[:–—-]\s*/i, SENTENCE = /^\s*(?:(?:the|a|an|our|this) )?([\p{L}'’ -]{4,50}?)\s*(?:[,(:;–—]|\s-\s|(?<=\s)(?:is|are|was|has|have|can|will|grows?|makes?|forms?|produces?|comes?|does|also|known)\b)/iu;
+/** What a line calls the plant: the whole line, what follows "Common name:", or what a sentence starts with ("Norway maple is"). */
+function calledOnLine(text: string, index: NameIndex): string[][] {
+  const line = text.slice(0, MAX_LINE), rest = line.replace(COMMON_LABEL, ""), strange = strangeLatin(STRANGE_START.exec(rest)?.[1] ?? "", false, index);
+  if (strange) return [[strange]];
+  const said = [rest.length < SHORT_LINE ? rest.replace(/[.:\s]+$/, "") : "", SENTENCE.exec(rest)?.[1] ?? ""].map((t) => normalizeKey(t)).filter((k) => k.includes(" "));
+  const hits = said.map((k) => index.byKey.get(k) ?? index.byKey.get(k.replace(/s$/, "")) ?? []).find((h) => h.length);
+  return hits ? [hits.flatMap((h) => [h.taxon.accepted_name, h.taxon.accepted_name.replace(/ (?:var|subsp|ssp)\..*$/, "")])] : [];
+}
 /** The plant a text starts with when it is a Latin name. */
 const namedPlant = (text: string, index: NameIndex): Taxon | null => usdaPlant(tidyName(latinCase(text, index)).split(new RegExp(QUOTE))[0], index);
 /** "Buddleja globosa": a genus I know with a species word I don't. Such a name can only make the answer "Can't tell". */
@@ -526,7 +540,7 @@ const namesAPlant = (text: string, index: NameIndex): boolean => { const { usda_
 
 export interface Clash { why: "differ" | "several" | "shop"; plants: string[] }
 /** `clash`: the page names more than one plant, so the answer is "Can't tell". The title's own plant always comes first, so its warning is never lost. */
-export interface ShopRead extends PageRead { clash?: Clash; printed?: string[] }
+export interface ShopRead extends PageRead { clash?: Clash; printed?: string[][] }
 
 /** Is this printed name the plant? A name my data doesn't have still agrees when only the genus is spelled one letter off ("Buddleia davidii"), or it stops at the genus. */
 export function namesThis(printed: string, plant: Taxon, index: NameIndex): boolean {
@@ -645,11 +659,19 @@ function extraWords(title: string, plant: Taxon, index: NameIndex): string | nul
  *   another plant. The title's other words go along as the variety, because a law can leave a variety out;
  * - nothing printed: the title alone, as before.
  */
-export function readShopPage(page: ShopSignals, printed: Printed[], index: NameIndex, listed: Listed): ShopRead | null {
+export function readShopPage(page: ShopSignals, printed: Printed[], index: NameIndex, listed: Listed, alsoNamed: string[][] = []): ShopRead | null {
   const { signals: s, other, doubts } = titleOf(page, index);
   const read = readTitleAnd(s, other, [...printed, ...strays(page, s, printed, index)], index, listed);
   if (!read && page.h1 && isShopName(page.h1)) return { name: cleanPlantName(page.h1) || squash(page.h1), from: "title", clash: { why: "shop", plants: [] } };
-  return read && doubts.length ? { ...read, printed: doubts } : read;
+  const agree = [...doubts.map((d) => [d]), ...alsoNamed, ...titleDoubts(page, index)];
+  return read && agree.length ? { ...read, printed: agree } : read;
+}
+/** What the share title and the page's data say that my own reader can't use: a Latin name my data doesn't have, or a thing ("Red Maple Cutting Board"). An empty entry agrees with no plant. */
+function titleDoubts(page: ShopSignals, index: NameIndex): string[][] {
+  const heading = keysOf(page.h1 ?? ""), data = readPage({ jsonLd: page.jsonLd, ogTitle: null, h1: null, labelled: null }, index)?.name ?? "";
+  const parts = [data, ...(page.ogTitle ?? "").split(SHARE_SPLIT)].map((t) => squash(t).slice(0, MAX_LINE)).filter(Boolean);
+  const about = parts.filter((p) => (GOODS.test(p) || OTHER_THING.test(p)) && keysOf(p).some((w) => heading.includes(w)));
+  return [...about.map(() => []), ...[page.h1 ?? "", ...parts].flatMap((p) => p.split(/[()[\],;:]/)).flatMap((p) => { const name = strangeLatin(p, false, index); return name ? [[name]] : []; })];
 }
 /** The heading, the share title or the data can print the Latin name of another plant than the one I read there: "Red Maple - Acer platanoides". */
 function strays(page: ShopSignals, s: PageSignals, printed: Printed[], index: NameIndex): Printed[] {

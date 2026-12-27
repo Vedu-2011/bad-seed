@@ -228,12 +228,9 @@ Hardy Fountain Grass|Pennisetum setaceum
 Western Sword Fern|Macrothelypteris torresiana
 Tuber Sword Fern|Macrothelypteris torresiana
 Persian Bachelor Button|Centaurea cyanus
-Sweet Pepper Bush|Croton humilis
-Dwarf Poinciana|Delonix regia
 Japanese Sweet Flag|Acorus calamus
 Red Campion Alba|Silene latifolia subsp. alba
 Japanese Iris Variegata|Iris variegata
-Formosa Azalea|Loiseleuria procumbens
 Umbrella Tree Amate 3 gal|Magnolia tripetala
 English Ivy Zorblet|Hedera helix
 Trailing Lantana|Lantana camara
@@ -242,7 +239,6 @@ English Ivy Eradicator|Hedera helix
 Sugar Maple Guitar|Acer saccharum
 Eastern Redbud Imposter|Cercis canadensis
 Tomato Cherokee Purple|Solanum carolinense
-Pineapple Sage|Ananas comosus
 Eastern Redbud Zorblet 3 gal|Cercis canadensis
 Eastern Redbud Tree Zorbswing|Cercis canadensis`.split("\n").map((l) => l.split("|")))("%s is a guess for %s, not an answer", (title, name) => {
     const { taxon, guess } = said(title, name), symbol = plant(name).usda_symbol;
@@ -293,10 +289,34 @@ Peach Elberta|Prunus avium
 Crimson King Maple|Acer platanoides
 Crimson King Maple|Acer rubrum
 Maple tree 3 gal|Acer platanoides
-Live maple|Acer rubrum`.split("\n").map((l) => l.split("|")))("%s isn't even a guess for %s", (title, name) => {
+Live maple|Acer rubrum
+Sweet Pepper Bush|Croton humilis
+Dwarf Poinciana|Delonix regia
+Formosa Azalea|Loiseleuria procumbens
+Pineapple Sage|Ananas comosus
+Japanese Arrowroot 1 gal|Maranta arundinacea
+Texas Umbrella Tree 3 gal|Magnolia tripetala
+Donkey rhubarb plant|Darmera peltata
+Issai Kiwi 1 gal|Actinidia chinensis
+White kerria|Kerria japonica
+Water gladiolus|Gladiolus ×colvillei
+Runaway robin|Dalibarda repens
+Flying dragon|Arisaema dracontium
+Asiatic dewflower Zorblet|Murdannia spirata
+Eastern Redbud cv. 'Weeping Forsythia' 1 gal|Cercis canadensis
+Eastern Redbud (Cercis) 'Common Hackberry'|Cercis canadensis
+polkadots plant 1 gal|Hypoestes phyllostachya
+white Geranium robertianum|Geranium robertianum subsp. robertianum
+Polygonum cespitosum seeds - organic|Polygonum cespitosum var. cespitosum
+white Euphorbia esula|Euphorbia esula var. esula`.split("\n").map((l) => l.split("|")))("%s isn't even a guess for %s", (title, name) => {
     expect(plant(name)).toBeDefined();
     const { taxon, guess } = said(title, name);
     expect([taxon, guess]).toEqual([null, undefined]);
+  });
+  // A quoted word is the name of a variety. A quoted second plant is not, and a sub-kind counts only when the title prints its rank.
+  test.each(`Eastern Redbud cv. 'Forest Pansy' 1 gal|Cercis canadensis
+Geranium robertianum subsp. robertianum seeds|Geranium robertianum subsp. robertianum`.split("\n").map((l) => l.split("|")))("%s is still %s", (title, name) => {
+    expect(said(title, name).taxon?.accepted_name).toBe(name);
   });
   test("no name of a listed plant is cleared by a lying AI, and none is guessed away, with or without a made-up variety", () => {
     const symbols = [...listed].filter((_, i) => i % 9 === 0), wrong = ["Acer rubrum", "Cercis canadensis", "Hydrangea paniculata"];

@@ -168,6 +168,19 @@ describe("the answer page", () => {
     expect(page).toContain(offWords("off"));
     expect(page).not.toMatch(/Let AI|Anthropic/);
   });
+  it.each(["off", "OFF", "no", "false", "0"])("with AI_READER=%s it has no button either", async (value) => {
+    local();
+    vi.stubEnv("AI_READER", value);
+    expect(words(await result(query))).not.toMatch(/Let AI|Anthropic/);
+  });
+  it("a line the AI answered in part isn't offered again", async () => {
+    local();
+    const list = "coral vine drought tolerant, evergreen vine", vine = [...loadIndex().bySymbol.values()].find((t) => t.accepted_name === "Antigonon leptopus")!.usda_symbol;
+    expect(words(await result({ state: "CA", list }))).toContain("Let AI read it");
+    const page = words(await result({ state: "CA", list, read: `0-${vine}-${readMark(KEY, list, vine)}` }));
+    expect(page).toContain("AI read this line");
+    expect(page).not.toContain("Let AI read it");
+  });
   it("shows a guess on the line's card with a link that checks it, and the line stays Can't tell", async () => {
     local();
     const list = "Heddera Helix Zorblet", page = await result({ state: "OR", list, read: `0-HEHE-${readMark(KEY, list, "HEHE")}` });
@@ -266,7 +279,7 @@ describe("the extension on a shop's page", () => {
     expect(card).toContain("{ listing: quoted(listing), pageUrl: pageUrl && shortAddress(pageUrl) }");
     expect(card).toContain("(instead of ${quoted(v.input_text)})");
     expect(card).toContain("!tooLong(name) && !namesListedOther(oneLine(name), plant, index, ON_LISTS)");
-    expect(card).toContain("&& printed.every((p) => namesThis(p, plant, index));"); // another plant's botanical name on the page beats the AI
+    expect(card).toContain("&& printed.every((names) => names.some((p) => namesThis(p, plant, index)));"); // another plant's botanical name on the page beats the AI
     expect(card.match(/!keepsWarning\(read, /g)).toHaveLength(2); // the card's button and the popup's
     expect(card).toContain("const draft = () => (IN_SHOP ? d : {");
     expect(card).toContain("root.adoptedStyleSheets = [selectionLook()];");

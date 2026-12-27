@@ -213,7 +213,7 @@ describe("the heading, the page's data and what a shopper can see", () => {
     expect([read(["Details"]).clash, read(["Red Maple"]).clash]).toEqual([undefined, undefined]);
   });
   it("a heading I can't read passes on the plant the data names, so the AI's answer has to agree with it", () => {
-    expect(readHtml(page("Zorbly Clethra", ld("English Ivy")))).toMatchObject({ printed: ["Hedera helix"] });
+    expect(readHtml(page("Zorbly Clethra", ld("English Ivy")))).toMatchObject({ printed: [["Hedera helix"]] });
     expect(readHtml(page("Zorbly Clethra", "")).printed ?? []).toEqual([]);
   });
   it.each([
@@ -502,7 +502,27 @@ describe("a printed name my data doesn't have still stops an AI answer", () => {
   });
   it("a share title with another plant's whole name, over a heading I can't read", () => {
     const og = (t: string) => `<meta property="og:title" content="${t}">`;
-    expect(read("Red Maple Zorbly King", "", og("Norway Maple Zorbly King")).printed).toEqual(["Acer platanoides"]);
+    expect(read("Red Maple Zorbly King", "", og("Norway Maple Zorbly King")).printed).toEqual([["Acer platanoides"]]);
     for (const same of ["Red Maple Zorbly King", "Red Maple Zorbly King | Green Acres", "Zorbly King"]) expect(read("Red Maple Zorbly King", "", og(same)).printed ?? []).toEqual([]);
+  });
+  // What the product's own part calls the plant in other ways. The AI's answer has to agree with every entry.
+  const said = (h1: string, body: string, head = "") => {
+    const doc = docOf(`<html><head>${head}</head><body><main><h1>${h1}</h1>${body}</main></body></html>`), also: string[][] = [], printed = printedNames(bodyOf(doc), index, also);
+    return readShopPage(signals(doc), printed, index, listed, also)!.printed ?? [];
+  };
+  const agrees = (entries: string[][], plant: string) => entries.every((names) => names.some((p) => namesThis(p, index.bySymbol.get(matchName(plant, index).usda_symbol!)!, index)));
+  const og = (t: string) => `<meta property="og:title" content="${t}">`, ld = (n: string) => `<script type="application/ld+json">${JSON.stringify({ "@type": "Product", name: n })}</script>`, T = "Red Maple Acer Tree";
+  it.each([
+    ["a Common Name line", "<p>Common Name: Norway Maple</p>", ""], ["a heading under the title", "<h2>Norway Maple</h2>", ""], ["how the description starts", "<p>Norway maple is a shade tree with wide leaves.</p>", ""],
+    ["a strange Latin name in the description", "<p>Cercidiphyllum japonicum is a shade tree with round leaves.</p>", ""], ["a strange Latin name in the share title", "", og("Cercidiphyllum japonicum")],
+    ["a strange Latin name in the data", "", ld("Cercidiphyllum japonicum")], ["goods in the share title", "", og("Red Maple Cutting Board")], ["goods in the data", "", ld("Red Maple Cutting Board")],
+  ])("%s speaks against Red Maple", (_what, body, head) => {
+    expect(agrees(said(T, body, head), "Acer rubrum")).toBe(false);
+  });
+  it.each([
+    ["its own common name", "<p>Common Name: Red Maple</p>", ""], ["its own name in the description", "<p>Red maple is a shade tree with red fall color.</p>", ""], ["its own Latin name", "<p>Acer rubrum is a shade tree.</p>", ""],
+    ["plain facts", "<p>In stock</p><p>Full sun</p><p>Zones 3-9</p>", ""], ["the same share title and data", "", og(T) + ld(T)],
+  ])("%s doesn't", (_what, body, head) => {
+    expect(agrees(said(T, body, head), "Acer rubrum")).toBe(true);
   });
 });
