@@ -15,13 +15,10 @@ import { compactBundle, expandBundle } from "../lib/ext-bundle";
 import { indexFor, nameOnlyFor, type NameOnly } from "../lib/match";
 import { DataBundle } from "../lib/schema";
 import { verdictFor } from "../lib/verdict";
+import { ANSWER, cards, focus, shop, text, type Node } from "./shop-page";
 
 const bundle = loadBundle(), index = loadIndex();
-/** Words only an answer uses: every chip but "Can't tell", the list rows, the swaps, the cart and the report. */
-const ANSWER = /\b(?:on|named on) (?:any|the federal|[A-Z][\w. ]*?['’]s)\b[^.\n]*\blists?\b|not on any list|not listed|banned|illegal|noxious|invasive|allowed|exempt|Source:|Plant one of these|Fix my cart|Report this|Every list that names/i;
-const text = (html: string) => html.replace(/<(?:p|h\d|li|article|button|summary|section)\b/g, "\n$&").replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 const page = async (list: string, state = "CA", ok: string[] = []) => renderToStaticMarkup(await Result({ searchParams: Promise.resolve({ state, list, ok }) }));
-const cards = (html: string): string[] => html.match(/<article\b.*?<\/article>/gs) ?? [];
 
 /** Common names people and shops use, on purpose without a full scientific name. Each is listed, or "not listed", somewhere. */
 const TITLES = [
@@ -184,45 +181,6 @@ const compact = compactBundle({ ...raw, name_only: nameOnlyFor(raw, other) }, lo
 vi.mock("../extension/bundle.json", () => ({ default: JSON.stringify(compact) }));
 const extIndex = indexFor(expandBundle(JSON.stringify(compact)).bundle);
 
-class Node {
-  id = ""; textContent = ""; value = ""; hidden = false; kids: Node[] = []; up: Node | null = null; attrs: Record<string, string> = {}; style: Record<string, string> = {};
-  on: Record<string, ((e: unknown) => void)[]> = {};
-  constructor(readonly tagName: string) {}
-  setAttribute(k: string, v: string) { this.attrs[k] = v; if (k === "id") this.id = v; }
-  getAttribute(k: string) { return this.attrs[k] ?? null; }
-  addEventListener(k: string, f: (e: unknown) => void) { (this.on[k] ??= []).push(f); }
-  append(...n: Node[]) { for (const k of n) { k.up = this; this.kids.push(k); } }
-  after(n: Node) { n.up = this.up; this.up!.kids.splice(this.up!.kids.indexOf(this) + 1, 0, n); }
-  replaceChildren(...n: Node[]) { this.kids = []; this.append(...n); }
-  remove() { if (this.up) this.up.kids = this.up.kids.filter((k) => k !== this); }
-  get firstChild() { return this.kids[0] ?? null; }
-  get firstElementChild() { return this.kids[0] ?? null; }
-  every(): Node[] { return [this, ...this.kids.flatMap((k) => k.every())]; }
-  querySelector(q: string) { return this.every().find((n) => n.id === q.slice(1)) ?? null; }
-  focus() { focused = this; }
-  click() { for (const f of this.on.click ?? []) f({}); }
-  /** What a shopper sees: hidden parts are left out. */
-  all(): string { return this.hidden ? "" : [this.textContent, ...this.kids.map((k) => k.all())].filter(Boolean).join("\n"); }
-  button(label: string) { const b = this.every().find((n) => n.tagName === "button" && n.all().replace("\n", "").startsWith(label)); if (!b) throw new Error(`no button “${label}” in\n${this.all()}`); return b; }
-}
-let focused: Node | null = null;
-
-/** Opens the card on a made-up shop page and gives back the page's body. */
-async function shop(title: string, state = "CA", phone = false): Promise<Node> {
-  const body = new Node("body");
-  focused = null;
-  vi.stubGlobal("chrome", undefined);
-  vi.stubGlobal("matchMedia", () => ({ matches: phone }));
-  const h1 = { textContent: title };
-  vi.stubGlobal("document", {
-    body: Object.assign(body, { childNodes: [] }), documentElement: { dataset: { badSeedState: state } }, getElementById: () => null,
-    querySelector: (q: string) => (q === "h1" ? h1 : null), querySelectorAll: () => [], createElement: (t: string) => new Node(t),
-  });
-  await import("../extension/src/content");
-  await vi.waitFor(() => expect(body.kids).toHaveLength(1));
-  return body;
-}
-
 describe("on a shop page, the card gives no answer before a yes", () => {
   afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
 
@@ -240,7 +198,7 @@ describe("on a shop page, the card gives no answer before a yes", () => {
     expect(body.kids).toHaveLength(1);
     expect(body.all()).toMatch(ANSWER);
     expect(body.all()).toContain("You said this is Scotch broom (Cytisus scoparius).");
-    expect(focused?.all()).toContain("Scotch broom");
+    expect(focus()?.all()).toContain("Scotch broom");
     for (const b of ["Fix my cart", "Report this listing"]) body.button(b);
     body.button(PICK_AGAIN).click();
     expect(body.all()).not.toMatch(ANSWER);

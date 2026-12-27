@@ -7,10 +7,11 @@ import { git } from "./names.mjs";
 import { DATA, PRIVATE, PhraseFinder, plain, readJson, site } from "./pool.mjs";
 
 const args = process.argv.slice(2).filter((a) => a !== "--where"), from = args[0] ?? "origin/reader-fix", squash = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
-const folders = ["titles-fresh-200", "titles-sealed-ai", "titles-reader-2", path.basename(PRIVATE)].map((d) => path.join(DATA, d)).filter((d) => fs.existsSync(path.join(d, "set.json")));
+const folders = ["titles-fresh-200", "titles-sealed-ai", "titles-reader-2", path.basename(PRIVATE), "titles-confirm-first"].map((d) => path.join(DATA, d)).filter((d) => fs.existsSync(path.join(d, "set.json")));
+const newShops = readJson(path.join(DATA, "titles-confirm-first/shops/shops.json")), surveyed = Object.keys(readJson(path.join(DATA, "titles-confirm-first/shops/terms/survey.json")));
 const sellers = readJson(path.join(DATA, "research/terms/sellers.json")), pool = readJson(path.join(DATA, "titles-test/pool.json")), sealed = folders.flatMap((d) => readJson(path.join(d, "set.json")));
 const forms = (host) => { const h = host.replace(/^www\./, ""); return [h, h.replace(/\.[a-z]+$/, "")]; };
-const shops = [...new Set([...sellers.flatMap((s) => [s.name, ...forms(s.host ?? "")]), ...pool.flatMap((r) => forms(r.host))].filter(Boolean).map(squash).filter((n) => n.length >= 5))];
+const shops = [...new Set([...sellers.flatMap((s) => [s.name, ...forms(s.host ?? "")]), ...pool.flatMap((r) => forms(r.host)), ...[...newShops, ...surveyed].flatMap(forms)].filter(Boolean).map(squash).filter((n) => n.length >= 5))];
 const slugs = new Set([...pool, ...sealed].map((r) => decodeURIComponent(site(r.url).split("/").pop())).filter((s) => s.split("-").length > 3)), salts = folders.map((d) => fs.readFileSync(path.join(d, "salt.txt"), "utf8").trim());
 const asWords = (n) => new RegExp(`(?<![a-z0-9])${[...n].join("[^a-z0-9]*")}(?![a-z0-9])`, "i"), shopWords = shops.map((n) => [n, asWords(n)]);
 
