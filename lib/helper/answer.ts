@@ -124,7 +124,7 @@ const showList = (l: ListItem[]) => JSON.stringify(l.map((i) => [i.name, i.was ?
 const SOMEONE = "(?:aunt(?:ie)?|uncle|friend|buddy|cousin|sister|brother|mom|mother|dad|father|grand\\w+|neighbou?r|boss|teacher|son|daughter|parents|wife|husband|coworker|roommate)s?";
 const THEIRS = new RegExp(`(?<!\\b(?:for|with|and|at|to|near|by|of) )\\b((?:my|our|a|some) (?:\\w+ )?${SOMEONE})(?: who)?(?: lives?| is|'s| are)?(?: (?:over|down|up|back|out))? (?:in|from) ([a-z][a-z.]+(?: [a-z.]+)?)`, "gi");
 /** "I'm not in Oregon" names no other state, so nothing moves. */
-const notThere = (message: string): string => statesIn(message).length !== 1 ? message : message.replace(/\b(?:not|n't|no longer) (?:live |living |located )?in ([a-z][a-z.]+(?: [a-z.]+)?)/gi, (all: string, place: string) => (statesIn(`in ${place}`).length ? "not there" : all));
+const notThere = (message: string): string => statesIn(message).length > 1 ? message.replace(/(?<!\bor )(?<!\bwhy )(?:\b(?:i|we|it|she|he|they)(?:'m|\u2019m| am|'re|\u2019re| are|'s|\u2019s| is)? )?\b(?:not|no longer) (?:live |living |located )?in ([a-z][a-z.]+(?: [a-z.]+)?)[,;.]? ?(?:but |and )?/gi, (all: string, place: string) => (statesIn(`in ${place}`).length ? "" : all)) : statesIn(message).length !== 1 ? message : message.replace(/\b(?:not|n't|no longer) (?:live |living |located )?in ([a-z][a-z.]+(?: [a-z.]+)?)/gi, (all: string, place: string) => (statesIn(`in ${place}`).length ? "not there" : all));
 /** "My aunt in Oregon wants me to take out the pear" is not a move to Oregon. */
 function notTheirState(message: string): string {
   if (!/\b(?:swap|replace|remove|delete|drop|take|add|put|fix|get rid)\b/i.test(message) || /\b(?:her|his|their|hers|theirs|she|he|they|there|with (?:me|us)|(?:i|we)(?:'m| am|'re| are)? (?:live|living|garden|gardening)|we(?:'re| are))\b/i.test(message)) return message;
@@ -236,7 +236,7 @@ const WHOSE = "(?:my|his|her|their|our|your|the|its|\\w+'s)";
 const re = (s: string) => new RegExp(s, "i");
 /** Someone ate it, or is sick. It counts whatever plant they name, or none. */
 const SICK = [
-  /\b(?:ate|aet|eat|eats|eaten|eating|chew\w*|swallow\w*|lick\w*|nibbl\w*|munch\w*|taste[ds]?|tasting|edible|poison\w*|toxic\w*|vomit\w*|threw up|throwing up|rash(?:es)?|itch\w*|blister\w*|allerg\w*|ingest\w*|drool\w*|foaming|nause\w*|hives|seizures?|convuls\w*|wheez\w*|welts?|unconscious|unresponsive|passed out|faint(?:ed|ing)|collapsed|diarrho?ea|pukes?|puked|puking|barf\w*|letharg\w*|stagger\w*|twitch\w*|puffy|chok(?:ed|ing|es) on|inhal\w*|spit(?:ting)? (?:it |them )?(?:out|up)|spat|smoothies?|up (?:his|her|their|its|my) nose|overdos\w*|(?:er|emergency room|urgent care|911))\b/,
+  /\b(?:ate|aet|eat|eats|eaten|eating|chew\w*|swallow\w*|lick\w*|nibbl\w*|devour\w*|snack(?:ed|ing|s) on|scarf(?:ed|ing) (?:it|them|down|up)|gulp\w*|guzzl\w*|slurp\w*|polish(?:ed|ing) (?:it |them )?off|munch\w*|taste[ds]?|tasting|edible|poison\w*|toxic\w*|vomit\w*|threw up|throwing up|rash(?:es)?|itch\w*|blister\w*|allerg\w*|ingest\w*|drool\w*|foaming|nause\w*|hives|seizures?|convuls\w*|wheez\w*|welts?|unconscious|unresponsive|passed out|faint(?:ed|ing)|collapsed|diarrho?ea|pukes?|puked|puking|barf\w*|letharg\w*|stagger\w*|twitch\w*|puffy|chok(?:ed|ing|es) on|inhal\w*|spit(?:ting)? (?:it |them )?(?:out|up)|spat|smoothies?|up (?:his|her|their|its|my) nose|overdos\w*|(?:er|emergency room|urgent care|911))\b/,
   /\b(?:safe|ok|okay|fine|dangerous|deadly|bad|harmful|harmless) (?:for|around|with|near|to have around) (?:[\w']+ ){0,3}?(?:YOUNG|PETS|humans)\b(?!'?s? (?:school|class|yard|garden|house|project))/,
   // "Is ivy ok for my mom in Ohio" asks about the law there.
   /\b(?:safe|dangerous|deadly|harmful|harmless) (?:for|around|with|near|to have around) (?:[\w']+ ){0,3}?(?:KINPETS|humans)\b/,
@@ -252,7 +252,10 @@ const SICK = [
   /\b(?:THIRD (?:[\w']+ ){0,2}?(?:had|took|has|tried|tasted)|(?:i|we) (?:tried|tasted)) (?:a |an |some |a few |one |two |of |the ){0,3}(?:little |small |big )?(?:it )?(?:seeds?|pods?|beans?|petals?|leaf|leaves)\b(?! (?:on|off|in|for|from|all|of (?:the|my) yard)\b)/,
   /\b(?:PETS|YOUNG|(?:year|yr|month)s?[ -]olds?|he|she|they|we|i)\b[^.!?]{0,30}\b(?:got|gets|getting|get) (?:in)?to\b(?! (?:be|see|know|plant|grow|buy|have|pick|keep|go|do|work|choose|the (?:store|shop|nursery|park|house)|a fight|an argument|gardening|trouble|plants|natives?|native)\b)/,
   /\bBEINGS (?:[\w']+ ){0,2}?(?:tried|tasted) (?:a |an |some |the )?it\b(?! (?:in|at|on|out|to|near)\b)/,
-  /\bmade (?:a |some )?(?:tea|salad|soup|juice|jam)\b/,
+  /\b(?:made|making|make|brew\w*) (?:a |some )?(?:tea|salad|soup|juice|jam)\b/,
+  /\b(?:in|into|on|with) (?:my|our|the|his|her|their|a|some) (?:\w+ )?(?:salad|soup|tea|food|dinner|lunch|breakfast|drink|juice|stew|stir ?fry|sandwich|meal|feed|water (?:bowl|dish)|food bowl)\b/,
+  /\bBEINGS (?:[\w']+ ){0,2}?(?:sampled|sampling|got (?:at|hold of|ahold of|a hold of)|gets at|put away|downed|inhaled|finished|helped (?:him|her|it|them)sel(?:f|ves) to)\b(?! (?:the |my |our |a |an )?(?:\w+ )?(?:store|shop|nursery|market|sale|park|lowe'?s|home depot|project|work|yard|garden|job|hole|bed|class|homework))/,
+  /\bBEINGS (?:[\w']+ ){0,2}?(?:had|has had|took|eaten?) (?:a |an |some |a few |one |two |three |several |of |the |a bunch of |a handful of ){1,3}(?:little |small |big )?(?:it )?(?:flowers?|blossoms?|berr(?:y|ies)|roots?|bulbs?|stems?|sprigs?)\b(?! (?:on|off|in|for|from|at|by|near|all|of (?:the|my) yard|bed|beds|garden|pots?)\b)/,
   /\b(?:i'?m|i am|i feel|i got|i get|feel(?:s|ing)?|makes? (?:me|you|him|her|them|us)|made (?:me|him|her|them|us)|(?:is|are|was|got|gets|getting) (?:really |very |so )?)\s?(?:really |very |so )?sick\b(?! (?:of|and tired)\b)|\bBEINGS (?:[\w']+ ){0,2}?sick\b(?! (?:of|and tired)\b)/,
   /\b(?:can'?t|cannot|hard (?:to|for (?:him|her|me|them) to)|trouble|hardly|not|isn't|stopped|difficulty) breath(?:e|ing)\b(?! life\b)|\bheart (?:is |was )?(?:racing|pounding|beating)\b|\bstop (?:coughing|shaking|throwing)\b/,
   /\b(?:comi[oó]|comieron|trag[oó]|mordi[oó]|mastic[oó]|chup[oó]|prob[oó]|venenos[ao]|t[oó]xic[ao]|envenen\w*|intoxic\w*|v[oó]mit\w*|enferm[oa])(?![a-zà-ÿ])/,
@@ -337,13 +340,12 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
     list, listState: req.list.length ? req.listState : page.state,
   });
   const from: Undo = { list, listState: (req.list.length ? req.listState : page.state) ?? "" };
-  // Right after an undo, the older list is the one they just undid. A second "put it back" must not bring that in again.
   const undone = /^I undid the last change/.test(past.at(-1)?.text ?? "");
   // Somebody else's yard, or a trip: the answer is for that state, and they still live where they did.
   const stay = req.state && (there || othersPlants(message) || elsewhere(message)) ? req.state : "";
   /** The page's list is longer than I can take, and this answer is about all of it. */
   const rest = (ctx: Ctx) => { if (!req.list.length && page.over?.length && (ctx.listChanged || ctx.verdicts.length >= Math.min(LIMITS.listLines, page.list.length) - 5)) ctx.says.push(...overLines(ctx, page.over, ctx.state, "check")); };
-  const done = (ctx: Ctx, text: string, mode: "ai" | "code", notice?: string) => { if (stay && !ctx.listChanged) ctx.state = stay; return finish(ctx, text, mode, from, undone && showList(ctx.list) === showList(list) ? undefined : req.undo, notice); };
+  const done = (ctx: Ctx, text: string, mode: "ai" | "code", notice?: string) => { if (stay && !ctx.listChanged) ctx.state = stay; return finish(ctx, text, mode, from, undone && req.undo ? { ...req.undo, undid: true } : req.undo, notice); };
   const byRules = (code?: Code) => {
     const ctx = start();
     answerByRules(ctx, message, past, page);

@@ -59,7 +59,7 @@ export interface Turn { role: "you" | "me"; text: string }
 export interface HelpRequest { turns: Turn[]; state: string; page: string; list: ListItem[]; listState?: string; undo?: Undo }
 /** The list as it was before the last change, so "undo" can bring it back. */
 /** `mine`: the person's own list, put aside because a page came with another one. It stays until they go back to it or change the page's list. */
-export interface Undo { list: ListItem[]; listState: string; mine?: boolean }
+export interface Undo { list: ListItem[]; listState: string; mine?: boolean; /** they just undid this one */ undid?: boolean }
 
 export interface HelpReply {
   text: string;
