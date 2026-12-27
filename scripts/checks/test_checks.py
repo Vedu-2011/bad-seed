@@ -2,7 +2,7 @@
 import sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import answer_key, plants, set2
+import answer_key, plants, set2, whole_pages
 
 
 class Names(unittest.TestCase):
@@ -29,6 +29,15 @@ class Names(unittest.TestCase):
         usda.accepted, usda.by_name = {"A": "acer palmatum"}, {"acer palmatum": "A", "acer dissectum": "A"}
         out = set2.count(cases, ["Acer dissectum", "Acer rubrum", None, "Acer rubrum", None], usda)
         self.assertEqual([out[k] for k in ("one_plant", "right", "wrong", "same_plant_other_name", "different_plant", "cant_tell", "no_plant_and_said_so", "named", "passed")], [3, 1, 2, 1, 1, 2, 1, 3, False])
+
+    def test_whole_pages_tally(self):
+        usda = plants.Usda.__new__(plants.Usda)
+        usda.accepted, usda.by_name = {"A": "acer ginnala"}, {"acer ginnala": "A", "acer tataricum": "A"}
+        rows = [dict(host=h, species=s) for h, s in (("www.a", "acer ginnala"), ("a", "acer ginnala"), ("b", "hedera helix"), ("b", "hedera helix"))]
+        card = lambda name: dict(card=name != "none", **{"from": "title"}, accepted_name=None if name == "none" else name)
+        out = whole_pages.tally(rows, [card("Acer tataricum"), card("Acer rubrum"), card("Hedera helix var. x"), card("none")], usda)
+        self.assertEqual([out[k] for k in ("pages", "shops", "right", "different_plant", "cant_tell", "no_card", "named", "passed")], [4, 2, 2, 1, 1, 1, 3, False])
+        self.assertEqual(out["different_plants"], [dict(on_the_page="acer ginnala", extension_said="Acer rubrum", pages=1)])
 
 
 if __name__ == "__main__":
