@@ -162,20 +162,20 @@ export function readsAsListed(text: string, plant: Taxon, index: NameIndex, list
 
 const MAX_SHARED = 4;
 const sharedKept = new WeakMap<Listed, Map<string, Taxon[]>>();
-/** The listed plants whose longer everyday name ends with this one, when several plants go by it: "yellow loosestrife" → creeping yellow loosestrife. */
+/** When several plants go by this name: the listed ones among them ("umbrella tree"), and those whose longer everyday name ends with it ("yellow loosestrife" → creeping yellow loosestrife). */
 function listedBehind(name: string, index: NameIndex, listed: Listed): Taxon[] {
   const kept = sharedKept.get(listed) ?? new Map<string, Taxon[]>();
   sharedKept.set(listed, kept);
   const old = kept.get(name);
   if (old) return old;
   const wide = withKinds(index, listed), hits = index.byKey.get(name) ?? [];
-  const found = hits.length < 2 ? [] : sharedNameKin(matchName(name, index).candidates ?? [], name, index)
-    .flatMap((s) => index.bySymbol.get(s) ?? []).filter((t) => wide.has(t.usda_symbol) && t.common_names.some((c) => normalizeKey(c).endsWith(` ${name}`)));
+  const found = hits.length < 2 ? [] : [...hits.filter((h) => h.kind === "common" && wide.has(h.taxon.usda_symbol)).map((h) => h.taxon), ...sharedNameKin(matchName(name, index).candidates ?? [], name, index)
+    .flatMap((s) => index.bySymbol.get(s) ?? []).filter((t) => wide.has(t.usda_symbol) && t.common_names.some((c) => normalizeKey(c).endsWith(` ${name}`)))];
   kept.set(name, found);
   return found;
 }
 /**
- * True when some words side by side are a name that several plants share, and a listed plant's longer name ends with it: "Healthy Yellow Loosestrife for ponds"
+ * True when some words side by side are a name that several plants share, and a listed plant goes by it or by a longer name that ends with it: "Healthy Yellow Loosestrife for ponds"
  * may well be the listed creeping yellow loosestrife. A longer name of the AI's own plant around them, or its current Latin name, says which one it is.
  */
 function sharesNameWithListed(title: string, plant: Taxon, index: NameIndex, listed: Listed): boolean {

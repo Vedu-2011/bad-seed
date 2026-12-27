@@ -21,7 +21,7 @@ export function AiRead({ ready, lines, guessed, state, list, pasted, read }: Pro
   useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
   const many = lines.length > 1;
   // A line that has an answer in the address and is still here: the page's own checks didn't take that answer.
-  const reads = parseReads(read), shown = { open: lines.map((l) => l.line), guessed, dropped: lines.some((l) => reads.has(l.line)) };
+  const reads = parseReads(read), shown = { open: lines.map((l) => l.line), guessed, dropped: lines.some((l) => reads.has(l.line)), before: guessed.length > 0 || [...reads.keys()].some((l) => !lines.some((o) => o.line === l)) };
 
   async function ask() {
     setBusy(true);

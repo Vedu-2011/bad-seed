@@ -405,36 +405,68 @@ function printsOther(title: string, plant: Taxon, index: NameIndex): boolean {
 }
 
 interface Spread { words: string[]; plants: Set<Taxon> }
-const spreadKept = new WeakMap<NameIndex, Map<string, Spread[]>>();
-/** The words of a name one by one, each as one plant. */
-const eachWord = (text: string): string[] => plainLetters(text).split(/[^\p{L}]+/u).filter(Boolean).map(single);
-const MIN_HALF = 3;
-/** A name, and the same name with one of its words cut in two where both halves are words in plant names: "erect hedgeparsley" and "erect hedge parsley". */
-const cutNames = (words: string[], known: Set<string>): string[][] => [words, ...words.flatMap((w, at) => Array.from({ length: Math.max(0, w.length - 2 * MIN_HALF + 1) }, (_, i) => [w.slice(0, i + MIN_HALF), w.slice(i + MIN_HALF)])
-  .filter((halves) => halves.every((h) => known.has(single(h)))).map((halves) => [...words.slice(0, at), ...halves.map(single), ...words.slice(at + 1)]))];
-/** Every everyday name of two words or more, by its first word. One word that shops may write as two counts as two. */
-function byFirst(index: NameIndex): Map<string, Spread[]> {
+/** Ordinary other spellings of one word: "leaved", "leafed" and "leaves" are "leaf", "flowered" is "flower", and so on for the parts of a plant. */
+const PART_OF_PLANT = /(flower|fruit|seed|stem|petal|head|root|spine|thorn|lobe|berri|heart|point|tooth|twig|bark)e?[ds]+$/;
+const oneSpelling = (w: string): string => single(w).replace(/lea(?:fed|ved|ve|v|f)(?=i?$)/, "leaf").replace(/ied$/, "i").replace(PART_OF_PLANT, "$1").replace(/^grey/, "gray").replace(/^saint$/, "st").replace(/^(north|south|east|west)ern$/, "$1").replace(/y/g, "i");
+const COUNTS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+/** The words of a name or a title one by one, each as one plant and in one spelling. "3 leaf" is "three leaf". With `asTyped` they keep their endings, for a word that is cut in two ("Ea stern"). */
+const eachWord = (text: string, asTyped = false): string[] => plainLetters(text).split(/[^\p{L}\d]+/u).flatMap((w) => w.match(/\p{L}+|\d+/gu) ?? []).map((w) => (/\d/.test(w) ? COUNTS[Number(w)] ?? "" : asTyped ? w : oneSpelling(w))).filter(Boolean);
+/** A number for each letter, so that words with the same letters in any order add up to the same sum. The sums stay whole: 60 letters of 45 bits. */
+const LETTER = Array.from({ length: 26 }, (_, i) => { let x = i + 1; for (let k = 0; k < 6; k++) x = (x * 48271 + 11) % 2147483647; return x * 4096 + ((x * 16807) % 2147483647) % 4096; });
+const sumOf = (w: string): number => { let sum = 0; for (let i = 0; i < w.length; i++) sum += LETTER[w.charCodeAt(i) - 97] ?? 7919 * w.charCodeAt(i); return sum; };
+const spreadKept = new WeakMap<NameIndex, Map<number, Spread[]>>();
+/** Every everyday name by the sum of its letters. */
+function bySum(index: NameIndex): Map<number, Spread[]> {
   let all = spreadKept.get(index);
   if (all) return all;
   spreadKept.set(index, (all = new Map()));
-  const names = new Map<string, Spread>(), { known } = nameWords(index);
-  for (const t of index.bySymbol.values()) for (const name of t.common_names) for (const spelled of cutNames(eachWord(name), known)) {
-    const words = spelled.sort(), key = words.join(" ");
-    if (words.length > 1) names.set(key, { words, plants: (names.get(key)?.plants ?? new Set<Taxon>()).add(t) });
-  }
-  for (const one of names.values()) all.set(one.words[0], [...(all.get(one.words[0]) ?? []), one]);
+  const names = new Map<string, Spread>();
+  const add = (name: string, t: Taxon) => { for (const words of [eachWord(name), eachWord(name, true)]) { const key = words.sort().join(" "); if (key) names.set(key, { words, plants: (names.get(key)?.plants ?? new Set<Taxon>()).add(t) }); } };
+  for (const t of index.bySymbol.values()) for (const name of t.common_names) add(name, t);
+  for (const [name, hits] of index.byKey) for (const h of hits) if (h.kind === "common") add(name, h.taxon);
+  for (const one of names.values()) { const sum = sumOf(one.words.join("")); all.set(sum, [...(all.get(sum) ?? []), one]); }
   return all;
 }
+/** Can these title words and the words of this name be laid out as one and the same run of letters? The spaces may stand anywhere, and the words in any order. */
+function sameRun(typed: string[], name: string[]): boolean {
+  const without = (list: string[], i: number) => [...list.slice(0, i), ...list.slice(i + 1)];
+  /** `rest`: the letters one side is ahead by. `ahead`: the title is. */
+  const lay = (a: string[], b: string[], rest: string, ahead: boolean): boolean => {
+    if (!rest) return !a.length ? !b.length : lay(a.slice(1), b, a[0], true) || a.slice(1).some((w, i) => lay(without(a, i + 1), b, w, true));
+    const other = ahead ? b : a;
+    return other.some((w, i) => (rest.startsWith(w) ? next(i, rest.slice(w.length), ahead) : w.startsWith(rest) && next(i, w.slice(rest.length), !ahead)));
+    function next(i: number, left: string, still: boolean): boolean { return ahead ? lay(a, without(b, i), left, still) : lay(without(a, i), b, left, still); }
+  };
+  return lay(typed, name, "", true);
+}
+/** "3 gal" is a size, and no part of a name. */
+const HOW_BIG = /\d+(?:[.,/]\d+)?[\s-]*(?:trade )?(?:gal|gallons?|qt|quarts?|pint|inch|inches|in|ft|feet|cm|packs?|count|ct)(?!\p{L})/giu;
+/** A name of more words than this isn't looked for, and a title with more words than this gets no sure answer: too many ways to put them together. */
+const MAX_PIECES = 7, MAX_TITLE_WORDS = 20;
 /**
- * Are all the words of an everyday name that only other plants have somewhere in the title? "Lobelia plant 'Great Blue'" is great blue lobelia, whatever stands between
- * the words. A name that is a piece of the plant's own longer name says nothing.
+ * Are all the letters of an everyday name that only other plants have somewhere in the title, in whole words? "Lobelia plant 'Great Blue'" is great blue lobelia, whatever
+ * stands between the words, and so is one with its words joined ("Fig 'Indianlaurel'"), cut in two ("Pickerelweed 'Heart Shaped'") or in another spelling ("Round-Leaved").
+ * A name that is a piece of the plant's own longer name says nothing.
  */
 function holdsOther(title: string, plant: Taxon, index: NameIndex): boolean {
-  const words = eachWord(title), all = byFirst(index), count = (list: string[], w: string) => list.filter((o) => o === w).length;
+  const line = title.replace(HOW_BIG, " ; "), all = bySum(index);
   const isKin = (t: Taxon) => t.usda_symbol === plant.usda_symbol || t.accepted_name.startsWith(`${plant.accepted_name} `) || plant.accepted_name.startsWith(`${t.accepted_name} `);
-  const inside = (part: string[], list: string[]) => part.every((w) => count(list, w) >= count(part, w));
-  const found = [...new Set(words)].flatMap((w) => all.get(w) ?? []).filter((s) => inside(s.words, words)), its = found.filter((s) => [...s.plants].some(isKin));
-  return found.some((s) => !its.some((own) => inside(s.words, own.words)));
+  return [eachWord(line), eachWord(line, true)].some((words) => {
+    if (words.length > MAX_TITLE_WORDS) return true;
+    const sums = words.map(sumOf), its: number[][] = [], others: number[][] = [];
+    const look = (from: number, at: number[], sum: number): void => {
+      for (let i = from; i < words.length; i++) {
+        const now = [...at, i], total = sum + sums[i];
+        for (const s of all.get(total) ?? []) if (sameRun(now.map((j) => words[j]), s.words)) {
+          if ([...s.plants].some(isKin)) its.push(now);
+          else if (now.length > 1 || s.words.length > 1) others.push(now); // one word that is one word in the name too is looked at in titleAgainst
+        }
+        if (now.length < MAX_PIECES) look(i + 1, now, total);
+      }
+    };
+    look(0, [], 0);
+    return others.some((at) => !its.some((own) => at.every((i) => own.includes(i))));
+  });
 }
 
 /** "Snowbell" is a word for other plants than the snowballs, so it is no slip of the pen for "snowball". */
@@ -445,4 +477,4 @@ function namesOtherGroup(word: string, plant: Taxon, index: NameIndex): boolean 
 
 /** What stops a sure answer: something in the title speaks against the plant, or the title isn't a plain listing of it. */
 export const againstAnswer = (title: string, plant: Taxon, index: NameIndex, listed: Listed): Against | null =>
-  titleAgainst(title, plant, index, listed) ?? (printsOther(title, plant, index) || holdsOther(title, plant, index) ? "other_everyday_name" : isPlainListing(title, plant, PLANT_PICTURE, printsLatin(title, plant, index), (w) => namesOtherGroup(w, plant, index)) ? null : "not_a_plain_listing");
+  titleAgainst(title, plant, index, listed) ?? (printsOther(title, plant, index) ? "other_everyday_name" : !isPlainListing(title, plant, PLANT_PICTURE, printsLatin(title, plant, index), (w) => namesOtherGroup(w, plant, index)) ? "not_a_plain_listing" : holdsOther(title, plant, index) ? "other_everyday_name" : null);

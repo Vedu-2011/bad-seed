@@ -93,6 +93,11 @@ await cardFor(`${IVY} three`); await typeNorway(); await askAi.press("Enter"); a
 await cardFor(`${IVY} three`); await typeNorway(); await toPath("/products/ivy/5-gallon"); await inCard("pick", "WA"); ok(/You picked: Norway maple/i.test(await until(/Washington's|in Washington/)), "and when another state is picked after it");
 await toPath("/products/other", `${IVY} two`); await pop.evaluate(() => document.getElementById("check").click()); await page.waitForTimeout(700); ok(!/You picked/.test(await inCard("text")), "another product at a new address, with no new page, starts with an empty box");
 await cardFor(`${IVY} two`); await askAi.waitFor(); ok(!/You picked/.test(await inCard("text")), "another product starts with an empty box");
+// A shop that swaps products in one page often keeps the first one's name in its data, or one heading for all of them.
+const shareName = (n) => page.evaluate((x) => { let m = document.querySelector('meta[property="og:title"]'); if (!m) { m = document.createElement("meta"); m.setAttribute("property", "og:title"); document.head.append(m); } m.content = x; }, n);
+const again = async () => { await pop.evaluate(() => document.getElementById("check").click()); await page.waitForTimeout(700); return inCard("text"); };
+await cardFor(`${IVY} three`); await shareName("Our Shop"); await again(); await typeNorway(); await page.evaluate((h) => { document.querySelector("h1").textContent = h; }, `${IVY} two`); ok(!/You picked/.test(await again()), "a new heading over the same share title starts with an empty box");
+await page.evaluate((h) => { document.querySelector("h1").textContent = h; }, `${IVY} three`); ok(/You picked: Norway maple/i.test(await again()), "and the first product still has its answer");
 // Letters in boxes of their own, as animated headings have them. This page allows no styles in its HTML, so a script sets them.
 const boxed = (words, how) => words.split("").map((c) => (c === " " ? " " : `<div data-look="${how}">${c}</div>`)).join("");
 for (const [what, html] of [["letters in small boxes", `<h2>${boxed("Norway Maple", "display:inline-block")}</h2>`], ["letters that float", `<h2>${boxed("Norway Maple", "float:left")}</h2>`], ["letters in a row", `<h2 data-look="display:flex">${boxed("Norway Maple", "")}</h2>`], ["a word with a button in it", "<p>Nor<button>way</button> maple</p>"]]) {

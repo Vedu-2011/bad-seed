@@ -80,6 +80,14 @@ describe("what the page says after the AI was asked", () => {
     expect(half).toContain("It answered 10 of 12 lines. AI read 1 of 12 lines.");
     expect(half).toContain("my own name reader");
   });
+  test("when nothing new was answered, it doesn't say my own reader did the lines AI read earlier", () => {
+    for (const off of ["visitor_limit", null] as const) {
+      const words = readWords(asked([], 2, { failed: true, answered: 0, off }), { ...page([2, 3]), before: true });
+      expect(words).toContain("Every line AI didn't read keeps my own name reader's answer.");
+      expect(words).not.toContain("So I used my own name reader");
+      expect(readWords(asked([], 2, { failed: true, answered: 0, off }), page([2, 3]))).toBe(offWords(off));
+    }
+  });
 });
 
 describe("a line the AI read", () => {

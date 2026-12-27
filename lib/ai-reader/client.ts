@@ -9,22 +9,24 @@ const OFF_WORDS: Record<Off, string> = {
   ai_down: "The AI didn't answer.",
 };
 export const FALLBACK = "So I used my own name reader, and its answer stays as it is.";
-export const offWords = (off: Off | null): string => `${off ? OFF_WORDS[off] : "The AI reader didn't answer."} ${FALLBACK}`;
+const NO_ANSWER = "The AI reader didn't answer.";
+export const offWords = (off: Off | null): string => `${off ? OFF_WORDS[off] : NO_ANSWER} ${FALLBACK}`;
+const REST_STAYS = "Every line AI didn't read keeps my own name reader's answer.";
 /** The address still has plants the AI read earlier, and their cards show them. */
-export const OFF_WITH_READS = "The AI reader is off right now. Every line AI didn't read keeps my own name reader's answer.";
+export const OFF_WITH_READS = `${OFF_WORDS.off} ${REST_STAYS}`;
 /** `answered`: how many lines the AI answered, also with "can't tell". `named`: the lines it gave a plant for. `of`: how many it was asked. */
 export interface Asked { failed: boolean; off: Off | null; answered: number; named: number[]; of: number }
-/** The lines as the page shows them now. `open`: still without a plant or a guess. `guessed`: the AI's guess is on the card. `dropped`: the address has a plant for an open line, and the page didn't take it. */
-export interface Shown { open: number[]; guessed: number[]; dropped: boolean }
+/** The lines as the page shows them now. `open`: still without a plant or a guess. `guessed`: the AI's guess is on the card. `dropped`: the address has a plant for an open line, and the page didn't take it. `before`: another line shows what the AI said earlier. */
+export interface Shown { open: number[]; guessed: number[]; dropped: boolean; before?: boolean }
 /** What to say after the AI was asked. It counts what is on the page, so a plant that failed the page's own checks is never called read. */
-export function readWords(asked: Asked | null, { open, guessed, dropped }: Shown): string {
+export function readWords(asked: Asked | null, { open, guessed, dropped, before }: Shown): string {
   if (!asked) return dropped ? NO_READ : "";
   const taken = asked.named.filter((l) => !open.includes(l)), guesses = taken.filter((l) => guessed.includes(l)).length, read = taken.length - guesses;
   const counts = [read ? `AI read ${read} of ${asked.of} lines.` : "", guesses ? `It has a guess for ${guesses}${read ? " more" : ` of ${asked.of} lines`}, on ${guesses > 1 ? "their cards" : "its card"} below.` : ""].filter(Boolean).join(" ");
   if (asked.failed) {
-    if (!asked.answered) return offWords(asked.off);
+    if (!asked.answered) return before ? `${asked.off ? OFF_WORDS[asked.off] : NO_ANSWER} ${REST_STAYS}` : offWords(asked.off);
     const stopped = asked.off && asked.off !== "ai_down" ? OFF_WORDS[asked.off] : "The AI stopped answering.";
-    return [stopped, `It answered ${asked.answered} of ${asked.of} lines.`, counts, "Every line AI didn't read keeps my own name reader's answer."].filter(Boolean).join(" ");
+    return [stopped, `It answered ${asked.answered} of ${asked.of} lines.`, counts, REST_STAYS].filter(Boolean).join(" ");
   }
   return !taken.length ? NO_READ : taken.length < asked.of ? `${counts} What I couldn't read on the rest stays “Can't tell.”` : counts;
 }

@@ -16,7 +16,7 @@ import { offeredStates, pickerStates, stateName } from "../../lib/states";
 import type { Verdict } from "../../lib/schema";
 import { swapNoteFor } from "../../lib/swap-notes";
 import { needsName } from "../../lib/pick-rule";
-import { freshCard, hasPick, keepPick, pickBox } from "./pick";
+import { freshCard, hasPick, withPick, pickBox } from "./pick";
 import { askServer, GUESS_WHY, NO_READ, offWords, plantWords, READ_WHY } from "../../lib/ai-reader/client";
 import { oneLine, tidyTitle, tooLong } from "../../lib/ai-reader/ask";
 import { pageAgrees } from "./page-agrees";
@@ -370,7 +370,7 @@ function buildCard(read: ShopRead, state: string, listing: string, ai?: AiPlant)
   if (v.usda_symbol) card.append(el("div", v.common_name ? `${cap(v.common_name)} (${v.name})` : v.name, "font-weight:700;margin:2px 0 6px"));
   card.append(el("div", `${RUNG_ICON[v.rung]} ${chipWords({ ...v, state })}`, `display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;${TONE[toneOf(v)]}`));
   if (v.reason) card.append(el("div", v.reason, "margin-top:6px;overflow-wrap:anywhere"));
-  if (needsName(v) || (ai && hasPick([listing, name]))) card.append(pickBox({ titles: [listing, name], state, bundle, index }, { el, link, BTN_ALT, FIELD, SMALL, TONE }));
+  if (needsName(v) || (ai && hasPick({ heading: listing, name }))) card.append(pickBox({ product: { heading: listing, name }, state, bundle, index }, { el, link, BTN_ALT, FIELD, SMALL, TONE }));
   if (clash?.plants.length && !ai) card.append(clashLines(clash, state));
   if (v.cultivar_note) card.append(el("div", v.cultivar_note, SMALL));
   if (v.links?.length) {
@@ -460,8 +460,7 @@ function takeOff(card: HTMLElement): void {
 function swapCard(card: HTMLElement, read: ShopRead, state: string, listing: string, ai?: AiPlant): HTMLElement {
   const wasOpen = card.querySelector(`#${SIZE_ID}`)?.getAttribute("aria-expanded") === "true";
   takeOff(card);
-  keepPick([listing, read.name]);
-  const next = show(read, state, listing, ai);
+  const next = withPick({ heading: listing, name: read.name }, () => show(read, state, listing, ai));
   if (wasOpen) (next.querySelector(`#${SIZE_ID}`) as HTMLElement | null)?.click();
   return next;
 }

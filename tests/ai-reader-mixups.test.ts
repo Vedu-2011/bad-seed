@@ -520,3 +520,23 @@ describe("another plant's one-word name cut in two", () => {
 
 test.each(["R̶e̶d̶ M̶a̶p̶l̶e̶ 1 gal", "R̸e̸d̸ Maple 1 gal", "Re̶d Maple 1 gal"])("%s has a line through it, so it isn't sure", (title) => expect(why(title, "Acer rubrum")).not.toBe("read"));
 test("accents are still fine", () => expect(why("Réd Maple 1 gal", "Acer rubrum")).toBe("read"));
+
+// From break-in round 27: another plant's name in another spelling, joined to one word, or cut in two.
+describe("another plant's name, whatever its spelling and spaces", () => {
+  test.each([
+    ["Bittersweet 'Round-Leaved' live plant", "Solanum dulcamara"], ["'Round-Leaved' Bittersweet live plant", "Solanum dulcamara"], ["Bittersweet 'Roundleaves' live plant", "Solanum dulcamara"], ["Four O'clock 'Heart-Leaved' live plant", "Mirabilis melanotricha"],
+    ["Firethorn 'Narrow-Leaved' live plant", "Pyracantha coccinea"], ["Foxglove 'Small Flowered False' live plant", "Digitalis purpurea"], ["Kiwi 'HardyVine' plant", "Actinidia chinensis"], ["Alfalfa 'SmoothseedDodder' plant", "Medicago sativa"],
+    ["Fig live plant 'Indianlaurel'", "Ficus thonningii"], ["Spinach live plant 'Newzealand'", "Spinacia oleracea"], ["Date Palm 'CanaryIsland' plant", "Phoenix dactylifera"], ["Pickerelweed live plant 'Heart Shaped'", "Pontederia cordata"],
+    ["Iceplant 'High Way' live plant", "Carpobrotus chilensis"], ["Shrubverbena live plant '3 Leaf' 1 gal", "Lantana camara"], ["Salsify 'West' live plant", "Tragopogon porrifolius"],
+  ])("%s isn't a sure %s", (title, name) => expect(why(title, name)).not.toBe("read"));
+  test.each([["Healthy umbrella tree, 3 gal pot", "Magnolia tripetala"], ["Umbrella Trees for your yard", "Magnolia tripetala"], ["Healthy snow on the mountain, 3 gal pot", "Euphorbia marginata"]])(
+    "a listed plant goes by the name in %s too, so it isn't a sure %s", (title, name) => expect(why(title, name)).toBe("names_a_listed_plant"));
+  test.each([["Red Maple 1 gal", "Acer rubrum"], ["Red Maple, 3 gal pot", "Acer rubrum"], ["Red Maple 'October Glory' 3 gal", "Acer rubrum"], ["Healthy White Fir, 3 gal pot", "Abies concolor"], ["Eastern Redbud 'Rising Sun' live plant", "Cercis canadensis"]])(
+    "%s is still a sure %s", (title, name) => expect(why(title, name)).toBe("read"));
+  test("a very long title gets no sure answer, and quickly", () => {
+    const start = performance.now();
+    expect(why(`Red Maple ${"live tree ".repeat(28)}`, "Acer rubrum")).not.toBe("read");
+    expect(why(`Red Maple ${"live tree ".repeat(9)}`, "Acer rubrum")).toBeTruthy();
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
+});
