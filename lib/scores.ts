@@ -21,7 +21,8 @@ const Scores = z.object({
   titles: z.array(z.object({ id: z.string(), name: z.string(), note: z.string(), rows: z.array(Row).min(1) })),
   title_sets: z.array(TitleSet).min(1),
   ask_first: z.object({
-    shops: Whole, prints_scientific_name: Whole, bar: z.object({ question_path_unconfirmed_verdicts: Whole, scientific_name_path_wrong_at_most: Whole }),
+    shops: Whole, prints_scientific_name: Whole, fourth_prints_scientific_name: Whole,
+    left_out: z.object({ variety: Whole, other_plant: Whole, two_meanings: Whole }), at_once_now: z.object({ paste: Whole, extension: Whole }), bar: z.object({ question_path_unconfirmed_verdicts: Whole, scientific_name_path_wrong_at_most: Whole }),
     passes: z.object({ paste: Passes, extension: Passes }), paste: Asked, extension: Asked,
   }),
   newer_is_live: z.boolean(),

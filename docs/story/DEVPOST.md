@@ -18,7 +18,7 @@ I built Bad Seed because people shouldn't have to know their state's weed law ju
 
 ## What the warning card says
 You open a plant page and press "Check this page". A card asks "Is this the plant?" Say yes, or pick another, and it checks your
-state's lists. If the title or page prints one plant's full scientific name, it answers right away. A flagged plant's card also shows the list it came from and the day I read it.
+state's lists. If the title or page prints one plant's full scientific name, and no word I can't explain, it answers right away. A flagged plant's card also shows the list it came from and the day I read it.
 
 ![The card on a shop page](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/writeup-3/1-card.jpg)
 *The card after a yes, on my made-up demo shop.*
@@ -48,7 +48,7 @@ Developer mode, click "Load unpacked" and pick the folder. On any plant page, cl
 "Check this page" and say yes if it names the right plant.
 
 ## Results
-**The reader guessed wrong too often, so it now asks before it answers.** Here is every set of 200 I tested, in order:
+**The reader guessed wrong too often, so it now asks before it answers.** Every set of 200 I tested, in order:
 
 | 200 real titles in each set | Right | Wrong | No answer yet |
 |---|---|---|---|
@@ -60,11 +60,11 @@ Developer mode, click "Load unpacked" and pick the folder. On any plant page, cl
 | **Fifth set, now that it asks first** | 64 | 0 | 136 |
 | First set, **plain Claude** instead | 171 | 12, plus 5 wrong variety | 12 |
 
-"No answer yet" means it said "Can't tell" or asked first. "Wrong variety" means the right plant but the wrong variety, so I don't count it as right.
+"No answer yet" means it said "Can't tell" or asked first. "Wrong variety" is the right plant in the wrong variety. I don't count it as right.
 
-In the fifth set, all 64 answers came from a printed scientific name. The first plant it named was right for 136 of 200 titles, and the right one was in its first three for 152. This set is easier than the others: 108 of its titles print the scientific name. The extension gave 44 answers, 0 wrong, and its first plant was right for 100.
+In the fifth set, all 64 answers came from a printed scientific name. Zero wrong could still mean up to 6 in 100. The first plant it named was right for 136 of 200 titles, and the right one was in its first three for 152. This set is easier: 108 titles print the scientific name (11 did in the fourth), and the script skipped titles that name a variety or two plants. My rule is stricter now: it would answer 19 of those 64 at once and ask about the other 45. The extension gave 44 answers, 0 wrong, with the first plant right for 100.
 
-Plain Claude named far more plants, but my reader uses no AI, so a check costs no AI fee.
+Plain Claude named far more plants, but my reader uses no AI, so checks have no AI fee.
 
 **What the shop audit found.** A 95% range shows how far a result could move just from which pages I used.
 
@@ -82,15 +82,15 @@ Plain Claude named far more plants, but my reader uses no AI, so a check costs n
 **Technical Implementation:** The app has to turn a title like "Butterfly Bush #2 container" into one plant, then look it up
 on your state's lists.
 
-Before Dec 20 I planned the app, with Claude's help. That meant reading state rules and 10 shops' terms, choosing the idea, and writing
+Before Dec 20 I planned the app, with Claude's help: I read state rules and 10 shops' terms, chose the idea, and wrote
 down where each state's list is, how the app should work and what it should say. On Dec 19 the federal list and 7 states' lists were also
 downloaded and searched to write 40 test cases. The code, and the list data the app uses, were made during the event. My first commit was
 on Dec 20, 2026 at 11:09 AM PT, after the 8:15 AM start.
 
 - **Lists.** 85 lists, 6,317 rows: the federal noxious weed list and lists for 48 states and Washington, D.C. Each row keeps its source link, the day I read it and what it legally does.
-- **Names.** Almost every plant is matched to its [USDA PLANTS](https://plants.usda.gov) symbol, with synonyms and common names. When the reader sees that a name fits more than one plant, it says "Can't tell" and offers up to three.
+- **Names.** Almost every plant is matched to its [USDA PLANTS](https://plants.usda.gov) symbol, with synonyms and common names. A name that fits several plants gets "Can't tell" and up to three to pick from.
 - **Verdicts.** The website and the extension run the same code. The extension checks on your computer and sends nothing. The website's paste box sends your list to my server, but not to an AI.
-- **Shop audit.** A crawler read 6 shops on Dec 20, 2026. It obeyed robots.txt and never logged in or ordered. For the pages that left a listed state open, Claude also read that state's selling rule. I name no shop, and `/audit` has the counts.
+- **Shop audit.** A crawler read 6 shops on Dec 20. It obeyed robots.txt and never logged in or ordered. For the pages that left a listed state open, Claude also read that state's selling rule. I name no shop, and `/audit` has the counts.
 - **State check.** On Dec 23 I checked online sellers against eight states' own lists.
 - **Tests.** More than 1,200 automated tests.
 
@@ -105,7 +105,7 @@ than its parent plant and be easy to tell apart from it. **What I changed:** a c
 parent plant's verdict, unless an official assessment says it is sterile and easy to tell apart, or the state's list
 leaves it out.
 
-**Justin M. Valliere, PhD, Assistant Professor of Cooperative Extension, Invasive Weed & Restoration Ecology, University of California, Davis.** On California's noxious weed lists, he wrote: "these lists are primarily intended for regulatory purposes and do not include many of the species that are invasive in natural areas." He pointed me to the California Invasive Plant Council's inventory (he's on its board), which Bad Seed already used.
+**Justin M. Valliere, PhD, Assistant Professor of Cooperative Extension, Invasive Weed & Restoration Ecology, University of California, Davis.** On California's weed lists, he wrote: "these lists are primarily intended for regulatory purposes and do not include many of the species that are invasive in natural areas." He pointed me to the California Invasive Plant Council's inventory (he's on its board), which Bad Seed already used.
 **What I changed:** the pages of all 225 plants it rates now show that rating, and 139 say "Invasive in wild areas, not a sales ban in California." An unlisted plant now gets a note that not listed doesn't mean safe, plus his seven questions about nursery plants. He hasn't seen the app.
 
 **An invasive species specialist at a university Sea Grant program** told me a list only fully works as part of a bigger defense. **What I changed:** every clean result now says a
@@ -115,19 +115,17 @@ list check is not a guarantee, because it can't catch bugs, snails or weed seeds
 treating them as one group. An invasion ecologist said to check the states next door too.
 
 ## Honest limits
-A buyer can see the warning before paying, but I haven't measured whether it changes what people buy.
+- I haven't measured whether the warning changes what people buy.
 - You can still say yes to the wrong plant, and I haven't measured how often people do.
 - The fifth set comes from 10 shops, and half its titles were picked because the plant is on a list. Code made the answer key from the scientific name each shop prints, and no botanist checked it.
 - I picked the 6 audit shops, so that result isn't the rate for all plant shops. It says which states a page leaves open, not what someone could have ordered.
 - Claude read the pages for the state check by written rules, and the counts depend on how strictly I read shipping. None of this means a seller broke a law.
-- Arizona and Massachusetts get the federal list only, and the app says so, because I couldn't read their current official lists.
+- Arizona and Massachusetts get the federal list only, because I couldn't read their current lists. The app says so.
 - The lists go out of date.
 
 ## What's next
-- Test how often people say yes to the wrong plant.
-- Read the lists again on a schedule.
 - Publish the extension on the Chrome Web Store.
-- Add report offices for more states, and Arizona's and Massachusetts's own lists.
+- Add more report offices, and lists for Arizona and Massachusetts.
 
 ## How AI helped
 **No AI runs in the app or the extension.** Code makes every match and every verdict. (The shop audit's name reader has an
@@ -140,7 +138,7 @@ scripts and tests, and reviewed my changes.
 ## Links
 - Demo video (2:19): https://youtu.be/_MNdHv0tTf0
 - Site: https://bad-seed.vercel.app
-- On the site: `/method` (how it decides), `/audit` and `/data`
+- Also: `/method` (how it decides), `/audit` and `/data`
 - Code: https://github.com/Vedu-2011/bad-seed
 
 ## Sources

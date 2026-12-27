@@ -2,8 +2,11 @@ import { pageMeta } from "@/lib/site";
 import { AUDIT } from "@/lib/audit";
 import { SECOND, type Rate } from "@/lib/second-check";
 import { formatAsOf } from "@/lib/copy";
+import { SCORES } from "@/lib/scores";
 import { TitleSets } from "@/components/method/TitleSets";
 import css from "./audit.module.css";
+
+const { prints_scientific_name: printed, fourth_prints_scientific_name: fourthPrinted } = SCORES.ask_first;
 
 export const metadata = pageMeta({
   path: "/audit",
@@ -94,9 +97,9 @@ export default function Audit() {
       </details>
 
       <h2 id="name-tests">How often Bad Seed misread a plant’s name</h2>
-      <p>The reader guessed wrong too often, so it now asks before it answers. These are all my tests on sets of real shop titles, in the order I ran them. The reader I used for the two shop checks above is a separate program.</p>
+      <p>The reader guessed wrong too often, so it now asks before it answers. This is every set of 200 real shop titles I tested, in the order I ran them. <a className={css.tall} href="/method#accuracy">My method page</a> also has an older test on 100 titles. The reader I used for the two shop checks above is a separate program.</p>
       <TitleSets />
-      <p>“No answer yet” means it said “Can’t tell” or, in the last set, asked “Is this the plant?” first. The last set is also easier, because more than half of its titles print the scientific name. <a className={css.tall} href="/method#accuracy">How I ran these tests</a></p>
+      <p>“No answer yet” means it said “Can’t tell” or, in the last set, asked “Is this the plant?” first. The last set is also easier: {printed} of its titles print the scientific name, and only {fourthPrinted} did in the fourth. <a className={css.tall} href="/method#accuracy">How I ran these tests</a></p>
     </>
   );
 }

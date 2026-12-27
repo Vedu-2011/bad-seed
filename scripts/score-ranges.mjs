@@ -36,6 +36,7 @@ const FILES = {
   olderSets: "scripts/benchmark/live-reader-fix/before-after.json",
   askFirst: "scripts/benchmark/confirm-first/result.json",
   askFirstDraw: "scripts/benchmark/confirm-first/manifest.json",
+  askFirstAfter: "scripts/benchmark/confirm-first/after.json",
   leftOver: "scripts/benchmark/live-reader-fix/practice-result.json",
   fixMark: "lib/unsure-names.json", // this file came with the fix, so code that has it is the fixed reader
 };
@@ -145,7 +146,7 @@ function cantTellTests() {
 
 /** The fifth 200, where the reader asks before it answers. A question is not an answer, so this set has its own block instead of a reader row. */
 function askFirst() {
-  const run = json(FILES.askFirst), draw = json(FILES.askFirstDraw);
+  const run = json(FILES.askFirst), draw = json(FILES.askFirstDraw), after = json(FILES.askFirstAfter), fourth = json(FILES.newestShops), out = draw.left_out;
   const side = (t) => {
     const at_once = t.scientific_name_path, no_answer = t.asked.titles + t.cant_tell.titles;
     if (at_once.titles + no_answer !== t.total || at_once.right + at_once.other_variety + at_once.wrong !== at_once.titles) throw new Error(`${FILES.askFirst}: the counts do not add up to ${t.total}`);
@@ -155,7 +156,11 @@ function askFirst() {
       first_right: share(t.suggestions.first_right, t.total), top3_right: share(t.suggestions.top3_right, t.total), nothing_offered: t.suggestions.none,
     };
   };
-  return { source: FILES.askFirst, drawn_from: FILES.askFirstDraw, shops: draw.pool.shops, prints_scientific_name: draw.drawn.listed.title_prints_the_scientific_name + draw.drawn.not_listed.title_prints_the_scientific_name,
+  const prints = (drawn) => Object.values(drawn).reduce((sum, d) => sum + d.title_prints_the_scientific_name, 0);
+  return { source: FILES.askFirst, drawn_from: FILES.askFirstDraw, shops: draw.pool.shops, prints_scientific_name: prints(draw.drawn), fourth_prints_scientific_name: prints(fourth.drawn),
+    // The kinds of titles the exception could get wrong, which this draw left out.
+    left_out: { variety: out["names a variety"] + out["the title names a variety, the text doesn't"], other_plant: out["more than one plant"] + out["named only next to another plant"], two_meanings: out["the name can mean two plants"] },
+    at_once_now: { source: FILES.askFirstAfter, paste: after.paste.answered_at_once.now, extension: after.extension.answered_at_once.now },
     bar: run.bar, passes: run.passes, paste: side(run.scores.paste), extension: side(run.scores.extension) };
 }
 

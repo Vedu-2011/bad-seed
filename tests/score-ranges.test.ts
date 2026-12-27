@@ -66,16 +66,17 @@ describe("the write-up", () => {
   it.each(Object.entries(devpostTables() as Record<string, string>))("holds the script's %s table word for word", (_, table) => expect(read("docs/story/DEVPOST.md")).toContain(table));
 
   it("leads with the plain sentence, then every set of 200, then what the newest one means", () => {
-    const { paste, extension, prints_scientific_name: printed } = SCORES.ask_first, results = devpost.slice(devpost.indexOf("## Results"));
+    const { paste, extension, prints_scientific_name: printed, fourth_prints_scientific_name: fourth, at_once_now: now } = SCORES.ask_first, results = devpost.slice(devpost.indexOf("## Results"));
     const said = [
       `**${SENTENCE}**`,
       `| ${paste.n} real titles in each set | Right | Wrong | No answer yet |`,
       ...SCORES.title_sets.map((r) => `| ${r.id === "ask-first" ? `**${r.name}**` : r.name} | ${r.right} | ${r.wrong}${r.variety ? `, plus ${r.variety} wrong variety` : ""} | ${r.no_answer} |`),
       "| First set, **plain Claude** instead |",
       "\"No answer yet\" means it said \"Can't tell\" or asked first.",
-      `In the fifth set, all ${paste.at_once.titles} answers came from a printed scientific name.`,
-      `The first plant it named was right for ${paste.first_right.count} of ${paste.first_right.of} titles, and the right one was in its first three for ${paste.top3_right.count}. This set is easier than the others: ${printed} of its titles print the scientific name.`,
-      `The extension gave ${extension.at_once.titles} answers, ${extension.at_once.wrong} wrong, and its first plant was right for ${extension.first_right.count}.`,
+      `In the fifth set, all ${paste.at_once.titles} answers came from a printed scientific name. Zero wrong could still mean up to ${Math.round(paste.at_once.wrong_share.whole.range_95[1])} in 100.`,
+      `The first plant it named was right for ${paste.first_right.count} of ${paste.first_right.of} titles, and the right one was in its first three for ${paste.top3_right.count}. This set is easier: ${printed} titles print the scientific name (${fourth} did in the fourth), and the script skipped titles that name a variety or two plants.`,
+      `it would answer ${now.paste} of those ${paste.at_once.titles} at once and ask about the other ${paste.at_once.titles - now.paste}.`,
+      `The extension gave ${extension.at_once.titles} answers, ${extension.at_once.wrong} wrong, with the first plant right for ${extension.first_right.count}.`,
       "Plain Claude named far more plants",
       "**What the shop audit found.**",
     ].map((line) => results.indexOf(line));
@@ -100,7 +101,7 @@ describe("the write-up", () => {
   it("tells judges to say yes first, and says when no yes is needed", () => {
     const steps = devpost.slice(devpost.indexOf("## Try it in 60 seconds"), devpost.indexOf("## Results"));
     expect(steps).toContain(`The card asks "${QUESTION}" Press "${YES}". It says "On California's noxious weed list".`);
-    expect(devpost).toContain("If the title or page prints one plant's full scientific name, it answers right away.");
+    expect(devpost).toContain("If the title or page prints one plant's full scientific name, and no word I can't explain, it answers right away.");
   });
 
   it("keeps each caveat beside the number that needs it", () => {
@@ -111,14 +112,14 @@ describe("the write-up", () => {
       `out of ${stats.sellers_checked} sellers I checked (${mn.plants_counted_by_kind["Specially regulated"]} of the ${mn.plants_counted} plants can still be sold, with extra rules)`,
       `all ${countRow("state-CA").rate.count} sold as seed, and I couldn't settle whether the sales rule covers seed`,
       `| ${countRow("state-CA").rate.count} of ${countRow("state-CA").rate.of} |`,
-      "\"Wrong variety\" means the right plant but the wrong variety, so I don't count it as right",
+      "\"Wrong variety\" is the right plant in the wrong variety. I don't count it as right",
       `The fifth set comes from ${SCORES.ask_first.shops} shops, and half its titles were picked because the plant is on a list`,
       "You can still say yes to the wrong plant, and I haven't measured how often people do.",
       "Code made the answer key from the scientific name each shop prints, and no botanist checked it",
       "a plant can be on a list and still be legal to sell",
       "A 95% range shows how far a result could move just from which pages I used.",
       "None of this means a seller broke a law",
-      "I haven't measured whether it changes what people buy",
+      "I haven't measured whether the warning changes what people buy",
     ]) expect(devpost).toContain(line);
   });
 
@@ -304,6 +305,16 @@ describe("/method", () => {
     for (const [words, key] of [["The first plant it named was right", "first_right"], ["The right plant was in its first three", "top3_right"]]) expect(cells).toMatch(new RegExp(`${words} ${p.suggestions[key]} \\d+%, \\d+–\\d+ ${run.scores.extension.suggestions[key]} `));
     expect(run.passes).toEqual(SCORES.ask_first.passes);
     expect(cells).toContain("I haven't measured how often a shopper says yes to the wrong plant.");
+    // The rule got stricter after the score: say so, say what the set left out, and never call it a new score.
+    const after = json("scripts/benchmark/confirm-first/after.json"), { left_out: out, at_once_now: now } = SCORES.ask_first;
+    expect([now.paste, now.extension]).toEqual([after.paste.answered_at_once.now, after.extension.answered_at_once.now]);
+    for (const [side, scored] of [[after.paste, run.scores.paste], [after.extension, run.scores.extension]]) {
+      expect([side.answered_at_once.in_the_score, side.asked.in_the_score, side.cant_tell.in_the_score]).toEqual([scored.scientific_name_path.titles, scored.asked.titles, scored.cant_tell.titles]);
+      expect([side.answers_that_are_new, side.first_plant_changed, side.questions_changed]).toEqual([0, 0, 0]);
+    }
+    expect(cells).toContain(`${out.variety} titles that name a variety, ${out.other_plant} with another plant in the text, and ${out.two_meanings} with a name that can mean two plants`);
+    expect(cells).toContain(`it would answer ${now.paste} right away in the paste box instead of ${p.scientific_name_path.titles}, and ${now.extension} in the extension instead of ${run.scores.extension.scientific_name_path.titles}`);
+    expect(cells).toContain("That isn't a new score.");
   });
 
   it("has the box of limits", () => {

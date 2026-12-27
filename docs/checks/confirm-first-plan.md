@@ -86,3 +86,23 @@ that make more than one card).
 - **Under "Can't tell" the first plant offered is often wrong:** 61 of 89 in the paste box and 91 of 126 in the extension. The card says so ("Can't tell"), offers up to three, and gives no answer until one is picked.
 - 0 wrong of 64 still leaves room for up to about 6 in 100 (95% range 0 to 5.7%), and 0 of 44 for up to about 8 in 100.
 - Nobody has measured how often a shopper says yes to the wrong plant.
+- **The draw left out the hard cases for the exception:** 53 titles that name a variety, 62 with another plant in the text and 9 with a name that can mean two plants, because the answer key can't settle those.
+  They are also the ones where an answer at once is most likely to be wrong.
+- Only titles were tested. The extension can also answer from a page's "Botanical Name" line, and that has no test on new pages.
+
+## After the score: the exception got stricter
+
+A fresh reviewer read the code and found a hole this set could not show. "Phragmites australis v. americanus" is a native plant, but the app read the first two words and answered at once for the invasive one.
+
+The rules above allow one change after the draw: removing the exception. I removed part of it. An answer comes at once only if every other word next to the scientific name is one of the plant's own names or a
+plain shop word. Any other word means the app asks.
+
+This change was made after the score, so the scored numbers above stay as they are and this is **not a new score**. `after.mjs` ran the same 200 titles again and only counted what changed (`after.json`, reader at f3315be):
+
+| The same 200 titles | Paste box, scored | Paste box, now | Extension, scored | Extension, now |
+|---|---|---|---|---|
+| Answered at once | 64 | 19 | 44 | 11 |
+| Asked | 47 | 92 | 30 | 63 |
+| "Can't tell" | 89 | 89 | 126 | 126 |
+
+No title gets an answer at once that didn't have one before, no first plant changed, and no question changed. So it can only ask more.

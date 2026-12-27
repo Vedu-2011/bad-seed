@@ -3288,6 +3288,17 @@
   "drawn_from": "scripts/benchmark/confirm-first/manifest.json",
   "shops": 10,
   "prints_scientific_name": 108,
+  "fourth_prints_scientific_name": 11,
+  "left_out": {
+   "variety": 53,
+   "other_plant": 62,
+   "two_meanings": 9
+  },
+  "at_once_now": {
+   "source": "scripts/benchmark/confirm-first/after.json",
+   "paste": 19,
+   "extension": 11
+  },
   "bar": {
    "question_path_unconfirmed_verdicts": 0,
    "scientific_name_path_wrong_at_most": 1
