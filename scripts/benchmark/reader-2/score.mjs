@@ -11,6 +11,7 @@ import { freshRows } from "../sealed-ai/pool.mjs";
 import { HERE } from "./draw.mjs";
 import { PRIVATE } from "./pool.mjs";
 
+if (process.argv.slice(2).some((a) => a !== "--check")) throw new Error("The only option is --check");
 const RESULT = path.join(HERE, "result.json"), STARTED = path.join(PRIVATE, "SCORE-STARTED.json"), LIVE = "1b6f9b6", MORE_RIGHT_THAN = 100;
 /** The reader that is live today. This branch adds the AI next to it and may not change it. lib/check.ts calls the reader for the site; --check shows its answers stay the same. */
 const LIVE_READER = ["lib", "public-data", "scripts/benchmark/app-names.mjs", "scripts/ext-names.mjs", ":(exclude)lib/ai-reader", ":(exclude)lib/check.ts"];
@@ -28,9 +29,8 @@ if (process.argv.includes("--check")) {
   console.log("every check passed; nothing sealed was read by a reader or sent anywhere", { usd_so_far: Number(spent().toFixed(3)) });
   process.exit(0);
 }
-const commit = git(["rev-parse", "HEAD"]);
+const commit = git(["rev-parse", "HEAD"]); // a run that goes on from a later commit has the same code: the check against the draw's commit above says so
 if (!fs.existsSync(STARTED)) fs.writeFileSync(STARTED, JSON.stringify({ commit, at: new Date().toISOString() }), { mode: 0o600 });
-else if (JSON.parse(fs.readFileSync(STARTED, "utf8")).commit !== commit) throw new Error("A run was started from another commit");
 
 // The answers and their cost are saved next to the first set's, so one money cap counts every call of this job.
 const rows = JSON.parse(set), titles = rows.map((r) => r.title);

@@ -82,17 +82,19 @@ async function askRows(rows, params, file, what, dir, makeClient) {
   let stop = null;
   const one = async (row) => {
     const p = params(row.title), [dear, dearOut] = PRICES[p.model], worst = (p.max_tokens * dearOut + 10_000 * dear) / 1e6;
+    let late = 0; // seconds spent on tries that ran out of time: the site would have stopped waiting, so they count as part of this answer
     for (let n = 1; n <= TRIES; n++) {
       if (spent(dir) + worst > CAP_USD) throw new Error("at the money cap");
       const start = performance.now(), call = randomUUID(), note = { call, what, id: row.id, model: p.model };
       save(COST, { ...note, usd: worst, worst: true }); // stays the price if the run dies, or if I can't know what the call cost
       try {
         const { content, stop_reason, usage, model } = await sdk.messages.create(p, { timeout: TIMEOUT_MS });
-        const seconds = (performance.now() - start) / 1000;
+        const seconds = late + (performance.now() - start) / 1000;
         save(COST, { ...note, model, usd: (inTokens(usage, p.model) * dear + usage.output_tokens * dearOut) / 1e6, in: usage.input_tokens, out: usage.output_tokens, cached: usage.cache_read_input_tokens ?? 0, seconds });
-        if (stop_reason === "schema_enforcement_failed") continue;
+        if (stop_reason === "schema_enforcement_failed" && n < TRIES) continue; // after the last try it is saved as it is, which counts as no answer
         return { id: row.id, asked: askedWith(row), message: { content: content.filter((c) => c.type === "text"), stop_reason, usage }, model, seconds };
       } catch (e) {
+        if (e instanceof Anthropic.APIConnectionTimeoutError) late += (performance.now() - start) / 1000;
         const status = e instanceof Anthropic.APIError ? e.status : undefined;
         if (status !== undefined) save(COST, { ...note, usd: 0, status }); // an error answer isn't billed
         if (status && status !== 429 && status < 500) throw new Error(`the API said no: ${status}`);

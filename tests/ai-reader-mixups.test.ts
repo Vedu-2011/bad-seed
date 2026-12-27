@@ -295,7 +295,7 @@ describe("another plant's name, whatever its spelling and spaces", () => {
 
 // From the review before the second sealed draw: these two checks don't take the AI's word for it.
 describe("goods and other plants' group names are checked by code too", () => {
-  test.each([["Kudzu Killer Spray", "Pueraria montana"], ["Eastern Redbud Canvas Print", "Cercis canadensis"], ["Red Maple syrup 8 oz", "Acer rubrum"]])("%s is no plant, whatever the AI says", (title, name) => expect(why(title, name)).toBe("goods"));
+  test.each([["Kudzu Killer Spray", "Pueraria montana"], ["Eastern Redbud Canvas Print", "Cercis canadensis"], ["Red Maple syrup 8 oz", "Acer rubrum"], ["Kudzu Weedkiller", "Pueraria montana"], ["English Ivy Décor", "Hedera helix"], ["Lavender Soaps", "Lavandula angustifolia"]])("%s is no plant, whatever the AI says", (title, name) => expect(why(title, name)).toBe("goods"));
   test.each([["Paper Mulberry 1 gal", "Broussonetia papyrifera"], ["Oil palm live plant", "Elaeis guineensis"], ["Common Soapwort 1 gal", "Saponaria officinalis"]])("%s is still %s: the word is in its name", (title, name) => expect(why(title, name)).not.toBe("goods"));
   test.each([["Compact Barberry", "Weigela florida"], ["Euonymus Compacta", "Hamelia patens"]])("%s is no %s", (title, name) => expect(why(title, name)).not.toBe("read"));
   test("a Weigela by its own name still counts", () => expect(why("Wine and Roses Weigela florida 1 gal", "Weigela florida")).toBe("read"));

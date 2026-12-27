@@ -1,6 +1,11 @@
 // node --test scripts/benchmark/sealed-ai/*.test.mjs   Made-up titles only.
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { test } from "node:test";
+import Anthropic from "@anthropic-ai/sdk";
+import { askAll } from "./ai.mjs";
 import { draw, takeTurns } from "./draw.mjs";
 import { gist, withoutFresh } from "./pool.mjs";
 
@@ -30,4 +35,18 @@ test("fills up to 200 plants with unlisted ones the fresh set didn't have", () =
   const got = draw({ listed, not_listed, goods }, new Set(["other 7"]));
   assert.deepEqual(["listed", "not_listed", "goods"].map((g) => got.filter((r) => r.group === g).length), [10, 190, 30]);
   assert.ok(!got.some((r) => r.key === null && r.group !== "goods"));
+});
+test("a title that always breaks the asked form is saved as no answer, and a try that ran out of time counts in the seconds", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sealed-ai-test-")), tries = { broken: 0, slow: 0 }, usage = { input_tokens: 10, output_tokens: 5 };
+  const create = async ({ title }) => {
+    tries[title] += 1;
+    if (title === "slow" && tries.slow === 1) { await new Promise((r) => setTimeout(r, 300)); throw new Anthropic.APIConnectionTimeoutError(); }
+    return { content: [{ type: "text", text: "{}" }], stop_reason: title === "broken" ? "schema_enforcement_failed" : "end_turn", usage, model: "made-up" };
+  };
+  const run = () => askAll([{ id: "a", title: "broken" }, { id: "b", title: "slow" }], (title) => ({ title, model: "claude-sonnet-5-6", max_tokens: 10 }), "answers.jsonl", "test", { dir, makeClient: () => ({ messages: { create } }) });
+  const [broken, slow] = await run();
+  assert.deepEqual([broken.message.stop_reason, slow.message.stop_reason, tries.broken, tries.slow], ["schema_enforcement_failed", "end_turn", 6, 2]);
+  assert.ok(slow.seconds >= 0.29);
+  await run(); // both are saved, so nothing is asked again
+  assert.deepEqual(tries, { broken: 6, slow: 2 });
 });

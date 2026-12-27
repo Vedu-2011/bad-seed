@@ -2,7 +2,7 @@
 
 ## Step 1: the diagnosis (dev set only)
 
-`node scripts/benchmark/reader-2/diagnose.mjs` replays the saved answers on the fresh 200 and sorts every "Can't tell" by what caused it. It costs nothing. The table is `diagnosis.json`.
+`node scripts/benchmark/reader-2/diagnose.mjs` replays the saved answers on the fresh 200 and sorts every "Can't tell" by what caused it. It costs nothing. The table is `diagnosis.json`, made with the code of commit 1ca39cf. Today's code gives other counts.
 
 | Cause | Paste box | Extension |
 |---|---|---|
@@ -44,6 +44,6 @@ I expected b. It is d. The USDA names of plants on no list were already loaded, 
 - Right, other variety, wrong and "Can't tell" mean the same as in `../fresh-200/README.md`. Paste box and extension (title only) are scored apart. The extension counts a reading as if the shopper pressed "Check".
 - Next to them, on the same titles: the reader live today without AI, and plain Claude Opus 5.6 with the same question as before.
 - **Keep rule, for each surface: wrong on the 200 plants at most plain Claude's own count on these titles, and more than 100 right.** Things that aren't plants are reported next to it.
-- The site stops waiting for the AI after 8 seconds, so a slower answer of my reader counts as "Can't tell". A busy server or a dropped connection is asked again, for my reader and for plain Claude alike. The site doesn't ask again.
+- The site stops waiting for the AI after 8 seconds, so a slower answer of my reader counts as "Can't tell". A busy server, a dropped connection or a reply that isn't in the asked form is asked again, up to 6 times, for my reader and for plain Claude alike. The site doesn't ask again.
 - One score. No second run and no change to the reader before it. If a surface fails, the AI stays off there.
 - `../sealed-ai/score.mjs` and `made-up.mjs` are kept as the record of the first score. They refuse to run again, and their "every guess accepted" rows belong to the older reader.
