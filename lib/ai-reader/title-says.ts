@@ -4,7 +4,7 @@
  */
 import { type NameIndex } from "../match";
 import type { Taxon } from "../schema";
-import { forwards, nameWords, ORDINARY, plainLetters, sameLatin, single, usdaPlant, wordsOf, type Listed } from "./name-words";
+import { forwards, nameWords, oneSlip, ORDINARY, plainLetters, sameLatin, single, usdaPlant, wordsOf, type Listed } from "./name-words";
 
 /** Things sold for a plant, or made to look like one. "Vase-shaped" and "ground cover" are about real plants, so "vase" alone counts and "cover" doesn't. */
 export const GOODS = new RegExp(`\\b(?:${`fertilizers? aprons? art artificial assortment bandanas? banners? blankets? bookmarks? books? bouquet bowls? bracelets? brooch(?:es)? calendars? candles? canvas capsules? cards? charcoal chips coasters? collection control cookies? cookie cutters? costumes? crochet curtains? cutters? decals? decor decorations? doormats? dried
@@ -12,7 +12,7 @@ diffusers? earrings? embroidery essence extract fabric fake faux feed figurines?
 pillows? planters? plaques? plastic plates? platters? posters? potpourri preserved prints? pruners? puzzles? quilts? remover rugs? sachets? salve scar(?:f|ves) shears shirts? signs? silk soap socks? soil spray stands? stationery statues? stencils? stickers? storage sweaters? sweatshirts? syrup tapestr(?:y|ies) tattoos? tea tiles? tins? tinctures? tools?
 totes? towels? toys? trellis(?:es)? tumblers? wallets? wristbands? yarn vases?(?![-\\s]*shaped) wallpaper weaving wreaths?`.split(/\s+/).join("|")}|variety pack|cutting boards?)\\b`, "i");
 /** The title says it is about something else than the plant it names: "not English ivy", "English ivy alternative", "looks like English ivy". "Fern-like" says how a plant looks. */
-export const OTHER_THING = /\b(?:alternatives?|replac(?:e|es|ing|ements?)|substitutes?|instead|look[- ]?a?likes?|unlike|resembl(?:es?|ing)|similar|mistaken|confused|companions?|pairs? (?:\w+ )?with|not|non|never|isn['’]?t|aren['’]?t)\b|(?<![-\p{L}])like\b|\brather than\b/iu;
+export const OTHER_THING = /\b(?:alternatives?|replac(?:e|es|ing|ements?)|substitutes?|instead|look[- ]?a?likes?|unlike|resembl(?:es?|ing)|similar|mistaken|confused|companions?|pairs? (?:\w+ )?with|not|non|never|isn['’]?t|aren['’]?t)\b|(?<![-\p{L}])like\b|\bthan\b/iu;
 /** Words for another kind of a listed plant, one a list may leave out or never meant. */
 const OTHER_KIND = /^(?:native|american|sterile|seedless|noninvasive)$/;
 const JOINS = /[&+,;/|[\]\t•·、・‧∙●▪■◦»«›‹>~*→✦★]|\b(?:and|or|with|plus|vs|versus)\b/i;
@@ -121,10 +121,10 @@ function turnsAway(part: string[], i: number, its: ReadonlySet<number>): boolean
   return /^(?:pots?|containers?|roots?|nursery|growers?|landscap(?:e|ing))$/.test(w) && (its.has(i - 1) || before === "and") && !/^(?:grown|pots?|containers?)$/.test(after);
 }
 /**
- * Every word of the title has to be the plant's own name, a word about growing or selling, or a variety's name in quotes. A word that is left over may be
- * another plant, or a thing named after this one ("English Ivy Privacy Screen"), and nobody can list all of those.
+ * A word next to the plant's name that turns it into something else: "small celandine", "pots for English ivy", or a word some other plant goes by.
+ * A word that is in no plant's name ("Zorblet") is most often a variety's, so it may stay: the AI read it, and the shopper sees which plant it made of it.
  */
-function unexplained(printed: string, title: string, plant: Taxon, epithets: ReadonlySet<string>): boolean {
+function turnedInto(printed: string, title: string, plant: Taxon, epithets: ReadonlySet<string>, isGroup: (w: string) => boolean, isOther: (w: string) => boolean): boolean {
   const free = (w: string) => w.length < 2 || SHOP_WORDS.test(w) || (SIZE_WORD.test(w) && growsSo(w, plant)) || NO_NAME.test(w);
   // "Wood's rose" is no wood rose, so the "s" stays here. "Broad-leaved", "broad leaf" and "broadleaf" are one word.
   const letters = (t: string) => plainLetters(t.replace(/['’]s(?!\p{L})/giu, "s"));
@@ -151,10 +151,16 @@ function unexplained(printed: string, title: string, plant: Taxon, epithets: Rea
       const fits = single(run) === single(n.join("")) ? to - i : i + n.length <= part.length && n.every((w, j) => same(part[i + j], w, j === n.length - 1)) ? n.length : 0;
       for (let j = 0; j < fits; j++) its.add(i + j);
     }
-    part.forEach((w, i) => { if (single(w) === genus) its.add(i); });
-    return part.some((w, i) => !its.has(i) && (!free(w) || turnsAway(part, i, its)));
+    part.forEach((w, i) => { if (single(w) === genus || isGroup(w)) its.add(i); });
+    return part.some((w, i) => !its.has(i) && (free(w) ? turnsAway(part, i, its) : isOther(w)));
   });
 }
+/** "Kudzoo" for "kudzu": the same consonants, in a word that is no plant's. */
+const soundsLike = (a: string, b: string): boolean => {
+  if (b.length < 5 || Math.abs(a.length - b.length) > 2) return false;
+  const bones = (w: string) => w[0] + w.slice(1).replace(/[aeiouy]/g, "").replace(/(.)\1+/g, "$1");
+  return bones(a).length > 2 && bones(a) === bones(b);
+};
 /** How a Latin species word ends. */
 const LATIN_LOOK = /(?:ensis|ense|oides|folia|folium|folius|ata|atum|atus|osa|osum|osus|ica|icum|icus|ana|anum|anus|ina|inum|inus|ii|escens|ifera|iferum|ulata|ulatum|petalum|carpa|carpum|florum|flora)$/;
 
@@ -209,7 +215,7 @@ export function titleAgainst(title: string, plant: Taxon, index: NameIndex, list
   const glued = (c: string) => short(c) && runs.some((run) => run.some((w, i) => run[i + 1] !== undefined && w + run[i + 1] === single(plainLetters(c)) && !goesOn(run.slice(i + 2), true)));
   ownName ||= plant.common_names.some((c) => has(wordsOf(c)) || has(wordsOf(forwards(c))) || glued(c));
   if (others.length && !ownName && !latinInTitle) return "other_everyday_name";
-  if (JOINS.test(apart) && others.some((at) => !at.some((i) => ownAt.has(i)))) return "two_plants";
+  if ((JOINS.test(apart) || /\s[-–—]+\s/.test(apart)) && others.some((at) => !at.some((i) => ownAt.has(i)))) return "two_plants";
   if (namesOtherAlone(apart, kin, ownGenera, index)) return "two_plants";
   // "Camellia • Sasanqua camellia": a group's name in a part of its own is a second thing for sale.
   const said = apart.split(LIST).map((p) => wordsOf(p).filter((w) => !SHOP_WORDS.test(w) && !SIZE_WORD.test(w))).filter((p) => p.length);
@@ -222,11 +228,19 @@ export function titleAgainst(title: string, plant: Taxon, index: NameIndex, list
   if (ownName && !latinInTitle && words.some((w, i) => ownNaming(w) && !ownAt.has(i) && (itsWords.has(single(w)) || (isJoined && naming(partAt(i)).length > 1)))) return "two_plants";
   if (JOINS.test(apart) && wordsOf(apart).some((w) => { const g = genera.get(w); return g && !ORDINARY.has(w) && ![...ownGenera].some((o) => g.has(o)); })) return "two_plants";
 
-  // Neither a species word nor a whole name of the plant. A naming word alone ("maple", "elder") is in too many plants' names, and one of them may be
-  // a listed plant my data doesn't have that name for. Its genus is enough only when no listed plant is in it, and the plant isn't listed itself.
+  // Neither a species word nor a whole name of the plant, only its group ("maple", "Acer"). Then the title has to say more than the group ("Crimson King maple").
+  // The AI may raise a warning from that, but it may not clear one: if a listed plant goes by the group's word too, an unlisted plant doesn't count.
   if (!hasSpecies && !ownName) {
-    if (listed.has(plant.usda_symbol) || !typed.some((w) => ownGenera.has(w))) return "only_a_group_word";
-    if ([genus, ...typed, ...wordsOf(title)].some((w) => listedBy.has(single(w)))) return "could_be_listed";
+    const isListed = listed.has(plant.usda_symbol), printsGenus = typed.some((w) => ownGenera.has(w));
+    if ((isListed || !printsGenus) && !naming(title).some((w) => !ownNaming(w))) return "only_a_group_word";
+    // "Ground elder" and "willow weed" are no elder and no willow: a plain word right beside the group's word can make it a listed plant's name I don't have.
+    const besides = words.flatMap((w, i) => (ownNaming(w) ? [words[i - 1], words[i + 1]] : [])).filter((w) => w !== undefined && !ownNaming(w));
+    if (!printsGenus && besides.some((w) => known.has(single(w)) && (ABOUT.test(w) || KIND_OF_PLANT.test(w)) && !SHOP_WORDS.test(w))) return "could_be_listed";
+    if (!isListed && [genus, ...typed, ...wordsOf(title)].some((w) => listedBy.has(single(w)))) return "could_be_listed";
   }
-  return unexplained(title, apart, plant, epithets) ? "words_left_over" : null;
+  // On a line with commas, "and" or a second sentence, a word that is left over may be a plant of its own: "Red Maple and Chanticleer".
+  const joined = JOINS.test(apart) || /[.!?:]\s+\p{L}/u.test(apart);
+  const isOther = (w: string): boolean => otherNaming(w) || joined || SIZE_WORD.test(w) || /leaf$/.test(w) || (!everyday(w) && !isOwn(w) && (epithets.has(w) || (w.length > 5 && LATIN_LOOK.test(w))))
+    || (!known.has(single(w)) && [...listedBy].some((n) => oneSlip(single(w), n) || soundsLike(w, n)));
+  return turnedInto(title, apart, plant, epithets, ownNaming, isOther) ? "words_left_over" : null;
 }

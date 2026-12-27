@@ -76,3 +76,26 @@ The AI reader is switched on for a surface only if all of these hold on the seal
 - `made-up.mjs` is the set 1 run promised above. It refuses to run before the sealed score, on a changed reader, or twice.
 - Paid runs: the worst price of a call is written down before it starts, only one run can go at a time, the first saved answer for a title stays, and a round's
   answers can't be used with a changed question. The question, the checks, the titles and the keep rule are the same as before.
+
+## Fourth note, Dec 27 2026 (after fifteen break-in rounds, still before any sealed title was scored)
+- After round 3 the break-in rounds made `title-says.ts` so strict that a title with any unexplained word was "Can't tell". On the dev set that left the live
+  reader with the AI at 43 right (paste) and 39 (extension), against 39 and 29 without it. That is safe and nearly useless, so I loosened one check.
+- Now: a leftover word that is in no plant's name (most often a variety's, "Crimson King") may stay. A leftover word still turns the AI's plant down if it is part of
+  another plant's name, a Latin species word that isn't this plant's, close to a listed plant's name ("Kudzoo"), a "-leaf" word, a word for goods, a growth word that doesn't
+  fit the plant, or stands in a title that is joined with "and", commas or a second sentence.
+- From a group word alone ("maple" with a variety) the AI may raise a warning, but it may never clear one.
+- Same saved AI answers from round 3, no new model call. On the 200 dev plants: live paste + AI 75 right, 1 wrong; live extension + AI 74 right, 1 wrong; title-reading
+  paste + AI 88 right, 0 wrong; title-reading extension + AI 85 right, 0 wrong; no goods named. The 1 wrong is the live reader's own. I tried about six versions of
+  this check on the dev set. One got more right but hid two listed plants, so I didn't take it.
+- What this gives up: when nothing printed in the title speaks against the AI's plant, code can't catch an AI that mixes up two plants ("Hameln Dwarf Fountain Grass" read as
+  the wrong fountain grass). `tests/ai-reader-mixups.test.ts` lists such titles. How often it happens is what the sealed titles measure.
+- The keep rule, the titles, the question and the scoring are unchanged.
+
+## What counts as a hole in a break-in round (written Dec 27 2026, before round 16)
+- High: the key or another visitor's data gets out, code runs, a spending cap is passed by more than one call's cost, what one visitor does changes another visitor's answer,
+  or a listed plant's warning disappears although the title holds that plant's name.
+- Medium: because of the AI, a plant is named as a sure answer although the title prints another plant's name, a second plant, goods, or words saying it is about something else;
+  or a sentence on the site about the AI is untrue.
+- Low: an honest title or page that ends in "Can't tell"; a wrong answer the site already gives without the AI; and an AI mix-up in a title whose words don't speak against it,
+  because that is measured by the sealed score and not by attackers.
+- A round is clean with 0 high and 0 medium. Before this note I had no written levels and every wrong sure answer counted, so rounds 8 to 15 were judged harder than round 16 on.
