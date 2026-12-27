@@ -8,11 +8,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import Result from "../app/result/page";
 import { SAMPLE_GARDEN } from "../app/home-data";
 import { checkList } from "../lib/check";
+import { listItems } from "../lib/clean";
 import { NEXT_BEST, NO, ONE_OF_THESE, PICK_AGAIN, QUESTION, SCIENTIFIC_NOTE, YES, closestPlants, readName, saidYes, scientificIn, undoFor, verdictOnceConfirmed, yesFor } from "../lib/confirm";
 import { loadBundle, loadIndex, loadSwaps } from "../lib/data";
 import { DEMO_PLANTS } from "../lib/demo-shop";
 import { compactBundle, expandBundle } from "../lib/ext-bundle";
-import { indexFor, nameOnlyFor, type NameOnly } from "../lib/match";
+import { indexFor, nameCheckFor, nameOnlyFor, type NameOnly } from "../lib/match";
 import { printedNames, readPage } from "../lib/pagename";
 import { findPlants } from "../lib/pick";
 import { DataBundle } from "../lib/schema";
@@ -204,6 +205,52 @@ describe("the one exception: the full scientific name is printed", () => {
       }
     }
     expect(tried).toBeGreaterThan(20);
+  });
+  it("a comma, a new line or any other mark before the subspecies hides nothing, for any species I know", () => {
+    let tried = 0;
+    const check = nameCheckFor(index);
+    for (const t of index.bySymbol.values()) {
+      const [, species, rank, kin] = /^([A-Z][a-z]+ [a-z-]+) (subsp\.|ssp\.|var\.|f\.) ([a-z-]+)$/.exec(t.accepted_name) ?? [];
+      if (!species || species.endsWith(` ${kin}`)) continue;
+      tried++;
+      for (const mark of [", ", "; ", " - ", " / ", " + ", " and ", " & ", " | ", ": ", "\n"]) {
+        const line = `${species}${mark}${rank} ${kin}`;
+        // checkList answers an item only when its own words and its whole typed line are both sure; the cases below go through the page's own function.
+        for (const it of listItems(line, 50, check)) {
+          const [own, whole] = [scientificIn([it.text], index), scientificIn([it.line], index)];
+          expect(own.sure && whole.sure && own.symbols[0] !== t.usda_symbol, line).toBe(false);
+        }
+      }
+    }
+    expect(tried).toBeGreaterThan(20);
+  });
+  const PHAU = "Phragmites australis", HEHE = "Hedera helix";
+  const shopCard = (title: string) => {
+    const s = { jsonLd: [], ogTitle: title, h1: title };
+    return readName(verdictFor(readPage(s, index)!.name, "NY", bundle, index), index, printedNames(s)).kind;
+  };
+  it.each([
+    // the rest of the line, after a comma or on the next line
+    `${PHAU}, subsp. americanus`, `${PHAU}, native`, `${PHAU}, 'Americanus'`, `${PHAU}\n'Americanus'`, `${PHAU}\n\n(native)`, `${HEHE}, silk`, `Artificial, ${HEHE}`, `Alternative to, ${HEHE}`,
+    `${HEHE}, Vinca minor`, `${PHAU} <subsp. americanus>`,
+    // other alphabets and signs
+    `${PHAU} американский`, `не ${HEHE}`, `${HEHE} 仿真`, `≠ ${HEHE}`, `🚫 ${HEHE}`, `${HEHE} é`, `${HEHE}?`,
+    // varieties named with a number or a shop word, and goods
+    "Cynodon dactylon '419'", "Cynodon dactylon 419", `${HEHE} 'Tree'`, `${HEHE} "One"`, `${HEHE} ‘Live’`, `${HEHE} plant label`, `${HEHE} trellis`, `${HEHE} seed tray`,
+  ])("“%s” asks, in the paste box and on a shop page", (line) => {
+    for (const it of checkList(line, "NY").items) expect(it.v, it.text).toBeNull();
+    expect(shopCard(line)).not.toBe("scientific");
+  });
+  it.each([`${HEHE}, 3 gal, $12.99`, `1. ${HEHE}`, `<b>${HEHE}</b>`, `${HEHE} 12" pot`, `"${HEHE}"`, `${HEHE}\t2\t$12.99`, `${HEHE}\nVinca minor`])("“%s” still answers: sizes, prices, counts and copied tags explain themselves", (line) => {
+    for (const it of checkList(line, "NY").items) expect(it, it.text).toMatchObject({ how: "scientific" });
+  });
+  it("asks when the page's share title names another plant than its product data", () => {
+    const s = { jsonLd: [JSON.stringify({ "@type": "Product", name: "Hedera helix 4 in pot" })], ogTitle: "Boston Fern 6 in pot", h1: null };
+    expect(readName(verdictFor(readPage(s, index)!.name, "OR", bundle, index), index, printedNames(s)).kind).toBe("ask");
+  });
+  it("a yes doesn't carry over to a line that differs only by an accent", () => {
+    expect(saidYes([yesFor("çrable", "ACRU")], "érable", index)).toBeNull();
+    expect(saidYes([yesFor("érable", "ACRU")], "e\u0301rable", index)?.symbol).toBe("ACRU"); // the same letter, stored two ways
   });
   it("still answers with only the plant's own names and shop words around it", () => {
     for (const line of ["Hedera helix, English ivy, 4 inch pot", "English Ivy Vine (Hedera helix) 3 plants", "Hedera helix seeds"]) expect(scientificIn([line], index), line).toEqual({ symbols: ["HEHE"], sure: true });

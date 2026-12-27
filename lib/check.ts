@@ -5,7 +5,7 @@ import { verdictFor, verdictForReadings, rowsFor } from "./verdict";
 import { nameCheckFor } from "./match";
 import { fixCart, reportDraft, swapsFor, type CartVerdict, type ReportDraft, type SwapPick } from "./actions";
 import { withNextStep } from "./dead-end";
-import { readName, saidYes, tookBack, yesFor, verdictOnceConfirmed, type Reading } from "./confirm";
+import { readName, saidYes, scientificIn, tookBack, yesFor, verdictOnceConfirmed, type Reading } from "./confirm";
 import type { PickOption } from "./pick";
 import { missingFor, missingWords } from "./copy";
 import { STATE_NAMES, stateName } from "./states";
@@ -68,7 +68,8 @@ export function checkList(text: string, wanted: string | undefined, nameCheck: N
   const items = lines.map((l): CheckedLine => {
     const yes = saidYes(yeses, l.text, index);
     const guess = yes ? null : guessFor(l, state, nameCheck);
-    const reading = guess && readName(guess, index, undefined, tookBack(yeses, l.text));
+    // The whole line has to be sure, not just this item: the rest of it may say it is another plant ("…, subsp. americanus", "Artificial, …").
+    const reading = guess && readName(guess, index, undefined, tookBack(yeses, l.text) || !scientificIn([l.line], index).sure);
     if (reading && reading.kind !== "scientific") return { text: l.text, reading, v: null };
     const checked = yes ?? (reading as Extract<Reading, { kind: "scientific" }>).option;
     const v = guess ?? verdictOnceConfirmed(l.text, checked, state, bundle, index);

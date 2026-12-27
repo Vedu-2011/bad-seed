@@ -36,8 +36,8 @@ export const confirmedWords = (o: PickOption): string => `You said this is ${pla
 /** A short mark of the line's words, so a yes never carries over to a line that has changed. */
 function markOf(text: string): string {
   let h = 5381;
-  // The key keeps Latin letters only, so the rest is added: two lines in another alphabet are not the same line.
-  const key = normalizeKey(text), rest = (text.match(/[^\p{Script=Latin}\P{L}]/gu) ?? []).join("");
+  // The key keeps a to z only, so every other letter is added: "érable" and "çrable" are not the same line.
+  const key = normalizeKey(text), rest = (text.normalize("NFKC").match(/[^a-zA-Z\P{L}]/gu) ?? []).join("");
   for (const ch of key + rest || text.trim()) h = ((h * 33) ^ ch.codePointAt(0)!) >>> 0;
   return h.toString(36);
 }
@@ -57,16 +57,32 @@ export function saidYes(yeses: string[], text: string, index: NameIndex): PickOp
 
 const RANK = /^(?:ssp|subsp|subspecies|var|variety|f|forma|x)$/;
 
+/** All a line may hold besides its words and quote marks. Anything else ("не", "仿真", "≠", "🚫", "é", "?") is something I can't explain. */
+const PLAIN = /^[a-z0-9\s.,;:()[\]/\-–—‐‑·•|&+*#$£€™®©×½¼¾_'‘’"“”]*$/i;
+/** Words from the shop list that are goods of their own: "Hedera helix plant label" is a label. */
+const GOODS = /^(?:tags?|labels?|labeled|reads|trellis|trays?|cells?)$/;
+/** One or two digits are a count. More may name a variety ("Cynodon dactylon 419"). */
+const LONG_NUMBER = /^\d{3,}$/;
+
+/** True when the text has quoted words that aren't one of the plant's own names. 'Tree' and '419' are varieties there, not shop words. */
+function quotesMore(text: string, own: ReadonlySet<string>): boolean {
+  return /['‘’"“”]/.test(text
+    .replace(/(?<![\p{L}\p{N}])['‘"“]([^'‘’"“”]+)['’"”]/gu, (all, words: string) => (own.has(normalizeKey(words)) ? " " : all))
+    .replace(/(?<!['‘"“]\s?|[\d.])\d+(?:\.\d+)?\s?['’"”]/g, " ") // 12" and 3'
+    .replace(/(?<=\p{L})['’](?=\p{L})/gu, "")); // St. John's wort
+}
+
 /**
  * True when a text says nothing but the plant's scientific name (`printed`), its own common names, and shop words like "3 gal" or "vine".
  * Any other word may make it another plant or no plant at all ("v. americanus", "(native)", "'Americanus'", "silk", "remover"). There is no
- * list of such words: a word I can't explain means I ask.
+ * list of such words: a word, a quoted name or a sign I can't explain means I ask.
  */
 function saysOnly(text: string, t: Taxon, printed: string[]): boolean {
-  const keys = [...printed, ...t.common_names.map(normalizeKey), normalizeKey(t.accepted_name)].filter(Boolean).sort((a, b) => b.length - a.length);
+  const keys = new Set([...printed, ...t.common_names.map(normalizeKey), normalizeKey(t.accepted_name)].filter(Boolean).sort((a, b) => b.length - a.length));
+  if (!PLAIN.test(text) || quotesMore(text, keys)) return false;
   let left = ` ${normalizeKey(cleanPlantName(text))} `;
-  for (const key of new Set(keys)) while (left.includes(` ${key} `)) left = left.replace(` ${key} `, " | ");
-  return left.split(" ").every((w) => !w || w === "|" || isShopWord(w) || isTypeWord(w));
+  for (const key of keys) while (left.includes(` ${key} `)) left = left.replace(` ${key} `, " | ");
+  return left.split(" ").every((w) => !w || w === "|" || (isShopWord(w) && !GOODS.test(w) && !LONG_NUMBER.test(w)) || isTypeWord(w));
 }
 
 /**
