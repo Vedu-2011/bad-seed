@@ -2,8 +2,9 @@ import type { DataBundle, NameMatch, Taxon } from "./schema";
 import { cleanPlantName, commaKey, normalizeKey, type NameCheck } from "./clean";
 import { isSeedOnly } from "./copy";
 import SHARED from "./shared-names.json";
+import UNSURE from "./unsure-names.json";
 import { DEFAULT_CULTIVARS, findCultivar, type CultivarData } from "./cultivars";
-import { isShopWord, isSlip, meansOtherAfter, meansOtherBefore, SEPARATOR, shareASlip, titlePieces, trimShopWords, withoutAuthorMarks, withoutOldNames } from "./title";
+import { isShopWord, isSlip, isTypeWord, meansOtherAfter, meansOtherBefore, SEPARATOR, shareASlip, titlePieces, trimShopWords, withoutAuthorMarks, withoutOldNames } from "./title";
 
 type How = "exact" | "synonym";
 type Kind = "accepted" | "common" | "synonym";
@@ -24,6 +25,12 @@ export interface NameIndex {
   sureNames: Set<string>;
   /** Keys of names that mean another plant with a word in front ("prairie mimosa tree"), so they only count whole. */
   wholeNames: Set<string>;
+  /** Names a second public list gives to a different plant ("star jasmine") → those plants' symbols. They never name one plant. */
+  disputed: Map<string, string[]>;
+  /** Name → words that make it another plant when they come in front ("live oak" → "coast"); "*" is any word. */
+  kinds: Map<string, Set<string>>;
+  /** Every genus, as a word: one in front of a common name is another plant ("Sedum Blue Spruce"), not a variety. */
+  genera: Set<string>;
   /** Last words of common names ("fern", "ivy"): an unknown name that ends in one is probably a plant too. */
   plantWords: Set<string>;
 }
@@ -35,7 +42,10 @@ export type NameOnly = [string, string, string[], string[]];
 
 /** Common names end in these too, but so does "with purple flowers": parts of a plant, colors and loose words. */
 const NOT_PLANT_WORD = /^(?:(?:flower|blossom|bloom|plume|root|fruit|leaf|eye|edge|berry|star|thorn|heart|cone|bell|trumpet|button|ear|tail|foot|head|tongue|beard|seed|pod|spike|tree|bush|shrub|vine|weed|plant|cultivar)s?|leaves|berries|varieties|variety|red|gold|white|orange|pink|purple|blue|silver|yellow|green|black|beauty|glory|spring|breath|lace|clock|ladder|glass|pipe|moss|bark|cream|lime|not)$/;
-export function buildIndex(taxa: Taxon[], extra: NameOnly[] = [], cultivars: CultivarData = DEFAULT_CULTIVARS): NameIndex {
+/** What lib/unsure-names.json holds (built by scripts/unsure-names.mjs). */
+export interface UnsureNames { shared: Record<string, string[]>; kinds: Record<string, string>; genera: string }
+
+export function buildIndex(taxa: Taxon[], extra: NameOnly[] = [], cultivars: CultivarData = DEFAULT_CULTIVARS, unsure: UnsureNames = UNSURE): NameIndex {
   const byKey: NameIndex["byKey"] = new Map();
   const sciKeys = new Set<string>();
   const bySymbol = new Map<string, Taxon>();
@@ -95,7 +105,11 @@ export function buildIndex(taxa: Taxon[], extra: NameOnly[] = [], cultivars: Cul
     if (taxon) for (const n of names) { byKey.set(normalizeKey(n), [{ taxon, how: "exact", kind: "common" }]); sureNames.add(normalizeKey(n)); }
   }
   const plantWords = new Set(all.flatMap((t) => t.common_names).flatMap((c) => normalizeKey(c).split(" ").slice(1).slice(-1)).filter((w) => !NOT_PLANT_WORD.test(w)));
-  return { plantWords, byKey, sciKeys, bySymbol, listedNames, commaNames, cultivars, species: speciesWords(sciKeys), sureNames, wholeNames: new Set(SHARED.means.flatMap((m) => ("whole" in m && m.whole ? m.names.map(normalizeKey) : []))) };
+  const disputed = new Map(Object.entries(unsure.shared).filter(([key]) => byKey.has(key)));
+  const kinds = new Map(Object.entries(unsure.kinds).filter(([key]) => byKey.has(key)).map(([key, words]) => [key, new Set(words.split(" "))]));
+  const species = speciesWords(sciKeys);
+  const genera = new Set([...species.keys(), ...unsure.genera.split(" ").filter(Boolean)]);
+  return { disputed, kinds, genera, plantWords, byKey, sciKeys, bySymbol, listedNames, commaNames, cultivars, species, sureNames, wholeNames: new Set(SHARED.means.flatMap((m) => ("whole" in m && m.whole ? m.names.map(normalizeKey) : []))) };
 }
 
 function speciesWords(sciKeys: Iterable<string>): NameIndex["species"] {
@@ -123,7 +137,19 @@ const QUOTED = /['‘’"“”][^'‘’"“”]{1,40}['‘’"“”]/g;
 
 const rankWords = (h: Hit) => h.taxon.accepted_name.trim().split(/\s+/).length;
 
-function lookup(key: string, index: NameIndex): { hit: Hit | null; many: boolean; candidates: string[] } {
+interface Found { hit: Hit | null; many: boolean; candidates: string[] }
+/** The plant a name means. A common name that a second list gives to a different plant fits several, even when USDA gives it to one. */
+function lookup(key: string, index: NameIndex): Found {
+  const found = lookupUsda(key, index);
+  const others = found.hit?.kind === "common" ? index.disputed.get(key) : undefined;
+  if (!found.hit || !others) return found;
+  return { hit: null, many: true, candidates: [found.hit.taxon.usda_symbol, ...others.filter((s) => index.bySymbol.has(s))] };
+}
+
+/** The one plant USDA's names give this name to, or null. For scripts/unsure-names.mjs, which looks for a second opinion on it. */
+export const usdaPlant = (key: string, index: NameIndex): string | null => lookupUsda(key, index).hit?.taxon.usda_symbol ?? null;
+
+function lookupUsda(key: string, index: NameIndex): Found {
   let hits = index.byKey.get(key) ?? [];
   if (hits.length <= 1) return { hit: hits[0] ?? null, many: false, candidates: [] };
   // A current (accepted) scientific name beats old names and common names that happen to be spelled the same.
@@ -647,9 +673,15 @@ function headMatch(words: string[], typed: string[], index: NameIndex): Omit<Nam
   return null;
 }
 
+/** How the note ends when a word in front of a known name may make it another plant. */
+export const NEAR = "can mean a different plant, so I won't guess. Type the scientific name to check it.";
 const MAX_VARIETY_WORDS = 3;
-/** Words that often mark a different plant, not a variety: "native burning bush" is not a kind of the invasive one. */
-const ORIGIN = /^(?:native|indigenous|american|north|south|eastern|western|northern|southern|canadian|us|usa)$/i;
+/** Words that often mark a different plant, not a variety: "native burning bush" is not a kind of the invasive one, nor "coast live oak" of live oak. */
+const ORIGIN = new RegExp(`^(?:${[
+  "native|indigenous|wild|false|north|south|east|west|northern|southern|eastern|western|central|coast|coastal|beach|desert|mountain|prairie|swamp|marsh|bog|river|canyon|island|islands|pacific|atlantic|gulf|arctic|alpine",
+  "us|usa|american|canadian|mexican|alaskan?|california|californian|oregon|washington|nevada|utah|arizona|colorado|texas|texan|florida|georgia|carolina|virginia|virginian|kentucky|tennessee|louisiana|mississippi|missouri|ohio|michigan|allegheny|appalachian|hawaiian?|guam|cuban|jamaican?|bahama|brazilian|peruvian|chilean|chile|argentine",
+  "european|english|irish|scotch|scottish|french|german|dutch|spanish|portuguese|italian|greek|turkish|russian|siberian|norway|swedish|mediterranean|canary|himalayan|himalaya|asian|asiatic|oriental|chinese|china|japanese|japan|korean|taiwan|formosan?|hong|kong|vietnamese|thai|philippine|burmese|indian|india|persian|arabian|african|egyptian|ethiopian|madagascar|cape|australian|australia|tasmanian|zealand",
+].join("|")})$`, "i");
 /**
  * Shop titles often put a trade name before the plant type: "Pink Cascade Butterfly Bush".
  * If the last 2+ words are a COMMON name for exactly one plant and at most 3 words come before it, check that plant
@@ -672,13 +704,23 @@ function tailMatch(words: string[], typed: string[], index: NameIndex, quoted: s
         return { proposed_name: r.hit.taxon.accepted_name, usda_symbol: r.hit.taxon.usda_symbol, how: "exact", cultivar_text: variety, confidence_note: `I read “${variety}” as a named variety of ${r.hit.taxon.accepted_name}.` };
       }
       if (meansOtherBefore(variety) || index.wholeNames.has(key)) return null; // "Norway maple or", "Alternative to"; "Prairie mimosa tree"
+      const front = words.slice(0, start);
+      // Another plant's genus: "Alocasia Elephant Ear", "Sedum Blue Spruce".
+      const own = normalizeKey(r.hit.taxon.accepted_name).split(" ")[0];
+      if (front.some((w) => index.genera.has(w) && w !== own)) return null;
+      // "Tomato Seeds, Black Cherry": what comes before a comma or a word like "seeds" is a name of its own, so it has to be this plant's too.
+      if (/,\s*\S/.test(shown.slice(0, start + 1).join(" ")) || (start > 1 && isTypeWord(words[start - 1]))) {
+        const name = normalizeKey(trimShopWords(shown.slice(0, start), (t) => index.byKey.has(normalizeKey(t))).join(" "));
+        const before = lookup(name, index);
+        if (name && ![before.hit?.taxon.usda_symbol, ...before.candidates].includes(r.hit.taxon.usda_symbol)) return null;
+      }
       // Another name in front: "Boston ivy English ivy", "Echinochloa crus-galli rough barnyardgrass".
       if (start > 1 && (words[start - 1] === words[words.length - 1] || index.species.has(words[0]) || SURE_LATIN.test(variety))) return null;
-      const front = start > 1 && lookup(words.slice(0, start).join(" "), index); // "Burning bush Japanese barberry"
-      if (front && (front.hit || front.many)) return null;
+      const named = start > 1 && lookup(front.join(" "), index); // "Burning bush Japanese barberry"
+      if (named && (named.hit || named.many)) return null;
       const plantType = shown.slice(start).join(" ").toLowerCase();
-      if (words.slice(0, start).every((w) => ORIGIN.test(w))) {
-        return { proposed_name: "", usda_symbol: null, how: "none", near: r.hit.taxon.usda_symbol, confidence_note: `“${variety}” in front of “${plantType}” can mean a different plant, often a native one, so I won't guess. Type the scientific name to check it.` };
+      if (index.kinds.get(key)?.has("*") || front.some((w) => ORIGIN.test(w) || index.kinds.get(key)?.has(w))) {
+        return { proposed_name: "", usda_symbol: null, how: "none", near: r.hit.taxon.usda_symbol, confidence_note: `“${variety}” in front of “${plantType}” ${NEAR}` };
       }
       return {
         proposed_name: r.hit.taxon.accepted_name, usda_symbol: r.hit.taxon.usda_symbol, how: "exact", variety_text: variety,
@@ -710,7 +752,7 @@ export function nameOnlyFor({ taxa, entries }: Pick<DataBundle, "taxa" | "entrie
   };
   const kept = new Set(other.filter(([, name]) => reached(name)).map(([sym]) => sym));
   const inUse = new Set([...taxa.flatMap((t) => t.common_names), ...other.flatMap(([sym, , , commons]) => (kept.has(sym) ? commons : []))].map(normalizeKey));
-  const wanted = new Set(SHARED.shared.flatMap((s) => s.symbols));
+  const wanted = new Set([...SHARED.shared.flatMap((s) => s.symbols), ...Object.entries(UNSURE.shared).flatMap(([key, symbols]) => (inUse.has(key) ? symbols : []))]);
   const isShared = (c: string) => inUse.has(normalizeKey(c));
   const first = other.flatMap((plant): NameOnly[] => {
     const [sym, name, synonyms, commons] = plant;
@@ -727,7 +769,9 @@ export function nameOnlyFor({ taxa, entries }: Pick<DataBundle, "taxa" | "entrie
       const { usda_symbol: as, near } = matchName(n, index, { suggest: false });
       // A kind of a listed plant the extension doesn't have reads "Can't tell" there and has an answer on the site, so it needs the name too.
       // So does "western red columbine", a plant of its own, once "red columbine" is there.
-      return as ? as !== sym : !!near || belowSpecies(n, normalizeKey(n).split(" "), index)?.key === null;
+      // And so does "American black nightshade": "black nightshade" alone is a name several plants share.
+      const words = normalizeKey(n).split(" ");
+      return as ? as !== sym : !!near || words.some((_, i) => i > 0 && i <= MAX_VARIETY_WORDS && index.disputed.has(words.slice(i).join(" "))) || belowSpecies(n, words, index)?.key === null;
     };
     const old = commons.some(isShared) ? synonyms : synonyms.filter(misread);
     const common = commons.filter((c) => isShared(c) || misread(c));

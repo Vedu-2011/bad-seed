@@ -48,10 +48,12 @@ describe("P1 comma split keeps full names and splits lists with sizes", () => {
     expect(splitList("Redwood, sorrel", 50, check)).toEqual(["Redwood", "sorrel"]);
     const r = checkList("Redwood, sorrel", "CT");
     expect(r.items).toHaveLength(2);
-    const sorrel = r.items.find((i) => i.v.name === "Rumex acetosella");
+    // "Sorrel" alone is also the garden herb (Rumex acetosa), so it's a question, with the banned sheep sorrel named first.
+    const sorrel = r.items.find((i) => i.v.input_text === "sorrel");
     expect(sorrel).toBeDefined();
     expect(sorrel!.v.rung).toBe(v("sorrel", "CT").rung);
-    expect(["BAN", "LAW"]).toContain(sorrel!.v.rung);
+    expect([sorrel!.v.rung, sorrel!.v.candidates?.[0].symbol]).toEqual(["CT", "RUAC3"]);
+    expect(["BAN", "LAW"]).toContain(v("sheep sorrel", "CT").rung);
   });
   it("an ambiguous part still counts as a plant: OH cattail, sedge = cattail's sale ban + a can't-tell card (codex 050 P1)", () => {
     expect(splitList("cattail, sedge", 50, check)).toEqual(["cattail", "sedge"]);

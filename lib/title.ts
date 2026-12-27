@@ -13,7 +13,7 @@ const TYPE = new Set("tree trees shrub shrubs vine vines hedge seed seeds bulb b
 
 const partsOf = (word: string) => normalizeKey(word).split(" ").filter(Boolean);
 export const isShopWord = (word: string): boolean => partsOf(word).every((p) => SELLING.has(p) || /^\d+$/.test(p));
-const isTypeWord = (word: string): boolean => partsOf(word).every((p) => TYPE.has(p));
+export const isTypeWord = (word: string): boolean => partsOf(word).every((p) => TYPE.has(p));
 
 /** The title cut at its separators, as words in the shopper's spelling. Pieces with only shop words are left out. */
 export function titlePieces(text: string): string[][] {

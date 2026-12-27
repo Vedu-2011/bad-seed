@@ -2,7 +2,7 @@
 import type { DataBundle, Taxon, Verdict } from "./schema";
 import { normalizeKey, quotedOf, type NameCheck } from "./clean";
 import { rungWords } from "./copy";
-import { NOT_FOUND, type NameIndex } from "./match";
+import { NEAR, NOT_FOUND, type NameIndex } from "./match";
 import { stateName } from "./states";
 import { allPlants, asksAbout, isLink, namesInSentence, runTogether, singulars } from "./typed";
 import { verdictFor } from "./verdict";
@@ -82,6 +82,10 @@ const strength = (v: Verdict): number => { const at = STRENGTH.indexOf(v.rung); 
  * The plants on such a line, when it is sure to be a list or when one read as the variety has a stronger or an unsure answer here.
  */
 function plantsHidden(v: Verdict, bundle: DataBundle, index: NameIndex, check: NameCheck): string[] {
+  if (v.rung === "CT" && v.reason.includes(NEAR)) { // "Scotch broom 2 red maple": the words in front are a plant, not a kind of maple
+    const names = runTogether(v.input_text, check);
+    return names.length > 1 ? names : [];
+  }
   const variety = v.rung === "CT" ? null : check.part(v.input_text).variety;
   if (!variety) return [];
   const sure = runTogether(v.input_text, check);

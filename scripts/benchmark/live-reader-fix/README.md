@@ -39,3 +39,33 @@ The first set also had 100 plants from the lists, which the reader knows best. T
 | perennial ryegrass | Lolium perenne | **the answer key is wrong here, not the reader**: the shop's text only says the grass can crowd out Poa annua |
 
 Two more from the earlier sets: coast live oak (a place word) and Sedum "Blue Spruce" (another genus in front).
+
+## 3. What changed
+
+The rule behind every fix: when the words could mean a second plant, answer "Can't tell", show the plants it could be, and offer the name picker.
+
+1. **A second opinion on everyday names.** My names come from USDA PLANTS, which gives many everyday names to one plant only. A second public
+   list, GRIN Taxonomy (USDA Agricultural Research Service, public domain, download of Nov 23 2026), says when another plant has the name too.
+   `scripts/unsure-names.mjs` compares the two and writes `lib/unsure-names.json`: 996 names that no longer name one plant ("star jasmine").
+   I went through the names by hand and kept the ones US gardeners and the state lists use for one plant ("butterfly bush"), in
+   `lib/shared-names.json` under `used`. No shop title was used to build either file.
+2. **Words in front.** A word that makes the name another plant is no longer read as a variety: a place word ("coast live oak"), another
+   genus ("Sedum Blue Spruce"), a word that either list has in front of that name for another plant, and any word at all when three or more
+   other plants share the ending ("Hidcote St. John's wort").
+3. **Two names in one title.** What comes before a comma or before "seeds" has to be the same plant ("Tomato Seeds, Black Cherry").
+4. "Joseph's coat" and "vetch" are now names several plants share.
+
+These three sets, and the pool of 1,423 titles they came from, are practice sets now. After the fix:
+
+| Set | Paste: right / variety / wrong / can't tell | Extension: right / variety / wrong / can't tell |
+|---|---|---|
+| fresh 200 | 38 / 0 / 0 / 162 | 29 / 0 / 0 / 171 |
+| first sealed set | 30 / 0 / 0 / 170 | 14 / 0 / 0 / 186 |
+| second sealed set | 19 / 0 / 1 / 180 | 13 / 0 / 1 / 186 |
+| all 1,423 titles | 104 / 0 / 1 / 1,318 (was 108 / 1 / 12 / 1,302) | 70 / 0 / 1 / 1,352 (was 74 / 0 / 9 / 1,340) |
+
+The one still counted as wrong is the ryegrass title, where the answer key is wrong. I leave it as scored.
+The cost is 4 right answers in each reader. These numbers say nothing about new titles: I looked at them while I fixed. That is what
+the new sealed set is for.
+
+Tests: `tests/live-reader-fix.test.ts`, one title for each kind of mistake, in both readers.
