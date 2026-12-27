@@ -193,7 +193,15 @@ function staysPut(ctx: Ctx, message: string, plants: string[]): boolean {
 
 const WHAT_IF = /\b(?:what if|if|say|suppose) (?:i|we)(?:'d)? (?:ever |just )?(?:moved?|lived?|was|were|am|are)\b/;
 /** "I'm visiting Texas" isn't a move. */
-export const visits = (message: string): boolean => /\b(?:visiting|visit|vacation|on (?:a )?(?:trip|holiday)|travell?ing|road trip)\b/i.test(message);
+export const visits = (message: string): boolean => /\b(?:visiting|visit|vacation|on (?:a )?(?:trip|holiday)|travell?ing|road trip|(?:driving|passing|going|flying|driven|drive) (?:through|to)|heading to|for the (?:summer|winter|weekend|week|month|holidays?|season))\b/i.test(message);
+const FOLKS = "(?:mom|mum|mother|dad|father|parents|aunt(?:ie)?|uncle|sister|brother|son|daughter|cousin|friend|buddy|grand\\w+|neighbou?r|boss|coworker|roommate|in-?laws?|wife|husband|partner|teacher|nephew|niece)s?";
+/** A trip, a second place, or somebody else's home: the answer is for that state, and they still live where they did. */
+export const elsewhere = (message: string): boolean => {
+  const m = message.replace(/[\u2018\u2019]/g, "'");
+  if (/\b(?:i|we)(?:'m| am|'re| are|'ve| have)? (?:just |now |both )?(?:live|living|moved|moving|relocat\w+)\b|\b(?:and i|we both|and me) live\b/i.test(m)) return false;
+  return visits(m) || new RegExp(`\\b(?:my|our|a|his|her|the) (?:\\w+ )?${FOLKS}(?:'s)? (?:who )?(?:(?:lives?|is|are|has a \\w+|moved|garden|yard|house|place)(?: \\w+)? )?(?:in|to|from|over in|down in|up in) `, "i").test(m)
+    || /\b(?:cabin|cottage|lake house|beach house|summer house|second home|vacation home|rental|airbnb|camp)\b[^.!?]{0,12}\bin\b/i.test(m);
+};
 /** "What if I moved to Oregon": the same plants checked there. The list stays where they live. */
 function whatIf(ctx: Ctx, message: string, m: string, plants: string[]): boolean {
   const live = ctx.list.filter((i) => !i.out).map((i) => i.name), to = statesIn(message, nameCheck());

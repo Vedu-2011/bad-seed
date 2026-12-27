@@ -55,6 +55,8 @@ export function statesIn(text: string, check?: NameCheck): string[] {
   for (const m of left.matchAll(/(?<![\p{L}\p{N}'’])([A-Za-z]{2})(?![\p{L}\p{N}'’])/gu)) {
     const code = m[1].toUpperCase();
     if (!STATE_NAMES[code]) continue;
+    // "Pon la rosa": in another language a small "la", "de" or "me" is a word.
+    if (m[1] !== code && !onlyTwo && isForeign(text)) continue;
     const placed = /(?:\bin|,)\s*$/i.test(just(m.index));
     const typedCaps = m[1] === code && !shouting;
     // "ok" and "hi" alone are words, "OK" and "ct" alone are states.

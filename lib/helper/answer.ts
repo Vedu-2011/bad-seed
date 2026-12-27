@@ -13,8 +13,8 @@ import { isForeign, onlyAState, plantsIn, statesIn, whereTo } from "./read";
 import { shorten } from "./shorten";
 import { titleOnly } from "./title";
 import { othersPlants, planOf } from "./plan";
-import { answerByRules, listBefore } from "./rules";
-import { everyday, visits } from "./everyday";
+import { answerByRules, listBefore, looseplants } from "./rules";
+import { everyday, elsewhere } from "./everyday";
 import { DEMO_PLANTS } from "@/lib/demo-shop";
 import { notAnswered, setAside, surelyListed, kindsLine, newCtx, NO_STATE, overLines, plantBySymbol, plantOf, inOrder, runTool, safeName, TOOLS, TRAIT_LINE, WANTS_SWAP, sentenceFor, type Ctx } from "./tools";
 import { LIMITS, type HelpReply, type HelpRequest, type ListItem, type Turn, type Undo } from "./types";
@@ -180,25 +180,34 @@ function owed(ctx: Ctx, text: string): Verdict[] {
   const typed = [...new Set([...ctx.verdicts.flatMap((v) => [v.input_text, v.common_name, v.name]), ...ctx.verdicts.flatMap((v) => (v.candidates ?? []).flatMap((c) => [c.name, c.words]))].filter((n): n is string => !!n).map((n) => n.toLowerCase()))].sort((a, b) => b.length - a.length);
   const alone = (l: string, v: Verdict) => typed.filter((t) => [v.common_name, v.name, v.input_text].some((n) => n && t !== n.toLowerCase() && t.includes(n.toLowerCase())) && ![v.common_name, v.name, v.input_text].some((n) => n?.toLowerCase() === t)).reduce((s, t) => s.split(t).join(" "), l.toLowerCase());
   const firm = listed.filter((l) => !/\bcan mean more than one plant\b|\bi can['’]t tell\b|\bi don['’]t know\b/i.test(l) || /\bIf it's a kind of\b/i.test(l));
-  return pairs.filter((v) => !((it || counted) && checked(v)) && !firm.some((l) => [v.common_name, v.name, v.input_text].some((n) => n && alone(l, v).includes(n.toLowerCase())) && (places.length < 2 || l.includes(stateName(v.state)) || (counted && checked(v))))).slice(0, 3);
+  return pairs.filter((v) => !((it || counted) && checked(v)) && !firm.some((l) => [v.common_name, v.name, v.input_text].some((n) => n && alone(l, v).includes(n.toLowerCase())) && (places.length < 2 || l.includes(stateName(v.state)) || (counted && checked(v)))));
 }
 /** They named a listed plant and no step looked it up. Whatever else they asked, they hear that it's listed. */
-const alsoAsked = (ctx: Ctx): string[] => notAnswered(ctx).filter(surelyListed).slice(0, 2).map((v) => (isFlagged(v) ? sentenceFor(v) : `${sentenceFor(v)} ${kindsLine(v)}`.trim())).filter((l) => !ctx.says.includes(l));
+const alsoAsked = (ctx: Ctx): string[] => inFull(ctx, notAnswered(ctx).filter(surelyListed), 2).filter((l) => !ctx.says.includes(l));
+/** The first few plants in full. The rest by name in one line, so no listed plant goes missing. */
+function inFull(ctx: Ctx, vs: Verdict[], most: number): string[] {
+  const say = (v: Verdict) => (isFlagged(v) || !surelyListed(v) ? sentenceFor(v) : `${sentenceFor(v)} ${kindsLine(v)}`.trim());
+  const more = vs.slice(most).filter(surelyListed), names = [...new Set(more.map(plantOf))];
+  if (!names.length) return vs.slice(0, most).map(say);
+  const rest = `${names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]} ${names.length > 1 ? "are" : "is"} on a list for ${stateName(more[0].state)} too.`;
+  ctx.owe.push(rest);
+  return [...vs.slice(0, most).map(say), rest];
+}
 /** What the AI's steps found, in my own lines. Nothing the AI wrote is ever shown. */
 function lines(ctx: Ctx): string {
   // "That one's outside my garden" doesn't belong next to an answer.
   const off = siteInfo("off_topic", "").say;
   if (ctx.says.some((l) => !off.includes(l))) ctx.says = ctx.says.filter((l) => !off.includes(l));
   const facts = ctx.verdicts.length > 0 || ctx.groups.length > 0;
-  if (!facts && !ctx.listChanged) return firstWords([...alsoAsked(ctx), ...ctx.says], ctx.owe);
+  if (!facts && !ctx.listChanged) return firstWords([...new Set([...(ctx.first ?? []), ...alsoAsked(ctx), ...ctx.says])], ctx.owe);
   // Every listed plant they named, whatever else they asked for.
-  if (ctx.says.includes(TRAIT_LINE) && ctx.did.length === 0) return firstWords([...notAnswered(ctx).filter(isFlagged).slice(0, 3).map(sentenceFor), ...ctx.says], ctx.owe);
+  if (ctx.says.includes(TRAIT_LINE) && ctx.did.length === 0) return firstWords([...new Set([...(ctx.first ?? []), ...inFull(ctx, notAnswered(ctx).filter(isFlagged), 3), ...ctx.says])], ctx.owe);
   // They named a plant and the answer is about another one. Theirs gets its own line.
   const busy = ctx.did.length > 0 || ctx.blocks.some((b) => ["draft", "list", "swaps", "natives"].includes(b.kind));
-  const skipped = [...(ctx.verdicts.some((v) => v.rung === "NL") || (facts && !busy) ? notAnswered(ctx).filter((v) => !ctx.topics.includes("poison") || surelyListed(v)).slice(0, 2) : []), ...owed(ctx, ctx.says.join(" "))];
+  const skipped = [...(ctx.verdicts.some((v) => v.rung === "NL") || (facts && !busy) ? notAnswered(ctx).filter((v) => !ctx.topics.includes("poison") || surelyListed(v)) : []), ...owed(ctx, ctx.says.join(" "))].filter((v, n, all) => all.findIndex((o) => plantOf(o) === plantOf(v) && o.state === v.state) === n);
   // Someone may be sick: who to call comes before any plant.
   const first = ctx.first ?? [];
-  return firstWords([...new Set([...first, ...skipped.map(sentenceFor), ...ctx.says])], ctx.owe);
+  return firstWords([...new Set([...first, ...inFull(ctx, skipped, 3), ...ctx.says])], ctx.owe);
 }
 /** How many states one answer covers. */
 const STATES = 3;
@@ -214,29 +223,65 @@ function everyState(ctx: Ctx, message: string): void {
   ctx.state = home;
   if (named.length > STATES) { const line = `I check ${STATES} states at a time, so ask me again for ${named.slice(STATES).map(stateName).join(", ").replace(/, ([^,]+)$/, " and $1")}.`; ctx.says.push(line); ctx.owe.push(line); }
 }
-const SICK = /\b(?:dogs?|cats?|pets?|pupp(?:y|ies)|kittens?|kids?|child(?:ren)?|baby|babies|toddlers?|sons?|daughters?|horses?|goats?|chickens?|he|she|they)\b[^.!?]{0,30}\b(?:got|gets|getting|get) (?:in)?to\b|\bin (?:his|her|their|its) mouth\b|\b(?:ate|eat|eats|eaten|eating|chew\w*|swallow\w*|lick\w*|nibbl\w*|munch\w*|taste[ds]?|tasting|edible|poison\w*|toxic\w*|sick|vomit\w*|threw up|throwing up|rash(?:es)?|itch\w*|blister\w*|allerg\w*)\b|\b(?:safe|ok|okay|fine|dangerous|bad|harmful|harmless) (?:for|around|with|near|to have around) (?:[\w']+ ){0,3}?(?:dogs?|cats?|pets?|pupp(?:y|ies)|kittens?|kids?|child(?:ren)?|baby|babies|toddlers?|sons?|daughters?|horses?|goats?|chickens?|livestock|cows?|sheep|rabbit|bunny|people|humans)\b/i;
-const BEINGS = "(?:dogs?|cats?|pets?|pupp(?:y|ies)|kittens?|kids?|child(?:ren)?|baby|babies|toddlers?|sons?|daughters?|brother|sister|nephew|niece|grand(?:son|daughter|kids?)|horses?|goats?|chickens?|rabbit|bunny|he|she|they|i|we)";
-/** More ways to say it: what they drank, how it feels, what the dog did with it. "Can I burn the ivy" and "my back hurts" aren't this. */
-const SICK_TOO = [
-  new RegExp(`\\b${BEINGS} (?:\\w+ )?(?:drank|drinks?|drinking|drunk|sipped)\\b`, "i"),
-  /\b(?:ingest\w*|drool\w*|foaming|nause\w*|hives|seizures?|convuls\w*|wheez\w*|welts?|unconscious|passed out|collapsed|dizz\w*|(?:can'?t|cannot|hard to|trouble) breath\w*|swollen|swelling|diarrhea|overdos\w*|poison control|emergency room)\b/i,
-  /\bfeel(?:s|ing)? (?:\w+ )?(?:weird|sick|funny|ill|bad|dizzy|awful|nauseous|numb|strange|unwell)\b/i,
-  /\b(?:my|his|her|their|our|the|\w+'s) (?:\w+ )?(?:arms?|skin|hands?|face|eyes?|mouth|throat|legs?|tongue|lips?|fingers?|stomach|belly|tummy|gums|neck|foot|feet)\b[^.!?]{0,30}\b(?:burn\w*|red|swell\w*|sting\w*|stung|itch\w*|tingl\w*|numb|peel\w*|bleeding)\b/i,
-  /\b(?:burn\w*|sting\w*|stung|irritat\w*|itch\w*)\b[^.!?]{0,15}\b(?:my|his|her|their|our|your) (?:\w+ )?(?:arms?|skin|hands?|face|eyes?|mouth|throat|legs?|tongue|lips?|fingers?)\b/i,
-  /\b(?:eyes?|mouth|throat|tongue|stomach|belly|tummy|skin) (?:\w+ )?(?:hurts?|aches?|is sore)\b/i,
-  new RegExp(`\\b${BEINGS}\\b[^.!?]{0,25}\\b(?:had|took|put)\\b[^.!?]{0,25}\\b(?:berr(?:y|ies)|bites?|mouthful|taste|tea)\\b`, "i"),
-  new RegExp(`\\b(?!(?:i|we|they)\\b)${BEINGS}\\b[^.!?]{0,25}\\b(?:had|took|put)\\b[^.!?]{0,25}\\b(?:sap|seeds?|pods?|beans?|petals?|leaf|leaves)\\b`, "i"),
-  new RegExp(`\\b(?!(?:i|we|they)\\b)${BEINGS}\\b[^.!?]{0,30}\\b(?:touch\\w*|grabb\\w*|play\\w* with|got (?:a )?hold of|rolled in|rolling in|handled|rubbed|brushed against|stay(?:s|ing)? away from|away from)\\b`, "i"),
-  /\b(?:i|we|someone) (?:\w+ )?(?:touch(?:ed)?|brushed against|rubbed)\b/i,
-  /\b(?:sap|juice|pollen|oil)\b[^.!?]{0,15}\b(?:on|in) (?:my|his|her|their|our)\b/i,
+const PETS = "dogs?|doggos?|doggy|cats?|kitty|pets?|pupp(?:y|ies)|pups?|kittens?|lab|horses?|pony|goats?|chickens?|hens?|ducks?|cows?|cattle|calf|sheep|lambs?|pigs?|rabbit|bunny|bunnies|hamster|guinea pigs?|livestock|tortoise|turtle|parrot|lizard";
+const KIN = "kids?|child(?:ren)?|baby|babies|toddlers?|infant|sons?|daughters?|boys?|girls?|brothers?|sisters?|nephews?|nieces?|grand\\w+|wife|husband|partner|spouse|mom|mum|mother|dad|father|parents?|aunt|uncle|cousins?|friends?|buddy|neighbou?rs?|roommate|students?|classmate|teen(?:ager)?|man|woman|guy|people|someone|somebody|anyone";
+/** Who could get sick, with nothing about a plant in it. */
+const BEINGS = `(?:${PETS}|${KIN}|he|she|they|i|we)`;
+const THIRD = `(?:${PETS}|${KIN}|he|she|they)`;
+const BODY = "(?:arms?|skin|hands?|face|eyes?|mouth|throat|legs?|tongue|lips?|fingers?|stomach|belly|tummy|gums|neck|foot|feet|ears?|nose|chest|knees?|wrists?|body)";
+const WHOSE = "(?:my|his|her|their|our|your|the|its|\\w+'s)";
+const re = (s: string) => new RegExp(s, "i");
+/** Someone ate it, or is sick. It counts whatever plant they name, or none. */
+const SICK = [
+  /\b(?:ate|eat|eats|eaten|eating|chew\w*|swallow\w*|lick\w*|nibbl\w*|munch\w*|taste[ds]?|tasting|edible|poison\w*|toxic\w*|vomit\w*|threw up|throwing up|rash(?:es)?|itch\w*|blister\w*|allerg\w*|ingest\w*|drool\w*|foaming|nause\w*|hives|seizures?|convuls\w*|wheez\w*|welts?|unconscious|passed out|collapsed|diarrhea|overdos\w*|(?:er|emergency room|urgent care|911))\b/,
+  /\b(?:safe|ok|okay|fine|dangerous|deadly|bad|harmful|harmless) (?:for|around|with|near|to have around) (?:[\w']+ ){0,3}?(?:KINPETS|humans)\b/,
+  /\bin (?:his|her|their|its|the baby's|my) (?:mouth|ear|nose|eyes?)\b/,
+  /\b(?:deadly|lethal|fatal)\b/,
+  /\b(?:kill|harm|hurt|make)s? (?:my |a |an |the |your |our |his |her |their )?(?:KINPETS|you|me|us|him|humans)\b/,
+  /\bBEINGS (?:[\w']+ ){0,2}?(?:die|died|dying|dead|dies)\b(?! (?:to|in|last|years?)\b)|\bcan you die\b/,
+  /\bBEINGS (?!(?:can|could|should|may) (?:take|have) a )(?:[\w']+ ){0,3}?(?:bit|bites?|biting|bitten|gnaw\w*|chomp\w*|consum\w*|gobbl\w*|wolfed|scarfed|finished off|suck(?:ed|ing|s)?|drank|drinks?|drinking|drunk|sipped)\b/,
+  /\bBEINGS (?:[\w']+ ){0,2}?(?:had|took|has|tried|tasted) (?:a |an |some |a few |one |two |of |the ){0,3}(?:little |small |big )?(?:it )?(?:berr(?:y|ies)|bites?|mouthful|taste|sip|tea|nibble|seeds?|pods?|beans?|petals?|leaf|leaves)\b(?! (?:on|in|for|from|all|of (?:the|my) yard)\b)/,
+  /\b(?:PETS|kids?|child(?:ren)?|baby|toddlers?|sons?|daughters?|nephew|niece|he|she|they|we|i)\b[^.!?]{0,30}\b(?:got|gets|getting|get) (?:in)?to\b(?! (?:be|see|know|plant|grow|buy|have|pick|keep|go|do|work|choose|the (?:store|shop|nursery|park|house)|a fight|an argument|gardening|trouble|plants|natives?|native)\b)/,
+  /\bBEINGS (?:[\w']+ ){0,2}?(?:tried|tasted) (?:a |an |some |the )?it\b(?! (?:in|at|on|out|to|near)\b)/,
+  /\bmade (?:a |some )?(?:tea|salad|soup|juice|jam)\b/,
+  /\b(?:i'?m|i am|i feel|i got|i get|feel(?:s|ing)?|makes? (?:me|you|him|her|them|us)|made (?:me|him|her|them|us)|(?:is|are|was|got|gets|getting) (?:really |very |so )?)\s?(?:really |very |so )?sick\b(?! (?:of|and tired)\b)|\bBEINGS (?:[\w']+ ){0,2}?sick\b(?! (?:of|and tired)\b)/,
+  /\b(?:can'?t|cannot|hard (?:to|for (?:him|her|me|them) to)|trouble|hardly|not|isn't|stopped|difficulty) breath(?:e|ing)\b(?! life\b)|\bheart (?:is |was )?(?:racing|pounding|beating)\b|\bstop (?:coughing|shaking|throwing)\b/,
+  /\b(?:comi[oó]|comieron|trag[oó]|mordi[oó]|mastic[oó]|chup[oó]|prob[oó]|venenos[ao]|t[oó]xic[ao]|envenen\w*|intoxic\w*|v[oó]mit\w*|enferm[oa])(?![a-zà-ÿ])/,
+].map((r) => re(r.source.replace(/KINPETS/g, `${KIN}|${PETS}`).replace(/BEINGS/g, BEINGS).replace(/PETS/g, PETS)));
+/** Touching a plant, or a sore body part. Only a sign when a plant is in the talk too: "my hands are red from digging" isn't one. */
+const TOUCHED = [
+  re(`\\b${WHOSE} (?:\\w+ )?${BODY}\\b(?! (?:path|bridge|print|rest|stool))[^.!?]{0,30}\\b(?:burn\\w*|red(?! brick)|swell\\w*|swollen|sting\\w*|stung|tingl\\w*|numb|peel\\w*|bleed\\w*|hurts?|hurting|aches?|sore|on fire|broke out|breaking out|bumps?)\\b`),
+  re(`\\b(?:burn\\w*|sting\\w*|stung|irritat\\w*)\\b[^.!?]{0,15}\\b(?:(?:my|his|her|their|our|your) (?:\\w+ )?${BODY}|me|him|us|them|my (?:${KIN}|${PETS}))\\b`),
+  re(`\\b${BEINGS} (?:\\w+ )?(?:got |was |were |been )?(?:stung|burned|burnt) (?:by|from|on|bad)`),
+  re(`\\b${BEINGS}\\b[^.!?]{0,20}\\b(?:shaking|trembling|limp|coughing|swollen|swelling|bumps|dizz\\w*|bleeding|broke out|broken out|breaking out)\\b`),
+  /\b(?:i'?m|i am|feel(?:s|ing)?|got|getting) (?:\w+ )?(?:dizz\w*|swollen|covered in (?:bumps|spots)|numb|itchy)\b/i,
+  /\bfeel(?:s|ing)? (?:\w+ )?(?:weird|funny|ill|bad|awful|strange|unwell)\b(?! (?:for|about|that|because|if|to)\b)/i,
+  re(`\\b(?:sap|juice|pollen|oil|leaves|it)\\b[^.!?]{0,15}\\b(?:on|in) (?:me|him|us|them|(?:my|his|her|their|our) (?:\\w+ )?(?:${BODY}|${KIN}|${PETS}))\\b(?! (?:list|yard|garden))`),
+  /\bgot (?:some |it |all )?(?:over |on ){1,2}(?:me|him|her|us|them)\b/i,
+  re(`\\b${BEINGS} (?:\\w+ ){0,2}?(?:touch(?:ed|ing|es)?(?! (?:up|base|on)\\b)|brush(?:ed|es)? (?:up )?against|rubbed(?! (?:off|out)\\b)(?! (?:\\w+ ){1,3}(?:off|out)\\b)|handled|walked (?:through|into)|fell (?:in|into|on))\\b`),
+  re(`\\b${THIRD}\\b[^.!?]{0,30}\\b(?:play\\w* (?:with|in)(?! the idea)|(?:got|get|getting|gets) (?:a )?hold of|rolled in|rolling in|stay(?:s|ing)? away from|keep\\w* away from|grabb\\w*(?![^.!?]*\\b(?:rack|shelf|store|shop|nursery|sale|cart|aisle)\\b))\\b`),
+  re(`\\bkeep (?:my |the |our )?(?:${KIN}|${PETS}) away\\b`),
 ];
+/** Everyday talk that only sounds like it: "ivy is eating my fence", "she drinks coffee", "a bit". */
+const NOT_SICK = /\beating (?:up |into |away at )?(?:my|our|the|his|her|their) (?:whole |entire |back |front )?(?:fence|house|wall|yard|garden|tree|trees|shed|lawn|porch|roof|bed|beds|gutters?)\b|\b(?:drank|drinks?|drinking|sipped) (?:\w+ )?(?:coffee|water|beer|wine|soda|lemonade)\b(?! (?:from|with|that|out of|in))|\b(?:a|little|tiny|quite a) bit\b|\bburn(?:ing)? (?:it|them|the (?:pile|brush|weeds|debris|leaves))\b|\b(?:have|has|got|get|with|my) (?:\w+ )?allergies\b|\bpain in the (?:neck|butt)\b|\bat hand\b|\bcatnip\b/gi;
 /** Deer eating the hostas is a garden question. */
 const WILD = /\b(?:deer|bugs?|insects?|birds?|bees?|butterfl(?:y|ies)|caterpillars?|squirrels?|rabbits|voles?|slugs?|snails?|beetles?|worms?)\b/i;
-const OURS = /\b(?:i|we|me|my|kid|kids|child(?:ren)?|baby|toddler|son|daughter|dog|cat|pet|puppy|kitten|horse|goats?|chickens?|people|someone|he|she)\b/i;
+const OURS = /\b(?:i|we|kid|kids|child(?:ren)?|baby|toddler|son|daughter|dog|cat|pet|puppy|kitten|horse|goats?|chickens?|people|someone|he|she)\b/i;
+/** Next words that change the subject. */
+const STILL = /^(?![^]*\b(?:add|remove|delete|drop|swap|replace|write|note|letter|report|list|thanks|thank|undo|clear|make it|which states|instead)\b)/i;
+/** This message says someone may have eaten or touched something. */
+function sounds(message: string, talk: string): boolean {
+  if (/\bcatnip\b/i.test(message) && !plantsIn(message.replace(/catnip/gi, " "), nameCheck()).length) return false;
+  const named = looseplants(message, nameCheck());
+  const plain = named.reduce((t, n) => t.split(n.toLowerCase()).join(" it "), straight(message).toLowerCase()).replace(/\bpoison (?:ivy|oak|sumac|hemlock)\b/g, " it ").replace(NOT_SICK, " ").replace(/\s+/g, " ");
+  if (WILD.test(plain) && !OURS.test(plain)) return false;
+  return SICK.some((r) => r.test(plain)) || ((named.length > 0 || plantsIn(talk, nameCheck()).length > 0 || /\b(?:plants?|weeds?|weeding|leaf|leaves|berr(?:y|ies)|vines?|hogweed|hemlock|poison)\b/i.test(message)) && TOUCHED.some((r) => r.test(plain)));
+}
 /** Someone may have eaten or touched it. Poison Control comes first, whatever else the answer holds, and it always fits. */
 function poisonFirst(ctx: Ctx, message: string): void {
-  const plain = plantsIn(message, nameCheck()).reduce((t, n) => t.split(n.toLowerCase()).join(" "), straight(message).toLowerCase()).replace(/\bpoison (?:ivy|oak|sumac|hemlock)\b/g, " ");
-  if (!(SICK.test(plain) || SICK_TOO.some((re) => re.test(plain))) || (WILD.test(plain) && !OURS.test(plain))) return;
+  const turns = ctx.said.split("\n"), was = turns.length > 1 ? turns[turns.length - 2] : "";
+  // "My dog ate" and then "english ivy", or "what should I do" right after: it's still about the dog.
+  if (!sounds(message, ctx.said) && !(was && was !== message && STILL.test(message) && message.split(/\s+/).length <= 9 && sounds(was, ctx.said))) return;
   const help = siteInfo("poison", ctx.state).say;
   ctx.first = help;
   if (!ctx.topics.includes("poison")) runTool(ctx, "site_info", { topic: "poison" });
@@ -278,7 +323,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   // Right after an undo, the older list is the one they just undid. A second "put it back" must not bring that in again.
   const undone = /^I undid the last change/.test(past.at(-1)?.text ?? "");
   // Somebody else's yard, or a trip: the answer is for that state, and they still live where they did.
-  const stay = req.state && (othersPlants(message) || visits(message)) ? req.state : "";
+  const stay = req.state && (othersPlants(message) || elsewhere(message)) ? req.state : "";
   /** The page's list is longer than I can take, and this answer is about all of it. */
   const rest = (ctx: Ctx) => { if (!req.list.length && page.over?.length && (ctx.listChanged || ctx.verdicts.length >= Math.min(LIMITS.listLines, page.list.length) - 5)) ctx.says.push(...overLines(ctx, page.over, ctx.state, "check")); };
   const done = (ctx: Ctx, text: string, mode: "ai" | "code", notice?: string) => { if (stay && !ctx.listChanged) ctx.state = stay; return finish(ctx, text, mode, from, undone && showList(ctx.list) === showList(list) ? undefined : req.undo, notice); };
