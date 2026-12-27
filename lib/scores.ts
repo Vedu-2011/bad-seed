@@ -9,8 +9,21 @@ const Row = z.object({
   coverage: Share, right_of_all: Share, wrong_of_all: Share, right_of_answered: Share.nullable(), right_range_by_shop: Range.optional(), wrong_plant_warnings: z.number().int().optional(),
 });
 const Count = z.object({ id: z.string(), what: z.string(), rate: Share, rate_if_strict: Share.nullish(), coverage: Share.nullable() });
+const Whole = z.number().int();
+/** One set of 200 real titles through the paste box. "No answer" is a "Can't tell" or, on the last set, a question. */
+const TitleSet = z.object({ id: z.string(), name: z.string(), n: Whole, right: Whole, variety: Whole, wrong: Whole, no_answer: Whole, wrong_plant_warnings: Whole.optional() });
+const Asked = z.object({
+  n: Whole, at_once: z.object({ titles: Whole, right: Whole, variety: Whole, wrong: Whole, wrong_plant_warnings: Whole, wrong_share: Share }), answers_nobody_asked_for: Whole, no_answer: Whole,
+  asked: z.object({ titles: Whole, right: Whole }), cant_tell: z.object({ titles: Whole, first_right: Whole, first_wrong: Whole }), first_right: Share, top3_right: Share, nothing_offered: Whole,
+});
+const Passes = z.object({ question_path: z.boolean(), scientific_name_path: z.boolean() });
 const Scores = z.object({
   titles: z.array(z.object({ id: z.string(), name: z.string(), note: z.string(), rows: z.array(Row).min(1) })),
+  title_sets: z.array(TitleSet).min(1),
+  ask_first: z.object({
+    shops: Whole, prints_scientific_name: Whole, bar: z.object({ question_path_unconfirmed_verdicts: Whole, scientific_name_path_wrong_at_most: Whole }),
+    passes: z.object({ paste: Passes, extension: Passes }), paste: Asked, extension: Asked,
+  }),
   newer_is_live: z.boolean(),
   fix_is_here: z.boolean(),
   cant_tell: z.array(z.object({ id: z.string(), what: z.string(), reader: z.string(), right: Share })),

@@ -34,6 +34,8 @@ const FILES = {
   newestShops: "scripts/benchmark/live-reader-fix/manifest.json",
   newestMissed: "scripts/benchmark/live-reader-fix/missed.json",
   olderSets: "scripts/benchmark/live-reader-fix/before-after.json",
+  askFirst: "scripts/benchmark/confirm-first/result.json",
+  askFirstDraw: "scripts/benchmark/confirm-first/manifest.json",
   leftOver: "scripts/benchmark/live-reader-fix/practice-result.json",
   fixMark: "lib/unsure-names.json", // this file came with the fix, so code that has it is the fixed reader
 };
@@ -83,7 +85,7 @@ function titleTests() {
   const never = "plants_never_run_by_my_readers";
   const newest = json(FILES.newest), older = json(FILES.olderSets).sets, left = json(FILES.leftOver);
   return [
-    { id: "newest200", name: "The newest 200 real shop titles", note: `Sealed, from ${json(FILES.newestShops).pool.shops} shops that no older title test used (my first shop check read them). One run, Dec 27, 2026. Code took the answers from the shops' own text.`, rows: beforeAfter("newest200", FILES.newest, newest.scores) },
+    { id: "newest200", name: "A fourth 200 real shop titles", note: `Sealed, from ${json(FILES.newestShops).pool.shops} shops that no older title test used (my first shop check read them). One run, Dec 27, 2026. Code took the answers from the shops' own text.`, rows: beforeAfter("newest200", FILES.newest, newest.scores) },
     { id: "left", name: `${left.titles.toLocaleString("en-US")} more titles from the same shops`, note: "The ones that weren't picked for the 200. One run, Dec 27, 2026, after it.", rows: beforeAfter("left", FILES.leftOver, left.scores) },
     { id: "third200", name: "A third 200 real shop titles", note: "This set showed me the problem on Dec 27, 2026. I built the fix from its mistakes, so “after the fix” is not a fair test here.", rows: beforeAfter("third200", FILES.olderSets, older.third.scores) },
     { id: "second200", name: "A second 200 real shop titles", note: "Run on Dec 27, 2026. I looked at its mistakes too, so “after the fix” is not a fair test here.", rows: beforeAfter("second200", FILES.olderSets, older.second.scores) },
@@ -132,12 +134,43 @@ function cantTellTests() {
   const things = "Things that aren't plants", newest = json(FILES.newest).scores;
   const goods = [["claude", "Plain Claude", FILES.fresh, fresh.plain_claude], ["box", `${BOX}, live on Dec 25`, FILES.fresh, fresh.live_paste_box], ["ext", `${EXT}, live on Dec 25`, FILES.fresh, fresh.live_extension_title_only],
     ["newer-box", `${BOX}, newer version`, FILES.freshNewer, newer.paste_box], ["newer-ext", `${EXT}, newer version`, FILES.freshNewer, newer.extension_title_only],
-    ["newest-box", `${BOX}, after the fix (newest test)`, FILES.newest, newest.fixed_paste], ["newest-ext", `${EXT}, after the fix (newest test)`, FILES.newest, newest.fixed_extension]];
+    ["newest-box", `${BOX}, after the fix (fourth set)`, FILES.newest, newest.fixed_paste], ["newest-ext", `${EXT}, after the fix (fourth set)`, FILES.newest, newest.fixed_extension]];
   const real = json(FILES.real100);
   const vague = [["box", BOX, real.app_reader], ["ext", EXT, real.extension_reader]];
   return [
     ...goods.map(([k, reader, file, r]) => cantTellRow(`goods-${k}`, things, reader, file, r.goods.cant_tell, r.goods.total)),
     ...vague.map(([k, reader, t]) => cantTellRow(`vague-${k}`, "Real titles that name no single plant", reader, FILES.real100, t.correct_abstentions, t.total - t.expected_resolvable)),
+  ];
+}
+
+/** The fifth 200, where the reader asks before it answers. A question is not an answer, so this set has its own block instead of a reader row. */
+function askFirst() {
+  const run = json(FILES.askFirst), draw = json(FILES.askFirstDraw);
+  const side = (t) => {
+    const at_once = t.scientific_name_path, no_answer = t.asked.titles + t.cant_tell.titles;
+    if (at_once.titles + no_answer !== t.total || at_once.right + at_once.other_variety + at_once.wrong !== at_once.titles) throw new Error(`${FILES.askFirst}: the counts do not add up to ${t.total}`);
+    return {
+      n: t.total, at_once: { titles: at_once.titles, right: at_once.right, variety: at_once.other_variety, wrong: at_once.wrong, wrong_plant_warnings: at_once.wrong_plant_warnings, wrong_share: share(at_once.wrong, at_once.titles) },
+      answers_nobody_asked_for: t.verdicts_before_a_yes.question_path, no_answer, asked: { titles: t.asked.titles, right: t.asked.first_right }, cant_tell: { titles: t.cant_tell.titles, first_right: t.cant_tell.first_right, first_wrong: t.cant_tell.first_wrong },
+      first_right: share(t.suggestions.first_right, t.total), top3_right: share(t.suggestions.top3_right, t.total), nothing_offered: t.suggestions.none,
+    };
+  };
+  return { source: FILES.askFirst, drawn_from: FILES.askFirstDraw, shops: draw.pool.shops, prints_scientific_name: draw.drawn.listed.title_prints_the_scientific_name + draw.drawn.not_listed.title_prints_the_scientific_name,
+    bar: run.bar, passes: run.passes, paste: side(run.scores.paste), extension: side(run.scores.extension) };
+}
+
+/** Every set of 200 real titles, the paste box only, one line per run: the small table on /method, on /audit and in the write-up. */
+function titleSets(titles, asked) {
+  const rows = new Map(titles.flatMap((t) => t.rows).map((r) => [r.id, r]));
+  const old = (id, name) => { const r = rows.get(id); return { id, name, source: r.source, n: r.n, right: r.right, variety: r.variety, wrong: r.wrong, no_answer: r.cant_tell, wrong_plant_warnings: r.wrong_plant_warnings }; };
+  const { n, at_once: a, no_answer } = asked.paste;
+  return [
+    old("fresh200-box", "First set, Dec 25"),
+    old("second200-live-box", "Second set, Dec 27"),
+    old("third200-live-box", "Third set, Dec 27"),
+    old("newest200-live-box", "Fourth set, Dec 27"),
+    old("newest200-fixed-box", "Fourth set again, after a fix"),
+    { id: "ask-first", name: "Fifth set, now that it asks first", source: asked.source, n, right: a.right, variety: a.variety, wrong: a.wrong, no_answer, wrong_plant_warnings: a.wrong_plant_warnings },
   ];
 }
 
@@ -216,10 +249,11 @@ function secondCheck() {
 }
 
 export function build() {
+  const titles = titleTests(), asked = askFirst();
   return {
     what: "Every score on /method and in the write-up, with its size, 95% Wilson range and coverage. Made by scripts/score-ranges.mjs from the files named in each row.",
     words: { coverage: "How often the reader named a plant, or how many pages or listings I could settle.", right_of_all: "Right answers out of every title, with Can't tell counted as not right.", right_of_answered: "Right answers out of only the titles where it named a plant." },
-    titles: titleTests(), newer_is_live: json(FILES.onSite).reader_commit === json(FILES.set1Newer).reader_commit,
+    titles, title_sets: titleSets(titles, asked), ask_first: asked, newer_is_live: json(FILES.onSite).reader_commit === json(FILES.set1Newer).reader_commit,
     fix_is_here: fs.existsSync(path.join(ROOT, FILES.fixMark)),
     cant_tell: cantTellTests(), audit: auditRows(), second_check: secondCheck(), states: stateRows(), notes: notes(),
   };
@@ -232,18 +266,14 @@ const tenth = (s) => `${s.pct.toFixed(1)}% (${s.range_95[0].toFixed(1)} to ${s.r
  *  Every other score stays on /method. Each caveat a row needs is counted from the same files. */
 export function devpostTables(all = build()) {
   const readers = new Map(all.titles.flatMap((t) => t.rows).map((r) => [r.id, r])), counts = new Map([...all.audit, ...all.states].map((r) => [r.id, r]));
-  const size = readers.get("fresh200-box").n;
-  const reader = (id, what) => { const r = readers.get(id); return [what, `${r.wrong} of ${r.coverage.count}${r.variety ? `, plus ${r.variety} wrong variety` : ""}`, r.cant_tell, `${r.right} (${r.right_of_all.whole.pct}%)`]; };
+  const line = (name, r) => [name, r.right, `${r.wrong}${r.variety ? `, plus ${r.variety} wrong variety` : ""}`, r.no_answer ?? r.cant_tell];
+  const size = all.title_sets[0].n, claude = readers.get("fresh200-claude");
   const count = (id, what) => { const { rate } = counts.get(id); return [what, `${rate.count} of ${rate.of}`, tenth(rate)]; };
   const soldOut = counts.get("audit-sold-out").rate, shops = counts.get("audit-shops").rate.of;
   const states = json(FILES.states), stillLegal = states.states.find((s) => s.state === "MN").plants_counted_by_kind["Specially regulated"];
   const names = [
-    reader("newest200-live-box", "**Newest set, Bad Seed's paste box** live on Dec 27"),
-    reader("newest200-fixed-box", "Newest set, after my fix"),
-    reader("third200-live-box", "Third set, live on Dec 27"),
-    reader("second200-live-box", "Second set, live on Dec 27"),
-    reader("fresh200-box", "First set, live on Dec 25"),
-    reader("fresh200-claude", "First set, **plain Claude**"),
+    ...all.title_sets.map((r) => line(r.id === "ask-first" ? `**${r.name}**` : r.name, r)),
+    line("First set, **plain Claude** instead", claude),
   ];
   const audit = [
     count("audit-open", `Shop pages naming a regulated plant that leave open a state with a sale ban in force (at ${shops} shops I picked; ${soldOut.count} of the ${soldOut.of} pages were sold out on Dec 20)`),
@@ -251,7 +281,7 @@ export function devpostTables(all = build()) {
     count("state-CA", `Plants on California's own noxious weed list I found the same way (all ${counts.get("state-CA").rate.count} sold as seed, and I couldn't settle whether the sales rule covers seed)`),
   ];
   const table = (head, rows) => [head, `|${"---|".repeat(head.split("|").length - 2)}`, ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n");
-  return { names: table(`| ${size} real titles in each set | Wrong when it names a plant | "Can't tell" | Right, out of ${size} |`, names), audit: table("| What I counted | Found | Percent (95% range) |", audit) };
+  return { names: table(`| ${size} real titles in each set | Right | Wrong | No answer yet |`, names), audit: table("| What I counted | Found | Percent (95% range) |", audit) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

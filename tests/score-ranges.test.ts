@@ -5,7 +5,9 @@ import { describe, expect, it } from "vitest";
 import Audit from "@/app/audit/page";
 import Method from "@/app/method/page";
 import { RealTitleTests } from "@/components/method/RealTitleTests";
+import { TitleSets } from "@/components/method/TitleSets";
 import { ScoreRanges } from "@/components/method/ScoreRanges";
+import { QUESTION, YES } from "@/lib/confirm";
 import { todayISO } from "@/lib/dates";
 import { countRow, SCORES } from "@/lib/scores";
 // @ts-expect-error a plain Node script with no types
@@ -19,6 +21,7 @@ const flat = (s: string) => s.replace(/\s+/g, " ");
 const page = flat(renderToStaticMarkup(createElement(Method)).replace(/<!-- -->/g, "").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&quot;/g, '"'));
 const devpost = flat(read("docs/story/DEVPOST.md"));
 const rows = SCORES.titles.flatMap((t) => t.rows);
+const SENTENCE = "The reader guessed wrong too often, so it now asks before it answers.";
 const row = (id: string) => rows.find((r) => r.id === id)!;
 
 describe("the score file", () => {
@@ -62,43 +65,42 @@ describe("the score file", () => {
 describe("the write-up", () => {
   it.each(Object.entries(devpostTables() as Record<string, string>))("holds the script's %s table word for word", (_, table) => expect(read("docs/story/DEVPOST.md")).toContain(table));
 
-  it("leads with the newest test, the fix and its missed limit, then the set that looked better, then plain Claude", () => {
-    const box = row("newest200-live-box"), fixed = row("newest200-fixed-box"), first = row("fresh200-box"), third = row("third200-live-box"), claude = row("fresh200-claude");
-    const { bar, passes } = SCORES.notes.newest_test, results = devpost.slice(devpost.indexOf("## Results"));
+  it("leads with the plain sentence, then every set of 200, then what the newest one means", () => {
+    const { paste, extension, prints_scientific_name: printed } = SCORES.ask_first, results = devpost.slice(devpost.indexOf("## Results"));
     const said = [
-      `**On my newest ${box.n} real shop titles, Bad Seed's paste box was wrong ${box.wrong} of the ${box.coverage.count} times it named a plant.**`,
-      `It said "Can't tell" for the other ${box.cant_tell}.`,
-      `My fix got that to ${fixed.wrong} wrong of ${fixed.coverage.count}, but I had set a limit of ${bar.wrong_at_most}, so it isn't good enough yet.`,
-      `My first ${first.n}, on Dec 25, made it look better than it is: ${first.wrong} wrong of ${first.coverage.count}. A version with the same answers there got ${third.wrong} wrong of ${third.coverage.count} on a third set.`,
-      `Plain Claude did better: it named ${claude.coverage.count} plants in the first ${claude.n} and got ${claude.wrong} wrong.`,
-      "| 200 real titles in each set |",
+      `**${SENTENCE}**`,
+      `| ${paste.n} real titles in each set | Right | Wrong | No answer yet |`,
+      ...SCORES.title_sets.map((r) => `| ${r.id === "ask-first" ? `**${r.name}**` : r.name} | ${r.right} | ${r.wrong}${r.variety ? `, plus ${r.variety} wrong variety` : ""} | ${r.no_answer} |`),
+      "| First set, **plain Claude** instead |",
+      "\"No answer yet\" means it said \"Can't tell\" or asked first.",
+      `In the fifth set, all ${paste.at_once.titles} answers came from a printed scientific name.`,
+      `The first plant it named was right for ${paste.first_right.count} of ${paste.first_right.of} titles, and the right one was in its first three for ${paste.top3_right.count}. This set is easier than the others: ${printed} of its titles print the scientific name.`,
+      `The extension gave ${extension.at_once.titles} answers, ${extension.at_once.wrong} wrong, and its first plant was right for ${extension.first_right.count}.`,
+      "Plain Claude named far more plants",
+      "**What the shop audit found.**",
     ].map((line) => results.indexOf(line));
+    expect(said).not.toContain(-1);
     expect(said[0]).toBe("## Results ".length);
-    expect(said).toEqual([...said].sort((a, b) => a - b));
-    expect(passes).toEqual({ paste: false, extension: false });
-    expect([box.variety, fixed.variety, first.variety]).toEqual([0, 0, 0]); // or these lines would have to say so
+    expect(said).toEqual([...said].sort((x, y) => x - y));
+    expect(paste.at_once.titles).toBe(200 - paste.no_answer); // "all": no other answer was given
+    expect(row("fresh200-claude").coverage.count).toBeGreaterThan(Math.max(...SCORES.title_sets.map((r) => r.n - r.no_answer)));
   });
 
-  it("shows every set of 200, good and bad, with sizes and ranges", () => {
-    const rowsShown = read("docs/story/DEVPOST.md").split("\n").filter((l) => l.startsWith("| "));
-    for (const [id, who] of [
-      ["newest200-live-box", "**Newest set, Bad Seed's paste box** live on Dec 27"], ["newest200-fixed-box", "Newest set, after my fix"], ["third200-live-box", "Third set, live on Dec 27"],
-      ["second200-live-box", "Second set, live on Dec 27"], ["fresh200-box", "First set, live on Dec 25"], ["fresh200-claude", "First set, **plain Claude**"],
-    ]) {
-      const r = row(id), line = rowsShown.find((l) => l.startsWith(`| ${who} |`));
-      expect(line, id).toBe(`| ${who} | ${r.wrong} of ${r.coverage.count}${r.variety ? `, plus ${r.variety} wrong variety` : ""} | ${r.cant_tell} | ${r.right} (${r.right_of_all.whole.pct}%) |`);
-    }
-    const range = (id: string) => row(id).right_of_all.whole.range_95.join(" to "), old = row("real100-box"), ext = row("newest200-live-ext"), fixedExt = row("newest200-fixed-ext");
-    expect(devpost).toContain(`The 95% range for right answers is ${range("newest200-live-box")}% on the newest set, ${range("newest200-fixed-box")}% after the fix, and ${range("fresh200-claude")}% for plain Claude.`);
-    expect(devpost).toContain(`The extension got ${ext.wrong} wrong of ${ext.coverage.count} on the newest titles, and ${fixedExt.wrong} of ${fixedExt.coverage.count} after the fix.`);
-    expect([old.variety, ext.variety, fixedExt.variety]).toEqual([0, 0, 0]);
+  it("keeps the older test and the audit's rows with their ranges", () => {
+    const rowsShown = read("docs/story/DEVPOST.md").split("\n").filter((l) => l.startsWith("| ")), old = row("real100-box"), claude = row("fresh200-claude");
+    expect(rowsShown).toContain(`| First set, **plain Claude** instead | ${claude.right} | ${claude.wrong}, plus ${claude.variety} wrong variety | ${claude.cant_tell} |`);
+    expect(old.variety).toBe(0);
     expect(devpost).toContain(`On ${old.n} earlier real titles, where an AI wrote the answer key, the paste box got ${old.right} right, ${old.wrong} wrong and ${old.cant_tell} "Can't tell".`);
     for (const [id, who] of [["audit-open", "Shop pages naming a regulated plant"], ["state-MN", "Minnesota's listed plants"], ["state-CA", "Plants on California's own noxious weed list"]]) {
       const { rate } = countRow(id), line = rowsShown.find((l) => l.includes(who));
       expect(line, id).toContain(`| ${rate.count} of ${rate.of} | ${rate.pct.toFixed(1)}% (${rate.range_95[0].toFixed(1)} to ${rate.range_95[1].toFixed(1)}) |`);
     }
-    // The first result a reader meets is the weak one.
-    expect(rowsShown[1]).toContain("**Newest set, Bad Seed's paste box** live on Dec 27");
+  });
+
+  it("tells judges to say yes first, and says when no yes is needed", () => {
+    const steps = devpost.slice(devpost.indexOf("## Try it in 60 seconds"), devpost.indexOf("## Results"));
+    expect(steps).toContain(`The card asks "${QUESTION}" Press "${YES}". It says "On California's noxious weed list".`);
+    expect(devpost).toContain("If the title or page prints one plant's full scientific name, it answers right away.");
   });
 
   it("keeps each caveat beside the number that needs it", () => {
@@ -109,11 +111,12 @@ describe("the write-up", () => {
       `out of ${stats.sellers_checked} sellers I checked (${mn.plants_counted_by_kind["Specially regulated"]} of the ${mn.plants_counted} plants can still be sold, with extra rules)`,
       `all ${countRow("state-CA").rate.count} sold as seed, and I couldn't settle whether the sales rule covers seed`,
       `| ${countRow("state-CA").rate.count} of ${countRow("state-CA").rate.of} |`,
-      "\"Wrong variety\" means the right plant but the wrong variety, and I don't count it as right",
-      `The newest 200 titles come from the ${SCORES.notes.newest_test.shops} shops in my first audit, and about half were picked because the plant is on a list`,
+      "\"Wrong variety\" means the right plant but the wrong variety, so I don't count it as right",
+      `The fifth set comes from ${SCORES.ask_first.shops} shops, and half its titles were picked because the plant is on a list`,
+      "You can still say yes to the wrong plant, and I haven't measured how often people do.",
       "Code made the answer key from the scientific name each shop prints, and no botanist checked it",
       "a plant can be on a list and still be legal to sell",
-      "A 95% range shows how far a result could move just from which titles or pages I used.",
+      "A 95% range shows how far a result could move just from which pages I used.",
       "None of this means a seller broke a law",
       "I haven't measured whether it changes what people buy",
     ]) expect(devpost).toContain(line);
@@ -246,11 +249,10 @@ describe("/method", () => {
     const saved = (s: { right: number; wrong: number; cant_tell: number; wrong_plant_warnings: number }) => [s.right, s.wrong, s.cant_tell, s.wrong_plant_warnings];
     for (const [id, key] of [["newest200-live-box", "live_paste"], ["newest200-live-ext", "live_extension"], ["newest200-fixed-box", "fixed_paste"], ["newest200-fixed-ext", "fixed_extension"]] as const) expect(counts(id), id).toEqual(saved(made.scores[key].plants));
     expect(SCORES.notes.newest_test.passes).toEqual({ paste: false, extension: false });
-    expect(text).toContain("It still names the wrong plant too often.");
-    expect(text).toContain("it missed both");
-    expect(row("newest200-fixed-ext").wrong_plant_warnings).toBe(row("newest200-fixed-box").wrong_plant_warnings); // "in each"
+    expect(text).toContain(`It missed both, with ${row("newest200-fixed-box").wrong} wrong and ${row("newest200-fixed-box").wrong_plant_warnings} of those warnings.`);
+    expect(row("newest200-fixed-ext").wrong_plant_warnings).toBe(row("newest200-fixed-box").wrong_plant_warnings);
     expect(html).toContain(json("lib/unsure-names.json").source_url);
-    expect(page).toContain("It still names the wrong plant too often.");
+    expect(page).toContain(SENTENCE);
   });
 
   it("says the newest shops are the first shop check's shops, and counts the warnings a wrong answer hid", () => {
@@ -269,9 +271,39 @@ describe("/method", () => {
     for (const f of ["docs/story/DEVPOST.md", "docs/story/DEVPOST-FIELDS.md", "README.md", "app/page.tsx", "app/method/page.tsx", "app/audit/page.tsx", "app/extension/page.tsx", "components/method/RealTitleTests.tsx", "components/method/ScoreRanges.tsx", "components/method/CantTellYou.tsx"]) expect(flat(read(f)), f).not.toMatch(words);
   });
 
-  it("tells /audit readers about the paste box's mistakes", () => {
-    const text = clean(renderToStaticMarkup(createElement(Audit))), box = row("newest200-live-box"), fixed = row("newest200-fixed-box");
-    expect(text).toContain(`On my newest ${box.n} real titles it was wrong ${box.wrong} of the ${box.coverage.count} times it named one, and ${fixed.wrong} of ${fixed.coverage.count} after a fix.`);
+  it("shows the same small table of every set on /method and on /audit, under the plain sentence", () => {
+    const table = renderToStaticMarkup(createElement(TitleSets)), lines = table.split("<tr>").slice(1).map((h) => clean(h.split("</tr>")[0]));
+    for (const [where, body] of [["/method", renderToStaticMarkup(createElement(Method))], ["/audit", renderToStaticMarkup(createElement(Audit))]]) {
+      expect(body.split(table), where).toHaveLength(2);
+      expect(clean(body).indexOf(SENTENCE), where).toBeGreaterThan(-1);
+      expect(body.indexOf(SENTENCE), where).toBeLessThan(body.indexOf(table));
+      expect(body.slice(0, body.indexOf(table)).split("<details").length, where).toBe(body.slice(0, body.indexOf(table)).split("</details>").length); // on the page, not in a closed box
+    }
+    expect(lines).toHaveLength(SCORES.title_sets.length + 1);
+    SCORES.title_sets.forEach((r, i) => { expect(lines[i + 1], r.id).toMatch(new RegExp(`^${r.name}`)); expect(lines[i + 1], r.id).toMatch(new RegExp(` ${r.right} ${r.wrong} ${r.no_answer}$`)); });
+    expect(lines.find((l) => l.startsWith("Third set"))).toContain("plus 1 wrong variety");
+    expect(clean(renderToStaticMarkup(createElement(Audit)))).toContain("wrong plant");
+    expect(renderToStaticMarkup(createElement(Audit))).toContain('id="name-tests"');
+  });
+
+  it("takes the fifth set's numbers from its own run, and leaves no bad set out", () => {
+    const run = json("scripts/benchmark/confirm-first/result.json"), older = json("scripts/benchmark/live-reader-fix/result.json"), before = json("scripts/benchmark/live-reader-fix/before-after.json");
+    expect(SCORES.title_sets.map((r) => r.id)).toEqual(["fresh200-box", "second200-live-box", "third200-live-box", "newest200-live-box", "newest200-fixed-box", "ask-first"]);
+    for (const r of SCORES.title_sets) expect(r.right + r.variety + r.wrong + r.no_answer, r.id).toBe(200);
+    expect([older, before, run].every(Boolean)).toBe(true);
+    expect(SCORES.title_sets[4]).toMatchObject({ right: older.scores.fixed_paste.plants.right, wrong: older.scores.fixed_paste.plants.wrong, no_answer: older.scores.fixed_paste.plants.cant_tell });
+    const newest = SCORES.title_sets[5], p = run.scores.paste;
+    expect([newest.right, newest.variety, newest.wrong, newest.no_answer]).toEqual([p.scientific_name_path.right, p.scientific_name_path.other_variety, p.scientific_name_path.wrong, p.asked.titles + p.cant_tell.titles]);
+    const cells = clean(renderToStaticMarkup(createElement(RealTitleTests)));
+    const both = (f: (t: typeof p) => string) => `${f(run.scores.paste)} ${f(run.scores.extension)}`;
+    expect(cells).toContain(`Answered before a yes, with no scientific name printed ${both((t) => String(t.verdicts_before_a_yes.question_path))}`);
+    expect(cells).toContain(`Answered right away, from the scientific name ${both((t) => `${t.scientific_name_path.titles} ${t.scientific_name_path.wrong} wrong`)}`);
+    expect(cells).toContain(`Asked “Is this the plant?” ${both((t) => `${t.asked.titles} ${t.asked.first_right} right`)}`);
+    expect(cells).toContain(`Said “Can't tell” ${both((t) => String(t.cant_tell.titles))}`);
+    expect(cells).toContain(`It had nothing to suggest ${both((t) => String(t.suggestions.none))}`);
+    for (const [words, key] of [["The first plant it named was right", "first_right"], ["The right plant was in its first three", "top3_right"]]) expect(cells).toMatch(new RegExp(`${words} ${p.suggestions[key]} \\d+%, \\d+–\\d+ ${run.scores.extension.suggestions[key]} `));
+    expect(run.passes).toEqual(SCORES.ask_first.passes);
+    expect(cells).toContain("I haven't measured how often a shopper says yes to the wrong plant.");
   });
 
   it("has the box of limits", () => {

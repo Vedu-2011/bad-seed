@@ -8,7 +8,7 @@
  "titles": [
   {
    "id": "newest200",
-   "name": "The newest 200 real shop titles",
+   "name": "A fourth 200 real shop titles",
    "note": "Sealed, from 6 shops that no older title test used (my first shop check read them). One run, Dec 27, 2026. Code took the answers from the shops' own text.",
    "rows": [
     {
@@ -3216,6 +3216,233 @@
    ]
   }
  ],
+ "title_sets": [
+  {
+   "id": "fresh200-box",
+   "name": "First set, Dec 25",
+   "source": "public/benchmark/fresh-200-baselines.json",
+   "n": 200,
+   "right": 39,
+   "variety": 0,
+   "wrong": 1,
+   "no_answer": 160
+  },
+  {
+   "id": "second200-live-box",
+   "name": "Second set, Dec 27",
+   "source": "scripts/benchmark/live-reader-fix/before-after.json",
+   "n": 200,
+   "right": 31,
+   "variety": 0,
+   "wrong": 1,
+   "no_answer": 168,
+   "wrong_plant_warnings": 0
+  },
+  {
+   "id": "third200-live-box",
+   "name": "Third set, Dec 27",
+   "source": "scripts/benchmark/live-reader-fix/before-after.json",
+   "n": 200,
+   "right": 21,
+   "variety": 1,
+   "wrong": 11,
+   "no_answer": 167,
+   "wrong_plant_warnings": 4
+  },
+  {
+   "id": "newest200-live-box",
+   "name": "Fourth set, Dec 27",
+   "source": "scripts/benchmark/live-reader-fix/result.json",
+   "n": 200,
+   "right": 42,
+   "variety": 0,
+   "wrong": 13,
+   "no_answer": 145,
+   "wrong_plant_warnings": 7
+  },
+  {
+   "id": "newest200-fixed-box",
+   "name": "Fourth set again, after a fix",
+   "source": "scripts/benchmark/live-reader-fix/result.json",
+   "n": 200,
+   "right": 36,
+   "variety": 0,
+   "wrong": 8,
+   "no_answer": 156,
+   "wrong_plant_warnings": 4
+  },
+  {
+   "id": "ask-first",
+   "name": "Fifth set, now that it asks first",
+   "source": "scripts/benchmark/confirm-first/result.json",
+   "n": 200,
+   "right": 64,
+   "variety": 0,
+   "wrong": 0,
+   "no_answer": 136,
+   "wrong_plant_warnings": 0
+  }
+ ],
+ "ask_first": {
+  "source": "scripts/benchmark/confirm-first/result.json",
+  "drawn_from": "scripts/benchmark/confirm-first/manifest.json",
+  "shops": 10,
+  "prints_scientific_name": 108,
+  "bar": {
+   "question_path_unconfirmed_verdicts": 0,
+   "scientific_name_path_wrong_at_most": 1
+  },
+  "passes": {
+   "paste": {
+    "question_path": true,
+    "scientific_name_path": true
+   },
+   "extension": {
+    "question_path": true,
+    "scientific_name_path": true
+   }
+  },
+  "paste": {
+   "n": 200,
+   "at_once": {
+    "titles": 64,
+    "right": 64,
+    "variety": 0,
+    "wrong": 0,
+    "wrong_plant_warnings": 0,
+    "wrong_share": {
+     "count": 0,
+     "of": 64,
+     "pct": 0,
+     "range_95": [
+      0,
+      5.7
+     ],
+     "whole": {
+      "pct": 0,
+      "range_95": [
+       0,
+       6
+      ]
+     }
+    }
+   },
+   "answers_nobody_asked_for": 0,
+   "no_answer": 136,
+   "asked": {
+    "titles": 47,
+    "right": 47
+   },
+   "cant_tell": {
+    "titles": 89,
+    "first_right": 25,
+    "first_wrong": 61
+   },
+   "first_right": {
+    "count": 136,
+    "of": 200,
+    "pct": 68,
+    "range_95": [
+     61.2,
+     74.1
+    ],
+    "whole": {
+     "pct": 68,
+     "range_95": [
+      61,
+      74
+     ]
+    }
+   },
+   "top3_right": {
+    "count": 152,
+    "of": 200,
+    "pct": 76,
+    "range_95": [
+     69.6,
+     81.4
+    ],
+    "whole": {
+     "pct": 76,
+     "range_95": [
+      70,
+      81
+     ]
+    }
+   },
+   "nothing_offered": 2
+  },
+  "extension": {
+   "n": 200,
+   "at_once": {
+    "titles": 44,
+    "right": 44,
+    "variety": 0,
+    "wrong": 0,
+    "wrong_plant_warnings": 0,
+    "wrong_share": {
+     "count": 0,
+     "of": 44,
+     "pct": 0,
+     "range_95": [
+      0,
+      8
+     ],
+     "whole": {
+      "pct": 0,
+      "range_95": [
+       0,
+       8
+      ]
+     }
+    }
+   },
+   "answers_nobody_asked_for": 0,
+   "no_answer": 156,
+   "asked": {
+    "titles": 30,
+    "right": 30
+   },
+   "cant_tell": {
+    "titles": 126,
+    "first_right": 26,
+    "first_wrong": 91
+   },
+   "first_right": {
+    "count": 100,
+    "of": 200,
+    "pct": 50,
+    "range_95": [
+     43.1,
+     56.9
+    ],
+    "whole": {
+     "pct": 50,
+     "range_95": [
+      43,
+      57
+     ]
+    }
+   },
+   "top3_right": {
+    "count": 108,
+    "of": 200,
+    "pct": 54,
+    "range_95": [
+     47.1,
+     60.8
+    ],
+    "whole": {
+     "pct": 54,
+     "range_95": [
+      47,
+      61
+     ]
+    }
+   },
+   "nothing_offered": 8
+  }
+ },
  "newer_is_live": false,
  "fix_is_here": true,
  "cant_tell": [
@@ -3332,7 +3559,7 @@
   {
    "id": "goods-newest-box",
    "what": "Things that aren't plants",
-   "reader": "Paste box, after the fix (newest test)",
+   "reader": "Paste box, after the fix (fourth set)",
    "source": "scripts/benchmark/live-reader-fix/result.json",
    "right": {
     "count": 30,
@@ -3354,7 +3581,7 @@
   {
    "id": "goods-newest-ext",
    "what": "Things that aren't plants",
-   "reader": "Extension, title only, after the fix (newest test)",
+   "reader": "Extension, title only, after the fix (fourth set)",
    "source": "scripts/benchmark/live-reader-fix/result.json",
    "right": {
     "count": 30,

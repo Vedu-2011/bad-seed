@@ -2,7 +2,7 @@ import { pageMeta } from "@/lib/site";
 import { AUDIT } from "@/lib/audit";
 import { SECOND, type Rate } from "@/lib/second-check";
 import { formatAsOf } from "@/lib/copy";
-import { readerRow } from "@/lib/scores";
+import { TitleSets } from "@/components/method/TitleSets";
 import css from "./audit.module.css";
 
 export const metadata = pageMeta({
@@ -15,8 +15,6 @@ export const metadata = pageMeta({
 const wholeDates = (t: string) => t.split(/(\d{4}-\d{2}-\d{2})/).map((x, i) => (i % 2 ? <span key={i} className={css.date}>{x}</span> : x));
 
 const Share = ({ r }: { r: Rate }) => <td><b>{r.hits} of {r.listings}</b><small>{r.rate_pct}%</small><small>{r.wilson_95[0]}–{r.wilson_95[1]}%</small></td>;
-
-const box = readerRow("newest200-live-box"), fixed = readerRow("newest200-fixed-box");
 
 /** ck3's shop-audit sentence, its numbers read from the published audit data (review 050: no placeholder, no typed counts). */
 export default function Audit() {
@@ -48,7 +46,7 @@ export default function Audit() {
       <details className={css.more}>
         <summary>Could a misread plant name change these counts?</summary>
         <p>
-          The paste box does name the wrong plant sometimes. On my newest {box.n} real titles it was wrong {box.wrong} of the {box.coverage.count} times it named one, and {fixed.wrong} of {fixed.coverage.count} after a fix. But neither count here comes from the paste box. Both checks used a separate name reader. The first counted a listing only if its page names the same species, and the second only if the listing gives the plant’s scientific name. <a className={css.tall} href="/method#accuracy">See every name test</a>.
+          The paste box did name the wrong plant sometimes (<a className={css.tall} href="#name-tests">see the table below</a>). But neither count here comes from the paste box. Both checks used a separate name reader. The first counted a listing only if its page names the same species, and the second only if the listing gives the plant’s scientific name.
         </p>
       </details>
 
@@ -94,6 +92,11 @@ export default function Audit() {
         <p><a className={css.tall} href={SECOND.csvUrl} download>Every listing (CSV)</a></p>
         <p className={css.apart}><a className={css.tall} href={SECOND.jsonUrl}>The counts behind this section (JSON)</a></p>
       </details>
+
+      <h2 id="name-tests">How often Bad Seed misread a plant’s name</h2>
+      <p>The reader guessed wrong too often, so it now asks before it answers. These are all my tests on sets of real shop titles, in the order I ran them. The reader I used for the two shop checks above is a separate program.</p>
+      <TitleSets />
+      <p>“No answer yet” means it said “Can’t tell” or, in the last set, asked “Is this the plant?” first. The last set is also easier, because more than half of its titles print the scientific name. <a className={css.tall} href="/method#accuracy">How I ran these tests</a></p>
     </>
   );
 }
