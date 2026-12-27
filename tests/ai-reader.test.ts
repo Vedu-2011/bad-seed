@@ -114,6 +114,19 @@ describe("a title that talks the AI into another plant", () => {
   test("a whole everyday name of another plant is that plant", () => expect(decide(reply([["Hedera helix", "Ivy"]]), "Boston Ivy green", all, onLists).why).toBe("other_everyday_name"));
   test.each([["Maple syrup 12 oz", "Acer platanoides", "Maple"], ["Artificial ivy garland", "Hedera helix", "ivy"], ["Knotweed killer", "Polygonum cuspidatum", "Knotweed"], ["Hedera helix wallpaper", "Hedera helix", "Hedera helix"], ["English ivy hanging planter", "Hedera helix", "English ivy"], ["Scotch broom sweater", "Cytisus scoparius", "Scotch broom"], ["Norway maple cutting board", "Acer platanoides", "Norway maple"]])(
     "%s is a thing, not a plant", (title, name, words) => expect(decide(reply([[name, words]]), title, all, onLists).why).toBe("goods"));
+  test("a describing word set apart from the name can make it another plant's", () => {
+    const why = (name: string, t: string) => decide(reply([[name, t]]), t, all, onLists).taxon?.accepted_name ?? null;
+    for (const [name, t] of [["Cydonia oblonga", "Quince (flowering) 1 gal"], ["Cydonia oblonga", "Quince, flowering shrub"], ["Lysimachia vulgaris", "Yellow loosestrife (large)"], ["Tribulus terrestris", "Caltrop - perennial plant"],
+      ["Glycine max", "Soybean (perennial) seeds"], ["Chelidonium majus", "Celandine - small - live plants"], ["Acer rubrum", "Red Maple, 10 flowering bulbs"], ["Acer rubrum", "Red Maple. 6 evergreen plants"]]) expect(why(name, t), t).toBeNull();
+    expect(why("Cercis canadensis", "Eastern Redbud, 12 fresh rooted cuttings")).toBe("Cercis canadensis");
+    expect(why("Acer rubrum", "Acer rubrum (Red Maple), large")).toBe("Acer rubrum");
+  });
+  test("a printed Latin name means the plant that has it today, and a kind's name counts in full", () => {
+    const why = (name: string, t: string) => decide(reply([[name, t]]), t, all, onLists).taxon?.accepted_name ?? null;
+    for (const [name, t] of [["Salvinia auriculata", "Salvinia natans - evergreen - 1 gal pot"], ["Yucca ×schottii", "Yucca brevifolia live plant, zones 3-9, ships now"], ["Salix interior", "Salix exigua live plant, ships now"],
+      ["Festuca rubra subsp. rubra", "Festuca rubra subsp. arctica live plant, ships now"]]) expect(why(name, t), t).toBeNull();
+    expect(why("Salvinia natans", "Salvinia natans - evergreen - 1 gal pot")).toBe("Salvinia natans");
+  });
   test("two plants in one title are can't tell", () => expect(decide(reply([["Hosta plantaginea", "Hosta"]]), "Hosta and Ivy combo", all, onLists).why).toBe("two_plants"));
   test("a word that mixes two alphabets is can't tell", () => expect(decide(reply([["Hedera algeriensis", "ivy"]]), "\u041dedera helix ivy", all, onLists).taxon).toBeNull());
   test("a species word with another ending still names the plant", () => expect(decide(reply([["Lonicera japonica", "Lonicera japonicum"]]), "Lonicera japonicum 3 gal", all, onLists).why).toBe("read"));

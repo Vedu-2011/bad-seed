@@ -66,13 +66,13 @@ describe("what the page says after the AI was asked", () => {
   test("it counts what the page shows, so an answer its own checks dropped is not called read", () => {
     expect(readWords(asked([4], 1), page())).toBe("AI read 1 of 1 lines.");
     expect(readWords(asked([4], 1), page([4]))).toBe(NO_READ);
-    expect(readWords(asked([1, 4], 3), page([4]))).toBe("AI read 1 of 3 lines. The rest stay “Can't tell.”");
+    expect(readWords(asked([1, 4], 3), page([4]))).toBe("AI read 1 of 3 lines. What I couldn't read on the rest stays “Can't tell.”");
     expect(readWords(asked([], 2), page())).toBe(NO_READ);
     expect([readWords(null, page()), readWords(null, page([2])), readWords(null, page([2], [], true))]).toEqual(["", "", NO_READ]);
   });
   test("a guess is not called read", () => {
     expect(readWords(asked([4], 1), page([], [4]))).toBe("It has a guess for 1 of 1 lines, on its card below.");
-    expect(readWords(asked([1, 4], 3), page([2], [4]))).toBe("AI read 1 of 3 lines. It has a guess for 1 more, on its card below. The rest stay “Can't tell.”");
+    expect(readWords(asked([1, 4], 3), page([2], [4]))).toBe("AI read 1 of 3 lines. It has a guess for 1 more, on its card below. What I couldn't read on the rest stays “Can't tell.”");
   });
   test("when it stops halfway it says how many it answered", () => {
     expect(readWords(asked([], 12, { failed: true, answered: 0 }), page())).toBe(offWords(null));

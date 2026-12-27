@@ -394,7 +394,7 @@ function buildCard(read: ShopRead, state: string, listing: string, ai?: AiPlant)
     card.append(row);
   }
   if (v.rung === "NL" || v.rung === "ADV") for (const m of missingFor(bundle, state)) card.append(el("div", missingWords(state, m), SMALL));
-  if (AI_HERE && !ai && !clash && !v.usda_symbol && !tooLong(listing)) {
+  if (AI_HERE && !ai && !clash && !v.usda_symbol && !tooLong(listing) && /\p{L}/u.test(oneLine(listing))) {
     askable.add(card);
     card.append(aiPanel(listing, (plant) => { if (!card.isConnected) return true; if (!agrees(read, listing, plant)) return false; swapCard(card, read, state, listing, plant); return true; }));
   }

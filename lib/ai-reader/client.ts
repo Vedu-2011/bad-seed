@@ -22,9 +22,9 @@ export function readWords(asked: Asked | null, { open, guessed, dropped }: Shown
   if (asked.failed) {
     if (!asked.answered) return offWords(asked.off);
     const stopped = asked.off && asked.off !== "ai_down" ? OFF_WORDS[asked.off] : "The AI stopped answering.";
-    return [stopped, `It answered ${asked.answered} of ${asked.of} lines.`, counts, "Every other line keeps my own name reader's answer."].filter(Boolean).join(" ");
+    return [stopped, `It answered ${asked.answered} of ${asked.of} lines.`, counts, "Every line AI didn't read keeps my own name reader's answer."].filter(Boolean).join(" ");
   }
-  return !taken.length ? NO_READ : taken.length < asked.of ? `${counts} The rest stay “Can't tell.”` : counts;
+  return !taken.length ? NO_READ : taken.length < asked.of ? `${counts} What I couldn't read on the rest stays “Can't tell.”` : counts;
 }
 /** The words around a guess, on the site and in the extension. */
 export const plantWords = (p: { name: string; common: string }): string => (p.common ? `${p.common} (${p.name})` : p.name);

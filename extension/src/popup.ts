@@ -38,6 +38,7 @@ function offerAi(shopTitle: string): void {
   status.setAttribute("role", "status");
   status.tabIndex = -1;
   const put = async (plant: ReadPlant): Promise<void> => {
+    status.textContent = "Checking the page…"; // a long page takes a few seconds
     const shown: unknown = await chromeApi.tabs.sendMessage(tab, { type: SHOW_PLANT, title, plant }, { frameId: 0 }).catch(() => false);
     if (mine !== turn) return;
     status.textContent = shown === true ? "Done. The card on the page has the answer." : shown === NOT_THAT_PLANT ? NO_READ : "The card was closed or the page changed. Press “Check this page” again.";

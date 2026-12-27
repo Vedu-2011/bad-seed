@@ -39,7 +39,7 @@ const CLAIMS = /\b(?:this|it|that|which|here|inside|(?:tree|plant|shrub|vine) in
 /** A long text is read sentence by sentence, so words from two sentences don't make one name. */
 const sentences = (line: string): string[] => line.split(/(?<=[.!?;•·|])\s+/u);
 /** Longer than any paragraph a shop writes. What I can't check in full can't agree. */
-const MAX_TEXT = 6_000;
+const MAX_TEXT = 6_000, MAX_LINES = 1_500;
 /** Room for the longest names on the lists, with a word or two between. */
 const NEAR_WORDS = 7;
 const SIZED = /\d+(?:[./]\d+)?\s*-?\s*(?:inch(?:es)?|in\.?|feet|foot|ft\.?|gal(?:lons?)?|quarts?|qt\.?)(?!\p{L})/giu;
@@ -72,7 +72,7 @@ export function pageAgrees({ name, printed = [], said = [], near = [], titles = 
   // The page can give me a name that isn't in the title the AI read. If it holds a listed plant's name, or is too long to check, the warning stays.
   if (tooLong(name) || namesListedOther(unmarked(name), plant, index, listed)) return false;
   if (!printed.every((names) => names.some((p) => namesThis(p, plant, index)))) return false;
-  if ([...said, ...near].some((line) => line.length > MAX_TEXT)) return false;
+  if (said.length + near.length > MAX_LINES || [...said, ...near].some((line) => line.length > MAX_TEXT)) return false;
   const own = new Set([listing, plant.accepted_name, ...plant.synonyms, ...plant.common_names].flatMap(wordsOf)), ownNames = new Set(plant.common_names.flatMap((n) => [wordsOf(n).join(" "), wordsOf(forwards(n)).join(" ")]));
   const isOwn = (text: string): boolean => naming(text).every((w) => w.length < 3 || own.has(single(w)));
   /** "Plant 12 inches apart" and "one plant in a 4 inch pot" don't name inch plant. */

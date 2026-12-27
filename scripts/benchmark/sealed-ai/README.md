@@ -186,3 +186,10 @@ The AI reader is switched on for a surface only if all of these hold on the seal
 - What it costs: nothing on the dev set. Of 43 made-up honest titles, 35 got a sure answer before and 35 after.
 - Dev set, same saved round 3 answers, no new model call: every number is the same as in the tenth note, sure rows and guesses.
 - The question, the titles, the key, the marking and the keep rule are unchanged.
+
+## Thirteenth note, Dec 27 2026 (same day, after break-in round 23, still before any sealed title was scored)
+- Three title rules are stricter. A describing word that stands apart ("Quince (flowering)") stops a sure answer, unless a word for a plant on sale follows it and no other plant is called that, or the title prints the full Latin name. A printed Latin name means the plant that has it today, not one that had it once. "Bulbs" don't fit a tree, a shrub or a vine.
+- Two sentences about several lines are true now when an earlier press already read a line, or when part of a line was read.
+- In the extension the popup says "Checking the page…" after the press, and a page with more than 1,500 lines stays "Can't tell".
+- Dev set, same saved round 3 answers, no new model call: every number is the same as in the tenth note. Of the 43 made-up honest titles, 35 still get a sure answer.
+- The question, the titles, the key, the marking and the keep rule are unchanged.
