@@ -56,7 +56,7 @@ export default function Home() {
                 <a className="hm-tl" href="/extension">Get the Chrome extension</a>
               </div>
             </div>
-            <p className="hm-cap">What my Chrome extension answers here once you say yes to the plant. Try it on the <a href={`/demo-shop/${demo.slug}`}>made-up shop page</a>. Drawing: {demo.credit.replace(" (public domain)", "")}.</p>
+            <p className="hm-cap">What my Chrome extension answers on that {demo.plant} listing once you say yes to the plant. Try it on the <a href={`/demo-shop/${demo.slug}`}>made-up shop page</a>. Drawing: {demo.credit.replace(" (public domain)", "")}.</p>
           </div>
         </section>
 

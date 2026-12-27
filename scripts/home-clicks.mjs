@@ -1,4 +1,4 @@
-// Clicks the home page the way a visitor does, at 375 and 1440, and with JavaScript off. Fails if anything is dead.
+// Clicks the home page the way a visitor does, at 375 (tall and short) and 1440, and with JavaScript off. Fails if anything is dead.
 // usage: PW=<folder with playwright in node_modules> node scripts/home-clicks.mjs <url>
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -22,7 +22,7 @@ async function run(label, options) {
   const home = () => p.goto(base + "/", { waitUntil: "load" });
   await home();
   await check("opens with four rows and the box closed", async () => (await rows.count()) === 4 && !(await box.isVisible()));
-  await check("the answered listing, its source and the paste button are on the first screen", async () => { for (const l of [p.locator(".hm-stamp .hm-chip"), p.locator(".hm-stamp .hm-src"), link(PASTE)]) if (!(await l.evaluate((e) => { const r = e.getBoundingClientRect(); return scrollY === 0 && r.top >= 0 && r.bottom <= innerHeight; }))) return false; });
+  await check("the answered listing, its source and the paste button are on the first screen", async () => { for (const l of [p.locator(".hm-stamp .hm-chip"), p.locator(".hm-stamp .hm-src"), ...(options.viewport.height < 700 ? [] : [link(PASTE)])]) if (!(await l.evaluate((e) => { const r = e.getBoundingClientRect(); return scrollY === 0 && r.top >= 0 && r.bottom <= innerHeight; }))) return false; });
   await check("the big button opens the box", async () => { await link(PASTE).click(); await box.waitFor(); await p.waitForTimeout(300); const there = !(await rows.first().isVisible()) && (await inView(box)) && (!js || (await box.evaluate((e) => document.activeElement === e))); await home(); return there; });
   await check("own list opens the box", async () => { await link("Check my own list").click(); await box.waitFor(); return !(await rows.first().isVisible()) && (await inView(box)); });
   if (js) await check("the cursor is in the box", () => box.evaluate((e) => document.activeElement === e));
@@ -42,7 +42,7 @@ async function run(label, options) {
   await ctx.close();
 }
 const phone = { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true };
-await Promise.all([run("phone", phone), run("laptop", { viewport: { width: 1440, height: 900 } }), run("no JavaScript", { ...phone, javaScriptEnabled: false })]);
+await Promise.all([run("phone", phone), run("laptop", { viewport: { width: 1440, height: 900 } }), run("short phone", { ...phone, viewport: { width: 375, height: 667 } }), run("no JavaScript", { ...phone, javaScriptEnabled: false })]);
 await browser.close();
 const real = bad.filter((b) => !/console .*404/.test(b)); // the wrong-address stop answers 404 on purpose
 console.log(`${done} checks passed, ${real.length} problems`);

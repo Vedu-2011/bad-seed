@@ -54,6 +54,7 @@ describe("the first screen's answer is the real one", () => {
     expect(asked[0].v, "the site asks before it answers, so the page has to say the plant was confirmed").toBeNull();
     const v = answered[0].v!;
     expect(v.usda_symbol).toBe(best!.symbol);
+    expect(["BAN", "LAW"], "the answer sits on law red, so it has to be a law list").toContain(v.rung);
     expect(line("hm-name").toLowerCase()).toBe(best!.common!.toLowerCase());
     expect(line("hm-sure")).toBe(`Plant confirmed: ${best!.name}`);
     expect(line("hm-chip")).toBe(`${RUNG_ICON[v.rung]} ${chipWords(v)}`);
