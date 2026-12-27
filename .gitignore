@@ -21,3 +21,4 @@ extension/bundle.json
 video/cards/.hyperframes/
 video/cards/renders/
 video/__pycache__/
+__pycache__/

@@ -1,0 +1,34 @@
+{
+  "dataset": "heldout.csv",
+  "dataset_sha256": "1dba77ad732e7df4ad4bfea6e4d318685d0e132df112a159c91574aecdba7667",
+  "paste_box": {
+    "total": 100,
+    "right": 66,
+    "wrong": 17,
+    "cant_tell": 17,
+    "expected_resolvable": 90,
+    "correct_abstentions": 10,
+    "missed_resolvable": 7,
+    "precision": 0.7951807228915663,
+    "recall": 0.7333333333333333
+  },
+  "extension": {
+    "total": 100,
+    "right": 61,
+    "wrong": 17,
+    "cant_tell": 22,
+    "expected_resolvable": 90,
+    "correct_abstentions": 10,
+    "missed_resolvable": 12,
+    "precision": 0.782051282051282,
+    "recall": 0.6777777777777778
+  },
+  "reader_commit": "80aebe32969397f0a69606aa10bee09fe2c0182f",
+  "input_sha256": {
+    "public-data/live/bundle.json": "9b096be8bdc8d43d1c4bd506ba16dbf0059fccd975dea7a729d7184556912c5e",
+    "public-data/live/names_other.json": "9000defa656ead8f4dec50ca951c129922135838aee222d428f6ee3246a82e08",
+    "public-data/live/shop_names.json": "d4b6afa5878d8280bbad384faf08c373cffcc606259c4680f29e09eed52a8cbd",
+    "scripts/benchmark/score.py": "4561f47ad352775198b56deca777e8b9836c8386fab10592c235a0970ce7cd3d"
+  },
+  "completed_at_utc": "2026-12-25T16:42:46.017Z"
+}

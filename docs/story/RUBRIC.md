@@ -27,21 +27,21 @@
 | R2 | Developed during the event (Dec 20–30); earlier projects disqualified | Repo history starts Dec 20 2026 after 8:15 AM PT; DEVPOST "How I built it" says what existed before (planning docs only, no code) | OK, say it plainly |
 | R3 | High school, solo or team ≤4 | solo | OK (Vedhanth) |
 | R4 | Name | Bad Seed | OK |
-| R5 | Description: purpose, inspiration, function, theme link | DEVPOST.md: Inspiration, What it does, theme named in line 1 | OK |
+| R5 | Description: purpose, inspiration, function, theme link | DEVPOST.md: The problem, What the warning card says, theme named in line 1 | OK |
 | R6 | Accessible (public) source repo | https://github.com/Vedu-2011/bad-seed (public since Dec 22) | OK |
 | R7 | Demo video ~2–3 min | VIDEO.md script, 2:30 planned | TO DO (recording after next is merged to main) |
 | R8 | Images | ck2 060 gallery + thumbnail | TO DO (ck2) |
-| R9 | Tech list ("Built with") | DEVPOST.md "Built with" | OK |
-| R10 | Credit every third-party resource | DEVPOST.md "How I built it" + "Built with": Claude Code, Codex, USDA PLANTS, every list kind, papers, libraries | OK. README.md has "Sources" (all 85 lists linked) and "Built with" |
+| R9 | Tech list ("Built with") | `docs/story/DEVPOST-FIELDS.md` "Built with" (it goes in Devpost's own box) | OK |
+| R10 | Credit every third-party resource | DEVPOST.md "How I built it", "How AI helped" and "Sources", and the tags in DEVPOST-FIELDS.md: Claude Code, Codex, USDA PLANTS, every list kind, papers, libraries | OK. README.md has "Sources" (all 85 lists linked) and "Built with" |
 | R11 | Any language / API / hardware | Next.js, TypeScript, Chrome extension (MV3) | OK |
 | R12 | AI use | No limit seen on Dec 17/19. DEVPOST says how AI helped build it and that no AI runs in the app | OK |
 
 ## Judging: 4 criteria x 25% (each /10)
 | Criterion (RULES.md / AUTOPLAN words) | What the judge should see | Where in the write-up / video | Fit |
 |---|---|---|---|
-| Creativity & Innovation | Buy-side check on the shop page itself; same plant, different state, different answer; words change with the kind of list ("banned from sale" vs "advice, not a law") | DEVPOST "What it does" + judge's map; VIDEO 0:00–0:43 | Strong |
+| Creativity & Innovation | Buy-side check on the shop page itself; same plant, different state, different answer; words change with the kind of list ("banned from sale" vs "advice, not a law") | DEVPOST "What the warning card says"; VIDEO 0:00–0:43 | Strong |
 | Technical Implementation | Name reader that turns shop titles into one USDA plant, 85 lists in one data model, 13 states with a quoted sale-ban line; the shop audit's name reader 67 / 15 / 18 of 100 on held-out titles vs exact-name baseline 12 / 0 / 88, sealed set 88 / 0 / 12; the app's own reader 15 / 1 / 84 on 100 real shop titles (one run, AI-written answers) and 64 / 14 / 22 on the same made-up titles, not a clean test; more than 550 tests; the same verdict code in the site and the extension | DEVPOST "How I built it" + results table; VIDEO 1:23–1:40 | Strong. Weak spot: the app's own reader says "Can't tell" on most real shop titles, and it got 14 wrong on set 1 (the write-up says both) |
-| Impact & Sustainability (real-world use, environmental benefit, theme, long-term impact) | Native swaps from USDA (Fix my cart), report draft to the state office, shop audit 6 of 74, expert advice changed the app (tree of heaven note, cultivar rule) | DEVPOST "What it does", Accomplishments, Experts, What's next; VIDEO 0:43–1:16, 1:40–2:00 | Strong |
+| Impact & Sustainability (real-world use, environmental benefit, theme, long-term impact) | Native swaps from USDA (Fix my cart), report draft to the state office, shop audit 6 of 74, expert advice changed the app (tree of heaven note, cultivar rule) | DEVPOST "What the warning card says", Experts, Honest limits, What's next; VIDEO 0:43–1:16, 1:40–2:00 | Strong |
 | Design & Presentation (usability, visuals, how well you explain problem/solution/tech/impact) | One card, plain words, Try-it box, designed gallery, produced video | Try-it box, gallery (ck2), video | Depends on ck2 gallery + the recorded video |
 
 ## Optional prize: Best Use of Graphify

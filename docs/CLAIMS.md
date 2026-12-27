@@ -98,7 +98,7 @@ is now 1,390, the plants on no list went from 403 to 405, and 37 with no USDA pa
 | Strips sizes, pots and prices; handles "Barberry, Japanese" | D96 | `tests/verdict.test.ts:34,56`; `tests/review-050.test.ts:18` | PROVEN |
 | "Barberry, Japanese" is one plant; "Burning bush, Scotch broom" is two | D151 | `tests/review-050.test.ts:18`; `tests/cultivars-comma.test.ts:25` | PROVEN |
 | One verdict function, same code on the site and in the extension | D48, D76, D98 | `lib/verdict.ts:30`; `extension/src/content.ts:6`; `tests/site-ext-agree-1.test.ts` (and 2, 3) | PROVEN |
-| Data is bundled, so checks happen on your computer | D98-99, R27 | `scripts/build-extension.mjs`; `extension/src/content.ts:15`; `tests/ext-bundle.test.ts`. This is about the extension; pasted lists are checked on the site | PROVEN |
+| Data is bundled, so checks happen on your computer | D98-99, R27 | `scripts/build-extension.mjs`; `extension/src/content.ts:17`; `tests/ext-bundle.test.ts`. This is about the extension; pasted lists are checked on the site | PROVEN |
 | Reads only the open page; opens no other page, clicks nothing | D80, R28 | `extension/manifest.json:6` (no site-wide permission, no background script); `extension/popup.html:29`; `app/extension/page.tsx:25` | PROVEN |
 | No AI runs in the app or the extension | D108 | No AI package in `package.json`; no AI call in `app/`, `lib/`, `components/`, `extension/` (searched) | PROVEN |
 | Every clean result says a check isn't a guarantee | D200-201 | `lib/verdict.ts:67`; `tests/honesty.test.ts:43-44` | PROVEN |
@@ -133,7 +133,7 @@ is now 1,390, the plants on no list went from 403 to 405, and 37 with no USDA pa
 | robots.txt obeyed, one request every 2 seconds, no logins, no orders | D102, R24 | `public/data/audit-public.json:26` says so. The crawler itself isn't in this repo, and the write-up says that (D105) | PROVEN |
 | Pages on a state's law list were opened; for the 32 listings that left a listed state open, that state's selling rule was read too | D103-104 | `public/data/audit-public.json` (`method`, `limits`, `page_leaves_a_listed_state_open` = 32) | PROVEN |
 | Claude did that rule reading, from official pages | Under the results table | ck1 job 140 put this in the write-up. The JSON and `app/audit/page.tsx:31` still say "I read". Make them match | NO PROOF |
-| The app, the audit page and the write-up name no shop; anonymized counts are in the repo | D104-105, D154 | `public/data/audit-public.json` uses Shop A to F; `tests/data-page.test.ts:69` covers the research files | PROVEN |
+| The app, the audit page and the write-up name no shop; anonymized counts are in the repo | D104-105, D154 | `public/data/audit-public.json` uses Shop A to F; `tests/data-page.test.ts:70` covers the research files | PROVEN |
 | I checked the Terms of 10 shops: 4 forbid bots | D153 | True, but the proof isn't in this repo. My terms notes, kept outside it because they name shops: 4 of 10 have a quoted clause against bots or scraping (reread Dec 23). The audit read 6 shops, so have an answer ready | NO PROOF |
 | ...and 2 wouldn't load | D153 | True, but the proof isn't in this repo. Same notes: 2 of the same 10 terms pages blocked me. The old wording, "2 more", sounded like 12 shops | NO PROOF |
 
@@ -144,7 +144,9 @@ Honest answer: for the audit, Claude read each open state's separate sale rule o
 the app only says "banned" once the rule's exact line is in its data. `/audit` already explains this
 (`app/audit/page.tsx:29-31`, "Why the checker says less than this"). Adding those lines to the data would be better still.
 
-## Listings in four states (19 sellers)
+## Listings in eight states (19 sellers)
+
+The write-up line numbers (D…) below are from the Dec 23 write-up. Wisconsin, Michigan, New York and Pennsylvania were added Dec 25: N30 to N33 in `docs/story/NUMBERS.md`.
 
 | Claim | Where it appears | Proof | Status |
 |---|---|---|---|
@@ -156,12 +158,12 @@ the app only says "banned" once the rule's exact line is in its data. `/audit` a
 | A separate California rule, 3 CCR 3060.3, bars selling plants on its noxious weed list as nursery stock. The 3 I found were sold as seed, and I couldn't settle whether the rule covers seed | Seller table, `/data` | The rule's text, read Dec 23 2026 at law.cornell.edu/regulations/california/3-CCR-3060.3, and CDFA's page pi.cdfa.ca.gov/pqm/manual/htm/107.htm. Both sides on seed: 3060.3 names no seed exception, and Food and Agricultural Code 5005 and 5007 (read on an unofficial copy) define nursery stock as plants for planting and count seed as a plant; but 3060.1 and 3060.2, the standards it builds on, say "other than seed". Seed: the saved listing pages, outside this repo | PROVEN |
 | Oregon: 1 to 3 of 133, from 1 to 2 sellers, with the seed caveat | D138 | `data/research/stats.json:181-259` (on `next` now) | PROVEN |
 | Washington: 3 to 4 of 132, from 3 to 4 sellers, with the fennel caveat | D139 | `data/research/stats.json:263-361` (on `next` now) | PROVEN |
-| Four states of data at `/data` | D49, D146, D220 | `app/data/page.tsx` has all four, and `/method` now names all four. The live `/data` answers 200 (checked Dec 23, job ck8 020) | PROVEN |
+| Eight states of data at `/data` (four until Dec 25) | D49, D146, D220 | `data/research/stats.json` has all eight, and `/data` and `/method` both print them from it. The live `/data` answers 200 (checked Dec 23, job ck8 020) | PROVEN |
 | 87 sites skipped, mostly for their rules or because I couldn't read the rules | D144-145 | `data/research/stats.json:5-11`: 28 + 9 + 9 + 30 + 11 = 87; `data/research/CODEBOOK.md:25` | PROVEN |
-| A plant counts only if the page prints the name, ships there, and could be ordered that day | D131-132 | `app/data/page.tsx:76`; `data/research/CODEBOOK.md` | PROVEN |
+| A plant counts only if the page prints the name, ships there, and could be ordered that day | D131-132 | `app/data/page.tsx:78`; `data/research/CODEBOOK.md` | PROVEN |
 | One listing can count in more than one state | D141-142 | `data/research/listings.csv`: Seller 01 and Seller 05 each have a tree of heaven row for both CA and MN, at the same price | PROVEN |
-| Claude read the pages; no botanist checked them; I bought nothing | D143-144 | `app/data/page.tsx:77,82` | PROVEN |
-| People can download and recount the data | D163-164 | `app/data/page.tsx:55-61`; `tests/data-page.test.ts:16`. The live files answer 200 (Dec 23). The sellers' names aren't in them, so "recount", not "check" | PROVEN |
+| Claude read the pages; no botanist checked them; I bought nothing | D143-144 | `app/data/page.tsx:79,82` | PROVEN |
+| People can download and recount the data | D163-164 | `app/data/page.tsx:56-62`; `tests/data-page.test.ts:17`. The live files answer 200 (Dec 23). The sellers' names aren't in them, so "recount", not "check" | PROVEN |
 
 ## Tests, build and history
 

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import type { ListEntry, Verdict } from "@/lib/schema";
 import { HACCP_URL, ISCC_URL, RUNG_ICON, dateWords, entryWords, quoteLead, shownLimits, toneOf } from "@/lib/copy";
@@ -6,6 +7,8 @@ import { stateEnd } from "@/lib/states";
 import { swapNoteFor, type SwapNote } from "@/lib/swap-notes";
 import { chipWords } from "@/lib/dates";
 import { ReportDraft } from "../actions/ReportDraft";
+import { needsName } from "@/lib/pick-rule";
+import { NamePick } from "./NamePick";
 import s from "./verdict.module.css";
 
 export function VerdictChip({ v }: { v: Verdict }) {
@@ -17,14 +20,15 @@ export function VerdictChip({ v }: { v: Verdict }) {
   );
 }
 
-/** One list row: its words, any limits, the law's quote, and the source link with its date. */
-export function EntryRow({ e }: { e: ListEntry }) {
+/** One list row: its words, any limits, the law's quote, anything more a page adds, and the source link with its date. */
+export function EntryRow({ e, children }: { e: ListEntry; children?: ReactNode }) {
   const limits = shownLimits(e);
   return (
     <li className={s.row}>
       <p><strong>{entryWords(e)}</strong>{e.listed_as ? <> as “{e.listed_as}”</> : null}</p>
       {limits.length > 0 && <ul>{limits.map((l, i) => <li key={i}>{l}</li>)}</ul>}
       {e.sale_quote && <p className={s.quote}>{quoteLead(e)}: “{e.sale_quote}”{e.sale_quote_where ? ` (${e.sale_quote_where})` : ""}{rowQuoteUrl(e) !== e.source_url && <> <a href={rowQuoteUrl(e)} target="_blank" rel="noreferrer">Read the rule</a></>}</p>}
+      {children}
       <p className={s.src}>Source: <a href={e.source_url} target="_blank" rel="noreferrer">{e.list_name}</a>, {dateWords(e)}</p>
     </li>
   );
@@ -128,6 +132,7 @@ export function VerdictCard({ v, swaps, draft, missing, recheck }: VerdictCardPr
       {v.cultivar_note && <p className={s.small}>{v.cultivar_note}</p>}
       <NoteLinks v={v} />
       <TryInstead v={v} recheck={recheck} />
+      {needsName(v) && <NamePick key={`${v.state} ${v.input_text}`} state={v.state} />}
       {v.entries.length > 0 && <ul className={s.rows}>{v.entries.map((e, j) => <EntryRow e={e} key={j} />)}</ul>}
       {v.rung === "NL" && <NotAGuarantee state={v.state} />}
       {(v.rung === "NL" || v.rung === "ADV") && missing.map((m, i) => <p className={s.missing} key={i}>{m}</p>)}

@@ -1,4 +1,5 @@
 {
+  "states": ["MN", "CA", "OR", "WA"],
   "seed": 20261225,
   "date_pt": "2026-12-23",
   "hours_after_first_read": {

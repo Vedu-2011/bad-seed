@@ -62,7 +62,7 @@ To load the extension from source, run `npm run ext:build`, open `chrome://exten
 - Arkansas: [Arkansas 2 CAR § 50-101(f) Prohibited Plants](https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F2CARpt50.pdf)
 - California: [CDFA CCR 4500 Noxious Weeds](https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf)
 - California: [CDFA Weed Pest Ratings](https://www.cdfa.ca.gov/plant/ipc/encycloweedia/pdf/CaliforniaNoxiousWeeds.pdf)
-- California: [Cal-IPC Inventory and Watch List](https://www.cal-ipc.org/paf-csv/)
+- California: [Cal-IPC Inventory and Watch List](https://www.cal-ipc.org/paf-csv/), by the [California Invasive Plant Council](https://www.cal-ipc.org/plants/inventory/). Its ratings and assessment answers on the plant pages come from the same file.
 - Colorado: [Colorado 8 CCR 1206-2 Noxious Weed Lists A, B and C](https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=8+CCR+1206-2&ruleVersionId=11948)
 - Connecticut: [Connecticut Invasive Plants Council Invasive Plant List](https://cipwg.media.uconn.edu/wp-content/uploads/sites/244/2025/09/CT-Invasive-Plant-List-2025_Scientific-Name-3-pager.pdf)
 - Connecticut: [Connecticut Invasive Plants Council Invasive Plant List — Prohibited by Statute](https://cipwg.media.uconn.edu/wp-content/uploads/sites/244/2025/09/CT-Invasive-Plant-List-2025_Scientific-Name-3-pager.pdf)
@@ -143,7 +143,7 @@ To load the extension from source, run `npm run ext:build`, open `chrome://exten
 </details>
 
 ## Built with
-TypeScript, Next.js 16, React 19, Zod, esbuild, Vitest, a Manifest V3 Chrome extension, Python for the data and audit scripts, and Vercel.
+TypeScript, Next.js 16, React 19, Zod, GSAP, Lenis, three.js, esbuild, Vitest, a Manifest V3 Chrome extension, Python for the data and audit scripts, and Vercel.
 
 **How AI helped:** I designed the app, chose the rules and checked the results. Claude Code wrote most of the code from my plans.
 OpenAI Codex wrote some of the data scripts and tests and reviewed changes. No AI runs in the app or the extension: plain code makes every match and every verdict.
