@@ -99,7 +99,7 @@ export default function Audit() {
       <h2 id="name-tests">How often Bad Seed misread a plant’s name</h2>
       <p>The reader guessed wrong too often, so it now asks before it answers. This is every set of 200 real shop titles I tested, in the order I ran them. <a className={css.tall} href="/method#accuracy">My method page</a> also has an older test on 100 titles. The reader I used for the two shop checks above is a separate program.</p>
       <TitleSets />
-      <p>“No answer yet” means it said “Can’t tell” or, in the last set, asked “Is this the plant?” first. The last set is also easier: {printed} of its titles print the scientific name, and only {fourthPrinted} did in the fourth. <a className={css.tall} href="/method#accuracy">How I ran these tests</a></p>
+      <p>“No answer yet” means it said “Can’t tell” or, in the last set, asked “Is this the plant?” first. When I scored the last set, a printed scientific name still got an answer right away. Now it asks about those too. The last set is also easier: {printed} of its titles print the scientific name, and only {fourthPrinted} did in the fourth. <a className={css.tall} href="/method#accuracy">How I ran these tests</a></p>
     </>
   );
 }

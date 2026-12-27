@@ -9,14 +9,15 @@
   },
   "asked": {
    "in_the_score": 47,
-   "now": 111
+   "now": 109
   },
   "cant_tell": {
    "in_the_score": 89,
-   "now": 89
+   "now": 91
   },
   "answers_that_are_new": 0,
-  "first_plant_changed": 0,
+  "first_plant_changed": 1,
+  "first_plant_changed_where_it_asks": 0,
   "questions_changed": 0
  },
  "extension": {
@@ -35,6 +36,7 @@
   },
   "answers_that_are_new": 0,
   "first_plant_changed": 0,
+  "first_plant_changed_where_it_asks": 0,
   "questions_changed": 0
  }
 }

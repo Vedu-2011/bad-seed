@@ -3273,7 +3273,7 @@
   },
   {
    "id": "ask-first",
-   "name": "Fifth set, now that it asks first",
+   "name": "Fifth set, Dec 27, as scored",
    "source": "scripts/benchmark/confirm-first/result.json",
    "n": 200,
    "right": 64,
@@ -3305,8 +3305,13 @@
   },
   "asked_now": {
    "source": "scripts/benchmark/confirm-first/after.json",
-   "paste": 111,
+   "paste": 109,
    "extension": 74
+  },
+  "first_changed_now": {
+   "source": "scripts/benchmark/confirm-first/after.json",
+   "paste": 1,
+   "extension": 0
   },
   "bar": {
    "question_path_unconfirmed_verdicts": 0,

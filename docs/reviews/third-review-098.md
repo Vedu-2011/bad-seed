@@ -16,7 +16,7 @@ The cause is the same each time. USDA's table files a real scientific name under
 | Melaleuca leucadendra | FL | *Melaleuca quinquenervia*, on the noxious weed list | yes |
 | Ficus nitida | FL | *Ficus benjamina*, "not on any list" | yes |
 | Purple Fountain Grass Pennisetum setaceum | FL | the listed species. The purple one sold in shops is a hybrid | yes |
-| Hedera canariensis | OR | English ivy, *Hedera helix* | yes, paste box and card |
+| Hedera canariensis | OR | Algerian ivy as a kind of English ivy, *Hedera helix* subsp. *canariensis*, on the noxious weed list | yes, paste box and card |
 | Jasminum azoricum | FL | *Jasminum fluminense* | no |
 | Datura metel | CA | *Datura inoxia* | no |
 | Secale montanum | WA | cereal rye | no |

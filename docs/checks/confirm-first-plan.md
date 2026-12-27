@@ -101,7 +101,7 @@ A second fresh reviewer then got past that rule. "Phragmites australis, subsp. a
 alphabet and signs like "≠" were dropped before I looked, and a variety named with a number or a shop word ('419', 'Tree') looked like a pot size. Now the whole typed line has to be explained, and any letter, sign or
 quoted name that isn't the plant's own means the app asks. If the next line starts like the end of a plant name, it counts too. On a shop page the share title counts as well.
 
-This change was made after the score, so the scored numbers above stay as they are and this is **not a new score**. `after.mjs` ran the same 200 titles again and only counted what changed (`after.json`, reader at d68091b):
+This change was made after the score, so the scored numbers above stay as they are and this is **not a new score**. `after.mjs` ran the same 200 titles again and only counted what changed (`after.json` as of commit b754ec0, reader at d68091b):
 
 | The same 200 titles | Paste box, scored | Paste box, now | Extension, scored | Extension, now |
 |---|---|---|---|---|
@@ -123,7 +123,11 @@ The scored numbers stay as they are, and this is **not a new score**:
 | The same 200 titles | Paste box, scored | Paste box, now | Extension, scored | Extension, now |
 |---|---|---|---|---|
 | Answered at once | 64 | 0 | 44 | 0 |
-| Asked | 47 | 111 | 30 | 74 |
-| "Can't tell" | 89 | 89 | 126 | 126 |
+| Asked | 47 | 109 | 30 | 74 |
+| "Can't tell" | 89 | 91 | 126 | 126 |
 
-No first plant and no question changed. What this doesn't fix: for a name like that, the question still names the other species, and a name typed into the box on the card is still answered straight from USDA's table.
+The first card counts, as the plan says. Two titles hold a comma that splits them into two cards. The first card now says "Can't tell" and the second one asks about the right plant. For one of them the first plant offered is a
+different one, so the first plant is right for 135 titles in the paste box, not 136. Every other title names the same plant first. The earlier recount (the table with 16 and 11) counted a card that asked about the same
+plant even when it came second. I didn't count that one again by the plan's rule.
+
+No question changed. What this doesn't fix: for a name like that, the question still names the other species, and a name typed into the box on the card is still answered straight from USDA's table.

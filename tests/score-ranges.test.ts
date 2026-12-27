@@ -67,26 +67,29 @@ describe("the write-up", () => {
 
   // Words, small table, two paragraphs, in this order, and nothing else in the section.
   it("answers in one sentence, one small table and two short paragraphs", () => {
-    const { paste } = SCORES.ask_first, asks = SCORES.ask_first.asked_now.paste, results = devpost.slice(devpost.indexOf("## Results"), devpost.indexOf("## After the warning"));
+    const { paste } = SCORES.ask_first, now = json("scripts/benchmark/confirm-first/after.json"), total = paste.first_right.count - now.paste.first_plant_changed, results = devpost.slice(devpost.indexOf("## Results"), devpost.indexOf("## After the warning"));
     const cant = paste.cant_tell, audit = countRow("audit-open").rate, mn = countRow("state-MN").rate, ca = countRow("state-CA").rate, claude = row("fresh200-claude"), first = SCORES.title_sets[0];
     const { sellers_checked: sellers, states } = json("data/research/stats.json");
     const said = [
       `**On ${paste.n} new shop titles, Bad Seed's first guess was the right plant ${paste.first_right.count} times. It now asks about every title before it answers.**`,
       `| What it does with the ${paste.n} titles | Titles | First guess right |`,
-      `| Asks "${QUESTION}" | ${asks} | ${paste.at_once.right + paste.asked.right} |`,
-      `| Says "Can't tell" and offers names (${paste.nothing_offered} had none) | ${cant.titles} | ${cant.first_right} |`,
-      `This is a recount, not a new score. In the scored run, ${paste.at_once.titles} of the ${asks} got an answer right away from a printed scientific name, all ${paste.at_once.right} right.`,
+      `| Asks "${QUESTION}" | ${now.paste.asked.now} | ${now.paste.asked.now} |`,
+      `| Says "Can't tell" and offers names (${paste.nothing_offered} had none) | ${now.paste.cant_tell.now} | ${total - now.paste.asked.now} |`,
+      `This is a recount, not a new score. In the scored run, ${paste.at_once.titles} got an answer right away from a printed scientific name, all right.`,
+      `That cost one first guess, so the table adds up to ${total}.`,
       `**The shop audit.** At ${countRow("audit-shops").rate.of} shops I picked, ${audit.count} of ${audit.of} pages naming a regulated plant left open a state with a sale ban in force (${countRow("audit-sold-out").rate.count} of the ${audit.count} were sold out).`,
       `I checked ${sellers} sellers against ${states.length === 8 ? "eight" : states.length} states' lists and found ${mn.count} of Minnesota's ${mn.of} listed plants for sale with shipping there, and ${ca.count} of California's ${ca.of} (those ${ca.count} as seed).`,
       "**Against plain AI, my reader loses.**",
       `plain Claude got ${claude.right} right and mine got ${first.right}.`,
-      "it can't warn you about the wrong plant unless you agree to it. I haven't run Claude on the new titles.",
+      "So Bad Seed now asks first. I haven't run Claude on the new titles.",
     ].map((line) => results.indexOf(line));
     expect(said).not.toContain(-1);
     expect(said[0]).toBe("## Results ".length);
     expect(said).toEqual([...said].sort((x, y) => x - y));
     expect(paste.at_once.titles + paste.asked.titles + cant.titles).toBe(paste.n);
-    expect([SCORES.ask_first.at_once_now.paste, asks]).toEqual([0, paste.at_once.titles + paste.asked.titles]); // so the recount's first guesses are the scored ones
+    expect([paste.at_once.right, paste.asked.right]).toEqual([paste.at_once.titles, paste.asked.titles]); // so every title it asks about has the right plant, and a changed one was right before
+    expect([now.paste.answered_at_once.now, now.paste.first_plant_changed, now.paste.first_plant_changed_where_it_asks]).toEqual([0, 1, 0]);
+    expect(now.paste.asked.now + now.paste.cant_tell.now).toBe(paste.n);
     expect(paste.at_once.titles - paste.at_once.wrong + paste.asked.right + cant.first_right).toBe(paste.first_right.count);
     expect(json("scripts/benchmark/confirm-first/result.json").scores.paste.verdicts_before_a_yes.question_path).toBe(0);
     expect(row("fresh200-claude").coverage.count).toBeGreaterThan(Math.max(...SCORES.title_sets.map((r) => r.n - r.no_answer)));
@@ -100,11 +103,10 @@ describe("the write-up", () => {
       ...SCORES.title_sets.map((r) => `| ${r.id === "ask-first" ? `**${r.name}**` : r.name} | ${r.right} | ${r.wrong}${r.variety ? `, plus ${r.variety} wrong variety` : ""} | ${r.no_answer} |`),
       "| First set, **plain Claude** instead |",
       "\"No answer yet\" means it said \"Can't tell\" or asked first.",
-      `The fifth set is the one in Results. Zero wrong could still mean up to ${Math.round(paste.at_once.wrong_share.whole.range_95[1])} in 100.`,
+      `The fifth set is the one in Results, scored before I took out the right-away answers. Zero wrong could still mean up to ${Math.round(paste.at_once.wrong_share.whole.range_95[1])} in 100.`,
       `The right plant was in its first three for ${paste.top3_right.count} titles, but after a "Can't tell" its first name was wrong ${paste.cant_tell.first_wrong} of ${paste.cant_tell.titles} times. This set is easier: ${printed} titles print the scientific name (${fourth} did in the fourth), and the script skipped titles that name a variety or two plants.`,
       `The extension gave ${extension.at_once.titles} answers, ${extension.at_once.wrong} wrong (up to ${Math.round(extension.at_once.wrong_share.whole.range_95[1])} in 100). Both now give ${now.paste} before a yes. Its first plant was right for ${extension.first_right.count}.`,
       "**What the shop audit found.**",
-      "Older tests: `/method`.",
     ].map((line) => results.indexOf(line));
     expect(said).not.toContain(-1);
     expect(said).toEqual([...said].sort((x, y) => x - y));
@@ -329,18 +331,20 @@ describe("/method", () => {
     expect(run.passes).toEqual(SCORES.ask_first.passes);
     expect(cells).toContain("I haven't measured how often a shopper says yes to the wrong plant.");
     // The exception came out after the score: say so, say what the set left out, and never call it a new score.
-    const after = json("scripts/benchmark/confirm-first/after.json"), { left_out: out, at_once_now: now, asked_now: asks } = SCORES.ask_first;
+    const after = json("scripts/benchmark/confirm-first/after.json"), { left_out: out, at_once_now: now, asked_now: asks, first_changed_now: changed } = SCORES.ask_first;
     expect([now.paste, now.extension, after.paste.answered_at_once.now, after.extension.answered_at_once.now]).toEqual([0, 0, 0, 0]);
     expect([asks.paste, asks.extension]).toEqual([after.paste.asked.now, after.extension.asked.now]);
     for (const [side, scored] of [[after.paste, run.scores.paste], [after.extension, run.scores.extension]]) {
       expect([side.answered_at_once.in_the_score, side.asked.in_the_score, side.cant_tell.in_the_score]).toEqual([scored.scientific_name_path.titles, scored.asked.titles, scored.cant_tell.titles]);
-      expect([side.answers_that_are_new, side.first_plant_changed, side.questions_changed]).toEqual([0, 0, 0]);
+      expect([side.answers_that_are_new, side.first_plant_changed_where_it_asks, side.questions_changed]).toEqual([0, 0, 0]);
     }
     expect(cells).toContain(`${out.variety} titles that name a variety, ${out.other_plant} with another plant in the text, and ${out.two_meanings} with a name that can mean two plants`);
     expect(cells).toContain(`it now answers ${now.paste} right away in the paste box instead of ${p.scientific_name_path.titles}, and asks about ${asks.paste}. The extension answers ${now.extension} instead of ${run.scores.extension.scientific_name_path.titles}, and asks about ${asks.extension}.`);
     const skip = json("scripts/benchmark/confirm-first/manifest.json").left_out;
     expect(cells).toContain(`${skip["no scientific name"].toLocaleString("en-US")} listings print no scientific name, ${skip["a name the USDA list doesn't have"]} have one the USDA list doesn't have, ${skip["maybe not a plant"]} may not be plants, and for ${out.list_unclear} I couldn't say`);
     expect(cells).toContain(`${run.scores.extension.scientific_name_path.wrong} of ${run.scores.extension.scientific_name_path.titles} in the extension up to about ${(100 * wilson(run.scores.extension.scientific_name_path.wrong, run.scores.extension.scientific_name_path.titles)[1]).toFixed(1).replace(".0", "")}`);
+    expect([changed.paste, changed.extension]).toEqual([after.paste.first_plant_changed, after.extension.first_plant_changed]);
+    expect(cells).toContain("One title in the paste box now offers the wrong plant first");
     expect(cells).toContain("That isn't a new score.");
   });
 

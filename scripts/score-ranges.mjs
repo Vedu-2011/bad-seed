@@ -161,7 +161,7 @@ function askFirst() {
     // The kinds of titles the exception could get wrong, which this draw left out.
     left_out: { variety: out["names a variety"] + out["the title names a variety, the text doesn't"], other_plant: out["more than one plant"] + out["named only next to another plant"], two_meanings: out["the name can mean two plants"],
       no_scientific_name: out["no scientific name"], not_in_usda: out["a name the USDA list doesn't have"], maybe_not_a_plant: out["maybe not a plant"], list_unclear: out["can't say if it is on a list (genus rows with exceptions, or only a variety listed)"] },
-    at_once_now: { source: FILES.askFirstAfter, paste: after.paste.answered_at_once.now, extension: after.extension.answered_at_once.now }, asked_now: { source: FILES.askFirstAfter, paste: after.paste.asked.now, extension: after.extension.asked.now },
+    at_once_now: { source: FILES.askFirstAfter, paste: after.paste.answered_at_once.now, extension: after.extension.answered_at_once.now }, asked_now: { source: FILES.askFirstAfter, paste: after.paste.asked.now, extension: after.extension.asked.now }, first_changed_now: { source: FILES.askFirstAfter, paste: after.paste.first_plant_changed, extension: after.extension.first_plant_changed },
     bar: run.bar, passes: run.passes, paste: side(run.scores.paste), extension: side(run.scores.extension) };
 }
 
@@ -176,7 +176,7 @@ function titleSets(titles, asked) {
     old("third200-live-box", "Third set, Dec 27"),
     old("newest200-live-box", "Fourth set, Dec 27"),
     old("newest200-fixed-box", "Fourth set again, after a fix"),
-    { id: "ask-first", name: "Fifth set, now that it asks first", source: asked.source, n, right: a.right, variety: a.variety, wrong: a.wrong, no_answer, wrong_plant_warnings: a.wrong_plant_warnings },
+    { id: "ask-first", name: "Fifth set, Dec 27, as scored", source: asked.source, n, right: a.right, variety: a.variety, wrong: a.wrong, no_answer, wrong_plant_warnings: a.wrong_plant_warnings },
   ];
 }
 

@@ -47,14 +47,14 @@ Butterfly bush is only on a watch list in California, but it's on Oregon's noxio
 
 | What it does with the 200 titles | Titles | First guess right |
 |---|---|---|
-| Asks "Is this the plant?" | 111 | 111 |
-| Says "Can't tell" and offers names (2 had none) | 89 | 25 |
+| Asks "Is this the plant?" | 109 | 109 |
+| Says "Can't tell" and offers names (2 had none) | 91 | 26 |
 
-This is a recount, not a new score. In the scored run, 64 of the 111 got an answer right away from a printed scientific name, all 64 right. But "Melaleuca leucadendra" got the answer for a different tree, so I took that out.
+This is a recount, not a new score. In the scored run, 64 got an answer right away from a printed scientific name, all right. But "Melaleuca leucadendra" got the answer for a different tree, so I took that out. That cost one first guess, so the table adds up to 135.
 
 **The shop audit.** At 6 shops I picked, 6 of 74 pages naming a regulated plant left open a state with a sale ban in force (5 of the 6 were sold out). On Dec 23 I checked 19 sellers against eight states' lists and found 6 of Minnesota's 62 listed plants for sale with shipping there, and 3 of California's 175 (those 3 as seed).
 
-**Against plain AI, my reader loses.** On 200 real titles from Dec 25, plain Claude got 171 right and mine got 39. So Bad Seed now asks first, and it can't warn you about the wrong plant unless you agree to it. I haven't run Claude on the new titles.
+**Against plain AI, my reader loses.** On 200 real titles from Dec 25, plain Claude got 171 right and mine got 39. So Bad Seed now asks first. I haven't run Claude on the new titles.
 
 ## After the warning
 "Fix my cart" swaps a flagged plant for one USDA lists as native to your state. Most listed plants don't have a swap yet. For most plants on a law list, "Report this listing" writes a note for you to send to the state agriculture office (address filled in for CA, OR and WA).
@@ -125,12 +125,12 @@ Not legal advice. Check with your state agriculture office before you buy or sel
 | Third set, Dec 27 | 21 | 11, plus 1 wrong variety | 167 |
 | Fourth set, Dec 27 | 42 | 13 | 145 |
 | Fourth set again, after a fix | 36 | 8 | 156 |
-| **Fifth set, now that it asks first** | 64 | 0 | 136 |
+| **Fifth set, Dec 27, as scored** | 64 | 0 | 136 |
 | First set, **plain Claude** instead | 171 | 12, plus 5 wrong variety | 12 |
 
 "No answer yet" means it said "Can't tell" or asked first. "Wrong variety" is the right plant in the wrong variety, so not right.
 
-The fifth set is the one in Results. Zero wrong could still mean up to 6 in 100. The right plant was in its first three for 152 titles, but after a "Can't tell" its first name was wrong 61 of 89 times. This set is easier: 108 titles print the scientific name (11 did in the fourth), and the script skipped titles that name a variety or two plants. The extension gave 44 answers, 0 wrong (up to 8 in 100). Both now give 0 before a yes. Its first plant was right for 100.
+The fifth set is the one in Results, scored before I took out the right-away answers. Zero wrong could still mean up to 6 in 100. The right plant was in its first three for 152 titles, but after a "Can't tell" its first name was wrong 61 of 89 times. This set is easier: 108 titles print the scientific name (11 did in the fourth), and the script skipped titles that name a variety or two plants. The extension gave 44 answers, 0 wrong (up to 8 in 100). Both now give 0 before a yes. Its first plant was right for 100.
 
 **What the shop audit found.** A 95% range shows how far a result could move just from which pages I used.
 
@@ -139,5 +139,3 @@ The fifth set is the one in Results. Zero wrong could still mean up to 6 in 100.
 | Shop pages naming a regulated plant that leave open a state with a sale ban in force (at 6 shops I picked; 5 of the 6 were sold out on Dec 20) | 6 of 74 | 8.1% (3.8 to 16.6) |
 | Minnesota's listed plants I found for sale with shipping there, at 19 sellers (2 of the 6 can still be sold, with extra rules) | 6 of 62 | 9.7% (4.5 to 19.5) |
 | Plants on California's own noxious weed list I found the same way (all 3 sold as seed; I couldn't settle whether the sales rule covers seed) | 3 of 175 | 1.7% (0.6 to 4.9) |
-
-Older tests: `/method`.

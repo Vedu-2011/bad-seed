@@ -20,7 +20,7 @@ vi.mock("../../../extension/bundle.json", () => ({ default: compact }));
 
 const titles: string[] = read(process.env.RENDER_TITLES!), STATE = "CA";
 const page = async (list: string, ok: string[] = []) => renderToStaticMarkup(await Result({ searchParams: Promise.resolve({ state: STATE, list, ok }) }));
-/** What the scored version said when it answered a printed scientific name with no question. No card says it now, so any answer counts as one nobody asked for. */
+/** What the scored version said when it answered a printed scientific name with no question. No card says it now, so `with_an_answer` has to be 0. */
 const SCIENTIFIC_NOTE = "The full scientific name is written there, so I didn't have to ask.";
 /** The card's words without the shop's own title, which may say "invasive" itself. */
 const without = (seen: string, title: string) => [title, ...title.split(/[,;]/)].map((t) => t.trim()).filter(Boolean).reduce((s, t) => s.replaceAll(t, " "), seen);
