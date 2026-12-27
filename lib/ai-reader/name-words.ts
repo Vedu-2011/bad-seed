@@ -8,7 +8,7 @@ import { matchName, sharedNameKin, type NameIndex } from "../match";
 import type { Taxon } from "../schema";
 
 /** A naming word used in more genera than this ("grass", "lily") says nothing about which plant it is. */
-export const COMMON_WORD_GENERA = 15;
+const COMMON_WORD_GENERA = 15;
 const MIN_LETTERS = 3, TYPO_LETTERS = 6;
 
 export const plainLetters = (s: string): string => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/(\p{L}{3})['’]s(?!\p{L})/gu, "$1").replace(/['’]/g, "");
@@ -52,7 +52,7 @@ export function nameWords(index: NameIndex): Words {
 }
 
 /** One letter added, left out, or changed inside a long word. */
-export function oneSlip(a: string, b: string): boolean {
+function oneSlip(a: string, b: string): boolean {
   if (Math.min(a.length, b.length) < TYPO_LETTERS || Math.abs(a.length - b.length) > 1 || a[0] !== b[0]) return false;
   let i = 0;
   while (i < a.length && a[i] === b[i]) i++;
