@@ -56,20 +56,22 @@ None are left without a reason. The check used the December copy of the state li
 The sealed files matched their saved hashes, and none of the 100 titles were already in this repo's code or tests. The 10 titles that name no single plant all got "Can't tell", which is right. So on the 90 that do, the paste box missed 25 and the extension missed 33. The script only saved counts, and nobody looked at a title. These are made-up titles. Real ones are much harder: see the scores on `/method`. Set 2 is now used up for these two readers.
 
 ## T4. The search for missed state notes
-Code searched 146 saved pages, and 41 had something to read: 121 different lines. Claude read all of them. None limits where the plant goes. They are: 8 New York label note, 1 customer review, 28 shop tag or link, 2 state list that is switched off, 36 another plant's name, 20 general delivery text, 24 where the plant grows, 2 where the seed came from. The New York notes, on 4 pages, say the state makes the shop label that seed as invasive. They don't say it won't ship. So the 11 of 192 doesn't change.
+Code searched 146 saved pages, and 41 had something to read: 121 different lines. Claude read all of them. None keeps the plant out of a state. They are: 8 New York label note, 1 customer review, 28 shop tag or link, 2 state list that is switched off, 36 another plant's name, 20 general delivery text, 24 where the plant grows, 2 where the seed came from. The New York notes, on 4 pages, say the state makes the shop label that seed as invasive. They don't say it won't ship. So the 11 of 192 doesn't change.
 
-- **A change to the method.** At first the search skipped a state's name if it came right after another one. That could hide a line, so I took it out before reading any. It went from 56 lines to 121.
-- **How good is the search?** I checked this after the result. On the 46 pages where I already knew of a note, the search finds 45. The one it misses gives a single state code. So I also looked for single codes on the 146 pages. That gave 45 more lines, and 0 of them limit anything.
+The closest call is one page. Its code holds a list of states that is switched off. Its text says the largest trees go to California customers only, and that packages ship nationwide. I read that as no limit.
+
+- **A change to the method.** At first the search skipped a state's name if it came right after another one. That could hide a line, so I took it out before reading any. That gave more lines to read, not fewer.
+- **How good is the search?** I checked this after the result. On the 46 pages where I already knew of a note, the search finds 45. The one it misses gives a single state code. So I also looked for single codes on the 146 pages. That gave 45 places, some of them maybe in the lines above, and 0 of them limit anything.
 
 ## T5. Whole shop pages
-The extension's own code read the 192 saved pages, from 10 shops. It named the right plant on 51, a different plant on 0, and said "Can't tell" on 141. The 95% range is 20.8% to 33.2%. If I redraw whole shops, it's 6.0% to 84.8%. 0 wrong out of 51 could still mean up to 7.0% wrong.
+The extension's own code read the 192 saved pages, from 10 shops. It named the right plant on 51, a different plant on 0, and said "Can't tell" on 141. The 95% range is 20.8% to 33.2%. If I treat each shop as one group, it's 6.0% to 84.8%. 0 wrong out of 51 could still mean up to 7.0% wrong.
 
 After the result I looked at why. One shop has 118 of the pages, and the extension reads 0 of them. It can't handle how that shop writes its titles and product data. At the other 9 shops it's 51 of 74. That doesn't change the FAIL.
 
 These pages all print a scientific name, and all their plants are on a law list, so this isn't every shop page. The pages' own scripts didn't run.
 
 ## T6. State answers
-The other table was made on December 19, before the app had its data, by an AI reading the same official lists. It covers 40 plants in 7 states, 277 answers in all. They agree on listed, not listed or can't tell on 242, and on the exact words on 240. The app never said "not listed" where the table has a law list. Every one that differs:
+The other table was made on December 19, before the app had its data, by an AI reading the same official lists. It covers 38 plants and 2 entries that name no single plant ("ivy" and a nonsense word), in 7 states. That's 277 answers in all. The plan calls them all plants, which was wrong. They agree on listed, not listed or can't tell on 242, and on the exact words on 240. Without the 2 entries it's 228 of 263 (86.7%), so it fails either way. The app never said "not listed" where the table has a law list. Every one that differs:
 
 | Plant typed | State | The table | The app | Differs on |
 |---|---|---|---|---|

@@ -66,8 +66,9 @@ def main():
     codes = [(r["id"], *hit) for r in rows for hit in one_code_lines(page(r))]
     (PRIVATE / "one-code.txt").write_text("\n".join(" | ".join(c) for c in codes))
     limited = sorted({p for k, f in found.items() if called[k] == "limit" for p in f["pages"]})
+    label = {p for k, f in found.items() if called[k] == "a New York label note" for p in f["pages"]}
     out = dict(pages=len(rows), pages_with_a_line=len(pages), different_lines=len(found), read=len(found), pages_with_a_missed_limit=len(limited),
-               why_not=dict(sorted(collections.Counter(called[k] for k in found if called[k] != "limit").items())), passed=not limited,
+               why_not=dict(sorted(collections.Counter(called[k] for k in found if called[k] != "limit").items())), label_note_pages=len(label), passed=not limited,
                after_the_fact=dict(pages_with_a_known_note=len(known), search_finds=sum(any(lines(page(r))) for r in known),
                                    one_code_pages=len({c[0] for c in codes}), one_code_lines=len(codes),
                                    one_code_limits=called["one-code lines that are limits"]))

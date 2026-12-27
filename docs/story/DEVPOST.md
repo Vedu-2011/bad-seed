@@ -22,14 +22,14 @@ state's lists and puts a card on the page with the answer. For a flagged plant, 
 **Design & Presentation:** Finding plain words was the hardest part, because a plant can be on a list and still be legal to sell.
 - **The words follow the kind of list.** It says "Banned from sale" only when I have a quoted line that bars or limits sales, which is 13 states so far. A state weed list that's law gets "On the noxious weed list", and a council's list usually gets "advice, not a law".
 - **The answer depends on your state.** Butterfly bush is only on a watch list in California, but in Oregon it's on the noxious weed list.
-- **It gives you something to do.** "Fix my cart" swaps a flagged plant for one USDA lists as native to your state, but most listed plants don't have a swap yet. For most plants on a law list, "Report this listing" writes a note to the state agriculture office that you send yourself. The office's address is filled in for California, Oregon and Washington.
+- **It gives you something to do.** "Fix my cart" swaps a flagged plant for one USDA lists as native to your state, but most listed plants have no swap yet. For most plants on a law list, "Report this listing" writes a note to the state agriculture office that you send yourself. The office's address is filled in for California, Oregon and Washington.
 
 ## Try it in 60 seconds
 No sign-in anywhere.
 1. **Open the demo shop and click "Tree of Heaven 5 Gal."** (https://bad-seed.vercel.app/demo-shop, a made-up shop). The card says "On California's noxious weed list".
 2. **In the card, change "Your state" to Pennsylvania.** Now it says "Banned from sale in Pennsylvania" and quotes the state's own words.
 3. **Switch back to California and press "Fix my cart".** You'll see 5 trees USDA lists as native to California, and a USDA Forest Service botanist's note about the cut wood.
-4. **Go back and click "Mystery Vine 2 Gal."** It says "Can't tell". Type "tree of heaven" in the box and press "Check this name" for its answer.
+4. **Go back and click "Mystery Vine 2 Gal."** It says "Can't tell". Type "tree of heaven" in the box and press "Check this name".
 5. **Paste your own list** on the home page: press "Check my own list", put one plant per line, pick a state and press "Check my plants".
 
 **The real extension:** download https://bad-seed.vercel.app/bad-seed-extension.zip, unzip it, open `chrome://extensions`, turn on
@@ -81,7 +81,7 @@ on Dec 20, 2026 at 11:09 AM PT, after the 8:15 AM start.
 - **Verdicts.** The website and the extension run the same code. The extension checks on your computer and sends nothing. The website's paste box sends your list to my server, but not to an AI.
 - **Shop audit.** A crawler read 6 shops on Dec 20, 2026. It obeyed robots.txt and never logged in or ordered. For the pages that left a listed state open, Claude also read that state's selling rule. I name no shop, and `/audit` has the counts.
 - **State check.** On Dec 23 I checked sellers against eight states' own lists. The rows are on `/data`.
-- **Tests.** More than 1,200 automated tests.
+- **Tests.** Over 1,200 automated tests.
 
 ## What experts told me, and what I changed
 **Dr. Cynthia Huebner, Research Botanist, USDA Forest Service (Northern Research Station).** I asked where and
@@ -108,12 +108,12 @@ treating them as one group. An invasion ecologist said to check the states next 
 
 ## Honest limits
 **Impact & Sustainability:** A buyer can see the warning before paying, but I haven't measured whether it changes what people buy.
-- The 200 titles come from 8 shops, and half were picked because the plant is on a list. Code made the answer key from the scientific name each shop prints, and no botanist checked it. Code compared it with common names in the titles: 54 of the 64 it could check agree. I wanted 90%.
-- On 192 saved shop pages the extension got 51 right, 0 wrong and 141 "Can't tell". I wanted half right.
+- The 200 titles come from 8 shops, and half were picked because the plant is on a list. Code made the answer key from the scientific name each shop prints, and no botanist checked it. Code compared it with common names in the titles: 54 of the 64 it could check agree, and 22 of 26 for the earlier 100. I wanted 90%.
+- On 192 saved shop pages (118 from one shop) the extension got 51 right, 0 wrong and 141 "Can't tell". I wanted half right.
 - 242 of 277 state answers match a table an AI made. I wanted 95%. The other 35 are "Can't tell".
-- I picked the 6 audit shops, so that isn't the rate for all plant shops. It says which states a page leaves open, not what someone could order.
+- I picked the 6 audit shops, so that isn't every shop's rate. It says which states a page leaves open, not what someone could order.
 - Claude read the pages for the state check by written rules, and the counts depend on how strictly I read shipping. None of this means a seller broke a law.
-- Arizona and Massachusetts get the federal list only, and the app says so, because I couldn't read their current official lists.
+- Arizona and Massachusetts get the federal list only, and the app says so, because I couldn't read their official lists.
 - The lists go out of date.
 
 ## What's next
@@ -128,7 +128,7 @@ optional Claude step.)
 
 Claude helped me plan the app and wrote most of the code. When I
 say I read or checked a list or a shop page, a script, Claude or OpenAI Codex did most of that reading. Codex wrote some data
-scripts and tests. It also reviewed my changes.
+scripts and tests and reviewed my changes.
 
 ## Links
 - Demo video (2:19): https://youtu.be/_MNdHv0tTf0

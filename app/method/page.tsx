@@ -124,7 +124,7 @@ export default function Method() {
       <p><strong>Made-up titles:</strong></p>
       <table className={s.scores}>
         <thead><tr><th scope="col">Titles</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">Can't tell</th></tr></thead>
-        {([["Practice titles", "I tuned on these, so this is not a fair test", appDev], ["Set 1", "I had already seen the audit reader's mistakes on it, so this is not a clean test", appSet1], ["Set 2", "Sealed until I ran it once, on Dec 27, so this is the clean test", UNTESTED.set2]] as const).map(([name, note, score]) => (
+        {([["Practice titles", "I tuned on these, so this is not a fair test", appDev], ["Set 1", "I had already seen the audit reader's mistakes on it, so this is not a clean test", appSet1], ["Set 2", "The paste box and the extension first ran on it on Dec 27, once, so this is the clean test", UNTESTED.set2]] as const).map(([name, note, score]) => (
           <tbody key={name}>
             <tr><th scope="rowgroup" colSpan={4}>{name}<small>{note}</small></th></tr>
             {([["Paste box", score.paste_box], ["Extension", score.extension]] as const).map(([who, t]) => (

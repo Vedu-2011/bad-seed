@@ -6,6 +6,14 @@
  "same_kind": 242,
  "same_words": 240,
  "app_missed_a_law_list": 0,
+ "names_no_plant": {
+  "inputs": [
+   "ivy",
+   "asdfgh 123"
+  ],
+  "cells": 14,
+  "same_kind": 14
+ },
  "passed": false,
  "rows": [
   {

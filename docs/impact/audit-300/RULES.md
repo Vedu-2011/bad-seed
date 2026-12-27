@@ -125,4 +125,4 @@ Added December 25, after the pages were read. None of these changes how a hit is
 
 ### Added December 27, 2026
 
-- **The last search ran.** The note above says a last search for state notes didn't run. It has now, on the 146 pages with no state list. A script found 121 different lines and Claude read all of them. None limits where the plant ships, so no outcome changed. No person has checked this. The method and the reasons are in `docs/checks/untested-results.md`.
+- **The last search ran.** The note above says a last search for state notes didn't run. It has now, on the 146 pages with no state list. A script found 121 different lines and Claude read all of them. None keeps the plant out of a state, so no outcome changed. No person has checked this. The method and the reasons are in `docs/checks/untested-results.md`.

@@ -13,6 +13,14 @@
  "same_kind": 270,
  "same_words": 268,
  "app_missed_a_law_list": 0,
+ "names_no_plant": {
+  "inputs": [
+   "ivy",
+   "asdfgh 123"
+  ],
+  "cells": 14,
+  "same_kind": 14
+ },
  "rows": [
   {
    "input": "Japanese barberry",

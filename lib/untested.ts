@@ -20,6 +20,6 @@ export const UNTESTED = z.object({
     pages: n, shops: n, right: n, right_pct: z.number(), different_plant: n, cant_tell: n, range_95: Range, range_95_by_shop: Range, bar_pct: n, passed: z.boolean(), biggest_shop: Part, other_shops: Part,
   }),
   state_answers: z.object({
-    cells: n, plants: n, states: n, same: n, same_pct: z.number(), cant_tell: n, shared_names: z.array(z.string()), missed_law_list: n, bar_pct: n, passed: z.boolean(), with_scientific_names: z.object({ same: n }),
+    cells: n, plants: n, not_a_plant: n, states: n, same: n, same_pct: z.number(), plants_only: z.object({ cells: n, same: n, same_pct: z.number() }), cant_tell: n, shared_names: z.array(z.string()), missed_law_list: n, bar_pct: n, passed: z.boolean(), with_scientific_names: z.object({ same: n }),
   }),
 }).parse(raw);

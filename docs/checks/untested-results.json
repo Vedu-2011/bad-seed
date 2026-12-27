@@ -97,11 +97,18 @@
  },
  "state_answers": {
   "cells": 277,
-  "plants": 40,
+  "typed": 40,
+  "plants": 38,
+  "not_a_plant": 2,
   "states": 7,
   "same": 242,
   "same_pct": 87.4,
   "same_words": 240,
+  "plants_only": {
+   "cells": 263,
+   "same": 228,
+   "same_pct": 86.7
+  },
   "cant_tell": 35,
   "shared_names": [
    "black-eyed Susan",

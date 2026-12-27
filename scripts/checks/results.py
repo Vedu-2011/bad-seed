@@ -31,6 +31,7 @@ def build():
     pages, states, latin, plan = run("whole-pages"), run("state-answers"), run("state-answers-latin"), plan_lines()
     names, old = key["common_names"], key["earlier_100"]
     big, rest = pages["after_the_fact"]["biggest_shop"], pages["after_the_fact"]["other_shops"]
+    none = states["names_no_plant"]
     cant = [r for r in states["rows"] if r["differs_on"] == "listed or not"]
     if any(r["app"] != "CT" for r in cant):
         raise SystemExit("A state answer differs for a reason the text doesn't cover")
@@ -51,8 +52,10 @@ def build():
         whole_pages=dict(pages=pages["pages"], shops=pages["shops"], right=pages["right"], right_pct=pct(pages["right"], pages["pages"]), different_plant=pages["different_plant"],
                          cant_tell=pages["cant_tell"], range_95=pages["right_95"], range_95_by_shop=pages["right_95_whole_shops"], bar_pct=50, passed=pages["passed"],
                          biggest_shop=dict(pages=big["pages"], right=big["right"]), other_shops=dict(pages=rest["pages"], right=rest["right"])),
-        state_answers=dict(cells=states["cells"], plants=states["plants"], states=states["states"], same=states["same_kind"], same_pct=pct(states["same_kind"], states["cells"]),
-                           same_words=states["same_words"], cant_tell=len(cant), shared_names=sorted({r["input"] for r in cant}, key=str.lower), missed_law_list=states["app_missed_a_law_list"],
+        state_answers=dict(cells=states["cells"], typed=states["plants"], plants=states["plants"] - len(none["inputs"]), not_a_plant=len(none["inputs"]), states=states["states"], same=states["same_kind"], same_pct=pct(states["same_kind"], states["cells"]),
+                           same_words=states["same_words"],
+                           plants_only=dict(cells=states["cells"] - none["cells"], same=states["same_kind"] - none["same_kind"], same_pct=pct(states["same_kind"] - none["same_kind"], states["cells"] - none["cells"])),
+                           cant_tell=len(cant), shared_names=sorted({r["input"] for r in cant}, key=str.lower), missed_law_list=states["app_missed_a_law_list"],
                            bar_pct=95, passed=states["passed"], with_scientific_names=dict(same=latin["same_kind"], same_words=latin["same_words"])),
         hand_check=dict(rows=25, drawn_from=pages["pages"], seed=20261227, done=False),
     )
@@ -121,20 +124,22 @@ I'm not calling any of these a mistake or not, because that takes a botanist. Tw
 The sealed files matched their saved hashes, and none of the {box['titles']} titles were already in this repo's code or tests. The {box['titles'] - box['one_plant']} titles that name no single plant all got "Can't tell", which is right. So on the {box['one_plant']} that do, the paste box missed {box['one_plant'] - box['right']} and the extension missed {ext['one_plant'] - ext['right']}. The script only saved counts, and nobody looked at a title. These are made-up titles. Real ones are much harder: see the scores on `/method`. Set 2 is now used up for these two readers.
 
 ## T4. The search for missed state notes
-Code searched {n['pages']} saved pages, and {n['pages_with_a_line']} had something to read: {n['lines_read']} different lines. Claude read all of them. None limits where the plant goes. They are: {not_limits}. The New York notes, on 4 pages, say the state makes the shop label that seed as invasive. They don't say it won't ship. So the 11 of 192 doesn't change.
+Code searched {n['pages']} saved pages, and {n['pages_with_a_line']} had something to read: {n['lines_read']} different lines. Claude read all of them. None keeps the plant out of a state. They are: {not_limits}. The New York notes, on {notes['label_note_pages']} pages, say the state makes the shop label that seed as invasive. They don't say it won't ship. So the 11 of 192 doesn't change.
 
-- **A change to the method.** At first the search skipped a state's name if it came right after another one. That could hide a line, so I took it out before reading any. It went from 56 lines to {n['lines_read']}.
-- **How good is the search?** I checked this after the result. On the {n['known']} pages where I already knew of a note, the search finds {n['known_found']}. The one it misses gives a single state code. So I also looked for single codes on the {n['pages']} pages. That gave {notes['after_the_fact']['one_code_lines']} more lines, and {notes['after_the_fact']['one_code_limits']} of them limit anything.
+The closest call is one page. Its code holds a list of states that is switched off. Its text says the largest trees go to California customers only, and that packages ship nationwide. I read that as no limit.
+
+- **A change to the method.** At first the search skipped a state's name if it came right after another one. That could hide a line, so I took it out before reading any. That gave more lines to read, not fewer.
+- **How good is the search?** I checked this after the result. On the {n['known']} pages where I already knew of a note, the search finds {n['known_found']}. The one it misses gives a single state code. So I also looked for single codes on the {n['pages']} pages. That gave {notes['after_the_fact']['one_code_lines']} places, some of them maybe in the lines above, and {notes['after_the_fact']['one_code_limits']} of them limit anything.
 
 ## T5. Whole shop pages
-The extension's own code read the {w['pages']} saved pages, from {w['shops']} shops. It named the right plant on {w['right']}, a different plant on {w['different_plant']}, and said "Can't tell" on {w['cant_tell']}. The 95% range is {w['range_95'][0]:.1f}% to {w['range_95'][1]:.1f}%. If I redraw whole shops, it's {w['range_95_by_shop'][0]:.1f}% to {w['range_95_by_shop'][1]:.1f}%. {w['different_plant']} wrong out of {pages['named']} could still mean up to {pages['different_of_named_95'][1]:.1f}% wrong.
+The extension's own code read the {w['pages']} saved pages, from {w['shops']} shops. It named the right plant on {w['right']}, a different plant on {w['different_plant']}, and said "Can't tell" on {w['cant_tell']}. The 95% range is {w['range_95'][0]:.1f}% to {w['range_95'][1]:.1f}%. If I treat each shop as one group, it's {w['range_95_by_shop'][0]:.1f}% to {w['range_95_by_shop'][1]:.1f}%. {w['different_plant']} wrong out of {pages['named']} could still mean up to {pages['different_of_named_95'][1]:.1f}% wrong.
 
 After the result I looked at why. One shop has {w['biggest_shop']['pages']} of the pages, and the extension reads {w['biggest_shop']['right']} of them. It can't handle how that shop writes its titles and product data. At the other {w['shops'] - 1} shops it's {w['other_shops']['right']} of {w['other_shops']['pages']}. That doesn't change the FAIL.
 
 These pages all print a scientific name, and all their plants are on a law list, so this isn't every shop page. The pages' own scripts didn't run.
 
 ## T6. State answers
-The other table was made on December 19, before the app had its data, by an AI reading the same official lists. It covers {a['plants']} plants in {a['states']} states, {a['cells']} answers in all. They agree on listed, not listed or can't tell on {a['same']}, and on the exact words on {a['same_words']}. The app never said "not listed" where the table has a law list. Every one that differs:
+The other table was made on December 19, before the app had its data, by an AI reading the same official lists. It covers {a['plants']} plants and {a['not_a_plant']} entries that name no single plant ("ivy" and a nonsense word), in {a['states']} states. That's {a['cells']} answers in all. The plan calls them all plants, which was wrong. They agree on listed, not listed or can't tell on {a['same']}, and on the exact words on {a['same_words']}. Without the {a['not_a_plant']} entries it's {a['plants_only']['same']} of {a['plants_only']['cells']} ({a['plants_only']['same_pct']}%), so it fails either way. The app never said "not listed" where the table has a law list. Every one that differs:
 
 | Plant typed | State | The table | The app | Differs on |
 |---|---|---|---|---|
