@@ -15,7 +15,7 @@ import { swapNoteFor } from "@/lib/swap-notes";
 import { loadIndex } from "@/lib/data";
 import { isForeign, isSpanish, namedState, plantsIn, statesIn, typos, whereTo } from "./read";
 import { baseOf, cap, chipOf, cousinsOf, gapsFor, kindsOf, habitOf, nativesIn, noteOf, oneKindOnly, plantsListedIn, isFlagged, nameCheck, picksFor, kindsListed, kindsNamed, rowOf, statesFor, swapPicks, verdictOf, verdictsOf, type NativeKind, type StateGroup } from "./facts";
-import { NO_PLAN, othersPlants, OUT_VERB, takeKeeps, VERB, wipesAll, type Plan } from "./plan";
+import { NO_PLAN, othersPlants, OUT_VERB, takeKeeps, VERB, wipesAll, ABOUT_ALL, type Plan } from "./plan";
 import { looseplants, misread } from "./rules";
 import { SHOP_TALK } from "./shop-talk";
 import { REMOVAL_LINE, siteInfo, TOPICS, type Topic } from "./info";
@@ -398,9 +398,22 @@ function sameName(typed: string, state: string): string {
 
 /** The short true summary of several answers. */
 const SAME_WORDS = new Set("is are was it its that this they them these those the a an same plant plants thing things as and or to with like than what whats difference between different diff from two both do does did mean means one ones really just also called so hey hi ok okay please tell me i you think actually wait but there any of in for kind kinds then still not know if".split(" "));
+/** Two names they typed for one plant: "is tree of heaven the same as chinese sumac". */
+function oneTwice(ctx: Ctx, v: Verdict): string {
+  if (!v.usda_symbol) return "";
+  const turns = ctx.said.split("\n"), now = plantsIn(turns.at(-1)!, nameCheck());
+  if (now.length === 1) {
+    const left = normalizeKey(turns.at(-1)!.replace(/['\u2019]/g, "")).replace(normalizeKey(now[0]), " ");
+    if (left.split(" ").some((w) => w && !SAME_WORDS.has(w) && !statesIn(w).length)) return "";
+    now.push(...(turns.slice(0, -1).map((t) => plantsIn(t, nameCheck())).findLast((p) => p.length > 0) ?? []));
+  }
+  const both = [...new Set(now.map(normalizeKey))];
+  return both.length === 2 && both.every((n) => verdictOf(n, v.state).usda_symbol === v.usda_symbol) ? `Both names mean the same plant, ${v.name}.` : "";
+}
 /** "Same plant or two?" from the Latin names on file, or "" when they can't settle it. */
 function sameLine(ctx: Ctx, vs: Verdict[]): string {
-  if (vs.length !== 2 || !/\bsame\b|\b(?:diff|different|two) (?:plants?|things?|ones)\b|\bdifference\b/i.test(lastLine(ctx))) return "";
+  if (vs.length > 2 || !vs.length || !/\bsame\b|\b(?:diff|different|two) (?:plants?|things?|ones)\b|\bdifference\b/i.test(lastLine(ctx))) return "";
+  if (vs.length === 1) return oneTwice(ctx, vs[0]);
   // Only about two names they typed themselves. The AI can look up a third plant, or one plant twice.
   if (!vs.every((v) => typedIn(ctx.said, v.input_text))) return "";
   const key = (v: Verdict) => v.usda_symbol ?? normalizeKey(v.input_text), now = verdictsOf(plantsIn(lastLine(ctx), nameCheck()), vs[0].state);
@@ -413,7 +426,7 @@ function sameLine(ctx: Ctx, vs: Verdict[]): string {
     if (prior.length !== 2 - now.length || both.size !== 2 || !vs.every((v) => both.has(key(v)))) return "";
   } else if (!(now.length === 2 && now.every((n) => vs.some((v) => key(v) === key(n))) && vs.every((v) => now.some((n) => key(v) === key(n))))) return "";
   const [a, b] = vs;
-  if (a.usda_symbol && b.usda_symbol) return a.usda_symbol === b.usda_symbol ? `Both names mean the same plant, ${a.name}.` : `Those are two different plants: ${plantOf(a)} (${a.name}) and ${plantOf(b)} (${b.name}).`;
+  if (a.usda_symbol && b.usda_symbol) return a.usda_symbol === b.usda_symbol ? `Both names mean the same plant, ${a.name}.` : b.name.startsWith(`${a.name} `) ? `${b.name} is one kind of ${a.name}, so they're close to the same plant.` : a.name.startsWith(`${b.name} `) ? `${a.name} is one kind of ${b.name}, so they're close to the same plant.` : `Those are two different plants: ${plantOf(a)} (${a.name}) and ${plantOf(b)} (${b.name}).`;
   const [loose, one] = a.usda_symbol ? [b, a] : [a, b];
   const genus = one.name.split(" ")[0], kinds = loose.candidates ?? [];
   if (!one.usda_symbol || kinds.length === 0) return "";
@@ -513,9 +526,11 @@ const SOME_OF = /\b(?:first|second|third|fourth|fifth|last|this|that) (?:one|one
 /** "Are any of these banned?" is about their whole list. When the AI only picked some of it, "none of them is listed" would be wrong for the rest. */
 function wholeList(ctx: Ctx, given: string[]): string[] | null {
   const m = ctx.last || lastLine(ctx), live = ctx.list.filter((i) => !i.out).map((i) => i.name);
-  if (!ctx.ai || live.length < 2 || given.length >= live.length || !/\b(?:these|those|any|all|every\w*|each|none|list|which|they|them)\b/i.test(m) || SOME_OF.test(m) || plantsIn(m, nameCheck()).length) return null;
+  // "Am I good?", "what's bad on here": every plant on it, whatever they talked about before.
+  const about = ABOUT_ALL.test(m) && !/\b(?:they|them|those|these)\b/i.test(m);
+  if (!ctx.ai || live.length < 2 || given.length >= live.length || !about && !/\b(?:these|those|any|all|every\w*|each|none|list|which|they|them)\b/i.test(m) || SOME_OF.test(m) || plantsIn(m, nameCheck()).length) return null;
   // "Are they OK?" right after two plants by name is about those two.
-  if (/\b(?:they|them|those|these)\b/i.test(m) && !/\blist\b/i.test(m) && plantsIn(ctx.said.split("\n").at(-2) ?? "", nameCheck()).length) return null;
+  if (!about && /\b(?:they|them|those|these)\b/i.test(m) && !/\blist\b/i.test(m) && plantsIn(ctx.said.split("\n").at(-2) ?? "", nameCheck()).length) return null;
   return given.every((g) => live.some((n) => normalizeKey(n) === normalizeKey(g) || (!!verdictOf(g, ANY_STATE).usda_symbol && verdictOf(n, ANY_STATE).usda_symbol === verdictOf(g, ANY_STATE).usda_symbol))) ? live : null;
 }
 function checkPlants(ctx: Ctx, input: { names: string[]; state: string }): ToolResult {
@@ -1293,7 +1308,7 @@ const TOLD_TO_ADD = /\b(?:add|mention|include|put in|say|that says|saying|tell (
 const LEAVE_OUT = /\b(?:(?:do not|don'?t|never)(?! (?:forget|hesitate)\b)|without|no need to|rather not|instead of)\b[^,;]{0,20}\b(?:say\w*|add\w*|mention\w*|tell\w*|put\w*|includ\w*|writ\w*|offer\w*)\b/i;
 /** What comes after "add that" or "tell her". The rest of what they said is for me, not for the reader. */
 const toAdd = (l: string) => toAddRaw(l.replace(/[\u2018\u2019]/g, "'"));
-const toAddRaw = (l: string) => /\b(?:add|adding|saying|telling|tell|mention|include|ask|asking|put|offer|(?:that|which|to|please|just|and|also|it|should|could|can) says?|let (?:them|him|her|my neighbou?r) know|line (?:about|that|on))\b(?! me\b)(.*)$/i.exec(l)?.[1]
+const toAddRaw = (l: string) => /\b(?:add|adding|saying|telling|tell|mention|include|ask|asking|put|offer|(?:that|which|to|please|just|and|also|it|should|could|can) says?|(?<=[,.;:!?] ?)say|let (?:them|him|her|my neighbou?r) know|line (?:about|that|on))\b(?! me\b)(.*)$/i.exec(l)?.[1]
   // An offer or a plain fact about the plant, on its own. "She is lazy" and "my brother thinks" are for me.
   ?? /(?:^|[,;:]\s*|\s)((?:(?:i|we)(?:'?d|'?ll| can| could| will| would)|my (?:mom|dad|brother|sister|friend|son|daughter|husband|wife|family|kids?) (?:can|could|will|would)|it'?s|it is|its) (?!.*\b(?:thinks?|lazy|ugly|stupid|dumb|idiot|crook|liar|gross|hate)\b).*)$/i.exec(l)?.[1] ?? "";
 /** "ask them if they could trim it" is "could you trim it" in the note itself. */
@@ -1392,7 +1407,7 @@ const GROUPS = /^(?:mom|mum|mother|dad|father|parents?|aunt|uncle|grandma|grandp
 /** Who they asked me to write to, when they said it right there: "my neighbor", "a note to the shop". */
 function readerOf(ctx: Ctx): NoteKind | "" {
   const m = lastLine(ctx).replace(/[\u2018\u2019]/g, "'");
-  const toWhom = /\b(?:write|tell|text|email|send|give|draft|make|do|note|letter|message|line|something) (?:(?:a|an|the|my|our|me|this|that) )?(?:(?:nice|polite|short|friendly|quick|little|kind) )*(?:(?:note|letter|message|email|text) )?(?:(?:to|for) )?(?:(?:my|our|the|a|that|their) )?(?:next[- ]door |local |garden |plant )?([a-z]+)/gi;
+  const toWhom = /\b(?:write|tell|text|email|send|give|draft|make|do|note|letter|message|line|something) (?:(?:a|an|the|my|our|me|this|that) )?(?:(?:nice|polite|short|friendly|quick|little|kind) )*(?:(?:note|letter|message|email|text|one|another|another one) )?(?:(?:to|for) )?(?:(?:my|our|the|a|that|their) )?(?:next[- ]door |local |garden |plant )?([a-z]+)/gi;
   // "No, it's for the shop"
   const fixed = /\b(?:no|nope|actually|wait|sorry|oops|meant?|it'?s|this is|that'?s)\b[, ]*(?:it'?s |this is |i meant? )?(?:for|to) (?:my|our|the|a) (?:local |garden |plant )?([a-z]+)/gi;
   for (const re of [toWhom, fixed]) for (const hit of m.matchAll(re)) {
