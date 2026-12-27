@@ -205,7 +205,13 @@ class CardNode {
   setAttribute() {}
   addEventListener() {}
   append(...n: CardNode[]) { this.kids.push(...n); }
-  all(): string { return [this.textContent, ...this.kids.map((k) => k.all())].filter(Boolean).join("\n"); }
+  /** What a reader sees: a span or a bdi carries on the same line, anything else starts a new one. */
+  all(): string {
+    return this.kids.reduce((seen, k) => {
+      const t = k.all();
+      return seen + (seen && t && !["span", "bdi"].includes(k.tagName) ? "\n" : "") + t;
+    }, this.textContent);
+  }
 }
 
 describe("the content script on the fixtures", () => {

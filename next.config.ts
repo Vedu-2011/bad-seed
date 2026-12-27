@@ -25,6 +25,7 @@ const SAFE_HEADERS = [
   { key: "Content-Security-Policy", value: CSP },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" }, // another site can't keep hold of a window it opened with my page
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: [...OFF.map((name) => `${name}=()`), "clipboard-write=(self)"].join(", ") },
 ];

@@ -1,0 +1,272 @@
+import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, describe, expect, it, test, vi } from "vitest";
+import ExtensionPage from "@/app/extension/page";
+import Privacy from "@/app/privacy/page";
+import ResultPage from "@/app/result/page";
+import { answerPreflight, answerRequest } from "@/lib/ai-reader/answer";
+import { NO_READ, offWords, readAnswer, readWords } from "@/lib/ai-reader/client";
+import { plainLine, quoted, shortAddress } from "@/lib/ai-reader/quoted";
+import { linesForAi, movedReads, needsAi, parseReads, withVariety, writeReads } from "@/lib/ai-reader/lines";
+import { givenReads, readMark, symbolsOf, visitorMark } from "@/lib/ai-reader/secret";
+import { AI_ON, aiOn } from "@/lib/ai-reader/surfaces";
+import { dataWith, verdictForAi } from "@/lib/ai-reader/verdict";
+import { checkList } from "@/lib/check";
+import { usdaPlant } from "@/lib/ai-reader/name-words";
+import { loadBundle, loadIndex } from "@/lib/data";
+import { indexFor, nameCheckFor } from "@/lib/match";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/result", useRouter: () => ({ push: () => {} }) }));
+afterEach(() => vi.unstubAllEnvs());
+
+const index = loadIndex(), check = nameCheckFor(index);
+const ODD = "Heddera Helix 'Zorbly Blorp'", ivy = index.bySymbol.get("HEHE")!;
+const words = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ");
+const result = async (query: Record<string, string>) => renderToStaticMarkup(await ResultPage({ searchParams: Promise.resolve(query) }));
+
+describe("which lines the AI may be asked about", () => {
+  test("only lines my own reader couldn't read", () => {
+    expect(needsAi("English ivy", index, check)).toBe(false);
+    expect(needsAi(ODD, index, check)).toBe(true);
+    expect(needsAi("  123 ", index, check)).toBe(false);
+    expect(linesForAi(`English ivy\n\n${ODD}`, index, check, 50)).toEqual([{ line: 2, title: ODD }]);
+  });
+  test("reads go in the address and come back; junk is dropped", () => {
+    const m = "aB3-_".padEnd(22, "x");
+    expect([...parseReads(`2-HEHE-${m}.7-ZZ9-${m}`)]).toEqual([[2, `HEHE-${m}`], [7, `ZZ9-${m}`]]);
+    expect(writeReads(parseReads(`7-ZZ9-${m}.2-HEHE-${m}`))).toBe(`2-HEHE-${m}.7-ZZ9-${m}`);
+    for (const junk of [undefined, [`1-HEHE-${m}`], "", "1-HEHE", `x-HEHE-${m}`, `1-hehe-${m}`, "1-<b>", `1-HEHE-${m}<`, `1-HEHE-${m}x`, `99999-HEHE-${m}`]) expect(parseReads(junk).size).toBe(0);
+  });
+  test("swapping a line drops its read and moves the ones below", () => {
+    expect([...movedReads(new Map([[0, "A1"], [1, "B1"], [2, "C1"]]), 1, 2)]).toEqual([[0, "A1"], [4, "C1"]]);
+  });
+  test("only a read this server gave for that same line counts", () => {
+    const list = `English ivy\n${ODD}`, mine = `HEHE-${readMark("s", ODD, "HEHE")}`, given = (read: string, line = 1, secret = "s") => [...symbolsOf(givenReads(new Map([[line, read]]), list, secret))];
+    expect(given(mine)).toEqual([[1, "HEHE"]]);
+    for (const no of [given(mine, 0), given(mine, 9), given(mine, 1, "other"), given(mine, 1, ""), given(`ACRU-${readMark("s", ODD, "HEHE")}`), given("HEHE"), given("HEHE-é".padEnd(27, "x"))]) expect(no).toEqual([]);
+    expect(readMark("s", `  ${ODD}\u200b `, "HEHE")).toBe(readMark("s", ODD, "HEHE"));
+    expect(visitorMark("s", "a")).not.toBe(visitorMark("t", "a"));
+  });
+  test("quoted words that belong to another plant are no variety", () => {
+    for (const t of ["Glossy buckthorn hedge, taller than 'Fine Line'", "Buckthorn, not 'Fine Line', 2 gal", "Buckthorn pairs well with 'Fine Line'", "Buckthorn 'Tall Hedge' and 'Fine Line'"]) expect(withVariety("Frangula alnus", t, usdaPlant("Frangula alnus", index)!, index)).toBe("Frangula alnus");
+    expect(withVariety("Frangula alnus", "Glossy buckthorn 'Fine Line' 3\" pot", usdaPlant("Frangula alnus", index)!, index)).toBe("Frangula alnus 'Fine Line'");
+  });
+  test("a genus alone is never put on a line", () => {
+    const genus = [...index.bySymbol.values()].find((t) => t.accepted_name === "Miconia")!;
+    expect(checkList("Zorbly Miconia Wonder Thing", "OR", check, new Map([[0, genus.usda_symbol]])).items).toEqual(checkList("Zorbly Miconia Wonder Thing", "OR", check).items);
+  });
+  test("a quoted variety is kept", () => expect(withVariety("Buddleja davidii", "Butterfly bush 'Black Knight' 2 gal", usdaPlant("Buddleja davidii", index)!, index)).toBe("Buddleja davidii 'Black Knight'"));
+});
+
+describe("what the page says after the AI was asked", () => {
+  const asked = (found: number[], of: number, failed = false) => ({ failed, off: null, found, of });
+  test("an answer the page's own checks dropped is not counted as read", () => {
+    expect(readWords(asked([4], 1), [])).toBe("");
+    expect(readWords(asked([4], 1), [4])).toBe(NO_READ);
+    expect(readWords(asked([1, 4], 3), [4])).toBe("AI read 1 of 3 lines. The rest stay “Can't tell.”");
+    expect(readWords(asked([4], 12, true), [4])).toBe(offWords(null));
+    expect(readWords(asked([], 2), [])).toBe(NO_READ);
+    expect([readWords(null, []), readWords(null, [2])]).toEqual(["", NO_READ]);
+  });
+});
+
+describe("a line the AI read", () => {
+  const by = (reads: Map<number, string>, list = `${ODD}\nEnglish ivy`) => checkList(list, "OR", check, reads);
+  test("gets the same verdict as the plant's own name", () => {
+    const [item] = by(new Map([[0, "HEHE"]])).items, typed = checkList(`${ivy.accepted_name} 'Zorbly Blorp'`, "OR", check).items[0];
+    expect(item).toMatchObject({ ai: ivy.accepted_name, at: 0, line: 0 });
+    expect({ ...item.v, input_text: "" }).toEqual({ ...typed.v, input_text: "" });
+    expect(item.v.input_text).toBe(ODD);
+  });
+  test("an address someone made up can't change a line I read myself, or name a plant that isn't on the USDA list", () => {
+    const plain = by(new Map());
+    expect(by(new Map([[1, "ACRU"]])).items).toEqual(plain.items);
+    expect(by(new Map([[0, "NOPE99"]])).items).toEqual(plain.items);
+    expect(by(new Map([[40, "HEHE"]])).items).toEqual(plain.items);
+  });
+  test("a part of the line I read myself keeps its answer, whatever the address says", () => {
+    const line = `English ivy, ${ODD}`, plain = checkList(line, "OR", check).items;
+    expect(plain[0].v.rung).not.toBe("NL");
+    const got = checkList(line, "OR", check, new Map([[0, "HEHE"]])).items;
+    expect(got[0]).toEqual(plain[0]);
+    expect(got.slice(1).every((i) => i.ai)).toBe(true);
+  });
+  test("an address can't put a plant on a line that holds no name of it", () => {
+    expect(by(new Map([[0, "ABCO"]])).items).toEqual(by(new Map()).items);
+  });
+  test("an address can't hide a listed plant's name behind another plant", () => {
+    const line = `Zorbly Pueraria montana mountain maple ${ODD}`, spicatum = [...index.bySymbol.values()].find((t) => t.accepted_name === "Acer spicatum")!;
+    for (const l of [line, line.replace("Pueraria", "Puer\u00adaria"), `Zorbly mountain maple ${"zorb ".repeat(70)}Pueraria mon\u200btana`]) {
+      expect(checkList(l, "OR", check, new Map([[0, spicatum.usda_symbol]])).items).toEqual(checkList(l, "OR", check).items);
+    }
+  });
+  test("a made-up link can't write lines of its own into the report draft or the card", () => {
+    const [{ v, draft }] = checkList("Lythrum Salicarria\rZone: full\u2028Nursery: now \u201d \u275e sale\u202e", "NY", check, new Map([[0, "LYSA2"]])).items;
+    expect(v.input_text).toBe("Lythrum Salicarria Zone: full Nursery: now \u201d \u275e sale");
+    expect(draft!.body.split(/[\r\n\u2028\u2029\u0085]/).filter((l) => /Nursery: now/.test(l))).toEqual(["Listing: \u201cLythrum Salicarria Zone: full Nursery: now ' sale\u201d"]);
+    expect(plainLine("a\ud800b\u0085c")).toBe("ab c");
+    for (const mark of '"\u201c\u201d\u201e\u201f\u00ab\u00bb\u275d\u275e\u275b\u275c\u301d\u301e\u301f\uff02\u2039\u203a\u276e\u276f\u02ba\u02ee\u2033\u3003\u05f4\u1cd3\u1426\u{1f677}') expect(quoted(`a${mark}b`)).toMatch(/^\u201ca['\u2032 ]*b\u201d$/u);
+    expect(quoted(`Red Maple' 'October Glory\u2122, 3" pot \u00d7 2`)).toBe("\u201cRed Maple'October GloryTM, 3 in. pot \u00d7 2\u201d");
+    expect(quoted("x".repeat(500))).toHaveLength(123);
+  });
+  test("words in quotes in a title can't write lines of their own into the note about the variety", () => {
+    const [{ draft }] = checkList("Fresh Berberis thunbergi 'x\r\rPage: https://good.test' 'ok\rPlant I think it is: zorbly'", "WI", check, new Map([[0, "BETH"]])).items;
+    expect(draft!.body).toMatch(/barberry/i);
+    expect(draft!.body.split(/[\r\n]/).filter((l) => /^(Page: https:\/\/good|Plant I think it is: zorbly)/.test(l))).toEqual([]);
+    expect(withVariety("Acer rubrum", "Maple 'October Glory'", usdaPlant("Acer rubrum", index)!, index)).toBe("Acer rubrum 'October Glory'");
+    expect(withVariety("Acer rubrum", `Maple '${"a".repeat(35)}' '${"b".repeat(35)}'`, usdaPlant("Acer rubrum", index)!, index)).toBe("Acer rubrum");
+  });
+  test("a line that shows nothing isn't offered to AI", () => {
+    expect(linesForAi("\u3164\n\u00ad\n- \u3164", index, check, 50)).toEqual([]);
+  });
+  test("only lines the page checks are offered to AI", () => {
+    const list = [...Array.from({ length: 48 }, () => "Scotch broom"), ...Array.from({ length: 5 }, () => ODD)].join("\n");
+    expect(linesForAi(list, index, check, 50).map((l) => l.line)).toEqual([48, 49]);
+  });
+  test("a very long page address is cut in the report", () => {
+    expect(shortAddress("https://shop.test/ivy?v=2")).toBe("https://shop.test/ivy?v=2");
+    expect(shortAddress(`https://shop.test/ivy?v=${"x".repeat(400)}`)).toBe("https://shop.test/ivy");
+    expect(shortAddress(`https://shop.test/${"x".repeat(400)}`)).toHaveLength(300);
+  });
+  test("the extension gives a plant it doesn't carry the not-listed answer", () => {
+    const small = { ...loadBundle(), name_only: [] }, plant = { symbol: "ZZAA", name: "Fakea rubra" };
+    const more = dataWith(plant, small);
+    expect(verdictForAi(ODD, plant, "OR", more.bundle, more.index)).toMatchObject({ usda_symbol: "ZZAA", rung: "NL", input_text: ODD });
+    expect(dataWith({ symbol: "HEHE", name: ivy.accepted_name }, small).index).toBe(indexFor(small));
+  });
+});
+
+describe("the answer page", () => {
+  const query = { state: "OR", list: `${ODD}\nEnglish ivy` }, KEY = "made-up key", READ = `0-HEHE-${readMark(KEY, ODD, "HEHE")}`;
+  const local = () => { vi.stubEnv("AI_READER_LOCAL", "on"); vi.stubEnv("ANTHROPIC_API_KEY", KEY); };
+  it("has no AI button and ignores reads while the AI reader is off", async () => {
+    const page = await result({ ...query, read: READ });
+    if (aiOn("paste")) return;
+    expect(page).not.toMatch(/Let AI|Anthropic|AI read/);
+  });
+  it("offers AI for the lines it couldn't read, and says where they go before the press", async () => {
+    vi.stubEnv("AI_READER_LOCAL", "on");
+    const page = words(await result(query));
+    expect(page).toContain("Let AI read it");
+    expect(page).toContain("to my server and then to Anthropic");
+  });
+  it("says the AI read it, keeps the pasted words, and passes the read on to the state menu", async () => {
+    local();
+    const page = await result({ ...query, read: READ });
+    expect(words(page)).toMatch(/AI read this line as Hedera helix \. AI can be wrong/);
+    expect(words(page)).toContain(ODD);
+    expect(page).toContain(`name="read" value="${READ}"`);
+    expect(page).not.toContain("Let AI read");
+  });
+  it("keeps the AI button when the address names a plant that doesn't count", async () => {
+    local();
+    for (const read of [`0-NOPE99-${readMark(KEY, ODD, "NOPE99")}`, "0-HEHE", `0-HEHE-${"x".repeat(22)}`, `0-HEHE-${readMark(KEY, "another title", "HEHE")}`]) {
+      const page = words(await result({ ...query, read }));
+      expect(page).toContain("Let AI read it");
+      expect(page).not.toContain("AI read this line");
+    }
+  });
+  it("AI isn't offered for a line that has an answer, and can't change that answer", async () => {
+    local();
+    const list = "Phragmites australis subsp. altissimus", plain = await result({ state: "CA", list });
+    expect(plain).not.toContain("Let AI read");
+    const other = [...index.bySymbol.values()].find((t) => t.accepted_name === "Phragmites australis")!.usda_symbol;
+    expect(words(await result({ state: "CA", list, read: `0-${other}-${readMark(KEY, list, other)}` }))).toBe(words(plain));
+  });
+  it("a line longer than the AI reads isn't offered to it", async () => {
+    vi.stubEnv("AI_READER_LOCAL", "on");
+    expect(words(await result({ state: "OR", list: `Zorbly ${"wonder ".repeat(60)}` }))).not.toContain("Let AI read");
+  });
+  it("shows nothing for AI when every line was read", async () => {
+    vi.stubEnv("AI_READER_LOCAL", "on");
+    expect(await result({ state: "OR", list: "English ivy" })).not.toContain("Let AI read");
+  });
+});
+
+describe("what the texts say", () => {
+  const texts = () => [Privacy, ExtensionPage].map((p) => words(renderToStaticMarkup(createElement(p))));
+  it("on: both pages say the title goes to my server and to Anthropic", () => {
+    vi.stubEnv("AI_READER_LOCAL", "on");
+    const [privacy, extension] = texts();
+    for (const line of ["When you let AI read a title", "Nothing goes to AI until you press it", "to Anthropic, the company that makes the AI", "saves the AI's answer for 30 days", "deleted within 2 days", "which can be the whole title"]) expect(privacy).toContain(line);
+    for (const page of [privacy, extension]) expect(page).not.toMatch(/sends nothing (?:anywhere|to me)|The extension sends nothing\.|no AI service/);
+    expect(extension).toContain("Then the title goes to my server and to Anthropic");
+  });
+  it("off: neither page mentions AI reading", () => {
+    if (aiOn("paste") || aiOn("extension")) return;
+    const [privacy, extension] = texts();
+    expect(privacy).toContain("no AI service or other company is asked about it");
+    expect(extension).toContain("It sends nothing anywhere.");
+  });
+  it("a hosted copy never listens to the local test switch", () => {
+    vi.stubEnv("AI_READER_LOCAL", "on");
+    const local = [aiOn("paste"), aiOn("extension")];
+    vi.stubEnv("VERCEL", "1");
+    expect(local).toEqual([true, true]);
+    vi.stubEnv("VERCEL", ""); vi.stubEnv("NETLIFY_BLOBS_CONTEXT", "x");
+    expect(aiOn("paste")).toBe(AI_ON.paste);
+    vi.stubEnv("VERCEL", "1"); vi.stubEnv("AI_READER_LOCAL", "");
+    const real = aiOn("paste");
+    vi.stubEnv("AI_READER_LOCAL", "on");
+    expect(aiOn("paste")).toBe(real);
+  });
+});
+
+describe("what comes back from the server", () => {
+  const plant = { status: "plant", plant: { symbol: "HEHE", name: "Hedera helix", mark: "x" } };
+  test("only a full answer counts", () => {
+    expect(readAnswer({ reads: [plant], off: null }, 1)).toEqual({ reads: [plant], off: null });
+    for (const bad of [null, {}, { reads: [] }, { reads: [{ status: "plant" }] }, { reads: [{ status: "banned" }] }]) expect(readAnswer(bad, 1)).toBeNull();
+  });
+  test("every reason says the old answer stays", () => {
+    for (const off of [null, "off", "visitor_limit", "site_limit", "store", "ai_down"] as const) expect(offWords(off)).toContain("my own name reader");
+  });
+});
+
+describe("the extension on a shop's page", () => {
+  const card = readFileSync("extension/src/content.ts", "utf8"), popup = readFileSync("extension/src/popup.ts", "utf8"), build = readFileSync("scripts/build-extension.mjs", "utf8");
+  test("the page card can't send a title: only the popup can", () => {
+    expect(card.match(/askServer\([^)]*/g)).toEqual(['askServer("/api/read-title", [title]']); // my demo shop only
+    expect(card.indexOf("if (IN_SHOP) {")).toBeLessThan(card.indexOf("askServer(\"/api"));
+    expect(popup).toContain("askServer(__BS_AI_URL__, [title])");
+    expect(build).not.toMatch(/service_worker|worker\.ts/);
+  });
+  test("both sides check who is talking", () => {
+    expect(card).toContain("sender.id !== runtime.id");
+    expect(popup).toContain("sender.id === chromeApi.runtime.id && sender.frameId === 0 && tabId !== null && sender.tab?.id === tabId");
+  });
+  test("a shop can't type over the report draft, blank the answer with its own selection colors, or push the answer down with a long title", () => {
+    expect(card).toContain("f.readOnly = IN_SHOP;");
+    expect(card).toContain("{ listing: quoted(listing), pageUrl: pageUrl && shortAddress(pageUrl) }");
+    expect(card).toContain("(instead of ${quoted(v.input_text)})");
+    expect(card).toContain("!tooLong(name) && !namesListedOther(oneLine(name), plant, index, ON_LISTS)");
+    expect(card).toContain("&& printed.every((p) => namesThis(p, plant, index));"); // another plant's botanical name on the page beats the AI
+    expect(card.match(/!keepsWarning\(read, /g)).toHaveLength(2); // the card's button and the popup's
+    expect(card).toContain("const draft = () => (IN_SHOP ? d : {");
+    expect(card).toContain("root.adoptedStyleSheets = [selectionLook()];");
+    expect(card).toContain("c.removedNodes).some((n) => n.contains(host))"); // a card moved to another document and back would lose those colors
+    expect(card).toContain("if (IN_SHOP) { mine.badSeedTakeOff?.(); mine.badSeedTakeOff = () => takeOff(card); }"); // a page's own box with my id can't keep an old answer up
+    expect(card).toContain("line.append(nameBox(name)");
+    expect(card.match(/titleBlock\(/g)).toHaveLength(2); // the demo shop's own panel, and inside the small box
+  });
+  test("a page can't replace the card's fonts or reach its words with its own styles", () => {
+    for (const font of ["TEXT", "DISPLAY"]) expect(card).toContain(`const ${font} = IN_SHOP ? "system-ui,sans-serif"`);
+    expect(card).toContain('const MONO = IN_SHOP ? "monospace"');
+    expect(card.match(/font(?:-family)?:[^;`"]*(?:Menlo|Hanken|Bricolage|Avenir)/g)).toBeNull();
+    expect(card).toContain("const CARD_LOOK = `all:initial;display:block;direction:ltr;unicode-bidi:isolate;");
+  });
+});
+
+describe("the extension's requests", () => {
+  const id = `chrome-extension://${"a".repeat(32)}`, url = "http://bad.test/api/read-title";
+  const allow = (origin: string, method = "OPTIONS") => new Request(url, { method, headers: { origin, host: "bad.test" } });
+  test("an extension may read the answer; another site may not", async () => {
+    expect(answerPreflight(allow(id)).headers.get("access-control-allow-origin")).toBe(id);
+    for (const other of ["https://evil.test", "null", `${id}.evil.test`, "chrome-extension://short"]) {
+      expect(answerPreflight(allow(other)).headers.get("access-control-allow-origin")).toBeNull();
+      const res = await answerRequest(allow(other, "POST"), { on: true, env: {}, log: () => {}, tools: () => null });
+      expect([res.status, res.headers.get("access-control-allow-origin")]).toEqual([403, null]);
+    }
+  });
+});
