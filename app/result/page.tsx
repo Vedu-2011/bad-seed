@@ -48,7 +48,7 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
       <PreloadFonts />
       <h1>{r.invalid ? "Pick your state" : `Your plants in ${name}`}</h1>
       {r.notice && <p className={s.missing} role="status">{r.notice}</p>}
-      {(r.total > 0 || r.invalid) && <StatePicker state={r.state || "CA"} list={list} states={states} pasted={pasted} yeses={yeses} />}
+      {(r.total > 0 || r.invalid) && <StatePicker id={YES_FORM} state={r.state || "CA"} list={list} states={states} pasted={pasted} yeses={yeses} />}
       {r.missing.map((m, i) => <p className={s.missing} key={i}>{m}</p>)}
       {r.total === 0 && !r.invalid && (
         <section className={s.panel}>
@@ -57,19 +57,10 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
           <p><a className={s.tap} href="/#my-list">Go back and paste a list</a></p>
         </section>
       )}
-      {pasted === "more" && !r.invalid && <p className={s.missing}>Your list was too long to read in one go, so I only checked the start of it. Check the rest in a second batch.</p>}
-      {(r.capped || pasted) && pasted !== "more" && !r.invalid && <p className={s.missing}>You pasted {(pasted ?? r.total).toLocaleString("en-US")} {pasted ? "lines" : "plants"}. I checked the first {r.items.length}{pasted ? " plants" : ""}. Check the rest in a second batch.</p>}
+      {pasted === "more" && !r.invalid && <p className={s.missing}>Your list was too long to read in one go, so I only read the start of it. Check the rest in a second batch.</p>}
+      {(r.capped || pasted) && pasted !== "more" && !r.invalid && <p className={s.missing}>You pasted {(pasted ?? r.total).toLocaleString("en-US")} {pasted ? "lines" : "plants"}. I read the first {r.items.length}{pasted ? " plants" : ""}. Check the rest in a second batch.</p>}
       {waiting > 0 && <p className={s.missing}>I ask before I answer. {waiting === 1 ? "1 plant needs" : `${waiting} plants need`} you to say which plant it is. Then I check it in the lists.</p>}
       <FixMyCart cart={r.cart} waiting={waiting} />
-      {/* Every button on the cards belongs to this one form, so saying yes works without JavaScript. The pressed button's own answer goes last, so it wins. */}
-      {r.items.length > 0 && (
-        <form id={YES_FORM} action="/result" method="get">
-          <input type="hidden" name="state" value={r.state} />
-          <input type="hidden" name="list" value={list} />
-          {pasted && <input type="hidden" name="pasted" value={pasted} />}
-          {yeses.map((y) => <input type="hidden" name="ok" value={y} key={y} />)}
-        </form>
-      )}
       {r.items.map((it, i) => (it.v
         ? <VerdictCard key={i} id={`plant-${i + 1}`} v={it.v} swaps={it.swaps} draft={it.draft} missing={r.missing} checked={it.checked} form={YES_FORM} openQuestions={i === firstNotListed} />
         : <QuestionCard key={i} id={`plant-${i + 1}`} line={it} state={r.state} recheck={recheckFor(i)} />

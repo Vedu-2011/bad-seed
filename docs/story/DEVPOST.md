@@ -28,7 +28,7 @@ No sign-in.
 2. **Change "Your state" to Pennsylvania.** Now it says "Banned from sale in Pennsylvania" and quotes the state's own words.
 3. **Switch back to California and press "Fix my cart".** You'll see 5 trees native to California, with a botanist's note about the cut wood.
 4. **Go back and click "Mystery Vine 2 Gal."** It says "Can't tell". Type "tree of heaven" in the box and press "Check this name".
-5. **Try your own list:** on the home page, press "Paste your own plants" and say yes or pick for each one.
+5. **Try your own list:** on the home page, press "Check my own list" and say yes or pick for each one.
 
 **The real extension:** download https://bad-seed.vercel.app/bad-seed-extension.zip, unzip it, open `chrome://extensions`, turn on
 Developer mode, click "Load unpacked" and pick the folder. On a plant page, click the Bad Seed icon, pick your state and press

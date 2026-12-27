@@ -17,10 +17,10 @@ describe("an address longer than the site ever sends", () => {
     }
   });
 
-  it("says that only the start was checked", async () => {
+  it("says that only the start was read", async () => {
     expect(readableList("ivy,".repeat(4000)).pasted).toBe("more");
     expect(readableList("English ivy\n".repeat(1000)).pasted).toBe(1000);
-    expect(await page("ivy,".repeat(4000))).toContain("I only checked the start of it");
+    expect(await page("ivy,".repeat(4000))).toContain("I only read the start of it");
   });
 
   it("leaves every list the site sends alone, with room for a retry link's longer name", () => {

@@ -150,6 +150,15 @@ describe("after a yes", () => {
     expect(form).toContain(yesFor("Scotch broom", "CYSC4"));
     expect(form).not.toContain("junk");
   });
+  it("a yes is answered for the state the menu shows: the menu is in the yes form, and it is the only state sent", async () => {
+    const html = await page("Burning bush", "CA");
+    expect(html.match(/<form /g)).toHaveLength(1);
+    const form = html.match(/<form id="say-yes".*?<\/form>/s)![0];
+    expect(form.match(/name="state"/g)).toHaveLength(1);
+    expect(form).toMatch(/<select[^>]* name="state"/);
+    expect(form).toMatch(/<option value="CA" selected=""/);
+    expect(text(cards(await page("Burning bush", "OH", [yesFor("Burning bush", "EUAL13")]))[0]!)).toContain("Ohio");
+  });
 });
 
 describe("Fix my cart and the report act on confirmed plants only", () => {
