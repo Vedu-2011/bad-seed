@@ -40,6 +40,9 @@ function productTitle(s: PageSignals): string | null {
   return null;
 }
 
+/** The places a page prints this product's name: its title, and its "Botanical Name:" line. */
+export const printedNames = (s: PageSignals): string[] => [productTitle(s), s.labelled].filter((t): t is string => !!t);
+
 /** "Butterfly Bush, Black Knight" → "Black Knight Butterfly Bush"; "Milkweed, Common (Asclepias)" → "Common Milkweed". One comma only. */
 function flippedTitle(title: string): string | null {
   const parts = title.replace(IN_PARENS, " ").split(",").map(cleanPlantName).filter(Boolean);

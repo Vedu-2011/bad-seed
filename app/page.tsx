@@ -56,7 +56,7 @@ export default function Home() {
                   {demo.source && <p className="hm-src">Source: {demo.source.name} · read {demo.source.readOn}</p>}
                 </div>
               </div>
-              <p className="hm-cap">My Chrome extension on a <a href={`/demo-shop/${demo.slug}`}>made-up shop page</a>. Drawing: {demo.credit.replace(" (public domain)", "")}.</p>
+              <p className="hm-cap">My Chrome extension, after you say yes to the plant, on a <a href={`/demo-shop/${demo.slug}`}>made-up shop page</a>. Drawing: {demo.credit.replace(" (public domain)", "")}.</p>
             </div>
           </div>
         </section>
@@ -65,8 +65,8 @@ export default function Home() {
           <div className="hm-w hm-two">
             <div>
               <p className="hm-eyebrow">Try it</p>
-              <h2 id="check-h">Paste a list. Every plant gets an answer.</h2>
-              <p className="hm-sub">On a law list, on an advice list, or not listed. If I can't match the name, I say so. Every match names its source.</p>
+              <h2 id="check-h">Paste a list. I ask, then I answer.</h2>
+              <p className="hm-sub">For each line I ask if I have the right plant. Say yes, or pick another, and you see if it's on a law list, on an advice list, or not listed, with the source.</p>
               <div className="hm-btns"><OwnListLink className="hm-btn is-dark">Check my own list <Arrow /></OwnListLink></div>
             </div>
             <div className="hm-tool">
@@ -120,7 +120,7 @@ export default function Home() {
         <section className="bleed hm-sec hm-extsec" id="ext" aria-labelledby="ext-h">
           <div className="hm-w">
             <div className="hm-ext">
-              <div><h2 id="ext-h">Shopping, not pasting?</h2><p>Click it on a shop's product page. It reads the plant name and checks it. When it can't read the name, it says so. Free.</p></div>
+              <div><h2 id="ext-h">Shopping, not pasting?</h2><p>Click it on a shop's product page. It reads the plant name and asks if that's the right plant. Say yes and it checks your state's lists. Free.</p></div>
               <a className="hm-btn is-dark" href="/extension">Get the extension <Arrow /></a>
             </div>
             <p className="hm-note">A list match is not legal advice. Lists checked {h.checkedOn}{h.isSample && " (SAMPLE data)"}.</p>

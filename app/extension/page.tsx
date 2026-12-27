@@ -7,7 +7,7 @@ import { countStates } from "@/lib/states";
 export const metadata = pageMeta({
   path: "/extension",
   title: "Get the Bad Seed extension",
-  description: "A Chrome extension that reads the plant page you are on and shows which lists in your state name that plant, with the source.",
+  description: "A Chrome extension that reads the plant page you are on, asks if it has the right plant, and shows which lists in your state name that plant, with the source.",
 });
 
 export default function Extension() {
@@ -16,7 +16,7 @@ export default function Extension() {
     <>
       <PreloadFonts />
       <h1>The Bad Seed extension</h1>
-      <p className="lead">Open a plant page at a shop. Click the icon. A small card tells you which lists in your state name that plant, with the source. It can also swap it for a native plant or start a report you send yourself.</p>
+      <p className="lead">Open a plant page at a shop. Click the icon. A small card asks if it has the right plant. Say yes, and it tells you which lists in your state name it, with the source. It can also swap it for a native plant or start a report you send yourself.</p>
       <p><a className="btn pill" href="/bad-seed-extension.zip" download>Download the extension (zip)</a></p>
       <h2>Install in 4 steps, on a computer</h2>
       <ol>

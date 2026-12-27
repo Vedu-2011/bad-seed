@@ -6,7 +6,7 @@ import { verdictFor } from "../lib/verdict";
 import { entryWords, shownLimits } from "../lib/copy";
 import { chipWords, currentRows } from "../lib/dates";
 import { reportDraft } from "../lib/actions";
-import { checkList } from "../lib/check";
+import { checkList } from "./matcher-list";
 import { splitList } from "../lib/clean";
 import { findPlantName } from "../lib/pagename";
 

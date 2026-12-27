@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkList } from "../lib/check";
+import { checkList } from "./matcher-list";
 import { cleanPlantName } from "../lib/clean";
 
 const answer = (name: string, state: string) => checkList(name, state).items[0].v;

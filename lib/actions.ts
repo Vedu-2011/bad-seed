@@ -36,6 +36,8 @@ export function swapsFor(v: Verdict, swaps: SwapsForState | undefined, bySymbol:
   });
 }
 
+/** A line of the cart: an answered one, or one nobody has confirmed yet, which is always left alone. */
+export type CartVerdict = Verdict | { input_text: string; unasked: true };
 export type CartLine = { input: string; action: "keep" | "swap" | "remove" | "check"; swap: SwapPick | null; why: string };
 export type FixedCart = { lines: CartLine[]; text: string; changed: number };
 
@@ -43,15 +45,16 @@ const swapLabel = (s: SwapPick) => (s.common.toLowerCase() === s.name.toLowerCas
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** One click: every flagged plant becomes its first native swap; plants with no swap are taken out and named at the end. */
-export function fixCart(verdicts: Verdict[], swapsOf: (v: Verdict) => SwapPick[]): FixedCart {
+export function fixCart(verdicts: CartVerdict[], swapsOf: (v: Verdict) => SwapPick[]): FixedCart {
   // Each flagged plant gets the first swap no earlier plant took, so the new list never has the same plant twice
   // (falls back to the first swap when every one is taken).
   const taken = verdicts.reduce<{ picks: (SwapPick | null)[]; used: ReadonlySet<string> }>((acc, v) => {
-    const options = v.rung === "CT" || !FLAGGED.has(v.rung) ? [] : swapsOf(v);
+    const options = "unasked" in v || v.rung === "CT" || !FLAGGED.has(v.rung) ? [] : swapsOf(v);
     const pick = options.find((o) => !acc.used.has(o.symbol)) ?? options[0] ?? null;
     return { picks: [...acc.picks, pick], used: pick ? new Set([...acc.used, pick.symbol]) : acc.used };
   }, { picks: [], used: new Set() }).picks;
   const lines: CartLine[] = verdicts.map((v, i) => {
+    if ("unasked" in v) return { input: v.input_text, action: "check", swap: null, why: "You haven't said what plant this is yet, so I left it." };
     if (v.rung === "CT") return { input: v.input_text, action: "check", swap: null, why: v.usda_symbol ? "I can't tell if the list means this native kind, so I left it." : "I couldn't tell what plant this is, so I left it." };
     if (!FLAGGED.has(v.rung)) return { input: v.input_text, action: "keep", swap: null, why: v.federal_only ? "Not on the federal list, the only one I have here." : "Not on any list I check." };
     const swap = taken[i];

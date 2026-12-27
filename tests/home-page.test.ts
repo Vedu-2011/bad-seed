@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import Home from "@/app/page";
 import { SAMPLE_GARDEN, homeData, resultHref } from "@/app/home-data";
-import { checkList } from "@/lib/check";
+import { checkList } from "./matcher-list";
 import { effectOf, formatAsOf, readWords, RUNG_LABEL } from "@/lib/copy";
 import { loadBundle, loadStates } from "@/lib/data";
 import { todayISO } from "@/lib/dates";

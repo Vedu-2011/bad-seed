@@ -2,7 +2,7 @@
  * Bad Seed page card. Injected by the popup ("Check this page"), and loaded as a normal script on the demo shop.
  * Reads only this page. Builds everything with textContent (never innerHTML). Never sends anything.
  */
-import { labelledName, readPage, type PageRead } from "../../lib/pagename";
+import { labelledName, printedNames, readPage, type PageRead } from "../../lib/pagename";
 import { verdictFor, rowsFor } from "../../lib/verdict";
 import { RUNG_ICON, dateWords, entryWords, isSeedOnly, missingFor, missingWords, shownLimits, toneOf } from "../../lib/copy";
 import { chipWords } from "../../lib/dates";
@@ -12,8 +12,9 @@ import { expandBundle } from "../../lib/ext-bundle";
 import { offeredStates, pickerStates, stateName } from "../../lib/states";
 import type { Verdict } from "../../lib/schema";
 import { swapNoteFor } from "../../lib/swap-notes";
-import { needsName } from "../../lib/pick-rule";
-import { pickBox } from "./pick";
+import { PICK_AGAIN, SCIENTIFIC_NOTE, confirmedWords, plantWords, readName, verdictOnceConfirmed } from "../../lib/confirm";
+import type { PickOption } from "../../lib/pick";
+import { HEADING_ID, askBox } from "./ask";
 import raw from "../bundle.json";
 
 const { bundle, swapsByState } = expandBundle(raw);
@@ -212,8 +213,23 @@ function makeRoom(phone: boolean) {
   else if (!phone && pagePadding !== null) { style.paddingBottom = pagePadding; pagePadding = null; }
 }
 
-function buildCard({ name, from }: PageRead, state: string, listing: string): HTMLElement {
-  const v = verdictFor(name, state, bundle, index);
+/** What the page prints, how I read it, and the plant the shopper said it is. The yes lives in memory until the page is gone. */
+interface Listing { read: PageRead; texts: string[]; title: string; yes: PickOption | null }
+
+/** The same card again, after a yes, a new pick or a new state. An open sheet stays open, and the keyboard goes to `focus`. */
+function again(card: HTMLElement, listing: Listing, state: string, focus: string): void {
+  const wasOpen = card.querySelector(`#${SIZE_ID}`)?.getAttribute("aria-expanded") === "true";
+  takeOff(card);
+  const next = show(listing, state);
+  if (wasOpen) (next.querySelector(`#${SIZE_ID}`) as HTMLElement | null)?.click();
+  (next.querySelector(`#${focus}`) as HTMLElement | null)?.focus({ preventScroll: true });
+}
+
+/** Before a yes there is no verdict to show: `v` exists only for a plant the shopper confirmed, or one whose full scientific name is on the page. */
+function buildCard(listing: Listing, state: string): HTMLElement {
+  const { read: { name, from }, texts, title, yes } = listing;
+  const guess = yes ? null : verdictFor(name, state, bundle, index);
+  const reading = guess && readName(guess, index, texts);
   const phone = isPhone(), roomy = thumbs(); // roomy: big links need big gaps, or they cover their neighbours
   const card = el("div", "", phone ? PHONE + SHORT : WIDE);
   card.id = CARD_ID;
@@ -241,10 +257,21 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
     card.append(head);
   } else card.append(brand);
   card.append(el("div", `I read this as: ${name}${FROM[from]}`, "margin:4px 0"));
-  if (v.usda_symbol) card.append(el("div", v.common_name ? `${cap(v.common_name)} (${v.name})` : v.name, "font-weight:700;margin:2px 0 6px"));
+  const picker = statePicker(state, async (s) => { await saveState(s); again(card, listing, s, STATE_ID); }); // the same picker, so a keyboard keeps its place
+  if (reading && reading.kind !== "scientific") {
+    const onYes = (o: PickOption) => again(card, { ...listing, yes: o }, state, HEADING_ID);
+    card.append(askBox(reading, { title: name, state, bundle, index }, onYes, { el, link, BTN, BTN_ALT, FIELD, SMALL, TONE }), picker);
+    if (!phone) card.append(close);
+    return card;
+  }
+  const checked = yes ?? (reading as { option: PickOption }).option;
+  const v = guess ?? verdictOnceConfirmed(name, checked, state, bundle, index);
+  const heading = el("div", plantWords(checked), "font-weight:700;margin:2px 0;outline:none");
+  heading.id = HEADING_ID;
+  heading.setAttribute("tabindex", "-1");
+  card.append(heading, el("div", yes ? confirmedWords(yes) : SCIENTIFIC_NOTE, "font-size:14px;margin:0 0 6px"));
   card.append(el("div", `${RUNG_ICON[v.rung]} ${chipWords({ ...v, state })}`, `display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;${TONE[toneOf(v)]}`));
   if (v.reason) card.append(el("div", v.reason, "margin-top:6px;overflow-wrap:anywhere"));
-  if (needsName(v)) card.append(pickBox({ title: name, state, bundle, index }, { el, link, BTN_ALT, FIELD, SMALL, TONE }));
   if (v.cultivar_note) card.append(el("div", v.cultivar_note, SMALL));
   if (v.links?.length) {
     const also = el("div", "Also read: ", SMALL);
@@ -272,15 +299,14 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
   const swaps = swapsFor(v, swapsByState[state], index.bySymbol, listed);
   if (swaps.length) toggle(card, "Fix my cart", () => fixPanel(v, swaps));
   const pageUrl = (globalThis as any).location?.href as string | undefined;
-  if (reportDraft(v)) toggle(card, "Report this listing", () => reportPanel(v, listing, pageUrl));
-  card.append(statePicker(state, async (s) => {
-    await saveState(s);
-    const wasOpen = card.querySelector(`#${SIZE_ID}`)?.getAttribute("aria-expanded") === "true";
-    takeOff(card);
-    const next = show({ name, from }, s, listing);
-    if (wasOpen) (next.querySelector(`#${SIZE_ID}`) as HTMLElement | null)?.click(); // an open sheet stays open
-    (next.querySelector(`#${STATE_ID}`) as HTMLElement | null)?.focus({ preventScroll: true }); // the same picker, so a keyboard keeps its place and the answer stays in view
-  }));
+  if (reportDraft(v)) toggle(card, "Report this listing", () => reportPanel(v, title, pageUrl));
+  if (yes) {
+    const other = el("button", PICK_AGAIN, BTN_ALT);
+    other.setAttribute("type", "button");
+    other.addEventListener("click", () => again(card, { ...listing, yes: null }, state, HEADING_ID));
+    card.append(other);
+  }
+  card.append(picker);
   if (v.usda_symbol && hasUsdaPage(v.usda_symbol)) {
     const more = el("div", "", SMALL + (roomy ? ";padding:10px 0" : ""));
     more.append(link("USDA plant page", usdaUrl(v.usda_symbol)));
@@ -313,8 +339,8 @@ function takeOff(card: HTMLElement): void {
   (hosts.get(card) ?? card).remove();
 }
 
-function show(read: PageRead, state: string, listing: string): HTMLElement {
-  const card = buildCard(read, state, listing);
+function show(listing: Listing, state: string): HTMLElement {
+  const card = buildCard(listing, state);
   putOn(card);
   makeRoom(isPhone());
   return card;
@@ -325,7 +351,7 @@ async function run() {
   const s = signals();
   const read = readPage(s, index);
   if (!read) return; // never a blank card
-  const listing = (s.h1 ?? s.ogTitle ?? read.name).trim();
-  show(read, await savedState(), listing);
+  const title = (s.h1 ?? s.ogTitle ?? read.name).trim();
+  show({ read, texts: printedNames(s), title, yes: null }, await savedState());
 }
 run();

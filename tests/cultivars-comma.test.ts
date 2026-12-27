@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { DataBundle } from "../lib/schema";
 import { buildIndex, nameCheckFor, type NameOnly } from "../lib/match";
 import { verdictFor } from "../lib/verdict";
-import { checkList } from "../lib/check";
+import { checkList } from "./matcher-list";
 import { replaceItem, splitList } from "../lib/clean";
 
 // Job 060 step 2: the two open round-9 P1 cases from codex review 050, fixed with the cultivar data.

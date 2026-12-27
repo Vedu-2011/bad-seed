@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { DataBundle } from "../lib/schema";
 import { buildIndex, nameCheckFor, type NameOnly } from "../lib/match";
 import { verdictFor } from "../lib/verdict";
-import { checkList } from "../lib/check";
+import { checkList } from "./matcher-list";
 import { quotedOf, replaceItem, splitList } from "../lib/clean";
 
 // Job 050: one block per finding in docs/reviews/codex-rereview-040.md.

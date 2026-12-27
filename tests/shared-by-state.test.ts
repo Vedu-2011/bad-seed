@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkList } from "../lib/check";
+import { checkList } from "./matcher-list";
 import { loadBundle, loadIndex } from "../lib/data";
 import { matchName } from "../lib/match";
 import { verdictFor, verdictFromMatch } from "../lib/verdict";

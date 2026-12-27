@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
-import { checkList } from "../lib/check";
+import { checkList } from "./matcher-list";
 import { compactBundle, expandBundle } from "../lib/ext-bundle";
 import { buildIndex, indexFor, matchName, nameOnlyFor, type NameOnly } from "../lib/match";
 import { readPage } from "../lib/pagename";

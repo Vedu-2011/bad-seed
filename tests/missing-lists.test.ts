@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkList } from "../lib/check";
+import { checkList } from "./matcher-list";
 import { missingFor, missingWords, missingWhy } from "../lib/copy";
 import { loadBundle } from "../lib/data";
 

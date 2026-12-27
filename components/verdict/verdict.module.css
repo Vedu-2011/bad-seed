@@ -2,6 +2,12 @@
 .card { background: var(--paper, #F1EBD2); color: var(--ink, #14180F); border-radius: 14px; padding: 18px; margin: 16px 0; box-shadow: 0 4px 18px rgb(40 50 30 / .12); }
 .input { margin: 0 0 4px; font: 400 15px/1.55 var(--text, system-ui, sans-serif); font-stretch: 100%; letter-spacing: normal; text-wrap: wrap; opacity: .8; overflow-wrap: anywhere; }
 .name { margin: 0 0 10px; font-size: 22px; line-height: 1.2; overflow-wrap: anywhere; }
+/* "Is this the plant?" and the plant's name are one heading. */
+.ask { margin: 10px 0 0; font: 400 17px/1.5 var(--text, system-ui, sans-serif); font-stretch: 100%; letter-spacing: normal; }
+.ask .name { display: block; margin: 0; font: 700 22px/1.2 var(--display, system-ui, sans-serif); font-stretch: 90%; }
+/* The page comes back to the heading of the card whose button was pressed. */
+.card h2 { scroll-margin-top: 96px; }
+.card h2:focus { outline: none; }
 .name em { font-weight: 400; font-size: 17px; display: block; }
 .chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 10px; font: 700 17px/1.25 var(--display, system-ui, sans-serif); font-stretch: 90%; }
 .bad { background: var(--flag, #FF5A36); color: var(--ink, #14180F); }
