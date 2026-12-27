@@ -1,5 +1,6 @@
 /** What the chat remembers in this browser tab, and the message it sends. sessionStorage only: closing the tab wipes it. */
 import { STATE_NAMES, stateName } from "@/lib/states";
+import { asksUndo } from "@/lib/undo-words";
 import { LIMITS, type Block, type HelpReply, type HelpRequest, type ListItem, type Pick, type Turn, type Undo } from "@/lib/helper/types";
 
 export interface Item { id: number; role: "you" | "me"; text: string; blocks?: Block[]; memo?: string; notice?: string }
@@ -35,7 +36,9 @@ export function arrive(m: Memory, page: string): Memory {
   if (m.at === page) return m; // the same page again (a reload): what was changed here since then stays
   const given = m.items.some((i) => i.blocks?.some((b) => b.kind === "list" && b.href === page));
   const state = (new URLSearchParams(page.slice(8)).get("state") ?? "").toUpperCase();
-  const own = m.link ? m.own : m.list.length ? { list: m.list, listState: m.listState } : m.own ?? m.undo;
+  // A page's list they changed is theirs too, when they had none before it.
+  const changed = m.link && !m.own && m.undo && !m.undo.mine && m.list.length ? { list: m.list, listState: m.listState } : undefined;
+  const own = m.link ? m.own ?? changed : m.list.length ? { list: m.list, listState: m.listState } : m.own ?? m.undo;
   if (given) {
     if (!m.link) return { ...m, at: page };
     const lines = (new URLSearchParams(page.slice(8)).get("list") ?? "").split("\n").map((l) => l.trim().toLowerCase());
@@ -58,7 +61,6 @@ const note = (items: Item[], text: string): Item[] => (items.length ? [...items,
 
 const bytes = (v: unknown): number => new TextEncoder().encode(JSON.stringify(v)).length;
 
-const GO_BACK = /\b(?:undo|un-?do|revert|reverse|roll ?back|restore|go back|bring back|(?:put|bring|get|give|have|want)\b.* back|(?:old|older|earlier|first|own|original|previous) (?:list|one))\b/i;
 /** The last turns that fit in one message to the server. The oldest go first; the question itself always stays. */
 export function requestFor(m: Memory, message: string, page: string): HelpRequest {
   const past: Turn[] = m.items.map((i) => ({ role: i.role, text: [i.text, i.memo].filter(Boolean).join("\n").slice(0, LIMITS.listText) }));
@@ -73,7 +75,7 @@ export function requestFor(m: Memory, message: string, page: string): HelpReques
     req.page = `${req.page.split("?")[0]}?${new URLSearchParams({ state: (q.get("state") ?? "").slice(0, 2), list: q.get("list") ?? "" })}`.slice(0, LIMITS.listText);
   }
   // To go back to a list, the one in use now isn't needed.
-  if (req.undo && GO_BACK.test(message) && bytes(req) > room) { req.list = []; delete req.listState; req.page = req.page.split("?")[0]; }
+  if (req.undo && asksUndo(message) && bytes(req) > room) { req.list = []; delete req.listState; req.page = req.page.split("?")[0]; }
   else if (!req.undo?.mine && bytes(req) > room) delete req.undo;
   while (req.turns.length > 1 && bytes(req) > room) req.turns.shift();
   if (bytes(req) > room) req.page = req.page.split("?")[0];
@@ -82,10 +84,12 @@ export function requestFor(m: Memory, message: string, page: string): HelpReques
 }
 
 const names = (list: ListItem[]): string => JSON.stringify(list.map((i) => [i.name, !!i.out]));
-type Sides = { link?: boolean; own?: Undo; undo?: Undo; undoLink?: boolean };
+type Sides = { list?: ListItem[]; listState?: string; link?: boolean; own?: Undo; undo?: Undo; undoLink?: boolean };
 /** Which list "undo" goes back to after this answer, and whose list each one is. */
 function lists(m: Memory, r: HelpReply): Sides {
   const now = names(r.list);
+  // I left the list in use out to make room and nothing was undone: it's still there.
+  if (!r.list.length && m.list.length && (!r.undo || (m.undo && names(r.undo.list) === names(m.undo.list)))) return { list: m.list, listState: m.listState, link: m.link, own: m.own, undo: m.undo, undoLink: m.undoLink };
   // Back on the list they made themselves.
   if (m.link && m.own && now === names(m.own.list)) return { link: false };
   const own = m.own && { list: m.own.list, listState: m.own.listState, mine: true };

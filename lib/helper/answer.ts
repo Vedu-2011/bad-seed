@@ -9,7 +9,7 @@ import type { Verdict } from "@/lib/schema";
 import { chipOf, isFlagged, nameCheck, verdictOf, verdictsOf } from "./facts";
 import { siteInfo } from "./info";
 import { chatMessage, SYSTEM } from "./prompt";
-import { isForeign, onlyAState, plantsIn, statesIn } from "./read";
+import { isForeign, onlyAState, plantsIn, statesIn, whereTo } from "./read";
 import { shorten } from "./shorten";
 import { titleOnly } from "./title";
 import { planOf } from "./plan";
@@ -197,15 +197,17 @@ function lines(ctx: Ctx): string {
 const STATES = 3;
 /** They named two or three states: every one gets its answer. More than that, and I say which ones I left off. */
 function everyState(ctx: Ctx, message: string): void {
-  const named = statesIn(message, nameCheck()), names = [...new Set(ctx.verdicts.map((v) => v.input_text))];
+  const named = whereTo(message, statesIn(message, nameCheck())), names = [...new Set(ctx.verdicts.map((v) => v.input_text))];
   if (named.length < 2 || !names.length || ctx.listChanged || ctx.drafted || ctx.blocks.some((b) => ["draft", "list", "natives"].includes(b.kind))) return;
-  const wasAI = ctx.ai;
+  const wasAI = ctx.ai, home = ctx.home || ctx.state;
   ctx.ai = false;
   for (const state of named.slice(0, STATES)) if (!ctx.verdicts.some((v) => v.state === state)) runTool(ctx, "check_plants", { names, state });
   ctx.ai = wasAI;
+  // Looking at another state for one question doesn't move them there.
+  ctx.state = home;
   if (named.length > STATES) { const line = `I check ${STATES} states at a time, so ask me again for ${named.slice(STATES).map(stateName).join(", ").replace(/, ([^,]+)$/, " and $1")}.`; ctx.says.push(line); ctx.owe.push(line); }
 }
-const SICK = /\b(?:ate|eat|eats|eaten|eating|chew\w*|swallow\w*|lick\w*|nibbl\w*|munch\w*|taste[ds]?|tasting|edible|poison\w*|toxic\w*|sick|vomit\w*|threw up|throwing up|rash(?:es)?|itch\w*|blister\w*|allerg\w*)\b|\b(?:safe|ok|okay|fine|dangerous|bad|harmful|harmless) (?:for|around|with|near|to have around) (?:[\w']+ ){0,3}?(?:dogs?|cats?|pets?|pupp(?:y|ies)|kittens?|kids?|child(?:ren)?|baby|babies|toddlers?|sons?|daughters?|horses?|goats?|chickens?|livestock|cows?|sheep|rabbit|bunny|people|humans)\b/i;
+const SICK = /\b(?:dogs?|cats?|pets?|pupp(?:y|ies)|kittens?|kids?|child(?:ren)?|baby|babies|toddlers?|sons?|daughters?|horses?|goats?|chickens?|he|she|they)\b[^.!?]{0,30}\b(?:got|gets|getting|get) (?:in)?to\b|\bin (?:his|her|their|its) mouth\b|\b(?:ate|eat|eats|eaten|eating|chew\w*|swallow\w*|lick\w*|nibbl\w*|munch\w*|taste[ds]?|tasting|edible|poison\w*|toxic\w*|sick|vomit\w*|threw up|throwing up|rash(?:es)?|itch\w*|blister\w*|allerg\w*)\b|\b(?:safe|ok|okay|fine|dangerous|bad|harmful|harmless) (?:for|around|with|near|to have around) (?:[\w']+ ){0,3}?(?:dogs?|cats?|pets?|pupp(?:y|ies)|kittens?|kids?|child(?:ren)?|baby|babies|toddlers?|sons?|daughters?|horses?|goats?|chickens?|livestock|cows?|sheep|rabbit|bunny|people|humans)\b/i;
 /** Deer eating the hostas is a garden question. */
 const WILD = /\b(?:deer|bugs?|insects?|birds?|bees?|butterfl(?:y|ies)|caterpillars?|squirrels?|rabbits|voles?|slugs?|snails?|beetles?|worms?)\b/i;
 const OURS = /\b(?:i|we|me|my|kid|kids|child(?:ren)?|baby|toddler|son|daughter|dog|cat|pet|puppy|kitten|horse|goats?|chickens?|people|someone|he|she)\b/i;

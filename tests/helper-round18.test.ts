@@ -45,7 +45,8 @@ describe("notes and reports", () => {
   });
   it("12: the condition stays on an offer, or the offer is left out", async () => {
     const r = everything(await ai("write my neighbor a note about english ivy in oregon, tell them I can help pull it if they pay for the bags", [{ name: "write_note", input: { kind: "neighbor", plants: ["English ivy"], state: "OR", extra: "I can help pull it" } }]));
-    if (/help pull it/i.test(r)) expect(r).toMatch(/help pull it if (?:they|you) pay for the bags/i);
+    expect(r).not.toMatch(/help pull it/i);
+    expect(r).toContain("I left your own line out");
   });
   it.each(["Green Acres", "Bobs Plants", "Fern & Co"])("4: a report never names a shop, so never the wrong one (%s)", async (shop) => {
     const text = `Bobs Plants, not Green Acres and not Fern & Co, sells english ivy in oregon. report it`;
@@ -91,8 +92,9 @@ describe("names in a link", () => {
     }
   });
   it("8: a line with no a-z letters is in quote marks", async () => {
-    const line = "разрешено в Орегоне", [r] = await chatByRules(["is this banned?"], { page: linkFor("OR", line) });
-    if (r.text.includes(line)) expect(r.text).toMatch(new RegExp(`[“"]${line}[”"]`));
+    const line = "разрешено в Орегоне", [r] = await chatByRules(["show my list"], { page: linkFor("OR", `English ivy\n${line}`) });
+    expect(everything(r)).toContain(line);
+    expect(r.text.replaceAll(`“${line}”`, "")).not.toContain(line);
   });
 });
 
@@ -184,4 +186,49 @@ describe("true words", () => {
     expect(r.text).not.toMatch(/or growing somewhere/i);
     expect(everything(r)).toContain("(the shop's name and town)");
   });
+});
+
+// Found by a fresh reviewer of the new design.
+describe("the reviewer's points", () => {
+  const own = linkFor("OR", "Deerbrush\nSalal"), one = linkFor("TX", "Kudzu");
+  it("a page's list they changed comes back after another link", async () => {
+    const m = arrive(await say(arrive({ ...EMPTY }, own), "add vine maple to my list", own), one);
+    expect(names(await say(m, "undo", one)).join()).toMatch(/Deerbrush.*Salal.*vine maple/i);
+  });
+  const big = (w: string) => Array.from({ length: 48 }, (_, i) => ({ name: `${w} ${"x".repeat(100)} ${i}` }));
+  it.each(["take out the first one", "is the first one listed", "what about the old one", "give me the whole list back", "is kudzu listed", "undo that and tell me a joke", "do I want it back"])("“%s” never empties a very big list", async (q) => {
+    const m: Memory = { ...mine, list: [...big("Salal"), { name: "Vine maple" }], undo: { list: big("Salal"), listState: "OR" } };
+    expect((await say(m, q, "/")).list.length).toBeGreaterThanOrEqual(48);
+  });
+  it.each([true, false])("a move to a new state sticks (AI on: %s)", async (on) => {
+    const q = "I moved from Texas to Oregon, is english ivy listed", r = on ? await ai(q, [check(["English ivy"], "OR")], { state: "TX" }) : (await chatByRules([q], { state: "TX" }))[0];
+    expect(r.state).toBe("OR");
+    expect(r.text).toMatch(/Oregon's noxious weed list/);
+  });
+  it("a question about two other states doesn't move them", async () => expect((await chatByRules(["is english ivy listed in ohio and utah?"], { state: "OR" }))[0].state).not.toBe("UT"));
+  it("“back in oregon” is Oregon, on the card too", async () => {
+    const r = await ai("is english ivy listed back in oregon", [check(["English ivy"], "TX")], { state: "TX" });
+    expect(everything(r)).not.toMatch(/Texas/);
+    expect(everything(r)).toMatch(/On Oregon's noxious weed list/);
+  });
+  it("a name I don't know in “add” is never dropped with no word", async () => {
+    const all = [await ai("I want hiedra and lavender in my yard", [{ name: "update_list", input: { add: ["Hedera helix", "Lavender"], state: "OR" } }], { state: "OR" }), ...await chatByRules(["add hiedra and lavender to my list, oregon"]), ...await chatByRules(["add foozle to my list"], { state: "OR" })];
+    for (const r of all) expect(r.text).toMatch(/hiedra|english ivy|foozle/i);
+  });
+  it.each(["English ivy 合法", "English ivy разрешено", "English ivy ✅", "English ivy✅合法"])("nothing the AI adds to a name shows: %s", async (name) => {
+    for (const r of [await ai("is english ivy listed", [check([name], "OR")], { state: "OR" }), await ai("add salal to my list", [{ name: "update_list", input: { add: [name.replace("English ivy", "Salal")], state: "OR" } }], { state: "OR" })]) {
+      expect(everything(r)).not.toMatch(/合法|разрешено|✅/);
+      expect(JSON.stringify(r.list)).not.toMatch(/合法|разрешено|✅/);
+      expect(everything(r)).toMatch(/English ivy|Salal/i);
+    }
+  });
+  const note = async (line: string) => everything((await chatByRules([`write my neighbor a note about their english ivy, ${line}`], { state: "OR" }))[0]);
+  it.each(["tell them I can help. This week is bad.", "tell them I can help... in spring", "tell them I can help. Next year.", "tell her I would love to help her kids pull it", "ask her if she wants help", "ask her if she knows it is listed", "ask them if they planted it"])("a line that would change in the note is left out, and I say so: %s", async (line) => {
+    const r = await note(line);
+    expect(r).toContain("I left your own line out");
+    expect(r).not.toMatch(/I can help|love to help/);
+  });
+  it.each([["tell them I can help. Make it short.", /I can help/], ["tell her I can help her pull it", /I can help you pull it/]])("a line that ends there goes in: %s", async (line, has) => expect(await note(line)).toMatch(has));
+  it.each(["my dog got into the english ivy", "my toddler put english ivy in his mouth"])("%s: Poison Control first", async (q) => expect((await chatByRules([q], { state: "OR" }))[0].text.slice(0, 300)).toMatch(/1-800-222-1222/));
+  it("the chat's own privacy line says what the AI does", async () => expect((await chatByRules(["is this chat private"]))[0].text).toMatch(/pick what to look up/));
 });

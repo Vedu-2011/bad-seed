@@ -13,30 +13,9 @@ import { isForeign, looseStates, onlyAState, statesIn, whereTo } from "./read";
 import { lastPlants, looseplants, nativeKind, onList, readerIn } from "./rules";
 import { nextStep, NO_STATE, NOT_FOUND_LINE, plantOf, quoted, runTool, safeName, said as sayable, sentenceFor, WANTS_SWAP, type Ctx } from "./tools";
 import type { Page } from "./answer";
+import { coreOf, isUndo, THAT } from "@/lib/undo-words";
 import type { ListItem, Turn, Undo } from "./types";
 
-const START = /^(?:(?:actually|ok(?:ay)?|wait|no|nah|hey|hi|oh|oops|whoops|sorry|never ?mind|nvm|hmm+|um+|uh|please|pls|can you|could you|can we|let'?s|i changed my mind|changed my mind|on second thought|you know what|and|but|now|just|so|yeah|yes|well|my bad|my mistake|that was a mistake)\b[\s,.!-]*)+/;
-const END = /[\s,]+(?:please|pls|thanks|thank you|after all|then|now|for now|if you can|ok(?:ay)?|actually|i changed my mind|(?:on|onto|to|in|into) (?:my|the) list)$/;
-/** The ask itself, without "actually", "please" and full stops around it. */
-function coreOf(m: string): string {
-  let t = m.replace(/[\s.!]+$/, "").replace(START, "");
-  while (END.test(t)) t = t.replace(END, "");
-  return t.trim();
-}
-
-const THAT = "(?:that|it|this|those|them|everything|all of (?:it|that)|what you (?:just )?did|(?:(?:all|both) )?(?:of )?(?:the |my |your |those )?(?:last |whole |previous )?(?:change|changes|swap|swaps|edit|edits|step|one|thing))";
-const UNDO = [
-  new RegExp(`^(?:undo|un-?do|revert|reverse|roll ?back|cancel|unswap|un-swap)(?: ${THAT})?$`),
-  /^(?:go|(?:change|put|switch|swap|set|bring|take|turn|roll|get) (?:it|that|them|those|everything|(?:my|the) list|things)) back(?: (?:to )?(?:how|the way|what|like|where) .{2,40}| to .{0,20}\b(?:before|had|was|were|first|original|old|normal)\b.{0,20})?$/,
-  // "Give me my list" only asks to see it. It has to say "back" or "the old one".
-  /^(?:i |we )?(?:want|give me|need|get me|get|use) (?:my |the )?(?:(?:old|original|previous) (?:list|one|version)|(?:first|last) (?:list|version))(?: back)?$/,
-  /^(?:i |we )?(?:want|give me|need|get me|get) (?:back (?:my|the) list|(?:my|the) list back)$/,
-  /^(?:bring back|restore|put back|go back to) (?:my |the )?(?:(?:old|original|first|previous|last) )?(?:list|one|version)$/,
-  /^(?:swap|switch|change|put|go) (?:it |them |that )?back$/,
-  /^(?:i |we )(?:want|need|liked?) (?:it|that|them|those|everything|(?:the|my) list) (?:back|the way it was|how it was|like it was|like before)(?: (?:to|how|the way|like) .{2,30})?$/,
-  /^(?:restore|bring back|put back) (?:it|that|them|everything|(?:my|the) list)$/,
-  /^(?:that(?:'s| is| was)|it was) not what i (?:wanted|meant|asked for)$/,
-];
 const BACK = [
   /^(?:put|add|bring|give me|get|return|stick|pop|want|i want|i'd like|we want|i need|i miss) (.+?) back(?: (?:on|onto|in|into|to)(?: (?:my|the) list)?)?$/,
   /^(?:put|add|bring|get) back (.+)$/,
@@ -303,7 +282,7 @@ export function everyday(ctx: Ctx, message: string, turns: Turn[], page: Page, w
   // "The ivy you swapped out" is the ivy.
   const core = coreOf(m).replace(/ (?:that |which )?you(?:'ve)? (?:just )?(?:swapped|switched|replaced|removed|dropped|deleted|took)(?: (?:out|off|away))?$/, ""), hasList = ctx.list.length > 0;
   const redo = /^redo(?: (?:it|that|the (?:swap|swaps|change|changes)))?$/.test(core) && /^I undid the last change/.test(turns.at(-1)?.text ?? "");
-  if (redo || UNDO.some((re) => re.test(core))) { undo(ctx, was); return true; }
+  if (redo || isUndo(core)) { undo(ctx, was); return true; }
   if (hasList && /^(?:keep|leave) (?:it|that|this|(?:the|my) list)(?: (?:as is|as it is|alone|like that|like this|that way|the way it is))?$/.test(core)) {
     ctx.says.push("I left your list as it is.");
     return true;

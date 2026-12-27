@@ -71,7 +71,7 @@ export function siteInfo(topic: Topic, state: string): Info {
     }
     case "privacy":
       return {
-        say: ["What you type here goes to my server, and to Anthropic when the AI is on, to help write the reply.", "I don't save the chat on my server.", "To limit the cost, I count AI questions with a scrambled form of your IP address.", "It stays in this browser tab until you close it or press Clear.", "Please leave out names and addresses."],
+        say: ["What you type here goes to my server, and to Anthropic when the AI is on, to pick what to look up.", "I don't save the chat on my server.", "To limit the cost, I count AI questions with a scrambled form of your IP address.", "It stays in this browser tab until you close it or press Clear.", "Please leave out names and addresses."],
         links: [{ label: "The privacy page", href: "/privacy" }],
       };
     case "paste_privacy":
