@@ -110,14 +110,48 @@ export const ABOUT_ALL = /\bis (?:my|the|this) (?:whole )?list (?:ok|okay|good|f
 const ALL_OF_IT = "(?:it all|that all|everything|all (?:of )?(?:it|them|this|that|these|those)|them all|these all|(?:every|each|all) (?:(?:of )?(?:the|my|these|those) )?(?:last )?(?:plants?|lines?|names?|items?|ones?)|all|(?:the )?whole (?:thing|lot)|(?:(?:my|the|this|that|whole|entire|old|plant|garden|current|existing) )+list|list)";
 const EMPTIES = new RegExp(`\\b(?:(?:clear|empty|wipe|reset|erase|scrap|delete|remove|get rid of|throw|drop|toss|lose|ditch|nuke|trash|forget|dump|scratch|cancel|restart|clean out|clear out)(?: (?:out|off|away|up))? ${ALL_OF_IT}|take (?:(?:off|out) )?(?:it all|everything|all(?: of (?:it|them))?|them all|all (?:the|my) plants|every plant)|(?:clear|empty|wipe) (?:it|this|that)|start (?:(?:me|it|this|things|the list|my list|this list) )?(?:all )?(?:over|fresh|again|from scratch|from zero|anew)|(?:new|blank|fresh|empty) list)\\b([^.;:!?,\\n]*)`, "gi");
 const EMPTY_TAIL = new Set("off out away up down from of on in my our the this that list lists garden yard please pls plz now it here there so we i you can could want wanna to start starting begin over again fresh afresh new clean blank empty scratch with a an one then thanks thank ok okay completely totally entirely today for me let's lets plants all just be gone".split(" "));
+/** What they keep, right behind "everything": "but the salal", "that isn't salal", "and keep the maple". */
+const SPARES = /\b(?:but|except|excluding|besides|minus|other than|apart from|aside from|(?:that|which|who)(?:'s| is| are|'re)? (?:not|n't)|(?:that|which) (?:isn|aren|ain)'?t|keep|save|spare|leave)\b(?! (?:first|now)\b)/i;
+/** Each sentence with its own end mark. */
+export const sentencesOf = (text: string): string[] => text.match(/[^.;!?\n]+[.;!?\n]*/g) ?? [];
+const KINDLY = /\b(?:can|could|will|would) (?:you|u|ya)\b|\b(?:how about|let'?s|you should|i(?:'d| would) like|i want|i need)\b|\b(?:can|could|may) (?:i|we)\b(?=[^,]{0,20}$)/i;
+const WONDERS = /\b(?:why|how|what|whats|what's|when|whether|if|does|did|do|should|shall|will|would|is|are|was|were|has|have|after|before|once|can|could|may)\b/i;
+const THEY_SAY = /\b(?:\w+(?<!\bi)(?<!\bwe)(?<!\byou)) (?:just |also |always |really |now |keeps? )?(?:says?|said|saying|wants?|wanted|told|tells|telling|asks|asked|asking|makes?|made|making|needs|needed|requires?|required|orders?|ordered|expects?|demands?|demanded|insists?)\b/i;
+const YARD = /\b(?:yards?|gardens?|beds?|lawn|property|fence|ground|soil)\b/i;
+/** Whether the words at `at` are the person's own order to me, for their list. A question, a remark, somebody else's demand and work out in the yard are not. */
+export function ordered(sentence: string, at: number): boolean {
+  if (YARD.test(sentence.replace(/\b(?:garden|yard) (?:list|plan)\b/gi, "list")) && !/\blist\b/i.test(sentence)) return false;
+  const before = sentence.slice(0, at), own = before.split(/[,:]/).at(-1)!;
+  if (THEY_SAY.test(before.replace(/\b(?:i|we|you) \w+/gi, " "))) return false;
+  const start = /^(?:start|new|blank|fresh|empty)\b/i.test(sentence.slice(at));
+  // "Can you clear it?" asks me to. "Can I clear it?" and "clear it?" only wonder.
+  const kind = KINDLY.exec(own), asks = !!kind && (start || !/ (?:i|we)$/i.test(kind[0]));
+  const left = asks ? own.replace(KINDLY, " ") : own;
+  return !WONDERS.test(left) && (asks || !/\?/.test(sentence));
+}
 /** "Get rid of the last line", "delete all my trees": about the list, not the yard. */
-export const LAST_LINE = new RegExp(`^\\W*(?:please |can you |ok |now )*${OUT_VERB} (?:the |my )?last (?:line|one|plant|thing|name|item)\\b(?: (?:on|from|off|in) (?:my|the|this) list)?(?: please)?\\W*$`);
+export const LAST_LINE = new RegExp(`^\\W*(?:please |can you |ok |now )*${OUT_VERB} (?:the |my )?last (?:line|one|plant|thing|name|item)\\b(?: (?:on|from|off|in|of) (?:my|the|this) list)?(?: please)?\\W*$`);
 export const ALL_MY_KIND = new RegExp(`^\\W*(?:please |can you |ok |now )*${OUT_VERB} (?:all|every one of) (?:of )?(?:my|the) (?:trees?|shrubs?|bushes|vines?|flowers?|grass(?:es)?)\\b(?: (?:on|from|off|in) (?:my|the|this) list)?(?: please)?\\W*$`);
 /** They want the whole list gone. "Delete everything invasive" and "remove all the maples" are only some of it, so whatever follows "everything" may only be list words. */
 export function wipesAll(text: string): boolean {
-  const t = text.replace(/[\u2018\u2019]/g, "'").replace(/\b(?:don'?t|do not|never|without|rather than|instead of|not)\b[^.;:!?,\n]*/gi, " \u00a7 ");
-  return [...t.matchAll(EMPTIES)].some((h) => (h[1].split(/\b(?:and|then|but|because|cause|cuz|since)\b/i)[0].toLowerCase().match(/[a-z']+|[^\sa-z']+/g) ?? []).every((w) => EMPTY_TAIL.has(w)));
+  const t = text.replace(/[\u2018\u2019]/g, "'").replace(/\bwhy (?:don'?t|not) (?:we|you|i)\b/gi, "let's").replace(/\b(?:don'?t|do not|never|without|rather than|instead of|not)\b[^.;:!?,\n]*/gi, " \u00a7 ");
+  return sentencesOf(t).some((s) => [...s.matchAll(EMPTIES)].some((h) => {
+    const [tail] = h[1].split(/\b(?:and|then|because|cause|cuz|since)\b/i), verb = h[0].toLowerCase(), behind = s.slice(h.index + h[0].length);
+    if (!ordered(s, h.index) || SPARES.test(s.slice(h.index))) return false;
+    // "Forget all that" can be anything we said. "Forget the list, what is kudzu?" only changes the subject.
+    if (/^(?:forget|cancel|scratch)\b/.test(verb) && (!/\blist\b|\beverything\b/.test(verb) || /^\W*(?:just )?(?:what|which|is|are|can|how|why|do|does|tell|who|where)\b/i.test(behind))) return false;
+    // "I'll lose everything" is a worry.
+    if (/^(?:lose|drop)\b/.test(verb) && /\b(?:i|we|i'll|we'll|i'd|it|it'll|you)\b[^,]*$/i.test(s.slice(0, h.index).replace(/\b(?:can|could|will|would) (?:you|i|we)\b|\bi (?:want|need) (?:you )?to\b|\bi'd like (?:you )?to\b/gi, " "))) return false;
+    // "Start over with salal and camellia" is an empty list and then those two.
+    if (/^\s*(?:with|using|from) /i.test(tail) && plants(h[1]).length) return true;
+    return (tail.toLowerCase().match(/[a-z']+|[^\sa-z']+/g) ?? []).every((w) => EMPTY_TAIL.has(w));
+  }));
 }
+/** Talks about emptying the list and doesn't ask for it: "how do I clear my list?", "my landlord says to remove everything", "forget all that". */
+export const talksOfWiping = (text: string): boolean => !wipesAll(text) && sentencesOf(text.replace(/[\u2018\u2019]/g, "'")).some((s) =>
+  [...s.matchAll(EMPTIES)].some((h) => !ordered(s, h.index) || /\b(?:don'?t|do not|never|not)\b[^,]*$/i.test(s.slice(0, h.index)) || /^(?:forget|cancel|scratch|lose|drop)\b/i.test(h[0])));
+/** "Why did you remove the last one", "don't drop it", "should I delete those": nothing comes out. */
+export const WHY_OUT = new RegExp(`\\b(?:why|how|when|if|whether|do|does|did|should|shall|don'?t|do not|never|not|without)\\b[^.;!?]*\\b(?:${OUT_VERB}|take|clear|empty)\\b`, "i");
 /** The plants after "my list is", when plants are all that follows. A question about them can come behind. */
 function listTheyGave(text: string): string | null {
   const hit = MY_LIST_IS.exec(text);

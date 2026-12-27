@@ -28,13 +28,13 @@ const WANT = /^i(?:'d| would)? (?:do )?(?:want|like|need)(?: to keep)? (.+)$/;
 const bareName = (s: string) => s.replace(/^(?:(?:the|my|our|that|those|these|some|a|an|both|old|all of|all) )+/, "").replace(/ (?:plants?|ones?|too|also|as well|instead)$/, "").trim();
 const stateFor = (ctx: Ctx) => ctx.state || "CA";
 /** How a list line fits the words someone used: 2 is the same plant, 1 has the words in it. */
-function fit(name: string, said: string, state: string): number {
+export function fit(name: string, said: string, state: string): number {
   const forms = [said, ...singulars(said)].map(normalizeKey).filter(Boolean), key = normalizeKey(name);
   const v = verdictOf(said, state), sym = v.usda_symbol;
   if (forms.includes(key) || (sym && verdictOf(name, state).usda_symbol === sym) || (v.suggestion && normalizeKey(v.suggestion) === key)) return 2;
   return forms.some((f) => ` ${key} `.includes(` ${f} `)) ? 1 : 0;
 }
-function best<T>(all: T[], score: (x: T) => number): T[] {
+export function best<T>(all: T[], score: (x: T) => number): T[] {
   const top = Math.max(0, ...all.map(score));
   return top ? all.filter((x) => score(x) === top) : [];
 }
