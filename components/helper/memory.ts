@@ -80,14 +80,16 @@ const bytes = (v: unknown): number => new TextEncoder().encode(JSON.stringify(v)
  * The address the question carries. A list's blank and repeated lines are dropped, so padding in a link can't push a plant past the end.
  * When it still doesn't fit, whole lines come off and `cut=1` tells the helper to say so.
  */
-export function addressOf(page: string, most: number = LIMITS.listText): string {
+export function addressOf(page: string, tidy = false, most: number = LIMITS.listText): string {
   const [path, query = ""] = page.split(/\?(.*)/s);
-  if (page.length <= most || !query) return page.slice(0, most);
-  const q = new URLSearchParams(query), seen = new Set<string>();
+  const q = new URLSearchParams(query);
+  // Only I say what was cut. A link that claims it is sent without the claim.
+  if (!query || (page.length <= most && !tidy && !q.has("cut"))) return page.slice(0, most);
+  const seen = new Set<string>();
   const lines = (q.get("list") ?? "").split(/[\r\n]+/).map((l) => l.replace(/[\s\p{Cf}]+/gu, " ").trim()).filter((l) => l && !seen.has(l.toLowerCase()) && !!seen.add(l.toLowerCase()));
   const start = `${path}?${new URLSearchParams({ state: (q.get("state") ?? "").slice(0, 2) })}`;
   if (!lines.length) return start.slice(0, most);
-  const all = lines.map((l) => encodeURIComponent(l)), keep: string[] = [];
+  const all = lines.map((l) => encodeURIComponent(l).replace(/%20/g, "+")), keep: string[] = [];
   const room = most - start.length - "&cut=1&list=".length;
   let used = 0;
   for (const l of all) { if (used + l.length + 3 > room) break; keep.push(l); used += l.length + 3; }
@@ -101,10 +103,7 @@ export function requestFor(m: Memory, message: string, page: string): HelpReques
   };
   const room = LIMITS.bodyBytes - 200;
   // Anyone can write a page's address, so what it adds goes first. The words of the chat matter more than being able to undo, but not more than a list they made themselves.
-  if (bytes(req) > room && req.page.includes("?")) {
-    const q = new URLSearchParams(req.page.split("?")[1]);
-    req.page = `${req.page.split("?")[0]}?${new URLSearchParams({ state: (q.get("state") ?? "").slice(0, 2), ...(q.get("cut") === "1" ? { cut: "1" } : {}), list: q.get("list") ?? "" })}`.slice(0, LIMITS.listText);
-  }
+  if (bytes(req) > room && page.includes("?")) req.page = addressOf(page, true);
   // To go back to a list, the one in use now isn't needed.
   if (req.undo && asksUndo(message) && bytes(req) > room) { req.list = []; delete req.listState; req.page = req.page.split("?")[0]; }
   else if (!req.undo?.mine && bytes(req) > room) delete req.undo;
