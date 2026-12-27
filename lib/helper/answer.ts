@@ -16,7 +16,7 @@ import { othersPlants, planOf } from "./plan";
 import { answerByRules, listBefore } from "./rules";
 import { everyday, visits } from "./everyday";
 import { DEMO_PLANTS } from "@/lib/demo-shop";
-import { notAnswered, setAside, newCtx, NO_STATE, overLines, plantBySymbol, plantOf, inOrder, runTool, safeName, TOOLS, TRAIT_LINE, WANTS_SWAP, sentenceFor, type Ctx } from "./tools";
+import { notAnswered, setAside, surelyListed, kindsLine, newCtx, NO_STATE, overLines, plantBySymbol, plantOf, inOrder, runTool, safeName, TOOLS, TRAIT_LINE, WANTS_SWAP, sentenceFor, type Ctx } from "./tools";
 import { LIMITS, type HelpReply, type HelpRequest, type ListItem, type Turn, type Undo } from "./types";
 
 export interface Deps {
@@ -183,7 +183,7 @@ function owed(ctx: Ctx, text: string): Verdict[] {
   return pairs.filter((v) => !((it || counted) && checked(v)) && !firm.some((l) => [v.common_name, v.name, v.input_text].some((n) => n && alone(l, v).includes(n.toLowerCase())) && (places.length < 2 || l.includes(stateName(v.state)) || (counted && checked(v))))).slice(0, 3);
 }
 /** They named a listed plant and no step looked it up. Whatever else they asked, they hear that it's listed. */
-const alsoAsked = (ctx: Ctx): string[] => notAnswered(ctx).filter(isFlagged).slice(0, 2).map(sentenceFor).filter((l) => !ctx.says.includes(l));
+const alsoAsked = (ctx: Ctx): string[] => notAnswered(ctx).filter(surelyListed).slice(0, 2).map((v) => (isFlagged(v) ? sentenceFor(v) : `${sentenceFor(v)} ${kindsLine(v)}`.trim())).filter((l) => !ctx.says.includes(l));
 /** What the AI's steps found, in my own lines. Nothing the AI wrote is ever shown. */
 function lines(ctx: Ctx): string {
   // "That one's outside my garden" doesn't belong next to an answer.
@@ -195,8 +195,10 @@ function lines(ctx: Ctx): string {
   if (ctx.says.includes(TRAIT_LINE) && ctx.did.length === 0) return firstWords([...notAnswered(ctx).filter(isFlagged).slice(0, 3).map(sentenceFor), ...ctx.says], ctx.owe);
   // They named a plant and the answer is about another one. Theirs gets its own line.
   const busy = ctx.did.length > 0 || ctx.blocks.some((b) => ["draft", "list", "swaps", "natives"].includes(b.kind));
-  const skipped = [...(ctx.verdicts.some((v) => v.rung === "NL") || (facts && !busy) ? notAnswered(ctx).slice(0, 2) : []), ...owed(ctx, ctx.says.join(" "))];
-  return firstWords([...new Set(skipped.map(sentenceFor)), ...ctx.says], ctx.owe);
+  const skipped = [...(ctx.verdicts.some((v) => v.rung === "NL") || (facts && !busy) ? notAnswered(ctx).filter((v) => !ctx.topics.includes("poison") || surelyListed(v)).slice(0, 2) : []), ...owed(ctx, ctx.says.join(" "))];
+  // Someone may be sick: who to call comes before any plant.
+  const first = ctx.first ?? [];
+  return firstWords([...new Set([...first, ...skipped.map(sentenceFor), ...ctx.says])], ctx.owe);
 }
 /** How many states one answer covers. */
 const STATES = 3;
@@ -222,7 +224,8 @@ const SICK_TOO = [
   /\b(?:my|his|her|their|our|the|\w+'s) (?:\w+ )?(?:arms?|skin|hands?|face|eyes?|mouth|throat|legs?|tongue|lips?|fingers?|stomach|belly|tummy|gums|neck|foot|feet)\b[^.!?]{0,30}\b(?:burn\w*|red|swell\w*|sting\w*|stung|itch\w*|tingl\w*|numb|peel\w*|bleeding)\b/i,
   /\b(?:burn\w*|sting\w*|stung|irritat\w*|itch\w*)\b[^.!?]{0,15}\b(?:my|his|her|their|our|your) (?:\w+ )?(?:arms?|skin|hands?|face|eyes?|mouth|throat|legs?|tongue|lips?|fingers?)\b/i,
   /\b(?:eyes?|mouth|throat|tongue|stomach|belly|tummy|skin) (?:\w+ )?(?:hurts?|aches?|is sore)\b/i,
-  new RegExp(`\\b${BEINGS}\\b[^.!?]{0,25}\\b(?:had|took|put)\\b[^.!?]{0,25}\\b(?:berr(?:y|ies)|bites?|mouthful|taste|sap|seeds?|pods?|beans?|petals?|leaf|leaves|tea)\\b`, "i"),
+  new RegExp(`\\b${BEINGS}\\b[^.!?]{0,25}\\b(?:had|took|put)\\b[^.!?]{0,25}\\b(?:berr(?:y|ies)|bites?|mouthful|taste|tea)\\b`, "i"),
+  new RegExp(`\\b(?!(?:i|we|they)\\b)${BEINGS}\\b[^.!?]{0,25}\\b(?:had|took|put)\\b[^.!?]{0,25}\\b(?:sap|seeds?|pods?|beans?|petals?|leaf|leaves)\\b`, "i"),
   new RegExp(`\\b(?!(?:i|we|they)\\b)${BEINGS}\\b[^.!?]{0,30}\\b(?:touch\\w*|grabb\\w*|play\\w* with|got (?:a )?hold of|rolled in|rolling in|handled|rubbed|brushed against|stay(?:s|ing)? away from|away from)\\b`, "i"),
   /\b(?:i|we|someone) (?:\w+ )?(?:touch(?:ed)?|brushed against|rubbed)\b/i,
   /\b(?:sap|juice|pollen|oil)\b[^.!?]{0,15}\b(?:on|in) (?:my|his|her|their|our)\b/i,
@@ -235,6 +238,7 @@ function poisonFirst(ctx: Ctx, message: string): void {
   const plain = plantsIn(message, nameCheck()).reduce((t, n) => t.split(n.toLowerCase()).join(" "), straight(message).toLowerCase()).replace(/\bpoison (?:ivy|oak|sumac|hemlock)\b/g, " ");
   if (!(SICK.test(plain) || SICK_TOO.some((re) => re.test(plain))) || (WILD.test(plain) && !OURS.test(plain))) return;
   const help = siteInfo("poison", ctx.state).say;
+  ctx.first = help;
   if (!ctx.topics.includes("poison")) runTool(ctx, "site_info", { topic: "poison" });
   ctx.says = [...help, ...ctx.says.filter((l) => !help.includes(l))];
   ctx.owe = [...new Set([...help, ...ctx.owe])];

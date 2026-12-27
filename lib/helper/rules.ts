@@ -295,8 +295,9 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   const wrote = [...turns].reverse().find((t) => t.role === "you" && /\b(?:write|note|letter|email|tell|report)\b/i.test(t.text));
   const adds = m.match(/\badd (?:that )?((?:i|we|my|if|she|he|they)\b.{4,140})$/);
   if (adds && wrote && about.length) return void runTool(ctx, "write_note", { kind: readerIn(wrote.text), plants: about, state, short: false, friendly: false });
+  const unsaid = /\b(?:take|leave|cut)\b[^.!?]*\b(?:line|offer|part|sentence)\b[^.!?]*\bout\b|\b(?:take|leave|cut) out\b[^.!?]*\b(?:line|offer|part|sentence)\b|\b(?:remove|delete|drop)\b[^.!?]*\b(?:line|offer|sentence)\b/.test(m);
   const shorter = /\b(?:shorter|shorten|simpler|too long)\b/.test(m), nicer = /\b(?:nicer|kinder|friendl\w+|polite\w*|softer|less (?:harsh|mean|rude))\b/.test(m);
-  if (wrote && !plants.length && (shorter || nicer) && about.length) {
+  if (wrote && !plants.length && (shorter || nicer || unsaid) && about.length) {
     const nth = nthPlant(wrote.text, choices);
     if (/\breport\b/i.test(wrote.text)) return void runTool(ctx, "write_report", { plant: (nth.length ? nth : about)[0], state, seen: "", short: true });
     return void runTool(ctx, "write_note", { kind: readerIn(wrote.text), plants: nth.length ? nth : about, state, short: shorter, friendly: nicer });

@@ -72,6 +72,8 @@ export interface Ctx {
   /** What was on their list when they sent the message. */
   had: string[];
   blocks: Block[];
+  /** Lines that come before everything else, like who to call about a poison. */
+  first?: string[];
   /** Every string a tool gave the AI, for checking dates and quotes. */
   shown: string[];
   topics: Topic[];
@@ -193,6 +195,8 @@ export function setAside(ctx: Ctx): (v: Verdict) => boolean {
 }
 /** Plants in the person's last message that no tool looked at, checked now. A name I can't place doesn't count, because the AI may have read it. */
 const THEY = /\b(?:are|can|could|should|is|were)\b.*\b(?:they|them|both|these|those|either)\b/i;
+/** Listed for sure: its own line on the list, or a name where every plant I know by it is listed. */
+export const surelyListed = (v: Verdict): boolean => isFlagged(v) || (!v.usda_symbol && (v.candidates ?? []).length > 0 && v.candidates!.every((c) => isFlagged(verdictOf(c.name, v.state))));
 export function notAnswered(ctx: Ctx): Verdict[] {
   const state = ctx.verdicts[0]?.state ?? ctx.state;
   if (!state) return [];
@@ -505,10 +509,11 @@ const wantedIn = (text: string): string[] => text.replace(/[\u2018\u2019]/g, "'"
   return WANTING.test(t) || !left.trim() ? named : [];
 });
 
+const SOME_OF = /\b(?:first|second|third|fourth|fifth|last|this|that) (?:one|ones|plant|plants|two|three|four|\d+)\b|\b(?:is|are|about|and) (?:the )?(?:first|second|third|fourth|fifth|last|this|that)\b|\b(?:these|those|other|either) (?:one|two|three|four|\d+)\b|\bthe (?:two|three|four|\d+)(?= (?:plants?|ones?|that|i|you|we)\b|\W*$)|\b(?:one|two|three|four|\d+) of (?:them|these|those|my|the)\b|#\d/i;
 /** "Are any of these banned?" is about their whole list. When the AI only picked some of it, "none of them is listed" would be wrong for the rest. */
 function wholeList(ctx: Ctx, given: string[]): string[] | null {
   const m = ctx.last || lastLine(ctx), live = ctx.list.filter((i) => !i.out).map((i) => i.name);
-  if (!ctx.ai || live.length < 2 || given.length >= live.length || !/\b(?:these|those|any|all|every\w*|each|none|list|which|they|them)\b/i.test(m) || /\b(?:first|second|third|fourth|fifth|last|one|two|three|\d+|this|that)\b/i.test(m) || plantsIn(m, nameCheck()).length) return null;
+  if (!ctx.ai || live.length < 2 || given.length >= live.length || !/\b(?:these|those|any|all|every\w*|each|none|list|which|they|them)\b/i.test(m) || SOME_OF.test(m) || plantsIn(m, nameCheck()).length) return null;
   // "Are they OK?" right after two plants by name is about those two.
   if (/\b(?:they|them|those|these)\b/i.test(m) && !/\blist\b/i.test(m) && plantsIn(ctx.said.split("\n").at(-2) ?? "", nameCheck()).length) return null;
   return given.every((g) => live.some((n) => normalizeKey(n) === normalizeKey(g) || (!!verdictOf(g, ANY_STATE).usda_symbol && verdictOf(n, ANY_STATE).usda_symbol === verdictOf(g, ANY_STATE).usda_symbol))) ? live : null;

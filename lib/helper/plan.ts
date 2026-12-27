@@ -99,7 +99,7 @@ const OTHERS_PLANTS = /\b(?:neighbou?rs?|shops?|stores?|nursery|nurseries|garden
 const OUR_OWN = /\b(?:and i|and me|we|we'?re|for me|my (?:own )?(?:yard|garden|list|plants)|(?:to|on|onto) (?:the|my) list|i'?m|i am|i(?:'d| would)? (?:want|like|plan)|i'?ll)\b/i;
 export const othersPlants = (text: string): boolean => { const t = text.replace(/[\u2018\u2019]/g, "'"); return !t.includes("\n") && OTHERS_PLANTS.test(t) && (!OUR_OWN.test(t.replace(/\bi'?m (?:visiting|at|helping)\b/gi, " "))); };
 /** "My list is lavender, salal and kudzu": as clear as it gets. "My list is missing salal" isn't. */
-const MY_LIST_IS = /\bmy (?:new |whole |own |full |actual |real |plant |garden |shopping )*(?:list|plants|picks) (?:(?:now |actually )?(?:is|are)(?: now| just| actually)?\b:?|:)(?! (?:missing|short|too|so|bad|ok|okay|fine|good|done|wrong|ready|long|not|all|gone|dead|dying|still|for|in|on|banned|listed|illegal|invasive)\b)/i;
+const MY_LIST_IS = /\bmy (?:new |whole |own |full |actual |real |plant |garden |shopping )*(?:list|plants|picks)(?: (?:now |actually )?(?:is|are)(?: now| just| actually)?\b:?|:)(?! (?:missing|short|too|so|bad|ok|okay|fine|good|done|wrong|ready|long|not|all|gone|dead|dying|still|for|in|on|banned|listed|illegal|invasive)\b)/i;
 
 /** The plants in a text, in the order they were typed. */
 const plants = (text: string): string[] => {
