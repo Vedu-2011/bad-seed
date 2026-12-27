@@ -23,5 +23,19 @@
   7.0
  ],
  "passed": false,
- "different_plants": []
+ "different_plants": [],
+ "after_the_fact": {
+  "biggest_shop": {
+   "pages": 118,
+   "right": 0,
+   "different_plant": 0,
+   "cant_tell": 118
+  },
+  "other_shops": {
+   "pages": 74,
+   "right": 51,
+   "different_plant": 0,
+   "cant_tell": 23
+  }
+ }
 }

@@ -1,9 +1,11 @@
 // T6 of docs/checks/untested-plan.md: the app's own answer code against a table of expected answers made before the app had its data.
+// With --latin it runs again and types the scientific name wherever the app couldn't tell a common name apart. I added that after I saw the first result, so it has no bar.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { build } from "esbuild";
 
+const LATIN = process.argv.includes("--latin");
 const DAY = "2026-12-27";
 const data = process.env.CK_DATA_DIR ?? path.join(os.homedir(), "Hackathons/_data/cracklehacks");
 const out = path.resolve(".cache/state-answers.mjs");
@@ -19,13 +21,17 @@ const index = buildIndex(bundle.taxa, read("names_other.json"));
 const ON_LAW = ["BAN", "LAW", "VAR", "REG"];
 const kind = (rung) => (rung === "NL" ? "not listed" : rung === "CT" ? "can't tell" : "listed");
 const rows = [];
+const typed = [];
 let cells = 0, sameKind = 0, sameWords = 0, missedLaw = 0;
 const { cases } = JSON.parse(fs.readFileSync(path.join(data, "tests/cases.json"), "utf8"));
 for (const c of cases) {
+  const unsure = LATIN && c.accepted_name && Object.values(c.expected_by_state).some((x) => x.combined_headline && x.combined_headline !== "CT") && verdictFor(c.input, "CA", bundle, index, DAY).rung === "CT";
+  const input = unsure ? c.accepted_name : c.input;
+  if (unsure) typed.push(c.input);
   for (const [state, cell] of Object.entries(c.expected_by_state)) {
     const want = cell.combined_headline;
     if (!want) continue; // the table's federal column. The app adds the federal list to every state
-    const v = verdictFor(c.input, state, bundle, index, DAY);
+    const v = verdictFor(input, state, bundle, index, DAY);
     cells += 1;
     sameKind += kind(v.rung) === kind(want);
     sameWords += v.rung === want;
@@ -34,8 +40,8 @@ for (const c of cases) {
     if (v.rung !== want) rows.push({ input: c.input, state, table: want, app: v.rung, differs_on: kind(v.rung) === kind(want) ? "words" : "listed or not", app_missed_a_law_list: missed });
   }
 }
-const result = { date_used: DAY, plants: cases.length, states: new Set(cases.flatMap((c) => Object.keys(c.expected_by_state).filter((s) => c.expected_by_state[s].combined_headline))).size,
-  cells, same_kind: sameKind, same_words: sameWords, app_missed_a_law_list: missedLaw, passed: sameKind / cells >= 0.95 && missedLaw === 0, rows };
+const result = { date_used: DAY, ...(LATIN ? { typed_as_scientific_name: typed } : {}), plants: cases.length, states: new Set(cases.flatMap((c) => Object.keys(c.expected_by_state).filter((s) => c.expected_by_state[s].combined_headline))).size,
+  cells, same_kind: sameKind, same_words: sameWords, app_missed_a_law_list: missedLaw, ...(LATIN ? {} : { passed: sameKind / cells >= 0.95 && missedLaw === 0 }), rows };
 const text = JSON.stringify(result, null, 1) + "\n";
-fs.writeFileSync("docs/checks/runs/state-answers.json", text);
+fs.writeFileSync(`docs/checks/runs/state-answers${LATIN ? "-latin" : ""}.json`, text);
 console.log(text);

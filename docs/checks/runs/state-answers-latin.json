@@ -1,0 +1,90 @@
+{
+ "date_used": "2026-12-27",
+ "typed_as_scientific_name": [
+  "purple loosestrife",
+  "Chinese wisteria",
+  "fountain grass",
+  "Mexican feather grass",
+  "black-eyed Susan"
+ ],
+ "plants": 40,
+ "states": 7,
+ "cells": 277,
+ "same_kind": 270,
+ "same_words": 268,
+ "app_missed_a_law_list": 0,
+ "rows": [
+  {
+   "input": "Japanese barberry",
+   "state": "PA",
+   "table": "VAR",
+   "app": "BAN",
+   "differs_on": "words",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "fountain grass",
+   "state": "CA",
+   "table": "ADV",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "fountain grass",
+   "state": "TX",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "fountain grass",
+   "state": "NY",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "fountain grass",
+   "state": "OH",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "fountain grass",
+   "state": "WA",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "fountain grass",
+   "state": "FL",
+   "table": "ADV",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "fountain grass",
+   "state": "PA",
+   "table": "NL",
+   "app": "CT",
+   "differs_on": "listed or not",
+   "app_missed_a_law_list": false
+  },
+  {
+   "input": "yellow flag iris",
+   "state": "CA",
+   "table": "LAW",
+   "app": "ADV",
+   "differs_on": "words",
+   "app_missed_a_law_list": false
+  }
+ ]
+}

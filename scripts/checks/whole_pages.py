@@ -52,6 +52,13 @@ def tally(rows, answers, usda):
                 different_plants=[dict(on_the_page=a, extension_said=b, pages=c) for (a, b), c in sorted(wrong.items())])
 
 
+def biggest_shop(rows, answers, usda):
+    """Added after I saw the result: how much of it is the one shop that holds most of the pages."""
+    name = collections.Counter(r["host"].removeprefix("www.") for r in rows).most_common(1)[0][0]
+    part = lambda keep: tally(*zip(*[(r, a) for r, a in zip(rows, answers) if (r["host"].removeprefix("www.") == name) == keep]), usda)
+    return {k: {x: t[x] for x in ("pages", "right", "different_plant", "cant_tell")} for k, t in (("biggest_shop", part(True)), ("other_shops", part(False)))}
+
+
 def main():
     rows = counted()
     if len(rows) != 192:
@@ -63,7 +70,8 @@ def main():
     p = subprocess.run(["node", "scripts/checks/read-pages.mjs"], cwd=ROOT, input="\n".join(map(str, files)), capture_output=True, encoding="utf-8", timeout=900)
     if p.returncode:
         raise SystemExit("The page reader stopped:\n" + p.stderr[-800:])
-    out = tally(rows, [json.loads(line) for line in p.stdout.splitlines()], Usda())
+    answers, usda = [json.loads(line) for line in p.stdout.splitlines()], Usda()
+    out = tally(rows, answers, usda) | dict(after_the_fact=biggest_shop(rows, answers, usda))
     OUT.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     print(json.dumps(out, indent=1, ensure_ascii=False))
 
