@@ -13,7 +13,7 @@ import { officeFor } from "@/lib/offices";
 import { stateEnd, stateName, STATE_NAMES } from "@/lib/states";
 import { swapNoteFor } from "@/lib/swap-notes";
 import { loadIndex } from "@/lib/data";
-import { isForeign, isSpanish, namedState, plantsIn, statesIn, typos } from "./read";
+import { isForeign, isSpanish, namedState, plantsIn, statesIn, typos, whereTo } from "./read";
 import { baseOf, cap, chipOf, cousinsOf, gapsFor, kindsOf, habitOf, nativesIn, noteOf, oneKindOnly, plantsListedIn, isFlagged, nameCheck, picksFor, kindsListed, kindsNamed, rowOf, statesFor, swapPicks, verdictOf, verdictsOf, type NativeKind, type StateGroup } from "./facts";
 import { NO_PLAN, OUT_VERB, takeKeeps, VERB, type Plan } from "./plan";
 import { looseplants, misread } from "./rules";
@@ -91,12 +91,16 @@ export interface Ctx {
   untranslated: string[];
   /** True once I sent the AI back for swaps when it only wanted to say "I don't know about looks". */
   nudged: boolean;
+  /** The state they were on before this question. */
+  home: string;
+  /** The AI passed on a plant I couldn't find in their words. */
+  unread?: boolean;
 }
 
 export function newCtx(o: { state: string; allowed: Iterable<string>; said: string; heard?: string; last?: string; askedSeen?: boolean; earlier?: string[]; plan?: Plan; page: string; list: ListItem[]; listState?: string }): Ctx {
   return {
     ...o, heard: o.heard ?? "", guesses: new Set(), last: o.last ?? "", plan: o.plan ?? NO_PLAN, earlier: o.earlier ?? [], listState: o.listState ?? "", allowed: new Set([...o.allowed, ...(o.state ? [o.state] : [])]), listChanged: false, verdicts: [], groups: [], swaps: [], pairs: [], counts: new Set(),
-    says: [], did: [], owe: [], had: o.list.flatMap((i) => [i.name, i.was ?? i.name]), blocks: [], shown: [], topics: [], needState: false, drafted: false, draftKind: "", drafts: [], readState: "", untranslated: [], nudged: false,
+    home: o.state, says: [], did: [], owe: [], had: o.list.flatMap((i) => [i.name, i.was ?? i.name]), blocks: [], shown: [], topics: [], needState: false, drafted: false, draftKind: "", drafts: [], readState: "", untranslated: [], nudged: false,
   };
 }
 
@@ -218,8 +222,7 @@ const DUTY = /\bin trouble\b|\b(?:have|need|got|has|supposed|required) to (?:rem
 const YARD = /\bneighbou?r|\bgrowing (?:in|at|on|by)\b|\balready (?:have|growing|got|planted|there|in)\b|\bin my (?:yard|garden|backyard)\b|\bkeep (?:it|my|mine)\b/i;
 const STERILE = /\bsterile\b|\bseedless\b|\bnon-?invasive (?:kind|type|variet|version|one)|\bcultivars?\b|\bvariet(?:y|ies)\b/i;
 const WHY = /^\W*(?:(?:but|ok|okay|and|so|wait|hm+)\W+)*why\b|\bhow come\b|\bwhat(?:'?s| is) (?:wrong|so bad|bad) (?:with|about)\b|\bwhy (?:is|are|was|were) (?:it|they|that|this|these|those)\b/i;
-/** Lines the answer always shows, whatever the AI wrote. */
-/** Whatever the AI writes, the visitor hears that a line of theirs is in the note. */
+/** The visitor always hears whether a line of theirs is in the note. */
 const ADDED_LINE = "I added your line, so read it before you send this.";
 const LEFT_LINE = "I left your own line out, so type it into the note yourself.";
 export const mustSay = (l: string): boolean => [ADDED_LINE, LEFT_LINE, YARD_LINE, DUTY_LINE, WHY_LINE, WHEN_LINE, LOOKS_LINE, NATIVES_LINE, NO_STATE, NOT_FOUND_LINE].includes(l) || l.startsWith(READ_AS) || l.startsWith(NO_STERILE) || l.includes(IF_KIND) || l === REMOVAL_LINE || l === BUY_LINE || l === MAYBE_BLOCKED || /^(?:Both names mean the same plant|Those are two different plants|“[^”]+” is a name for several plants)/.test(l) || l.startsWith(ANOTHER) || l.startsWith(OTHERS) || l.includes(WENT_WITH) || l.includes(NOT_YET) || l.startsWith(LIST_NAMES);
@@ -257,7 +260,9 @@ function pickState(ctx: Ctx, wanted: string): string | null {
   let code = wanted.trim().toUpperCase();
   // The state in their newest message is the one they're asking about. The AI only picks when they named two, or pointed back at one.
   if (ctx.ai) {
-    const here = statesIn(ctx.last || lastLine(ctx), nameCheck()), points = OTHER_STATE.test(ctx.last || lastLine(ctx));
+    const now = ctx.last || lastLine(ctx), here = whereTo(now, statesIn(now, nameCheck()));
+    // "Back in Oregon" and "here in Oregon" are Oregon.
+    const points = OTHER_STATE.test(now.replace(/\b(?:back|here|there|home|over|out|up|down) in\b/gi, "in"));
     if (here.length === 1 && !points) code = here[0];
     else if (here.length > 0 && !here.includes(code) && !(points && ctx.allowed.has(code))) code = here[0];
     else if (here.length === 0 && ctx.state && !points && !isForeign(lastLine(ctx))) return ctx.state;
@@ -594,8 +599,18 @@ function askedEdits(ctx: Ctx, input: Edits): Edits | null {
   const may = (n: string) => { const v = sym(n); return named(n) || (answered && ctx.said.split("\n").some((t) => ` ${stems(t)} `.includes(` ${stems(n)} `))) || (BAD_ONES.test(m) ? !!v && isFlagged(v) : POINTS.test(m)); };
   const before = [ctx.said, ctx.heard, ctx.page, ...ctx.had, ...ctx.list.map((i) => i.name)].map((t) => ` ${stems(t)} `);
   const known = (n: string) => named(n) || before.some((t) => t.includes(` ${stems(n)} `)) || /\b(?:add|put|something|anything|natives?|instead)\b/i.test(m);
+  if (input.add.some((n) => !known(n))) ctx.unread = true;
   const out = { ...input, add: input.add.filter(known), remove: input.remove.filter(may), swap: input.swap.filter((x) => may(x.from)) };
   return edits && !(out.add.length || out.remove.length || out.swap.length || out.replace_listed || out.clear) ? null : out;
+}
+const NO_NAME = /\b(?:it|them|that|those|these|this|ones?|something|anything|stuff|things?|natives?|flowers?|plants?|trees?|shrubs?|vines?|other|others|else|good|bad|undo|more|swaps?|list|yard|garden|what|which|tell|show|check|make|send|remove|take|delete|is|are|do|does|can|to|for|in)\b/i;
+/** Names in "add hiedra and lavender" that I don't know. They go on the list in their own words, as "can't tell", so none is dropped with no word. */
+export function strangers(ctx: Ctx): string[] {
+  const m = straight(ctx.last || lastLine(ctx)).split("\n").at(-1)!, verb = ctx.unread ? "add|put|want|plant|planting|buy|buying|include|have" : "add";
+  const said = new RegExp(`\\b(?:${verb}) (.+?)(?: (?:to|on|onto|in|into|for|at|from)\\b|[.;!?\\n]|$)`, "i").exec(m)?.[1];
+  if (!said || said.length > 200 || (!looseplants(said, nameCheck()).length && !/\blist\b/i.test(m))) return [];
+  return said.split(/,|&|\+|\band\b/i).map((p) => p.trim().replace(/^(?:(?:some|a|an|the|my|also|few|\d+)\s+)+/i, "").replace(/\s+(?:please|too|also|thanks)$/i, ""))
+    .filter((p) => p.length > 2 && p.split(/\s+/).length <= 3 && !NO_NAME.test(p) && !statesIn(p).length && !looseplants(p, nameCheck()).length);
 }
 function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: string[]; swap: { from: string; to: string }[]; replace_listed: boolean; clear: boolean }): ToolResult {
   if (ctx.ai) {
@@ -603,6 +618,7 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
     if (!mine) return { ok: false, data: { error: "They didn't ask for a change to their list.", final: true } };
     input = mine;
   }
+  if (input.add.length || ctx.unread) input = { ...input, add: [...input.add, ...strangers(ctx).filter((s) => !input.add.some((n) => stems(n) === stems(s)))] };
   const state = pickState(ctx, input.state);
   if (!state) return askState(ctx);
   // A question gets an answer. Their list stays as they left it.
@@ -1066,16 +1082,21 @@ const STRINGS = /\b(?:if|unless|until|till|when|whenever|once|after|before|provi
 const FOR_ME = /\b(?:and|then|also)\b[^.!?]*\b(?:make|keep|sign|send|change|write|rewrite|shorten|say|tell|add|don't|do not|leave|remove|take out|report|check|swap|give me|show me)\b/i;
 /** Their own line, turned to face the reader: "help her dig out her ivy" is "help you dig out your ivy". Null when a word could mean the reader or the plant. */
 function facing(line: string): string | null {
-  const them = /\b(help|show|give|lend|bring|with|for|to|tell|call|text|email|pay|teach|let|meet|join|drive|thank|invite|ask|send) (?:them|him|her)\b(?! (?:yard|garden|fence|house|ivy|plants?|vines?|trees?|weeds?|place|lawn|side|property)\b)/gi;
+  // "Help her kids" is her kids, so "her" only turns into "you" at the end or before a word that can't be hers.
+  const them = /\b(help|show|give|lend|bring|with|for|to|tell|call|text|email|pay|teach|let|meet|join|drive|thank|invite|ask|send) (?:them|him|her(?= (?:dig|pull|cut|remove|take|clear|haul|plant|replace|find|pick|get|move|carry|load|bag|trim|do|clean|with|out|to|if|and|about|on|at|a|an|some|the|it|this|that|for|by|my|our|up|down|any|all)\b|\W*$))\b(?! (?:yard|garden|fence|house|ivy|plants?|vines?|trees?|weeds?|place|lawn|side|property)\b)/gi;
   const out = line.replace(them, "$1 you").replace(/\b(?:their|his|her) (?=(?:own |back |front |side )?(?:yard|garden|fence|house|ivy|place|lawn|side|property|driveway|porch)\b)/gi, "your ");
   // "Pull them out" is the plants. "Him" or "her" that's left could be anyone.
   return /\b(?:him|her|hers|his|he|she|they|theirs?)\b/i.test(out) || /\bthem\b/i.test(out.replace(/\b(?:pull|dig|cut|remove|take|haul|chop|trim|replace|swap|bag|clear|throw|get rid of|pulling|digging|cutting|removing|taking|hauling|chopping|trimming|replacing|bagging|clearing) them\b/gi, "")) ? null : out;
 }
+const AFTER_IT = /^[\s.!?)"'”]*$|^[.!?)"'”]*\s+(?:(?:please|and|also|then|ok|okay|thanks|thank you|ty)\W+)*(?:$|make|keep it|sign|write|shorten|thanks|thank you|is|are|what|which|how|can you|could you|check|swap|don't (?:make|mention|say|sign)|do not (?:make|mention|say|sign))\b/i;
+/** They want the reader asked something I can't turn into a line. */
+const ASK_THEM = /\bask(?:ing)? (?:them|him|her|my (?:next door )?neighbou?r) (?:if|whether|when|why|what|how|who|where)\b/i;
 /** The line they asked me to put in the note, the whole of it. "" when they asked but only part of it could go in, and null when they never asked. */
 export function lineToAdd(ctx: Ctx): string | null {
   const turns = ctx.said.split("\n"), plainly = (t: string) => straight(t).replace(/\b(?:do not|don't|never) forget to\b/gi, "please"), now = plainly(ctx.last || lastLine(ctx));
   // "Make it shorter" keeps the line from the message before.
   const again = !plantsIn(now, nameCheck()).length && (SHORTER.test(now) || /\b(?:shorter|nicer|kinder|friendl\w+|polite\w*|softer|warmer)\b/i.test(now));
+  if (ASK_THEM.test(now.replace(ADD_THIS, " "))) return "";
   for (const said of [now, ...(again ? turns.slice(0, -1).reverse().map(plainly) : [])]) {
     const hits = [...said.matchAll(ADD_THIS)].filter((h) => !NO_BEFORE.test((said.slice(0, h.index).replace(KIND_NO, " ").split(NEW_PART).at(-1)) ?? ""));
     if (!hits.length) { if (ADD_THIS.test(said)) { ADD_THIS.lastIndex = 0; return null; } continue; }
@@ -1083,6 +1104,8 @@ export function lineToAdd(ctx: Ctx): string | null {
     const from = hits[0].index + hits[0][0].length, rest = said.slice(from), typed = /^[^.!?\n]*/.exec(rest)![0].trim().replace(/[, ]*\b(?:please|thanks|thank you)$/i, "");
     // The note is about one plant, so its name in their line is "it".
     const about = [...new Set(plantsIn(said, nameCheck()).map(normalizeKey))], [one] = plantsIn(typed, nameCheck()), at = one ? typed.toLowerCase().indexOf(one.toLowerCase()) : -1;
+    // The next words can change what the line means ("I can help. Next year."), so it only goes in when they end there or turn to me.
+    if (!AFTER_IT.test(rest.slice(/^[^.!?\n]*/.exec(rest)![0].length))) return "";
     const line = about.length === 1 && at >= 0 ? `${typed.slice(0, at).replace(/\b(?:the|her|his|their|that|this) $/i, "")}it${typed.slice(at + one.length)}` : typed;
     // What they say right after can change what they meant.
     if (!line || STRINGS.test(line) || FOR_ME.test(line) || /^\W*(?:only|unless|if|but|except|not|just|jk|lol|haha|kidding|never ?mind|actually|and|or|for|as long|in (?:exchange|return))\b/i.test(rest.slice(/^[^.!?\n]*/.exec(rest)![0].length))) return "";
@@ -1354,16 +1377,19 @@ function nameFrom(ctx: Ctx, name: string): string {
   if (!whole) return ctx.said.includes(name.trim()) ? name : "";
   const typed = [ctx.said, ctx.page, ...ctx.list.flatMap((i) => [i.name, i.was ?? ""])].map((t) => ` ${stems(t)} `);
   const together = (words: string[]) => { const run = stems(words.join(" ")); return run.length > 2 && typed.some((t) => t.includes(` ${run} `)); };
+  // The check reads a-z letters. Anything else in the AI's version (another alphabet, a tick) stays only if they typed it.
+  const raw = [ctx.said, ctx.page, ...ctx.list.flatMap((i) => [i.name, i.was ?? ""])].join("\n").toLowerCase();
+  const theirs = (ws: string[], ks: string[]) => ws.filter((w, i) => ks[i] !== "" || raw.includes(w.toLowerCase())).map((w) => (raw.includes(w.toLowerCase()) ? w : w.replace(/[^\p{Script=Latin}\p{N}'’×.-]/gu, ""))).join(" ");
   const words = name.split(/\s+/).filter(Boolean);
   const keys = words.map((w) => normalizeKey(w).replace(/-/g, " "));
-  if (together(keys.filter(Boolean))) return name;
+  if (together(keys.filter(Boolean))) return theirs(words, keys);
   const real = (w: string) => w.split(" ").every((x) => plantWords().has(x) || plantWords().has(x.replace(/s$/, "")));
   const known = (n: string) => { const v = verdictsOf([n], "CA")[0]; return !!v && !!(v.usda_symbol || v.candidates?.length || v.suggestion); };
   // Only a real plant's words: "Hedera helix" for "ivy", or the right spelling of a typo.
   const kept = words.filter((_, i) => keys[i] !== "" && real(keys[i]));
-  if (kept.length > 0 && kept.length <= 6 && known(kept.join(" "))) return kept.length === words.length ? name : kept.join(" ");
+  if (kept.length > 0 && kept.length <= 6 && known(kept.join(" "))) return theirs(kept, kept.map((w) => normalizeKey(w)));
   for (let size = words.length - 1; size > 0; size--) for (let i = 0; i + size <= words.length; i++) {
-    if (together(keys.slice(i, i + size))) return words.slice(i, i + size).join(" ");
+    if (together(keys.slice(i, i + size))) return theirs(words.slice(i, i + size), keys.slice(i, i + size));
   }
   return "";
 }

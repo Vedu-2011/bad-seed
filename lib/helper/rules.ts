@@ -6,7 +6,7 @@ import type { Topic } from "./info";
 import { stateName } from "@/lib/states";
 import { isForeign, looseStates, onlyAState, plantsIn, statesIn, whereTo } from "./read";
 import { saysWhere } from "./seen";
-import { runTool, WANTS_SWAP, type Ctx } from "./tools";
+import { runTool, WANTS_SWAP, type Ctx, strangers } from "./tools";
 import type { Page } from "./answer";
 import type { Turn } from "./types";
 
@@ -407,6 +407,8 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   // With no list yet, the plants they pulled are not part of the one they're planting.
   const out = !hasList && !NOT_PULLED.test(message) ? pulledIn(message).gone : [];
   if (out.length && plants.length > out.length) plants = plants.filter((p) => !out.includes(p));
+  // A name I don't know still goes on the list, as "can't tell".
+  if (/\badd\b/.test(m) && !plants.length && strangers(ctx).length) return void list({ add: strangers(ctx) });
   if (/\badd\b|\balso\b/.test(m) && plants.length) return void list({ add: plants });
   if (plants.length > 1 && /\b(?:plant(?:ing)?|plan(?:ning)?|redo(?:ing)?|thinking|want|buy(?:ing)?|getting|garden(?! cent)|yard|list)\b/.test(rest) && !/\b(?:tell|customers?|boss|same (?:thing )?as|difference|vs)\b/.test(m)) return void list({ add: plants, replace_listed: true });
   if (plants.length || (states.length > 1 && about.length)) {
