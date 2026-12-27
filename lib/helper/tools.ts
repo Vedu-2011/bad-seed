@@ -15,7 +15,7 @@ import { swapNoteFor } from "@/lib/swap-notes";
 import { loadIndex } from "@/lib/data";
 import { isForeign, isSpanish, namedState, plantsIn, statesIn, typos, whereTo } from "./read";
 import { baseOf, cap, chipOf, cousinsOf, gapsFor, kindsOf, habitOf, nativesIn, noteOf, oneKindOnly, plantsListedIn, isFlagged, nameCheck, picksFor, kindsListed, kindsNamed, rowOf, statesFor, swapPicks, verdictOf, verdictsOf, type NativeKind, type StateGroup } from "./facts";
-import { NO_PLAN, othersPlants, OUT_VERB, takeKeeps, VERB, wipesAll, ABOUT_ALL, type Plan } from "./plan";
+import { NO_PLAN, othersPlants, OUT_VERB, takeKeeps, VERB, WHY_OUT, wipesAll, ABOUT_ALL, type Plan } from "./plan";
 import { looseplants, misread } from "./rules";
 import { SHOP_TALK } from "./shop-talk";
 import { REMOVAL_LINE, siteInfo, TOPICS, type Topic } from "./info";
@@ -619,11 +619,24 @@ type Edits = { state: string; add: string[]; remove: string[]; swap: { from: str
 const POINTS = /\b(?:it|its|that|them|those|these|this|ones?|first|second|third|fourth|fifth|last|others?|rest|else|all|both|every\w*|any|whole|list)\b|\d/i;
 const BAD_ONES = /\b(?:bad|listed|banned|invasive|flagged|illegal|noxious|problem) (?:one|ones|plants?|stuff|kinds?)\b/i;
 /** "Everything that's illegal", "all the plants I can't have", "what the state bans". */
-const BAD_WORDS = /\b(?:bad|listed|banned|bans?|illegal|unlawful|invasives?|noxious|flagged|harmful|problem\w*|prohibited|restricted|quarantined?|weeds?|against the law|on a list|not (?:ok|okay|legal|allowed|good|supposed)|(?:is|are)n't (?:ok|okay|legal|allowed|good|supposed)|(?:can't|cannot|can not|shouldn't|not allowed to) (?:have|plant|grow|keep|buy|sell|own))\b/i;
-const BUT = /\b(?:(?:everything|all\b[^.;!?]{0,20}?|anything|every\w* \w+|list) (?:but|except(?: for)?|besides|other than|apart from|aside from)|(?:keep|leave|want|have) (?:only|just)|(?:only|just) (?:keep|leave|want))\b/i;
+export const BAD_WORDS = /\b(?:bad|listed|banned|bans?|illegal|unlawful|invasives?|noxious|flagged|harmful|problem\w*|prohibited|restricted|quarantined?|weeds?|against the law|on a list|not (?:ok|okay|legal|allowed|good|supposed)|(?:is|are)n't (?:ok|okay|legal|allowed|good|supposed)|(?:can't|cannot|can not|shouldn't|not allowed to) (?:have|plant|grow|keep|buy|sell|own))\b/i;
+export const BUT = /\b(?:(?:everything|all\b[^.;!?]{0,20}?|anything|every\w* \w+|list|it|ones?|plants?) (?:but(?! (?:take|remove|drop|delete|lose|ditch|get rid|pull|cross)\b)|except(?: for)?|besides|other than|apart from|aside from|minus)(?: (?:keep|save|leave|not))?|(?:everything|all\b[^.;!?]{0,20}?|anything|ones?|plants?) (?:that|which)(?:'s not| is not| are not| isn'?t| aren'?t| ain'?t)|(?:everything|list|it all) (?:and|then) (?:keep|save|leave)(?: (?:only|just))?|(?:keep|leave|want|have) (?:only|just)|(?:only|just) (?:keep|leave|want))\b/i;
 const KINDS_OF: [RegExp, NativeKind][] = [[/\btrees?\b/i, "tree"], [/\b(?:shrubs?|bush(?:es)?)\b/i, "shrub"], [/\b(?:vines?|climbers?)\b/i, "vine"], [/\bgrass(?:es)?\b/i, "grass"], [/\bflowers?\b/i, "flower"]];
 /** Which of their plants a "clear" is really about when it isn't about all of them: "remove all the maples", "delete everything invasive", "keep only the salal". */
 export function someOf(ctx: Ctx, m: string, named: (n: string) => boolean): string[] | null {
+  const live = ctx.list.filter((i) => !i.out), sym = (n: string) => verdictsOf([n], ctx.state || ctx.listState || ANY_STATE)[0];
+  const rest = allBut(ctx, m);
+  if (rest) return rest;
+  if (BAD_WORDS.test(m) || GOOD_ONES.test(m)) return badOnes(ctx);
+  const hit = live.filter((i) => named(i.name) || named(i.was ?? i.name));
+  if (hit.length) return hit.map((i) => i.name);
+  const kinds = KINDS_OF.filter(([r]) => r.test(m)).map(([, k]) => k);
+  return kinds.length ? live.filter((i) => { const v = sym(i.name); return !!v && kinds.includes(habitOf(v)); }).map((i) => i.name) : null;
+}
+/** The listed plants on their list. */
+export const badOnes = (ctx: Ctx): string[] => ctx.list.filter((i) => { const v = i.out ? null : verdictsOf([i.name], ctx.state || ctx.listState || ANY_STATE)[0]; return !!v && isFlagged(v); }).map((i) => i.name);
+/** "Everything but the salal", "just keep salal": all their other plants. Null when they name none of theirs to keep. */
+export function allBut(ctx: Ctx, m: string): string[] | null {
   const live = ctx.list.filter((i) => !i.out), sym = (n: string) => verdictsOf([n], ctx.state || ctx.listState || ANY_STATE)[0];
   const but = BUT.exec(m);
   if (but) {
@@ -631,11 +644,7 @@ export function someOf(ctx: Ctx, m: string, named: (n: string) => boolean): stri
     const stays = (n: string) => { const v = sym(n), words = ` ${stems(n)} `; return kept.some((k) => (!!k?.usda_symbol && k.usda_symbol === v?.usda_symbol) || words.includes(` ${stems(k?.input_text ?? "")} `)); };
     if (live.some((i) => stays(i.name) || stays(i.was ?? i.name))) return live.filter((i) => !stays(i.name) && !stays(i.was ?? i.name)).map((i) => i.name);
   }
-  if (BAD_WORDS.test(m) || GOOD_ONES.test(m)) return live.filter((i) => { const v = sym(i.name); return !!v && isFlagged(v); }).map((i) => i.name);
-  const hit = live.filter((i) => named(i.name) || named(i.was ?? i.name));
-  if (hit.length) return hit.map((i) => i.name);
-  const kinds = KINDS_OF.filter(([r]) => r.test(m)).map(([, k]) => k);
-  return kinds.length ? live.filter((i) => { const v = sym(i.name); return !!v && kinds.includes(habitOf(v)); }).map((i) => i.name) : null;
+  return null;
 }
 const GOOD_ONES = /\b(?:only|just)\b[^.!?]*\b(?:good|safe|ok|okay|fine|allowed|legal) (?:ones?|plants?|stuff)\b/i;
 /** Real changes, for a question that also says "list". */
@@ -655,6 +664,8 @@ function askedEdits(ctx: Ctx, input: Edits): Edits | null {
   // "I have ivy and lavender", and the AI's step came with nothing in it.
   if (!edits && !ctx.list.length && !onlyAsks(m)) { const meant = wantedIn(m); if (meant.length) return { ...input, add: meant }; }
   const plants = plantsIn(m, nameCheck());
+  // "Why did you remove the last one?" takes nothing out.
+  if (edits && !plants.length && WHY_OUT.test(m) && !wipesAll(m) && !BUT.test(m) && !/\b(?:add|swap|replace|fix|clean)\b/i.test(m)) return null;
   const answered = /\?\W*$/.test(ctx.heard) && (plants.length > 0 || /^\W*(?:yes|yeah|yep|sure|ok|okay|please|both|all|the)\b/i.test(m));
   const changes = !onlyAsks(m) && !asksOfList(m) && (CHANGES.test(m.replace(SHOP_TAIL, " ")) || plants.length > 1 || answered);
   if (!changes) {
@@ -673,6 +684,8 @@ function askedEdits(ctx: Ctx, input: Edits): Edits | null {
   const exact = wrote > 0 && (plants.length > 0 || input.add.length > wrote) && !answered && !POINTS.test(m) && !/\b(?:something|anything|natives?|instead|same|more|swaps?)\b/i.test(m);
   const known = (n: string) => exact ? matches(n) || typedIn(m, n) || (named(n) && before.some((t) => t.includes(` ${stems(n)} `))) || stems(n).split(" ").every((w) => near.includes(` ${w} `)) : named(n) || before.some((t) => t.includes(` ${stems(n)} `)) || /\b(?:add|put|something|anything|natives?|instead)\b/i.test(m);
   if (input.add.some((n) => !known(n))) ctx.unread = true;
+  // "Start over with salal and sage" is an empty list first.
+  if (input.add.length && ctx.list.length && wipesAll(m)) input = { ...input, clear: true };
   const out = { ...input, add: input.add.filter(known), remove: input.remove.filter(may), swap: input.swap.filter((x) => may(x.from)) };
   const some = (out.clear && !wipesAll(m)) || (edits && BUT.test(m) && /\bonly|\bjust\b/i.test(m)) ? someOf(ctx, m, (n) => stems(n).split(" ").some((w) => w.length > 2 && near.includes(` ${w} `)) || matches(n)) : null;
   if (some) {

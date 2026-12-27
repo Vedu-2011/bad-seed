@@ -6,9 +6,10 @@ import type { Topic } from "./info";
 import { stateName } from "@/lib/states";
 import { isForeign, looseStates, onlyAState, plantsIn, statesIn, whereTo } from "./read";
 import { saysWhere } from "./seen";
-import { runTool, someOf, WANTS_SWAP, type Ctx, strangers } from "./tools";
+import { allBut, BAD_WORDS, badOnes, BUT, nextStep, runTool, safeName, someOf, WANTS_SWAP, type Ctx, strangers } from "./tools";
+import { best, fit } from "./everyday";
 import type { Page } from "./answer";
-import { ABOUT_ALL, ALL_MY_KIND, LAST_LINE, notTheList, othersPlants, wipesAll } from "./plan";
+import { ABOUT_ALL, ALL_MY_KIND, LAST_LINE, notTheList, ordered, othersPlants, sentencesOf, talksOfWiping, WHY_OUT, wipesAll } from "./plan";
 import type { Turn } from "./types";
 
 const TOPIC_WORDS: [RegExp, Topic][] = [
@@ -181,12 +182,47 @@ function inAndOut(m: string): { add: string[]; remove: string[] } {
   return { add: add.filter((p) => !remove.includes(p)), remove };
 }
 /** Takes those lines out before the yard answers get a look. */
-export function linesOut(ctx: Ctx, message: string): boolean {
-  const m = message.toLowerCase().replace(/[’‘]/g, "'"), live = ctx.list.filter((i) => !i.out).map((i) => i.name);
-  const remove = !live.length ? [] : LAST_LINE.test(m) ? [live.at(-1)!] : ALL_MY_KIND.test(m) ? someOf(ctx, m, () => false) ?? [] : [];
+export function linesOut(ctx: Ctx, message: string, turns: Turn[]): boolean {
+  const m = message.toLowerCase().replace(/[’‘]/g, "'").trim(), live = ctx.list.filter((i) => !i.out).map((i) => i.name);
+  if (!live.length || m.includes("\n") || m.length > 200 || isForeign(message)) return false;
+  // Right after a letter, "start over" and "take out the last line" can be about the letter.
+  const letter = /\bwrote a draft\b/.test(turns.findLast((t) => t.role === "me")?.text ?? "") && !/\b(?:list|plants?|trees?|shrubs?|vines?)\b/.test(m);
+  const none = !looseplants(message, nameCheck()).length && !/\b(?:add|swap|replace|write|letter|report|natives?)\b/.test(m);
+  if (none && ((letter && (LAST_LINE.test(m) || wipesAll(m))) || talksOfWiping(m)) && !partOut(ctx, m).length) {
+    if (/\bhow\b/.test(m) && !/\b(?:list|start)\b/.test(m)) { runTool(ctx, "site_info", { topic: "removal" }); return true; }
+    const last = LAST_LINE.test(m) && safeName(live.at(-1)!) ? live.at(-1)! : "";
+    ctx.says.push(`I left your list as it is. If you want ${last ? `${last} off it, say “take out ${last}”` : "it empty, say “clear my list”"}.${letter ? " If you mean the note, tell me what to change in it." : ""}`);
+    nextStep(ctx, [last ? { label: `Take out ${last}`, send: `Take out ${last}` } : { label: "Clear my list", send: "Clear my list" }]);
+    return true;
+  }
+  const remove = LAST_LINE.test(m) ? [live.at(-1)!] : ALL_MY_KIND.test(m) ? someOf(ctx, m, () => false) ?? [] : partOut(ctx, m);
   if (remove.length) runTool(ctx, "update_list", { state: ctx.state, add: [], remove, swap: [], replace_listed: false, clear: false });
   return remove.length > 0;
 }
+const COUNT: Record<string, number> = { two: 2, "2": 2, couple: 2, three: 3, "3": 3, four: 4, "4": 4, five: 5, "5": 5 };
+/** The plants to take out when they ask for part of the list and nothing else: "the first two", "everything invasive", "all but the salal", "the ivy and the broom". */
+function partOut(ctx: Ctx, m: string): string[] {
+  const live = ctx.list.filter((i) => !i.out).map((i) => i.name), said = sentencesOf(m);
+  if (said.length !== 1 || /\b(?:add|put|swap\w*|switch|replac\w*|instead|write|note|letter|report|fix|check|show|tell|then|plant(?:ing)?|buy|grow|yes|spread\w*)\b/.test(m) || /\b(?:don'?t|do not|never|not) (?:\w+ )?(?:remove|delete|drop|take|clear|empty|lose|keep|wipe|get)\b/.test(m) || statesIn(m, nameCheck()).length) return [];
+  const keep = /\b(?:(?:just|only) (?:keep|leave)|(?:keep|leave) (?:just|only))\b/.exec(m);
+  if (keep) return ordered(m, keep.index) ? allBut(ctx, m) ?? [] : [];
+  const verb = OUT_NOW.exec(m);
+  if (!verb || !ordered(m, verb.index)) return [];
+  const what = m.slice(verb.index + verb[0].length).replace(/[.!?\s]+$/, "").replace(/ (?:please|pls|thanks|now|for me)$/, "").trim();
+  if (BUT.test(m)) return allBut(ctx, m) ?? [];
+  // "Leave everything but take out the ivy" is for the rules below.
+  if (/\b(?:keep|leave)\b/.test(m.slice(0, verb.index))) return [];
+  const some = /^(?:the |my )?(first|top|last|bottom) (two|2|couple|three|3|four|4|five|5)(?: (?:ones?|plants?|lines?|names?|items?))?(?: (?:off|out|on|from|of|in)\b.*)?$/.exec(what);
+  if (some) return COUNT[some[2]] >= live.length ? [] : /first|top/.test(some[1]) ? live.slice(0, COUNT[some[2]]) : live.slice(-COUNT[some[2]]);
+  const plants = looseplants(what, nameCheck());
+  if (!plants.length) return BAD_WORDS.test(what) && /^(?:(?:off|out|away) )?(?:everything|anything|all|any|every|the|my|those|these|whatever)\b/.test(what) && !/\b(?:trees?|shrubs?|bush(?:es)?|vines?|flowers?|grass(?:es)?)\b/.test(what) ? badOnes(ctx) : [];
+  // "Clear out the ivy", "take the ivy and the broom off": only names of theirs, and nothing else said about them.
+  if (!/^(?:clear|clean|wipe|erase)/.test(verb[0]) && !(plants.length > 1 && /\b(?:off|out)$/.test(what))) return [];
+  const left = plants.reduce((t, p) => t.replace(p.toLowerCase(), " "), what).replace(/\b(?:out|off|the|my|and|both|all|of|on|from|list|away|too|plants?|ones?|line)\b|[^a-z]/g, " ").trim();
+  const mine = plants.map((p) => best(ctx.list.filter((i) => !i.out), (i) => fit(i.name, p, ctx.state || "CA")));
+  return left || mine.some((x) => x.length !== 1) ? [] : mine.map((x) => x[0].name);
+}
+const OUT_NOW = /\b(?:remov(?:e|ing)|delet(?:e|ing)|drop|lose|ditch|toss|get rid of|clear(?: out| off| away)?|clean out|empty(?: out)?|wipe(?: out| off| away)?|erase|scrap|nuke|trash|dump|take(?: out| off| away)?|pull(?: out| off)?|cross (?:out|off)|cut (?:out|off)|leave (?:out|off))\b/;
 /** What they say to leave out of an add. */
 const NOT_THESE = /(?:\b(?:but (?:not|no)|except(?: for)?|without)\b|,\s*not\b)([^.;:!?,\n]*)/g;
 const ADDS_AND_MORE = /\b(?:remov\w*|delet\w*|drop\w*|swap\w*|switch\w*|replac\w*|trad\w*|chang\w*|take|get rid|out|off|fix|clean|instead|back)\b/;
@@ -243,7 +279,15 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   const lines = message.includes("\n") ? message.split("\n").filter((l) => l.trim() && !isHeading(l)).join("\n") : message;
   let plants = looseplants(lines, check);
   const choices = ctx.list.some((i) => !i.out) ? ctx.list.filter((i) => !i.out).map((i) => i.name) : page.plants.length ? page.plants : allPlants(turns);
-  if (!plants.length) plants = nthPlant(m, choices);
+  if (!plants.length) {
+    plants = nthPlant(m, choices);
+    // "Why did you remove the last one?" looks it up and takes nothing out.
+    if (plants.length && WHY_OUT.test(m)) {
+      runTool(ctx, "check_plants", { names: plants, state: ctx.state });
+      if (ctx.list.length) ctx.says.unshift("I left your list as it is.");
+      return;
+    }
+  }
   if (pagePlant && !allPlants(turns).length && ABOUT_PAGE.test(m)) plants = [pagePlant];
   // "its also called tallow", "its the gold one, aurea": more words for the last plant.
   const more = turns.length && /^\s*(?:it|its|it's|they're|it is)\b/.test(m) && !plants.some((p) => verdictOf(p, "CA").usda_symbol) ? lastPlants(ctx, turns, pagePlant).slice(-1)[0] : "";
@@ -337,7 +381,12 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
     return void (about.length ? runTool(ctx, "write_note", { kind, plants: about, state, short: /\bshort/.test(m), friendly: nicer || /\bnice\b/.test(m) }) : topic("which_plant"));
   }
   if (/\b(?:which|what|how many|other|any|all|every) (?:other )?states?\b|\bwhere (?:is|are|else)\b|\banywhere\b|\bstates? (?:ban|list)/.test(m) && about.length) return void runTool(ctx, "states_for", { plant: about[0] });
-  if (hasList && wipesAll(message) && !/\b(?:keep|except|but|besides)\b/.test(m)) return void list({ clear: true, add: plants });
+  if (hasList && wipesAll(message)) {
+    // "Clear my list. What is kudzu?" empties it and answers. Only what they say to put in goes in.
+    const asked = sentencesOf(message).filter((s) => !wipesAll(s) && /\?|^\W*(?:what|is|are|can|which|how|does|do)\b/i.test(s)).flatMap((s) => looseplants(s, check));
+    list({ clear: true, add: plants.filter((p) => !asked.includes(p)) });
+    return void (asked.length && runTool(ctx, "check_plants", { names: asked, state }));
+  }
   const pulled = hasList && !NOT_PULLED.test(message) ? pulledIn(message) : { gone: [], rest: "" };
   const mineGone = pulled.gone.filter((p) => onList(ctx, p));
   // "I dug up the pear, planting red maple": the pear is gone and the maple goes in.

@@ -358,7 +358,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   // Undo, "keep the ivy", "actually I'm in Ohio": one right answer each, so no AI question is spent on them.
   if (!only) {
     const ctx = start();
-    if (linesOut(ctx, message) || everyday(ctx, message, past, page, req.undo)) { rest(ctx); poisonFirst(ctx, message); return done(ctx, firstWords(ctx.says, ctx.owe), "code"); }
+    if (linesOut(ctx, message, past) || everyday(ctx, message, past, page, req.undo)) { rest(ctx); poisonFirst(ctx, message); return done(ctx, firstWords(ctx.says, ctx.owe), "code"); }
   }
   const off = (await deps.off()) ?? (deps.client ? null : "no_key");
   if (off || !deps.client) { log([off ?? "no_key"]); return byRules(off ?? "no_key"); }
