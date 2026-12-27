@@ -13,7 +13,7 @@ import { isForeign, onlyAState, plantsIn, statesIn, whereTo } from "./read";
 import { shorten } from "./shorten";
 import { titleOnly } from "./title";
 import { othersPlants, planOf } from "./plan";
-import { answerByRules, listBefore, looseplants } from "./rules";
+import { answerByRules, linesOut, listBefore, looseplants } from "./rules";
 import { everyday, elsewhere } from "./everyday";
 import { DEMO_PLANTS } from "@/lib/demo-shop";
 import { notAnswered, setAside, surelyListed, kindsLine, newCtx, NO_STATE, overLines, plantBySymbol, plantOf, inOrder, runTool, safeName, TOOLS, TRAIT_LINE, WANTS_SWAP, sentenceFor, type Ctx } from "./tools";
@@ -122,7 +122,7 @@ const showList = (l: ListItem[]) => JSON.stringify(l.map((i) => [i.name, i.was ?
 const SOMEONE = "(?:aunt(?:ie)?|uncle|friend|buddy|cousin|sister|brother|mom|mother|dad|father|grand\\w+|neighbou?r|boss|teacher|son|daughter|parents|wife|husband|coworker|roommate)s?";
 const THEIRS = new RegExp(`(?<!\\b(?:for|with|and|at|to|near|by|of) )\\b((?:my|our|a|some) (?:\\w+ )?${SOMEONE})(?: who)?(?: lives?| is|'s| are)?(?: (?:over|down|up|back|out))? (?:in|from) ([a-z][a-z.]+(?: [a-z.]+)?)`, "gi");
 /** "I'm not in Oregon" names no other state, so nothing moves. */
-const notThere = (message: string): string => statesIn(message).length !== 1 ? message : message.replace(/\b(?:not|n't|no longer) (?:live |living |located )?in ([a-z][a-z.]+(?: [a-z.]+)?)/gi, (all: string, place: string) => (statesIn(`in ${place}`).length ? "not there" : all));
+const notThere = (message: string): string => statesIn(message).length !== 1 ? message : message.replace(/\b(visiting|coming|flying|driving|are|is|here|in|over|up|down) from ([a-z][a-z.]+(?: [a-z.]+)?)(?=.*\b(?:here|my (?:yard|garden|state|place)|our (?:yard|garden|state|place))\b)/gi, (all: string, how: string, place: string) => (statesIn(`in ${place}`).length ? `${how} from away` : all)).replace(/\b(?:not|n't|no longer) (?:live |living |located )?in ([a-z][a-z.]+(?: [a-z.]+)?)/gi, (all: string, place: string) => (statesIn(`in ${place}`).length ? "not there" : all));
 /** "My aunt in Oregon wants me to take out the pear" is not a move to Oregon. */
 function notTheirState(message: string): string {
   if (!/\b(?:swap|replace|remove|delete|drop|take|add|put|fix|get rid)\b/i.test(message) || /\b(?:her|his|their|hers|theirs|she|he|they|there|with (?:me|us)|(?:i|we)(?:'m| am|'re| are)? (?:live|living|garden|gardening)|we(?:'re| are))\b/i.test(message)) return message;
@@ -301,7 +301,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
 
   // "oregon", after I asked which state: put it with the question I couldn't answer yet.
   const asked = [...past].reverse().find((t) => t.role === "me")?.text ?? "";
-  if (req.list.length) message = notThere(message);
+  if (req.list.length || req.state) message = notThere(message);
   const only = onlyAState(message, check, asked.includes(NO_STATE));
   const before = [...past].reverse().find((t) => t.role === "you")?.text ?? "";
   const joined = !!only && !!before && asked.includes(NO_STATE);
@@ -349,7 +349,7 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   // Undo, "keep the ivy", "actually I'm in Ohio": one right answer each, so no AI question is spent on them.
   if (!only) {
     const ctx = start();
-    if (everyday(ctx, message, past, page, req.undo)) { rest(ctx); poisonFirst(ctx, message); return done(ctx, firstWords(ctx.says, ctx.owe), "code"); }
+    if (linesOut(ctx, message) || everyday(ctx, message, past, page, req.undo)) { rest(ctx); poisonFirst(ctx, message); return done(ctx, firstWords(ctx.says, ctx.owe), "code"); }
   }
   const off = (await deps.off()) ?? (deps.client ? null : "no_key");
   if (off || !deps.client) { log([off ?? "no_key"]); return byRules(off ?? "no_key"); }
