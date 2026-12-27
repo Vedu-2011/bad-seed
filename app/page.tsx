@@ -1,6 +1,6 @@
 import { preload } from "react-dom";
 import { CheckForm } from "@/components/design/Hero";
-import { OwnListLink } from "@/components/design/CheckActions";
+import { OwnListLink, SampleLink } from "@/components/design/CheckActions";
 import { SAMPLE_PRICE } from "@/lib/demo-shop";
 import { pageMeta } from "@/lib/site";
 import { SAMPLE_GARDEN, homeData, resultHref } from "./home-data";
@@ -33,30 +33,31 @@ export default function Home() {
       <main>
         <section className="bleed hm-hero" aria-labelledby="hero-h">
           <div className="hm-w hm-hgrid">
-            <h1 id="hero-h">Catch the <em>bad plant</em> before you buy it.</h1>
-            <div className="hm-stage">
-              <div className="hm-shop">
-                <p className="hm-bar"><span>Demo Garden Shop</span><span>made-up store</span></p>
-                <img src={demo.img} alt={`Botanical drawing of ${demo.plant}`} width={600} height={800} fetchPriority="high" />
-                <div className="hm-buy"><b>{demo.name}</b><small>{demo.price} · {SAMPLE_PRICE}</small><span className="hm-add" aria-hidden="true">Add to cart</span></div>
-              </div>
-              <div className="hm-stamp">
-                <p className="hm-from"><i aria-hidden="true" />Bad Seed</p>
-                <p className="hm-name">{demo.answerName}</p>
-                <p className="hm-sure">Plant confirmed: <i>{demo.scientific}</i></p>
-                <p className="hm-chip"><span aria-hidden="true">{demo.icon}</span> {demo.headline}</p>
-                {demo.source && <p className="hm-src">Source: <a href={demo.source.url} target="_blank" rel="noreferrer">{demo.source.name}</a> · read {demo.source.readOn}</p>}
-              </div>
-            </div>
-            <div className="hm-say">
+            <div>
+              <h1 id="hero-h">Catch the <em>bad plant</em> before you buy it.</h1>
               <p className="hm-lede">Paste your plant list, or open a shop's plant page, and see which ones are on your state's noxious or invasive lists.</p>
               <p className="hm-fact"><b>{h.total.toLocaleString("en-US")}</b> plants are on a noxious or invasive plant list in {h.stateName}.</p>
               <div className="hm-btns">
-                <OwnListLink className="hm-btn">Paste your own plants <Arrow /></OwnListLink>
+                <SampleLink className="hm-btn">Try a sample garden <Arrow /></SampleLink>
                 <a className="hm-tl" href="/extension">Get the Chrome extension</a>
               </div>
             </div>
-            <p className="hm-cap">What my Chrome extension answers here once you say yes to the plant. Try it on the <a href={`/demo-shop/${demo.slug}`}>made-up shop page</a>. Drawing: {demo.credit.replace(" (public domain)", "")}.</p>
+            <div>
+              <div className="hm-stage">
+                <div className="hm-shop">
+                  <p className="hm-bar"><span>Demo Garden Shop</span><span>made-up store</span></p>
+                  <img src={demo.img} alt={`Botanical drawing of ${demo.plant}`} width={600} height={800} fetchPriority="high" />
+                  <div className="hm-buy"><b>{demo.name}</b><small>{demo.price} · {SAMPLE_PRICE}</small><span className="hm-add" aria-hidden="true">Add to cart</span></div>
+                </div>
+                <div className="hm-stamp">
+                  <p className="hm-from"><i aria-hidden="true" />Bad Seed</p>
+                  <p className="hm-name">{demo.plant}</p>
+                  <p className="hm-chip"><span aria-hidden="true">{demo.icon}</span> {demo.headline}</p>
+                  {demo.source && <p className="hm-src">Source: {demo.source.name} · read {demo.source.readOn}</p>}
+                </div>
+              </div>
+              <p className="hm-cap">My Chrome extension, after you say yes to the plant, on a <a href={`/demo-shop/${demo.slug}`}>made-up shop page</a>. Drawing: {demo.credit.replace(" (public domain)", "")}.</p>
+            </div>
           </div>
         </section>
 
@@ -108,7 +109,7 @@ export default function Home() {
             <div className="hm-w hm-two">
               <div><p className="hm-eyebrow">Then</p><h2 id="swap-h">Plant a native one instead.</h2><p className="hm-sub">When it has one, it suggests a native plant for your state to grow instead.</p></div>
               <div className="hm-swap">
-                <div className="hm-plant"><img src={swap.from.img} alt={`${swap.from.plant} drawing`} width={600} height={800} loading="lazy" /><div><b>{swap.from.plant}</b><small>{swap.from.headline}</small></div></div>
+                <div className="hm-plant"><img src={demo.img} alt={`${demo.plant} drawing`} width={600} height={800} loading="lazy" /><div><b>{demo.plant}</b><small>{demo.headline}</small></div></div>
                 <div className="hm-arrow"><Arrow /><span className="sr-only">Plant this instead:</span></div>
                 <div className="hm-plant"><img src={swap.img} alt={`${swap.name} drawing`} width={600} height={800} loading="lazy" /><div><b>{swap.name}</b><small>Native to {h.stateName}</small></div></div>
               </div>

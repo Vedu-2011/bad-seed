@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import Home from "@/app/page";
 import { SAMPLE_GARDEN, homeData, resultHref } from "@/app/home-data";
 import { checkList } from "./matcher-list";
-import { effectOf, readWords } from "@/lib/copy";
+import { effectOf, formatAsOf, readWords, RUNG_LABEL } from "@/lib/copy";
 import { loadBundle, loadStates } from "@/lib/data";
 import { todayISO } from "@/lib/dates";
 import { pickerStates } from "@/lib/states";
@@ -58,6 +58,13 @@ describe("home page answers come from the checker", () => {
     expect(page).toContain(`href="${resultHref(SAMPLE_GARDEN).replace(/&/g, "&amp;")}"`);
     expect(new URL(resultHref(SAMPLE_GARDEN), "http://x").searchParams.get("list")).toBe(SAMPLE_GARDEN);
   });
+  it("the stamp on the shop card is the real verdict, list and read date for that plant", () => {
+    const { v } = checkList("Scotch broom", "CA").items[0];
+    const stamp = words(between('<div class="hm-stamp"', "</div>"));
+    expect(stamp).toContain(RUNG_LABEL[v.rung](v.state, v.top));
+    expect(stamp).toContain(v.top!.list_name);
+    expect(stamp).toContain(formatAsOf(v.top!.read_on ?? b.as_of));
+  });
   it("shows a swap only for a plant on a law list, and only one the checker itself offers", () => {
     const { v, swaps } = checkList("Scotch broom", "CA").items[0];
     expect(v.rung).toBe("LAW");
@@ -102,7 +109,7 @@ describe("home page works as one tool", () => {
   it("every # link lands on something on the page", () => {
     const ids = new Set([...page.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
     const hashes = [...page.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
-    expect(hashes).toEqual(expect.arrayContaining(["my-list", "check", "lists"]));
+    expect(hashes).toEqual(expect.arrayContaining(["sample", "my-list", "check", "lists"]));
     for (const id of hashes) expect(ids, id).toContain(id);
   });
   it("other pages open the paste box with a plain link, because a client-side link would leave it closed", () => {
