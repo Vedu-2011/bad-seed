@@ -32,9 +32,10 @@ const SHOPS = "(?:nursery(?! (?:rows?|bed|stock)(?!\\p{L}))|garden (?:center|cen
 const PLACES = Object.values(STATE_NAMES).join("|");
 const NOT_A_NAME = "(?!(?:is|are|and|or|at|in|near|by|from|law|list|ban|bans|the|a|an|my|to|for|of|on|sells?|sold|selling|says?|said|does|do|can|has|have|if|but|so|with|native|natives|local|every|any|which|that|who|where|when)(?!\\p{L}))";
 const BEFORE_IT = "(?<!(?<!\\p{L})(?:an?|any|every|each|another|some|which|what|my|our|your|in|for|to|across|around|not|is|are|of) )(?<!\\p{L})";
-const SHOP_NAME = `${BEFORE_IT}(?:${PLACES})(?:'s|\u2019s)? (?:${NOT_A_NAME}\\p{L}+ ){0,2}${SHOPS}`;
+const LOOSE_SHOPS = "(?:gardens|greenhouses?|farms?|market|growers|florist|hardware|landscaping)(?!\\p{L})";
+const SHOP_NAME = `(?<=(?<!\\p{L})(?:at|from|called|named) (?:the )?)(?:${PLACES})(?:'s|\u2019s)? ${LOOSE_SHOPS}|${BEFORE_IT}(?:${PLACES})(?:'s|\u2019s)? (?:${NOT_A_NAME}\\p{L}+ ){0,2}${SHOPS}`;
 /** "Texas farms" and "Ohio gardens" are farms and gardens in that state. With capitals, "Washington Farms" and "from Georgia Pine Farm" are names. */
-const NAMED_SHOP = new RegExp(`${BEFORE_IT}(?:${PLACES})(?:'s|\u2019s)? (?:${NOT_A_NAME}\\p{Lu}\\p{L}+ ){0,2}(?:Gardens|Greenhouses?|Farms?|Market|Growers|Florist|Hardware|Landscaping)(?!\\p{L})|(?<=(?<!\\p{L})(?:at|from|called|named) (?:the )?)(?:${PLACES})(?:'s|\u2019s)? (?=(?:\\p{Lu}\\p{L}+ ){0,3}(?:Nursery|Garden|Farm|Greenhouse)(?!ing))`, "gu");
+const NAMED_SHOP = new RegExp(`${BEFORE_IT.replace(/(?<![\\{\w])[a-z](?=[a-z?|)])/g, (c) => `[${c.toUpperCase()}${c}]`)}(?:${PLACES})(?:'s|\u2019s)? (?:${NOT_A_NAME}\\p{Lu}\\p{L}+ ){0,2}(?:Gardens|Greenhouses?|Farms?|Market|Growers|Florist|Hardware|Landscaping)(?!\\p{L})|(?<=(?<!\\p{L})(?:at|from|called|named) (?:the )?)(?:${PLACES})(?:'s|\u2019s)? (?=(?:\\p{Lu}\\p{L}+ ){0,3}(?:Nursery|Garden|Farm|Greenhouse)(?!ing))`, "gu");
 const NOT_THE_STATE = new RegExp(`${SHOP_NAME}|baja california|(?<=(?<!\\p{L})\\d{1,6} )(?:ne|NE|Ne)(?= (?:\\d|\\p{Lu}))|(?<![\\p{L}\\p{N}])(?:${Object.values(STATE_NAMES).join("|")}) (?:st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|ln|lane|way|hwy|highway|parkway|pkwy|plaza|square)(?![\\p{L}\\p{N}])|(?<=(?<!\\p{L})(?:ships?|shipped|shipping|sent|sourced) from (?:our |an? |the |their )?)(?:${Object.values(STATE_NAMES).join("|")})(?!\\p{L})|(?<=(?<!\\p{L})(?:from|our|by) (?:an? |the |our |this )?)(?:${Object.values(STATE_NAMES).join("|")})(?= (?:nurser|grower|farm|seller|greenhouse|warehouse))|(?<=(?<!\\p{L})(?:neighbou?r|friend|aunt|auntie|sister|cousin|wife|daughter|mom|grandma|miss|mrs\\.?|ms\\.?|named|called) )(?:georgia|virginia)(?!\\p{L})`, "giu");
 
 /** Every state a message names, in order. A plant name that holds a state ("Oregon grape", "Virginia creeper") doesn't count. */
@@ -76,7 +77,7 @@ export function statesIn(text: string, check?: NameCheck): string[] {
 
 /** The common signs of a message in another language: its alphabet, or a few everyday words. */
 export const isForeign = (m: string): boolean => /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]{2}/u.test(m) || /[¿¡ơưđạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữự]/i.test(m)
-  || /\b(?:hola|puedo|planta|plantar|quiero|agrega|agregar|mi lista|la lista|borra|borrar|quita|quitar|elimina|eliminar|gracias|por favor|esta prohibid[oa]|bonjour|puis-je|est-ce|merci|ich|kann|darf|posso|proibid[oa]|obrigad[oa]|ciao|grazie|vietat[oa]|pwede|bawal)\b/i.test(m);
+  || /\b(?:hola|puedo|planta|plantar|quiero|agrega|agregar|mi lista|la lista|borra|borrar|quita|quitar|elimina|eliminar|gracias|por favor|esta prohibid[oa]|bonjour|puis-je|est-ce|merci|ich|kann|darf|posso|proibid[oa]|obrigad[oa]|ciao|grazie|plus de|ma liste|meine? liste|ajoute[rz]?|enl[eè]ve[rz]?|supprime[rz]?|entferne|tira (?:la|el|las|los)|vietat[oa]|pwede|bawal)\b/i.test(m);
 export const isSpanish = (m: string): boolean => /[¿¡ñ]|\b(?:hola|puedo|plantar|quiero|agrega|agregar|mi lista|la lista|borra|borrar|quita|quitar|elimina|eliminar|gracias|por favor|prohibid[oa])\b/i.test(m);
 
 /** Moving "from Oregon to Idaho" is a question about Idaho. */

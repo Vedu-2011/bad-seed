@@ -14,13 +14,15 @@ const READY = /^\W*(?:(?:so|and|ok|okay|but|then|well|now|alright) )*(?:(?:am i 
 /** A question about this chat and who reads it, not about a pasted list or the extension. */
 const CHAT_PRIVATE = /^\W*(?:(?:so|and|ok|okay|wait|hey|hi|but) )*(?:(?:is|are) (?:an? |the )?(?:ai|bot|robot|computer|person|human|someone|somebody|anyone|anybody|people|you|u|claude)(?: \w+)? (?:reading|seeing|saving|storing|keeping|recording|logging|watching|tracking)\b[^?]*\b(?:messages?|chats?|this|questions?|type|write|say|said|conversation|words)\b(?! page| plant| list)|(?:do|does|will|can|could|did) (?:you|u|anyone|anybody|someone|somebody|people|an? ai|the ai|ai|this chat|it|humans?|claude) (?:else )?(?:save|see|store|keep|read|record|log|remember|look at|share|track|sell)\b[^?]*\b(?:messages?|chats?|questions?|i (?:type|write|say|said|typed|wrote|ask|tell)|conversation|my words)\b(?! page| plant| list)[^?]*|(?:is|are) (?:this|it|my messages?|this chat|the chat|what i (?:type|write|say)|our chat|my chat|these messages) (?:\w+ )?(?:private|saved|stored|recorded|logged|anonymous|confidential|kept)|who (?:can |else )?(?:sees?|reads?|gets?) (?:this|my messages?|what i (?:type|write|say)|this chat|my chat|these messages)|where (?:do|does) (?:my messages?|this chat|what i (?:type|write)) go)(?: (?:here|to you|now|anywhere))?\W*$/i;
 /** "Can you look at my chat and tell me which were bad" wants more than the privacy line. */
-const MORE_ASKED = /\b(?:and|then|also) (?:please )?(?:tell|show|give|add|remove|take|check|write|swap|list|find|fix|make|put|say|start|help)\b/i;
+const MORE_ASKED = /\b(?:and|then|also) (?:please )?(?:tell me|show me|add|remove|take|check|write|swap|list)\b(?! (?:it|them|that|this)\b)/i;
+/** "Is it ok to plant?" is about the list, unless they just named one plant or are on its page. */
+const ONE_READY = /^\W*(?:(?:so|and|ok|okay|but|then|well|now|alright) )*is (?:it|that|this) (?:all )?(?:good|ok|okay|safe|ready|clear|fine|set) to (?:plant|go|buy|shop|order)(?: (?:now|then|yet|today))?\W*$/i;
 
-export function asTyped(message: string, hasList: boolean): string {
+export function asTyped(message: string, hasList: boolean, one = false): string {
   if (message.length > 2000) return message;
   let m = message.replace(KUDZU, "kudzu").replace(/\btrees of heaven\b/gi, "tree of heaven").replace(/\bcats?ears?\b/gi, "cat's ear");
   if (m.includes("\n")) return m;
-  if (hasList && (WHOLE_LIST.test(straight(m)) || READY.test(straight(m)))) return "is my list ok?";
+  if (hasList && (WHOLE_LIST.test(straight(m)) || READY.test(straight(m)) || (!one && ONE_READY.test(straight(m))))) return "is my list ok?";
   if (CHAT_PRIVATE.test(straight(m)) && !statesIn(m).length && !plantsIn(m, nameCheck()).length && !MORE_ASKED.test(m)) return "is this chat private?";
   if (hasList && /^\W*(?:please )?(?:clear|reset|wipe)(?: please)?\W*$/i.test(m)) return "clear my list";
   // "What's the difference between ivy and salal" is about two plants. "Between banned and invasive" is about the words.
