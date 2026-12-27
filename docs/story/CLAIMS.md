@@ -85,6 +85,6 @@ Every named expert has QUOTE YES in `~/Hackathons/_coord/experts/LEDGER.md` (che
 | cut from the write-up | Jo Latimore (public, named in the news) | Bridge Michigan article, line 66; `docs/story/OPENER-OPTIONS.md:23` |
 | What experts told me | Dr. Cynthia Huebner | `lib/experts.ts:30`, `docs/experts/EXPERTS.md`, the Huebner row in LEDGER |
 | What experts told me | UF/IFAS researcher (by role, no name) | `lib/experts.ts:40-44` |
-| What experts told me (by role, no name) | A university invasive plant scientist: 225 rated plants all in the California answer, five names fixed, 150 on no California or federal law list | `tests/calipc.test.ts`, `public-data/live/calipc.json`, `components/verdict/CalIpcNote.tsx` |
+| What experts told me (by role, no name) | A university invasive plant scientist: 225 rated plants all in the California answer, five names fixed, 150 on no California or federal law list, 139 of them say "not a sales ban" | `tests/calipc.test.ts`, `public-data/live/calipc.json`, `components/verdict/CalIpcNote.tsx` |
 | What experts told me (by role, no name) | Dr. Samuel Chan | `lib/experts.ts:52-53`, the Chan row in LEDGER |
 | What experts told me, "Not in the app yet" (by role, no names) | Prof. Nicholas Tippery, Dr. Bethany Bradley (not in the app yet) | `lib/experts.ts:60-72` (`notYet: true`), the Tippery and Bradley rows in LEDGER |

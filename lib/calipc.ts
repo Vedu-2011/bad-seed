@@ -44,6 +44,10 @@ export const ratingWords = (p: CalIpcPlant): string =>
 export const NOT_A_BAN = "Invasive in wild areas, not a sales ban in California.";
 export const isAdviceOnly = (t: Taxon, printed: string, bundle: DataBundle, index: NameIndex): boolean =>
   [t.accepted_name, printed].every((name) => verdictFor(name, "CA", bundle, index).rung === "ADV");
+/** A plant the state agriculture department rates itself doesn't get NOT_A_BAN: the department says its A-rated pests can't enter the state (/method quotes it). */
+export const STATE_RATINGS = "CDFA Weed Pest Ratings";
+export const saysNotABan = (t: Taxon, printed: string, bundle: DataBundle, index: NameIndex): boolean =>
+  isAdviceOnly(t, printed, bundle, index) && !bundle.entries.some((e) => e.list_name === STATE_RATINGS && e.usda_symbol === t.usda_symbol);
 
 /** What the assessment found, and what it marked unknown. A "no" or a low score is left out. */
 export function traitWords(p: CalIpcPlant): { found: string[]; unknown: string[] } {

@@ -98,7 +98,7 @@ leaves it out.
 **A university invasive plant scientist** told me state noxious weed lists miss many plants that are invasive in wild areas, and that the
 California Invasive Plant Council's inventory is the better source there. Bad Seed already used it, and I checked that all 225 plants it rates are in.
 **What I changed:** five of its names that got "Can't tell" now work, and all 225 plant pages show the council's rating and what it
-found. The 150 on no California or federal law list say "Invasive in wild areas, not a sales ban in California."
+found. 139 on no California or federal law list say "Invasive in wild areas, not a sales ban in California."
 
 **An invasive species specialist at a university Sea Grant program** told me a list only fully works as part of a bigger defense. **What I changed:** every clean result now says a
 list check is not a guarantee, because it can't catch bugs, snails or weed seeds in the pot. `/method` links hitchhiker planning (HACCP).

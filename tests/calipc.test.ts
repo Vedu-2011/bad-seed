@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 // @ts-expect-error plain .mjs script, no types
 import { calIpcData } from "../scripts/calipc-ratings.mjs";
-import { CAL_IPC_LIST, CalIpcFile, calIpcFor, isAdviceOnly, listedRelatives, ratingWords, traitWords } from "../lib/calipc";
+import { CAL_IPC_LIST, CalIpcFile, calIpcFor, isAdviceOnly, listedRelatives, ratingWords, saysNotABan, STATE_RATINGS, traitWords } from "../lib/calipc";
 import { DataBundle } from "../lib/schema";
 import { buildIndex, type NameOnly } from "../lib/match";
 import { effectOf } from "../lib/copy";
@@ -74,11 +74,23 @@ describe("what a plant's page says", () => {
       const own = bundle.entries.some((x) => x.usda_symbol === e.usda_symbol && ["CA", "US"].includes(x.state) && effectOf(x) !== "advisory");
       if (own) expect(isAdviceOnly(t, e.listed_as!, bundle, index), t.accepted_name).toBe(false);
     }
-    // FEEDBACK.md and DEVPOST.md say 150 of the 225.
+    // FEEDBACK.md and CLAIMS.md say 150 of the 225.
     expect(rows.filter((x) => calIpcFor(x) && isAdviceOnly(taxon(x.usda_symbol), x.listed_as!, bundle, index))).toHaveLength(150);
     // Scotch thistle has no line of its own, but the law list names its whole genus.
     expect(isAdviceOnly(taxon(rows.find((e) => e.listed_as === "Onopordum acanthium")!.usda_symbol), "Onopordum acanthium", bundle, index)).toBe(false);
     expect(isAdviceOnly(taxon(rows.find((e) => e.listed_as === "Vinca major")!.usda_symbol), "Vinca major", bundle, index)).toBe(true);
+  });
+  it("a plant the state agriculture department rates itself never says it isn't a ban", () => {
+    const quiet = rows.filter((x) => calIpcFor(x) && isAdviceOnly(taxon(x.usda_symbol), x.listed_as!, bundle, index) && !saysNotABan(taxon(x.usda_symbol), x.listed_as!, bundle, index)).map((x) => x.listed_as);
+    // A-rated ("prohibited from entering the state"): Clematis vitalba and Carrichtera annua. The rest are B- or C-rated.
+    expect(quiet.sort()).toEqual(["Brassica tournefortii", "Bromus tectorum", "Carrichtera annua", "Clematis vitalba", "Cytisus striatus", "Erica lusitanica", "Iris pseudacorus", "Limonium duriusculum", "Limonium ramosissimum", "Myriophyllum aquaticum", "Tamarix aphylla"]);
+    // No rated name slips past under another symbol.
+    const stateNames = new Set(bundle.entries.filter((e) => e.list_name === STATE_RATINGS).map((e) => e.listed_as));
+    expect(stateNames.size).toBeGreaterThan(40);
+    const saying = rows.filter((x) => calIpcFor(x) && saysNotABan(taxon(x.usda_symbol), x.listed_as!, bundle, index));
+    expect(saying.filter((x) => stateNames.has(x.listed_as!) || stateNames.has(taxon(x.usda_symbol).accepted_name))).toEqual([]);
+    // FEEDBACK.md and DEVPOST.md say 139.
+    expect(saying).toHaveLength(139);
   });
   it("meadow knapweed is on the law list under the name Cal-IPC prints, so its page never says it isn't a ban", () => {
     const row = rows.find((e) => e.listed_as === "Centaurea jacea ssp. pratensis")!;
