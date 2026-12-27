@@ -90,8 +90,8 @@ removed, and how fast depends on rain, soil type and soil microbes. She suggeste
 out and then used as mulch for the planting area." Her study: [Huebner 2025, Invasive Plant Science and Management](https://doi.org/10.1017/inp.2025.10034).
 **What I changed:** the tree-of-heaven swap note now says all of this, and that the timing is still being studied.
 
-**A plant-invasion researcher at the University of Florida's UF/IFAS Assessment** told me UF wants a cultivar to spread less
-than its parent plant and to be easy to tell apart from it. **What I changed:** a cultivar name I know, or one in quotes, now gets its
+**A plant-invasion researcher at a university** told me a cultivar should spread less
+than its parent plant and be easy to tell apart from it. **What I changed:** a cultivar name I know, or one in quotes, now gets its
 parent plant's verdict, unless an official assessment says it is sterile and easy to tell apart, or the state's list
 leaves it out.
 

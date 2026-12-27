@@ -398,7 +398,7 @@ function verdictParts(match: NameMatch, state: string, bundle: DataBundle, index
   const loaded = hasStateRows(bundle, state);
   const federalOnly = (r: Rung) => (r === "NL" && !loaded ? { federal_only: true } : {});
   const links = noteLinks(top, [...exempt, ...all.filter(isSeedOnly)], entries.length || exempt.length ? cv.links : []);
-  // One plain line when a named variety gets its plant's answer (UF/IFAS advice; docs/experts/EXPERTS.md).
+  // One plain line when a named variety gets its plant's answer (an expert's advice; docs/experts/EXPERTS.md).
   const cultivarLine = match.cultivar_text && !exempt.length && (["BAN", "LAW", "REG", "ADV"] as Rung[]).includes(listed) ? { cultivar_note: CULTIVAR_LINE } : {};
   const withNotes = (r: string) => (notes ? `${r} ${notes}` : r);
   if (match.variety_text) {

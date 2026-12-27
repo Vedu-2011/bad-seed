@@ -199,7 +199,7 @@ The write-up line numbers (D…) below are from the Dec 23 write-up. Wisconsin, 
 | Dr. Cynthia Huebner's three quotes | D184-188, R13 | `docs/experts/EXPERTS.md:9` (exact words), `:4` (permission) | PROVEN |
 | Her study is from 2025 | D188 | `lib/swap-notes.ts:17`; the DOI has 2025 in it | PROVEN |
 | What I changed after her advice | D189-191 | `lib/swap-notes.ts:22-29` | PROVEN |
-| The UF/IFAS researcher's advice, by role only | D193-195 | `lib/experts.ts:39-44`; `docs/experts/EXPERTS.md:18-21` | PROVEN |
+| The plant-invasion researcher's advice, by role only | D193-195 | `lib/experts.ts:39-44`; `docs/experts/EXPERTS.md:18-21` | PROVEN |
 | The cultivar rule that came from it | D195-197 | `tests/cultivars.test.ts:21-96`; `lib/cultivars.ts:40` | PROVEN |
 | Dr. Samuel Chan's quote, and the HACCP link | D199-202 | `docs/experts/EXPERTS.md:29-32`; `app/method/page.tsx:135, 137` | PROVEN |
 | Prof. Tippery's and Dr. Bradley's advice isn't built yet, and `/method` says so | D204-206 | `lib/experts.ts:56-72` (`notYet`); `tests/experts.test.ts:47` | PROVEN |

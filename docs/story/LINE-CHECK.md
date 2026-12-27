@@ -346,8 +346,8 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 218 | 220 | She suggested: "The wood from the tree(s) could be mulched and moved to a spot where the compounds can be allowed to leach out and then used as mulch for the planting area." | `docs/experts/EXPERTS.md`, her exact words; `tests/experts.test.ts:17` | kept |
 | 219 | 221 | Her study: [Huebner 2025, Invasive Plant Science and Management](https://doi.org/10.1017/inp.2025.10034). | DOI opened, `docs/story/RUBRIC.md:60` | kept |
 | 220 | 222 | **What I changed:** the tree-of-heaven swap note now says to take the dead wood off the spot, mulch it and let it leach somewhere else before using it, that the effect fades once the tree is gone, and that how fast depends on rain, soil and soil microbes, which is still being studied. | `lib/swap-notes.ts:29`, `tests/swap-notes.test.ts:21` | kept |
-| 221 | 226 | **A plant-invasion researcher at the University of Florida's UF/IFAS Assessment** told me UF wants a cultivar to be less likely to spread than its parent plant, and to be easy to tell apart from it; a cultivar that looks almost the same as its parent is a red flag. | `docs/experts/EXPERTS.md`; by role only, `tests/experts.test.ts:27` | kept |
-| 222 | 228 | **What I changed:** a cultivar name I know, or one the listing puts in quotes, now gets its parent plant's verdict, unless an official assessment list (like UF/IFAS's) documents that cultivar as sterile and easy to tell apart, or the state's list leaves it out. | `tests/cultivars.test.ts:22`, `tests/cultivars.test.ts:74`; Pennsylvania's ‘Fine Line’ exemption | changed |
+| 221 | 226 | **A plant-invasion researcher at a university** told me a cultivar should be less likely to spread than its parent plant, and to be easy to tell apart from it; a cultivar that looks almost the same as its parent is a red flag. | `docs/experts/EXPERTS.md`; by role only, `tests/experts.test.ts:27` | kept |
+| 222 | 228 | **What I changed:** a cultivar name I know, or one the listing puts in quotes, now gets its parent plant's verdict, unless an official assessment list documents that cultivar as sterile and easy to tell apart, or the state's list leaves it out. | `tests/cultivars.test.ts:22`, `tests/cultivars.test.ts:74`; Pennsylvania's ‘Fine Line’ exemption | changed |
 | 223 | 229 | For a trade name I don't know, the app says "Depends on the variety" when a law list names the plant. | `tests/live.test.ts:83`; `lib/verdict.ts:334-341` | changed |
 | 224 | 232 | **Dr. Samuel Chan, invasive species specialist, Oregon State University Sea Grant,** told me lists "are only fully effective as part of a layered biosecurity defense." | `docs/experts/EXPERTS.md`: permission YES; `tests/experts.test.ts:35` | kept |
 | 225 | 233 | **What I changed:** every clean result now says a list check is not a guarantee, because a list can't catch bugs, snails or weed seeds riding along in the pot. | `lib/verdict.ts:67`, `tests/honesty.test.ts:44` | kept |
@@ -546,8 +546,8 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 112 | What I changed: a tree of heaven result now has a note under its native swaps: take the dead wood off the spot, let chipped wood sit somewhere else before you use it as mulch, and know that the timing is still being studied. | `lib/swap-notes.ts:29`; `tests/swap-notes.test.ts:21` | kept |
 | 113 | Her words are in the note, on the site and in the extension. | `lib/swap-notes.ts:29`; `tests/swap-notes.test.ts:21` | kept |
 | 114 | Her study: in greenhouse pots, soil from under tree of heaven wood that had rotted for 18 months lowered sprouting and growth for 2 of 3 native plants (Invasive Plant Science and Management, 2025) | Her abstract, read at the DOI on Dec 23, 2026 | changed |
-| 115 | A plant-invasion researcher at the University of Florida | Heading or label, no claim | kept |
-| 116 | Works on UF/IFAS's Assessment of Non-native Plants. | `docs/experts/EXPERTS.md`; `tests/experts.test.ts:27` | kept |
+| 115 | A plant-invasion researcher at a university | Heading or label, no claim | kept |
+| 116 | (removed: the role is general now) | `docs/experts/EXPERTS.md`; `tests/experts.test.ts:27` | kept |
 | 117 | I didn't ask to quote this researcher, so this is my summary, by role only. | `docs/experts/EXPERTS.md`; `tests/experts.test.ts:27` | kept |
 | 118 | Email, Dec 22, 2026. | `docs/experts/EXPERTS.md`; `tests/experts.test.ts:27` | kept |
 | 119 | A named variety only counts as safer if it is less likely to spread than its plant, so it can't turn back into the plant or cross with it. | `docs/experts/EXPERTS.md`, my summary; `tests/experts.test.ts:27` | kept |
@@ -556,8 +556,8 @@ Codex review count. "Opinion", "Plan" and "My own account" mean there is nothing
 | 122 | What I changed: a named variety, like burning bush ‘Fireball’, now gets the same answer as its plant, when I know the variety or the listing puts it in quotes. | `tests/cultivars.test.ts:22` | kept |
 | 123 | For a trade name I don't know, I say it depends on the variety when a law list names the plant. | `tests/live.test.ts:83`; `lib/verdict.ts:334-341` | changed |
 | 124 | The only ways out are a list that leaves the variety out itself, or an official assessment showing it is sterile and easy to tell apart, and an assessment only counts in the state that made it. | `tests/cultivars.test.ts:74`, `tests/cultivars.test.ts:81` | changed |
-| 125 | The Florida nandina varieties I checked don't pass, so they get their plant's answer, with a link to UF's page. | `tests/cultivars.test.ts:60` | kept |
-| 126 | UF/IFAS's nandina variety assessments | Link in `lib/experts.ts` | kept |
+| 125 | The nandina varieties I checked don't pass, so they get their plant's answer. | `tests/cultivars.test.ts:60` | kept |
+| 126 | (removed: a link that pointed at who the researcher is) | | |
 | 127 | Dr. Samuel Chan | Heading or label, no claim | kept |
 | 128 | Invasive species specialist, Oregon State University Sea Grant. | `docs/experts/EXPERTS.md` | kept |
 | 129 | Email, Dec 20, 2026. | `docs/experts/EXPERTS.md` | kept |

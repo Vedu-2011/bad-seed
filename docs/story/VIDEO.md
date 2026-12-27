@@ -40,7 +40,7 @@
 | 2:21–2:30 | **S11 card.** "Bad Seed" + "Know what you're planting before you buy it." + bad-seed.vercel.app + github.com/Vedu-2011/bad-seed. | "Bad Seed. Know what you're planting before you buy it. Try the demo shop at bad seed dot vercel dot app." | CTA |
 
 No shop names on screen: only the app's made-up "Demo Garden Shop"; /audit names no shops. Experts: only Dr. Huebner
-(EXPERTS.md + LEDGER: QUOTE YES, name + title, Forest Service approved Dec 22). The UF/IFAS researcher is not named or quoted.
+(EXPERTS.md + LEDGER: QUOTE YES, name + title, Forest Service approved Dec 22). The plant-invasion researcher is not named or quoted.
 
 ## Claims check (first run on port 3056, next @ 6e3fd8f; the clips were looked at again Dec 23 on port 3057, next @ b1bd488)
 | Claim | Checked against | OK? |

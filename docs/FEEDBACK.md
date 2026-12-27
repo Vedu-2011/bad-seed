@@ -16,15 +16,15 @@ Nobody here endorses Bad Seed.
   and study link, on the site and in the extension.
 - To do: send her the Devpost link after submitting (she asked).
 
-## A plant-invasion researcher at the University of Florida's UF/IFAS Assessment (role only)
+## A plant-invasion researcher at a university (role only)
 - Date: email Tue Dec 22 2026.
 - Quote permission: NOT ASKED. Never named or quoted; paraphrase by role only.
 - What they said (my summary): a cultivar should be less likely to spread than its parent, so it must not revert or
-  cross with it; it should be easy to tell apart, and a look-alike is a red flag; most cultivars UF has released are
+  cross with it; it should be easy to tell apart, and a look-alike is a red flag; most cultivars their program has released are
   fully sterile (usually triploid) and easy to tell apart.
 - What changed: the cultivar rule. A named variety (one the app knows, or one in quotes) gets its plant's verdict unless an official assessment shows it is
   sterile AND easy to tell apart, and that exception only counts in the assessing state and never against a law list.
-  The UF nandina cultivars I checked (Dec 22 2026) don't pass, so they get their plant's answer with a link to UF.
+  The nandina cultivars I checked (Dec 22 2026) don't pass, so they get their plant's answer.
 
 ## A university invasive plant scientist (role only)
 - Date: December 2026.

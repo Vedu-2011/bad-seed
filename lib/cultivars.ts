@@ -3,7 +3,7 @@ import { normalizeKey } from "./clean";
 import type { ListEntry } from "./schema";
 
 /**
- * The cultivar rule (UF/IFAS researcher's advice, docs/experts/EXPERTS.md): a trade or cultivar name gets its parent plant's
+ * The cultivar rule (a plant-invasion researcher's advice, docs/experts/EXPERTS.md): a trade or cultivar name gets its parent plant's
  * verdict, unless an official assessment shows the cultivar is sterile AND easy to tell apart. Look-alikes never get an exception.
  * An assessment speaks for its own state only (UF/IFAS = Florida), never for another state's law.
  */

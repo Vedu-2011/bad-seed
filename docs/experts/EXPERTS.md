@@ -14,16 +14,15 @@
 - Her paper (cite it too): the 2025 study on native perennials grown in soil from under decomposing tree of heaven
   stems. Builder: find and open the real paper link before citing it; never invent the citation.
 
-## A plant-invasion researcher at the University of Florida's UF/IFAS Assessment (NO NAME, NO QUOTE)
+## A plant-invasion researcher at a university (NO NAME, NO QUOTE)
 - QUOTE PERMISSION: NOT ASKED. Describe by role only. Never name them, never quote them, never imply endorsement.
-- Advice (email, Tue Dec 22 2026), paraphrased: UF's cultivar program wants a cultivar to be LESS likely to
+- Advice (email, Tue Dec 22 2026), paraphrased: their cultivar program wants a cultivar to be LESS likely to
   spread than its parent, so it must not revert or cross with the parent. Being able to tell it apart matters too:
   a cultivar that looks almost identical to the parent is a red flag. Most cultivars they have released are fully
-  sterile (usually triploid) and easy to tell apart. Example: the Nandina domestica cultivars at
-  https://assessment.ifas.ufl.edu/assessments/?query=nandina
+  sterile (usually triploid) and easy to tell apart.
 - WHAT I CHANGED: a cultivar name the app knows, or one in quotes, is treated as its parent species (an unknown
   trade name gets "Depends on the variety" when a list names the plant), unless a documented sterile AND
-  distinguishable cultivar (an official assessment list such as UF/IFAS's) says otherwise.
+  distinguishable cultivar (on an official assessment list) says otherwise.
 
 ## Dr. Samuel Chan, invasive species specialist, Oregon State University Sea Grant
 - QUOTE PERMISSION: YES (Sun Dec 20 2026).

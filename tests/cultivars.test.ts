@@ -5,7 +5,7 @@ import { buildIndex, type NameOnly } from "../lib/match";
 import { verdictFor } from "../lib/verdict";
 import { CULTIVAR_LINE, DEFAULT_CULTIVARS, cultivarData, isException } from "../lib/cultivars";
 
-// Job 060 step 1: the cultivar rule from the UF/IFAS researcher's advice (docs/experts/EXPERTS.md).
+// Job 060 step 1: the cultivar rule from a plant-invasion researcher's advice (docs/experts/EXPERTS.md).
 const bundle = DataBundle.parse(JSON.parse(fs.readFileSync("public-data/live/bundle.json", "utf8")));
 const extra: NameOnly[] = JSON.parse(fs.readFileSync("public-data/live/names_other.json", "utf8"));
 const index = buildIndex(bundle.taxa, extra);

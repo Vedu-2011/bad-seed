@@ -24,8 +24,8 @@ describe("experts section (job 060 step 4)", () => {
     expect(h.link?.url).toBe("https://doi.org/10.1017/inp.2025.10034");
   });
 
-  it("describes the UF/IFAS researcher by role only: no name, no quote", () => {
-    const u = byId("ufifas");
+  it("describes the plant-invasion researcher by role only: no name, no quote", () => {
+    const u = byId("cultivars");
     expect(block("## A plant-invasion researcher")).toContain("NO NAME, NO QUOTE");
     expect(u.quote).toBeUndefined();
     expect(u.who).not.toMatch(/\bDr\.|\bProf/);
@@ -58,7 +58,7 @@ describe("experts section (job 060 step 4)", () => {
   });
 
   it("FEEDBACK.md lists each expert with date, permission and what changed", () => {
-    for (const label of ["Dr. Cynthia Huebner", "UF/IFAS", "Dr. Samuel Chan", "Prof. Nicholas Tippery", "Dr. Bethany Bradley"]) expect(feedback).toContain(label);
+    for (const label of ["Dr. Cynthia Huebner", "plant-invasion researcher", "Dr. Samuel Chan", "Prof. Nicholas Tippery", "Dr. Bethany Bradley"]) expect(feedback).toContain(label);
     expect(feedback).toMatch(/Quote permission: NOT ASKED/);
     expect((feedback.match(/What changed:/g) ?? []).length).toBeGreaterThanOrEqual(5);
   });
