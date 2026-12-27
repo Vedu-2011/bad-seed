@@ -8,6 +8,7 @@ import { isForeign, looseStates, onlyAState, plantsIn, statesIn, whereTo } from 
 import { saysWhere } from "./seen";
 import { runTool, WANTS_SWAP, type Ctx, strangers } from "./tools";
 import type { Page } from "./answer";
+import { othersPlants } from "./plan";
 import type { Turn } from "./types";
 
 const TOPIC_WORDS: [RegExp, Topic][] = [
@@ -363,8 +364,9 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   const careAsked = TOPIC_WORDS.some(([re, t]) => (t === "plant_care" || t === "poison") && re.test(rest));
   const several = !careAsked && choices.length > 1 && !plants.length && /\b(?:which|any|are|can|all)\b.*\b(?:of )?(?:them|these|those|all)\b|\bwhich (?:ones? )?(?:are|is|can)\b/.test(m);
   if (several && !/\bstates?\b|\bnative|\binstead\b|\bswap/.test(m)) {
-    const many = /\bthree|\b3\b/.test(m) ? 3 : /\btwo\b|\bboth\b/.test(m) ? 2 : 12;
-    return void runTool(ctx, "check_plants", { names: choices.slice(-many), state });
+    // Every one of them, or a "none of these is listed" would be about only some. "Both of them" is the last two they talked about, but their list is always the whole list.
+    const few = hasList || page.plants.length ? 0 : /\b(?:those|these|the|last|all|of) (?:last )?(?:three|3)\b(?! \w)|\b(?:three|3) of (?:them|these|those)\b/.test(m) ? 3 : /\b(?:those|these|the|last) (?:last )?(?:two|2)\b(?! \w)|\b(?:both|two|2) of (?:them|these|those)\b|\b(?:are|can) (?:they |these |those |them )?both\b(?! (?:my|our|the|of my))|\b(?:they|these|those|them) both\b/.test(m) ? 2 : 0;
+    return void runTool(ctx, "check_plants", { names: few ? choices.slice(-few) : choices, state });
   }
   // "what can I do about it": the step I can do is the note.
   if (/\bwhat (?:can|do|should|could) i do\b/.test(m) && !plants.length && state && about.some((p) => isFlagged(verdictOf(p, state))) && /\bneighbou?r|\bhoa\b|\bshops?\b|\bnursery\b|\bstore\b/.test(story)) {
@@ -387,7 +389,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
     if (plants.length && (state || ctx.allowed.size) && ["poison", "plant_care", "removal"].includes(topicHit)) runTool(ctx, "check_plants", { names: plants, state });
     return void topic(topicHit);
   }
-  if (/\b(?:swap|replac|instead|fix|clean|alternativ|substitut|bad ones|switch|something (?:\w+ )?for (?:the|that|it)\b)/.test(m)) {
+  if (/\b(?:swap|replac|instead\b|fix|clean|alternativ|substitut|bad ones|switch(?!grass)|something (?:\w+ )?for (?:the|that|it)\b)/.test(m)) {
     const trades = ctx.plan.swaps, put = trades.filter((s) => s.to);
     if (hasList && states.length && !plants.length) return void list({ replace_listed: ctx.plan.fix });
     if (hasList && ctx.plan.keep.length) return void list({ swap: trades, add: ctx.plan.more, replace_listed: ctx.plan.fix });
@@ -410,7 +412,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   // A name I don't know still goes on the list, as "can't tell".
   if (/\badd\b/.test(m) && !plants.length && strangers(ctx).length) return void list({ add: strangers(ctx) });
   if (/\badd\b|\balso\b/.test(m) && plants.length) return void list({ add: plants });
-  if (plants.length > 1 && /\b(?:plant(?:ing)?|plan(?:ning)?|redo(?:ing)?|thinking|want|buy(?:ing)?|getting|garden(?! cent)|yard|list)\b/.test(rest) && !/\b(?:tell|customers?|boss|same (?:thing )?as|difference|vs)\b/.test(m)) return void list({ add: plants, replace_listed: true });
+  if (plants.length > 1 && !othersPlants(message) && /\b(?:plant(?:ing)?|plan(?:ning)?|redo(?:ing)?|thinking|want|buy(?:ing)?|getting|garden(?! cent)|yard|list)\b/.test(rest) && !/\b(?:tell|customers?|boss|same (?:thing )?as|difference|vs)\b/.test(m)) return void list({ add: plants, replace_listed: true });
   if (plants.length || (states.length > 1 && about.length)) {
     for (const s of states.length > 1 ? states.slice(0, 3) : [state]) runTool(ctx, "check_plants", { names: about, state: s });
     return;

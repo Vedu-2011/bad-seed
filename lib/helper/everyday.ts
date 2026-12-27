@@ -192,10 +192,12 @@ function staysPut(ctx: Ctx, message: string, plants: string[]): boolean {
 }
 
 const WHAT_IF = /\b(?:what if|if|say|suppose) (?:i|we)(?:'d)? (?:ever |just )?(?:moved?|lived?|was|were|am|are)\b/;
+/** "I'm visiting Texas" isn't a move. */
+export const visits = (message: string): boolean => /\b(?:visiting|visit|vacation|on (?:a )?(?:trip|holiday)|travell?ing|road trip)\b/i.test(message);
 /** "What if I moved to Oregon": the same plants checked there. The list stays where they live. */
 function whatIf(ctx: Ctx, message: string, m: string, plants: string[]): boolean {
   const live = ctx.list.filter((i) => !i.out).map((i) => i.name), to = statesIn(message, nameCheck());
-  if (!WHAT_IF.test(m) || !live.length || plants.length || to.length !== 1 || !ctx.listState || to[0] === ctx.listState || /\b(?:swap|replace|fix|change|write|note)\b/.test(m)) return false;
+  if (!(WHAT_IF.test(m) || visits(m)) || !live.length || plants.length || to.length !== 1 || !ctx.listState || to[0] === ctx.listState || /\b(?:swap|replace|fix|change|write|note)\b/.test(m)) return false;
   const home = ctx.listState;
   ctx.allowed.add(to[0]);
   runTool(ctx, "check_plants", { names: live, state: to[0] });

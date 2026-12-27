@@ -15,7 +15,7 @@ import { swapNoteFor } from "@/lib/swap-notes";
 import { loadIndex } from "@/lib/data";
 import { isForeign, isSpanish, namedState, plantsIn, statesIn, typos, whereTo } from "./read";
 import { baseOf, cap, chipOf, cousinsOf, gapsFor, kindsOf, habitOf, nativesIn, noteOf, oneKindOnly, plantsListedIn, isFlagged, nameCheck, picksFor, kindsListed, kindsNamed, rowOf, statesFor, swapPicks, verdictOf, verdictsOf, type NativeKind, type StateGroup } from "./facts";
-import { NO_PLAN, OUT_VERB, takeKeeps, VERB, type Plan } from "./plan";
+import { NO_PLAN, othersPlants, OUT_VERB, takeKeeps, VERB, type Plan } from "./plan";
 import { looseplants, misread } from "./rules";
 import { SHOP_TALK } from "./shop-talk";
 import { REMOVAL_LINE, siteInfo, TOPICS, type Topic } from "./info";
@@ -474,7 +474,7 @@ const lastLine = (ctx: Ctx): string => ctx.said.split("\n").at(-1) ?? "";
 
 const some = (vs: Verdict[], most: number): string => { const all = [...new Set(vs.map(plantOf))]; return all.length > most ? `${all.slice(0, most).join(", ")} and ${all.length - most} more` : listed(all); };
 /** What didn't fit in one list, with the listed ones by name. */
-function overLines(ctx: Ctx, over: string[], state: string, verb: "check" | "keep"): string[] {
+export function overLines(ctx: Ctx, over: string[], state: string, verb: "check" | "keep"): string[] {
   if (!over.length) return [];
   const bad = verdictsOf(over, state).filter(isFlagged);
   const lines = [`I can ${verb} ${LIMITS.listLines} plants at a time, so I left off ${over.length === 1 ? said(over)[0] : `the last ${over.length}`}.`, ...(bad.length === 1 ? [listedLine(bad[0])] : bad.length ? [`Listed ones I left off: ${some(bad, 8)}.`] : [])];
@@ -497,10 +497,18 @@ const wantedIn = (text: string): string[] => text.replace(/[\u2018\u2019]/g, "'"
   return WANTING.test(t) || !left.trim() ? named : [];
 });
 
+/** "Are any of these banned?" is about their whole list. When the AI only picked some of it, "none of them is listed" would be wrong for the rest. */
+function wholeList(ctx: Ctx, given: string[]): string[] | null {
+  const m = ctx.last || lastLine(ctx), live = ctx.list.filter((i) => !i.out).map((i) => i.name);
+  if (!ctx.ai || live.length < 2 || given.length >= live.length || !/\b(?:these|those|any|all|every\w*|each|none|list|which|they|them)\b/i.test(m) || /\b(?:first|second|third|fourth|fifth|last|one|two|three|\d+|this|that)\b/i.test(m) || plantsIn(m, nameCheck()).length) return null;
+  // "Are they OK?" right after two plants by name is about those two.
+  if (/\b(?:they|them|those|these)\b/i.test(m) && !/\blist\b/i.test(m) && plantsIn(ctx.said.split("\n").at(-2) ?? "", nameCheck()).length) return null;
+  return given.every((g) => live.some((n) => normalizeKey(n) === normalizeKey(g) || (!!verdictOf(g, ANY_STATE).usda_symbol && verdictOf(n, ANY_STATE).usda_symbol === verdictOf(g, ANY_STATE).usda_symbol))) ? live : null;
+}
 function checkPlants(ctx: Ctx, input: { names: string[]; state: string }): ToolResult {
   const given = cleanNames(input.names, MANY);
   // The AI said which tool but not which plant: the ones in the message are the ones they mean.
-  const every = given.length || !ctx.ai ? given : cleanNames(plantsIn(ctx.last || lastLine(ctx), nameCheck()), MANY), wanted = every.slice(0, LIMITS.listLines);
+  const every = wholeList(ctx, given) ?? (given.length || !ctx.ai ? given : cleanNames(plantsIn(ctx.last || lastLine(ctx), nameCheck()), MANY)), wanted = every.slice(0, LIMITS.listLines);
   if (wanted.length === 0) return info(ctx, "which_plant");
   const state = pickState(ctx, input.state);
   if (!state) return askState(ctx);
@@ -617,6 +625,11 @@ function updateList(ctx: Ctx, input: { state: string; add: string[]; remove: str
     const mine = askedEdits(ctx, input);
     if (!mine) return { ok: false, data: { error: "They didn't ask for a change to their list.", final: true } };
     input = mine;
+  }
+  // "My mom wants kudzu and nandina for her yard" is about her plants. Theirs stay as they are.
+  if (!ctx.plan.list.length && !input.clear && !/\b(?:add|put|remove|take|delete|drop|swap|replace|list)\b/i.test(ctx.last || lastLine(ctx)) && othersPlants(ctx.last || lastLine(ctx))) {
+    const theirs = looseplants(ctx.last || lastLine(ctx), nameCheck());
+    if (theirs.length) return checkPlants(ctx, { names: theirs, state: input.state });
   }
   if (input.add.length || ctx.unread) input = { ...input, add: [...input.add, ...strangers(ctx).filter((s) => !input.add.some((n) => stems(n) === stems(s)))] };
   const state = pickState(ctx, input.state);
