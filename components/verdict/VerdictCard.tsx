@@ -9,6 +9,7 @@ import { chipWords } from "@/lib/dates";
 import { ReportDraft } from "../actions/ReportDraft";
 import { PICK_AGAIN, SCIENTIFIC_NOTE, confirmedWords, undoFor } from "@/lib/confirm";
 import type { PickOption } from "@/lib/pick";
+import { NotListedNote } from "./NotListedNote";
 import s from "./verdict.module.css";
 
 export function VerdictChip({ v }: { v: Parameters<typeof chipWords>[0] }) {
@@ -104,9 +105,11 @@ interface VerdictCardProps {
   id?: string;
   /** The form a "Pick another" button belongs to (QuestionCard.tsx, YES_FORM). */
   form?: string;
+  /** Show the questions under a "not listed" answer already open. */
+  openQuestions?: boolean;
 }
 
-export function VerdictCard({ v, swaps, draft, missing, checked, how, id, form }: VerdictCardProps) {
+export function VerdictCard({ v, swaps, draft, missing, checked, how, id, form, openQuestions }: VerdictCardProps) {
   return (
     <article className={s.card}>
       <p className={s.input}>You typed: {v.input_text}</p>
@@ -117,6 +120,7 @@ export function VerdictCard({ v, swaps, draft, missing, checked, how, id, form }
       {v.cultivar_note && <p className={s.small}>{v.cultivar_note}</p>}
       <NoteLinks v={v} />
       {v.entries.length > 0 && <ul className={s.rows}>{v.entries.map((e, j) => <EntryRow e={e} key={j} />)}</ul>}
+      {v.rung === "NL" && <NotListedNote state={v.state} open={openQuestions} />}
       {v.rung === "NL" && <NotAGuarantee state={v.state} />}
       {(v.rung === "NL" || v.rung === "ADV") && missing.map((m, i) => <p className={s.missing} key={i}>{m}</p>)}
       <SwapList swaps={swaps} state={v.state} forSymbol={v.usda_symbol} />

@@ -8,6 +8,7 @@ import type { NameIndex } from "../../lib/match";
 import { answerPick, answerTyped, countWords, suggestPlants, type PickAnswer, type PickOption } from "../../lib/pick";
 import { MAX_NAME, NOT_IN_DATA, PICK_BUTTON, PICK_LABEL, PICK_NOTE } from "../../lib/pick-rule";
 import type { DataBundle } from "../../lib/schema";
+import { notListedBox } from "./not-listed";
 
 /** The card's own builders and styles, so this box looks like the rest of the card. */
 export interface Kit {
@@ -48,6 +49,7 @@ function answerBox({ option, v }: PickAnswer, { bundle, state }: PickFor, { el, 
     row.append(src);
     box.append(row);
   }
+  if (v.rung === "NL") box.append(notListedBox(state, el, "#F1EBD2"));
   if (v.rung === "NL" || v.rung === "ADV") for (const m of missingFor(bundle, state)) box.append(el("div", missingWords(state, m), SMALL));
   return box;
 }

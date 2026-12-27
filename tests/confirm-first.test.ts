@@ -18,7 +18,7 @@ import { verdictFor } from "../lib/verdict";
 
 const bundle = loadBundle(), index = loadIndex();
 /** Words only an answer uses: every chip but "Can't tell", the list rows, the swaps, the cart and the report. */
-const ANSWER = /\b(?:on|named on) (?:any|the federal|[A-Z][\w. ]*?['’]s)\b[^.\n]*\blists?\b|not on any list|banned|illegal|noxious|invasive|allowed|exempt|Source:|Plant one of these|Fix my cart|Report this|Every list that names/i;
+const ANSWER = /\b(?:on|named on) (?:any|the federal|[A-Z][\w. ]*?['’]s)\b[^.\n]*\blists?\b|not on any list|not listed|banned|illegal|noxious|invasive|allowed|exempt|Source:|Plant one of these|Fix my cart|Report this|Every list that names/i;
 const text = (html: string) => html.replace(/<(?:p|h\d|li|article|button|summary|section)\b/g, "\n$&").replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 const page = async (list: string, state = "CA", ok: string[] = []) => renderToStaticMarkup(await Result({ searchParams: Promise.resolve({ state, list, ok }) }));
 const cards = (html: string): string[] => html.match(/<article\b.*?<\/article>/gs) ?? [];

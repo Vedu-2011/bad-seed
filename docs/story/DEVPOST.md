@@ -98,23 +98,20 @@ on Dec 20, 2026 at 11:09 AM PT, after the 8:15 AM start.
 
 ## What experts told me, and what I changed
 **Dr. Cynthia Huebner, Research Botanist, USDA Forest Service (Northern Research Station).** I asked where and
-when to plant the native swap after cutting down a tree of heaven. She told me its effect on the soil fades once it is
-removed, and how fast depends on rain, soil type and soil microbes. She suggested: "The wood from the tree(s) could be mulched and moved to a spot where the compounds can be allowed to leach
-out and then used as mulch for the planting area." Her study: [Huebner 2025, Invasive Plant Science and Management](https://doi.org/10.1017/inp.2025.10034).
-**What I changed:** the tree-of-heaven swap note now says all of this, and that the timing is still being studied.
+when to plant the native swap after cutting down a tree of heaven. She told me its effect on the soil fades once it's gone, and how fast depends on rain, soil type and soil microbes. She suggested: "The wood from the tree(s) could be mulched and moved to a spot where the compounds can be allowed to leach
+out and then used as mulch for the planting area." [Her 2025 study](https://doi.org/10.1017/inp.2025.10034).
+**What I changed:** the tree-of-heaven swap note now says this, and that the timing is still being studied.
 
 **A plant-invasion researcher at a university** told me a cultivar should spread less
 than its parent plant and be easy to tell apart from it. **What I changed:** a cultivar name I know, or one in quotes, now gets its
 parent plant's verdict, unless an official assessment says it is sterile and easy to tell apart, or the state's list
 leaves it out.
 
-**A university invasive plant scientist** told me state noxious weed lists miss many plants that are invasive in wild areas, and that the
-California Invasive Plant Council's inventory is the better source there. Bad Seed already used it, and I checked that all 225 plants it rates are in.
-**What I changed:** five of its names that got "Can't tell" now work, and all 225 plant pages show the council's rating and what it
-found. 139 on no California or federal law list say "Invasive in wild areas, not a sales ban in California."
+**Justin M. Valliere, PhD, Assistant Professor of Cooperative Extension, Invasive Weed & Restoration Ecology, University of California, Davis.** On California's noxious weed lists, he wrote: "these lists are primarily intended for regulatory purposes and do not include many of the species that are invasive in natural areas." He pointed me to the California Invasive Plant Council's inventory (he's on its board), which Bad Seed already used.
+**What I changed:** the pages of all 225 plants it rates now show that rating, and 139 say "Invasive in wild areas, not a sales ban in California." An unlisted plant now gets a note that not listed doesn't mean safe, plus his seven questions about nursery plants. He hasn't seen the app.
 
 **An invasive species specialist at a university Sea Grant program** told me a list only fully works as part of a bigger defense. **What I changed:** every clean result now says a
-list check is not a guarantee, because it can't catch bugs, snails or weed seeds in the pot. `/method` links hitchhiker planning (HACCP).
+list check is not a guarantee, because it can't catch bugs, snails or weed seeds in the pot.
 
 **Not in the app yet.** A university professor told me knotweeds and their hybrids are hard to tell apart without DNA, and liked
 treating them as one group. An invasion ecologist said to check the states next door too.
@@ -131,8 +128,7 @@ A buyer can see the warning before paying, but I haven't measured whether it cha
 - Get the reader under my limit.
 - Read the lists again on a schedule.
 - Publish the extension on the Chrome Web Store.
-- Find more states' report offices, and add Arizona's and Massachusetts's own lists.
-- Send the anonymized shop audit to the scientists who advised me.
+- Add report offices for more states, and Arizona's and Massachusetts's own lists.
 
 ## How AI helped
 **No AI runs in the app or the extension.** Code makes every match and every verdict. (The shop audit's name reader has an

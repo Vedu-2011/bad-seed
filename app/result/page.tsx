@@ -41,6 +41,7 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
   const recheckFor = (at: number) => (replacement: string) => {
     return `/result?${new URLSearchParams([["state", r.state], ["list", replace(at, replacement)], ...(pasted ? [["pasted", String(pasted)]] : []), ...yeses.map((y) => ["ok", y])]).toString()}`;
   };
+  const firstNotListed = r.items.findIndex(({ v }) => v?.rung === "NL");
   return (
     <>
       <PreloadFonts />
@@ -69,7 +70,7 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
         </form>
       )}
       {r.items.map((it, i) => (it.v
-        ? <VerdictCard key={i} id={`plant-${i + 1}`} v={it.v} swaps={it.swaps} draft={it.draft} missing={r.missing} checked={it.checked} how={it.how} form={it.how === "yes" ? YES_FORM : undefined} />
+        ? <VerdictCard key={i} id={`plant-${i + 1}`} v={it.v} swaps={it.swaps} draft={it.draft} missing={r.missing} checked={it.checked} how={it.how} form={it.how === "yes" ? YES_FORM : undefined} openQuestions={i === firstNotListed} />
         : <QuestionCard key={i} id={`plant-${i + 1}`} line={it} state={r.state} recheck={recheckFor(i)} />
       ))}
       <p><a className={s.tap} href="/#my-list">Check another list</a> · <Link className={s.tap} href="/method">How I decide</Link></p>
