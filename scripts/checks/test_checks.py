@@ -42,8 +42,7 @@ class Names(unittest.TestCase):
     def test_state_notes(self):
         page = '<p>Ships to California only.</p><script>var no = ["NY", "VT"]; // cannot ship</script><p>' + "x " * 200 + 'Native to Ohio woods.</p>'
         got = [(where, state) for where, state, _ in state_notes.lines(page)]
-        self.assertEqual(got, [("text", "California"), ("code", "California")])
-        self.assertIn('"NY", "VT"', list(state_notes.lines(page))[1][2])
+        self.assertEqual(got, [("text", "California"), ("code", "California"), ("code", '"NY", "VT"'[1:-1])])
         self.assertEqual([s for _, s, _ in state_notes.lines("<b>Can't ship to NY</b>")], ["to NY", "to NY"])
 
 

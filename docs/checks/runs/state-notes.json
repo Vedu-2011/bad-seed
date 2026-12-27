@@ -1,0 +1,25 @@
+{
+ "pages": 146,
+ "pages_with_a_line": 41,
+ "different_lines": 121,
+ "read": 121,
+ "pages_with_a_missed_limit": 0,
+ "why_not": {
+  "a New York label note": 8,
+  "a customer review": 1,
+  "a shop tag or link": 28,
+  "a state list that is switched off": 2,
+  "another plant's name": 36,
+  "general delivery text": 20,
+  "where the plant grows": 24,
+  "where the seed came from": 2
+ },
+ "passed": true,
+ "after_the_fact": {
+  "pages_with_a_known_note": 46,
+  "search_finds": 45,
+  "one_code_pages": 30,
+  "one_code_lines": 45,
+  "one_code_limits": 0
+ }
+}
