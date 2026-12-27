@@ -1,7 +1,7 @@
 /** Letters, shop names, undo and which plant an answer is about (testers' findings from round 8). */
 import { describe, expect, it } from "vitest";
 import { ask, chatByRules, withAI } from "./helper-fake";
-import { requestFor, withReply, EMPTY } from "@/components/helper/memory";
+import { addressOf, EMPTY, requestFor } from "@/components/helper/memory";
 
 const L = ["English ivy", "Salal", "Scotch broom", "Lavender"];
 const more = (state: string, list: string[]) => ({ state, listState: list.length ? state : undefined, list: list.map((name) => ({ name })) });
@@ -147,4 +147,27 @@ describe("the answer is about the plant they typed", () => {
     for (const r of [await off("OR", [], q), await on("OR", [], [q], ["site_info", { topic: "paste_privacy" }])]) expect(r.text).toMatch(/What you type here goes to my server, and to Anthropic when the AI is on/);
   });
 });
-void requestFor; void withReply; void EMPTY;
+
+describe("a link with a very long list", () => {
+  const link = (lines: string[]) => `/result?state=OR&list=${lines.map((l) => encodeURIComponent(l)).join("%0A")}`;
+  const both = async (page: string, text: string, tool: { name: string; input: unknown }) => {
+    const req = requestFor(EMPTY, text, page);
+    expect(req.page.length).toBeLessThanOrEqual(6000);
+    return [(await chatByRules([text], { state: req.state, page: req.page }))[0].text, (await withAI(req, [{ tools: [tool] }, { say: "Done." }])).reply.text];
+  };
+  it("blank and repeated lines can't hide the plant at the end", async () => {
+    for (const pad of [Array(2000).fill(""), Array(1500).fill("\u200b"), Array(1200).fill("Salal"), Array(50).fill("Salal")]) {
+      for (const said of await both(link(["Salal", ...pad, "English ivy"]), "Is my list ok?", { name: "check_plants", input: { plants: ["Salal"] } })) expect(said).toMatch(/English ivy|only looked at the first part/);
+    }
+  });
+  it("a list that still doesn't fit is said to be read in part", async () => {
+    const long = Array.from({ length: 40 }, (_, i) => `Salal ${"very long shop title ".repeat(9)}${i}`);
+    for (const said of await both(link([...long, "English ivy"]), "Is my list ok?", { name: "check_plants", input: { plants: ["Salal"] } })) expect(said).toContain("I only looked at the first part");
+    for (const said of await both(link(["x".repeat(7000), "English ivy"]), "Is my list ok?", { name: "check_plants", input: { plants: ["Salal"] } })) expect(said).toContain("I only looked at the first part");
+  });
+  it("a link that fits is sent as it is", () => {
+    const page = link(["Salal", "", "English ivy"]);
+    expect(addressOf(page)).toBe(page);
+    expect(addressOf("/method")).toBe("/method");
+  });
+});

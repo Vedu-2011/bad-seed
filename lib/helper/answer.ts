@@ -46,7 +46,7 @@ const NOTICES: Record<Code, string> = {
   ai_stop: "The AI got stuck, so my rules took this one.",
 };
 
-export interface Page { words: string; plant: string; /** Plants the page shows, when it shows more than one. */ plants: string[]; state: string; list: ListItem[]; /** Lines of the page's list past the ones I can take. */ over?: string[] }
+export interface Page { words: string; plant: string; /** Plants the page shows, when it shows more than one. */ plants: string[]; state: string; list: ListItem[]; /** Lines of the page's list past the ones I can take. */ over?: string[]; /** The page's list was too long to send, so I never saw the end of it. */ cut?: boolean }
 const OTHER_PAGES: Record<string, string> = {
   "/": "The home page, with a box to paste a plant list.", "/method": "The page about how the site decides, its sources and its test scores.",
   "/privacy": "The privacy page.", "/extension": "The page about the Chrome extension.",
@@ -65,8 +65,8 @@ export function readPage(address: string): Page {
   if (/^\/result\/?$/.test(url.pathname)) {
     const code = (url.searchParams.get("state") ?? "").toUpperCase();
     const state = Object.hasOwn(STATE_NAMES, code) ? code : "";
-    const every = listItems((url.searchParams.get("list") ?? "").slice(0, PAGE_TEXT), PAGE_LINES, nameCheck()).map((i) => ({ name: i.text.slice(0, LIMITS.name) })), list = every.slice(0, LIMITS.listLines);
-    if (list.length) return { ...none, state, list, over: every.slice(LIMITS.listLines).map((i) => i.name), words: "The result page for the list below. \"My list\" means that one." };
+    const every = listItems((url.searchParams.get("list") ?? "").slice(0, PAGE_TEXT), PAGE_LINES, nameCheck()).map((i) => ({ name: i.text.slice(0, LIMITS.name) })).filter((i, at, all) => all.findIndex((o) => o.name.toLowerCase() === i.name.toLowerCase()) === at), list = every.slice(0, LIMITS.listLines);
+    if (list.length || url.searchParams.get("cut") === "1") return { ...none, state, list, ...(url.searchParams.get("cut") === "1" ? { cut: true } : {}), over: every.slice(LIMITS.listLines).map((i) => i.name), words: "The result page for the list below. \"My list\" means that one." };
   }
   const path = url.pathname.replace(/(.)\/$/, "$1");
   if (path === "/demo-shop") {
@@ -78,6 +78,7 @@ export function readPage(address: string): Page {
   return Object.hasOwn(OTHER_PAGES, path) ? { ...none, words: OTHER_PAGES[path] } : none;
 }
 
+const LONG_LINK = "The list on this page is too long for me to read to the end, so I only looked at the first part. Paste the rest here and I'll check it.";
 const ENGLISH_LINE = "I can only write in English for now.";
 /** The first lines that fit. The ones in `first` get their room before any other, and every line keeps its place. */
 const firstWords = (says: string[], first: string[] = []): string => {
@@ -344,7 +345,11 @@ export async function answer(req: HelpRequest, deps: Deps): Promise<HelpReply> {
   // Somebody else's yard, or a trip: the answer is for that state, and they still live where they did.
   const stay = req.state && (there || othersPlants(message) || elsewhere(message)) ? req.state : "";
   /** The page's list is longer than I can take, and this answer is about all of it. */
-  const rest = (ctx: Ctx) => { if (!req.list.length && page.over?.length && (ctx.listChanged || ctx.verdicts.length >= Math.min(LIMITS.listLines, page.list.length) - 5)) ctx.says.push(...overLines(ctx, page.over, ctx.state, "check")); };
+  const rest = (ctx: Ctx) => {
+    if (req.list.length || !(page.over?.length || page.cut) || !(ctx.listChanged || ctx.verdicts.length >= Math.min(LIMITS.listLines, page.list.length) - 5)) return;
+    ctx.says.push(...overLines(ctx, page.over ?? [], ctx.state, "check"));
+    if (page.cut) { ctx.says.push(LONG_LINK); ctx.owe = [...new Set([...ctx.owe, LONG_LINK])]; }
+  };
   const done = (ctx: Ctx, text: string, mode: "ai" | "code", notice?: string) => { if (stay && !ctx.listChanged) ctx.state = stay; return finish(ctx, text, mode, from, undone && req.undo ? { ...req.undo, undid: true } : req.undo, notice); };
   const byRules = (code?: Code) => {
     const ctx = start();
