@@ -1,0 +1,148 @@
+{
+ "commit": "31b8590f63f1d593dff6ae57bdd68090438d2018",
+ "scored_at": "2026-12-27T13:51:44.186Z",
+ "note": "Set 1 was used and looked at before, so this is not a clean test.",
+ "dataset_sha256": "1dba77ad732e7df4ad4bfea6e4d318685d0e132df112a159c91574aecdba7667",
+ "scores": {
+  "live_paste": {
+   "total": 100,
+   "right": 64,
+   "wrong": 14,
+   "cant_tell": 22,
+   "range_95": {
+    "right": [
+     0.5424,
+     0.7273
+    ],
+    "wrong": [
+     0.0853,
+     0.2214
+    ],
+    "cant_tell": [
+     0.15,
+     0.3107
+    ]
+   }
+  },
+  "live_extension": {
+   "total": 100,
+   "right": 59,
+   "wrong": 14,
+   "cant_tell": 27,
+   "range_95": {
+    "right": [
+     0.492,
+     0.6813
+    ],
+    "wrong": [
+     0.0853,
+     0.2214
+    ],
+    "cant_tell": [
+     0.1927,
+     0.3643
+    ]
+   }
+  },
+  "ai_paste": {
+   "total": 100,
+   "right": 64,
+   "wrong": 14,
+   "cant_tell": 22,
+   "range_95": {
+    "right": [
+     0.5424,
+     0.7273
+    ],
+    "wrong": [
+     0.0853,
+     0.2214
+    ],
+    "cant_tell": [
+     0.15,
+     0.3107
+    ]
+   }
+  },
+  "ai_extension": {
+   "total": 100,
+   "right": 62,
+   "wrong": 14,
+   "cant_tell": 24,
+   "range_95": {
+    "right": [
+     0.5221,
+     0.709
+    ],
+    "wrong": [
+     0.0853,
+     0.2214
+    ],
+    "cant_tell": [
+     0.1669,
+     0.3323
+    ]
+   }
+  },
+  "ai_paste_every_guess_accepted": {
+   "total": 100,
+   "right": 64,
+   "wrong": 15,
+   "cant_tell": 21,
+   "range_95": {
+    "right": [
+     0.5424,
+     0.7273
+    ],
+    "wrong": [
+     0.0931,
+     0.2328
+    ],
+    "cant_tell": [
+     0.1417,
+     0.2998
+    ]
+   }
+  },
+  "ai_extension_every_guess_accepted": {
+   "total": 100,
+   "right": 62,
+   "wrong": 15,
+   "cant_tell": 23,
+   "range_95": {
+    "right": [
+     0.5221,
+     0.709
+    ],
+    "wrong": [
+     0.0931,
+     0.2328
+    ],
+    "cant_tell": [
+     0.1584,
+     0.3215
+    ]
+   }
+  },
+  "plain_opus": {
+   "total": 100,
+   "right": 69,
+   "wrong": 22,
+   "cant_tell": 9,
+   "range_95": {
+    "right": [
+     0.5937,
+     0.7722
+    ],
+    "wrong": [
+     0.15,
+     0.3107
+    ],
+    "cant_tell": [
+     0.0481,
+     0.1623
+    ]
+   }
+  }
+ }
+}
