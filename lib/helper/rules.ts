@@ -8,7 +8,7 @@ import { isForeign, looseStates, onlyAState, plantsIn, statesIn, whereTo } from 
 import { saysWhere } from "./seen";
 import { runTool, WANTS_SWAP, type Ctx, strangers } from "./tools";
 import type { Page } from "./answer";
-import { notTheList, othersPlants, wipesAll } from "./plan";
+import { ABOUT_ALL, notTheList, othersPlants, wipesAll } from "./plan";
 import type { Turn } from "./types";
 
 const TOPIC_WORDS: [RegExp, Topic][] = [
@@ -30,7 +30,7 @@ const TOPIC_WORDS: [RegExp, Topic][] = [
   [/\bwho\b.*\b(?:call|ask|contact)\b.*\b(?:official|real answer|for sure)\b|\bofficial answer\b/, "state_office"],
   [/\bcommon names?\b|\b(?:several|multiple|many|different|two) (?:species|plants)\b.*\bsame name\b/, "why_cant_tell"],
   [/\bfederal(?: list)? only\b|\bonly (?:have |the |has )*federal\b/, "federal_only"],
-  [/\b(?:keep|save|store|stored|saved|private)\b.*\b(?:paste|pasted|lists?)\b|\bpasted?\b.*\b(?:keep|save|store|private|address)/, "paste_privacy"],
+  [/\b(?:keep|save|(?<!\b(?:the|a|an|this|that|my|our|one|hardware|garden|grocery|local|plant|feed|big|any) )store|stored|saved|private)\b.*\b(?:paste|pasted|lists?)\b|\bpasted?\b.*\b(?:keep|save|store|private|address)/, "paste_privacy"],
   [/\b(?:privacy|private|my data|save (?:my|what|the list|the plants|anything)|track|sell my|stored)\b/, "privacy"],
   [/\b(?:developer mode|dev mode|safe to install|unpacked|virus|malware)\b|\bextension\b.*\bsafe\b|\bsafe\b.*\bextension\b/, "extension_safe"],
   [/\b(?:firefox|safari|edge|brave|iphone|ipad|android|phone|mobile)\b/, "extension_phone"],
@@ -348,7 +348,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
     const others = ctx.list.filter((i) => !i.out && !plants.some((p) => [i.name, i.was ?? ""].some((n) => ` ${normalizeKey(n)} `.includes(` ${normalizeKey(p)} `))));
     if (others.length === 1) return void list({ remove: [others[0].name] });
   }
-  if (hasList && !plants.length && !states.length && !ADDS_AND_MORE.test(m) && /\bis (?:my|the|this) (?:whole )?list (?:ok|okay|good|fine|alright|all right|clean)\b|\b(?:which|what|any|are|do any) (?:of )?(?:my|these|the|those|them)?(?: plants)?(?: (?:are|is|have|on here|on it|on (?:my|the) list))* ?(?:bad|a problem|problems?|illegal|banned|listed|legal|ok|okay|good|fine|allowed|wrong|safe)\W*$|\bwhat(?:'?s| is) (?:wrong|bad|listed|banned|illegal|the problem) (?:with|on|in|here)\b|\bhow(?:'?s| is| does) (?:my|the|this|it|everything) (?:whole )?(?:list |garden )?(?:look\w*|doing)\b|^\W*(?:please )?(?:re-?)?check (?:everything|it all|all of (?:it|them)|them all|my (?:list|plants)|the (?:whole )?list|again|it again|them again|them)\W*$|^\W*re-?check\W*$|\bdoes (?:my|the|this) list pass\b|\b(?:all|everything|it all) (?:ok|okay|good|fine|clear|legal)\W*$|\bwhich (?:ones? )?(?:should|do) i (?:worry|get rid|lose|take out|remove|need to)\b|\bshould i (?:worry|be worried)\b|\bam i (?:good|ok|okay|in the clear)\W*$|\bred flags?\b|\banything (?:illegal|bad|banned|listed|on (?:here|it|my list) (?:illegal|bad|banned|on a list))\b|\bis anything (?:here |on (?:here|it) )?on a list\b|\bis my (?:garden|yard) (?:ok|okay|good|fine|legal)\b|\bdo i have any (?:bad|banned|illegal|listed|invasive)\b|\bwhat (?:is |on |here )*(?:on here )?is a problem\b|\b(?:any|anything)\b.*\b(?:problems?|issues?|wrong|bad|listed|banned)\b.*\b(?:my|the|this) list\b|^\W*(?:(?:am i|is it|are we|are they|so|ok|all) )*(?:good to go|all good)\W*$|\bis (?:everything|anything|all of it|it all) (?:(?:here|there|on (?:my|the|this) list|on it) )?(?:ok|okay|fine|good|alright|listed|banned|bad)\b/.test(m)) return void runTool(ctx, "check_plants", { names: ctx.list.filter((i) => !i.out).map((i) => i.name), state });
+  if (hasList && !plants.length && !states.length && !ADDS_AND_MORE.test(m) && ABOUT_ALL.test(m)) return void runTool(ctx, "check_plants", { names: ctx.list.filter((i) => !i.out).map((i) => i.name), state });
   if (hasList && !plants.length && !states.length && (!ADDS_AND_MORE.test(m) && /\bwhat is (?:left|on my list)\b/.test(m) || /\b(?:final|finished|whole|full|new|updated|current) list\b|\bin one piece\b|\b(?:show|see|give|get|copy|check|recheck|read) (?:me |back )?(?:my|the) list\b|\bcheck (?:what'?s|what is|whats) left\b|\bwhat'?s (?:left|on my list)\b/.test(m))) return void list({});
   if (/\b(?:take|get|leave) (?:\S+ ){0,4}(?:out|off)\b|\b(?:remove|drop|delete|without)\b|(?:^|[,.;]\s*|\b(?:and|then|but|also|please|just|ok(?:ay)?|yes|yeah|so|(?:can|could|will) you|let's|(?:want|going) to|gonna)\s+)(?:lose|ditch) (?:the|my|that)\b/.test(m) && hasList && !/\byard\b/.test(m)) {
     if (plants.length) {
@@ -429,7 +429,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   // A name I don't know still goes on the list, as "can't tell".
   if (/\badd\b/.test(m) && !plants.length && strangers(ctx).length) return void list({ add: strangers(ctx) });
   if (/\badd\b|\balso\b/.test(m) && plants.length) return void list({ add: plants });
-  if (plants.length > 1 && !othersPlants(message) && !notTheList(message) && /\b(?:plant(?:ing)?|plan(?:ning)?|redo(?:ing)?|thinking|want|buy(?:ing)?|getting|garden(?! cent)|yard|list)\b/.test(rest) && !/\b(?:tell|customers?|boss|same (?:thing )?as|difference|vs)\b/.test(m)) return void list({ add: plants, replace_listed: true });
+  if (plants.length > 1 && !othersPlants(message) && !notTheList(message) && /\b(?:plant(?:ing)?|plan(?:ning)?|redo(?:ing)?|thinking|want|buy(?:ing)?|getting|garden(?! cent)|yard|list)\b/.test(rest) && !/\b(?:tell|customers?|boss|same (?:(?:thing|plant|one|species) )?(?:as|or)|the same\b|difference|vs)\b/.test(m)) return void list({ add: plants, replace_listed: true });
   if (plants.length || (states.length > 1 && about.length)) {
     for (const s of states.length > 1 ? states.slice(0, 3) : [state]) runTool(ctx, "check_plants", { names: about, state: s });
     return;

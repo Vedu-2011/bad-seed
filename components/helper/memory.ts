@@ -44,7 +44,11 @@ export function arrive(m: Memory, page: string): Memory {
   const state = (new URLSearchParams(page.slice(8)).get("state") ?? "").toUpperCase();
   // A page's list they changed is theirs too, and it's the newest one. The one before it stays behind it.
   const changed = m.link && m.undo && !m.undo.mine && m.list.length ? { list: m.list, listState: m.listState } : undefined;
-  const older = changed && m.own ? [...(m.older ?? []), m.own].slice(-LISTS_KEPT) : m.older;
+  // Their own list has one before it too: the one from before a page's list, or from before their last change.
+  const differs = (u?: Undo): u is Undo => !!u && u.list.length > 0 && names(u.list) !== names(m.list);
+  const behind = changed ? [m.own] : m.link || !m.list.length ? [] : [m.own, m.undoLink ? undefined : m.undo];
+  const add = behind.filter(differs).filter((u, i, all) => i === all.findIndex((o) => names(o.list) === names(u.list)) && !(m.older ?? []).some((o) => names(o.list) === names(u.list)));
+  const older = add.length ? [...(m.older ?? []), ...add].slice(-LISTS_KEPT) : m.older;
   const own = m.link ? changed ?? m.own : m.list.length ? { list: m.list, listState: m.listState } : m.own ?? m.undo;
   if (given) {
     // Their own list, seen on its page for another state (the Back button). The page and the chat would answer for two states, so they hear which one I use.

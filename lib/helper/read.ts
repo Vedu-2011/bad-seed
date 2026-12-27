@@ -163,7 +163,7 @@ export function plantsIn(typed: string, check: NameCheck): string[] {
   const whole = allPlants(text, check);
   if (whole.length > 0) return whole;
   const found: string[] = [];
-  for (const part of text.split(/[,;:?!.()]+|\s+(?:and|or|vs|versus|to|with)\s+/i)) {
+  for (const part of text.split(/[,;:?!.()]+|\s+(?:the |a )?(?:same|different|diff)(?: (?:plant|thing|one|species))? (?:as|from|than|like)\s+|\s+(?:and|or|vs|versus|to|with)\s+/i)) {
     const names = namesInSentence(part, check);
     // "callery pears" is Callery pear, not every pear.
     const tail = (n: number) => part.trim().replace(/[^\p{L}\p{N}'’ -]/gu, "").split(/\s+/).slice(-n).join(" ");
