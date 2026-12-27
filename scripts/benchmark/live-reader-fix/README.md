@@ -65,7 +65,7 @@ These three sets, and the pool of 1,423 titles they came from, are practice sets
 | all 1,423 titles | 104 / 0 / 1 / 1,318 (was 108 / 1 / 12 / 1,302) | 70 / 0 / 1 / 1,352 (was 74 / 0 / 9 / 1,340) |
 
 The one still counted as wrong is the ryegrass title, where the answer key is wrong. I leave it as scored.
-The cost is 4 right answers in each reader. These numbers say nothing about new titles: I looked at them while I fixed. That is what
+The cost here is 4 right answers in each reader (more on the newer titles, see section 5). These numbers say nothing about new titles: I looked at them while I fixed. That is what
 the new sealed set is for.
 
 Tests: `tests/live-reader-fix.test.ts`, one title for each kind of mistake, in both readers.
@@ -102,7 +102,15 @@ Drawn and scored once on Dec 27 2026 at commit 57ca985 (`manifest.json`, `result
 | Extension, after the fix | 24 | **5** | 171 | 5 of 29 | **4** |
 
 No wrong varieties, and none of the 30 other things was named. The bar was 2 wrong and 0 warnings, so neither the paste box nor the extension passes. The fix is better than what was live.
-200 titles are too few to say by how much.
+200 titles are too few to say by how much. It also costs right answers: 6 in the paste box and 2 in the extension here, 14 and 1 on the practice pool below.
+
+**Missed warnings** (`missed.mjs`, `missed.json`, counted after the score from the saved answers). Some wrong answers go the other way: the app would say
+"not listed" in a state where the right plant is listed. In the paste box that is 4 of the 13 before the fix and 3 of the 8 after it. In the extension it is 2 of 9,
+then 1 of 5. Each one is in 1 or 2 states. After the fix all of them hide an advice list, never a law or a sale ban. The bar did not count these. The next one should.
+
+**Correction to section 4, added after a review.** The 6 shops gave no title to an earlier title test, but they were not new to me. They are the same 6 shops
+as the first shop audit (both have 15,465 listings), which read them on Dec 20 with its own name reader, and some of their pages were saved while the extension
+was built. The script took out every title it found in those saved pages. I found no sign that the paste box or the extension ran on these 200 before the score.
 
 **Why it still misses.** All of the wrong answers are the reader's mistakes, not the key's. Two causes, in general words, because the sealed titles stay private:
 an everyday name that both name lists give to one plant, sold with another plant's variety name in front of it (this one makes most of the warnings), and a color or

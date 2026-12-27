@@ -11,7 +11,7 @@ export function CantTellYou() {
       <h2 id="cant-tell-you">What this can't tell you</h2>
       <ul>
         <li><strong>If my answer keys are right.</strong> AI wrote the answers for the first 100 real titles. For every real set after that, code took them from the scientific name each shop prints. No botanist checked any of them, and I know of one answer that is wrong.</li>
-        <li><strong>How it does on every shop.</strong> The older real titles come from 8 shops and the newest from {newShops} others. My first shop check read {shops} that I picked myself. Titles from one shop are alike, and so are the made-up titles for one plant. That makes the ranges here too narrow.</li>
+        <li><strong>How it does on every shop.</strong> The older real titles come from 8 shops and the newest from {newShops} others. Those are the same {shops} I picked myself for my first shop check. Titles from one shop are alike, and so are the made-up titles for one plant. That makes the ranges here too narrow.</li>
         <li><strong>How it does on every title.</strong> Many of the real titles were picked because the plant is on a list. Every set after the first 100 only includes listings that print a scientific name.</li>
         <li><strong>If a whole shop page is read right.</strong> These tests use titles only. They don't check whether the answer for your state is right.</li>
         <li><strong>If a plant is fine when I say “Can't tell”.</strong> It only means I couldn't match the name. My reader says it on most real titles.</li>

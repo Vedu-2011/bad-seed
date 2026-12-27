@@ -1,0 +1,83 @@
+{
+ "newest": {
+  "live_paste": {
+   "wrong": 13,
+   "wrong_plant_warnings": 7,
+   "missed_warnings": 4,
+   "missed_and_no_warning_anywhere": 4,
+   "states_missed_at_most": 2,
+   "verdicts_missed": {
+    "ADV": 4
+   }
+  },
+  "fixed_paste": {
+   "wrong": 8,
+   "wrong_plant_warnings": 4,
+   "missed_warnings": 3,
+   "missed_and_no_warning_anywhere": 3,
+   "states_missed_at_most": 2,
+   "verdicts_missed": {
+    "ADV": 3
+   }
+  },
+  "live_extension": {
+   "wrong": 9,
+   "wrong_plant_warnings": 8,
+   "missed_warnings": 2,
+   "missed_and_no_warning_anywhere": 1,
+   "states_missed_at_most": 1,
+   "verdicts_missed": {
+    "ADV": 1,
+    "VAR": 1
+   }
+  },
+  "fixed_extension": {
+   "wrong": 5,
+   "wrong_plant_warnings": 4,
+   "missed_warnings": 1,
+   "missed_and_no_warning_anywhere": 1,
+   "states_missed_at_most": 1,
+   "verdicts_missed": {
+    "ADV": 1
+   }
+  }
+ },
+ "left": {
+  "live_paste": {
+   "wrong": 33,
+   "wrong_plant_warnings": 6,
+   "missed_warnings": 1,
+   "missed_and_no_warning_anywhere": 0,
+   "states_missed_at_most": 1,
+   "verdicts_missed": {
+    "ADV": 1
+   }
+  },
+  "fixed_paste": {
+   "wrong": 10,
+   "wrong_plant_warnings": 1,
+   "missed_warnings": 0,
+   "missed_and_no_warning_anywhere": 0,
+   "states_missed_at_most": 0,
+   "verdicts_missed": {}
+  },
+  "live_extension": {
+   "wrong": 13,
+   "wrong_plant_warnings": 6,
+   "missed_warnings": 1,
+   "missed_and_no_warning_anywhere": 0,
+   "states_missed_at_most": 1,
+   "verdicts_missed": {
+    "ADV": 1
+   }
+  },
+  "fixed_extension": {
+   "wrong": 1,
+   "wrong_plant_warnings": 1,
+   "missed_warnings": 0,
+   "missed_and_no_warning_anywhere": 0,
+   "states_missed_at_most": 0,
+   "verdicts_missed": {}
+  }
+ }
+}

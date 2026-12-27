@@ -9,7 +9,7 @@
   {
    "id": "newest200",
    "name": "The newest 200 real shop titles",
-   "note": "Sealed, from 6 shops I hadn't tested on. One run, Dec 27, 2026. Code took the answers from the shops' own text.",
+   "note": "Sealed, from 6 shops that no older title test used (my first shop check read them). One run, Dec 27, 2026. Code took the answers from the shops' own text.",
    "rows": [
     {
      "id": "newest200-live-box",
@@ -4068,6 +4068,12 @@
    "passes": {
     "paste": false,
     "extension": false
+   },
+   "missed_warnings": {
+    "live_paste": 4,
+    "fixed_paste": 3,
+    "live_extension": 2,
+    "fixed_extension": 1
    }
   },
   "plain_claude": {

@@ -39,7 +39,7 @@ state's lists and puts a card on the page with the answer. A flagged plant's car
 No sign-in.
 1. **Open the demo shop and click "Tree of Heaven 5 Gal."** (https://bad-seed.vercel.app/demo-shop, a made-up shop). The card says "On California's noxious weed list".
 2. **In the card, change "Your state" to Pennsylvania.** Now it says "Banned from sale in Pennsylvania" and quotes the state's own words.
-3. **Switch back to California and press "Fix my cart".** You'll see 5 trees USDA lists as native to California, and a botanist's note about the cut wood.
+3. **Switch back to California and press "Fix my cart".** You'll see 5 trees USDA lists as native to California, with a botanist's note about the cut wood.
 4. **Go back and click "Mystery Vine 2 Gal."** It says "Can't tell". Type "tree of heaven" in the box and press "Check this name".
 5. **Paste your own list:** on the home page, press "Check my own list".
 
@@ -51,8 +51,8 @@ Developer mode, click "Load unpacked" and pick the folder. On any plant page, cl
 **On my newest 200 real shop titles, Bad Seed's paste box was wrong 13 of the 55 times it named a plant.** It said "Can't tell"
 for the other 145. My fix got that to 8 wrong of 44, but I had set a limit of 2, so it isn't good enough yet. The card shows the name it read, so check it.
 
-My first 200, on Dec 25, made it look better than it is: 1 wrong of 40. The same code then got 11 wrong of 33 on a third set.
-Plain Claude reads far more, but 12 of its 188 answers on the first 200 were wrong.
+My first 200, on Dec 25, made it look better than it is: 1 wrong of 40. A version with the same answers there got 11 wrong of 33 on a third set.
+Plain Claude did better: it named 188 plants in the first 200 and got 12 wrong.
 
 | 200 real titles in each set | Wrong when it names a plant | "Can't tell" | Right, out of 200 |
 |---|---|---|---|
@@ -75,7 +75,7 @@ The reader has no AI on purpose, so a check costs no AI fee.
 | Minnesota's listed plants I found for sale with shipping there, out of 19 sellers I checked (2 of the 6 plants can still be sold, with extra rules) | 6 of 62 | 9.7% (4.5 to 19.5) |
 | Plants on California's own noxious weed list I found the same way (all 3 sold as seed, and I couldn't settle whether the sales rule covers seed) | 3 of 175 | 1.7% (0.6 to 4.9) |
 
-**Creativity & Innovation:** Good lookups exist, like [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/), which shows every state at once. Bad Seed answers on the shop page.
+**Creativity & Innovation:** Good lookups exist, like [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/), which shows every state at once. Mine answers on the shop page.
 
 **Ranges and older tests.** The 95% range for right answers is 16 to 27% on the newest set, 13 to 24% after the fix, and 80 to 90% for plain Claude. On 100 earlier
 real titles, where an AI wrote the answer key, the paste box got 15 right, 1 wrong and 84 "Can't tell". `/method` has every test.
@@ -93,7 +93,7 @@ on Dec 20, 2026 at 11:09 AM PT, after the 8:15 AM start.
 - **Names.** Almost every plant is matched to its [USDA PLANTS](https://plants.usda.gov) symbol, with synonyms and common names. When the reader sees that a name fits more than one plant, it says "Can't tell" and shows the ones it found.
 - **Verdicts.** The website and the extension run the same code. The extension checks on your computer and sends nothing. The website's paste box sends your list to my server, but not to an AI.
 - **Shop audit.** A crawler read 6 shops on Dec 20, 2026. It obeyed robots.txt and never logged in or ordered. For the pages that left a listed state open, Claude also read that state's selling rule. I name no shop, and `/audit` has the counts.
-- **State check.** On Dec 23 I checked online sellers against eight states' own lists, and the rows are on `/data`.
+- **State check.** On Dec 23 I checked online sellers against eight states' own lists (rows on `/data`).
 - **Tests.** More than 1,200 automated tests.
 
 ## What experts told me, and what I changed
@@ -121,7 +121,7 @@ treating them as one group. An invasion ecologist said to check the states next 
 
 ## Honest limits
 A buyer can see the warning before paying, but I haven't measured whether it changes what people buy.
-- The newest 200 titles come from 6 shops, and about half were picked because the plant is on a list. Code made the answer key from the scientific name each shop prints, and no botanist checked it.
+- The newest 200 titles come from the 6 shops in my first audit, and about half were picked because the plant is on a list. Code made the answer key from the scientific name each shop prints, and no botanist checked it.
 - I picked the 6 audit shops, so that result isn't the rate for all plant shops. It says which states a page leaves open, not what someone could have ordered.
 - Claude read the pages for the state check by written rules, and the counts depend on how strictly I read shipping. None of this means a seller broke a law.
 - Arizona and Massachusetts get the federal list only, and the app says so, because I couldn't read their current official lists.
@@ -131,8 +131,8 @@ A buyer can see the warning before paying, but I haven't measured whether it cha
 - Get the reader under my limit.
 - Read the lists again on a schedule.
 - Publish the extension on the Chrome Web Store.
-- Find the report office for more states, and add Arizona's and Massachusetts's own lists.
-- Send the shop audit and its anonymized data to the scientists who advised me.
+- Find more states' report offices, and add Arizona's and Massachusetts's own lists.
+- Send the anonymized shop audit to the scientists who advised me.
 
 ## How AI helped
 **No AI runs in the app or the extension.** Code makes every match and every verdict. (The shop audit's name reader has an

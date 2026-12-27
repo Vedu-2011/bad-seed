@@ -69,8 +69,8 @@ describe("the write-up", () => {
       `**On my newest ${box.n} real shop titles, Bad Seed's paste box was wrong ${box.wrong} of the ${box.coverage.count} times it named a plant.**`,
       `It said "Can't tell" for the other ${box.cant_tell}.`,
       `My fix got that to ${fixed.wrong} wrong of ${fixed.coverage.count}, but I had set a limit of ${bar.wrong_at_most}, so it isn't good enough yet.`,
-      `My first ${first.n}, on Dec 25, made it look better than it is: ${first.wrong} wrong of ${first.coverage.count}. The same code then got ${third.wrong} wrong of ${third.coverage.count} on a third set.`,
-      `but ${claude.wrong} of its ${claude.coverage.count} answers on the first ${claude.n} were wrong.`,
+      `My first ${first.n}, on Dec 25, made it look better than it is: ${first.wrong} wrong of ${first.coverage.count}. A version with the same answers there got ${third.wrong} wrong of ${third.coverage.count} on a third set.`,
+      `Plain Claude did better: it named ${claude.coverage.count} plants in the first ${claude.n} and got ${claude.wrong} wrong.`,
       "| 200 real titles in each set |",
     ].map((line) => results.indexOf(line));
     expect(said[0]).toBe("## Results ".length);
@@ -110,7 +110,7 @@ describe("the write-up", () => {
       `all ${countRow("state-CA").rate.count} sold as seed, and I couldn't settle whether the sales rule covers seed`,
       `| ${countRow("state-CA").rate.count} of ${countRow("state-CA").rate.of} |`,
       "\"Wrong variety\" means the right plant but the wrong variety, and I don't count it as right",
-      `The newest 200 titles come from ${SCORES.notes.newest_test.shops} shops, and about half were picked because the plant is on a list`,
+      `The newest 200 titles come from the ${SCORES.notes.newest_test.shops} shops in my first audit, and about half were picked because the plant is on a list`,
       "Code made the answer key from the scientific name each shop prints, and no botanist checked it",
       "a plant can be on a list and still be legal to sell",
       "A 95% range shows how far a result could move just from which titles or pages I used.",
@@ -251,6 +251,17 @@ describe("/method", () => {
     expect(row("newest200-fixed-ext").wrong_plant_warnings).toBe(row("newest200-fixed-box").wrong_plant_warnings); // "in each"
     expect(html).toContain(json("lib/unsure-names.json").source_url);
     expect(page).toContain("It still names the wrong plant too often.");
+  });
+
+  it("says the newest shops are the first shop check's shops, and counts the warnings a wrong answer hid", () => {
+    const text = clean(renderToStaticMarkup(createElement(RealTitleTests))), missed = json("scripts/benchmark/live-reader-fix/missed.json").newest;
+    const pool = json("scripts/benchmark/live-reader-fix/manifest.json").pool, audit = json("public/data/audit-public.json").counts, made = json("scripts/benchmark/live-reader-fix/result.json").scores;
+    expect([pool.shops, pool.all]).toEqual([audit.sellers_read, audit.listings_read]);
+    expect(text).toContain(`my first shop check read the same ${pool.shops} with its own name reader`);
+    expect(text).not.toMatch(/never tested on|before any reader/);
+    for (const [key, m] of Object.entries(missed) as [string, { wrong: number; wrong_plant_warnings: number; missed_warnings: number }][]) expect([m.wrong, m.wrong_plant_warnings], key).toEqual([made[key].plants.wrong, made[key].plants.wrong_plant_warnings]);
+    for (const key of ["fixed_paste", "fixed_extension"]) expect(Object.keys(missed[key].verdicts_missed), key).toEqual(["ADV"]); // "on an advice list"
+    expect(text).toContain(`${missed.fixed_paste.missed_warnings} more in the paste box and ${missed.fixed_extension.missed_warnings} in the extension hid a warning`);
   });
 
   it("never calls the reader almost always right, on any page or in the write-up", () => {

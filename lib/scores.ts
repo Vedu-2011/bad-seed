@@ -20,7 +20,7 @@ const Scores = z.object({
   notes: z.object({
     set1_by_plant: z.object({ plants: z.number().int(), titles_per_plant: z.number().int(), titles_with_no_plant: z.number().int(), audit_right_range_95: Range }),
     newer_draft_had_run_on: z.number().int(),
-    newest_test: z.object({ shops: z.number().int(), bar: z.object({ wrong_at_most: z.number().int(), wrong_plant_warnings_at_most: z.number().int() }), passes: z.object({ paste: z.boolean(), extension: z.boolean() }) }),
+    newest_test: z.object({ shops: z.number().int(), missed_warnings: z.object({ live_paste: z.number().int(), fixed_paste: z.number().int(), live_extension: z.number().int(), fixed_extension: z.number().int() }), bar: z.object({ wrong_at_most: z.number().int(), wrong_plant_warnings_at_most: z.number().int() }), passes: z.object({ paste: z.boolean(), extension: z.boolean() }) }),
     plain_claude: z.object({ titles: z.number().int(), middle_seconds: z.number(), cents_per_title: z.number() }),
   }),
 });

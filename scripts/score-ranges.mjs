@@ -32,6 +32,7 @@ const FILES = {
   speed: `${BENCH}/fresh-200-speed.json`,
   newest: "scripts/benchmark/live-reader-fix/result.json",
   newestShops: "scripts/benchmark/live-reader-fix/manifest.json",
+  newestMissed: "scripts/benchmark/live-reader-fix/missed.json",
   olderSets: "scripts/benchmark/live-reader-fix/before-after.json",
   leftOver: "scripts/benchmark/live-reader-fix/practice-result.json",
   fixMark: "lib/unsure-names.json", // this file came with the fix, so code that has it is the fixed reader
@@ -82,7 +83,7 @@ function titleTests() {
   const never = "plants_never_run_by_my_readers";
   const newest = json(FILES.newest), older = json(FILES.olderSets).sets, left = json(FILES.leftOver);
   return [
-    { id: "newest200", name: "The newest 200 real shop titles", note: `Sealed, from ${json(FILES.newestShops).pool.shops} shops I hadn't tested on. One run, Dec 27, 2026. Code took the answers from the shops' own text.`, rows: beforeAfter("newest200", FILES.newest, newest.scores) },
+    { id: "newest200", name: "The newest 200 real shop titles", note: `Sealed, from ${json(FILES.newestShops).pool.shops} shops that no older title test used (my first shop check read them). One run, Dec 27, 2026. Code took the answers from the shops' own text.`, rows: beforeAfter("newest200", FILES.newest, newest.scores) },
     { id: "left", name: `${left.titles.toLocaleString("en-US")} more titles from the same shops`, note: "The ones that weren't picked for the 200. One run, Dec 27, 2026, after it.", rows: beforeAfter("left", FILES.leftOver, left.scores) },
     { id: "third200", name: "A third 200 real shop titles", note: "This set showed me the problem on Dec 27, 2026. I built the fix from its mistakes, so “after the fix” is not a fair test here.", rows: beforeAfter("third200", FILES.olderSets, older.third.scores) },
     { id: "second200", name: "A second 200 real shop titles", note: "Run on Dec 27, 2026. I looked at its mistakes too, so “after the fix” is not a fair test here.", rows: beforeAfter("second200", FILES.olderSets, older.second.scores) },
@@ -187,7 +188,7 @@ function notes() {
   return {
     set1_by_plant: { source: FILES.set1ByPlant, plants: byPlant.plants, titles_per_plant: named / byPlant.plants, titles_with_no_plant: byPlant.titles - named, audit_right_range_95: byPlant.right.by_plant.map(Math.round) },
     newer_draft_had_run_on: newer.plants.total - newer.plants_never_run_by_my_readers.total,
-    newest_test: { source: FILES.newest, shops: json(FILES.newestShops).pool.shops, bar: json(FILES.newest).bar, passes: json(FILES.newest).passes },
+    newest_test: { source: FILES.newest, shops: json(FILES.newestShops).pool.shops, bar: json(FILES.newest).bar, passes: json(FILES.newest).passes, missed_warnings: Object.fromEntries(Object.entries(json(FILES.newestMissed).newest).map(([k, v]) => [k, v.missed_warnings])) },
     plain_claude: { source: FILES.speed, titles: claude.titles, middle_seconds: claude.seconds_per_title.middle, cents_per_title: Math.round(claude.usd_per_title * 10000) / 100 },
   };
 }
