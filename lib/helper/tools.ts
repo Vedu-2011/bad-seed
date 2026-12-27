@@ -15,7 +15,7 @@ import { swapNoteFor } from "@/lib/swap-notes";
 import { loadIndex } from "@/lib/data";
 import { isForeign, isSpanish, namedState, plantsIn, statesIn, typos, whereTo } from "./read";
 import { baseOf, cap, chipOf, cousinsOf, gapsFor, kindsOf, habitOf, nativesIn, noteOf, oneKindOnly, plantsListedIn, isFlagged, nameCheck, picksFor, kindsListed, kindsNamed, rowOf, statesFor, swapPicks, verdictOf, verdictsOf, type NativeKind, type StateGroup } from "./facts";
-import { NO_PLAN, othersPlants, OUT_VERB, takeKeeps, VERB, type Plan } from "./plan";
+import { NO_PLAN, othersPlants, OUT_VERB, takeKeeps, VERB, wipesAll, type Plan } from "./plan";
 import { looseplants, misread } from "./rules";
 import { SHOP_TALK } from "./shop-talk";
 import { REMOVAL_LINE, siteInfo, TOPICS, type Topic } from "./info";
@@ -603,9 +603,25 @@ const WIPES = /\b(?:clear|empty|start|new|fresh|blank|reset|wipe|delete|erase|sc
 type Edits = { state: string; add: string[]; remove: string[]; swap: { from: string; to: string }[]; replace_listed: boolean; clear: boolean };
 const POINTS = /\b(?:it|its|that|them|those|these|this|ones?|first|second|third|fourth|fifth|last|others?|rest|else|all|both|every\w*|any|whole|list)\b|\d/i;
 const BAD_ONES = /\b(?:bad|listed|banned|invasive|flagged|illegal|noxious|problem) (?:one|ones|plants?|stuff|kinds?)\b/i;
-/** "Clear my list", "start over", "take everything off". Asked about their list, or wanting only the good ones kept, isn't this. */
-const WIPE_ASKED = /\b(?:clear|empty|wipe|reset|erase|scrap|start (?:over|fresh|again)|new list|blank list|from scratch|scratch (?:that|this|the|my|it)|forget (?:it all|everything|the|my|that))\b|\b(?:delete|remove|take|get rid of|throw|drop|clean|toss|lose|ditch)\b[^.!?]*\b(?:all|everything|every plant|whole|list)\b/i;
-const SPARES = /\b(?:keep|except|but|besides|apart from|other than|native|good|safe|only)\b/i;
+/** "Everything that's illegal", "all the plants I can't have", "what the state bans". */
+const BAD_WORDS = /\b(?:bad|listed|banned|bans?|illegal|unlawful|invasives?|noxious|flagged|harmful|problem\w*|prohibited|restricted|quarantined?|weeds?|against the law|on a list|not (?:ok|okay|legal|allowed|good|supposed)|(?:is|are)n't (?:ok|okay|legal|allowed|good|supposed)|(?:can't|cannot|can not|shouldn't|not allowed to) (?:have|plant|grow|keep|buy|sell|own))\b/i;
+const BUT = /\b(?:(?:everything|all\b[^.;!?]{0,20}?|anything|every\w* \w+|list) (?:but|except(?: for)?|besides|other than|apart from|aside from)|(?:keep|leave|want|have) (?:only|just)|(?:only|just) (?:keep|leave|want))\b/i;
+const KINDS_OF: [RegExp, NativeKind][] = [[/\btrees?\b/i, "tree"], [/\b(?:shrubs?|bush(?:es)?)\b/i, "shrub"], [/\b(?:vines?|climbers?)\b/i, "vine"], [/\bgrass(?:es)?\b/i, "grass"], [/\bflowers?\b/i, "flower"]];
+/** Which of their plants a "clear" is really about when it isn't about all of them: "remove all the maples", "delete everything invasive", "keep only the salal". */
+function someOf(ctx: Ctx, m: string, named: (n: string) => boolean): string[] | null {
+  const live = ctx.list.filter((i) => !i.out), sym = (n: string) => verdictsOf([n], ctx.state || ctx.listState || ANY_STATE)[0];
+  const but = BUT.exec(m);
+  if (but) {
+    const kept = looseplants(m.slice(but.index + but[0].length).split(/\b(?:and|then|but) (?:add|put|swap|remove|delete|take|drop)\b/i)[0], nameCheck()).map(sym);
+    const stays = (n: string) => { const v = sym(n), words = ` ${stems(n)} `; return kept.some((k) => (!!k?.usda_symbol && k.usda_symbol === v?.usda_symbol) || words.includes(` ${stems(k?.input_text ?? "")} `)); };
+    if (live.some((i) => stays(i.name) || stays(i.was ?? i.name))) return live.filter((i) => !stays(i.name) && !stays(i.was ?? i.name)).map((i) => i.name);
+  }
+  if (BAD_WORDS.test(m) || GOOD_ONES.test(m)) return live.filter((i) => { const v = sym(i.name); return !!v && isFlagged(v); }).map((i) => i.name);
+  const hit = live.filter((i) => named(i.name) || named(i.was ?? i.name));
+  if (hit.length) return hit.map((i) => i.name);
+  const kinds = KINDS_OF.filter(([r]) => r.test(m)).map(([, k]) => k);
+  return kinds.length ? live.filter((i) => { const v = sym(i.name); return !!v && kinds.includes(habitOf(v)); }).map((i) => i.name) : null;
+}
 const GOOD_ONES = /\b(?:only|just)\b[^.!?]*\b(?:good|safe|ok|okay|fine|allowed|legal) (?:ones?|plants?|stuff)\b/i;
 /** Real changes, for a question that also says "list". */
 const DOES = new RegExp(`\\b(?:${VERB}|${OUT_VERB}|swap\\w*|replac\\w*|fix\\w*|clean\\w*|add\\w*|put\\w*|undo|clear|empty|start|make|build|change|switch\\w*|take|get rid|instead|without|except|trade|use|include|drop\\w*|remov\\w*|delet\\w*|redo|lose|ditch)\\b`, "i");
@@ -643,16 +659,17 @@ function askedEdits(ctx: Ctx, input: Edits): Edits | null {
   const known = (n: string) => exact ? matches(n) || typedIn(m, n) || (named(n) && before.some((t) => t.includes(` ${stems(n)} `))) || stems(n).split(" ").every((w) => near.includes(` ${w} `)) : named(n) || before.some((t) => t.includes(` ${stems(n)} `)) || /\b(?:add|put|something|anything|natives?|instead)\b/i.test(m);
   if (input.add.some((n) => !known(n))) ctx.unread = true;
   const out = { ...input, add: input.add.filter(known), remove: input.remove.filter(may), swap: input.swap.filter((x) => may(x.from)) };
-  if (out.clear && (BAD_ONES.test(m) || GOOD_ONES.test(m))) {
+  const some = (out.clear && !wipesAll(m)) || (edits && BUT.test(m) && /\bonly|\bjust\b/i.test(m)) ? someOf(ctx, m, (n) => stems(n).split(" ").some((w) => w.length > 2 && near.includes(` ${w} `)) || matches(n)) : null;
+  if (some) {
     // "Delete the banned ones" is those, and the rest stays.
     out.clear = false;
-    out.remove = [...out.remove, ...ctx.list.filter((i) => { const v = i.out ? undefined : sym(i.name); return !!v && isFlagged(v); }).map((i) => i.name)];
+    out.remove = [...new Set([...out.remove, ...some])];
   } else if (!wrote && edits && /\b(?:fix|clean ?up)\b/i.test(m)) {
     // "Fix my list" is about the listed ones.
     out.remove = out.remove.filter((n) => { const v = sym(n); return !!v && isFlagged(v); });
     out.clear = false;
-    if (!out.remove.length && !out.swap.length) out.replace_listed = true;
-  } else if (out.clear && !(WIPE_ASKED.test(m) && !SPARES.test(m)) && !(out.add.length && WIPES.test(m))) out.clear = false;
+    if (!out.swap.length) out.replace_listed = true;
+  } else if (out.clear && !wipesAll(m) && !(out.add.length && /\b(?:only|just|instead|new|fresh|replace|start|whole)\b/i.test(m) && !/\b(?:remove|delete|take|drop)\b/i.test(m))) out.clear = false;
   return edits && !(out.add.length || out.remove.length || out.swap.length || out.replace_listed || out.clear) ? null : out;
 }
 const NO_NAME = /\b(?:it|them|that|those|these|this|ones?|something|anything|stuff|things?|natives?|flowers?|plants?|trees?|shrubs?|vines?|other|others|else|good|bad|undo|more|swaps?|list|yard|garden|what|which|tell|show|check|make|send|remove|take|delete|is|are|do|does|can|to|for|in)\b/i;
@@ -1152,7 +1169,7 @@ function facing(line: string, kind: NoteKind, around: string): string | null {
 }
 const PEOPLE = /\b(?:neighbou?rs?|moms?|mum|mother|dad|father|parents?|aunt|uncle|grandma|grandpa|grandparents|cousins?|brothers?|sisters?|sons?|daughters?|friends?|wife|husband|landlord|landlady|tenants?|teacher|boss|guy|man|woman|lady|kids?|shop|store|nursery|seller)\b/gi;
 /** Words that only say how the letter should sound. Any other word in between could be about the offer ("my back hurts"), so then an old offer isn't used again. */
-const STYLE = /\b(?:please|can|could|will|would|you|make|it|the|this|that|that's|note|letter|message|a|an|bit|lot|little|even|much|more|less|way|still|again|now|ok|okay|and|but|just|be|sound|sounds|write|rewrite|keep|my|own|offer|line|in|too|very|shorter|shorten|short|long|longer|nicer|nice|kinder|kind|friendlier|friendly|politer|polite|politely|softer|soft|warmer|warm|simpler|simple|one|two|three|couple|few|of|or|to|sentences?|lines?|tops|max|only|at|most|than|thanks|thank|hey|hi|for|me|is|its|it's|\d)\b/gi;
+const STYLE = /\b(?:please|can|could|will|would|you|make|it|the|this|that|that's|note|letter|message|a|an|bit|lot|little|even|much|more|less|way|still|again|now|ok|okay|and|but|just|be|sound|sounds|write|rewrite|keep|my|own|offer|line|in|too|very|shorter|shorten|short|long|longer|nicer|nice|kinder|kind|friendlier|friendly|politer|polite|politely|softer|soft|warmer|warm|simpler|simple|one|two|three|couple|few|of|or|to|sentences?|lines?|tops|max|only|at|most|than|thanks|thank|hey|hi|for|me|is|its|it's|pls|plz|plse|u|r|ur|n|great|perfect|awesome|good|cool|love|loved|nah|yes|yeah|facts|really|super|kindly|formal|formally|casual|casually|professional|gentle|gentler|gently|tone|bit|he's|she's|they're|he|she|they|are|old|older|elderly|quite|friend|friends|neighbor|neighbour|try|give|get|version|again|also|wordy|wordier|concise|brief|briefer|simply|fewer|words?|half|size|as|so|\d)\b/gi;
 const onlyStyle = (t: string): boolean => !/[a-z0-9]/i.test(t.replace(STYLE, " "));
 const AFTER_IT = /^[\s.!?)"'”]*$|^[.!?)"'”]*\s+(?:(?:please|and|also|then|ok|okay|thanks|thank you|ty)\W+)*(?:$|make|keep it|sign|write|shorten|thanks|thank you|is|are|what|which|how|can you|could you|check|swap|don't (?:make|mention|say|sign)|do not (?:make|mention|say|sign))\b/i;
 const TAKEN_BACK = /\b(?:take|taking|remove|leave|cut|drop|cancel|forget|delete|scratch|skip|without|no|not|never|cannot|cant|wont|hurts?)\b|n't\b/i;
@@ -1166,6 +1183,8 @@ export function lineToAdd(ctx: Ctx, kind: NoteKind, used: Verdict[]): string | n
   const again = !plantsIn(now, nameCheck()).length && (SHORTER.test(now) || /\b(?:shorter|nicer|kinder|friendl\w+|polite\w*|softer|warmer)\b/i.test(now));
   if (ASK_THEM.test(now.replace(ADD_THIS, " "))) return "";
   const before = again ? turns.slice(0, -1).reverse().map(plainly) : [], state = used[0]?.state ?? ctx.state;
+  // "Should I say I can help?" asks me. It isn't a line for the letter.
+  if (/\b(?:should|shall|do|must) i (?:also |even |just )?(?:say|add|mention|tell|offer|include|write|ask|put)\b[^.!\n]*\?/i.test(now)) return null;
   for (const [back, said] of [now, ...before].entries()) {
     const hits = [...said.matchAll(ADD_THIS)].filter((h) => !NO_BEFORE.test((said.slice(0, h.index).replace(KIND_NO, " ").split(NEW_PART).at(-1)) ?? ""));
     if (!hits.length) { if (ADD_THIS.test(said)) { ADD_THIS.lastIndex = 0; return null; } continue; }
@@ -1209,7 +1228,7 @@ export function ownSentence(ctx: Ctx, extra: string): string {
   if (statesIn(s).length) return "";
   // Every word has to be one I know is harmless in a letter. A list of bad words always misses one.
   const plain = plantsIn(s, nameCheck()).reduce((t, n) => t.replace(new RegExp(`\\b${n.replace(/[^A-Za-z0-9 ]/g, "\\$&")}\\b`, "i"), " "), s.toLowerCase());
-  if (plain.replace(/[^a-z']+/g, " ").trim().split(" ").some((w) => w !== "" && !SAFE_WORDS.has(w)) || NOT_THEIRS.test(s)) return "";
+  if (plain.replace(/[^a-z']+/g, " ").trim().split(" ").some((w) => w !== "" && !SAFE_WORDS.has(w)) || NOT_THEIRS.test(s) || onTheirs(s) || PUSHY.test(s)) return "";
   // One piece of one sentence, in the same order. Words in any order once turned "I don't want them to remove it" into "I want you to remove it".
   const mine = toThem(s);
   if (mine.split(" ").length < 2 || DOUBT.test(s)) return "";
@@ -1245,13 +1264,20 @@ const SAFE_WORDS = new Set((`i we you me us my our ours your yours it its it's t
   help helps helping pull pulls pulling dig digs digging cut cuts cutting trim trims trimming haul hauls hauling remove removes removing take takes taking bag bags bagging carry carrying load loading clear clearing clean cleaning rake raking chop chopping drag lift lifting move moving
   plant plants planting plantings replant replanting replace replacing swap swaps swapping bring brings bringing lend borrow share sharing give giving show drive drop pick get getting buy buying pay paying split join work working do doing go going come comes coming stop meet talk chat call text email message know let like love want try look see find think start finish keep offer
   growing grows grow climbing climbs covering covers spreading spreads creeping crawling reaching crossing hanging choking pushing sprouting poking
-  shovel shovels glove gloves truck trailer wheelbarrow clippers pruners loppers saw ladder tool tools bin bins tarp
+  shovel shovels glove gloves sorry bother bothering shelf shelves list truck trailer wheelbarrow clippers pruners loppers saw ladder tool tools bin bins tarp
   yard yards garden gardens fence fences wall walls house line shed driveway porch lawn tree trees bed beds corner edge patio deck roof hedge gate sidewalk path street road pot pots ground soil
   mom dad brother brothers sister sisters friend friends son daughter husband wife family kid kids neighbor neighbors neighbour
   native natives vine vines weed weeds root roots leaf leaves berry berries seed seeds seedling seedlings flower flowers bush bushes shrub shrubs stem stems branch branches stuff thing things something anything
   please thanks thank extra spare together myself ourselves if`).split(/\s+/));
 /** Taking down what is theirs isn't an offer about a plant. */
 const NOT_THEIRS = /\b(?:cut|chop|take|remove|pull|haul|drag|move|clear|dig|lift|get|carry|drive|clean)\w*(?: (?:down|out|up|off|away|over|back|through|into|onto|on|in))* (?:your|the|all your|all of your) (?:(?:\w+) )?(?:fences?|walls?|house|shed|gate|porch|deck|patio|roof|driveway|truck|trailer|tools?|kids?|family|wife|husband|son|daughter|mom|dad)\b/i;
+/** "I can take your trees down": theirs, and nobody asked. "I can help you cut your vines" is an offer. */
+const onTheirs = (s: string): boolean => {
+  const at = /\b(?:cut|chop|take|remove|pull|haul|drag|move|clear|dig|lift|rake|replace|swap|bag|trim|rip|tear|get)\w*(?: (?:down|out|up|off|away|over|back|through|into|onto|on|in|all|of|both))* your\b(.*)$/i.exec(s);
+  return !!at && !/\b(?:help\w*|if you|together|with you|for you|for free)\b/i.test(s) && !plantsIn(at[1].split(/\b(?:from|off|on|in|near|by|along|at)\b/i)[0], nameCheck()).length && !/^ (?:side|half|part|end)\b/i.test(at[1]);
+};
+/** "I will come over and cut it", "I'll keep coming back": said like that, nobody asked them. An offer says help, or for you, or asks first. */
+const PUSHY = /^(?!.*\b(?:help\w*|for you|with you|if you|for free|when(?:ever)? you|happy|glad|together|bring|talk|chat|show|let you)\b)(?=.*\b(?:(?:i|we|he|she|they|mom|dad|brothers?|sisters?|friends?|sons?|daughters?|husband|wife|family|kids?)(?:'ll| will|'m| am|'re| are)|will)\b).*(?:\b(?:come|coming|be|get|go|going|keep|start) (?:back|over|by|again|in|there|asking you|coming|calling|every|each|and)\b|\b(?:come|coming)\b[^.]*\b(?:take|cut|dig|pull|remove|chop|rip|clear|get)\b|\b(?:every ?day|each day|every night|at night)\b)/i;
 const OFFERS = /^(?:(?:i|we)(?:'d|'ll| can| could| will| would| have| am| are)|i'm|we're|my (?:mom|dad|brother|sister|friend|son|daughter|husband|wife|family|kids?) (?:can|could|will|would)) /i;
 const ASKS_THEM = /^(?:(?:can|could|would|will) you|please) /i;
 const GROWS_THERE = /^(?:it'?s|it is) (?:\w+ly )?(?:climb|grow|spread|creep|com|tak|crawl|reach|cover|chok|push|hang|get|sprout|pok)\w*ing\b/i;
@@ -1376,8 +1402,19 @@ function readerOf(ctx: Ctx): NoteKind | "" {
     if (isNeighbor(who)) return "neighbor";
     if (GROUPS.test(who)) return "group";
   }
+  // "Write one for the broom too" goes to the same reader as the note before.
+  if (/\b(?:one|another|same)\b[^.!?]*\b(?:for|about|on)\b|\b(?:too|also|as well)\W*$/i.test(m)) {
+    const prior = ctx.said.split("\n").slice(0, -1).findLast((t) => /\b(?:write|note|letter|message|tell|text|email|draft)\b/i.test(t));
+    if (prior) return readerOf({ ...ctx, said: prior });
+  }
   return "";
 }
+/** Somebody they know, in my own words. "Note to a group" would be wrong for an aunt. */
+const PERSON = /\b(mom|mum|mother|dad|father|parents|aunt|uncle|grandma|grandpa|grandparents|cousin|brother|sister|friend|landlord|landlady|teacher|principal|coach|boss)\b/i;
+const noteLabel = (ctx: Ctx, kind: NoteKind): string => {
+  const who = kind === "group" && !/\b(?:hoa|board|council|club|school|class|church|group|association)\b/i.test(lastLine(ctx)) ? PERSON.exec(lastLine(ctx))?.[1].toLowerCase() : "";
+  return who ? `Note to your ${who}` : NOTE_LABEL[kind];
+};
 
 /** A note with more plants than this is too long for anyone to read. */
 const NOTE_PLANTS = 12;
@@ -1425,8 +1462,9 @@ function noteTool(ctx: Ctx, input: { kind: NoteKind; plants: string[]; state: st
   ctx.drafted = true;
   ctx.draftKind = input.kind;
   ctx.drafts.push({ kind: input.kind, plants: used });
-  ctx.blocks.push({ kind: "draft", label: NOTE_LABEL[input.kind], subject: note.subject, body: note.body, email: false });
-  const left = vs.filter((v) => !canName(v) && !loose.some((l) => l.loose === v));
+  ctx.blocks.push({ kind: "draft", label: noteLabel(ctx, input.kind), subject: note.subject, body: note.body, email: false });
+  // "Haul" and "shovel" come from their own line in the letter. Those aren't plants I left out.
+  const left = vs.filter((v) => !canName(v) && !normalizeKey(v.input_text).split(" ").every((w) => SAFE_WORDS.has(w)) && !loose.some((l) => l.loose === v));
   if (input.kind === "nursery" && vs.some((v) => reportDraft(v))) nextStep(ctx, [{ label: "Report it to the state instead", send: `Report ${plantOf(vs.find((v) => reportDraft(v))!)} to the state` }]);
   return reply(ctx, [...summary(fit, state), ...(fit.length > used.length ? [`The note names the first ${used.length} of them.`] : []), ...(extra ? [ADDED_LINE] : line !== null ? [LEFT_LINE] : []), input.kind === "sentence" ? "I wrote one line you can edit and share." : "I wrote a note you can edit and send yourself.", ...loose.map((l) => `${Quoted(l.typed)} ${NOT_YET} left it out.`), ...(left.length ? [`I left out ${listed(saidOf(left))}, because I can't show ${left.length === 1 ? "it" : "them"} on a list.`] : [])], { plants: vs.map(forAI), draft: true });
 }

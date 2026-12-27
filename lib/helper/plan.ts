@@ -110,7 +110,7 @@ const EMPTIES = new RegExp(`\\b(?:(?:clear|empty|wipe|reset|erase|scrap|delete|r
 const EMPTY_TAIL = new Set("off out away up down from of on in my our the this that list lists garden yard please pls plz now it here there so we i you can could want wanna to start starting begin over again fresh afresh new clean blank empty scratch with a an one then thanks thank ok okay completely totally entirely today for me let's lets plants all just be gone".split(" "));
 /** They want the whole list gone. "Delete everything invasive" and "remove all the maples" are only some of it, so whatever follows "everything" may only be list words. */
 export function wipesAll(text: string): boolean {
-  const t = text.replace(/[\u2018\u2019]/g, "'").replace(/\b(?:don'?t|do not|never|without|rather than|instead of|not)\b[^.;:!?,\n]*/gi, " ");
+  const t = text.replace(/[\u2018\u2019]/g, "'").replace(/\b(?:don'?t|do not|never|without|rather than|instead of|not)\b[^.;:!?,\n]*/gi, " \u00a7 ");
   return [...t.matchAll(EMPTIES)].some((h) => (h[1].split(/\b(?:and|then|but|because|cause|cuz|since)\b/i)[0].toLowerCase().match(/[a-z']+|[^\sa-z']+/g) ?? []).every((w) => EMPTY_TAIL.has(w)));
 }
 /** The plants after "my list is", when plants are all that follows. A question about them can come behind. */
