@@ -5,7 +5,7 @@ import { verdictFor, verdictForReadings, rowsFor } from "./verdict";
 import { nameCheckFor } from "./match";
 import { fixCart, reportDraft, swapsFor, type CartVerdict, type ReportDraft, type SwapPick } from "./actions";
 import { withNextStep } from "./dead-end";
-import { readName, saidYes, scientificIn, tookBack, yesFor, verdictOnceConfirmed, type Reading } from "./confirm";
+import { readName, saidYes, yesFor, verdictOnceConfirmed, type Reading } from "./confirm";
 import type { PickOption } from "./pick";
 import { missingFor, missingWords } from "./copy";
 import { STATE_NAMES, stateName } from "./states";
@@ -13,10 +13,10 @@ import type { Verdict } from "./schema";
 
 export const MAX_LINES = 50;
 
-/** One line of the list. Only a line the shopper confirmed, or one that prints a full scientific name, has a verdict to show. */
+/** One line of the list. Only a line the shopper confirmed has a verdict to show. */
 export type CheckedLine =
-  | { text: string; reading: null; checked: PickOption; how: "yes" | "scientific"; v: Verdict; swaps: SwapPick[]; draft: ReportDraft | null }
-  | { text: string; reading: Exclude<Reading, { kind: "scientific" }>; v: null };
+  | { text: string; reading: null; checked: PickOption; v: Verdict; swaps: SwapPick[]; draft: ReportDraft | null }
+  | { text: string; reading: Reading; v: null };
 
 const MAX_CODE_SHOWN = 12;
 const DEFAULT_STATE = "CA";
@@ -67,13 +67,9 @@ export function checkList(text: string, wanted: string | undefined, nameCheck: N
   const swapsOf = (v: Verdict): SwapPick[] => swapsFor(v, swapsState, index.bySymbol, listed);
   const items = lines.map((l): CheckedLine => {
     const yes = saidYes(yeses, l.text, index);
-    const guess = yes ? null : guessFor(l, state, nameCheck);
-    // The whole line has to be sure, not just this item: the rest of it may say it is another plant ("…, subsp. americanus", "Artificial, …").
-    const reading = guess && readName(guess, index, undefined, tookBack(yeses, l.text) || !scientificIn([l.line], index).sure);
-    if (reading && reading.kind !== "scientific") return { text: l.text, reading, v: null };
-    const checked = yes ?? (reading as Extract<Reading, { kind: "scientific" }>).option;
-    const v = guess ?? verdictOnceConfirmed(l.text, checked, state, bundle, index);
-    return { text: l.text, reading: null, checked, how: yes ? "yes" : "scientific", v, swaps: swapsOf(v), draft: reportDraft(v) };
+    if (!yes) return { text: l.text, reading: readName(guessFor(l, state, nameCheck), index), v: null };
+    const v = verdictOnceConfirmed(l.text, yes, state, bundle, index);
+    return { text: l.text, reading: null, checked: yes, v, swaps: swapsOf(v), draft: reportDraft(v) };
   });
   const missing = missingFor(bundle, state).map((m) => missingWords(state, m));
   const st = stateName(state);

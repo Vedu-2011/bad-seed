@@ -7,7 +7,7 @@ import { stateEnd } from "@/lib/states";
 import { swapNoteFor, type SwapNote } from "@/lib/swap-notes";
 import { chipWords } from "@/lib/dates";
 import { ReportDraft } from "../actions/ReportDraft";
-import { PICK_AGAIN, SCIENTIFIC_NOTE, confirmedWords, undoFor } from "@/lib/confirm";
+import { PICK_AGAIN, confirmedWords, undoFor } from "@/lib/confirm";
 import type { PickOption } from "@/lib/pick";
 import { NotListedNote } from "./NotListedNote";
 import s from "./verdict.module.css";
@@ -98,9 +98,8 @@ interface VerdictCardProps {
   swaps: SwapPick[];
   draft: Draft | null;
   missing: string[];
-  /** The plant that was checked, and why: the shopper said yes to it, or the line prints its full scientific name. */
+  /** The plant the shopper said yes to. */
   checked: PickOption;
-  how: "yes" | "scientific";
   /** The id of this card's heading, so the page comes back to it after a yes. */
   id?: string;
   /** The form a "Pick another" button belongs to (QuestionCard.tsx, YES_FORM). */
@@ -109,12 +108,12 @@ interface VerdictCardProps {
   openQuestions?: boolean;
 }
 
-export function VerdictCard({ v, swaps, draft, missing, checked, how, id, form, openQuestions }: VerdictCardProps) {
+export function VerdictCard({ v, swaps, draft, missing, checked, id, form, openQuestions }: VerdictCardProps) {
   return (
     <article className={s.card}>
       <p className={s.input}>You typed: {v.input_text}</p>
       <h2 className={s.name} id={id} tabIndex={-1}>{checked.common ? capitalize(checked.common) : checked.name}{checked.common && <em>{checked.name}</em>}</h2>
-      <p className={s.input}>{how === "yes" ? confirmedWords(checked) : SCIENTIFIC_NOTE}</p>
+      <p className={s.input}>{confirmedWords(checked)}</p>
       <VerdictChip v={v} />
       <p className={s.reason}>{v.reason}</p>
       {v.cultivar_note && <p className={s.small}>{v.cultivar_note}</p>}

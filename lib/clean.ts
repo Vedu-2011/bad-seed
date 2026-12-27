@@ -274,18 +274,6 @@ export interface ListItem {
   readings?: TwoReadings;
   /** The item as typed, commas kept, for a line that reads two ways: the fixed cart copies it unchanged (codex review 060 round 2). */
   raw?: string;
-  /** The whole typed line this item came from, so a word after a comma still counts ("Phragmites australis, subsp. americanus"). */
-  line: string;
-}
-
-/** Tags that only style text. Any other "<…>" may be words the shopper typed ("<subsp. americanus>"), so it stays in `line`. */
-const STYLE_TAG = /<\/?(?:a|b|br|div|em|font|h[1-6]|i|li|p|span|strong|td|tr|u|ul)(?:\s[^<>]*)?\/?>/gi;
-/** The next line belongs to this one when it starts like the end of a plant name: a rank, or quoted or bracketed words. */
-const GOES_ON = /^\s*(?:(?:subsp|ssp|subspecies|var|variety|v|cv|f|forma)\b|[x×]\s|['‘"“(])/i;
-/** Line number `at` as typed, with the next line if that one goes on with it. */
-function typedLine(lines: string[], at: number): string {
-  const next = lines.slice(at + 1).find((l) => l.trim());
-  return (next && GOES_ON.test(next) ? `${lines[at]} ${next}` : lines[at]).replace(STYLE_TAG, " ").replace(/&(?:amp;)+/gi, "&").replace(/&nbsp;/gi, " ").trim();
 }
 
 /** An item as typed, plus the line's shop words it lost (the price is cut before commas are read), so it reads the same again. */
@@ -300,7 +288,7 @@ const itemName = (item: string, check?: NameCheck): string => (isLink(item) ? it
 export function listItems(text: string, max = 50, check?: NameCheck): ListItem[] {
   return text
     .split(/\r?\n/)
-    .flatMap((line, at, lines) => readLine(line, check).items.map((i): ListItem => ({ ...i, line: typedLine(lines, at), text: itemName(i.text, check), ...(i.readings ? { raw: rawOf(i.text, line) } : {}) })))
+    .flatMap((line) => readLine(line, check).items.map((i): ListItem => ({ ...i, text: itemName(i.text, check), ...(i.readings ? { raw: rawOf(i.text, line) } : {}) })))
     .filter((i) => i.text.length > 0)
     .slice(0, max);
 }

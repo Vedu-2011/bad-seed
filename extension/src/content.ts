@@ -12,7 +12,7 @@ import { expandBundle } from "../../lib/ext-bundle";
 import { offeredStates, pickerStates, stateName } from "../../lib/states";
 import type { Verdict } from "../../lib/schema";
 import { swapNoteFor } from "../../lib/swap-notes";
-import { PICK_AGAIN, SCIENTIFIC_NOTE, confirmedWords, plantWords, readName, verdictOnceConfirmed } from "../../lib/confirm";
+import { PICK_AGAIN, confirmedWords, plantWords, readName, verdictOnceConfirmed } from "../../lib/confirm";
 import type { PickOption } from "../../lib/pick";
 import { HEADING_ID, askBox } from "./ask";
 import { notListedBox } from "./not-listed";
@@ -214,11 +214,8 @@ function makeRoom(phone: boolean) {
   else if (!phone && pagePadding !== null) { style.paddingBottom = pagePadding; pagePadding = null; }
 }
 
-/**
- * What the page prints, how I read it, and the plant the shopper said it is. `ask` is set once they said a plant I named is wrong, so a
- * printed scientific name is a question too. Both live in memory until the page is gone.
- */
-interface Listing { read: PageRead; texts: string[]; title: string; yes: PickOption | null; ask?: boolean }
+/** What the page prints, how I read it, and the plant the shopper said it is. It lives in memory until the page is gone. */
+interface Listing { read: PageRead; texts: string[]; title: string; yes: PickOption | null }
 
 /** The same card again, after a yes, a new pick or a new state. An open sheet stays open, and the keyboard goes to `focus`. */
 function again(card: HTMLElement, listing: Listing, state: string, focus: string): void {
@@ -229,11 +226,9 @@ function again(card: HTMLElement, listing: Listing, state: string, focus: string
   (next.querySelector(`#${focus}`) as HTMLElement | null)?.focus({ preventScroll: true });
 }
 
-/** Before a yes there is no verdict to show: `v` exists only for a plant the shopper confirmed, or one whose full scientific name is on the page. */
+/** Before a yes there is no verdict to show: `v` exists only for a plant the shopper confirmed. */
 function buildCard(listing: Listing, state: string): HTMLElement {
-  const { read: { name, from }, texts, title, yes, ask } = listing;
-  const guess = yes ? null : verdictFor(name, state, bundle, index);
-  const reading = guess && readName(guess, index, texts, ask);
+  const { read: { name, from }, texts, title, yes } = listing;
   const phone = isPhone(), roomy = thumbs(); // roomy: big links need big gaps, or they cover their neighbours
   const card = el("div", "", phone ? PHONE + SHORT : WIDE);
   card.id = CARD_ID;
@@ -262,18 +257,18 @@ function buildCard(listing: Listing, state: string): HTMLElement {
   } else card.append(brand);
   card.append(el("div", `I read this as: ${name}${FROM[from]}`, "margin:4px 0"));
   const picker = statePicker(state, async (s) => { await saveState(s); again(card, listing, s, STATE_ID); }); // the same picker, so a keyboard keeps its place
-  if (reading && reading.kind !== "scientific") {
+  if (!yes) {
+    const reading = readName(verdictFor(name, state, bundle, index), index, texts);
     const onYes = (o: PickOption) => again(card, { ...listing, yes: o }, state, HEADING_ID);
     card.append(askBox(reading, { title: name, state, bundle, index }, onYes, { el, link, BTN, BTN_ALT, FIELD, SMALL, TONE }), picker);
     if (!phone) card.append(close);
     return card;
   }
-  const checked = yes ?? (reading as { option: PickOption }).option;
-  const v = guess ?? verdictOnceConfirmed(name, checked, state, bundle, index);
-  const heading = el("div", plantWords(checked), "font-weight:700;margin:2px 0;outline:none");
+  const v = verdictOnceConfirmed(name, yes, state, bundle, index);
+  const heading = el("div", plantWords(yes), "font-weight:700;margin:2px 0;outline:none");
   heading.id = HEADING_ID;
   heading.setAttribute("tabindex", "-1");
-  card.append(heading, el("div", yes ? confirmedWords(yes) : SCIENTIFIC_NOTE, "font-size:14px;margin:0 0 6px"));
+  card.append(heading, el("div", confirmedWords(yes), "font-size:14px;margin:0 0 6px"));
   card.append(el("div", `${RUNG_ICON[v.rung]} ${chipWords({ ...v, state })}`, `display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;${TONE[toneOf(v)]}`));
   if (v.reason) card.append(el("div", v.reason, "margin-top:6px;overflow-wrap:anywhere"));
   if (v.cultivar_note) card.append(el("div", v.cultivar_note, SMALL));
@@ -307,7 +302,7 @@ function buildCard(listing: Listing, state: string): HTMLElement {
   if (reportDraft(v)) toggle(card, "Report this listing", () => reportPanel(v, title, pageUrl));
   const other = el("button", PICK_AGAIN, BTN_ALT);
   other.setAttribute("type", "button");
-  other.addEventListener("click", () => again(card, { ...listing, yes: null, ask: true }, state, HEADING_ID));
+  other.addEventListener("click", () => again(card, { ...listing, yes: null }, state, HEADING_ID));
   card.append(other);
   card.append(picker);
   if (v.usda_symbol && hasUsdaPage(v.usda_symbol)) {

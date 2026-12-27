@@ -7,7 +7,7 @@ import { loadIndex } from "@/lib/data";
 import { nameCheckFor } from "@/lib/match";
 import { pastedLines, readableList } from "@/lib/typed";
 import { pickerStates, stateName } from "@/lib/states";
-import { tookBack, undoFor, yesFor } from "@/lib/confirm";
+import { yesFor } from "@/lib/confirm";
 import { VerdictCard } from "@/components/verdict/VerdictCard";
 import { QuestionCard, YES_FORM } from "@/components/verdict/QuestionCard";
 import { FixMyCart } from "@/components/actions/FixMyCart";
@@ -29,8 +29,8 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
   const nameCheck = nameCheckFor(loadIndex());
   const said = [sp.ok ?? []].flat();
   const r = checkList(list, typeof sp.state === "string" ? sp.state : undefined, nameCheck, said);
-  // Only the yeses that counted go on to the next check, and the lines the shopper took back.
-  const yeses = [...new Set(r.items.flatMap((it) => (it.v ? (it.how === "yes" ? [yesFor(it.text, it.checked.symbol)] : []) : tookBack(said, it.text) ? [undoFor(it.text)] : [])))];
+  // Only the yeses that counted go on to the next check.
+  const yeses = [...new Set(r.items.flatMap((it) => (it.v ? [yesFor(it.text, it.checked.symbol)] : [])))];
   const waiting = r.items.filter((it) => !it.v).length;
   // Set when the list was too long to send whole and only its start arrived.
   const pasted = pastedLines(sp.pasted, sent.split("\n").length) ?? cut;
@@ -71,7 +71,7 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
         </form>
       )}
       {r.items.map((it, i) => (it.v
-        ? <VerdictCard key={i} id={`plant-${i + 1}`} v={it.v} swaps={it.swaps} draft={it.draft} missing={r.missing} checked={it.checked} how={it.how} form={YES_FORM} openQuestions={i === firstNotListed} />
+        ? <VerdictCard key={i} id={`plant-${i + 1}`} v={it.v} swaps={it.swaps} draft={it.draft} missing={r.missing} checked={it.checked} form={YES_FORM} openQuestions={i === firstNotListed} />
         : <QuestionCard key={i} id={`plant-${i + 1}`} line={it} state={r.state} recheck={recheckFor(i)} />
       ))}
       <p><a className={s.tap} href="/#my-list">Check another list</a> · <Link className={s.tap} href="/method">How I decide</Link></p>

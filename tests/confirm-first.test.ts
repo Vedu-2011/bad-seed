@@ -1,5 +1,6 @@
 /**
  * Ask before answering (lib/confirm.ts): a shop title or a pasted line never gets a verdict by itself, on the site or on the page card.
+ * There is no exception: a printed scientific name asks too, since a third reader of the app found some that answered for another plant.
  * The checks look at what a shopper sees, so they fail if any list words, chip, "Fix my cart" or report draft shows before a yes.
  */
 import fs from "node:fs";
@@ -8,12 +9,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import Result from "../app/result/page";
 import { SAMPLE_GARDEN } from "../app/home-data";
 import { checkList } from "../lib/check";
-import { listItems } from "../lib/clean";
-import { NEXT_BEST, NO, ONE_OF_THESE, PICK_AGAIN, QUESTION, SCIENTIFIC_NOTE, YES, closestPlants, readName, saidYes, scientificIn, undoFor, verdictOnceConfirmed, yesFor } from "../lib/confirm";
+import { NEXT_BEST, NO, ONE_OF_THESE, PICK_AGAIN, QUESTION, YES, closestPlants, printedIn, readName, saidYes, undoFor, verdictOnceConfirmed, yesFor } from "../lib/confirm";
 import { loadBundle, loadIndex, loadSwaps } from "../lib/data";
 import { DEMO_PLANTS } from "../lib/demo-shop";
 import { compactBundle, expandBundle } from "../lib/ext-bundle";
-import { indexFor, nameCheckFor, nameOnlyFor, type NameOnly } from "../lib/match";
+import { indexFor, nameOnlyFor, type NameOnly } from "../lib/match";
 import { printedNames, readPage } from "../lib/pagename";
 import { findPlants } from "../lib/pick";
 import { DataBundle } from "../lib/schema";
@@ -43,15 +43,13 @@ describe("on the site, a line gets no answer before a yes", () => {
     expect(text(html)).not.toMatch(/Fix my cart|Report this/);
   });
 
-  it("no listed plant's everyday name is answered, in the state that lists it", () => {
+  it("no listed plant's everyday or scientific name is answered, in the state that lists it", () => {
     const seen = new Set<string>();
     for (const e of bundle.entries) {
       if (e.state === "US" || seen.has(e.usda_symbol)) continue;
       seen.add(e.usda_symbol);
-      const common = index.bySymbol.get(e.usda_symbol)?.common_names[0];
-      if (!common || scientificIn([common], index).symbols.length) continue; // "alyssum" and friends: one word, never two
-      const [it] = checkList(common, e.state).items;
-      expect(it.v, `${common} in ${e.state}`).toBeNull();
+      const t = index.bySymbol.get(e.usda_symbol);
+      for (const name of [t?.common_names[0], t?.accepted_name]) if (name) for (const it of checkList(name, e.state).items) expect(it.v, `${name} in ${e.state}`).toBeNull();
     }
     expect(seen.size).toBeGreaterThan(500);
   }, 60_000);
@@ -168,119 +166,57 @@ describe("Fix my cart and the report act on confirmed plants only", () => {
   });
 });
 
-describe("the one exception: the full scientific name is printed", () => {
-  it.each([["Hedera helix", "HEHE"], ["Buddleja davidii 3 gal", "BUDA2"], ["Scotch Broom (Cytisus scoparius)", "CYSC4"], ["Acer rubrum - Red Maple", "ACRU"]])("“%s” is answered at once, and says why", async (line, symbol) => {
+/** Real plant names a reviewer typed that were once answered at once, for the plant on the right. USDA files each as an old name of that one. */
+const OLD_NAMES = [
+  ["Melaleuca leucadendra", "FL", "Melaleuca quinquenervia"], ["Hedera canariensis", "OR", "Hedera helix subsp. canariensis"], ["Algerian Ivy (Hedera canariensis) 1 gallon", "OR", "Hedera helix subsp. canariensis"],
+  ["Datura metel", "CA", "Datura inoxia"], ["Crataegus oxyacantha", "WA", "Crataegus monogyna"], ["Jasminum azoricum", "FL", "Jasminum fluminense"], ["Ficus nitida", "FL", "Ficus benjamina"],
+] as const;
+const PRINTED = ["Hedera helix", "Buddleja davidii 3 gal", "Scotch Broom (Cytisus scoparius)", "Acer rubrum - Red Maple", "Hedera helix, 3 gal, $12.99", '"Hedera helix"', "Hedera helix 4 in pot"];
+const HARD = [
+  "Foxtail Fern Asparagus densiflorus", "Purple Fountain Grass Pennisetum setaceum", "Fennel Foeniculum vulgare bulb", "Secale montanum", "Phragmites australis v. americanus", "Phragmites australis, subsp. americanus",
+  "Phragmites australis\n'Americanus'", "Hedera helix subsp. canariensis", "Native alternative to Hedera helix", "Hedera helix pot liner", "Hedera helix silk garland", "≠ Hedera helix", "Hedera helix and Vinca minor", "Cynodon dactylon 419",
+];
+
+describe("a printed scientific name asks too", () => {
+  it.each([...OLD_NAMES.map(([line, state]) => [line, state]), ...PRINTED.map((line) => [line, "OR"]), ...HARD.map((line) => [line, "NY"])])("“%s” in %s gets a question, not an answer", async (line, state) => {
+    const { items } = checkList(line, state);
+    expect(items.length).toBeGreaterThan(0);
+    for (const it of items) expect(it.v, it.text).toBeNull();
+    const html = await page(line, state);
+    for (const c of cards(html)) expect(text(c)).not.toMatch(ANSWER);
+    expect(text(html)).not.toMatch(/Fix my cart|Report this/);
+  });
+  it.each(OLD_NAMES)("“%s” in %s: the question names the plant it would check, %s, so a shopper can say no", (line, state, name) => {
+    const [it] = checkList(line, state).items;
+    expect(it.reading).toMatchObject({ kind: "ask", best: { name } });
+  });
+  it.each(PRINTED)("“%s” asks about the plant it prints", (line) => {
     const [it] = checkList(line, "OR").items;
-    expect(it).toMatchObject({ how: "scientific", checked: { symbol } });
-    expect(it.v!.usda_symbol).toBe(symbol);
-    const seen = text(await page(line, "OR"));
-    expect(seen).toContain(SCIENTIFIC_NOTE);
-    expect(seen).not.toContain("You said this is");
+    expect(it.reading?.kind === "ask" && [it.reading.best.symbol]).toEqual(printedIn([line], index));
   });
-  it.each([
-    "Hedera", "Hedera sp.", "Buddleja 'Black Knight'", "Berberis x mentorensis or Berberis thunbergii", "Hedera helix subsp. canariensis", "Native alternative to Hedera helix",
-    "Hedera helix and Vinca minor", "Physocarpus, like Hedera helix",
-  ])("“%s” still asks: a genus, a subspecies, a cross, a second plant or a comparison", (line) => {
-    for (const it of checkList(line, "OR").items) if (scientificIn([it.text], index).symbols.length !== 1 || !scientificIn([it.text], index).sure) expect(it.v, it.text).toBeNull();
-    expect(scientificIn([line], index).sure && scientificIn([line], index).symbols.length === 1).toBe(false);
-  });
-  it.each([
-    ["Phragmites australis v. americanus", "NY"], ["Phragmites australis 'Americanus'", "NY"], ["Phragmites australis (native)", "NY"], ["Phragmites australis sbsp. americanus", "NY"],
-    ["Phragmites australis americanus", "NY"], ["Viburnum opulus v. americanum", "OR"], ["Hedera helix ×canariensis", "OR"], ["Hedera helix cv. Baltica", "OR"], ["Hedera helix [canariensis]", "OR"],
-    ...["silk garland", "plastic vine", "control spray", "remover", "mimic", "print", "'Glacier'"].map((w) => [`Hedera helix ${w}`, "OR"]),
-  ])("“%s” in %s asks: a word I can't explain may make it another plant, or no plant", async (line, state) => {
-    for (const it of checkList(line, state).items) expect(it.v, it.text).toBeNull();
-    for (const c of cards(await page(line, state))) expect(text(c)).not.toMatch(ANSWER);
-  });
-  it("no word of a subspecies or variety I know gets through, for any listed species, however it is written", () => {
-    let tried = 0;
-    for (const t of index.bySymbol.values()) {
-      const [, species, kin] = /^([A-Z][a-z]+ [a-z-]+) (?:subsp\.|ssp\.|var\.|f\.) ([a-z-]+)$/.exec(t.accepted_name) ?? [];
-      if (!species) continue;
-      tried++;
-      for (const line of [`${species} ${kin}`, `${species} v. ${kin}`, `${species} '${kin}'`, `${species} (${kin})`]) {
-        const got = scientificIn([line], index);
-        // The species' own name again ("Vinca minor var. minor") is still that species, unless the lists keep the two apart.
-        expect(got.sure && got.symbols[0] !== t.usda_symbol, line).toBe(false);
-      }
-    }
-    expect(tried).toBeGreaterThan(20);
-  });
-  it("a comma, a new line or any other mark before the subspecies hides nothing, for any species I know", () => {
-    let tried = 0;
-    const check = nameCheckFor(index);
-    for (const t of index.bySymbol.values()) {
-      const [, species, rank, kin] = /^([A-Z][a-z]+ [a-z-]+) (subsp\.|ssp\.|var\.|f\.) ([a-z-]+)$/.exec(t.accepted_name) ?? [];
-      if (!species || species.endsWith(` ${kin}`)) continue;
-      tried++;
-      for (const mark of [", ", "; ", " - ", " / ", " + ", " and ", " & ", " | ", ": ", "\n"]) {
-        const line = `${species}${mark}${rank} ${kin}`;
-        // checkList answers an item only when its own words and its whole typed line are both sure; the cases below go through the page's own function.
-        for (const it of listItems(line, 50, check)) {
-          const [own, whole] = [scientificIn([it.text], index), scientificIn([it.line], index)];
-          expect(own.sure && whole.sure && own.symbols[0] !== t.usda_symbol, line).toBe(false);
-        }
-      }
-    }
-    expect(tried).toBeGreaterThan(20);
-  });
-  const PHAU = "Phragmites australis", HEHE = "Hedera helix";
-  const shopCard = (title: string) => {
-    const s = { jsonLd: [], ogTitle: title, h1: title };
-    return readName(verdictFor(readPage(s, index)!.name, "NY", bundle, index), index, printedNames(s)).kind;
-  };
-  it.each([
-    // the rest of the line, after a comma or on the next line
-    `${PHAU}, subsp. americanus`, `${PHAU}, native`, `${PHAU}, 'Americanus'`, `${PHAU}\n'Americanus'`, `${PHAU}\n\n(native)`, `${HEHE}, silk`, `Artificial, ${HEHE}`, `Alternative to, ${HEHE}`,
-    `${HEHE}, Vinca minor`, `${PHAU} <subsp. americanus>`,
-    // other alphabets and signs
-    `${PHAU} американский`, `не ${HEHE}`, `${HEHE} 仿真`, `≠ ${HEHE}`, `🚫 ${HEHE}`, `${HEHE} é`, `${HEHE}?`,
-    // varieties named with a number or a shop word, and goods
-    "Cynodon dactylon '419'", "Cynodon dactylon 419", `${HEHE} 'Tree'`, `${HEHE} "One"`, `${HEHE} ‘Live’`, `${HEHE} plant label`, `${HEHE} trellis`, `${HEHE} seed tray`,
-  ])("“%s” asks, in the paste box and on a shop page", (line) => {
-    for (const it of checkList(line, "NY").items) expect(it.v, it.text).toBeNull();
-    expect(shopCard(line)).not.toBe("scientific");
-  });
-  it.each([`${HEHE}, 3 gal, $12.99`, `1. ${HEHE}`, `<b>${HEHE}</b>`, `${HEHE} 12" pot`, `"${HEHE}"`, `${HEHE}\t2\t$12.99`, `${HEHE}\nVinca minor`])("“%s” still answers: sizes, prices, counts and copied tags explain themselves", (line) => {
-    for (const it of checkList(line, "NY").items) expect(it, it.text).toMatchObject({ how: "scientific" });
-  });
-  it("asks when the page's share title names another plant than its product data", () => {
-    const s = { jsonLd: [JSON.stringify({ "@type": "Product", name: "Hedera helix 4 in pot" })], ogTitle: "Boston Fern 6 in pot", h1: null };
-    expect(readName(verdictFor(readPage(s, index)!.name, "OR", bundle, index), index, printedNames(s)).kind).toBe("ask");
+  it("a yes answers it, “Not this plant?” makes it a question again, and the next yes counts", async () => {
+    const line = "Hedera helix", yes = yesFor(line, "HEHE"), undo = undoFor(line);
+    const html = await page(line, "OR", [yes]);
+    expect(text(cards(html)[0]!)).toMatch(ANSWER);
+    expect(text(html)).toContain("You said this is English ivy (Hedera helix).");
+    expect(html).toContain(`value="${undo}"`);
+    const back = await page(line, "OR", [yes, undo]);
+    expect(text(cards(back)[0]!)).toContain(QUESTION);
+    expect(text(cards(back)[0]!)).not.toMatch(ANSWER);
+    expect(back.match(/<form id="say-yes".*?<\/form>/s)![0]).not.toContain('name="ok"');
+    expect(checkList(line, "OR", undefined, [yes, undo, yes]).items[0]).toMatchObject({ checked: { symbol: "HEHE" } });
   });
   it("a yes doesn't carry over to a line that differs only by an accent", () => {
     expect(saidYes([yesFor("çrable", "ACRU")], "érable", index)).toBeNull();
     expect(saidYes([yesFor("érable", "ACRU")], "e\u0301rable", index)?.symbol).toBe("ACRU"); // the same letter, stored two ways
   });
-  it("still answers with only the plant's own names and shop words around it", () => {
-    for (const line of ["Hedera helix, English ivy, 4 inch pot", "English Ivy Vine (Hedera helix) 3 plants", "Hedera helix seeds"]) expect(scientificIn([line], index), line).toEqual({ symbols: ["HEHE"], sure: true });
-  });
-  it("asks when the heading a shopper sees is another plant than the page's hidden name", () => {
-    const at = (h1: string, name: string) => {
-      const s = { jsonLd: [JSON.stringify({ "@type": "Product", name })], ogTitle: null, h1 };
-      return readName(verdictFor(readPage(s, index)!.name, "OR", bundle, index), index, printedNames(s)).kind;
-    };
-    expect(at("Hedera helix 4 in pot", "Hedera helix 4 in pot")).toBe("scientific");
-    expect(at("English Ivy", "Hedera helix 4 in pot")).toBe("scientific");
-    expect(at("Boston Fern 6 in pot", "Hedera helix 4 in pot")).toBe("ask");
-    expect(at("Vinca minor", "Hedera helix 4 in pot")).toBe("ask");
-  });
-  it("“Not this plant?” works on it too: the line is a question until there is a yes, also after the page is loaded again", async () => {
-    const line = "Hedera helix", html = await page(line, "OR"), undo = undoFor(line);
-    expect(text(html)).toContain(PICK_AGAIN);
-    expect(html).toContain(`value="${undo}"`);
-    const back = await page(line, "OR", [undo]);
-    expect(text(cards(back)[0]!)).toContain(QUESTION);
-    expect(text(cards(back)[0]!)).not.toMatch(ANSWER);
-    expect(back.match(/<form id="say-yes".*?<\/form>/s)![0]).toContain(undo);
-    expect(checkList(line, "OR", undefined, [undo, yesFor(line, "HEHE")]).items[0]).toMatchObject({ how: "yes", checked: { symbol: "HEHE" } });
-  });
-  it("counts a name on the page's own label, but not when the title and the label name two plants", () => {
-    const read = (name: string, texts: string[]) => readName(verdictFor(name, "OR", bundle, index), index, texts).kind;
-    expect(read("English ivy", ["English ivy"])).toBe("ask");
-    expect(read("English ivy", ["English ivy", "Hedera helix"])).toBe("scientific");
-    expect(read("English ivy", ["English ivy", "Vinca minor"])).toBe("ask");
-    expect(read("Hedera helix", ["Hedera helix", "Vinca minor"])).toBe("ask");
+  it("the name on the page's own label picks the plant in the question, unless the page names two", () => {
+    const read = (name: string, texts: string[]) => { const r = readName(verdictFor(name, "OR", bundle, index), index, texts); return r.kind === "ask" ? r.best.symbol : r.kind; };
+    expect(read("English ivy", ["English ivy", "Hedera helix"])).toBe("HEHE");
+    expect(read("Midnight Sparkle", ["Midnight Sparkle", "Hedera helix"])).toBe("HEHE");
+    expect(printedIn(["Hedera helix", "Vinca minor"], index)).toHaveLength(2);
+    const s = { jsonLd: [JSON.stringify({ "@type": "Product", name: "Hedera helix 4 in pot" })], ogTitle: "Boston Fern 6 in pot", h1: null };
+    expect(readName(verdictFor(readPage(s, index)!.name, "OR", bundle, index), index, printedNames(s)).kind).toBe("ask");
   });
 });
 
@@ -352,8 +288,11 @@ describe("on a shop page, the card gives no answer before a yes", () => {
     expect(body.all()).not.toMatch(ANSWER);
   });
 
-  it("“Not this plant?” takes back an answer from a printed scientific name, and a new state still asks", async () => {
+  it("asks for a printed scientific name too, and “Not this plant?” asks again", async () => {
     const body = await shop("Hedera helix 4 in pot", "OR");
+    expect(body.all()).toContain(QUESTION);
+    expect(body.all()).not.toMatch(ANSWER);
+    body.button(YES).click();
     expect(body.all()).toMatch(ANSWER);
     body.button(PICK_AGAIN).click();
     expect(body.all()).toContain(QUESTION);
@@ -383,10 +322,10 @@ describe("on a shop page, the card gives no answer before a yes", () => {
     expect(body.button("Show less").getAttribute("aria-expanded")).toBe("true");
   });
 
-  it("answers at once only for a printed scientific name", async () => {
-    const body = await shop("Scotch Broom (Cytisus scoparius) 1 Gal.");
-    expect(body.all()).toContain(SCIENTIFIC_NOTE);
-    expect(body.all()).toMatch(ANSWER);
+  it.each([...OLD_NAMES.map(([line, state]) => [line, state]), ...PRINTED.map((line) => [line, "OR"]), ...HARD.map((line) => [line, "NY"])])("“%s” in %s gets a question, not an answer", async (title, state) => {
+    const body = await shop(title, state);
+    expect(body.all()).toMatch(/Is this the plant\?|Can't tell/);
+    expect(body.all()).not.toMatch(ANSWER);
   });
 });
 

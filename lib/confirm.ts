@@ -1,15 +1,15 @@
 /**
  * Ask before answering. A shop title or a pasted line never gets a verdict by itself: it becomes a question ("Is this the plant?"), or a
  * "Can't tell" with a few plants to pick from. The lists answer only for a plant the shopper said yes to or picked.
- * One exception: the text prints one plant's full scientific name and nothing else that could matter, so nothing was guessed (`scientificIn`).
+ * There is no exception, not even for a printed scientific name: USDA files some of those as an old name of another species (docs/reviews/third-review-098.md).
  *
  * A `Reading` has no verdict in it on purpose: it carries names only, so a page that shows one can't show an answer by mistake.
  */
-import { cleanPlantName, normalizeKey, quotedOf } from "./clean";
+import { normalizeKey, quotedOf } from "./clean";
 import { matchName, sharedNameKin, type NameIndex } from "./match";
 import { nameOnly, namesOf, optionFor, type Named, type PickOption } from "./pick";
 import type { DataBundle, Taxon, Verdict } from "./schema";
-import { isShopWord, isTypeWord, meansOtherAfter, meansOtherBefore } from "./title";
+import { isShopWord, isTypeWord } from "./title";
 import { verdictFor, verdictFromMatch } from "./verdict";
 
 /** How many next-best plants "No, pick another" offers. */
@@ -19,11 +19,8 @@ export const YES = "Yes, check it";
 export const NO = "No, pick another";
 export const CANT_TELL = "Can't tell";
 export const ONE_OF_THESE = "Is it one of these?";
-export const SCIENTIFIC_NOTE = "The full scientific name is written there, so I didn't have to ask.";
 
 export type Reading =
-  /** The full scientific name of one plant is printed, and the matcher reads the same plant. */
-  | { kind: "scientific"; option: PickOption }
   | { kind: "ask"; best: PickOption; others: PickOption[] }
   /** No best match. `split` is set when the line holds several plants. `picker` is false when typing one name wouldn't help. */
   | { kind: "cant"; say: string; options: PickOption[]; split?: string[]; picker: boolean };
@@ -45,8 +42,6 @@ function markOf(text: string): string {
 export const yesFor = (text: string, symbol: string): string => `${symbol}.${markOf(text)}`;
 /** Takes the yes for this line back, so it is a question again. */
 export const undoFor = (text: string): string => `.${markOf(text)}`;
-/** True when the shopper pressed "Not this plant?" on this line last, so even a printed scientific name is a question again. */
-export const tookBack = (yeses: string[], text: string): boolean => yeses.filter((y) => y.split(".")[1] === markOf(text)).pop() === undoFor(text);
 /** The plant the shopper said this line is, or null. The last one wins. A yes for other words, or for a plant I don't have, counts for nothing. */
 export function saidYes(yeses: string[], text: string, index: NameIndex): PickOption | null {
   const mark = markOf(text);
@@ -55,66 +50,21 @@ export function saidYes(yeses: string[], text: string, index: NameIndex): PickOp
   return t ? optionIn(text, t) : null;
 }
 
-const RANK = /^(?:ssp|subsp|subspecies|var|variety|f|forma|x)$/;
-
-/** All a line may hold besides its words and quote marks. Anything else ("не", "仿真", "≠", "🚫", "é", "?") is something I can't explain. */
-const PLAIN = /^[a-z0-9\s.,;:()[\]/\-–—‐‑·•|&+*#$£€™®©×½¼¾_'‘’"“”]*$/i;
-/** Words from the shop list that are goods of their own: "Hedera helix plant label" is a label. */
-const GOODS = /^(?:tags?|labels?|labeled|reads|trellis|trays?|cells?)$/;
-/** One or two digits are a count. More may name a variety ("Cynodon dactylon 419"). */
-const LONG_NUMBER = /^\d{3,}$/;
-
-/** True when the text has quoted words that aren't one of the plant's own names. 'Tree' and '419' are varieties there, not shop words. */
-function quotesMore(text: string, own: ReadonlySet<string>): boolean {
-  return /['‘’"“”]/.test(text
-    .replace(/(?<![\p{L}\p{N}])['‘"“]([^'‘’"“”]+)['’"”]/gu, (all, words: string) => (own.has(normalizeKey(words)) ? " " : all))
-    .replace(/(?<!['‘"“]\s?|[\d.])\d+(?:\.\d+)?\s?['’"”]/g, " ") // 12" and 3'
-    .replace(/(?<=\p{L})['’](?=\p{L})/gu, "")); // St. John's wort
-}
-
-/**
- * True when a text says nothing but the plant's scientific name (`printed`), its own common names, and shop words like "3 gal" or "vine".
- * Any other word may make it another plant or no plant at all ("v. americanus", "(native)", "'Americanus'", "silk", "remover"). There is no
- * list of such words: a word, a quoted name or a sign I can't explain means I ask.
- */
-function saysOnly(text: string, t: Taxon, printed: string[]): boolean {
-  const keys = new Set([...printed, ...t.common_names.map(normalizeKey), normalizeKey(t.accepted_name)].filter(Boolean).sort((a, b) => b.length - a.length));
-  if (!PLAIN.test(text) || quotesMore(text, keys)) return false;
-  let left = ` ${normalizeKey(cleanPlantName(text))} `;
-  for (const key of keys) while (left.includes(` ${key} `)) left = left.replace(` ${key} `, " | ");
-  return left.split(" ").every((w) => !w || w === "|" || (isShopWord(w) && !GOODS.test(w) && !LONG_NUMBER.test(w)) || isTypeWord(w));
-}
-
-/**
- * The plants whose full scientific name (genus and species) is printed in these texts. `sure` is false when anything around the name could
- * make it another plant: a subspecies, a cross, a second genus, words like "alternative to", or any word `saysOnly` can't explain.
- */
-export function scientificIn(texts: string[], index: NameIndex): { symbols: string[]; sure: boolean } {
-  const symbols = new Set<string>(), genera = new Set<string>(), loose = new Set<string>();
-  const printed = new Set<string>();
-  let sure = true;
+/** The plants whose scientific name (genus and species) is printed in these texts. They only choose which plant the question names. */
+export function printedIn(texts: string[], index: NameIndex): string[] {
+  const symbols = new Set<string>();
   for (const text of texts) {
     const words = normalizeKey(text).split(" ");
     for (let i = 0; i < words.length; i++) {
       const cross = words[i + 1] === "x" ? 1 : 0;
       const keys = cross ? [`${words[i]} x ${words[i + 2]}`, `${words[i]} ${words[i + 2]}`] : [`${words[i]} ${words[i + 1]}`];
       const key = keys.find((k) => index.sciKeys.has(k));
-      if (!key) { if (index.genera.has(words[i])) loose.add(words[i]); continue; }
-      const end = i + cross + 2;
-      printed.add(key);
-      // Every plant that uses these two words counts, so a name two plants share is never sure.
+      if (!key) continue;
       for (const h of index.byKey.get(key) ?? []) symbols.add(h.taxon.usda_symbol);
-      genera.add(words[i]);
-      const longer = index.byKey.get(`${key} ${words[end]}`);
-      if (RANK.test(words[end] ?? "") || longer?.some((h) => !symbols.has(h.taxon.usda_symbol))) sure = false;
-      if (meansOtherBefore(words.slice(0, i).join(" ")) || meansOtherAfter(words.slice(end).join(" "))) sure = false;
-      i = end - 1;
+      i += cross + 1;
     }
   }
-  if ([...loose].some((g) => !genera.has(g))) sure = false;
-  const only = symbols.size === 1 ? index.bySymbol.get([...symbols][0]) : undefined;
-  if (!only || !texts.every((text) => saysOnly(text, only, [...printed]))) sure = false;
-  return { symbols: [...symbols], sure };
+  return [...symbols];
 }
 
 interface Weighed { symbol: string; named: Named; words: string[] }
@@ -192,10 +142,9 @@ const NO_PLANT = "I can't tell what plant this is.";
 /**
  * What to show for a title or line before the shopper has said anything. `texts` are the places the shop prints a name (a page's title and its
  * "Botanical Name:" line); a pasted line is its own only text. `v` is the answer the lists would give, used only to know which plants the
- * matcher could mean: none of its words get out of here, apart from the ones that say how to retype a line. `ask` asks even when a full
- * scientific name is printed, for a shopper who said that isn't the plant.
+ * matcher could mean: none of its words get out of here, apart from the ones that say how to retype a line.
  */
-export function readName(v: Verdict, index: NameIndex, texts: string[] = [v.input_text], ask = false): Reading {
+export function readName(v: Verdict, index: NameIndex, texts: string[] = [v.input_text]): Reading {
   const text = v.input_text;
   if (v.split?.length) {
     const two = !!v.candidates?.length;
@@ -203,15 +152,14 @@ export function readName(v: Verdict, index: NameIndex, texts: string[] = [v.inpu
     return { kind: "cant", say: two ? `This could be one plant or ${v.split.length} plants: ${v.split.join(" and ")}. I won't guess. Pick the one you mean.` : v.reason, options, split: v.split, picker: false };
   }
   const m = matchName(text, index);
-  const printed = scientificIn(texts, index);
+  const printed = printedIn(texts, index);
   const matched = v.usda_symbol ?? m.usda_symbol;
-  if (!ask && matched && printed.sure && printed.symbols.length === 1 && printed.symbols[0] === matched) return { kind: "scientific", option: optionsFor([matched], text, index)[0] };
   // A sentence or a link: the matcher may read a plant off its end, but the card has to say what to type instead.
   const meant = v.suggestion ? index.byKey.get(normalizeKey(v.suggestion)) ?? [] : [];
   const shared = [...(v.candidates ?? []).map((c) => c.symbol), ...(m.candidates ?? []), ...(meant.length > 1 ? meant.map((h) => h.taxon.usda_symbol) : [])];
-  const onlyPrinted = printed.symbols.length === 1 ? printed.symbols[0] : undefined;
+  const onlyPrinted = printed.length === 1 ? printed[0] : undefined;
   const best = onlyPrinted ?? matched ?? m.kind_of?.symbol ?? m.near ?? (meant.length === 1 ? meant[0].taxon.usda_symbol : undefined);
-  const known = [...(matched ? [matched] : []), ...printed.symbols, ...shared, ...(shared.length ? sharedNameKin(shared, text, index) : [])];
+  const known = [...(matched ? [matched] : []), ...printed, ...shared, ...(shared.length ? sharedNameKin(shared, text, index) : [])];
   const [first] = best ? optionsFor([best], text, index) : [];
   const next = (skip: string[], max: number): PickOption[] => {
     const named = optionsFor(known.filter((s) => !skip.includes(s)), text, index).slice(0, max);

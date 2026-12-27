@@ -1,4 +1,4 @@
-// After the score, a second reader of the code found the exception too loose, so I made it stricter. This compares the two on the same 200 titles:
+// After the score, readers of the code and the app found wrong answers from a printed scientific name, so I took that exception out. This compares the two on the same 200 titles:
 // node scripts/benchmark/confirm-first/after.mjs. It is not a score. It shows one thing: the change can only turn an answer into a question.
 // It stops if any answer is new, or if any plant named first or any question changed. Only counts are printed and saved (after.json).
 import { execFileSync } from "node:child_process";

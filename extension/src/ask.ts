@@ -11,7 +11,7 @@ const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 /** The card's first line that matters: keyboard focus lands here after a yes, and after taking one back. */
 export const HEADING_ID = "bad-seed-heading";
 
-export function askBox(reading: Exclude<Reading, { kind: "scientific" }>, ask: PickFor, onYes: (o: PickOption) => void, kit: Kit & { BTN: string }): HTMLElement {
+export function askBox(reading: Reading, ask: PickFor, onYes: (o: PickOption) => void, kit: Kit & { BTN: string }): HTMLElement {
   const { el, BTN, BTN_ALT, TONE } = kit;
   const wrap = el("div");
   const button = (label: string, style: string, onClick: () => void) => {

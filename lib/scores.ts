@@ -22,7 +22,7 @@ const Scores = z.object({
   title_sets: z.array(TitleSet).min(1),
   ask_first: z.object({
     shops: Whole, prints_scientific_name: Whole, fourth_prints_scientific_name: Whole,
-    left_out: z.object({ variety: Whole, other_plant: Whole, two_meanings: Whole, no_scientific_name: Whole, not_in_usda: Whole, maybe_not_a_plant: Whole, list_unclear: Whole }), at_once_now: z.object({ paste: Whole, extension: Whole }), bar: z.object({ question_path_unconfirmed_verdicts: Whole, scientific_name_path_wrong_at_most: Whole }),
+    left_out: z.object({ variety: Whole, other_plant: Whole, two_meanings: Whole, no_scientific_name: Whole, not_in_usda: Whole, maybe_not_a_plant: Whole, list_unclear: Whole }), at_once_now: z.object({ paste: Whole, extension: Whole }), asked_now: z.object({ paste: Whole, extension: Whole }), bar: z.object({ question_path_unconfirmed_verdicts: Whole, scientific_name_path_wrong_at_most: Whole }),
     passes: z.object({ paste: Passes, extension: Passes }), paste: Asked, extension: Asked,
   }),
   newer_is_live: z.boolean(),

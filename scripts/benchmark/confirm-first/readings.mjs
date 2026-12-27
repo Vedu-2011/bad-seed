@@ -26,6 +26,7 @@ function extension(title) {
   const signals = { jsonLd: [], ogTitle: title, h1: title }, page = readPage(signals, index);
   if (!page) return { direct: [], cards: [] };
   const reading = readName(verdictFor(page.name, STATE, bundle, index), index, printedNames(signals));
-  return reading.kind === "scientific" ? { direct: [reading.option.name], cards: [] } : { direct: [], cards: [seen(reading)] };
+  // The scored version had a third kind, an answer for a printed scientific name. `after.mjs` still looks for it, so an answer could not hide here.
+  return reading.kind === "ask" || reading.kind === "cant" ? { direct: [], cards: [seen(reading)] } : { direct: [reading.option.name], cards: [] };
 }
 for (const input of fs.readFileSync(0, "utf8").replace(/\n$/, "").split("\n")) console.log(JSON.stringify({ input, paste: paste(input), extension: extension(input) }));
