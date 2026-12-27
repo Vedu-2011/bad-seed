@@ -3292,11 +3292,15 @@
   "left_out": {
    "variety": 53,
    "other_plant": 62,
-   "two_meanings": 9
+   "two_meanings": 9,
+   "no_scientific_name": 2343,
+   "not_in_usda": 597,
+   "maybe_not_a_plant": 515,
+   "list_unclear": 66
   },
   "at_once_now": {
    "source": "scripts/benchmark/confirm-first/after.json",
-   "paste": 19,
+   "paste": 16,
    "extension": 11
   },
   "bar": {

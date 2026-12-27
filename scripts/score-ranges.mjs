@@ -159,7 +159,8 @@ function askFirst() {
   const prints = (drawn) => Object.values(drawn).reduce((sum, d) => sum + d.title_prints_the_scientific_name, 0);
   return { source: FILES.askFirst, drawn_from: FILES.askFirstDraw, shops: draw.pool.shops, prints_scientific_name: prints(draw.drawn), fourth_prints_scientific_name: prints(fourth.drawn),
     // The kinds of titles the exception could get wrong, which this draw left out.
-    left_out: { variety: out["names a variety"] + out["the title names a variety, the text doesn't"], other_plant: out["more than one plant"] + out["named only next to another plant"], two_meanings: out["the name can mean two plants"] },
+    left_out: { variety: out["names a variety"] + out["the title names a variety, the text doesn't"], other_plant: out["more than one plant"] + out["named only next to another plant"], two_meanings: out["the name can mean two plants"],
+      no_scientific_name: out["no scientific name"], not_in_usda: out["a name the USDA list doesn't have"], maybe_not_a_plant: out["maybe not a plant"], list_unclear: out["can't say if it is on a list (genus rows with exceptions, or only a variety listed)"] },
     at_once_now: { source: FILES.askFirstAfter, paste: after.paste.answered_at_once.now, extension: after.extension.answered_at_once.now },
     bar: run.bar, passes: run.passes, paste: side(run.scores.paste), extension: side(run.scores.extension) };
 }

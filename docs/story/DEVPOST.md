@@ -18,7 +18,7 @@ I built Bad Seed because people shouldn't have to know their state's weed law ju
 
 ## What the warning card says
 You open a plant page and press "Check this page". A card asks "Is this the plant?" Say yes, or pick another, and it checks your
-state's lists. If the title or page prints one plant's full scientific name, and no word I can't explain, it answers right away. A flagged plant's card also shows the list it came from and the day I read it.
+state's lists. If the title or page prints one plant's full scientific name, and nothing I can't explain, it answers right away. A flagged plant's card also shows the list it came from and the day I read it.
 
 ![The card on a shop page](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/writeup-3/1-card.jpg)
 *The card after a yes, on my made-up demo shop.*
@@ -44,7 +44,7 @@ No sign-in.
 5. **Paste your own list:** on the home page, press "Check my own list" and say yes to each plant.
 
 **The real extension:** download https://bad-seed.vercel.app/bad-seed-extension.zip, unzip it, open `chrome://extensions`, turn on
-Developer mode, click "Load unpacked" and pick the folder. On any plant page, click the Bad Seed icon, pick your state, press
+Developer mode, click "Load unpacked" and pick the folder. On a plant page, click the Bad Seed icon, pick your state, press
 "Check this page" and say yes if it names the right plant.
 
 ## Results
@@ -60,11 +60,11 @@ Developer mode, click "Load unpacked" and pick the folder. On any plant page, cl
 | **Fifth set, now that it asks first** | 64 | 0 | 136 |
 | First set, **plain Claude** instead | 171 | 12, plus 5 wrong variety | 12 |
 
-"No answer yet" means it said "Can't tell" or asked first. "Wrong variety" is the right plant in the wrong variety. I don't count it as right.
+"No answer yet" means it said "Can't tell" or asked first. "Wrong variety" is the right plant in the wrong variety, so not right.
 
-In the fifth set, all 64 answers came from a printed scientific name. Zero wrong could still mean up to 6 in 100. The first plant it named was right for 136 of 200 titles, and the right one was in its first three for 152. This set is easier: 108 titles print the scientific name (11 did in the fourth), and the script skipped titles that name a variety or two plants. My rule is stricter now: it would answer 19 of those 64 at once and ask about the other 45. The extension gave 44 answers, 0 wrong, with the first plant right for 100.
+In the fifth set, all 64 answers came from a printed scientific name. Zero wrong could still mean up to 6 in 100. The first plant it named was right for 136 of 200 titles, and the right one was in its first three for 152. This set is easier: 108 titles print the scientific name (11 did in the fourth), and the script skipped titles that name a variety or two plants. When it said "Can't tell", its first suggestion was wrong 61 of 89 times. My rule is stricter now: it would answer 16 of those 64 at once and ask about the other 48. The extension gave 44 answers, 0 wrong (up to 8 in 100), and would give 11 now. Its first plant was right for 100.
 
-Plain Claude named far more plants, but my reader uses no AI, so checks have no AI fee.
+Plain Claude named far more plants, but my reader uses no AI, so there's no AI fee.
 
 **What the shop audit found.** A 95% range shows how far a result could move just from which pages I used.
 
@@ -83,8 +83,8 @@ Plain Claude named far more plants, but my reader uses no AI, so checks have no 
 on your state's lists.
 
 Before Dec 20 I planned the app, with Claude's help: I read state rules and 10 shops' terms, chose the idea, and wrote
-down where each state's list is, how the app should work and what it should say. On Dec 19 the federal list and 7 states' lists were also
-downloaded and searched to write 40 test cases. The code, and the list data the app uses, were made during the event. My first commit was
+down where each state's list is and how the app should work. On Dec 19 the federal list and 7 states' lists were also
+downloaded and searched to write 40 test cases. The code and the app's list data were made during the event. My first commit was
 on Dec 20, 2026 at 11:09 AM PT, after the 8:15 AM start.
 
 - **Lists.** 85 lists, 6,317 rows: the federal noxious weed list and lists for 48 states and Washington, D.C. Each row keeps its source link, the day I read it and what it legally does.
@@ -115,8 +115,7 @@ list check is not a guarantee, because it can't catch bugs, snails or weed seeds
 treating them as one group. An invasion ecologist said to check the states next door too.
 
 ## Honest limits
-- I haven't measured whether the warning changes what people buy.
-- You can still say yes to the wrong plant, and I haven't measured how often people do.
+- You can still say yes to the wrong plant. I haven't measured how often people do, or if the warning changes what they buy.
 - The fifth set comes from 10 shops, and half its titles were picked because the plant is on a list. Code made the answer key from the scientific name each shop prints, and no botanist checked it.
 - I picked the 6 audit shops, so that result isn't the rate for all plant shops. It says which states a page leaves open, not what someone could have ordered.
 - Claude read the pages for the state check by written rules, and the counts depend on how strictly I read shipping. None of this means a seller broke a law.
@@ -124,7 +123,7 @@ treating them as one group. An invasion ecologist said to check the states next 
 - The lists go out of date.
 
 ## What's next
-- Publish the extension on the Chrome Web Store.
+- Put the extension on the Chrome Web Store.
 - Add more report offices, and lists for Arizona and Massachusetts.
 
 ## How AI helped
@@ -132,8 +131,8 @@ treating them as one group. An invasion ecologist said to check the states next 
 optional Claude step.)
 
 Claude helped me plan the app and wrote most of the code. A script, Claude or OpenAI Codex did most of the
-list and shop-page reading. Codex wrote some data
-scripts and tests, and reviewed my changes.
+list and shop-page reading. Codex also wrote some data
+scripts and tests and did reviews.
 
 ## Links
 - Demo video (2:19): https://youtu.be/_MNdHv0tTf0

@@ -90,19 +90,23 @@ that make more than one card).
   They are also the ones where an answer at once is most likely to be wrong.
 - Only titles were tested. The extension can also answer from a page's "Botanical Name" line, and that has no test on new pages.
 
-## After the score: the exception got stricter
+## After the score: the exception got stricter, twice
 
 A fresh reviewer read the code and found a hole this set could not show. "Phragmites australis v. americanus" is a native plant, but the app read the first two words and answered at once for the invasive one.
 
 The rules above allow one change after the draw: removing the exception. I removed part of it. An answer comes at once only if every other word next to the scientific name is one of the plant's own names or a
 plain shop word. Any other word means the app asks.
 
-This change was made after the score, so the scored numbers above stay as they are and this is **not a new score**. `after.mjs` ran the same 200 titles again and only counted what changed (`after.json`, reader at f3315be):
+A second fresh reviewer then got past that rule. "Phragmites australis, subsp. americanus" was still answered at once in the paste box, because a comma made it two items and each was read alone. Words in another
+alphabet and signs like "≠" were dropped before I looked, and a variety named with a number or a shop word ('419', 'Tree') looked like a pot size. Now the whole typed line has to be explained, and any letter, sign or
+quoted name that isn't the plant's own means the app asks. If the next line starts like the end of a plant name, it counts too. On a shop page the share title counts as well.
+
+This change was made after the score, so the scored numbers above stay as they are and this is **not a new score**. `after.mjs` ran the same 200 titles again and only counted what changed (`after.json`, reader at d68091b):
 
 | The same 200 titles | Paste box, scored | Paste box, now | Extension, scored | Extension, now |
 |---|---|---|---|---|
-| Answered at once | 64 | 19 | 44 | 11 |
-| Asked | 47 | 92 | 30 | 63 |
+| Answered at once | 64 | 16 | 44 | 11 |
+| Asked | 47 | 95 | 30 | 63 |
 | "Can't tell" | 89 | 89 | 126 | 126 |
 
-No title gets an answer at once that didn't have one before, no first plant changed, and no question changed. So it can only ask more.
+No title gets an answer at once that didn't have one before, no first plant changed, and no question changed. So on these titles it only asks more. That isn't true of every page: with "English ivy" in the product data and "Hedera helix" in the heading, the older version asked and this one answers, because it reads the heading too.
