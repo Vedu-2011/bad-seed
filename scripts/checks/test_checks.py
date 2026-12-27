@@ -2,7 +2,7 @@
 import sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import answer_key, plants, set2, whole_pages
+import answer_key, plants, set2, state_notes, whole_pages
 
 
 class Names(unittest.TestCase):
@@ -38,6 +38,13 @@ class Names(unittest.TestCase):
         out = whole_pages.tally(rows, [card("Acer tataricum"), card("Acer rubrum"), card("Hedera helix var. x"), card("none")], usda)
         self.assertEqual([out[k] for k in ("pages", "shops", "right", "different_plant", "cant_tell", "no_card", "named", "passed")], [4, 2, 2, 1, 1, 1, 3, False])
         self.assertEqual(out["different_plants"], [dict(on_the_page="acer ginnala", extension_said="Acer rubrum", pages=1)])
+
+    def test_state_notes(self):
+        page = '<p>Ships to California only.</p><script>var no = ["NY", "VT"]; // cannot ship</script><p>' + "x " * 200 + 'Native to Ohio woods.</p>'
+        got = [(where, state) for where, state, _ in state_notes.lines(page)]
+        self.assertEqual(got, [("text", "California"), ("code", "California")])
+        self.assertIn('"NY", "VT"', list(state_notes.lines(page))[1][2])
+        self.assertEqual([s for _, s, _ in state_notes.lines("<b>Can't ship to NY</b>")], ["to NY", "to NY"])
 
 
 if __name__ == "__main__":
