@@ -335,7 +335,9 @@ Native Prunella vulgaris vulgaris plant|Prunella vulgaris subsp. lanceolata
 Prunella vulgaris|Prunella vulgaris subsp. lanceolata
 Native Veronica serpyllifolia serpyllifolia plant|Veronica serpyllifolia subsp. humifusa
 Wildflower Lupinus polyphyllus variety polyphyllus|Lupinus polyphyllus var. pallidipes
-Lupinus polyphyllus v. polyphyllus|Lupinus polyphyllus var. pallidipes`.split("\n").map((l) => l.split("|")))("%s doesn't say %s", (title, name) => {
+Lupinus polyphyllus v. polyphyllus|Lupinus polyphyllus var. pallidipes
+Zorblet Lupinus polyphyllus polyphyllus|Lupinus polyphyllus subsp. polyphyllus var. polyphyllus
+Native Lupinus polyphyllus subsp. polyphyllus var. pallidipes plant|Lupinus polyphyllus subsp. polyphyllus var. pallidipes`.split("\n").map((l) => l.split("|")))("%s doesn't say %s", (title, name) => {
     const d = said(title, name);
     expect([d.taxon, d.guess]).toEqual([null, undefined]);
   });

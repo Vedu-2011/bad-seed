@@ -184,6 +184,8 @@ function holdsListedOther(title: string, plant: Taxon, index: NameIndex, listed:
     return again ? typedWords.filter((r) => sameLatin(r, w)).length > 1 || new RegExp(`(?<!\\p{L})(?:var|ssp|subsp|subspecies|variety|varietas|forma?)\\.?\\s+${w}`, "u").test(plainLetters(title)) : typedWords.some((r) => sameLatin(r, w));
   };
   // The AI may not choose between two kinds of one plant when my lists have the other kind and the title doesn't say which one it is.
+  // A variety below a listed subspecies is that listed plant too, but the lists only name the subspecies. The AI may not pick one that no list names.
+  if (!listed.has(plant.usda_symbol) && [...listed].some((s) => { const t = index.bySymbol.get(s); return t !== undefined && kindWord(t) !== undefined && under(plant.accepted_name, t.accepted_name); })) return true;
   const kind = kindWord(plant), species = bareWords(plant.accepted_name).slice(0, 2).join(" ");
   if (kind && !saysKind(kind) && !plant.common_names.some((n) => has(typedWords, bareWords(n)) && bareWords(n).length > 1)
     && [...listed].some((s) => { const t = s === plant.usda_symbol ? undefined : index.bySymbol.get(s); return t !== undefined && kindWord(t) !== undefined && bareWords(t.accepted_name).slice(0, 2).join(" ") === species; })) return true;
