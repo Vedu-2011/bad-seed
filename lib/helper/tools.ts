@@ -1081,36 +1081,56 @@ const STRINGS = /\b(?:if|unless|until|till|when|whenever|once|after|before|provi
 /** The end of a line that is for me: "and make it shorter". */
 const FOR_ME = /\b(?:and|then|also)\b[^.!?]*\b(?:make|keep|sign|send|change|write|rewrite|shorten|say|tell|add|don't|do not|leave|remove|take out|report|check|swap|give me|show me)\b/i;
 /** Their own line, turned to face the reader: "help her dig out her ivy" is "help you dig out your ivy". Null when a word could mean the reader or the plant. */
-function facing(line: string): string | null {
+function facing(line: string, kind: NoteKind, around: string): string | null {
+  // "My aunt lives next to him. Say it's climbing her fence": two people it could be, so "her" isn't turned into "your". A shop has no yard to talk about, and "their" in a letter to one person is somebody else.
+  const theirs = /\b(?:their|his|her) (?:\w+ ){0,2}(?:yard|garden|fence|house|ivy|place|lawn|side|property|driveway|porch|wall|shed)\b/i;
+  if (/\b(?:them|him|her|his|he|she|they|theirs?|hers)\b/i.test(line) && new Set((around.match(PEOPLE) ?? []).map((w) => (isNeighbor(w) ? "neighbor" : w.toLowerCase()))).size > 1) return null;
+  if (theirs.test(line) && (kind === "nursery" || (kind === "group" && /\btheir\b/i.test(line)))) return null;
   // "Help her kids" is her kids, so "her" only turns into "you" at the end or before a word that can't be hers.
   const them = /\b(help|show|give|lend|bring|with|for|to|tell|call|text|email|pay|teach|let|meet|join|drive|thank|invite|ask|send) (?:them|him|her(?= (?:dig|pull|cut|remove|take|clear|haul|plant|replace|find|pick|get|move|carry|load|bag|trim|do|clean|with|out|to|if|and|about|on|at|a|an|some|the|it|this|that|for|by|my|our|up|down|any|all)\b|\W*$))\b(?! (?:yard|garden|fence|house|ivy|plants?|vines?|trees?|weeds?|place|lawn|side|property)\b)/gi;
   const out = line.replace(them, "$1 you").replace(/\b(?:their|his|her) (?=(?:own |back |front |side )?(?:yard|garden|fence|house|ivy|place|lawn|side|property|driveway|porch)\b)/gi, "your ");
   // "Pull them out" is the plants. "Him" or "her" that's left could be anyone.
   return /\b(?:him|her|hers|his|he|she|they|theirs?)\b/i.test(out) || /\bthem\b/i.test(out.replace(/\b(?:pull|dig|cut|remove|take|haul|chop|trim|replace|swap|bag|clear|throw|get rid of|pulling|digging|cutting|removing|taking|hauling|chopping|trimming|replacing|bagging|clearing) them\b/gi, "")) ? null : out;
 }
+const PEOPLE = /\b(?:neighbou?rs?|moms?|mum|mother|dad|father|parents?|aunt|uncle|grandma|grandpa|grandparents|cousins?|brothers?|sisters?|sons?|daughters?|friends?|wife|husband|landlord|landlady|tenants?|teacher|boss|guy|man|woman|lady|kids?|shop|store|nursery|seller)\b/gi;
+/** Words that only say how the letter should sound. Any other word in between could be about the offer ("my back hurts"), so then an old offer isn't used again. */
+const STYLE = /\b(?:please|can|could|will|would|you|make|it|the|this|that|that's|note|letter|message|a|an|bit|lot|little|even|much|more|less|way|still|again|now|ok|okay|and|but|just|be|sound|sounds|write|rewrite|keep|my|own|offer|line|in|too|very|shorter|shorten|short|long|longer|nicer|nice|kinder|kind|friendlier|friendly|politer|polite|politely|softer|soft|warmer|warm|simpler|simple|one|two|three|couple|few|of|or|to|sentences?|lines?|tops|max|only|at|most|than|thanks|thank|hey|hi|for|me|is|its|it's|\d)\b/gi;
+const onlyStyle = (t: string): boolean => !/[a-z0-9]/i.test(t.replace(STYLE, " "));
 const AFTER_IT = /^[\s.!?)"'”]*$|^[.!?)"'”]*\s+(?:(?:please|and|also|then|ok|okay|thanks|thank you|ty)\W+)*(?:$|make|keep it|sign|write|shorten|thanks|thank you|is|are|what|which|how|can you|could you|check|swap|don't (?:make|mention|say|sign)|do not (?:make|mention|say|sign))\b/i;
+const TAKEN_BACK = /\b(?:take|taking|remove|leave|cut|drop|cancel|forget|delete|scratch|skip|without|no|not|never|cannot|cant|wont|hurts?)\b|n't\b/i;
+const COPIED = /\b(?:copied|pasted?|copy of|quoted?|blog|flyer|flier|article|website|web page|facebook|nextdoor|craigslist|it reads|this is what|post|posted|posting|listing|(?:sign|label|tag|ad|email|text|letter|page) (?:says?|said|reads?)|(?:email|text|message|letter) (?:to me|from)|sent me|on (?:the|their) (?:shop|store|nursery)(?:'s)? (?:site|page))\b/i;
 /** They want the reader asked something I can't turn into a line. */
 const ASK_THEM = /\bask(?:ing)? (?:them|him|her|my (?:next door )?neighbou?r) (?:if|whether|when|why|what|how|who|where)\b/i;
 /** The line they asked me to put in the note, the whole of it. "" when they asked but only part of it could go in, and null when they never asked. */
-export function lineToAdd(ctx: Ctx): string | null {
+export function lineToAdd(ctx: Ctx, kind: NoteKind, used: Verdict[]): string | null {
   const turns = ctx.said.split("\n"), plainly = (t: string) => straight(t).replace(/\b(?:do not|don't|never) forget to\b/gi, "please"), now = plainly(ctx.last || lastLine(ctx));
   // "Make it shorter" keeps the line from the message before.
   const again = !plantsIn(now, nameCheck()).length && (SHORTER.test(now) || /\b(?:shorter|nicer|kinder|friendl\w+|polite\w*|softer|warmer)\b/i.test(now));
   if (ASK_THEM.test(now.replace(ADD_THIS, " "))) return "";
-  for (const said of [now, ...(again ? turns.slice(0, -1).reverse().map(plainly) : [])]) {
+  const before = again ? turns.slice(0, -1).reverse().map(plainly) : [], state = used[0]?.state ?? ctx.state;
+  for (const [back, said] of [now, ...before].entries()) {
     const hits = [...said.matchAll(ADD_THIS)].filter((h) => !NO_BEFORE.test((said.slice(0, h.index).replace(KIND_NO, " ").split(NEW_PART).at(-1)) ?? ""));
     if (!hits.length) { if (ADD_THIS.test(said)) { ADD_THIS.lastIndex = 0; return null; } continue; }
+    // An offer from before stays only when all they said since then is how the letter should sound.
+    const since = [now, ...before].slice(0, back);
+    if (!since.every(onlyStyle)) return since.some((t) => TAKEN_BACK.test(t) || plantsIn(t, nameCheck()).length > 0) ? null : "";
     if (hits.length > 1) return "";
+    // Words copied from a page, a post or a sign: "say I can haul it away" is somebody else's offer.
+    const lead0 = said.slice(0, hits[0].index);
+    if (COPIED.test(lead0) || (lead0.match(/["\u201c\u201d]/g) ?? []).length % 2 === 1) return "";
     const from = hits[0].index + hits[0][0].length, rest = said.slice(from), typed = /^[^.!?\n]*/.exec(rest)![0].trim().replace(/[, ]*\b(?:please|thanks|thank you)$/i, "");
     // The note is about one plant, so its name in their line is "it".
-    const about = [...new Set(plantsIn(said, nameCheck()).map(normalizeKey))], [one] = plantsIn(typed, nameCheck()), at = one ? typed.toLowerCase().indexOf(one.toLowerCase()) : -1;
+    const inLine = plantsIn(typed, nameCheck()), [one] = inLine, at = one ? typed.toLowerCase().indexOf(one.toLowerCase()) : -1;
+    // A plant this letter isn't about: "add that I can take out the red maple" doesn't fit in a note about ivy.
+    const isUsed = (n: string) => { const v = verdictsOf([n], state)[0]; return used.some((u) => (v?.usda_symbol ? v.usda_symbol === u.usda_symbol : normalizeKey(n) === normalizeKey(u.input_text) || (v?.candidates ?? []).some((c) => c.symbol === u.usda_symbol))); };
+    if (!inLine.every(isUsed)) return "";
     // The next words can change what the line means ("I can help. Next year."), so it only goes in when they end there or turn to me.
     if (!AFTER_IT.test(rest.slice(/^[^.!?\n]*/.exec(rest)![0].length))) return "";
-    const line = about.length === 1 && at >= 0 ? `${typed.slice(0, at).replace(/\b(?:the|her|his|their|that|this) $/i, "")}it${typed.slice(at + one.length)}` : typed;
+    const line = used.length === 1 && inLine.length === 1 && at >= 0 ? `${typed.slice(0, at).replace(/\b(?:the|her|his|their|that|this) $/i, "")}it${typed.slice(at + one.length)}`.replace(/\b(take|taking|pull|pulling|dig|digging|cut|cutting|rip|ripping|chop|chopping|haul|hauling|tear|clear|clean|bag) (out|up|down|away|off) it\b/gi, "$1 it $2") : typed;
     // What they say right after can change what they meant.
     if (!line || STRINGS.test(line) || FOR_ME.test(line) || /^\W*(?:only|unless|if|but|except|not|just|jk|lol|haha|kidding|never ?mind|actually|and|or|for|as long|in (?:exchange|return))\b/i.test(rest.slice(/^[^.!?\n]*/.exec(rest)![0].length))) return "";
     const lead = hits[0][0].toLowerCase(), mine = /^offer/.test(lead) ? `I can ${line}` : /^ask/.test(lead) ? `${/ (?:can|will) *$/.test(lead) ? "Can" : "Could"} you ${line}?` : line;
-    const to = facing((/^\?/.test(rest.slice(/^[^.!?\n]*/.exec(rest)![0].length)) && !mine.endsWith("?") ? `${mine}?` : mine).replace(/\bi\b/g, "I").replace(/\bi'/g, "I'").replace(/^its (?=\w+ing\b)/i, "It's "));
+    const to = facing((/^\?/.test(rest.slice(/^[^.!?\n]*/.exec(rest)![0].length)) && !mine.endsWith("?") ? `${mine}?` : mine).replace(/\bi\b/g, "I").replace(/\bi'/g, "I'").replace(/^its (?=\w+ing\b)/i, "It's "), kind, said.replace(typed, " "));
     return to === null ? "" : cap(to);
   }
   return null;
@@ -1129,6 +1149,9 @@ export function ownSentence(ctx: Ctx, extra: string): string {
   // What a plant is like is for the lists to say, not for hearsay in a letter.
   if (/\b(?:harmless|(?:is|are|was|be|it'?s|its|'re) (?:(?:a|an|all|actually|really|totally) )*natives?|native (?:here|to|in)|edible|non-?toxic|beneficial|medicinal|sterile|seedless|endangered|good for|(?:ok|okay|fine|good|great) to|(?:it'?s|it is|its|they'?re|they are) (?:ok|okay|fine|good|great)|(?:wo|does|do|ca|is|did) ?n'?t (?:even |really )?(?:spread\w*|hurt|harm)|(?:never|not) (?:spread\w*|hurt|harm))\b/i.test(s)) return "";
   if (statesIn(s).length) return "";
+  // Every word has to be one I know is harmless in a letter. A list of bad words always misses one.
+  const plain = plantsIn(s, nameCheck()).reduce((t, n) => t.replace(new RegExp(`\\b${n.replace(/[^A-Za-z0-9 ]/g, "\\$&")}\\b`, "i"), " "), s.toLowerCase());
+  if (plain.replace(/[^a-z']+/g, " ").trim().split(" ").some((w) => w !== "" && !SAFE_WORDS.has(w)) || NOT_THEIRS.test(s)) return "";
   // One piece of one sentence, in the same order. Words in any order once turned "I don't want them to remove it" into "I want you to remove it".
   const mine = toThem(s);
   if (mine.split(" ").length < 2 || DOUBT.test(s)) return "";
@@ -1157,6 +1180,20 @@ function saidNo(raw: string, mine: string): boolean {
   if (!starts.length) return NO_BEFORE.test(line);
   return starts.some((at) => { const lead = line.slice(0, at); return /\b(?:unless|if (?!you\b))/i.test(lead) || NO_BEFORE.test(lead.split(NEW_PART).at(-1) ?? ""); });
 }
+const SAFE_WORDS = new Set((`i we you me us my our ours your yours it its it's this that these those the a an and or of to in on at by with for from up down out off over under along across around into onto through behind beside near next between past against away back front side
+  i'm i'd i'll i've we're we'd we'll we've you're you'd you'll that's im ill id ive can could will would may might am is are was be been have has had do does did so too also still just really very more some any all both each every few couple little bit lot lots whole half other another new old
+  happy glad free able willing ready available welcome here there now today tomorrow soon later anytime sometime time times day days week weekend weekends weekday weekdays month hour hours minute minutes morning mornings afternoon afternoons evening evenings noon spring summer fall autumn winter
+  monday tuesday wednesday thursday friday saturday sunday mondays tuesdays wednesdays thursdays fridays saturdays sundays january february march april june july august september october november december one two three four five six
+  help helps helping pull pulls pulling dig digs digging cut cuts cutting trim trims trimming haul hauls hauling remove removes removing take takes taking bag bags bagging carry carrying load loading clear clearing clean cleaning rake raking chop chopping drag lift lifting move moving
+  plant plants planting plantings replant replanting replace replacing swap swaps swapping bring brings bringing lend borrow share sharing give giving show drive drop pick get getting buy buying pay paying split join work working do doing go going come comes coming stop meet talk chat call text email message know let like love want try look see find think start finish keep offer
+  growing grows grow climbing climbs covering covers spreading spreads creeping crawling reaching crossing hanging choking pushing sprouting poking
+  shovel shovels glove gloves truck trailer wheelbarrow clippers pruners loppers saw ladder tool tools bin bins tarp
+  yard yards garden gardens fence fences wall walls house line shed driveway porch lawn tree trees bed beds corner edge patio deck roof hedge gate sidewalk path street road pot pots ground soil
+  mom dad brother brothers sister sisters friend friends son daughter husband wife family kid kids neighbor neighbors neighbour
+  native natives vine vines weed weeds root roots leaf leaves berry berries seed seeds seedling seedlings flower flowers bush bushes shrub shrubs stem stems branch branches stuff thing things something anything
+  please thanks thank extra spare together myself ourselves if`).split(/\s+/));
+/** Taking down what is theirs isn't an offer about a plant. */
+const NOT_THEIRS = /\b(?:cut|chop|take|remove|pull|haul|drag|move|clear|dig|lift|get|carry|drive|clean)\w*(?: (?:down|out|up|off|away|over|back|through|into|onto|on|in))* (?:your|the|all your|all of your) (?:(?:\w+) )?(?:fences?|walls?|house|shed|gate|porch|deck|patio|roof|driveway|truck|trailer|tools?|kids?|family|wife|husband|son|daughter|mom|dad)\b/i;
 const OFFERS = /^(?:(?:i|we)(?:'d|'ll| can| could| will| would| have| am| are)|i'm|we're|my (?:mom|dad|brother|sister|friend|son|daughter|husband|wife|family|kids?) (?:can|could|will|would)) /i;
 const ASKS_THEM = /^(?:(?:can|could|would|will) you|please) /i;
 const GROWS_THERE = /^(?:it'?s|it is) (?:\w+ly )?(?:climb|grow|spread|creep|com|tak|crawl|reach|cover|chok|push|hang|get|sprout|pok)\w*ing\b/i;
@@ -1293,7 +1330,12 @@ function noteTool(ctx: Ctx, input: { kind: NoteKind; plants: string[]; state: st
   const state = pickState(ctx, input.state);
   if (!state) return askState(ctx);
   // A letter names the plants they named. "Write about those" can mean ones I listed, so then all of them stay.
-  if (wanted.length > 1 && !isForeign(ctx.said) && !/\b(?:those|these|them|they|both|all|every|others?|rest|ones|list|listed|bad|plants)\b/i.test(ctx.said)) {
+  // A plant named in this very message is what "they" and "it" are about.
+  const named = plantsIn(lastLine(ctx), nameCheck()).length > 0, more = /\b(?:those|these|both|every|others?|rest|ones|(?:all|listed|bad) (?:of|the|my|ones?|plants))\b/i.test(lastLine(ctx));
+  if (wanted.length > 1 && !isForeign(ctx.said) && named && !more) {
+    const theirs = wanted.filter((n) => normalizeKey(lastLine(ctx)).includes(normalizeKey(n)) || namesIt({ ...ctx, said: lastLine(ctx) }, verdictsOf([n], state)[0]));
+    if (theirs.length) wanted = theirs;
+  } else if (wanted.length > 1 && !isForeign(ctx.said) && !/\b(?:those|these|them|they|both|all|every|others?|rest|ones|list|listed|bad|plants)\b/i.test(ctx.said)) {
     const theirs = wanted.filter((n) => normalizeKey(ctx.said).includes(normalizeKey(n)) || namesIt(ctx, verdictsOf([n], state)[0]));
     if (theirs.length) wanted = theirs;
   }
@@ -1318,7 +1360,7 @@ function noteTool(ctx: Ctx, input: { kind: NoteKind; plants: string[]; state: st
   }
   wanted.forEach((n, k) => { const r = read[k]; if (r && "v" in r && r.guessed) ctx.says.push(wentWith(n, r.v)); });
   remember(ctx, vs);
-  const line = lineToAdd(ctx), extra = line ? ownSentence(ctx, line) : "";
+  const line = lineToAdd(ctx, input.kind, used), extra = line ? ownSentence(ctx, line) : "";
   const note = writeNote(input.kind, used, swapPicks, input.short || SHORTER.test(lastLine(ctx)), input.friendly, extra);
   ctx.blocks.push({ kind: "verdicts", rows: vs.map(rowOf) });
   if (!note) return reply(ctx, [...summary(vs, state), "I won't write a note about a plant I can't show on a list."], { plants: vs.map(forAI), draft: false });
