@@ -176,11 +176,14 @@ function owed(ctx: Ctx, text: string): Verdict[] {
   const it = pairs.length === 1 && listed.some((l) => /\b(?:it|this one|that one|this plant)\b.*(?:\blists?\b|\blisted\b|\bbanned\b|\bvariety\b|\ballowed\b)/i.test(l));
   const checked = (v: Verdict) => ctx.verdicts.some((o) => o.usda_symbol === v.usda_symbol && o.state === v.state);
   const counted = listed.some((l) => COUNTED.test(l) || EVERY.test(l));
-  return pairs.filter((v) => !((it || counted) && checked(v)) && !listed.some((l) => [v.common_name, v.name, v.input_text].some((n) => n && l.toLowerCase().includes(n.toLowerCase())) && (places.length < 2 || l.includes(stateName(v.state)) || (counted && checked(v))))).slice(0, 3);
+  // "“American burning bush” can mean more than one plant" says nothing about burning bush.
+  const typed = [...new Set([...ctx.verdicts.flatMap((v) => [v.input_text, v.common_name, v.name]), ...ctx.verdicts.flatMap((v) => (v.candidates ?? []).flatMap((c) => [c.name, c.words]))].filter((n): n is string => !!n).map((n) => n.toLowerCase()))].sort((a, b) => b.length - a.length);
+  const alone = (l: string, v: Verdict) => typed.filter((t) => [v.common_name, v.name, v.input_text].some((n) => n && t !== n.toLowerCase() && t.includes(n.toLowerCase())) && ![v.common_name, v.name, v.input_text].some((n) => n?.toLowerCase() === t)).reduce((s, t) => s.split(t).join(" "), l.toLowerCase());
+  const firm = listed.filter((l) => !/\bcan mean more than one plant\b|\bi can['’]t tell\b|\bi don['’]t know\b/i.test(l) || /\bIf it's a kind of\b/i.test(l));
+  return pairs.filter((v) => !((it || counted) && checked(v)) && !firm.some((l) => [v.common_name, v.name, v.input_text].some((n) => n && alone(l, v).includes(n.toLowerCase())) && (places.length < 2 || l.includes(stateName(v.state)) || (counted && checked(v))))).slice(0, 3);
 }
-/** Asked if a plant is OK along with something else, and only the something else was looked up. */
-const ASKS_OK = /\b(?:can|could|should|is|are|am)\b.*\b(?:plant|buy|sell|ban\w*|legal|illegal|listed|allowed|invasive|ok|okay)\b/i;
-const alsoAsked = (ctx: Ctx): string[] => (ASKS_OK.test(ctx.said.split("\n").at(-1) ?? "") ? notAnswered(ctx).filter(isFlagged).slice(0, 2).map(sentenceFor).filter((l) => !ctx.says.includes(l)) : []);
+/** They named a listed plant and no step looked it up. Whatever else they asked, they hear that it's listed. */
+const alsoAsked = (ctx: Ctx): string[] => notAnswered(ctx).filter(isFlagged).slice(0, 2).map(sentenceFor).filter((l) => !ctx.says.includes(l));
 /** What the AI's steps found, in my own lines. Nothing the AI wrote is ever shown. */
 function lines(ctx: Ctx): string {
   // "That one's outside my garden" doesn't belong next to an answer.
@@ -210,13 +213,27 @@ function everyState(ctx: Ctx, message: string): void {
   if (named.length > STATES) { const line = `I check ${STATES} states at a time, so ask me again for ${named.slice(STATES).map(stateName).join(", ").replace(/, ([^,]+)$/, " and $1")}.`; ctx.says.push(line); ctx.owe.push(line); }
 }
 const SICK = /\b(?:dogs?|cats?|pets?|pupp(?:y|ies)|kittens?|kids?|child(?:ren)?|baby|babies|toddlers?|sons?|daughters?|horses?|goats?|chickens?|he|she|they)\b[^.!?]{0,30}\b(?:got|gets|getting|get) (?:in)?to\b|\bin (?:his|her|their|its) mouth\b|\b(?:ate|eat|eats|eaten|eating|chew\w*|swallow\w*|lick\w*|nibbl\w*|munch\w*|taste[ds]?|tasting|edible|poison\w*|toxic\w*|sick|vomit\w*|threw up|throwing up|rash(?:es)?|itch\w*|blister\w*|allerg\w*)\b|\b(?:safe|ok|okay|fine|dangerous|bad|harmful|harmless) (?:for|around|with|near|to have around) (?:[\w']+ ){0,3}?(?:dogs?|cats?|pets?|pupp(?:y|ies)|kittens?|kids?|child(?:ren)?|baby|babies|toddlers?|sons?|daughters?|horses?|goats?|chickens?|livestock|cows?|sheep|rabbit|bunny|people|humans)\b/i;
+const BEINGS = "(?:dogs?|cats?|pets?|pupp(?:y|ies)|kittens?|kids?|child(?:ren)?|baby|babies|toddlers?|sons?|daughters?|brother|sister|nephew|niece|grand(?:son|daughter|kids?)|horses?|goats?|chickens?|rabbit|bunny|he|she|they|i|we)";
+/** More ways to say it: what they drank, how it feels, what the dog did with it. "Can I burn the ivy" and "my back hurts" aren't this. */
+const SICK_TOO = [
+  new RegExp(`\\b${BEINGS} (?:\\w+ )?(?:drank|drinks?|drinking|drunk|sipped)\\b`, "i"),
+  /\b(?:ingest\w*|drool\w*|foaming|nause\w*|hives|seizures?|convuls\w*|wheez\w*|welts?|unconscious|passed out|collapsed|dizz\w*|(?:can'?t|cannot|hard to|trouble) breath\w*|swollen|swelling|diarrhea|overdos\w*|poison control|emergency room)\b/i,
+  /\bfeel(?:s|ing)? (?:\w+ )?(?:weird|sick|funny|ill|bad|dizzy|awful|nauseous|numb|strange|unwell)\b/i,
+  /\b(?:my|his|her|their|our|the|\w+'s) (?:\w+ )?(?:arms?|skin|hands?|face|eyes?|mouth|throat|legs?|tongue|lips?|fingers?|stomach|belly|tummy|gums|neck|foot|feet)\b[^.!?]{0,30}\b(?:burn\w*|red|swell\w*|sting\w*|stung|itch\w*|tingl\w*|numb|peel\w*|bleeding)\b/i,
+  /\b(?:burn\w*|sting\w*|stung|irritat\w*|itch\w*)\b[^.!?]{0,15}\b(?:my|his|her|their|our|your) (?:\w+ )?(?:arms?|skin|hands?|face|eyes?|mouth|throat|legs?|tongue|lips?|fingers?)\b/i,
+  /\b(?:eyes?|mouth|throat|tongue|stomach|belly|tummy|skin) (?:\w+ )?(?:hurts?|aches?|is sore)\b/i,
+  new RegExp(`\\b${BEINGS}\\b[^.!?]{0,25}\\b(?:had|took|put)\\b[^.!?]{0,25}\\b(?:berr(?:y|ies)|bites?|mouthful|taste|sap|seeds?|pods?|beans?|petals?|leaf|leaves|tea)\\b`, "i"),
+  new RegExp(`\\b(?!(?:i|we|they)\\b)${BEINGS}\\b[^.!?]{0,30}\\b(?:touch\\w*|grabb\\w*|play\\w* with|got (?:a )?hold of|rolled in|rolling in|handled|rubbed|brushed against|stay(?:s|ing)? away from|away from)\\b`, "i"),
+  /\b(?:i|we|someone) (?:\w+ )?(?:touch(?:ed)?|brushed against|rubbed)\b/i,
+  /\b(?:sap|juice|pollen|oil)\b[^.!?]{0,15}\b(?:on|in) (?:my|his|her|their|our)\b/i,
+];
 /** Deer eating the hostas is a garden question. */
 const WILD = /\b(?:deer|bugs?|insects?|birds?|bees?|butterfl(?:y|ies)|caterpillars?|squirrels?|rabbits|voles?|slugs?|snails?|beetles?|worms?)\b/i;
 const OURS = /\b(?:i|we|me|my|kid|kids|child(?:ren)?|baby|toddler|son|daughter|dog|cat|pet|puppy|kitten|horse|goats?|chickens?|people|someone|he|she)\b/i;
 /** Someone may have eaten or touched it. Poison Control comes first, whatever else the answer holds, and it always fits. */
 function poisonFirst(ctx: Ctx, message: string): void {
   const plain = plantsIn(message, nameCheck()).reduce((t, n) => t.split(n.toLowerCase()).join(" "), straight(message).toLowerCase()).replace(/\bpoison (?:ivy|oak|sumac|hemlock)\b/g, " ");
-  if (!SICK.test(plain) || (WILD.test(plain) && !OURS.test(plain))) return;
+  if (!(SICK.test(plain) || SICK_TOO.some((re) => re.test(plain))) || (WILD.test(plain) && !OURS.test(plain))) return;
   const help = siteInfo("poison", ctx.state).say;
   if (!ctx.topics.includes("poison")) runTool(ctx, "site_info", { topic: "poison" });
   ctx.says = [...help, ...ctx.says.filter((l) => !help.includes(l))];
