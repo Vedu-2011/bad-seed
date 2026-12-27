@@ -14,6 +14,7 @@ import type { Verdict } from "../../lib/schema";
 import { swapNoteFor } from "../../lib/swap-notes";
 import { needsName } from "../../lib/pick-rule";
 import { pickBox } from "./pick";
+import { notListedBox } from "./not-listed";
 import raw from "../bundle.json";
 
 const { bundle, swapsByState } = expandBundle(raw);
@@ -267,6 +268,7 @@ function buildCard({ name, from }: PageRead, state: string, listing: string): HT
     row.append(src);
     card.append(row);
   }
+  if (v.rung === "NL") card.append(notListedBox(state, el, "#E6DDBC"));
   if (v.rung === "NL" || v.rung === "ADV") for (const m of missingFor(bundle, state)) card.append(el("div", missingWords(state, m), SMALL));
   const listed = new Set(rowsFor(bundle, state).map((e) => e.usda_symbol));
   const swaps = swapsFor(v, swapsByState[state], index.bySymbol, listed);

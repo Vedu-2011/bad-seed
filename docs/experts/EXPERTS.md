@@ -24,6 +24,21 @@
   trade name gets "Depends on the variety" when a list names the plant), unless a documented sterile AND
   distinguishable cultivar (on an official assessment list) says otherwise.
 
+## Justin M. Valliere, PhD, Assistant Professor of Cooperative Extension, Invasive Weed & Restoration Ecology, University of California, Davis
+- QUOTE PERMISSION: YES (Sun Dec 27 2026): "Of course, please feel free to use whatever quotes you like."
+- He has not seen, tested or reviewed Bad Seed. Never imply that he has.
+- Email, Sat Dec 26 2026. Exact words I may quote (the first is about California's noxious weed lists):
+
+> these lists are primarily intended for regulatory purposes and do not include many of the species that are invasive in natural areas.
+> A species that is planted in thousands of gardens has many more opportunities to escape and become invasive.
+
+- Paraphrased: for plants that are invasive in California's wild areas, the Cal-IPC Inventory is the better source. He listed
+  traits that make a plant risky, and seven questions to ask about plants sold in nurseries. The questions are in
+  `lib/nursery-questions.ts`, a close paraphrase in his order. He asked the seed question about California.
+- WHAT I CHANGED: Cal-IPC was already a source. After his email, the plant page of each of the 225 plants it rates shows its
+  rating, and 139 of them say "Invasive in wild areas, not a sales ban in California." A not-listed answer now says that not
+  listed doesn't mean safe and shows his seven questions, on the site and in the extension. The app doesn't answer them.
+
 ## Dr. Samuel Chan, invasive species specialist, Oregon State University Sea Grant
 - QUOTE PERMISSION: YES (Sun Dec 20 2026).
 - Email, Sun Dec 20 2026. Exact words I may quote:

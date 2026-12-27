@@ -28,6 +28,14 @@
 .swapNote p { margin: 0; }
 .swapNote blockquote { margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; background: rgb(255 255 255 / .7); font-style: italic; }
 .swapNote footer { width: auto; margin: 4px 0 0; font-style: normal; font-size: 15px; color: var(--ink, #14180F); background: none; padding: 0; opacity: .85; }
+/* "Not listed doesn't mean safe" and the seven questions (NotListedNote). */
+.notListed { margin: 14px 0 0; padding: 12px 14px 4px; border-radius: 10px; background: rgb(31 90 54 / .08); font-size: 16px; }
+.notListed p { margin: 0; }
+.notListed ol { margin: 0; padding-left: 24px; display: grid; gap: 6px; }
+.notListed .summary { gap: 8px; }
+.notListed .summary::before { content: "\25B8" / ""; font-size: 22px; line-height: 1; }
+.notListed details[open] .summary::before { content: "\25BE" / ""; }
+.notListed .src { margin: 10px 0 8px !important; }
 .links { display: flex; flex-wrap: wrap; gap: 12px 18px; margin: 14px 0 0; font-size: 16px; }
 .links a { min-height: 44px; padding-block: 0; display: inline-flex; align-items: center; }
 .card a, .panel a { color: var(--field-2, #123A26); }

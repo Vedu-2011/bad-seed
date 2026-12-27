@@ -4,6 +4,7 @@ import type { PickAnswer } from "@/lib/pick";
 import { PICK_NOTE } from "@/lib/pick-rule";
 import { missingFor, missingWords } from "@/lib/copy";
 import type { DataBundle } from "@/lib/schema";
+import { NotListedNote } from "./NotListedNote";
 import { EntryRow, VerdictChip } from "./VerdictCard";
 import s from "./verdict.module.css";
 
@@ -26,6 +27,7 @@ export function PickedAnswer({ answer: { option, v }, bundle, headingRef }: { an
         <p className={s.src}>Also read: {v.links.map((l) => <span className={s.each} key={l.url + l.label}><a href={l.url} target="_blank" rel="noreferrer">{l.label}</a> </span>)}</p>
       )}
       {v.entries.length > 0 && <ul className={s.rows}>{v.entries.map((e, i) => <EntryRow e={e} key={i} />)}</ul>}
+      {v.rung === "NL" && <NotListedNote state={v.state} open />}
       {missing.map((m, i) => <p className={s.missing} key={i}>{missingWords(v.state, m)}</p>)}
     </div>
   );

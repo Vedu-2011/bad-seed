@@ -4,6 +4,7 @@
  * Rules: name and quote someone ONLY with written permission; otherwise describe by role and paraphrase.
  * Never word any of this as an endorsement. tests/experts.test.ts checks quotes against EXPERTS.md.
  */
+import { VALLIERE } from "./nursery-questions";
 import { HUEBNER_QUOTE, HUEBNER_STUDY } from "./swap-notes";
 
 export interface ExpertNote {
@@ -42,6 +43,14 @@ export const EXPERTS: readonly ExpertNote[] = [
     date: "2026-12-22",
     said: "A named variety only counts as safer if it is less likely to spread than its plant, so it can't turn back into the plant or cross with it. It also has to be easy to tell apart: a variety that looks almost the same as its plant is a red flag. Most varieties their program has released are fully sterile and easy to tell apart.",
     changed: "a named variety, like burning bush ‘Fireball’, now gets the same answer as its plant, when I know the variety or the listing puts it in quotes. For a trade name I don't know, I say it depends on the variety when a law list names the plant. The only ways out are a list that leaves the variety out itself, or an official assessment showing it is sterile and easy to tell apart, and an assessment only counts in the state that made it. The nandina varieties I checked don't pass, so they get their plant's answer.",
+  },
+  {
+    id: "valliere",
+    who: VALLIERE.who,
+    role: `${VALLIERE.title}. Email, Dec 26, 2026. He hasn't seen or tested Bad Seed.`,
+    date: "2026-12-26",
+    said: "About California's noxious weed lists, he told me “these lists are primarily intended for regulatory purposes and do not include many of the species that are invasive in natural areas.” He said the California Invasive Plant Council (Cal-IPC) inventory is the better source for those. He also gave me questions to ask about plants sold in nurseries, and wrote: “A species that is planted in thousands of gardens has many more opportunities to escape and become invasive.”",
+    changed: "Bad Seed already used the Cal-IPC inventory. After his email, I made the page of each of the 225 plants Cal-IPC rates show its rating, and 139 of those pages say the plant is invasive in wild areas but that this is not a sales ban in California. A plant that isn't on your state's lists now gets a note that not listed doesn't mean safe, with his seven questions, on the site and in the extension. Bad Seed doesn't answer them for you.",
   },
   {
     id: "chan",

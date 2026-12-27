@@ -36,6 +36,7 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
   const recheckFor = (at: number) => (replacement: string) => {
     return `/result?${new URLSearchParams({ state: r.state, list: replace(at, replacement), ...(pasted ? { pasted: String(pasted) } : {}) }).toString()}`;
   };
+  const firstNotListed = r.items.findIndex(({ v }) => v.rung === "NL");
   return (
     <>
       <PreloadFonts />
@@ -54,7 +55,7 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
       {(r.capped || pasted) && pasted !== "more" && !r.invalid && <p className={s.missing}>You pasted {(pasted ?? r.total).toLocaleString("en-US")} {pasted ? "lines" : "plants"}. I checked the first {r.items.length}{pasted ? " plants" : ""}. Check the rest in a second batch.</p>}
       <FixMyCart cart={r.cart} />
       {r.items.map(({ v, swaps, draft }, i) => (
-        <VerdictCard key={i} v={v} swaps={swaps} draft={draft} missing={r.missing} recheck={recheckFor(i)} />
+        <VerdictCard key={i} v={v} swaps={swaps} draft={draft} missing={r.missing} recheck={recheckFor(i)} openQuestions={i === firstNotListed} />
       ))}
       <p><a className={s.tap} href="/#my-list">Check another list</a> · <Link className={s.tap} href="/method">How I decide</Link></p>
     </>

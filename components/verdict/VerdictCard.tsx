@@ -9,6 +9,7 @@ import { chipWords } from "@/lib/dates";
 import { ReportDraft } from "../actions/ReportDraft";
 import { needsName } from "@/lib/pick-rule";
 import { NamePick } from "./NamePick";
+import { NotListedNote } from "./NotListedNote";
 import s from "./verdict.module.css";
 
 export function VerdictChip({ v }: { v: Verdict }) {
@@ -117,9 +118,11 @@ interface VerdictCardProps {
   missing: string[];
   /** Link to the same check with this one line swapped for another name. */
   recheck?: (name: string) => string;
+  /** Show the questions under a "not listed" answer already open. */
+  openQuestions?: boolean;
 }
 
-export function VerdictCard({ v, swaps, draft, missing, recheck }: VerdictCardProps) {
+export function VerdictCard({ v, swaps, draft, missing, recheck, openQuestions }: VerdictCardProps) {
   return (
     <article className={s.card}>
       {/* No plant name to use as the heading on a "Can't tell" card, so the typed line is the heading. Looks the same. */}
@@ -134,6 +137,7 @@ export function VerdictCard({ v, swaps, draft, missing, recheck }: VerdictCardPr
       <TryInstead v={v} recheck={recheck} />
       {needsName(v) && <NamePick key={`${v.state} ${v.input_text}`} state={v.state} />}
       {v.entries.length > 0 && <ul className={s.rows}>{v.entries.map((e, j) => <EntryRow e={e} key={j} />)}</ul>}
+      {v.rung === "NL" && <NotListedNote state={v.state} open={openQuestions} />}
       {v.rung === "NL" && <NotAGuarantee state={v.state} />}
       {(v.rung === "NL" || v.rung === "ADV") && missing.map((m, i) => <p className={s.missing} key={i}>{m}</p>)}
       <SwapList swaps={swaps} state={v.state} forSymbol={v.usda_symbol} />
