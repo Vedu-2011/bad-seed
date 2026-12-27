@@ -86,6 +86,12 @@ await pop.evaluate(() => document.getElementById("check").click()); await page.w
 await askAi.press("Enter"); await pickIt(); await popSays(/Done\. The card/); ok(bothThere(await until(/checked: Hedera helix/)), "the typed plant's answer stays when the shop renames the product");
 await cardFor(`${IVY} three`); await typeNorway(); await pop.evaluate(() => document.getElementById("check").click()); await page.waitForTimeout(700); ok(/You picked: Norway maple/i.test(await until(/You picked/)), "the typed plant's answer stays when the page is checked again");
 await askAi.waitFor(); await askAi.press("Enter"); await pickIt(); await popSays(/Done\. The card/); ok(bothThere(await until(/checked: Hedera helix/)), "and after AI's plant is checked then");
+// The shop's own code may also change the address, with no new page.
+const toPath = (path, h1) => page.evaluate(([to, t]) => { history.pushState(null, "", to); if (t) document.querySelector("h1").textContent = t; }, [path, h1 ?? null]);
+await cardFor(`${IVY} three`); await typeNorway(); await toPath("/products/ivy/5-gallon"); await askAi.press("Enter"); await pickIt(); await popSays(/Done\. The card/); ok(bothThere(await until(/checked: Hedera helix/)), "the typed plant's answer stays when the address changes before the AI is asked");
+await cardFor(`${IVY} three`); await typeNorway(); await askAi.press("Enter"); await pick.waitFor(); await toPath("/products/ivy/5-gallon"); await pickIt(); await popSays(/Done\. The card/); ok(bothThere(await until(/checked: Hedera helix/)), "and when it changes before the plant is checked");
+await cardFor(`${IVY} three`); await typeNorway(); await toPath("/products/ivy/5-gallon"); await inCard("pick", "WA"); ok(/You picked: Norway maple/i.test(await until(/Washington's|in Washington/)), "and when another state is picked after it");
+await toPath("/products/other", `${IVY} two`); await pop.evaluate(() => document.getElementById("check").click()); await page.waitForTimeout(700); ok(!/You picked/.test(await inCard("text")), "another product at a new address, with no new page, starts with an empty box");
 await cardFor(`${IVY} two`); await askAi.waitFor(); ok(!/You picked/.test(await inCard("text")), "another product starts with an empty box");
 // Letters in boxes of their own, as animated headings have them. This page allows no styles in its HTML, so a script sets them.
 const boxed = (words, how) => words.split("").map((c) => (c === " " ? " " : `<div data-look="${how}">${c}</div>`)).join("");

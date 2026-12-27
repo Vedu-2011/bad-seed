@@ -6,7 +6,7 @@ import ExtensionPage from "@/app/extension/page";
 import Privacy from "@/app/privacy/page";
 import ResultPage from "@/app/result/page";
 import { answerPreflight, answerRequest } from "@/lib/ai-reader/answer";
-import { GUESS_WHY, NO_READ, offWords, plantWords, READ_WHY, readAnswer, readWords } from "@/lib/ai-reader/client";
+import { GUESS_WHY, OFF_WITH_READS, NO_READ, offWords, plantWords, READ_WHY, readAnswer, readWords } from "@/lib/ai-reader/client";
 import { freshButton, WAIT_MS } from "@/extension/src/ai-message";
 import { plainLine, quoted, shortAddress } from "@/lib/ai-reader/quoted";
 import { linesForAi, movedReads, needsAi, parseReads, withVariety, writeReads } from "@/lib/ai-reader/lines";
@@ -173,6 +173,14 @@ describe("the answer page", () => {
     const page = words(await result(query));
     expect(page).toContain(offWords("off"));
     expect(page).not.toMatch(/Let AI|Anthropic/);
+  });
+  it("off, with a plant the AI read earlier in the address: it doesn't say my own reader answered every line", async () => {
+    local();
+    vi.stubEnv("AI_READER_LOCAL_COUNTS", ""); vi.stubEnv("KV_REST_API_URL", ""); vi.stubEnv("KV_REST_API_TOKEN", "");
+    const page = words(await result({ ...query, list: `${query.list}\nQuuxly Garden Wonder`, read: READ }));
+    expect(page).toContain("AI read this line");
+    expect(page).toContain(OFF_WITH_READS);
+    expect(page).not.toContain(offWords("off"));
   });
   it.each(["off", "OFF", "no", "false", "0", "'off'", "disabled", "offf"])("with AI_READER=%s it has no button either", async (value) => {
     local();

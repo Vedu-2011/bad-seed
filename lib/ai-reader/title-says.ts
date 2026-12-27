@@ -85,7 +85,8 @@ function namesOtherAlone(title: string, isKin: (t: Taxon) => boolean, ownGenera:
 }
 
 /** Letters that aren't ours. They may look like ours ("Bսrning" with an Armenian u), or name a plant I can't read. */
-const oddLetters = (title: string): boolean => title.normalize("NFKD").split(/[^\p{L}\p{M}]+/u).some((w) => !/^[a-zæœøßłðþ\p{M}]*$/iu.test(w));
+const STRUCK = /\p{L}[\u0334-\u0338\u20d2\u20d3\u20e5\u20e6\u20ea\u20eb]/u; // a line through a letter says the word doesn't count
+const oddLetters = (title: string): boolean => STRUCK.test(title.normalize("NFKD")) || title.normalize("NFKD").split(/[^\p{L}\p{M}]+/u).some((w) => !/^[a-zæœøßłðþ\p{M}]*$/iu.test(w));
 
 /** A variety's name in quotes. */
 const VARIETY = /(?<![\p{L}\d])['‘"“]([^'‘’"“”]{2,40})['’"”](?!\p{L})/gu;
@@ -407,14 +408,18 @@ interface Spread { words: string[]; plants: Set<Taxon> }
 const spreadKept = new WeakMap<NameIndex, Map<string, Spread[]>>();
 /** The words of a name one by one, each as one plant. */
 const eachWord = (text: string): string[] => plainLetters(text).split(/[^\p{L}]+/u).filter(Boolean).map(single);
-/** Every everyday name of two words or more, by its first word. */
+const MIN_HALF = 3;
+/** A name, and the same name with one of its words cut in two where both halves are words in plant names: "erect hedgeparsley" and "erect hedge parsley". */
+const cutNames = (words: string[], known: Set<string>): string[][] => [words, ...words.flatMap((w, at) => Array.from({ length: Math.max(0, w.length - 2 * MIN_HALF + 1) }, (_, i) => [w.slice(0, i + MIN_HALF), w.slice(i + MIN_HALF)])
+  .filter((halves) => halves.every((h) => known.has(single(h)))).map((halves) => [...words.slice(0, at), ...halves.map(single), ...words.slice(at + 1)]))];
+/** Every everyday name of two words or more, by its first word. One word that shops may write as two counts as two. */
 function byFirst(index: NameIndex): Map<string, Spread[]> {
   let all = spreadKept.get(index);
   if (all) return all;
   spreadKept.set(index, (all = new Map()));
-  const names = new Map<string, Spread>();
-  for (const t of index.bySymbol.values()) for (const name of t.common_names) {
-    const words = eachWord(name).sort(), key = words.join(" ");
+  const names = new Map<string, Spread>(), { known } = nameWords(index);
+  for (const t of index.bySymbol.values()) for (const name of t.common_names) for (const spelled of cutNames(eachWord(name), known)) {
+    const words = spelled.sort(), key = words.join(" ");
     if (words.length > 1) names.set(key, { words, plants: (names.get(key)?.plants ?? new Set<Taxon>()).add(t) });
   }
   for (const one of names.values()) all.set(one.words[0], [...(all.get(one.words[0]) ?? []), one]);

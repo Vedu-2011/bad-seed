@@ -10,6 +10,8 @@ const OFF_WORDS: Record<Off, string> = {
 };
 export const FALLBACK = "So I used my own name reader, and its answer stays as it is.";
 export const offWords = (off: Off | null): string => `${off ? OFF_WORDS[off] : "The AI reader didn't answer."} ${FALLBACK}`;
+/** The address still has plants the AI read earlier, and their cards show them. */
+export const OFF_WITH_READS = "The AI reader is off right now. Every line AI didn't read keeps my own name reader's answer.";
 /** `answered`: how many lines the AI answered, also with "can't tell". `named`: the lines it gave a plant for. `of`: how many it was asked. */
 export interface Asked { failed: boolean; off: Off | null; answered: number; named: number[]; of: number }
 /** The lines as the page shows them now. `open`: still without a plant or a guess. `guessed`: the AI's guess is on the card. `dropped`: the address has a plant for an open line, and the page didn't take it. */

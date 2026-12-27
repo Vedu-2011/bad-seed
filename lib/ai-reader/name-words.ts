@@ -4,7 +4,7 @@
  * everyday name ("butterfly bush"). A describing word ("Japanese", "old", "with") never counts.
  */
 import { normalizeKey } from "../clean";
-import { matchName, type NameIndex } from "../match";
+import { matchName, sharedNameKin, type NameIndex } from "../match";
 import type { Taxon } from "../schema";
 
 /** A naming word used in more genera than this ("grass", "lily") says nothing about which plant it is. */
@@ -86,12 +86,12 @@ export function holdsNameOf(words: string, taxon: Taxon, index: NameIndex): bool
 /** USDA symbols of the plants that are on a list in any state. */
 export type Listed = ReadonlySet<string>;
 const wideKept = new WeakMap<Listed, ReadonlySet<string>>();
-/** The listed plants and every kind below them. A list that names a species covers its kinds, so a kind's own names and old names count as listed too. */
+/** The listed plants and every kind below them. A list that names a species covers its kinds, and one that names a genus its species, so their own names and old names count as listed too. */
 function withKinds(index: NameIndex, listed: Listed): ReadonlySet<string> {
   const old = wideKept.get(listed);
   if (old) return old;
   const groups = new Set([...listed].flatMap((s) => index.bySymbol.get(s)?.accepted_name ?? []));
-  const isBelow = (name: string): boolean => { const words = name.split(" "); return words.some((_, i) => i > 1 && groups.has(words.slice(0, i).join(" "))); };
+  const isBelow = (name: string): boolean => { const words = name.split(" "); return words.some((_, i) => i > 0 && groups.has(words.slice(0, i).join(" "))); };
   // The listed plants come last: where two names have the same letters ("burningbush", "Burning Bush"), the list's own spelling counts.
   const made = new Set([...[...index.bySymbol.values()].filter((t) => isBelow(t.accepted_name) && !listed.has(t.usda_symbol)).map((t) => t.usda_symbol), ...listed]);
   wideKept.set(listed, made);
@@ -154,10 +154,41 @@ const under = (name: string, group: string): boolean => name.startsWith(`${group
 /** True when my own reader takes the text for a listed plant that isn't this one or a kind of it, or can't choose and one of the choices is such a plant. */
 export function readsAsListed(text: string, plant: Taxon, index: NameIndex, listed: Listed): boolean {
   const { usda_symbol, candidates = [] } = matchName(text, index), wide = withKinds(index, listed);
-  return [usda_symbol, ...candidates].some((s) => {
+  return [usda_symbol, ...candidates, ...sharedNameKin(candidates, text, index)].some((s) => {
     const other = s && s !== plant.usda_symbol && wide.has(s) ? index.bySymbol.get(s) : undefined;
     return other !== undefined && !under(other.accepted_name, plant.accepted_name);
   });
+}
+
+const MAX_SHARED = 4;
+const sharedKept = new WeakMap<Listed, Map<string, Taxon[]>>();
+/** The listed plants whose longer everyday name ends with this one, when several plants go by it: "yellow loosestrife" → creeping yellow loosestrife. */
+function listedBehind(name: string, index: NameIndex, listed: Listed): Taxon[] {
+  const kept = sharedKept.get(listed) ?? new Map<string, Taxon[]>();
+  sharedKept.set(listed, kept);
+  const old = kept.get(name);
+  if (old) return old;
+  const wide = withKinds(index, listed), hits = index.byKey.get(name) ?? [];
+  const found = hits.length < 2 ? [] : sharedNameKin(matchName(name, index).candidates ?? [], name, index)
+    .flatMap((s) => index.bySymbol.get(s) ?? []).filter((t) => wide.has(t.usda_symbol) && t.common_names.some((c) => normalizeKey(c).endsWith(` ${name}`)));
+  kept.set(name, found);
+  return found;
+}
+/**
+ * True when some words side by side are a name that several plants share, and a listed plant's longer name ends with it: "Healthy Yellow Loosestrife for ponds"
+ * may well be the listed creeping yellow loosestrife. A longer name of the AI's own plant around them, or its current Latin name, says which one it is.
+ */
+function sharesNameWithListed(title: string, plant: Taxon, index: NameIndex, listed: Listed): boolean {
+  const typed = plainLetters(title).split(/[^\p{L}]+/u).filter(Boolean), words = typed.map(single);
+  if (has(words, bareWords(plant.accepted_name))) return false;
+  const own = plant.common_names.flatMap((n) => [bareWords(n), bareWords(forwards(n))]).filter((n) => has(words, n));
+  for (let from = 0; from < words.length; from++) for (let n = 2; n <= MAX_SHARED && from + n <= words.length; n++) {
+    const run = words.slice(from, from + n);
+    if (own.some((o) => o.length > n && has(o, run))) continue;
+    // "Iris" is one plant already, so the words count the way they were typed too.
+    if ([typed.slice(from, from + n), run].some((name) => listedBehind(name.join(" "), index, listed).some((t) => t.usda_symbol !== plant.usda_symbol && !under(t.accepted_name, plant.accepted_name)))) return true;
+  }
+  return false;
 }
 
 /**
@@ -178,6 +209,7 @@ const asLetters = (title: string): string => title.replace(/(?<=\p{L})[013457$@]
 function holdsListedOther(title: string, plant: Taxon, index: NameIndex, listed: Listed): boolean {
   if (readsAsListed(title, plant, index, listed)) return true;
   const byFirst = listedByFirstWord(index, listed), { known } = nameWords(index), typedWords = wordsOf(title).filter((w) => !RANKS.has(w));
+  if (sharesNameWithListed(title, plant, index, listed)) return true;
   // A listed name with its spaces moved is read as if it was typed right. It goes after the title's own words, so nothing else moves.
   const read = [...typedWords, ...gluedInTitle(title, index, listed).filter((words) => !words.every((w) => typedWords.includes(w))).flat()];
   const same = (typed: string, word: string) => typed === word || (!known.has(typed) && (oneSlip(typed, word) || stuckOn(typed, word)));

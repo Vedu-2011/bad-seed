@@ -16,7 +16,7 @@ import { offeredStates, pickerStates, stateName } from "../../lib/states";
 import type { Verdict } from "../../lib/schema";
 import { swapNoteFor } from "../../lib/swap-notes";
 import { needsName } from "../../lib/pick-rule";
-import { hasPick, movePick, pickBox } from "./pick";
+import { freshCard, hasPick, keepPick, pickBox } from "./pick";
 import { askServer, GUESS_WHY, NO_READ, offWords, plantWords, READ_WHY } from "../../lib/ai-reader/client";
 import { oneLine, tidyTitle, tooLong } from "../../lib/ai-reader/ask";
 import { pageAgrees } from "./page-agrees";
@@ -330,6 +330,7 @@ function clashLines(clash: Clash, state: string): HTMLElement {
 
 function buildCard(read: ShopRead, state: string, listing: string, ai?: AiPlant): HTMLElement {
   const { name, from, clash } = read;
+  freshCard();
   const data = ai ? dataWith(ai, bundle) : { bundle, index: pageIndex }, index = data.index;
   const found = ai ? verdictForAi(listing, ai, state, data.bundle, index) : clash ? clashVerdict(clash, listing, state) : verdictFor(name, state, bundle, index);
   const v = { ...found, input_text: oneLine(found.input_text).slice(0, MAX_HEADING) }; // it goes into the swap and the report, where a line break could pass for words of mine
@@ -455,10 +456,11 @@ function takeOff(card: HTMLElement): void {
   (hosts.get(card) ?? card).remove();
 }
 
-/** A new card in the place of the old one. An open sheet stays open. */
+/** A new card in the place of the old one, for the same product. An open sheet stays open, and so does the answer for a plant the shopper picked. */
 function swapCard(card: HTMLElement, read: ShopRead, state: string, listing: string, ai?: AiPlant): HTMLElement {
   const wasOpen = card.querySelector(`#${SIZE_ID}`)?.getAttribute("aria-expanded") === "true";
   takeOff(card);
+  keepPick([listing, read.name]);
   const next = show(read, state, listing, ai);
   if (wasOpen) (next.querySelector(`#${SIZE_ID}`) as HTMLElement | null)?.click();
   return next;
@@ -479,7 +481,6 @@ function talkToPopup(): void {
     if (tidyTitle(now.listing) !== m.title || !fresh || tidyTitle(fresh.listing) !== m.title || fresh.read.clash || verdictFor(fresh.read.name, state, bundle, pageIndex).usda_symbol) { reply(false); return; }
     const { read, listing } = fresh;
     if (!agrees(read, listing, m.plant)) { reply(NOT_THAT_PLANT); return; }
-    movePick([now.listing, now.read.name], [listing, read.name]);
     swapCard(card, read, state, listing, m.plant);
     reply(true);
   });

@@ -38,10 +38,16 @@ const lastPick = (titles: string[]): PickOption | null => {
 
 /** The shopper picked a plant for this product. Its answer stays on the card, also when AI's plant is checked after it. */
 export const hasPick = (titles: string[]): boolean => lastPick(titles) !== null;
-/** The shop's own code changed what it calls the product ("..., 5 gallon") while the card was up. The pick goes along. */
-export function movePick(from: string[], to: string[]): void {
-  const option = lastPick(from);
-  if (option) kept.badSeedPick = { page: pageNow(), titles: [...new Set([...from, ...to])], option };
+/** The pick whose answer is on the card right now. */
+let onCard: { titles: string[]; option: PickOption } | null = null;
+/** A card for a product starts without one, until its box shows an answer. */
+export const freshCard = (): void => { onCard = null; };
+/**
+ * A new card takes the place of this one for the same product. The shop's own code may have changed the page's address or what it calls the product
+ * ("..., 5 gallon") while the card was up, so the pick goes along from the card itself.
+ */
+export function keepPick(to: string[]): void {
+  if (onCard) kept.badSeedPick = { page: pageNow(), titles: [...new Set([...onCard.titles, ...to])], option: onCard.option };
 }
 
 function answerBox({ option, v }: PickAnswer, { bundle, state }: PickFor, { el, link, SMALL, TONE }: Kit): HTMLElement {
@@ -86,13 +92,14 @@ export function pickBox(ask: PickFor, kit: Kit): HTMLElement {
 
   const answer = (a: PickAnswer, focus: boolean) => {
     kept.badSeedPick = { page: pageNow(), titles, option: a.option };
+    onCard = { titles, option: a.option };
     say.textContent = "";
     const box = answerBox(a, ask, kit);
     out.replaceChildren(box);
     if (focus) (box.firstElementChild as HTMLElement | null)?.focus();
   };
   const list = (options: PickOption[], words: string) => {
-    kept.badSeedPick = null;
+    kept.badSeedPick = onCard = null;
     say.textContent = words;
     out.replaceChildren();
     if (!options.length) return;

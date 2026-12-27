@@ -498,3 +498,25 @@ describe("the server and the page judge the same words", () => {
     });
   test("a sign in a ring never turns into a letter", () => expect(tidyTitle("Burning Bush Ⓡ 1 gal")).toBe("Burning Bush ® 1 gal"));
 });
+
+// From break-in round 26: a name that a listed plant shares with others, a one-word name cut in two, and letters with a line through them.
+describe("a name that listed plants share", () => {
+  test.each([
+    ["Yellow Loosestrife", "Lysimachia vulgaris"], ["Healthy Yellow Loosestrife plant for your yard", "Lysimachia vulgaris"], ["Yellow Loosestrifes 1 gal", "Lysimachia vulgaris"], ["Pride Of Rochester", "Deutzia scabra"],
+    ["Pride of Rochester live plant 1 gal", "Deutzia scabra"], ["Mile A Minute Vine", "Polygonum perfoliatum"], ["White Thistle", "Silybum marianum"],
+  ])("%s isn't a sure %s", (title, name) => expect(why(title, name)).not.toBe("read"));
+  test.each([["Yellow Loosestrife, Lysimachia vulgaris", "Lysimachia vulgaris"], ["Red Maple 'October Glory' 3 gal", "Acer rubrum"], ["Eastern Redbud live plant", "Cercis canadensis"]])(
+    "%s says which one it is: %s", (title, name) => expect(why(title, name)).toBe("read"));
+});
+
+describe("another plant's one-word name cut in two", () => {
+  test.each([
+    ["Parsley 'Erect Hedge' live plant", "Petroselinum crispum"], ["Parsley plant 'Hedge'", "Petroselinum crispum"], ["Cabbage plant 'Turkish Warty'", "Brassica oleracea"], ["Horseradish live tree", "Armoracia rusticana"],
+    ["Sorrel plant 'Common Yellow Wood'", "Rumex acetosella"],
+  ])("%s isn't a sure %s", (title, name) => expect(why(title, name)).not.toBe("read"));
+  test.each([["Parsley live plant", "Petroselinum crispum"], ["Horseradish live plant", "Armoracia rusticana"], ["Eastern Redbud live plant", "Cercis canadensis"]])(
+    "%s is still a sure %s", (title, name) => expect(why(title, name)).toBe("read"));
+});
+
+test.each(["R̶e̶d̶ M̶a̶p̶l̶e̶ 1 gal", "R̸e̸d̸ Maple 1 gal", "Re̶d Maple 1 gal"])("%s has a line through it, so it isn't sure", (title) => expect(why(title, "Acer rubrum")).not.toBe("read"));
+test("accents are still fine", () => expect(why("Réd Maple 1 gal", "Acer rubrum")).toBe("read"));
