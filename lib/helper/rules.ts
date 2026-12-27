@@ -8,7 +8,7 @@ import { isForeign, looseStates, onlyAState, plantsIn, statesIn, whereTo } from 
 import { saysWhere } from "./seen";
 import { runTool, WANTS_SWAP, type Ctx, strangers } from "./tools";
 import type { Page } from "./answer";
-import { othersPlants } from "./plan";
+import { notTheList, othersPlants, wipesAll } from "./plan";
 import type { Turn } from "./types";
 
 const TOPIC_WORDS: [RegExp, Topic][] = [
@@ -58,7 +58,7 @@ const TOPIC_WORDS: [RegExp, Topic][] = [
 ];
 
 /** Words that are never a misspelled plant. */
-const PLAIN = new Set(("i im i'm me my mine you your we us our it its this that these those them they their he she him her his hers the a an and or not no yes is are was be been am do does did can could should will would have has had want need get got take took make made put "
+const PLAIN = new Set(("planning hoping going trying thinking wants wanted found finds finding likes liked loves loved needs needed grabbed brought brings picked picks puts keeps kept gave gives let lets told tells said says thinks asked asks both each every either neither lowes depot walmart costco online i im i'm me my mine you your we us our it its this that these those them they their he she him her his hers the a an and or not no yes is are was be been am do does did can could should will would have has had want need get got take took make made put "
   + "plant plants planting planted grow growing grown buy buying bought sell sells selling sold swap swaps check list lists state states ban bans banned legal illegal allowed listed noxious invasive bad good best better okay ok sure please "
   + "thanks thank instead something anything everything else other another more less some any all which what whats when where why who how about near around here there yard garden front back shop store nursery neighbor neighbors neighbour "
   + "polite politely nicer kinder report write note letter email message shorter short longer fix clean remove add drop delete out off in on of for from with without to into tell show give help look find know move moving moved bring from same two three four native live living lived kind kinds type sorry forget extension reliable source sources version one ones ask asked says said new old home house big little think thinking really just like only also maybe trees tree bush bushes flower flowers "
@@ -303,7 +303,8 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
     return void runTool(ctx, "write_note", { kind: readerIn(wrote.text), plants: nth.length ? nth : about, state, short: shorter, friendly: nicer });
   }
   if (!known && /\b(?:leaf|leaves|petals?|stems?|thorns?|berries)\b/.test(m) && !/\b(?:swap|instead|native)/.test(m)) return void topic("identify");
-  const kind = readerIn(m);
+  // "Write one for the broom too" goes to the same reader as the note before.
+  const kind = wrote && readerIn(m) === "nursery" && !/\b(?:shop|store|nursery|seller|garden cent(?:er|re))\b/.test(m) && /\b(?:one|another|same|too|also|as well)\b/.test(m) ? readerIn(wrote.text) : readerIn(m);
   if (/\bone (?:sentence|line)\b|\bfor (?:the|my) (?:kids?|children|students?|class)\b/.test(m) && about.length) return void runTool(ctx, "write_note", { kind: "sentence", plants: about, state, short: true });
   const story = [m, ...spoken].join(" ").toLowerCase();
   // The plant I just asked about, the one named after "report", or the only listed one.
@@ -329,7 +330,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
     return void (about.length ? runTool(ctx, "write_note", { kind, plants: about, state, short: /\bshort/.test(m), friendly: nicer || /\bnice\b/.test(m) }) : topic("which_plant"));
   }
   if (/\b(?:which|what|how many|other|any|all|every) (?:other )?states?\b|\bwhere (?:is|are|else)\b|\banywhere\b|\bstates? (?:ban|list)/.test(m) && about.length) return void runTool(ctx, "states_for", { plant: about[0] });
-  if (hasList && !plants.length && /\b(?:empty|clear|new|blank) (?:out )?(?:my |the )?(?:whole )?list\b|\bstart (?:me |it |the list )?(?:over|fresh|again)\b/.test(m)) return void list({ clear: true });
+  if (hasList && wipesAll(message) && !/\b(?:keep|except|but|besides)\b/.test(m)) return void list({ clear: true, add: plants });
   const pulled = hasList && !NOT_PULLED.test(message) ? pulledIn(message) : { gone: [], rest: "" };
   const mineGone = pulled.gone.filter((p) => onList(ctx, p));
   // "I dug up the pear, planting red maple": the pear is gone and the maple goes in.
@@ -347,7 +348,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
     const others = ctx.list.filter((i) => !i.out && !plants.some((p) => [i.name, i.was ?? ""].some((n) => ` ${normalizeKey(n)} `.includes(` ${normalizeKey(p)} `))));
     if (others.length === 1) return void list({ remove: [others[0].name] });
   }
-  if (hasList && !plants.length && !states.length && !ADDS_AND_MORE.test(m) && /\bis (?:my|the|this) (?:whole )?list (?:ok|okay|good|fine|alright|all right|clean)\b|\b(?:any|anything)\b.*\b(?:problems?|issues?|wrong|bad|listed|banned)\b.*\b(?:my|the|this) list\b|^\W*(?:(?:am i|is it|are we|are they|so|ok|all) )*(?:good to go|all good)\W*$|\bis (?:everything|anything|all of it|it all) (?:(?:here|there|on (?:my|the|this) list|on it) )?(?:ok|okay|fine|good|alright|listed|banned|bad)\b/.test(m)) return void runTool(ctx, "check_plants", { names: ctx.list.filter((i) => !i.out).map((i) => i.name), state });
+  if (hasList && !plants.length && !states.length && !ADDS_AND_MORE.test(m) && /\bis (?:my|the|this) (?:whole )?list (?:ok|okay|good|fine|alright|all right|clean)\b|\b(?:which|what|any|are|do any) (?:of )?(?:my|these|the|those|them)?(?: plants)?(?: (?:are|is|have|on here|on it|on (?:my|the) list))* ?(?:bad|a problem|problems?|illegal|banned|listed|legal|ok|okay|good|fine|allowed|wrong|safe)\W*$|\bwhat(?:'?s| is) (?:wrong|bad|listed|banned|illegal|the problem) (?:with|on|in|here)\b|\bhow(?:'?s| is| does) (?:my|the|this|it|everything) (?:whole )?(?:list |garden )?(?:look\w*|doing)\b|^\W*(?:please )?(?:re-?)?check (?:everything|it all|all of (?:it|them)|them all|my (?:list|plants)|the (?:whole )?list|again|it again|them again|them)\W*$|^\W*re-?check\W*$|\bdoes (?:my|the|this) list pass\b|\b(?:all|everything|it all) (?:ok|okay|good|fine|clear|legal)\W*$|\bwhich (?:ones? )?(?:should|do) i (?:worry|get rid|lose|take out|remove|need to)\b|\bshould i (?:worry|be worried)\b|\bam i (?:good|ok|okay|in the clear)\W*$|\bred flags?\b|\banything (?:illegal|bad|banned|listed|on (?:here|it|my list) (?:illegal|bad|banned|on a list))\b|\bis anything (?:here |on (?:here|it) )?on a list\b|\bis my (?:garden|yard) (?:ok|okay|good|fine|legal)\b|\bdo i have any (?:bad|banned|illegal|listed|invasive)\b|\bwhat (?:is |on |here )*(?:on here )?is a problem\b|\b(?:any|anything)\b.*\b(?:problems?|issues?|wrong|bad|listed|banned)\b.*\b(?:my|the|this) list\b|^\W*(?:(?:am i|is it|are we|are they|so|ok|all) )*(?:good to go|all good)\W*$|\bis (?:everything|anything|all of it|it all) (?:(?:here|there|on (?:my|the|this) list|on it) )?(?:ok|okay|fine|good|alright|listed|banned|bad)\b/.test(m)) return void runTool(ctx, "check_plants", { names: ctx.list.filter((i) => !i.out).map((i) => i.name), state });
   if (hasList && !plants.length && !states.length && (!ADDS_AND_MORE.test(m) && /\bwhat is (?:left|on my list)\b/.test(m) || /\b(?:final|finished|whole|full|new|updated|current) list\b|\bin one piece\b|\b(?:show|see|give|get|copy|check|recheck|read) (?:me |back )?(?:my|the) list\b|\bcheck (?:what'?s|what is|whats) left\b|\bwhat'?s (?:left|on my list)\b/.test(m))) return void list({});
   if (/\b(?:take|get|leave) (?:\S+ ){0,4}(?:out|off)\b|\b(?:remove|drop|delete|without)\b|(?:^|[,.;]\s*|\b(?:and|then|but|also|please|just|ok(?:ay)?|yes|yeah|so|(?:can|could|will) you|let's|(?:want|going) to|gonna)\s+)(?:lose|ditch) (?:the|my|that)\b/.test(m) && hasList && !/\byard\b/.test(m)) {
     if (plants.length) {
@@ -428,7 +429,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   // A name I don't know still goes on the list, as "can't tell".
   if (/\badd\b/.test(m) && !plants.length && strangers(ctx).length) return void list({ add: strangers(ctx) });
   if (/\badd\b|\balso\b/.test(m) && plants.length) return void list({ add: plants });
-  if (plants.length > 1 && !othersPlants(message) && /\b(?:plant(?:ing)?|plan(?:ning)?|redo(?:ing)?|thinking|want|buy(?:ing)?|getting|garden(?! cent)|yard|list)\b/.test(rest) && !/\b(?:tell|customers?|boss|same (?:thing )?as|difference|vs)\b/.test(m)) return void list({ add: plants, replace_listed: true });
+  if (plants.length > 1 && !othersPlants(message) && !notTheList(message) && /\b(?:plant(?:ing)?|plan(?:ning)?|redo(?:ing)?|thinking|want|buy(?:ing)?|getting|garden(?! cent)|yard|list)\b/.test(rest) && !/\b(?:tell|customers?|boss|same (?:thing )?as|difference|vs)\b/.test(m)) return void list({ add: plants, replace_listed: true });
   if (plants.length || (states.length > 1 && about.length)) {
     for (const s of states.length > 1 ? states.slice(0, 3) : [state]) runTool(ctx, "check_plants", { names: about, state: s });
     return;

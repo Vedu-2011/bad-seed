@@ -95,11 +95,40 @@ const ADDING = /\b(?:add|adding|also|plus|too|as well|more|along with|put)\b/i;
 const NOT_A_LIST = /\?|\b(?:remove|drop|delete|take|keep|leave|without|except|do ?n'?t|not|no|never|nor|rid|gone|pulled|took|taken|dug|ripped|tore|yanked|chopped|killed|lost|tossed|threw|gave|got\b.*\bout|hate|dislike|dead|dying|died|sick|leaves|instead|report|note|write|tell|letter|email|message|neighbou?rs?'?s?|sells?|selling|sold|saw|know|check|same|difference|different|vs|versus|(?:what|how) about|what if|is|are|does|do|can|which|why)\b/i;
 
 /** Somebody else's plants: the neighbor's, the shop's, their mom's, or ones they saw somewhere. Those aren't their own list, unless they say "we" or "I" are planting them. */
-const OTHERS_PLANTS = /\b(?:neighbou?rs?|shops?|stores?|nursery|nurseries|garden cent(?:er|re)|depot|lowe'?s|walmart|costco|mom|mum|mother|dad|father|parents|aunt|uncle|sister|brother|grandm\w+|grandp\w+|cousins?|friends?|buddy|landlord|landlady|school|teacher|boss|hoa|city|town|park|church|library|he|she|they|someone|somebody|people|guy|lady)\b(?:'s|')?(?: (?:\w+ ){0,3}?)?(?:is|are|has|have|had|wants?|wanted|got|gets?|sells?|selling|planting|planted|plants|grows?|growing|likes?|loves?|puts?|bought|buys?|ordered|carries|stocks?)\b|\b(?:i|we) (?:just )?(?:saw|see|noticed|spotted|found|passed|drove|walked)\b|\b(?:his|her|their|the neighbou?r'?s?'?|(?:mom|mum|dad|aunt|uncle|sister|brother|friend|grandma|grandpa|cousin)'?s) (?:\w+ )?(?:yard|garden|house|place|patio|porch|balcony)\b/i;
-const OUR_OWN = /\b(?:and i|and me|we|we'?re|for me|my (?:own )?(?:yard|garden|list|plants)|(?:to|on|onto) (?:the|my) list|i'?m|i am|i(?:'d| would)? (?:want|like|plan)|i'?ll)\b/i;
+const OTHERS_PLANTS = /\b(?:neighbou?rs?|shops?|stores?|nursery|nurseries|garden cent(?:er|re)|depot|lowe'?s|walmart|costco|mom|mum|mother|dad|father|parents|aunt|uncle|sister|brother|grandm\w+|grandp\w+|cousins?|friends?|buddy|landlord|landlady|school|teacher|boss|hoa|city|town|park|church|library|he|she|they|someone|somebody|people|guy|lady)\b(?:'s|')?(?: (?:\w+ ){0,3}?)?(?:is|are|has|have|had|wants?|wanted|got|gets?|pulled|removed|took|dug|cut|killed|ripped|planted|chopped|lost|sells?|selling|planting|planted|plants|grows?|growing|likes?|loves?|puts?|bought|buys?|ordered|carries|stocks?)\b|\b(?:i|we) (?:just )?(?:saw|see|noticed|spotted|found|passed|drove|walked)\b|\b(?:his|her|their|the neighbou?r'?s?'?|(?:mom|mum|dad|aunt|uncle|sister|brother|friend|grandma|grandpa|cousin)'?s) (?:\w+ )?(?:yard|garden|house|place|patio|porch|balcony)\b/i;
+const OUR_OWN = /\b(?:and i|and me|we|we'?re|for me|with (?:me|us)|wants? me to|(?:bought|got|gave|brought|sent) (?:me|us)|our (?:own )?(?:school |class |front |back |community )?(?:garden|yard|beds?|plants|list|plan|project)|planning|(?:bought|got|ordered|picked up|took) (?:it|them|both|some|two|three|a few|\d+)|switch|swap|use|include|pull it|my (?:own )?(?:yard|garden|list|plants)|(?:to|on|onto) (?:the|my) list|i'?m|i am|i(?:'d| would)? (?:want|like|plan)|i'?ll)\b/i;
+/** "My plants are next to the ivy": about their plants, and not a list of them. */
+export const notTheList = (text: string): boolean => !text.includes("\n") && MY_LIST_IS.test(text) && !listTheyGave(text);
 export const othersPlants = (text: string): boolean => { const t = text.replace(/[\u2018\u2019]/g, "'"); return !t.includes("\n") && OTHERS_PLANTS.test(t) && (!OUR_OWN.test(t.replace(/\bi'?m (?:visiting|at|helping)\b/gi, " "))); };
 /** "My list is lavender, salal and kudzu": as clear as it gets. "My list is missing salal" isn't. */
-const MY_LIST_IS = /\bmy (?:new |whole |own |full |actual |real |plant |garden |shopping )*(?:list|plants|picks)(?: (?:now |actually )?(?:is|are)(?: now| just| actually)?\b:?|:)(?! (?:missing|short|too|so|bad|ok|okay|fine|good|done|wrong|ready|long|not|all|gone|dead|dying|still|for|in|on|banned|listed|illegal|invasive)\b)/i;
+const MY_LIST_IS = /(?<!\b(?:to|on|onto|in|into|from|off|for|out of|with) )\bmy (?:new |whole |own |full |final |actual |real |plant |garden |shopping )*(?:list|plants|picks)(?: (?:now |actually )?(?:is|are)(?: now| just| actually)?\b:?|:)/i;
+const LIST_SMALL = /\b(?:and|or|also|plus|some|an?|the|few|couple|maybe|just|only|please|now|native|natives|plants?|\d+)\b/gi;
+/** Words a plant's name doesn't hold. "My plants are next to the ivy and the nandina" isn't a list. */
+const NOT_A_NAME = /\b(?:is|are|was|were|be|been|do|does|did|has|have|had|can|will|would|should|to|by|with|near|next|from|at|for|under|over|behind|beside|around|between|than|like|but|not|no|if|so|because|then|swap|replace|remove|add|take|drop|my|your|his|her|their|our|i|we|you|he|she|they|it|them|that|this|these|those|what|which|who|how|why|when|where|mostly|especially|\w+ing|\w+(?<!we)ed|\w+ly)\b/i;
+const ALL_OF_IT = "(?:it all|that all|everything|all (?:of )?(?:it|them|this|that|these|those)|them all|these all|(?:every|each|all) (?:(?:of )?(?:the|my|these|those) )?(?:last )?(?:plants?|lines?|names?|items?|ones?)|all|(?:the )?whole (?:thing|lot)|(?:(?:my|the|this|that|whole|entire|old|plant|garden|current|existing) )+list|list)";
+const EMPTIES = new RegExp(`\\b(?:(?:clear|empty|wipe|reset|erase|scrap|delete|remove|get rid of|throw|drop|toss|lose|ditch|nuke|trash|forget|dump|scratch|cancel|restart|clean out|clear out)(?: (?:out|off|away|up))? ${ALL_OF_IT}|take (?:(?:off|out) )?(?:it all|everything|all(?: of (?:it|them))?|them all|all (?:the|my) plants|every plant)|(?:clear|empty|wipe) (?:it|this|that)|start (?:(?:me|it|this|things|the list|my list|this list) )?(?:all )?(?:over|fresh|again|from scratch|from zero|anew)|(?:new|blank|fresh|empty) list)\\b([^.;:!?,\\n]*)`, "gi");
+const EMPTY_TAIL = new Set("off out away up down from of on in my our the this that list lists garden yard please pls plz now it here there so we i you can could want wanna to start starting begin over again fresh afresh new clean blank empty scratch with a an one then thanks thank ok okay completely totally entirely today for me let's lets plants all just be gone".split(" "));
+/** They want the whole list gone. "Delete everything invasive" and "remove all the maples" are only some of it, so whatever follows "everything" may only be list words. */
+export function wipesAll(text: string): boolean {
+  const t = text.replace(/[\u2018\u2019]/g, "'").replace(/\b(?:don'?t|do not|never|without|rather than|instead of|not)\b[^.;:!?,\n]*/gi, " ");
+  return [...t.matchAll(EMPTIES)].some((h) => (h[1].split(/\b(?:and|then|but|because|cause|cuz|since)\b/i)[0].toLowerCase().match(/[a-z']+|[^\sa-z']+/g) ?? []).every((w) => EMPTY_TAIL.has(w)));
+}
+/** The plants after "my list is", when plants are all that follows. A question about them can come behind. */
+function listTheyGave(text: string): string | null {
+  const hit = MY_LIST_IS.exec(text);
+  if (!hit || text.includes("\n")) return null;
+  const said = text.slice(hit.index + hit[0].length), behind = /[.!?;]|,? (?:is|are|can|do|does|which|what) (?:it|they|any|all|these|those|this|that|that's|some|i|we|one|ones|of|the|bad|listed|banned|allowed|ok|okay)\b/i.exec(said);
+  const list = (behind ? said.slice(0, behind.index) : said).trim(), after = behind ? said.slice(behind.index) : "";
+  // What comes behind may only ask about them. "But swap the kudzu" is a change to make.
+  if (/\b(?:swap|replace|remove|delete|take|drop|add|write|note|report|fix|change)\b/i.test(after) || plants(after).length) return null;
+  const parts = list.split(/,|&|\+|\/|\band\b/i).map((p) => p.trim()).filter(Boolean);
+  if (!parts.length || !plants(parts[0]).length) return null;
+  const ok = parts.every((p) => {
+    const names = plants(p), left = names.reduce((t, n) => t.replace(n.toLowerCase(), " "), p.toLowerCase()).replace(LIST_SMALL, " ").replace(/[^a-z'\s-]/g, " ").trim();
+    return !left || (!NOT_A_NAME.test(left) && left.split(/\s+/).length <= 3);
+  });
+  return ok ? list : null;
+}
 
 /** The plants in a text, in the order they were typed. */
 const plants = (text: string): string[] => {
@@ -159,19 +188,21 @@ export function planOf(message: string, had: string[], mine: string[] = had): Pl
   const kept = sentences.filter((s) => !(/\b(?:instead|in place|rather) (?:of|than)\b/i.test(s) && swapsIn(s, isMine).swaps.length));
   // "I saw kudzu and nandina in the park" isn't a list of theirs.
   if (othersPlants(text)) return plan;
-  const mineIs = MY_LIST_IS.test(text);
+  // "My list is kudzu and salal" is a list. "My plants are next to the ivy and the nandina" isn't.
+  const given = listTheyGave(text);
+  if (given) { const all = plants(given); if (all.length > 1) return { ...plan, swaps: swaps.filter((s) => s.to), list: all }; }
+  if (!pasted && MY_LIST_IS.test(text)) return plan;
   let rest = text.split("\n").filter((l) => !pasted || !isHeading(l)).join("\n").replace(ASKING, " ");
   if (kept.length < sentences.length) rest = kept.join(". ").replace(ASKING, " ");
   rest = pulledIn(rest).rest;
   let named = plants(rest);
   // "Swap the bad ones im planting ivy, broom and lavender", all in one breath.
   if (named.length < 2 && BAD_ONES.test(text) && PLANTING.test(text) && !swaps.some((s) => s.to)) { named = plants(text); rest = text; }
-  const words = named.reduce((t, n) => t.replace(n.toLowerCase(), " "), (mineIs ? rest.replace(MY_LIST_IS, " ") : rest).toLowerCase());
+  const words = named.reduce((t, n) => t.replace(n.toLowerCase(), " "), rest.toLowerCase());
   if (named.length < 2 || ADDING.test(words) || NOT_A_LIST.test(words)) return plan;
   // Letting go of their old list loses plants, so it has to be clear: they named a state or asked for the bad ones to go,
   // or they typed most of the old plants again.
   const back = named.filter(isMine).length, inState = statesIn(text, nameCheck()).length > 0;
-  if (mineIs) return { ...plan, swaps: swaps.filter((s) => s.to), list: named };
   if (!(inState || (back > 0 && fix) || (back > 1 && back * 2 > mine.length && named.length >= mine.length))) return plan;
   if (!(pasted || PLANTING.test(words) || (named.length > 2 && back > 0) || BAD_ONES.test(text))) return plan;
   return { ...plan, swaps: swaps.filter((s) => s.to), list: named };
