@@ -3,7 +3,13 @@ import { STATE_NAMES, stateName } from "@/lib/states";
 import { LIMITS, type Block, type HelpReply, type HelpRequest, type ListItem, type Pick, type Turn, type Undo } from "@/lib/helper/types";
 
 export interface Item { id: number; role: "you" | "me"; text: string; blocks?: Block[]; memo?: string; notice?: string }
-export interface Memory { open: boolean; quiet: boolean; state: string; list: ListItem[]; listState: string; undo?: Undo; items: Item[]; at?: string }
+export interface Memory { open: boolean; quiet: boolean; state: string; list: ListItem[]; listState: string; undo?: Undo; items: Item[]; at?: string;
+  /** The list in use came with a page's address, not from them. */
+  link?: boolean;
+  /** Same question, for the list "undo" goes back to. */
+  undoLink?: boolean;
+  /** The last list they made themselves, kept here while a page's list is in use. Only going back to it, or making a new one, ends that. */
+  own?: Undo }
 
 const KEY = "bad-seed-chat";
 const KEEP = 40; // messages kept on screen
@@ -29,19 +35,27 @@ export function arrive(m: Memory, page: string): Memory {
   if (m.at === page) return m; // the same page again (a reload): what was changed here since then stays
   const given = m.items.some((i) => i.blocks?.some((b) => b.kind === "list" && b.href === page));
   const state = (new URLSearchParams(page.slice(8)).get("state") ?? "").toUpperCase();
-  if (given) return { ...m, at: page };
+  const own = m.link ? m.own : m.list.length ? { list: m.list, listState: m.listState } : m.own ?? m.undo;
+  if (given) {
+    // Back on the page of their own list, after someone's link: that list is the one in use again.
+    const lines = (new URLSearchParams(page.slice(8)).get("list") ?? "").split("\n").map((l) => l.trim().toLowerCase());
+    if (!m.link || !own || !own.list.filter((i) => !i.out).every((i) => lines.includes(i.name.trim().toLowerCase()))) return { ...m, at: page };
+    return { ...m, at: page, list: own.list, listState: own.listState, state: own.listState || m.state, link: false, own: undefined, undo: undefined, undoLink: undefined,
+      items: note(m.items, "You're back on your own list, so that's the one I'm using now.") };
+  }
   const now = Object.hasOwn(STATE_NAMES, state) ? state : m.state;
-  // A second link never takes the place of the list they made themselves.
-  const own = m.undo?.mine || !m.list.length ? m.undo : { list: m.list, listState: m.listState }, undo = own && { ...own, mine: true };
+  const undo = own && { list: own.list, listState: own.listState, mine: true };
   const place = now ? ` for ${stateName(now)}` : "", back = "To get your earlier list back, say “undo” before you change anything.";
   const text = undo ? (new URLSearchParams(page.slice(8)).get("list") ?? "").trim() ? `This page's list${place} is the one I'm using now. ${back}` : `This page${place} has no list, so I put yours aside. ${back}`
     : now !== m.state ? `This page is for ${stateName(now)}, so I'm using ${stateName(now)} now.` : "";
-  const items: Item[] = m.items.length && text ? [...m.items, { id: Math.max(...m.items.map((i) => i.id)) + 1, role: "me", text }] : m.items;
-  return { ...m, at: page, list: [], listState: "", undo, state: now, items };
+  return { ...m, at: page, list: [], listState: "", link: true, own, undo, undoLink: false, state: now, items: text ? note(m.items, text) : m.items };
 }
+/** A line of my own in the chat, if there is a chat. */
+const note = (items: Item[], text: string): Item[] => (items.length ? [...items, { id: Math.max(...items.map((i) => i.id)) + 1, role: "me", text }] : items);
 
 const bytes = (v: unknown): number => new TextEncoder().encode(JSON.stringify(v)).length;
 
+const GO_BACK = /\b(?:undo|un-?do|revert|reverse|roll ?back|restore|go back|bring back|(?:put|bring|get|give|have|want)\b.* back|(?:old|older|earlier|first|own|original|previous) (?:list|one))\b/i;
 /** The last turns that fit in one message to the server. The oldest go first; the question itself always stays. */
 export function requestFor(m: Memory, message: string, page: string): HelpRequest {
   const past: Turn[] = m.items.map((i) => ({ role: i.role, text: [i.text, i.memo].filter(Boolean).join("\n").slice(0, LIMITS.listText) }));
@@ -55,7 +69,9 @@ export function requestFor(m: Memory, message: string, page: string): HelpReques
     const q = new URLSearchParams(req.page.split("?")[1]);
     req.page = `${req.page.split("?")[0]}?${new URLSearchParams({ state: (q.get("state") ?? "").slice(0, 2), list: q.get("list") ?? "" })}`.slice(0, LIMITS.listText);
   }
-  if (!req.undo?.mine && bytes(req) > room) delete req.undo;
+  // To go back to a list, the one in use now isn't needed.
+  if (req.undo && GO_BACK.test(message) && bytes(req) > room) { req.list = []; delete req.listState; req.page = req.page.split("?")[0]; }
+  else if (!req.undo?.mine && bytes(req) > room) delete req.undo;
   while (req.turns.length > 1 && bytes(req) > room) req.turns.shift();
   if (bytes(req) > room) req.page = req.page.split("?")[0];
   if (bytes(req) > room) delete req.undo;
@@ -63,9 +79,25 @@ export function requestFor(m: Memory, message: string, page: string): HelpReques
 }
 
 const names = (list: ListItem[]): string => JSON.stringify(list.map((i) => [i.name, !!i.out]));
-export const withReply = (m: Memory, id: number, r: HelpReply): Memory => ({
-  // A list put aside that was too big to send is still here, until it's the one in use again.
-  ...m, state: r.state, list: r.list, listState: r.listState, undo: r.undo ?? (m.undo?.mine && names(m.undo.list) !== names(r.list) ? m.undo : undefined),
+type Sides = { link?: boolean; own?: Undo; undo?: Undo; undoLink?: boolean };
+/** Which list "undo" goes back to after this answer, and whose list each one is. */
+function lists(m: Memory, r: HelpReply): Sides {
+  const now = names(r.list);
+  // Back on the list they made themselves.
+  if (m.link && m.own && now === names(m.own.list)) return { link: false };
+  const own = m.own && { list: m.own.list, listState: m.own.listState, mine: true };
+  if (m.undo && !m.undo.mine && now === names(m.undo.list) && now !== names(m.list)) {
+    // An undo. From a page's list, the next one goes back to their own.
+    return m.undoLink && own ? { link: true, own: m.own, undo: own, undoLink: false } : { link: m.undoLink, own: m.own, undo: { list: m.list, listState: m.listState }, undoLink: m.link };
+  }
+  if (!r.undo || r.undo.mine || (m.undo && names(r.undo.list) === names(m.undo.list))) return { link: m.link, own: m.own, undo: r.undo ?? (m.link ? own : undefined), undoLink: m.undoLink };
+  // A change. A list with nothing in common with the page's one is a new one of their own.
+  const had = new Set(r.undo.list.flatMap((i) => [i.name, i.was ?? i.name].map((n) => n.toLowerCase())));
+  return { link: m.link && r.list.some((i) => had.has(i.name.toLowerCase()) || had.has((i.was ?? i.name).toLowerCase())), own: m.own, undo: r.undo, undoLink: m.link };
+}
+/** Adds an answer. `asked` is the chat as it was when the question went out: if another page's list took over since then, the late answer is only words. */
+export const withReply = (m: Memory, id: number, r: HelpReply, asked: Memory = m): Memory => ({
+  ...m, ...(m.at !== asked.at && (m.list !== asked.list || m.state !== asked.state) ? {} : { state: r.state, list: r.list, listState: r.listState, undo: undefined, ...lists(m, r) }),
   items: [...m.items, { id, role: "me", text: r.text, blocks: r.blocks, memo: r.memo, ...(r.notice ? { notice: r.notice } : {}) }],
 });
 

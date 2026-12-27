@@ -283,11 +283,11 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   if (/\bcommon names?\b/.test(m) && !known) return void topic("why_cant_tell");
   const wrote = [...turns].reverse().find((t) => t.role === "you" && /\b(?:write|note|letter|email|tell|report)\b/i.test(t.text));
   const adds = m.match(/\badd (?:that )?((?:i|we|my|if|she|he|they)\b.{4,140})$/);
-  if (adds && wrote && about.length) return void runTool(ctx, "write_note", { kind: readerIn(wrote.text), plants: about, state, short: false, friendly: false, extra: adds[1].replace(/\b(?:her|him|them)\b/, "you").replace(/\bi\b/g, "I").replace(/\bi'/g, "I'") });
+  if (adds && wrote && about.length) return void runTool(ctx, "write_note", { kind: readerIn(wrote.text), plants: about, state, short: false, friendly: false });
   const shorter = /\b(?:shorter|shorten|simpler|too long)\b/.test(m), nicer = /\b(?:nicer|kinder|friendl\w+|polite\w*|softer|less (?:harsh|mean|rude))\b/.test(m);
   if (wrote && !plants.length && (shorter || nicer) && about.length) {
     const nth = nthPlant(wrote.text, choices);
-    if (/\breport\b/i.test(wrote.text)) return void runTool(ctx, "write_report", { plant: (nth.length ? nth : about)[0], state, details: "", seen: "", short: true });
+    if (/\breport\b/i.test(wrote.text)) return void runTool(ctx, "write_report", { plant: (nth.length ? nth : about)[0], state, seen: "", short: true });
     return void runTool(ctx, "write_note", { kind: readerIn(wrote.text), plants: nth.length ? nth : about, state, short: shorter, friendly: nicer });
   }
   if (!known && /\b(?:leaf|leaves|petals?|stems?|thorns?|berries)\b/.test(m) && !/\b(?:swap|instead|native)/.test(m)) return void topic("identify");
@@ -311,7 +311,7 @@ export function answerByRules(ctx: Ctx, message: string, turns: Turn[], page: Pa
   const WHO = /\bwho (?:do|should|can|would) i (?:tell|call|contact|report|talk|email)\b/;
   if ((ctx.askedSeen && !plants.length && !/\?/.test(m) && saysWhere(m)) || (/\breport\b/.test(m) && !/\breport card\b|\b(?:school|book|science|class) report\b(?! (?:it|this|that|them)\b)|\breport (?:on|about) how\b/.test(m)) || WHO.test(m) || (/\bwrite it\b/.test(m) && WHO.test(story))) {
     const one = reportOn();
-    return void (one ? runTool(ctx, "write_report", { plant: one, state, details: "", seen: "" }) : topic(!about.length && state && WHO.test(m) ? "state_office" : "which_plant"));
+    return void (one ? runTool(ctx, "write_report", { plant: one, state, seen: "" }) : topic(!about.length && state && WHO.test(m) ? "state_office" : "which_plant"));
   }
   if (/\b(?:write|note|letter|email|message|draft)\b|\btell (?:them|him|her|my neighbou?r|the (?:shop|store|nursery))\b(?! apart| from)/.test(m) && !/\bmessage me\b/.test(m)) {
     return void (about.length ? runTool(ctx, "write_note", { kind, plants: about, state, short: /\bshort/.test(m), friendly: nicer || /\bnice\b/.test(m) }) : topic("which_plant"));
