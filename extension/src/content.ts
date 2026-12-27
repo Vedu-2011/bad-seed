@@ -22,7 +22,7 @@ import { oneLine, tidyTitle, tooLong } from "../../lib/ai-reader/ask";
 import { pageAgrees } from "./page-agrees";
 import { quoted, shortAddress, shortened } from "../../lib/ai-reader/quoted";
 import { dataWith, verdictForAi, type AiPlant } from "../../lib/ai-reader/verdict";
-import { AI_BUTTON, AI_NOTICE, isShowPlant, NOT_THAT_PLANT, UNREAD } from "./ai-message";
+import { AI_BUTTON, AI_NOTICE, isShowPlant, NOT_THAT_PLANT, UNREAD, freshButton } from "./ai-message";
 import raw from "../bundle.json";
 
 declare const __BS_AI_URL__: string | undefined; // set by the build; empty when the AI reader is off here
@@ -262,7 +262,7 @@ function aiPanel(listing: string, onPlant: (plant: AiPlant) => boolean): HTMLEle
       status.textContent = read.status === "plant" ? `AI reads this title as ${plantWords(read.plant)}. ${READ_WHY}` : `AI's guess: ${plantWords(read.plant)}. ${GUESS_WHY}`;
       const pick = el("button", `Check ${read.plant.name}`, BTN) as HTMLButtonElement;
       pick.setAttribute("type", "button");
-      pick.addEventListener("click", () => { if (onPlant(read.plant)) return; pick.remove(); status.textContent = NO_READ; });
+      freshButton(pick, () => { if (onPlant(read.plant)) return; pick.remove(); status.textContent = NO_READ; });
       btn.remove();
       notice.remove(); // it's about the button that is gone: checking the plant sends nothing
       panel.append(pick);
@@ -474,8 +474,10 @@ function talkToPopup(): void {
   const runtime = chromeApi().runtime;
   runtime.onMessage.addListener((m: unknown, sender: { id?: string }, reply: (shown: boolean | typeof NOT_THAT_PLANT) => void) => {
     if (sender.id !== runtime.id || !isShowPlant(m) || !now?.unread || !hosts.get(now.card)?.isConnected) return;
-    const { card, read, state, listing } = now;
-    if (tidyTitle(listing) !== m.title) { reply(false); return; }
+    const { card, state } = now, fresh = readNow();
+    // The page may have changed since it was checked: a new heading, or a botanical name that came in late. Then the shopper checks again.
+    if (tidyTitle(now.listing) !== m.title || !fresh || tidyTitle(fresh.listing) !== m.title || fresh.read.clash || verdictFor(fresh.read.name, state, bundle, pageIndex).usda_symbol) { reply(false); return; }
+    const { read, listing } = fresh;
     if (!agrees(read, listing, m.plant)) { reply(NOT_THAT_PLANT); return; }
     swapCard(card, read, state, listing, m.plant);
     reply(true);
@@ -503,14 +505,21 @@ function printedHere(alsoNamed: string[][], said: string[], near: string[]): Ret
   try { return printedNames(document.body, pageIndex, alsoNamed, said, near); } catch { return []; }
 }
 
+/** What the page says at this moment. */
+function readNow(): { read: ShopRead; listing: string } | null {
+  const s = signals();
+  const alsoNamed: string[][] = [], said: string[] = [], near: string[] = [], printed = printedHere(alsoNamed, said, near), read = readShopPage(s, printed, pageIndex, ON_LISTS, alsoNamed); // the printed botanical name first, then the title
+  if (!read) return null;
+  const listing = [s.h1, s.ogTitle, read.name].map((t) => straight(t ?? "").trim()).find((t) => oneLine(t)) ?? ""; // some shops leave the heading empty
+  return { listing, read: { ...read, name: straight(read.name), printed: [...printed.map((p) => [p.name]), ...(read.printed ?? [])], said: [...said, ...dataKinds(s.jsonLd)], near, titles: productTitles(s, pageIndex) } };
+}
+
 async function run() {
   if (IN_SHOP) { mine.badSeedTakeOff?.(); for (const old of document.querySelectorAll(`#${CARD_ID}`)) old.remove(); } // so the new state shows
   else if (document.getElementById(CARD_ID)) return;
-  const s = signals();
-  const alsoNamed: string[][] = [], said: string[] = [], near: string[] = [], printed = printedHere(alsoNamed, said, near), read = readShopPage(s, printed, pageIndex, ON_LISTS, alsoNamed); // the printed botanical name first, then the title
-  if (!read) return; // never a blank card
-  const listing = [s.h1, s.ogTitle, read.name].map((t) => straight(t ?? "").trim()).find((t) => oneLine(t)) ?? ""; // some shops leave the heading empty
-  show({ ...read, name: straight(read.name), printed: [...printed.map((p) => [p.name]), ...(read.printed ?? [])], said: [...said, ...dataKinds(s.jsonLd)], near, titles: productTitles(s, pageIndex) }, await savedState(), listing);
+  const page = readNow();
+  if (!page) return; // never a blank card
+  show(page.read, await savedState(), page.listing);
   if (AI_HERE && IN_SHOP) talkToPopup();
 }
 run();

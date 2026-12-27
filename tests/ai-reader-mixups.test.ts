@@ -419,8 +419,36 @@ Red Maple for your yard "River Birch White"
 Red Maple "Weigela, 2 gal" for your yard
 Red Maple for your yard 'Photo Only'
 Red Maple "No Plant Included"
-Red Maple for your yard "It Is A Lamp"`.split("\n").map((l) => l.split("|")))("%s has no sure answer", (title, name = "Acer rubrum") => expect(said(title, name).taxon).toBeNull());
-  test.each(["Red Maple 'October Glory'", "'October Glory' Red Maple", "Red Maple Tree 'Autumn Blaze' 3 gal", "Red Maple cv. 'October Glory'", "Red Maple tree for sale", "Red Maple tree in 3 gallon container for sale", "Red Maple container grown 1 gal", "Red Maple tree free shipping", "Red Maple tree for landscaping", "Red Maple 4 in x 4 in pot"])(
+Red Maple for your yard "It Is A Lamp"
+Red Maple & Evergreen Climber
+Red Maple and evergreen tree
+Red Maple tree with evergreen groundcover
+Red Maple + 3 perennial plugs
+Red Maple / rare indoor plant
+Eastern Redbud tree with 6 groundcover plugs|Cercis canadensis
+English Ivy + Groundcover|Hedera helix
+English Ivy and evergreen climber|Hedera helix
+Red Maple and climber
+Red Maple and perennial
+Red Maple and rare plant
+Lot for sale - Red Maple
+Trade for sale - Red Maple
+Deer for sale - Red Maple
+Red Maple yard sale
+Red Maple for trade
+Red Maple rare plant 🪑
+Red Maple 👟 rare plant
+Red Maple Deer 12 in
+Red Maple Tree Climber (2 ft)
+Height and width of Red Maple
+Deer Golden Bush|Ericameria ×viscosa
+Acer x Red Maple
+Acer rubrum x sp.
+Red Maple x
+Red Maple zones
+Red Maple privacy 4 pack
+Red Maple part 2`.split("\n").map((l) => l.split("|")))("%s has no sure answer", (title, name = "Acer rubrum") => expect(said(title, name).taxon).toBeNull());
+  test.each(["Red Maple 'October Glory'", "'October Glory' Red Maple", "Red Maple Tree 'Autumn Blaze' 3 gal", "Red Maple cv. 'October Glory'", "Red Maple tree for sale", "Red Maple tree in 3 gallon container for sale", "Red Maple container grown 1 gal", "Red Maple tree free shipping", "Red Maple tree for landscaping", "Red Maple 4 in x 4 in pot", "Red Maple 🍁 live tree", "Red Maple Tree for sale", "For sale: Red Maple tree, 3 gal", "Red Maple 3 gal container for sale", "Red Maple tree in a 3 gallon container for sale", "3 x Red Maple trees for your yard", "Red Maple tree, mature height 40 ft", "Red Maple tree zones 3-9", "Red Maple® tree"])(
     "%s is still a red maple", (title) => expect(said(title, "Acer rubrum").taxon?.accepted_name).toBe("Acer rubrum"));
 });
 

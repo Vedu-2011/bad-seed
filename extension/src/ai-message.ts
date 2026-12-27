@@ -16,4 +16,15 @@ export const isShowPlant = (m: unknown): m is ShowPlant => {
   return x?.type === SHOW_PLANT && typeof x.title === "string" && typeof x.plant?.symbol === "string" && typeof x.plant.name === "string";
 };
 export const AI_NOTICE = "If you press this, the title below goes to my server, and from there it may go on to Anthropic, the company that makes the AI. Nothing else from the page goes. AI only suggests the name. The law lists decide.";
+/** How long a new "Check ..." button waits before it takes a press. */
+export const WAIT_MS = 700;
+/**
+ * A button that comes up under a finger or a held key. A key still held down, or the second half of a double click, was meant for the button before it,
+ * so it doesn't count. Focus moves here only when it was on that button (or nowhere).
+ */
+export function freshButton(button: HTMLElement, onPress: () => void): void {
+  const from = Date.now() + WAIT_MS;
+  button.addEventListener("keydown", (e) => { if ((e as KeyboardEvent).repeat) e.preventDefault(); });
+  button.addEventListener("click", () => { if (Date.now() >= from) onPress(); });
+}
 export const AI_BUTTON = "Let AI read the title";

@@ -2,7 +2,7 @@ import { pickerStates } from "../../lib/states";
 import { askServer, GUESS_WHY, NO_READ, offWords, plantWords, READ_WHY } from "../../lib/ai-reader/client";
 import { tidyTitle } from "../../lib/ai-reader/ask";
 import type { ReadPlant } from "../../lib/ai-reader/read";
-import { AI_BUTTON, AI_NOTICE, isUnread, NOT_THAT_PLANT, SHOW_PLANT } from "./ai-message";
+import { AI_BUTTON, AI_NOTICE, freshButton, isUnread, NOT_THAT_PLANT, SHOW_PLANT } from "./ai-message";
 
 declare const __BS_STATES__: string[];
 declare const __BS_AI_URL__: string; // set by the build; empty when the AI reader is off here
@@ -36,12 +36,14 @@ function offerAi(shopTitle: string): void {
   const button = make("button", AI_BUTTON) as HTMLButtonElement, notice = make("p", AI_NOTICE), status = make("p", "", "said");
   button.type = "button";
   status.setAttribute("role", "status");
+  status.tabIndex = -1;
   const put = async (plant: ReadPlant): Promise<void> => {
     const shown: unknown = await chromeApi.tabs.sendMessage(tab, { type: SHOW_PLANT, title, plant }, { frameId: 0 }).catch(() => false);
     if (mine !== turn) return;
     status.textContent = shown === true ? "Done. The card on the page has the answer." : shown === NOT_THAT_PLANT ? NO_READ : "The card was closed or the page changed. Press “Check this page” again.";
   };
   button.addEventListener("click", async () => {
+    const hadFocus = document.activeElement === button;
     button.disabled = true;
     status.textContent = "Reading…";
     const answer = await askServer(__BS_AI_URL__, [title]), read = answer?.reads[0];
@@ -52,11 +54,12 @@ function offerAi(shopTitle: string): void {
     status.textContent = read.status === "plant" ? `AI reads this title as ${plantWords(read.plant)}. ${READ_WHY}` : `AI's guess: ${plantWords(read.plant)}. ${GUESS_WHY}`;
     const pick = make("button", `Check ${read.plant.name}`) as HTMLButtonElement;
     pick.type = "button";
-    pick.addEventListener("click", () => { pick.remove(); void put(read.plant); });
+    freshButton(pick, () => { const here = document.activeElement === pick; pick.remove(); if (here) status.focus(); void put(read.plant); });
     notice.remove(); // it's about the button that is gone: checking the plant sends nothing
-    button.replaceWith(pick);
+    const nowhere = [null, document.body, button].includes(document.activeElement as HTMLElement | null);
+    button.remove();
     status.after(pick);
-    pick.focus();
+    if (hadFocus && nowhere) pick.focus(); // someone who went on to the state picker stays there
   });
   aiBox.replaceChildren(notice, make("p", title, "title"), button, status);
   msg.after(aiBox);

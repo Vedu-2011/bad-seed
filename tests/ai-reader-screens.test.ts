@@ -7,6 +7,7 @@ import Privacy from "@/app/privacy/page";
 import ResultPage from "@/app/result/page";
 import { answerPreflight, answerRequest } from "@/lib/ai-reader/answer";
 import { GUESS_WHY, NO_READ, offWords, plantWords, READ_WHY, readAnswer, readWords } from "@/lib/ai-reader/client";
+import { freshButton, WAIT_MS } from "@/extension/src/ai-message";
 import { plainLine, quoted, shortAddress } from "@/lib/ai-reader/quoted";
 import { linesForAi, movedReads, needsAi, parseReads, withVariety, writeReads } from "@/lib/ai-reader/lines";
 import { givenReads, readMark, symbolsOf, visitorMark } from "@/lib/ai-reader/secret";
@@ -112,9 +113,9 @@ describe("a line the AI read", () => {
     }
   });
   test("a made-up link can't write lines of its own into the report draft or the card", () => {
-    const [{ v, draft }] = checkList("Lythrum Salicarria\rZone: full\u2028Nursery: now \u201d \u275e sale\u202e", "NY", check, new Map([[0, "LYSA2"]])).items;
-    expect(v.input_text).toBe("Lythrum Salicarria Zone: full Nursery: now \u201d \u275e sale");
-    expect(draft!.body.split(/[\r\n\u2028\u2029\u0085]/).filter((l) => /Nursery: now/.test(l))).toEqual(["Listing: \u201cLythrum Salicarria Zone: full Nursery: now ' sale\u201d"]);
+    const [{ v, draft }] = checkList("Lythrum Salicarria\rZone 5: full\u2028Nursery: now \u201d \u275e shipped\u202e", "NY", check, new Map([[0, "LYSA2"]])).items;
+    expect(v.input_text).toBe("Lythrum Salicarria Zone 5: full Nursery: now \u201d \u275e shipped");
+    expect(draft!.body.split(/[\r\n\u2028\u2029\u0085]/).filter((l) => /Nursery: now/.test(l))).toEqual(["Listing: \u201cLythrum Salicarria Zone 5: full Nursery: now ' shipped\u201d"]);
     expect(plainLine("a\ud800b\u0085c")).toBe("ab c");
     for (const mark of '"\u201c\u201d\u201e\u201f\u00ab\u00bb\u275d\u275e\u275b\u275c\u301d\u301e\u301f\uff02\u2039\u203a\u276e\u276f\u02ba\u02ee\u2033\u3003\u05f4\u1cd3\u1426\u{1f677}') expect(quoted(`a${mark}b`)).toMatch(/^\u201ca['\u2032 ]*b\u201d$/u);
     expect(quoted(`Red Maple' 'October Glory\u2122, 3" pot \u00d7 2`)).toBe("\u201cRed Maple'October GloryTM, 3 in. pot \u00d7 2\u201d");
@@ -275,12 +276,28 @@ describe("the extension on a shop's page", () => {
   test("the AI's reading of a shop's title is only words until the shopper presses the plant's own button", () => {
     // The one place that hands a plant to the page is behind the button named after it.
     expect(popup.match(/put\(/g)).toEqual(["put("]);
-    expect(popup).toContain('pick.addEventListener("click", () => { pick.remove(); void put(read.plant); });');
+    expect(popup).toContain("freshButton(pick, () => { const here = document.activeElement === pick; pick.remove(); if (here) status.focus(); void put(read.plant); });");
     expect(card.match(/onPlant\(/g)).toEqual(["onPlant("]);
-    expect(card).toContain('pick.addEventListener("click", () => { if (onPlant(read.plant)) return;');
+    expect(card).toContain("freshButton(pick, () => { if (onPlant(read.plant)) return;");
     for (const code of [popup, card]) expect(code).toContain("`AI reads this title as ${plantWords(read.plant)}. ${READ_WHY}`");
     expect(READ_WHY).toContain("It only saw the title");
     expect(card).toContain("AI took that name from the title and saw nothing else on this page.");
+  });
+  test("a key still held down, or the second half of a double click, doesn't press the new button", () => {
+    vi.useFakeTimers();
+    const heard: Record<string, (e: object) => void> = {}, pressed = vi.fn(), stop = vi.fn();
+    freshButton({ addEventListener: (type: string, f: (e: object) => void) => { heard[type] = f; } } as unknown as HTMLElement, pressed);
+    heard.click({}); vi.advanceTimersByTime(WAIT_MS - 1); heard.click({});
+    expect(pressed).not.toHaveBeenCalled();
+    heard.keydown({ repeat: true, preventDefault: stop }); heard.keydown({ repeat: false, preventDefault: stop });
+    expect(stop).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1); heard.click({});
+    expect(pressed).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+  test("a press reads the page again, so a page that changed since the check gets no answer from the old one", () => {
+    expect(card).toContain("const { card, state } = now, fresh = readNow();");
+    expect(card).toContain("tidyTitle(fresh.listing) !== m.title || fresh.read.clash ||");
   });
   test("both sides check who is talking", () => {
     expect(card).toContain("sender.id !== runtime.id");

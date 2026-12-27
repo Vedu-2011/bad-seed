@@ -172,3 +172,10 @@ The AI reader is switched on for a surface only if all of these hold on the seal
 - Nothing new is asked in the last 10 seconds of a day (UTC), which is longer than the 8 seconds an answer may take.
 - Dev set, same saved round 3 answers, no new model call: every number is the same as in the ninth note, sure rows and guesses.
 - The question, the titles, the key, the marking and the keep rule are unchanged.
+
+## Eleventh note, Dec 27 2026 (after twenty-two break-in rounds, still before any sealed title was scored)
+- Sure answers stop at more titles: a second plant named only by its kind ("... & evergreen climber"), a word before "for sale" or "sale" that is no plant word, a picture that isn't of a plant or a shop mark, an "x" that is a cross,
+  "climber" for a plant that doesn't climb, sizes with no number, and two words that are one word of another plant's name.
+- Extension only: "Check ..." ignores a press in its first 0.7 seconds and a key that is held down. The press reads the page again, and a page that changed is not checked.
+- Dev set, same saved round 3 answers, no new model call: every number is the same as in the tenth note, sure rows and guesses.
+- The question, the titles, the key, the marking and the keep rule are unchanged.
