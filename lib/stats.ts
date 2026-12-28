@@ -1,7 +1,6 @@
 import type { DataBundle, ListEntry, Taxon } from "./schema";
 import { currentRows } from "./dates";
 import { effectOf, isSeedOnly, readWords } from "./copy";
-import { nameOnly } from "./pick";
 import { pickerStates, stateName } from "./states";
 
 /** `label` is the picker text: the name, plus "(federal list only)" when the state has no lists of its own. `checked` is when I read these lists. `listsFrom` says who keeps them. */
@@ -58,10 +57,12 @@ export interface ListedPlant extends NamedPlant { law: boolean; list: string }
 
 /** Spelling twins ("butterfly bush", "butterfly-bush") are kept once. */
 const sameName = (name: string): string => name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+/** Lists print notes in brackets inside a name: "Houndstongue (County Noxious Weed)". */
+const noBrackets = (name: string): string => name.replace(/\s*\([^()]*\)/g, "").trim();
 function namesFor(t: Taxon | undefined, rows: ListEntry[]): NamedPlant {
   const common = t?.common_names[0] ?? "", name = t?.accepted_name ?? rows[0].listed_as ?? rows[0].usda_symbol;
   const seen = new Set([common, name].map(sameName));
-  const others = [...(t?.common_names ?? []), ...(t?.synonyms ?? []), ...rows.map((e) => e.listed_as ?? "")].map(nameOnly);
+  const others = [...(t?.common_names ?? []), ...(t?.synonyms ?? []), ...rows.map((e) => e.listed_as ?? "")].map(noBrackets);
   return { common, name, also: others.filter((n) => { const key = sameName(n); return key !== "" && !seen.has(key) && !!seen.add(key); }) };
 }
 const byName = (a: NamedPlant, z: NamedPlant): number => (a.name < z.name ? -1 : 1);

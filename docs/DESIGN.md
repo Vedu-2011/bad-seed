@@ -1,6 +1,22 @@
 # DESIGN — Bad Seed
 
-## Home page, round 6 (Dec 24 2026, branch `look-draft`) — this section wins over everything below
+## Home page, round 7 (Dec 27 2026, branch `home-seven`) — this section wins over everything below, for the home page only
+Vedhanth approved a new static draft on Dec 27. The page is that draft with real answers in it: hero (made-up shop card that asks first) → four plants
+or the paste box (`#check`) → a tray with one seed for every listed plant (`#plants`) → law or advice (`#lists`) → native swap → extension → footer.
+
+| What | Where |
+|---|---|
+| Page, styles, data for it | `app/page.tsx`, `app/home.css` (everything under `.home` or `hm-`), `app/home-data.ts` |
+| Moving parts | `components/home/`: `ShopCheck`, `SampleRows`, `SeedTray` (search in `find-seed.ts`), `Swap`, `Seam` |
+| Checks | `tests/home-page.test.ts`, `scripts/home-clicks.mjs`, `scripts/axe-gate.mjs`, `e2e/phone-flows.mjs`, `e2e/three-browsers.mjs` |
+
+- Colors: green `#0B7A47`, ink, leaf and white, law red `#E4431F` for seeds and dots. Small white words sit on `#D43814` (4.8 to 1; the draft's red was 4.1 to 1).
+- Font: Inter Tight, served from `public/design/fonts/` with its licence. The other pages keep Bricolage Grotesque.
+- Square corners, solid fills, no thin borders. Only the seeds are round.
+- Motion: the scroll seam, the seeds growing in once, hover. Reduced motion shows all of it at rest.
+- The tray looks a plant up by every name in the data. A name it can't find is "I can't find that name here", never "not listed".
+
+## Home page, round 6 (Dec 24 2026, branch `look-draft`) — no longer on the site
 Vedhanth approved a static draft of this page on Dec 24. The page is that draft with real answers in it, section by section:
 hero (shop card with the red stamp) → sample garden or paste box (`#check`) → law or advice (`#lists`) → native swap → extension bar → footer.
 

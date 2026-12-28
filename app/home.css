@@ -205,7 +205,7 @@ html:has(.home) { background:#0B7A47; scroll-padding-top:0; scroll-behavior:smoo
 .hm-close p { font-size:20px; max-width:30em; margin-top:20px; color:var(--on-field); }
 .home .hm-close .hm-btn { margin-top:30px; }
 .home .hm-foot { width:auto; margin:0; padding:0 0 34px; background:var(--field); color:var(--on-field); font-size:14px; }
-.home .hm-foot p { margin:0; } .home .hm-foot p + p { margin-top:6px; }
+.home .hm-foot p { margin:0; } .home .hm-foot a { padding-block:3px; } .home .hm-foot p + p { margin-top:6px; }
 
 @media (max-width:900px) {
   .hm-hgrid, .hm-two, .hm-duo { grid-template-columns:minmax(0,1fr); }
