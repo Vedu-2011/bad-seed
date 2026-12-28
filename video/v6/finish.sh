@@ -14,10 +14,13 @@ python3 $H/plan.py
 npx next start -p 3055 > $T/server.log 2>&1 &
 trap 'lsof -ti tcp:3055 -sTCP:LISTEN | xargs kill 2>/dev/null' EXIT
 for i in {1..30}; do curl -sf -o /dev/null localhost:3055/demo-shop && break; sleep 1; done
-pids=(); film() { local dir=$1 log=$2; shift 2; CLIPS=$dir node $H/record.mjs "$@" > $T/$log.log 2>&1 & pids+=$!; }
+pids=(); jobs_=(); shoot() { local dir=$1 log=$2; shift 2; CLIPS=$dir node $H/record.mjs "$@" > $T/$log.log 2>&1; }
+film() { shoot "$@" & pids+=$!; jobs_+="$*"; }
 [[ $MODE == home ]] && film clips rec-home x-home
 if [[ $RECHECK != 0 ]]; then film recheck rec1 b-shop; film recheck rec2 d-fix c-advice; film recheck rec3 h-audit f-canttell; film recheck rec4 e-report i-lists j-popup; fi
-for p in $pids; do wait $p || { echo "a recording failed:"; tail -5 $T/rec*.log; exit 1; }; done
+# On a very busy Mac a recording can time out. Wait for all of them, then film each failed one again by itself, once.
+again=(); for i in {1..$#pids}; do wait $pids[$i] || again+=$jobs_[$i]; done
+for j in $again; do echo "filming again, alone: $j"; shoot ${=j} || { echo "still fails:"; tail -8 $T/${${=j}[2]}.log; exit 1; }; done
 if [[ $RECHECK != 0 ]]; then
   ALL=(b-shop c-advice d-fix e-report f-canttell h-audit i-lists j-popup); pids=(); for s in $ALL; do python3 $H/compare.py $s > $T/cmp-$s.txt & pids+=$!; done
   for p in $pids; do wait $p || true; done; cat $T/cmp-*.txt

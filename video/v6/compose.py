@@ -40,9 +40,13 @@ def seg(s):
     # crop reads iw/ih once, so give it the live zoom instead
     if shot.startswith("clip:"):
         g = g.replace("(iw-1920)", f"(1920*({z})-1920)").replace("(ih-1080)", f"(1080*({z})-1080)")
+    # same picture, same length, same camera: keep the piece from last time
+    key = json.dumps([n, g, [[str(x), x.stat().st_mtime] for x in inp if isinstance(x, Path)]]); kf = dst.with_suffix(".key")
+    if dst.exists() and kf.exists() and kf.read_text() == key: return dst
+    kf.unlink(missing_ok=True)
     C.run(["ffmpeg", "-y", "-loglevel", "error", *map(str, inp), "-filter_complex_threads", "1", "-filter_complex", g, "-map", "[v]", "-frames:v", str(n), "-an",
            "-threads", "2", "-c:v", "libx264", "-preset", "medium", "-crf", "14", "-pix_fmt", "yuv420p", "-r", str(FPS), str(dst)])
-    return dst
+    kf.write_text(key); return dst
 def captions():
     ev = []; zoomed = {"c-advice", "d-fix", "e-report", "f-canttell"}
     for s in P["scenes"]:
