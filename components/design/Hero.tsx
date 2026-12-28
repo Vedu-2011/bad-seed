@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Seed } from "@/components/home/Seed";
 import { fitsInLink, linkFor } from "@/lib/typed";
 
 /** `label` is the picker text: the name, plus "(federal list only)" when the state has no lists of its own. */
@@ -46,7 +47,7 @@ export function CheckForm({ stats, defaultState, isSample }: Props) {
           {cur.plants.toLocaleString("en-US")} plants on {cur.lists} {cur.lists === 1 ? "list" : "lists"}{cur.listsFrom ? ` (${cur.listsFrom})` : ""}, checked {cur.checked}{isSample ? ", SAMPLE data" : ""}.
         </p>
       </div>
-      <button type="submit" id="check-btn" className="hm-btn is-dark">Check my plants <span aria-hidden="true">→</span></button>
+      <button type="submit" id="check-btn" className="hm-btn">Check my plants <Seed /></button>
       <p>I match names. I don't read photos.</p>
     </form>
   );

@@ -4,17 +4,18 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import Home from "@/app/page";
-import { SAMPLE_GARDEN, homeData, resultHref } from "@/app/home-data";
+import { SAMPLE_GARDEN, homeData } from "@/app/home-data";
+import { answerOf } from "@/components/home/answer";
 import { checkList } from "./matcher-list";
 import { ANSWER, cards, text } from "./shop-page";
 import Result from "@/app/result/page";
 import { checkList as asTyped } from "@/lib/check";
 import { QUESTION, YES, yesFor } from "@/lib/confirm";
-import { effectOf, formatAsOf, readWords, RUNG_LABEL } from "@/lib/copy";
+import { effectOf, readWords, RUNG_LABEL } from "@/lib/copy";
 import { loadBundle, loadStates } from "@/lib/data";
 import { todayISO } from "@/lib/dates";
 import { pickerStates } from "@/lib/states";
-import { splitFor, statsFor } from "@/lib/stats";
+import { caLawSplit, caPlants, splitFor, statsFor } from "@/lib/stats";
 
 const page = renderToStaticMarkup(createElement(Home));
 const words = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
@@ -26,7 +27,8 @@ const b = loadBundle();
 
 describe("home page answers come from the checker", () => {
   const items = checkList(SAMPLE_GARDEN, "CA").items;
-  const rows = [...between('<ul class="hm-rows"', "</ul>").matchAll(/<li>(.*?)<\/li>/g)].map((m) => m[1]);
+  /** What each row says after its yes. Until then the page holds only the question (see "the sample garden asks first"). */
+  const rows = h.sample.map((r) => `${r.name} ${r.why} ${r.says}`);
 
   it("shows one row per plant, with the verdict the checker gives", () => {
     expect(rows).toHaveLength(SAMPLE_GARDEN.split("\n").length);
@@ -58,22 +60,12 @@ describe("home page answers come from the checker", () => {
       expect(words(rows[i])).toContain(anywhere ? "Not on a California list" : "Not on any list I read");
     });
   });
-  it("the link under the rows opens the normal check with the same four plants", () => {
-    expect(page).toContain(`href="${resultHref(SAMPLE_GARDEN).replace(/&/g, "&amp;")}"`);
-    expect(new URL(resultHref(SAMPLE_GARDEN), "http://x").searchParams.get("list")).toBe(SAMPLE_GARDEN);
-  });
-  it("the stamp on the shop card is the real verdict, list and read date for that plant", () => {
-    const { v } = checkList("Scotch broom", "CA").items[0];
-    const stamp = words(between('<div class="hm-stamp"', "</div>"));
-    expect(stamp).toContain(RUNG_LABEL[v.rung](v.state, v.top));
-    expect(stamp).toContain(v.top!.list_name);
-    expect(stamp).toContain(formatAsOf(v.top!.read_on ?? b.as_of));
-  });
   it("shows a swap only for a plant on a law list, and only one the checker itself offers", () => {
     const { v, swaps } = checkList("Scotch broom", "CA").items[0];
     expect(v.rung).toBe("LAW");
-    expect(swaps.map((s) => s.common.toLowerCase())).toContain(h.swap!.name.toLowerCase());
-    expect(words(between('<div class="hm-swap"', "</section>"))).toContain(h.swap!.name);
+    expect(swaps.map((s) => s.common.toLowerCase())).toContain(h.swap!.good.toLowerCase());
+    expect(h.swap!.badSays).toBe(RUNG_LABEL[v.rung](v.state, v.top));
+    expect(words(between('<div class="hm-swap"', "</section>"))).toContain(`${h.swap!.bad} ${h.swap!.badSays} ${h.swap!.good} Native to California`);
     expect(source).toContain("{swap && (");
   });
 });
@@ -84,16 +76,24 @@ describe("the sample garden asks first", () => {
     const q = new URL(href, "http://x").searchParams;
     return renderToStaticMarkup(await Result({ searchParams: Promise.resolve({ state: q.get("state")!, list: q.get("list")!, ok: [...q.getAll("ok"), ...ok] }) }));
   };
-  const link = between('<p class="hm-full"', "</p>").match(/href="([^"]+)"/)![1].replace(/&amp;/g, "&");
+  const panel = between('<div id="sample"', '<div id="my-list"');
+  /** The address the rows' form opens when JavaScript is off: its hidden fields, plus the pressed button's yes. */
+  const field = (name: string) => panel.match(new RegExp(`name="${name}" value="([^"]*)"`))![1];
+  const link = `/result?${new URLSearchParams({ state: field("state"), list: field("list") })}`;
 
-  it("the rows say the yes was mine, and the link promises a check, not answers", () => {
-    const panel = words(between('<div id="sample"', '<div id="my-list"'));
-    expect(panel).toContain("I already said yes to each plant");
-    expect(panel).toContain("Check these four yourself");
-    expect(panel).not.toMatch(/full answers/i);
-    expect(SAMPLE_GARDEN.split("\n")).toHaveLength(4);
+  it("each row asks about one plant and has its own yes, and no row shows an answer", () => {
+    const asks = [...panel.matchAll(/<li>(.*?)<\/li>/g)].map((m) => m[1]);
+    expect(asks).toHaveLength(4);
+    asks.forEach((li, i) => {
+      const best = lines[i].reading!;
+      if (best.kind !== "ask") throw new Error(`${lines[i].text} is not a question`);
+      expect(words(li)).toBe(`${SAMPLE_GARDEN.split("\n")[i]} ${QUESTION} ${best.best.name} Yes`);
+      expect(li.match(/<button[^>]*>/)![0]).toContain(`value="${yesFor(lines[i].text, best.best.symbol)}"`);
+      expect(li.match(/<button[^>]*>/)![0]).toContain('name="ok"');
+    });
+    expect(words(panel)).not.toMatch(/Law list|Advice list|Not listed|Not on/);
   });
-  it("the link opens four questions, each with a yes button, and no answer", async () => {
+  it("without JavaScript the rows open the same four questions, each with a yes button, and no answer", async () => {
     expect(link).not.toContain("ok=");
     const html = await open(link);
     expect(cards(html)).toHaveLength(4);
@@ -129,6 +129,15 @@ describe("home page numbers", () => {
   it("the 'lists checked' date covers every state, like the footer on the other pages", () => {
     expect(words(between('<p class="hm-note"', "</p>"))).toBe(`A list match is not legal advice. Lists checked ${readWords(b.entries, b.as_of)}.`);
   });
+  it("counts the plants in the tray, and the split, from the data", () => {
+    const split = caLawSplit(b, todayISO());
+    expect(split.law + split.noLine).toBe(total);
+    const tray = words(between('id="plants"', "</section>"));
+    expect(tray).toContain(`${total} listed plants. Every seed is one.`);
+    expect(tray).toContain(`${split.law} have their own line on a law list. The other ${split.noLine} are on advice lists.`);
+    for (const chip of [`All ${total}`, `Law list · ${split.law}`, `Advice list · ${split.noLine}`]) expect(tray).toContain(chip);
+    expect(tray).toContain(`I left out ${splitFor(b, "CA", todayISO()).watchOnly} plants that are only on Cal-IPC's watch list.`);
+  });
   it("has no number, list name or date typed into the page", () => {
     const typed = source.slice(source.indexOf("return ("));
     expect(typed).not.toMatch(/\b\d{3}\b(?!})/);
@@ -145,9 +154,9 @@ describe("home page numbers", () => {
 });
 
 describe("home page works as one tool", () => {
-  it("has one form, one list box and one h1", () => {
-    expect(page.match(/<form/g)).toHaveLength(1);
-    expect(page.match(/name="list"/g)).toHaveLength(1);
+  it("has one list box and one h1, and every form opens the normal check", () => {
+    expect(page.match(/<textarea/g)).toHaveLength(1);
+    expect([...page.matchAll(/<form[^>]*action="([^"]+)" method="([^"]+)"/g)].map((m) => `${m[2]} ${m[1]}`)).toEqual(Array(page.match(/<form/g)!.length).fill("get /result"));
     expect(page.match(/<h1/g)).toHaveLength(1);
   });
   it("every # link lands on something on the page", () => {
@@ -165,14 +174,84 @@ describe("home page works as one tool", () => {
   });
 });
 
-describe("home page motion", () => {
-  it("moves only the stamp and the rows, and neither with reduced motion", () => {
-    expect([...css.matchAll(/@keyframes ([\w-]+)/g)].map((m) => m[1]).sort()).toEqual(["hm-in", "hm-pop"]);
-    expect(css).toMatch(/prefers-reduced-motion:reduce\)[^@]*\.hm-stamp, \.hm-rows li \{ animation:none; \}/);
-    expect(css).not.toMatch(/scroll-behavior|animation-timeline|position:sticky/);
+describe("the shop card", () => {
+  const listing = "Tree of Heaven 5 Gal.";
+  const card = between('<div class="hm-shop"', "</section>");
+
+  it("is the demo shop's listing, says the store is made up, and shows only the button before anyone presses it", () => {
+    expect(words(card)).toContain("made-up store");
+    expect(words(card)).toContain(`${listing} $39.00 · sample price`);
+    expect(words(card)).toContain("Drawing: Pierre-Joseph Redouté, 1759–1840");
+    expect(words(page)).not.toMatch(/Plant confirmed|Banned from sale|On California's noxious weed list.*Source:/);
+  });
+  it("answers what the site's own check answers, in both states, and only after a yes", () => {
+    expect(h.shop.states.map((s) => s.code)).toEqual(["CA", "PA"]);
+    for (const s of h.shop.states) {
+      const { v: early, reading } = asTyped(listing, s.code).items[0];
+      expect(early, `${s.code}: no answer before the yes`).toBeNull();
+      if (reading?.kind !== "ask") throw new Error("the listing is not a question");
+      expect(s.ask).toEqual(reading.best);
+      const { v } = asTyped(listing, s.code, undefined, [yesFor(listing, reading.best.symbol)]).items[0];
+      expect(s.answer).toEqual(answerOf(v!, b));
+      expect(s.answer.law).toBe(true);
+    }
+  });
+  it("says banned only where the state's own words ban the sale", () => {
+    const [ca, pa] = h.shop.states.map((s) => s.answer);
+    expect([ca.says, ca.quote, ca.source]).toEqual(["On California's noxious weed list", undefined, "CDFA CCR 4500 Noxious Weeds · read Dec 20, 2026"]);
+    expect([pa.says, pa.quote, pa.source]).toEqual(["Banned from sale in Pennsylvania", "cannot be sold, transported, planted, or otherwise propagated in Pennsylvania.", "Pennsylvania Controlled Plant and Noxious Weed Lists · read Dec 20, 2026"]);
+  });
+  it("an unlisted plant isn't called safe", () => {
+    const v = checkList("Pacific ninebark", "CA").items[0].v;
+    const a = answerOf(v, b);
+    expect(a.law).toBe(false);
+    expect(a.notes.join(" ")).toMatch(/Lists miss some plants/);
+  });
+});
+
+describe("the seed tray", () => {
+  const seeds = [...between('<div class="hm-tray"', '<div class="hm-tell"').matchAll(/<span data-i="(\d+)"[^>]*class="is-(law|adv)"/g)];
+  const split = caLawSplit(b, todayISO());
+
+  it("has one seed for every plant in the count, coloured by the kind of list", () => {
+    expect(seeds).toHaveLength(statsFor(b, pickerStates(loadStates()), todayISO()).CA.plants);
+    expect(seeds.filter((m) => m[2] === "law")).toHaveLength(split.law);
+    expect(seeds.filter((m) => m[2] === "adv")).toHaveLength(split.noLine);
+    expect(new Set(h.plants.map((p) => p.name)).size).toBe(h.plants.length);
+  });
+  it("names a list that really has the plant, of the kind the seed's colour says", () => {
+    const today = todayISO(), symbol = new Map(b.taxa.map((t) => [t.accepted_name, t.usda_symbol]));
+    for (const p of caPlants(b, today)) {
+      const mine = b.entries.filter((e) => e.usda_symbol === symbol.get(p.name) && (e.state === "CA" || e.state === "US") && (effectOf(e) !== "advisory") === p.law);
+      expect(mine.some((e) => (e.state === "US" ? p.list.startsWith("Federal noxious weed list") : p.list === e.list_name)), `${p.name}: ${p.list}`).toBe(true);
+    }
+  });
+  it("the note under it names every list behind the seeds", () => {
+    const lists = new Set(b.entries.filter((e) => (e.state === "CA" || e.state === "US") && !e.watch).map((e) => `${e.state} ${effectOf(e) === "advisory" ? "advice" : "law"} ${e.list_name.split(" ")[0]}`));
+    expect([...lists].sort()).toEqual(["CA advice CDFA", "CA advice Cal-IPC", "CA law CDFA", "US law 7"]);
+  });
+});
+
+describe("home page look", () => {
+  it("asks no other site for anything: the font is in this repo, with its licence", () => {
+    expect([...css.matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1])).toEqual(["/design/fonts/inter-tight-latin.woff2"]);
+    expect(readFileSync("public/design/fonts/OFL-inter-tight.txt", "utf8")).toContain("SIL OPEN FONT LICENSE");
+    expect(page).not.toMatch(/(?:src|srcset)="https?:/);
+  });
+  it("has square corners and no thin borders", () => {
+    expect([...css.matchAll(/border-radius:([^;}]+)/g)].map((m) => m[1].trim()).filter((v) => v !== "50%" && v !== "0")).toEqual([]);
+    expect(css).not.toMatch(/border(?:-(?:top|bottom|left|right))?:\s*1px/);
+  });
+  it("stops moving for people who ask", () => {
+    const calm = css.slice(css.indexOf("(prefers-reduced-motion:reduce)"));
+    expect(calm).toContain("scroll-behavior:auto");
+    expect(calm).toMatch(/\.hm-tray span::before \{ transform:none; \}/);
+    expect(readFileSync("app/globals.css", "utf8")).toMatch(/prefers-reduced-motion:reduce\) \{ \*, \*::before, \*::after \{ transition:none !important; animation:none !important/);
+    for (const f of ["Seam", "SampleRows"]) expect(readFileSync(`components/home/${f}.tsx`, "utf8")).toContain("prefers-reduced-motion: reduce");
   });
   it("loads no animation library", () => {
-    for (const f of ["app/page.tsx", "app/layout.tsx", "components/design/Hero.tsx", "components/design/CheckActions.tsx", "components/design/SiteFrame.tsx"])
+    const home = ["SampleRows", "Seam", "SeedTray", "ShopCheck", "Swap"].map((f) => `components/home/${f}.tsx`);
+    for (const f of ["app/page.tsx", "app/layout.tsx", "components/design/Hero.tsx", "components/design/CheckActions.tsx", "components/design/SiteFrame.tsx", ...home])
       expect([...readFileSync(f, "utf8").matchAll(/(?:from|import)\s*\(?\s*"([^"]+)"/g)].map((m) => m[1]).join(" "), f).not.toMatch(/gsap|lenis|three|motion/i);
   });
 });

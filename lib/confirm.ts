@@ -14,8 +14,7 @@ import { verdictFor, verdictFromMatch } from "./verdict";
 
 /** How many next-best plants "No, pick another" offers. */
 export const NEXT_BEST = 3;
-export const QUESTION = "Is this the plant?";
-export const YES = "Yes, check it";
+export { QUESTION, YES } from "./confirm-words";
 export const NO = "No, pick another";
 export const CANT_TELL = "Can't tell";
 export const ONE_OF_THESE = "Is it one of these?";

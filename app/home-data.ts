@@ -1,19 +1,23 @@
 import { loadBundle, loadStates } from "@/lib/data";
 import { pickerStates } from "@/lib/states";
-import { checkMine } from "@/lib/check";
-import { RUNG_ICON, RUNG_LABEL, effectOf, formatAsOf, isSeedOnly, readWords } from "@/lib/copy";
+import { checkList, checkMine } from "@/lib/check";
+import { yesFor } from "@/lib/confirm";
+import { RUNG_LABEL, effectOf, isSeedOnly, readWords } from "@/lib/copy";
 import { todayISO } from "@/lib/dates";
-import { statsFor } from "@/lib/stats";
+import { caLawSplit, caPlants, splitFor, statsFor } from "@/lib/stats";
 import { DEMO_PLANTS } from "@/lib/demo-shop";
+import { answerOf } from "@/components/home/answer";
 import type { DataBundle, ListEntry, Verdict } from "@/lib/schema";
 
 const HOME_STATE = "CA";
-/** The plant in the shop card and the swap. Its verdict, source and swap come from a real check, never from here. */
-const DEMO_SLUG = "scotch-broom";
-/** What "Try a sample garden" checks. Only the plant names are written here; every answer is worked out below. */
+/** The two states the shop card on the first screen can answer for. */
+const SHOP_STATES = ["CA", "PA"];
+/** The listing on that card, and the plant in the swap. Every question, answer, source and swap comes from a real check, never from here. */
+const SHOP_SLUG = "tree-of-heaven", SWAP_SLUG = "scotch-broom";
+/** The four plants to try. Only the plant names are written here; every answer is worked out below. */
 export const SAMPLE_GARDEN = "Scotch broom\nButterfly bush 3 Gal.\nCalifornia poppy\nBurning bush";
-/** Native plants I have a drawing of, by USDA symbol. */
-const NATIVE_PLATES: Record<string, string> = { PHCA11: "/clips/plates/pacific-ninebark.svg" };
+/** The native plant to show in the swap, by USDA symbol. It shows only when the checker itself offers it. */
+const SWAP_NATIVE = "PHCA11";
 
 export type Tone = "law" | "adv" | "ok" | "other";
 const toneFor = (v: Verdict): Tone => (v.rung === "BAN" || v.rung === "LAW" ? "law" : v.rung === "ADV" ? "adv" : v.rung === "NL" ? "ok" : "other");
@@ -33,8 +37,6 @@ function notListed(v: Verdict, b: DataBundle, stateName: string): string {
   return elsewhere ? `Not on a ${stateName} list` : "Not on any list I read";
 }
 
-export const resultHref = (list: string) => `/result?${new URLSearchParams({ state: HOME_STATE, list })}`;
-
 /** A list I read as a raw data file, and the same list as a page people can read (docs/prep/STATE-LISTS-VERIFIED.csv). */
 const READABLE_PAGE: Record<string, string> = { "https://www.cal-ipc.org/paf-csv/": "https://www.cal-ipc.org/plants/inventory/" };
 
@@ -44,28 +46,45 @@ function listOf(b: DataBundle, kind: ListEntry["list_kind"]): { name: string; ur
   return e ? { name: e.list_name, url: READABLE_PAGE[e.source_url] ?? e.source_url } : null;
 }
 
+/** The checker's question about one line, and its answer once somebody says yes to that plant. */
+function askThenAnswer(line: string, state: string) {
+  const { reading } = checkList(line, state).items[0];
+  if (reading?.kind !== "ask") throw new Error(`Bad Seed: the home page needs a plant I can ask about, and "${line}" isn't one.`);
+  const ok = yesFor(line, reading.best.symbol);
+  const { v } = checkList(line, state, undefined, [ok]).items[0];
+  if (!v) throw new Error(`Bad Seed: a yes to "${line}" gave no answer.`);
+  return { ask: reading.best, others: reading.others, ok, v };
+}
+
 /** Every number, verdict, source and date on the home page, worked out from the data the checker uses. */
 export function homeData() {
   const b = loadBundle();
   const stats = statsFor(b, pickerStates(loadStates()), todayISO()); // every state + DC (job 050 item 4, codex 050 round 2)
   const { name: stateName, plants: total } = stats[HOME_STATE];
 
-  const lines = SAMPLE_GARDEN.split("\n");
-  const sample = checkMine(SAMPLE_GARDEN, HOME_STATE).items.map(({ v }, i) => {
+  const sample = SAMPLE_GARDEN.split("\n").map((name) => {
+    const { ask, ok, v } = askThenAnswer(name, HOME_STATE);
     const tone = toneFor(v);
-    return { name: lines[i], tone, says: tone === "other" ? RUNG_LABEL[v.rung](v.state, v.top) : SHORT[tone], why: v.entries.length ? listedOn(v) : notListed(v, b, stateName) };
+    return { name, plant: ask.name, ok, tone, says: tone === "other" ? RUNG_LABEL[v.rung](v.state, v.top) : SHORT[tone], why: v.entries.length ? listedOn(v) : notListed(v, b, stateName) };
   });
 
-  const shop = DEMO_PLANTS.find((p) => p.slug === DEMO_SLUG)!;
-  const { v, swaps } = checkMine(shop.plant, HOME_STATE).items[0];
-  const native = toneFor(v) === "law" ? swaps.find((s) => NATIVE_PLATES[s.symbol]) : undefined;
+  const listing = DEMO_PLANTS.find((p) => p.slug === SHOP_SLUG)!;
+  const shop = {
+    name: listing.name, price: listing.price, img: listing.img, credit: listing.credit.replace(" (public domain)", ""),
+    states: SHOP_STATES.map((code) => {
+      const { ask, others, v } = askThenAnswer(listing.name, code);
+      return { code, name: stats[code].name, ask, others, answer: answerOf(v, b) };
+    }),
+  };
+
+  const bad = DEMO_PLANTS.find((p) => p.slug === SWAP_SLUG)!.plant;
+  const { v, swaps } = checkMine(bad, HOME_STATE).items[0];
+  const native = toneFor(v) === "law" ? swaps.find((s) => s.symbol === SWAP_NATIVE) : undefined;
+  const plants = caPlants(b, todayISO());
   return {
-    stats, total, stateName, state: HOME_STATE, checkedOn: readWords(b.entries, b.as_of), isSample: b.is_sample, sample,
+    stats, total, stateName, state: HOME_STATE, checkedOn: readWords(b.entries, b.as_of), isSample: b.is_sample, sample, shop,
+    plants, split: caLawSplit(b, todayISO()), watchOnly: splitFor(b, HOME_STATE, todayISO()).watchOnly,
     lawList: listOf(b, "state_noxious"), adviceList: listOf(b, "state_invasive_advisory"),
-    demo: {
-      ...shop, icon: RUNG_ICON[v.rung], headline: RUNG_LABEL[v.rung](v.state, v.top),
-      source: v.top && { name: v.top.list_name, readOn: formatAsOf(v.top.read_on ?? b.as_of) },
-    },
-    swap: native ? { name: cap(native.common), img: NATIVE_PLATES[native.symbol] } : null,
+    swap: native ? { bad, badSays: RUNG_LABEL[v.rung](v.state, v.top), good: cap(native.common) } : null,
   };
 }

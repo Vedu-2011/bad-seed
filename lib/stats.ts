@@ -50,6 +50,27 @@ export function caLawSplit(b: DataBundle, today: string): { law: number; noLine:
   return { law: law.size, noLine: noLine.length, ratingsOnly: noLine.filter((s) => !council.has(s)).length };
 }
 
+/** One listed plant: everyday name ("" when it has none), scientific name, on a law list?, the list to name for it. */
+export interface ListedPlant { common: string; name: string; law: boolean; list: string }
+
+/** The law list named first when a plant is on two of them: the state's own, then the federal one. */
+const byState = (a: ListEntry, z: ListEntry): number => Number(a.state === "US") - Number(z.state === "US");
+/** The federal list's name in the data is its rule number and heading. Say it so a shopper knows whose list it is. */
+const listWords = (e: ListEntry): string => (e.state === "US" ? `Federal noxious weed list, ${e.list_name.split(" — ")[0].replace("§ ", "")}` : e.list_name);
+
+/** Every plant behind California's count, one each, by scientific name: the same rows statsFor and caLawSplit count. */
+export function caPlants(b: DataBundle, today: string): ListedPlant[] {
+  const rows = currentRows(b.entries, today).filter((e) => !isSeedOnly(e) && !e.watch && (e.state === "CA" || e.state === "US"));
+  const taxa = new Map(b.taxa.map((t) => [t.usda_symbol, t]));
+  const byPlant = new Map<string, ListEntry[]>();
+  for (const e of rows) byPlant.set(e.usda_symbol, [...(byPlant.get(e.usda_symbol) ?? []), e]);
+  return [...byPlant].map(([symbol, mine]) => {
+    const law = mine.filter((e) => effectOf(e) !== "advisory").sort(byState);
+    const t = taxa.get(symbol);
+    return { common: t?.common_names[0] ?? "", name: t?.accepted_name ?? mine[0].listed_as ?? symbol, law: law.length > 0, list: listWords(law[0] ?? mine[0]) };
+  }).sort((a, z) => (a.name < z.name ? -1 : 1));
+}
+
 export interface StateCoverage { code: string; name: string; law: number; advice: number; plants: number }
 
 /** The /method coverage table: each state's own law and advice lists, and the plants listed there (its lists plus the federal list, less any that are only on a watch list). */
