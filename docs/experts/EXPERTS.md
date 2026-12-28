@@ -76,15 +76,15 @@
 - WHAT I CHANGED: linked the Northeast native plant site on /method. The neighbor-state check is NOT IN THE APP YET.
 
 ## A weed scientist at a university (NO NAME, NO QUOTE)
-- QUOTE PERMISSION: NOT ASKED. Describe by role only. Never name them, never quote them, and never tie them to a named expert here.
+- QUOTE PERMISSION: NOT ASKED. Describe by role only. Never name them, never quote them.
 - Mon Dec 28 2026: tried three species in the live app, and all three worked.
 - Paraphrased: ch. NR 40 is Wisconsin's invasive species rule, not a noxious weed list. The noxious weed law is Wis. Stat. 66.0407.
   Information for one state was hard to reach. They also pointed to the landscape alternatives at woodyinvasives.org.
-- WHAT I CHANGED: every Wisconsin answer now says "Wisconsin's invasive species rule" and names the rule (`lib/list-labels.json`).
+- WHAT I CHANGED: every answer that comes from that list now says "Wisconsin's invasive species rule" (`lib/list-labels.json`).
 - NEXT, NOT IN THE APP YET: an easier way to pick your state, and a look at those alternatives.
 
 ## An invasive-plant scientist (NO NAME, NO QUOTE)
-- QUOTE PERMISSION: NOT ASKED. Describe by role only. Never name them, never quote them, and never tie them to a named expert here.
+- QUOTE PERMISSION: NOT ASKED. Describe by role only. Never name them, never quote them.
 - Mon Dec 28 2026: tried six plants in the live app: stiltgrass, Japanese barberry, oriental bittersweet, tree of heaven, Japanese
   knotweed and garlic mustard. It found all six.
 - What they got: native swaps for tree of heaven and knotweed. Garlic mustard came back on a watch list, with no swap. The other

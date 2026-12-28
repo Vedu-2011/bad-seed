@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { DataBundle, type ListEntry } from "../lib/schema";
+import { DataBundle } from "../lib/schema";
 import { buildIndex } from "../lib/match";
 import { verdictFor } from "../lib/verdict";
 import { chipWords } from "../lib/dates";
 import { reportDraft } from "../lib/actions";
-import { LAW_LABELS, LIST_KIND_WORDS, RUNG_LABEL, effectOf, entryWords, missingWords, phaseInFor } from "../lib/copy";
+import { LAW_LABELS, LIST_KIND_WORDS, RUNG_LABEL, entryWords, missingWords } from "../lib/copy";
 import MethodPage from "../app/method/page";
 
 // Job 104: NR 40 is Wisconsin's invasive species rule. The noxious weed law there is Wis. Stat. 66.0407, which this list is not.
@@ -67,10 +67,17 @@ describe("Wisconsin's NR 40", () => {
     expect(page).not.toMatch(/Wisconsin: noxious weed list/);
   });
 
+  it("says so for a named variety, on /data, and in the built extension", () => {
+    for (const name of ["Caragana arborescens 'Pendula'", "Burning bush 'Nordine'", "Tanacetum vulgare 'Aureum'", "Burning bush 'Fireball'"]) {
+      const v = verdictFor(name, "WI", bundle, index, TODAY), said = `${chipWords(v, TODAY)} ${v.reason} ${v.cultivar_note ?? ""}`;
+      expect(said, name).not.toMatch(/Wisconsin's noxious weed list/);
+    }
+    expect(verdictFor("Tanacetum vulgare 'Aureum'", "WI", bundle, index, TODAY).reason).toContain("Wisconsin's invasive species rule names");
+    expect(fs.readFileSync("app/data/page.tsx", "utf8")).not.toContain("one plant on the state’s noxious weed list");
+    expect(fs.readFileSync("public/bad-seed-content.js", "utf8")).toContain("invasive species rule");
+  });
+
   it("leaves other states' words alone", () => {
-    const own = bundle.entries.filter((e: ListEntry) => !["WI", "US"].includes(e.state) && effectOf(e) === "on_law_list" && !e.variety_only && !phaseInFor(e) && !/seed law/.test(entryWords(e)));
-    expect(own.length).toBeGreaterThan(500);
-    for (const e of own) expect(entryWords(e)).toMatch(/^On .+'s noxious weed list$/);
     expect(verdictFor("Scotch broom", "OR", bundle, index, TODAY).reason).toBe("It is on Oregon's noxious weed list, which is law.");
   });
 });

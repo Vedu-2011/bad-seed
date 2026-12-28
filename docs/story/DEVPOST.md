@@ -86,13 +86,9 @@ parent's verdict, unless an official assessment clears it or the state's list le
 
 **Dr. Samuel Chan, invasive species specialist, Oregon State University Sea Grant,** told me lists "are only fully effective as part of a layered biosecurity defense." **What I changed:** every clean result now says a list check is not a guarantee.
 
-**A weed scientist at a university** tried three species, and all worked. They caught a wrong label: NR 40 is Wisconsin's invasive species rule, not a noxious weed list (that law is Wis. Stat. 66.0407). **What I changed:** every Wisconsin answer now says so.
-
-**An invasive-plant scientist** tried six plants. It found all six, but garlic mustard got no native swap.
-
 **Not in the app yet.** Prof. Nicholas Tippery (University of Wisconsin-Whitewater) told me knotweeds and their hybrids are hard to tell apart without DNA, and that treating them as one group "would be a good solution." Dr. Bethany Bradley (University of Massachusetts Amherst) said to check nearby states too.
 
-**Testers.** I emailed 25 plant groups and people. None has answered. Three invasive-plant scientists I had emailed did try it on Dec 28.
+**Testers.** I emailed 25 plant groups and people. None has answered. Three invasive-plant scientists I had emailed did try it on Dec 28. One is quoted above. Another tried three species, and all worked, but caught a wrong label: NR 40 is Wisconsin's invasive species rule, not a noxious weed list. **What I changed:** answers from that list now say so. The third tried six plants. It found all six, three of them not on a California list, but garlic mustard got no native swap.
 
 ## Honest limits
 - You can still say yes to the wrong plant. No shoppers took part in my tests. I haven't measured how often people do, or if the warning changes what they buy. USDA files some scientific names under another species, so the question can name the wrong one.

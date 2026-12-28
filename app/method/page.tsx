@@ -89,7 +89,7 @@ export default function Method() {
       <h2>The words I use</h2>
       <ul>
         <li><strong>Banned from sale</strong>: only when I have a quoted line that bars or limits sales, from the state's rule or an official page about it, and I show that line. Right now that's {saleBan.size} {saleBan.size === 1 ? "state" : "states"}: {[...saleBan].map(stateName).sort().join(", ") || "none"}.</li>
-        <li><strong>On the noxious weed list</strong>: a state or federal list that is law. Being on one doesn't always mean a shop can't sell it, so I don't say “banned” without a quoted line.</li>
+        <li><strong>On the noxious weed list</strong>: the federal list, or most state lists that are law. Being on one doesn't always mean a shop can't sell it, so I don't say “banned” without a quoted line.</li>
         {LAW_LABELS.map((l) => <li key={l.list_name}><strong>In {lawListName(l.state, l.list_name)}</strong>: this one is <a href={l.url} target="_blank" rel="noreferrer">{l.cite}</a>, with {l.parts}. It is law, but it is not a noxious weed list. <a href={l.not_this_url} target="_blank" rel="noreferrer">{l.not_this}</a></li>)}
         <li><strong>Depends on the variety</strong>: the list names only some kinds, like certain cultivars. I show which ones.</li>
         <li><strong>On the invasive list (advice, not a law)</strong>: a council or advisory list. It's good advice, but it is not a law. Indiana's page also says when a state rule covers a plant. I haven't read those rules myself, so the card tells you to check.</li>

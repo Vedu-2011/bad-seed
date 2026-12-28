@@ -57,8 +57,8 @@ export const EXPERTS: readonly ExpertNote[] = [
     who: "A weed scientist at a university",
     role: "I didn't ask to quote this scientist, so this is my summary, by role only. Tried the live app Dec 28, 2026.",
     date: "2026-12-28",
-    said: "They tried three species, and all three worked. They caught a wrong label: chapter NR 40 is Wisconsin's invasive species rule, not a noxious weed list. The state's noxious weed law is a different one, Wis. Stat. 66.0407.",
-    changed: "every Wisconsin answer now says it comes from Wisconsin's invasive species rule and names chapter NR 40, on the site and in the extension.",
+    said: "They tried three species, and all three worked. They caught a wrong label: chapter NR 40 is Wisconsin's invasive species rule, not a noxious weed list. The noxious weed law is a different one, Wis. Stat. 66.0407.",
+    changed: "every answer that comes from that list now says it is Wisconsin's invasive species rule, on the site and in the extension.",
   },
   {
     id: "six-plants",

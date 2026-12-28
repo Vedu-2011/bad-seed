@@ -98,7 +98,7 @@ export default function Home() {
             <div className="hm-duo">
               <div className="hm-pane is-law">
                 <p className="hm-big">Law</p>
-                <h3>Noxious weed lists</h3>
+                <h3>Weed lists and rules</h3>
                 <p>State and federal lists with legal effect.{h.lawList && ` In ${h.stateName}: ${h.lawList.name}.`}</p>
                 {h.lawList && <ListLink list={h.lawList} />}
               </div>

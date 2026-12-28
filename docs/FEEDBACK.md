@@ -78,8 +78,8 @@ Nobody here endorses Bad Seed.
 - What they did: tried three species, and all three worked.
 - What they caught (my summary): ch. NR 40 is Wisconsin's invasive species rule, not a noxious weed list. The noxious weed law is
   Wis. Stat. 66.0407. They also said information for one state was hard to reach, because the site reads California first.
-- What changed: every Wisconsin answer now says "Wisconsin's invasive species rule" and names ch. NR 40, on the site and in the
-  extension. A test fails if it ever says noxious weed list again.
+- What changed: every answer that comes from that list now says "Wisconsin's invasive species rule", on the site and in the
+  extension. Tests check the answers, the report note, /method and /data for it.
 - Next, not in the app yet: an easier way to pick your state, and a look at the landscape alternatives at woodyinvasives.org.
 
 ## An invasive-plant scientist (role only)
