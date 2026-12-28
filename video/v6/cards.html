@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(FONTS/bricolage-latin.woff2) format("woff2");font-weight:200 800}
+@font-face{font-family:H;src:url(FONTS/hanken-latin.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box;margin:0}body{width:1920px;height:1080px;background:#0C2A1B;color:#F1EBD2;font:500 40px/1.35 H;overflow:hidden}
+.card{position:absolute;inset:0;display:none}.card.on{display:block}.ph{position:absolute;inset:0;padding:110px 150px}
+h1,h2,.big{font-family:B;letter-spacing:-.025em;line-height:.95;font-weight:800}b.g,.g{color:#F2C230}
+@keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}@keyframes out{to{opacity:0}}@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+.u{animation:up .55s cubic-bezier(.23,1,.32,1) var(--d,0s) both}.src{display:inline-block;background:#123A26;border-radius:18px;padding:20px 30px;font-size:32px;line-height:1.4}
+.seeds{display:flex;flex-wrap:wrap;gap:7px 9px;width:1010px}.seeds i{width:21px;height:28px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:#2B6B49;transform:rotate(var(--r))}.seeds i.y{background:#F2C230}
+.row{display:flex;gap:50px;align-items:center;margin-top:34px}.row>div:first-child{width:560px}.row strong{font:800 50px/1.05 B;display:block}.row span{font-size:30px;line-height:1.3;display:block;margin-top:6px}
+.bar{height:120px;border-radius:18px;transform-origin:left;display:flex;align-items:center;padding-left:34px;font:800 76px/1 B}
+</style>
+<section class="card" id="open">
+ <div class="ph" style="animation:out .35s 5.75s both">
+  <div class="big g" style="font-size:330px">About 80%</div>
+  <h2 class="u" style="--d:.35s;font-size:84px;line-height:1.05;margin-top:34px;max-width:1500px">of the invasive plants researchers looked at online could be bought.</h2>
+  <p class="u" style="--d:.9s;margin-top:40px;max-width:1500px">Amy Morey, a research associate at the Minnesota Invasive Terrestrial Plants and Pest Center, wanted to see how easy it is to buy them.</p>
+  <div class="src u" style="--d:1.3s;margin-top:44px">Source: <b>CBS Minnesota, Apr 24 2025</b><br>cbsnews.com/minnesota/news/dangers-buying-invasive-plants-online</div>
+ </div>
+ <div class="ph u" style="--d:6.05s;display:flex;align-items:center"><h1 style="font-size:124px;line-height:1.04;max-width:1560px">I built <span class="g">Bad Seed</span> because people shouldn't have to know their state's weed law just to buy a plant.</h1></div>
+</section>
+<section class="card" id="test">
+ <div class="ph" style="padding-top:80px;animation:out .35s 10.35s both">
+  <div class="u" style="display:flex;align-items:center;gap:50px"><div class="big g" style="font-size:210px;white-space:nowrap">136 of 200</div>
+  <div style="font:700 50px/1.12 B">new shop titles: Bad Seed's first guess was the right plant.<span style="display:block;font:500 32px/1.3 H;margin-top:12px">Scored run, Dec 27. 64 of them got an answer right away, 0 wrong.</span></div></div>
+  <h2 class="u" style="--d:1.4s;font-size:60px;margin-top:44px">Now it gives <span class="g">0 answers</span> until I say yes or pick the plant.</h2>
+  <p class="u" style="--d:1.7s;font-size:32px;margin-top:14px">Same 200 titles, counted again on Dec 27 with the new version. A recount, not a new score.</p>
+  <div id="rows"></div>
+  <p class="u" style="--d:3.8s;font-size:30px;margin-top:34px">Each seed is one title. <span class="g">Gold</span> = first guess right, 135 now: one more title offers the wrong plant first. Website paste box.</p>
+ </div>
+ <div class="ph u" style="--d:10.7s;padding-top:100px">
+  <h1 style="font-size:104px">Plain AI beat my reader.</h1>
+  <p style="margin-top:22px">Right answers on 200 real shop titles from Dec 25, before the redesign</p>
+  <div style="margin-top:46px;font-weight:700">Plain Claude</div><div class="bar" style="width:1385px;background:#F1EBD2;color:#0C2A1B;animation:grow .7s cubic-bezier(.23,1,.32,1) 11s both">171</div>
+  <div style="margin-top:28px;font-weight:700">My name reader</div><div class="bar" style="width:316px;background:#F2C230;color:#0C2A1B;animation:grow .7s cubic-bezier(.23,1,.32,1) 11.25s both">39</div>
+  <h2 class="u" style="--d:12.6s;font-size:76px;margin-top:62px">So now it <span class="g">asks first</span> and I say yes or no.</h2>
+  <p class="u" style="--d:13.2s;font-size:30px;margin-top:26px">I haven't run Claude on the new titles. Bad Seed asks even when the title prints the scientific name.</p>
+ </div>
+</section>
+<section class="card" id="end"><div class="ph" style="padding-top:170px">
+  <h1 class="u" style="font-size:270px">Bad <span class="g">Seed</span></h1>
+  <h2 class="u" style="--d:.4s;font-size:76px;line-height:1.08;margin-top:36px">Know what you're planting before you buy it.</h2>
+  <div class="src u" style="--d:1s;margin-top:64px;font-size:44px"><b class="g">bad-seed.vercel.app</b><br>github.com/Vedu-2011/bad-seed</div></div></section>
+<script>
+const G=[["Asks “Is this the plant?”: 109","All 109 first guesses were right.",109,109],["Says “Can't tell”: 91","It offers names to pick from (2 had none). First name right: 26.",91,26]];
+document.getElementById("rows").innerHTML=G.map(([a,b,n,y],k)=>`<div class="row u" style="--d:${2.3+k*.6}s"><div><strong>${a}</strong><span>${b}</span></div><div class="seeds">${Array.from({length:n},(_,i)=>`<i class="${i<y?"y":""}" style="--r:${(i*37)%40-20}deg"></i>`).join("")}</div></div>`).join("");
+</script>
