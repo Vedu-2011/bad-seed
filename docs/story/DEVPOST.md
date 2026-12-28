@@ -26,7 +26,7 @@ The words were the hardest part, because a plant can be on a list and still be l
 No sign-in.
 1. **Open the demo shop and click "Tree of Heaven 5 Gal."** (https://bad-seed.vercel.app/demo-shop, a made-up shop). The card asks "Is this the plant?" Press "Yes, check it". It says "On California's noxious weed list".
 2. **Change "Your state" to Pennsylvania.** Now it says "Banned from sale in Pennsylvania" and quotes the state's own words.
-3. **Switch back to California and press "Fix my cart".** You'll see 5 trees native to California, with a botanist's note about the cut wood.
+3. **Switch back to California and press "Fix my cart".** You'll see 5 trees native to California.
 4. **Go back and click "Mystery Vine 2 Gal."** It says "Can't tell". Type "tree of heaven" in the box and press "Check this name".
 5. **Try your own list:** on the home page, press "Check my own list" and say yes or pick for each one.
 
@@ -38,7 +38,6 @@ Developer mode, click "Load unpacked" and pick the folder. On a plant page, clic
 Butterfly bush is only on a watch list in California, but it's on Oregon's noxious weed list.
 
 ![Two cards for one plant](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/writeup-4/2-two-states.jpg)
-*Same plant, two states.*
 
 [RISCC's viewer](https://www.riscctools.org/regulatory-visualization/) shows every state at once. Mine answers on the shop page.
 
@@ -57,10 +56,9 @@ This is a recount, not a new score. In the scored run, 64 got an answer right aw
 **Against plain AI, my reader loses.** On 200 real titles from Dec 25, plain Claude got 171 right and mine got 39. So Bad Seed now asks first. I haven't run Claude on the new titles.
 
 ## After the warning
-"Fix my cart" swaps a flagged plant for one USDA lists as native to your state. Most listed plants don't have a swap yet. For most plants on a law list, "Report this listing" writes a note for you to send to the state agriculture office (address filled in for CA, OR and WA).
+"Fix my cart" swaps a flagged plant for one USDA lists as native to your state. Most listed plants don't have a swap yet. For most plants on a law list, "Report this listing" writes a note for you to send to the state agriculture office.
 
 ![Fix my cart](https://raw.githubusercontent.com/Vedu-2011/bad-seed/main/docs/screenshots/writeup-4/3-fix-my-cart.jpg)
-*A 3-plant list: two swapped, the poppy stays.*
 
 ## How I built it
 Before Dec 20 I planned the app with Claude's help: state rules, 10 shops' terms, and where each state's list is. On Dec 19 the
@@ -68,7 +66,7 @@ federal list and 7 states' lists were also downloaded and searched to write 40 t
 made during the event. My first commit was on Dec 20, 2026 at 11:09 AM PT, after the 8:15 AM start.
 
 - **Lists.** 85 lists, 6,317 rows: the federal noxious weed list and lists for 48 states and Washington, D.C. Each row keeps its source, the day I read it and what it legally does.
-- **Names.** Almost every plant is matched to its [USDA PLANTS](https://plants.usda.gov) symbol, with synonyms and common names. A name that fits several plants gets "Can't tell" and a few to pick from.
+- **Names.** Almost every plant is matched to its [USDA PLANTS](https://plants.usda.gov) symbol.
 - **Verdicts.** The website and the extension run the same code. The extension checks on your computer and sends nothing. The paste box sends your list to my server, not to an AI.
 - **Shop audit.** A crawler read 6 shops on Dec 20. It obeyed robots.txt and never logged in or ordered. Claude read the selling rules of the states left open.
 - **Tests.** More than 1,200 automated tests.
@@ -81,37 +79,40 @@ out and then used as mulch for the planting area." [Her 2025 study](https://doi.
 
 **A plant-invasion researcher at a university** told me a cultivar should spread less
 than its parent plant and look different. **What I changed:** a cultivar name I know, or one in quotes, now gets its
-parent plant's verdict, unless an official assessment says it is sterile and easy to tell apart, or the state's list
-leaves it out.
+parent's verdict, unless an official assessment clears it or the state's list leaves it out.
 
 **Justin M. Valliere, PhD, Assistant Professor of Cooperative Extension, Invasive Weed & Restoration Ecology, University of California, Davis.** On California's weed lists, he wrote: "these lists are primarily intended for regulatory purposes and do not include many of the species that are invasive in natural areas." He pointed me to the California Invasive Plant Council's inventory (he's on its board), which Bad Seed already used.
-**What I changed:** the pages of all 225 plants it rates now show that rating, and 139 say "Invasive in wild areas, not a sales ban in California." An unlisted plant now gets his seven questions about nursery plants. On Dec 28 he tried the app and wrote: "I think you did a very nice job. It seems to work as intended. I checked a few species."
+**What I changed:** the pages of all 225 plants it rates now show that rating, and an unlisted plant gets his seven questions about nursery plants. On Dec 28 he tried the app and wrote: "I think you did a very nice job. It seems to work as intended. I checked a few species."
 
-**Dr. Samuel Chan, invasive species specialist, Oregon State University Sea Grant,** told me lists "are only fully effective as part of a layered biosecurity defense." **What I changed:** every clean result now says a list check is not a guarantee, because it can't catch bugs or weed seeds in the pot.
+**Dr. Samuel Chan, invasive species specialist, Oregon State University Sea Grant,** told me lists "are only fully effective as part of a layered biosecurity defense." **What I changed:** every clean result now says a list check is not a guarantee.
+
+**A weed scientist at a university** tried three species, and all worked. They caught a wrong label: NR 40 is Wisconsin's invasive species rule, not a noxious weed list (that law is Wis. Stat. 66.0407). **What I changed:** every Wisconsin answer now says so.
+
+**An invasive-plant scientist** tried six plants. It found all six, but garlic mustard got no native swap.
 
 **Not in the app yet.** Prof. Nicholas Tippery (University of Wisconsin-Whitewater) told me knotweeds and their hybrids are hard to tell apart without DNA, and that treating them as one group "would be a good solution." Dr. Bethany Bradley (University of Massachusetts Amherst) said to check nearby states too.
 
-**Testers.** I emailed 25 plant groups and people, mostly native plant societies, garden clubs, bloggers and nurseries, asking them to try it. None has answered yet.
+**Testers.** I emailed 25 plant groups and people. None has answered. Three invasive-plant scientists I had emailed did try it on Dec 28.
 
 ## Honest limits
 - You can still say yes to the wrong plant. No shoppers took part in my tests. I haven't measured how often people do, or if the warning changes what they buy. USDA files some scientific names under another species, so the question can name the wrong one.
 - The fifth set comes from 10 shops, and half its titles were picked because the plant is on a list. Code made the answer key from the scientific name each shop prints, and no botanist checked it.
 - I picked the 6 audit shops, so that result isn't the rate for all plant shops. It shows what a page allows, not what anyone ordered.
 - Claude read the pages for the state check by written rules, and how strictly I read shipping changes the counts. None of this means a seller broke a law.
-- Arizona and Massachusetts get the federal list only, because I couldn't read their current lists. Lists go out of date.
+- Arizona and Massachusetts get the federal list only, because I couldn't read their current lists.
 
 ## What's next
-The Chrome Web Store, more report offices, and Arizona and Massachusetts lists.
+The Chrome Web Store, more report offices, Arizona and Massachusetts lists, a swap for garlic mustard, an easier state picker, and Cal-IPC's "Hort" column, which marks nursery plants.
 
 ## How AI helped
 **No AI runs in the app or the extension.** Code makes every match and every verdict. Claude helped me plan the app and wrote most of the code. A script, Claude or OpenAI Codex did most of the
 list and shop-page reading. Codex also wrote some scripts and tests and reviewed code.
 
 ## Links
-- Demo video (2:19, from before it asked first): https://youtu.be/_MNdHv0tTf0
-- Site: https://bad-seed.vercel.app (also `/method`, `/audit`, `/data`)
+- Demo video (2:42): NEW-VIDEO-LINK-GOES-HERE
+- Site: https://bad-seed.vercel.app
 - Code: https://github.com/Vedu-2011/bad-seed
-- The README links all 85 lists and credits everything I used.
+- The README links all 85 lists.
 
 Not legal advice. Check with your state agriculture office before you buy or sell.
 
