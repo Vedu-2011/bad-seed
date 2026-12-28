@@ -11,9 +11,9 @@ export const VALLIERE = {
 export const NOT_LISTED_TITLE = "Not listed doesn't mean safe";
 export const NOT_LISTED_NOTE = "Lists miss some plants that spread. I can't answer these questions for you, but they're worth asking the nursery.";
 export const QUESTIONS_LABEL = "7 questions to ask before you buy";
-/** Credit only. He hasn't seen the app, so it also says what this is not. */
+/** Credit only. He checked a few species in the app on Dec 28 2026, not each answer, so it also says what this is not. */
 export const questionsCredit = (state: string) =>
-  `${VALLIERE.who}, ${VALLIERE.title}, suggested these questions to me for plants sold in nurseries.${state === "CA" ? "" : " He asked the seed question about California."} He hasn't reviewed this plant or Bad Seed.`;
+  `${VALLIERE.who}, ${VALLIERE.title}, suggested these questions to me for plants sold in nurseries.${state === "CA" ? "" : " He asked the seed question about California."} He tried Bad Seed on Dec 28, 2026 and checked a few species, but this answer is the app's, not his.`;
 
 /** He asked about California's growing conditions. Everywhere else the question is about the reader's own state. */
 export const nurseryQuestions = (state: string): readonly string[] => [

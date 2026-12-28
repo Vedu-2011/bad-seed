@@ -3,7 +3,7 @@
  * Nothing here sends anything: the report is a draft the person edits and sends themselves.
  */
 import type { ListEntry, Rung, Taxon, Verdict } from "./schema";
-import { dateWords, entryWords, isSeedOnly, phaseInFor, quoteLead, shownLimits } from "./copy";
+import { dateWords, entryWords, isSeedOnly, lawLabelFor, phaseInFor, quoteLead, shownLimits } from "./copy";
 import { stateEnd } from "./states";
 import { officeFor } from "./offices";
 import swapExclude from "./swap-exclude.json";
@@ -87,10 +87,11 @@ export function reportDraft(v: Verdict, opts: { listing?: string; pageUrl?: stri
   if (isSeedOnly(v.top) || phaseInFor(v.top)) return null;
   const office = officeFor(v.state);
   const plant = v.common_name ? `${cap(v.common_name)} (${v.name})` : v.name;
+  const own = lawLabelFor(v.top.state, v.top.list_name), where = own ? `in an ${own.label}` : "on a noxious weed list";
   const body = [
     "Hello,",
     "",
-    `I saw a plant for sale that may be on a noxious weed list that applies in ${stateEnd(v.state)} I wanted you to know about it.`,
+    `I saw a plant for sale that may be ${where} that applies in ${stateEnd(v.state)} I wanted you to know about it.`,
     "",
     `Listing: ${opts.listing ?? v.input_text}`,
     `Page: ${opts.pageUrl ?? "(paste the link here)"}`,
@@ -105,7 +106,7 @@ export function reportDraft(v: Verdict, opts: { listing?: string; pageUrl?: stri
   ].join("\n");
   return {
     to: office?.email ?? "",
-    subject: `Plant for sale that may be on a noxious weed list: ${v.name}`,
+    subject: `Plant for sale that may be ${where}: ${v.name}`,
     body,
     officeName: office?.name ?? `${v.top.list_name}`,
     officePage: office?.page ?? v.top.source_url,

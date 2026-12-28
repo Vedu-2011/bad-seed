@@ -44,21 +44,36 @@ describe("experts section (job 060 step 4)", () => {
     }
   });
 
+  it("lists the two other Dec 28 testers by role only: no name, no quote", () => {
+    for (const [id, heading] of [["wisconsin-rule", "## A weed scientist at a university"], ["six-plants", "## An invasive-plant scientist"]]) {
+      const x = byId(id), all = `${x.who} ${x.role} ${x.said} ${x.changed}`;
+      expect(block(heading), id).toContain("NO NAME, NO QUOTE");
+      expect(x.quote, id).toBeUndefined();
+      expect(all, id).not.toMatch(/[“”"]|\bDr\.|\bProf|PhD/);
+      for (const n of EXPERTS.filter((y) => /^(Dr|Prof)\.|PhD$/.test(y.who))) expect(all, id).not.toContain(n.who.replace(/, PhD$/, "").split(" ").at(-1)!);
+      expect(feedback, id).toContain(`${heading} (role only)`);
+    }
+  });
+
   it("says so when advice is not built yet, and the docs agree", () => {
-    expect(EXPERTS.filter((x) => x.notYet).map((x) => x.id)).toEqual(["tippery", "bradley"]);
-    for (const h of ["## Prof. Nicholas Tippery", "## Dr. Bethany Bradley"]) expect(block(h)).toMatch(/NOT(HING)? IN THE APP YET/);
+    expect(EXPERTS.filter((x) => x.notYet).map((x) => x.id)).toEqual(["six-plants", "tippery", "bradley"]);
+    for (const h of ["## An invasive-plant scientist", "## Prof. Nicholas Tippery", "## Dr. Bethany Bradley"]) expect(block(h)).toMatch(/NOT(HING)? IN THE APP YET/);
   });
 
   it("names nobody without a permission line", () => {
     for (const x of EXPERTS.filter((x) => /^(Dr|Prof)\.|PhD$/.test(x.who))) expect(block(`## ${x.who}`), x.who).toContain("QUOTE PERMISSION: YES");
   });
 
-  it("says Valliere has not seen the app, and no longer hides him behind his role", () => {
-    expect(byId("valliere").role).toContain("University of California, Davis. Email, Dec 26, 2026. He hasn't seen or tested Bad Seed.");
+  it("says Valliere tried the app on Dec 28 and checked a few species, in his exact words, and never more than that", () => {
+    const said = "I think you did a very nice job. It seems to work as intended. I checked a few species.";
+    expect(byId("valliere").role).toContain("University of California, Davis. Emails, Dec 26 and 28, 2026. On Dec 28 he tried the live app and checked a few species.");
+    expect(byId("valliere").said).toContain(`“${said}”`);
     const story = fs.readFileSync(path.join(process.cwd(), "docs/story/DEVPOST.md"), "utf8");
     for (const t of [story, feedback, doc]) {
       expect(t).toContain("Justin M. Valliere, PhD, Assistant Professor of Cooperative Extension, Invasive Weed & Restoration Ecology, University of California, Davis");
       expect(t).not.toMatch(/university invasive plant scientist/i);
+      expect(t.replace(/\n> /g, " ")).toContain(said);
+      expect(t).not.toMatch(/\bhe (hasn't|has not) (seen|tested|reviewed)/i);
     }
   });
 

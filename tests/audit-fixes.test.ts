@@ -179,7 +179,7 @@ describe("Wisconsin", () => {
   });
   it("says part of the list is missing, not that the list wasn't fetched", () => {
     const words = missingWords("WI", bundle.missing_lists!.WI[0]);
-    expect(words).toMatch(/^I only have part of Wisconsin's noxious weed list/);
+    expect(words).toMatch(/^I only have part of Wisconsin's invasive species rule: /);
     expect(words).toMatch(/41 plants/);
   });
   it("a missing list is explained in a shopper's words, never the data file's status words (job 701)", () => {

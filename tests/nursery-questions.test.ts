@@ -66,7 +66,7 @@ describe("the seven nursery questions", () => {
 
   it("credit him by name and title as questions, never as a review of the app", () => {
     for (const state of ["CA", "NY"]) expect(questionsCredit(state)).toContain("Justin M. Valliere, PhD, Assistant Professor of Cooperative Extension, Invasive Weed & Restoration Ecology, University of California, Davis, suggested these questions");
-    for (const state of ["CA", "NY"]) expect(questionsCredit(state)).toContain("He hasn't reviewed this plant or Bad Seed.");
+    for (const state of ["CA", "NY"]) expect(questionsCredit(state)).toContain("He tried Bad Seed on Dec 28, 2026 and checked a few species, but this answer is the app's, not his.");
     expect(questionsCredit("NY")).toContain("He asked the seed question about California.");
     expect(questionsCredit("CA")).not.toContain("seed question");
   });

@@ -1,0 +1,16 @@
+{
+  "about": "What to call a state law list that isn't a noxious weed list. Keyed by state and by list_name in public-data/live/bundle.json. That file stays as it is, because my saved scores record its fingerprint.",
+  "lists": [
+    {
+      "state": "WI",
+      "list_name": "Wisconsin NR 40 Invasive Plant List",
+      "label": "invasive species rule",
+      "cite": "Wis. Admin. Code ch. NR 40",
+      "parts": "prohibited plants in NR 40.04, restricted plants in NR 40.05",
+      "url": "https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40",
+      "not_this": "Wisconsin's noxious weed law is Wis. Stat. 66.0407, a different law.",
+      "not_this_url": "https://docs.legis.wisconsin.gov/statutes/statutes/66/iv/0407",
+      "checked": "2026-12-28"
+    }
+  ]
+}

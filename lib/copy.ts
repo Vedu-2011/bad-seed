@@ -1,5 +1,20 @@
 import type { ListEntry, Rung, Verdict } from "./schema";
 import { stateName } from "./states";
+import LIST_LABELS from "./list-labels.json";
+
+/**
+ * Most state law lists are noxious weed lists, but not all: Wisconsin's NR 40 is its invasive species rule (lib/list-labels.json).
+ * Without a list name, the state's own labelled list decides.
+ */
+export type LawLabel = (typeof LIST_LABELS.lists)[number];
+export const lawLabelFor = (state: string, listName?: string): LawLabel | null =>
+  LIST_LABELS.lists.find((l) => l.state === state && (listName === undefined || l.list_name === listName)) ?? null;
+export const LAW_LABELS: readonly LawLabel[] = LIST_LABELS.lists;
+/** "Oregon's noxious weed list", "Wisconsin's invasive species rule". */
+export const lawListName = (state: string, listName?: string): string =>
+  `${stateName(state)}'s ${lawLabelFor(state, listName)?.label ?? "noxious weed list"}`;
+/** A plant is on a list, but in a rule. */
+const onLawList = (state: string, listName?: string): string => `${lawLabelFor(state, listName) ? "In" : "On"} ${lawListName(state, listName)}`;
 
 /**
  * ck-rules rule 3 + job 020: the row's legal effect decides the words.
@@ -7,7 +22,7 @@ import { stateName } from "./states";
  */
 export const RUNG_LABEL: Record<Rung, (state: string, top?: ListEntry | null) => string> = {
   BAN: (s) => `Banned from sale in ${stateName(s)}`,
-  LAW: (s, top) => (top?.state === "US" ? "On the federal noxious weed list" : top && phaseInFor(top) ? `On ${stateName(s)}'s invasive plant list` : `On ${stateName(s)}'s noxious weed list`),
+  LAW: (s, top) => (top?.state === "US" ? "On the federal noxious weed list" : top && phaseInFor(top) ? `On ${stateName(s)}'s invasive plant list` : onLawList(s, top?.list_name)),
   VAR: () => "Depends on the variety",
   REG: (s) => `Allowed in ${stateName(s)}, with rules`,
   ADV: (s, top) => `On ${stateName(s)}'s ${adviceList(top)} (${top && citesRule(top) ? RULE_MAY_APPLY : "advice, not a law"})`,
@@ -68,7 +83,7 @@ export function entryWords(e: ListEntry): string {
   const effect = effectOf(e);
   if (effect === "regulated") return `Allowed in ${st}, with rules`;
   if (effect === "advisory") return `On ${st}'s ${adviceList(e)} (${citesRule(e) ? RULE_MAY_APPLY : "advice, not a law"})`;
-  const list = e.state === "US" ? "On the federal noxious weed list" : `On ${st}'s noxious weed list`;
+  const list = e.state === "US" ? "On the federal noxious weed list" : onLawList(e.state, e.list_name);
   if (e.variety_only) return `${list} for some varieties only; ${EXEMPTIONS_MAY_APPLY}`;
   if (effect === "sale_ban") return `Banned from sale in ${st}`;
   return list;
@@ -121,7 +136,7 @@ export function readWords(rows: { read_on?: string }[], fallback: string): strin
 /** Back-compat for older imports: legal words per list kind (no "illegal" for plain law lists). */
 export const LIST_KIND_WORDS = {
   federal_noxious: () => "On the federal noxious weed list",
-  state_noxious: (s: string) => `On ${stateName(s)}'s noxious weed list`,
+  state_noxious: (s: string) => onLawList(s),
   state_invasive_advisory: (s: string) => `On ${stateName(s)}'s invasive list (advice, not a law)`,
 } as const;
 
@@ -137,8 +152,8 @@ export type MissingList = { kind: "noxious" | "invasive" | "water"; status: stri
 /** Say plainly when a state's data is missing a list (e.g. Oregon's council list), so a "not listed" answer is read right. */
 export function missingWords(state: string, m: MissingList): string {
   const st = stateName(state);
-  if (m.status === "Partly loaded") return `I only have part of ${st}'s noxious weed list: ${m.note}`;
-  const what = m.kind === "water" ? `${st}'s separate list of prohibited water plants` : m.kind === "invasive" ? `${st}'s invasive plant council list` : `${st}'s noxious weed list`;
+  if (m.status === "Partly loaded") return `I only have part of ${lawListName(state)}: ${m.note}`;
+  const what = m.kind === "water" ? `${st}'s separate list of prohibited water plants` : m.kind === "invasive" ? `${st}'s invasive plant council list` : lawListName(state);
   const why = missingWhy(m.status);
   return `I don't have ${what} yet${why ? ` (${why})` : ""}, so answers for ${st} leave it out.`;
 }

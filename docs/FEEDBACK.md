@@ -27,9 +27,9 @@ Nobody here endorses Bad Seed.
   The nandina cultivars I checked (Dec 22 2026) don't pass, so they get their plant's answer.
 
 ## Justin M. Valliere, PhD, Assistant Professor of Cooperative Extension, Invasive Weed & Restoration Ecology, University of California, Davis
-- Date: email Sat Dec 26 2026.
+- Date: emails Sat Dec 26 and Mon Dec 28 2026.
 - Quote permission: YES (Sun Dec 27 2026): "Of course, please feel free to use whatever quotes you like."
-- He hasn't seen or tested Bad Seed.
+- On Dec 28 he tried the live app and checked a few species. His words: "I think you did a very nice job. It seems to work as intended. I checked a few species."
 - What he said about California's noxious weed lists: "these lists are primarily intended for regulatory purposes and do not
   include many of the species that are invasive in natural areas."
 - On garden plants: "A species that is planted in thousands of gardens has many more opportunities to escape and become invasive."
@@ -45,6 +45,9 @@ Nobody here endorses Bad Seed.
   plants sold in nurseries, on the site and in the extension.
 - Not built: the app doesn't answer those questions, such as how widely a plant is sold or whether it survives without
   watering. I don't have that data, so the shopper asks.
+
+- Next, not in the app yet: he said many listed species aren't nursery plants, and the "Hort" column of the Cal-IPC inventory marks
+  the ones that are.
 
 ## Dr. Samuel Chan, invasive species specialist, Oregon State University Sea Grant
 - Date: email Sun Dec 20 2026.
@@ -68,3 +71,21 @@ Nobody here endorses Bad Seed.
   about invasive species".
 - What changed: the Northeast native plant site is linked on /method. The neighbor-state check is not in the app yet, and
   /method says so.
+
+## A weed scientist at a university (role only)
+- Date: tried the live app Mon Dec 28 2026.
+- Quote permission: NOT ASKED. Never named or quoted; paraphrase by role only.
+- What they did: tried three species, and all three worked.
+- What they caught (my summary): ch. NR 40 is Wisconsin's invasive species rule, not a noxious weed list. The noxious weed law is
+  Wis. Stat. 66.0407. They also said information for one state was hard to reach, because the site reads California first.
+- What changed: every answer that comes from that list now says "Wisconsin's invasive species rule", on the site and in the
+  extension. Tests check the answers, the report note, /method and /data for it.
+- Next, not in the app yet: an easier way to pick your state, and a look at the landscape alternatives at woodyinvasives.org.
+
+## An invasive-plant scientist (role only)
+- Date: tried the live app Mon Dec 28 2026.
+- Quote permission: NOT ASKED. Never named or quoted; paraphrase by role only.
+- What they did: tried six plants (stiltgrass, Japanese barberry, oriental bittersweet, tree of heaven, Japanese knotweed and garlic
+  mustard). The app found all six. Tree of heaven and knotweed got native swaps. Garlic mustard came back on a watch list, with no
+  swap. The other three came back as not on a California list, with the nursery questions.
+- What changed: nothing in the app yet. Next: a swap for garlic mustard.

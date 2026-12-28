@@ -43,7 +43,7 @@ export default function Audit() {
       <details className={css.more}>
         <summary>Why the checker says less than this</summary>
         <p>
-          For this audit, Claude read each state’s own selling rule for these plants, one by one. The checker covers far more plants, and it says “banned from sale” only when the list row it uses has that line. So for the plants and states above, it says “on the noxious weed list”. That’s true, but it says less than the audit does.
+          For this audit, Claude read each state’s own selling rule for these plants, one by one. The checker covers far more plants, and it says “banned from sale” only when the list row it uses has that line. So for the plants and states above, it only says the plant is on that state’s law list. That’s true, but it says less than the audit does.
         </p>
       </details>
       <details className={css.more}>

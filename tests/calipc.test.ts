@@ -89,7 +89,7 @@ describe("what a plant's page says", () => {
     expect(stateNames.size).toBeGreaterThan(40);
     const saying = rows.filter((x) => calIpcFor(x) && saysNotABan(taxon(x.usda_symbol), x.listed_as!, bundle, index));
     expect(saying.filter((x) => stateNames.has(x.listed_as!) || stateNames.has(taxon(x.usda_symbol).accepted_name))).toEqual([]);
-    // FEEDBACK.md and DEVPOST.md say 139.
+    // FEEDBACK.md says 139.
     expect(saying).toHaveLength(139);
   });
   it("meadow knapweed is on the law list under the name Cal-IPC prints, so its page never says it isn't a ban", () => {

@@ -77,7 +77,7 @@ export default function Data() {
       <Tray st={mn} />
       <p className={`lead ${s.lead}`}>{ca.headline}</p>
       <Tray st={ca} />
-      <p className="note">Each seed is one plant on the state’s noxious weed list. Gold means I found it for sale. Read {formatAsOf(stats.read_date_pt)}. Further down: {stateList(stats.states.slice(2).map((x) => x.state))}.</p>
+      <p className="note">Each seed is one plant on the state’s own law list. Gold means I found it for sale. Read {formatAsOf(stats.read_date_pt)}. Further down: {stateList(stats.states.slice(2).map((x) => x.state))}.</p>
       <p className={s.get}>
         <a className="btn" href="/data/listings.csv" download>Download the listings (CSV)</a>
         <a href="/data/methods-note.pdf">Methods note (PDF, 2 pages)</a>

@@ -37,7 +37,7 @@ called `loadBundle()`, `statsFor()` and `loadStates()` (not committed).
 | cut from the write-up | 1,390 plants on the lists | `public-data/live/bundle.json` → distinct `entries[].usda_symbol` (recount: 1390) | N10 |
 | What the warning card says, the 3 pictures; tagline, second sentence | The card on the demo shop (tree of heaven, CA), butterfly bush in CA (watch list) and OR (noxious weed list), Fix my cart on 3 plants (2 swapped, poppy stays) | `docs/screenshots/writeup-3/`, taken by `shoot.mjs` there from a local build of the `confirm-first` branch, after a yes on each plant, Dec 27 2026 | — |
 | What the warning card says | "Banned from sale" for 13 states | recount: states with a sale_ban row that carries a quoted line = AR, CT, FL, ME, MN, MS, MT, NH, NY, OH, PA, TX, UT; label rule `lib/copy.ts:9` | N11 |
-| What the warning card says | Office email filled in for 3 states (CA, OR, WA) | `lib/offices.ts:8-10` | N12 |
+| cut from the write-up | Office email filled in for 3 states (CA, OR, WA) | `lib/offices.ts:8-10` | N12 |
 | cut from the write-up; "most listed plants don't have a swap yet" stays in What the warning card says | 1,928 plant-and-state swap lists | native-swap data in `public-data/live/` (probe: 49 keys, sum 1928) | N13 |
 | cut from the write-up; the paste box says it | up to 50 plants at once | `lib/check.ts:12` (`MAX_LINES = 50`) | N14 |
 | How I built it (10 shops' terms only) | Terms of 10 shops checked: 4 forbid bots, 2 wouldn't load | My Terms notes, kept private | N15 |
@@ -89,6 +89,7 @@ Every named expert has QUOTE YES in `~/Hackathons/_coord/experts/LEDGER.md` (che
 | cut from the write-up | Jo Latimore (public, named in the news) | Bridge Michigan article, line 66; `docs/story/OPENER-OPTIONS.md:23` |
 | What experts told me | Dr. Cynthia Huebner | `lib/experts.ts:30`, `docs/experts/EXPERTS.md`, the Huebner row in LEDGER |
 | What experts told me | Plant-invasion researcher (by role, no name) | `lib/experts.ts:40-44` |
-| What experts told me | Justin M. Valliere, PhD, by name and title, one exact quote; 225 rated plants show the rating, 139 pages say "not a sales ban" (139 names on 139 separate pages, counted Dec 27 2026); the not-listed note and his seven questions | `docs/experts/EXPERTS.md` (exact words, permission Dec 27 2026), `lib/nursery-questions.ts`, `tests/nursery-questions.test.ts`, `tests/calipc.test.ts`, `public-data/live/calipc.json`, `components/verdict/CalIpcNote.tsx` |
+| What experts told me | Justin M. Valliere, PhD, by name and title, two exact quotes; 225 rated plants show the rating, 139 pages say "not a sales ban" (139 names on 139 separate pages, counted Dec 27 2026); the not-listed note and his seven questions (the 139 is no longer in the write-up); he checked a few species on Dec 28 2026, with his words | `docs/experts/EXPERTS.md` (exact words, permission Dec 27 2026), `lib/nursery-questions.ts`, `tests/nursery-questions.test.ts`, `tests/calipc.test.ts`, `public-data/live/calipc.json`, `components/verdict/CalIpcNote.tsx` |
+| Testers, and What experts told me | Two scientists who tried the live app on Dec 28 2026, by role only, no name and no quote | `lib/experts.ts` (ids `wisconsin-rule`, `six-plants`), `docs/experts/EXPERTS.md` |
 | What experts told me, by name | Dr. Samuel Chan | `lib/experts.ts` (id `chan`), the Chan row in LEDGER |
 | What experts told me, "Not in the app yet", by name | Prof. Nicholas Tippery, Dr. Bethany Bradley (not in the app yet) | `lib/experts.ts` (ids `tippery`, `bradley`, `notYet: true`), the Tippery and Bradley rows in LEDGER |
