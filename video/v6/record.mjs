@@ -295,19 +295,18 @@ const SCENES = {
     const page = await ctx.newPage();
     await page.addInitScript(CURSOR_JS);
     await page.goto(BASE + "/result?state=CA&list=Scotch+broom");   // warm
-    await page.goto(BASE + "/");   // not "networkidle": the page's own warm-up call to /result can stay open
+    await page.goto(BASE + "/#my-list");   // the box is already open, below the first screen, so pressing the button makes no jump of its own. Not "networkidle": the page's own warm-up call to /result can stay open
     await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].filter((i) => i.loading !== "lazy").map((i) => i.decode().catch(() => {}))); }); await wait(2500);
+    // The page's own smooth scroll would run in real time (3x too fast in the clip), so the button's scroll is left to the recorder.
+    await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; document.getElementById("my-list").scrollIntoView = () => {}; document.activeElement?.blur(); scrollTo(0, 0); }); await wait(600);
     const r = new Recorder(page, "x-home");
     await page.mouse.move(r.pos.x, r.pos.y);
     await r.start();
-    await r.until(1.9);
-    const y = await page.evaluate(() => {
-      const l = document.getElementById("list");
-      if (!l || !l.getClientRects().length) location.hash = "my-list";   // the live home page keeps the box hidden until this
-      scrollTo(0, 0);
-      return document.getElementById("list").closest("form").getBoundingClientRect().top + scrollY - 110;
-    });
-    await r.scroll(null, y, 1300);
+    await r.until(0.9);
+    await r.click('a[href="#my-list"]', 800);
+    const y = await page.evaluate(() => document.getElementById("list").closest("form").getBoundingClientRect().top + scrollY - 110);
+    await r.until(2.1);
+    await r.scroll(null, y, 1200);
     await r.click("#list", 600);
     await page.keyboard.type("Scotch broom 1 Gal.\nCalifornia poppy", { delay: 40 * SLOW });
     await r.until(6.4);
