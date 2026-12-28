@@ -1,11 +1,11 @@
 """Bad Seed v6: clips + cards + captions + his own voice + the self-made music bed. No AI voice. At most 4 encoder threads."""
-import json, sys, subprocess, concurrent.futures as cf
+import json, os, sys, subprocess, concurrent.futures as cf
 from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import compose as C            # the repo's own music, ducking and loudness code
 import numpy as np
-D = Path.home() / "Hackathons/_data/cracklehacks/video/v6"; HERE = Path(__file__).resolve().parent; T = D / "tmp"; OUT = D.parent / "bad-seed-v6-voice.mp4"
+D = Path.home() / "Hackathons/_data/cracklehacks/video/v6"; HERE = Path(__file__).resolve().parent; T = D / "tmp"; OUT = D.parent / (os.environ.get("NAME", "bad-seed-v6-draft-voice") + ".mp4")
 P = json.loads((D / "plan.json").read_text()); FPS = 30; F = lambda t: int(round(t * FPS))
 # camera: (time, seconds to get there, zoom, across 0..1, down 0..1)
 CAM = {
@@ -15,6 +15,7 @@ CAM = {
  "e-report": [(0, 0, 1.5, 1, .2), (2.2, .9, 1.5, 1, 0)],
  "f-canttell": [(0, 0, 1, 1, 1), (.3, .8, 1.5, 1, 1), (5.9, .7, 1.5, 1, .67)],
  "h-audit": [(0, 0, 1, 0, 0)],
+ "x-home": [(0, 0, 1, 0, 0)],
  "i-lists": [(0, 0, 1, .5, 1), (3.2, .9, 1.3, .5, .6)],
 }
 def expr(k, i):

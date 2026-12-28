@@ -290,6 +290,39 @@ const SCENES = {
     await r.stop(sceneLen("h-audit"));
     await page.close();
   },
+  // The home page and its paste box. Works for any home page that keeps the paste box (#list and its form).
+  "x-home": async (ctx) => {
+    const page = await ctx.newPage();
+    await page.addInitScript(CURSOR_JS);
+    await page.goto(BASE + "/result?state=CA&list=Scotch+broom");   // warm
+    await page.goto(BASE + "/");   // not "networkidle": the page's own warm-up call to /result can stay open
+    await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].filter((i) => i.loading !== "lazy").map((i) => i.decode().catch(() => {}))); }); await wait(2500);
+    const r = new Recorder(page, "x-home");
+    await page.mouse.move(r.pos.x, r.pos.y);
+    await r.start();
+    await r.until(1.9);
+    const y = await page.evaluate(() => {
+      const l = document.getElementById("list");
+      if (!l || !l.getClientRects().length) location.hash = "my-list";   // the live home page keeps the box hidden until this
+      scrollTo(0, 0);
+      return document.getElementById("list").closest("form").getBoundingClientRect().top + scrollY - 110;
+    });
+    await r.scroll(null, y, 1300);
+    await r.click("#list", 600);
+    await page.keyboard.type("Scotch broom 1 Gal.\nCalifornia poppy", { delay: 40 * SLOW });
+    await r.until(6.4);
+    await r.click('form:has(#list) button[type="submit"]', 600);
+    await page.waitForURL("**/result?**");
+    await page.waitForSelector("text=Is this the plant?");
+    await page.mouse.move(r.pos.x, r.pos.y);
+    await r.until(8.6);
+    const q = await r.box("text=Is this the plant?");
+    await r.scroll(null, Math.max(0, q.y + (await page.evaluate(() => scrollY)) - 260), 900);
+    const n = await r.box("text=Is this the plant?");
+    await r.moveTo(n.x + 140, n.y + 24, 700);
+    await r.stop(sceneLen("x-home"));
+    await page.close();
+  },
   "i-lists": async (ctx) => {
     const page = await ctx.newPage();
     await page.addInitScript(CURSOR_JS);
