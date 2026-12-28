@@ -19,7 +19,7 @@ film() { shoot "$@" & pids+=$!; jobs_+="$*"; }
 [[ $MODE == home ]] && film clips rec-home x-home
 if [[ $RECHECK != 0 ]]; then film recheck rec1 b-shop; film recheck rec2 d-fix c-advice; film recheck rec3 h-audit f-canttell; film recheck rec4 e-report i-lists j-popup; fi
 # On a very busy Mac a recording can time out. Wait for all of them, then film each failed one again by itself, once.
-again=(); for i in {1..$#pids}; do wait $pids[$i] || again+=$jobs_[$i]; done
+again=(); for (( i = 1; i <= $#pids; i++ )); do wait $pids[$i] || again+=$jobs_[$i]; done
 for j in $again; do echo "filming again, alone: $j"; shoot ${=j} || { echo "still fails:"; tail -8 $T/${${=j}[2]}.log; exit 1; }; done
 if [[ $RECHECK != 0 ]]; then
   ALL=(b-shop c-advice d-fix e-report f-canttell h-audit i-lists j-popup); pids=(); for s in $ALL; do python3 $H/compare.py $s > $T/cmp-$s.txt & pids+=$!; done
