@@ -7,12 +7,13 @@ Bad Seed is a Chrome extension and web app that tells you, right on the shop pag
 Made by Vedhanth Mellamputi for CrackleHacks 2026.
 
 ## Try it
-- **No install:** open the [made-up demo shop](https://bad-seed.vercel.app/demo-shop) and click a plant. Change the state in the card.
-- **Paste a list:** press "Check my own list" on the [home page](https://bad-seed.vercel.app), put in up to 50 plant names and pick your state.
+- **No install:** open the [made-up demo shop](https://bad-seed.vercel.app/demo-shop) and click a plant. Say yes when the card asks if it named the right plant, then change the state.
+- **Paste a list:** press "Check my own list" on the [home page](https://bad-seed.vercel.app), put in up to 50 plant names and pick your state. It asks about each plant before it answers.
 - **Get the extension:** [download and install steps](https://bad-seed.vercel.app/extension).
 - **See how it decides:** [/method](https://bad-seed.vercel.app/method).
 
 ## What it does
+- Asks "Is this the plant?" before it answers, because the name reader guessed wrong too often. It asks even when the title prints a scientific name. Only a plant you pick, or a name you type in the box on the card, gets an answer right away. [How I tested that](https://bad-seed.vercel.app/method#accuracy).
 - Checks a plant name against 85 state and federal lists (48 states, Washington, D.C. and the federal noxious weed list).
 - Says what kind of list it is. "Banned from sale" appears only when I can quote the state's rule or its official page about it. A council list is called advice, not a law, and a plant that is only on California's watch list is called that, not invasive. For 77 plants on Indiana's list, the page also cites a state rule, so that list's line says "a state rule may apply".
 - Shows the list, its link, the date it prints (or “no date printed”) and the day I read it on every flagged answer.
@@ -48,6 +49,7 @@ To load the extension from source, run `npm run ext:build`, open `chrome://exten
 
 ## Sources
 - Plant names, synonyms and native ranges: [USDA PLANTS Database](https://plants.usda.gov)
+- Which common names more than one plant has: [GRIN Taxonomy](https://npgsweb.ars-grin.gov/gringlobal/taxon/abouttaxonomy), USDA Agricultural Research Service (public domain, downloaded Nov 23, 2026)
 - Advice from experts, and what I did with it: [docs/FEEDBACK.md](docs/FEEDBACK.md)
 - The 85 lists, one line each. The date I use for each list is in `public-data/live/bundle.json`.
 
@@ -151,4 +153,4 @@ OpenAI Codex wrote some of the data scripts and tests and reviewed changes. No A
 ## License
 The code is under the [MIT License](LICENSE). The listing data in `data/research/` is under [CC BY 4.0](data/research/LICENSE-DATA.md).
 Not mine: the fonts Anton, Bricolage Grotesque and Hanken Grotesk (SIL Open Font License, texts in `public/design/fonts/`), the old plant pictures (public
-domain, sources in `docs/DESIGN.md`), plant names from the USDA PLANTS database, and the words of the official lists.
+domain, sources in `docs/DESIGN.md`), plant names from the USDA PLANTS database and GRIN Taxonomy, and the words of the official lists.

@@ -35,9 +35,9 @@ export type PickReply =
 
 const clip = (typed: string): string => typed.slice(0, MAX_NAME);
 
-type Named = { key: string; shown: string; kind: "common" | "accepted" | "synonym" };
+export type Named = { key: string; shown: string; kind: "common" | "accepted" | "synonym" };
 const nameCache = new WeakMap<NameIndex, [Taxon, Named[]][]>();
-function namesOf(index: NameIndex): [Taxon, Named[]][] {
+export function namesOf(index: NameIndex): [Taxon, Named[]][] {
   const hit = nameCache.get(index);
   if (hit) return hit;
   const named = (kind: Named["kind"]) => (shown: string): Named => ({ key: normalizeKey(shown), shown, kind });
@@ -56,10 +56,14 @@ function rankOf(key: string, words: string[], name: string): number | null {
   return words.length > 1 && words.every((w) => padded.includes(` ${w}`)) ? 4 : null;
 }
 
-function optionFor(t: Taxon, fits?: Named): PickOption {
+/** Some lists print their own note inside a name: "Houndstongue (County Noxious Weed)". That is an answer, so it never shows as part of a name. */
+const LIST_NOTE = /\s*\([^()]*\b(?:noxious|invasive|prohibited|banned|quarantined?|exotics?|except)\b[^()]*\)/gi;
+export const nameOnly = (common: string): string => common.replace(LIST_NOTE, "").trim();
+
+export function optionFor(t: Taxon, fits?: Named): PickOption {
   return {
     symbol: t.usda_symbol,
-    common: fits?.kind === "common" ? fits.shown : t.common_names[0] ?? "",
+    common: nameOnly(fits?.kind === "common" ? fits.shown : t.common_names[0] ?? ""),
     name: t.accepted_name,
     ...(fits?.kind === "synonym" ? { other: fits.shown } : {}),
   };

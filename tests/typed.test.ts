@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { checkList, MAX_LINES } from "../lib/check";
+import { checkList } from "./matcher-list";
+import { MAX_LINES } from "../lib/check";
 import { replaceItem } from "../lib/clean";
 import { loadBundle, loadIndex } from "../lib/data";
 import { matchName, nameCheckFor } from "../lib/match";

@@ -1,0 +1,42 @@
+{
+ "scored_at_commit": "251daf80b0d7a3d5fc7601f495775521b40d4cd4",
+ "reader_commit": "23ad3e4",
+ "paste": {
+  "titles": 200,
+  "answered_at_once": {
+   "in_the_score": 64,
+   "now": 0
+  },
+  "asked": {
+   "in_the_score": 47,
+   "now": 109
+  },
+  "cant_tell": {
+   "in_the_score": 89,
+   "now": 91
+  },
+  "answers_that_are_new": 0,
+  "first_plant_changed": 1,
+  "first_plant_changed_where_it_asks": 0,
+  "questions_changed": 0
+ },
+ "extension": {
+  "titles": 200,
+  "answered_at_once": {
+   "in_the_score": 44,
+   "now": 0
+  },
+  "asked": {
+   "in_the_score": 30,
+   "now": 74
+  },
+  "cant_tell": {
+   "in_the_score": 126,
+   "now": 126
+  },
+  "answers_that_are_new": 0,
+  "first_plant_changed": 0,
+  "first_plant_changed_where_it_asks": 0,
+  "questions_changed": 0
+ }
+}

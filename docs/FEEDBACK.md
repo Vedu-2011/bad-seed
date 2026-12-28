@@ -26,11 +26,14 @@ Nobody here endorses Bad Seed.
   sterile AND easy to tell apart, and that exception only counts in the assessing state and never against a law list.
   The nandina cultivars I checked (Dec 22 2026) don't pass, so they get their plant's answer.
 
-## A university invasive plant scientist (role only)
-- Date: December 2026.
-- Quote permission: NOT GIVEN. Never named or quoted; paraphrase by role only.
-- What they said (my summary): state noxious weed lists are made for regulation, so they miss many plants that are invasive
-  in wild areas. For California, the Cal-IPC Inventory is the better source. They also listed traits that make a plant risky
+## Justin M. Valliere, PhD, Assistant Professor of Cooperative Extension, Invasive Weed & Restoration Ecology, University of California, Davis
+- Date: email Sat Dec 26 2026.
+- Quote permission: YES (Sun Dec 27 2026): "Of course, please feel free to use whatever quotes you like."
+- He hasn't seen or tested Bad Seed.
+- What he said about California's noxious weed lists: "these lists are primarily intended for regulatory purposes and do not
+  include many of the species that are invasive in natural areas."
+- On garden plants: "A species that is planted in thousands of gardens has many more opportunities to escape and become invasive."
+- My summary of the rest: for California, the Cal-IPC Inventory is the better source (he is on Cal-IPC's board). He also listed traits that make a plant risky
   (such as lots of seed, or broken pieces that grow) and questions to ask about plants that nurseries sell.
 - What I checked: Bad Seed already read the Cal-IPC Inventory. All 225 plants it rates High, Moderate or Limited are in the
   California answer, and a test now fails if one goes missing (`tests/calipc.test.ts`). Typing five of the names the way
@@ -38,8 +41,10 @@ Nobody here endorses Bad Seed.
 - What changed: the plant page of each of the 225 now shows Cal-IPC's rating, what its assessment found about those traits,
   and what it marked unknown. 150 of them are on no California or federal law list. 139 of those say "Invasive in wild areas, not
   a sales ban in California." The other 11 don't, because the state agriculture department rates them itself.
-- Not built: most of the nursery questions, such as how widely a plant is sold or whether it survives without watering. I
-  don't have that data.
+- What changed on Dec 27: a not-listed answer now says that not listed doesn't mean safe, and shows his seven questions about
+  plants sold in nurseries, on the site and in the extension.
+- Not built: the app doesn't answer those questions, such as how widely a plant is sold or whether it survives without
+  watering. I don't have that data, so the shopper asks.
 
 ## Dr. Samuel Chan, invasive species specialist, Oregon State University Sea Grant
 - Date: email Sun Dec 20 2026.

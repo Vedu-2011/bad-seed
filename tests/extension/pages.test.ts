@@ -211,9 +211,9 @@ class CardNode {
 describe("the content script on the fixtures", () => {
   afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
   it.each([
-    ["shop-a-3", "NY", "I read this as: Berberis thunbergii f. atropurpurea 'Rose Glow' (from the botanical name on this page)", "6 NYCRR"],
+    ["shop-a-3", "NY", "I read this as: Berberis thunbergii f. atropurpurea 'Rose Glow' (from the botanical name on this page)", "Is this the plant?"], // a named form of the plant, so it asks
     ["shop-b-1", "OR", "I read this as: Black Knight Butterfly Bush", "Buddleja davidii"],
-    ["shop-a-5", "OR", "I read this as: Lobelia cardinalis 'Red' (from the title and the botanical name on this page)", "is not on any list I have for Oregon"],
+    ["shop-a-5", "OR", "I read this as: Lobelia cardinalis 'Red' (from the title and the botanical name on this page)", "Is this the plant?"], // a named variety is a word I can't explain, so it asks
   ])("%s in %s", async (file, state, line, also) => {
     const doc = page(fs.readFileSync(path.join(DIR, `${file}.html`), "utf8"));
     const cards: CardNode[] = [];
@@ -230,5 +230,6 @@ describe("the content script on the fixtures", () => {
     await vi.waitFor(() => expect(cards).toHaveLength(1));
     expect(cards[0].all().split("\n")).toContain(line);
     expect(cards[0].all()).toContain(also);
+    if (cards[0].all().includes("Is this the plant?")) expect(cards[0].all()).not.toMatch(/6 NYCRR|noxious|invasive|Source:|not on any list/);
   });
 });

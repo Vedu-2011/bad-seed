@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkList } from "../lib/check";
+import { checkList } from "./matcher-list";
 import { listItems, replaceItem } from "../lib/clean";
 import { nameCheckFor } from "../lib/match";
 import { loadIndex } from "../lib/data";

@@ -13,7 +13,7 @@ const measure = () => {
   const W = document.documentElement.clientWidth /* not innerWidth: a phone browser widens that to fit content that is too wide */, o = { sideways: document.documentElement.scrollWidth - W, off: [], cut: [], small: [], overlap: [], finger: [], invisible: [] };
   const seen = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 1 && r.height > 1 && c.visibility !== "hidden" && c.clip === "auto" && e.checkVisibility({ opacityProperty: false }) && !e.closest('[aria-hidden="true"]'); };
   const name = (e) => `${e.tagName.toLowerCase()} "${(e.textContent.trim() || e.name || e.id || "").replace(/\s+/g, " ").slice(0, 42)}"`;
-  const where = (e) => (e.closest("#bad-seed-card") ? "card" : e.closest("header.top,header.hm-top") ? "menu" : e.closest("footer") ? "footer" : "page");
+  const where = (e) => (e.matches("#bad-seed-size, #bad-seed-size + button") ? "card bar" /* stays put while the card scrolls under it, so a link passing below is not an overlap; the finger check covers what a tap hits */ : e.closest("#bad-seed-card") ? "card" : e.closest("header.top,header.hm-top") ? "menu" : e.closest("footer") ? "footer" : "page");
   for (const e of document.querySelectorAll("body *")) {
     if (["SCRIPT", "STYLE", "OPTION"].includes(e.tagName) || !seen(e)) continue;
     if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
@@ -67,14 +67,19 @@ async function phone(b, w) {
   await tabs("home page");
   await stop("sample-garden", () => tap(p.getByRole("link", { name: "Try a sample garden" })), () => see(p.locator("#sample .hm-rows li").last()));
   await stop("own-list", () => tap(p.getByRole("link", { name: "Check my own list" })), () => see(btn("Check my plants")));
-  await stop("answer", async () => { const f = p.locator("#my-list textarea[name=list]"); await f.tap(); await f.fill("Tree of heaven"); await tap(btn("Check my plants")); await p.waitForURL(/\/result/, { waitUntil: "load" }); }, () => see(p.getByText("On California's noxious weed list").first()));
+  await stop("answer", async () => { const f = p.locator("#my-list textarea[name=list]"); await f.tap(); await f.fill("Tree of heaven"); await tap(btn("Check my plants")); await p.waitForURL(/\/result/, { waitUntil: "load" }); }, () => see(p.getByText("Is this the plant?").first()));
+  await tabs("the question");
+  await stop("pick-another", () => tap(p.locator("summary", { hasText: "No, pick another" })), () => see(p.getByLabel("Type the plant's name")));
+  await stop("say-yes", () => tap(btn("Yes, check it")), () => see(p.getByText("On California's noxious weed list").first()));
   await stop("fix-my-cart", () => tap(btn("Fix my cart")), () => see(p.getByRole("region", { name: "Your new list" })));
   await stop("report-draft", () => tap(p.locator("summary", { hasText: "Report this listing" }).first()), () => see(btn("Copy draft")));
   await tabs("answer with the report open");
   await stop("cant-tell", open("/result?state=PA&list=" + encodeURIComponent("Oriental bittersweet\nCalifornia poppy\nBarberry, Japanese")), () => see(p.getByText("You typed: California poppy")));
   await stop("plant-page", open("/plant/CYSC4"), () => see(p.getByText("USDA symbol").first()));
   await stop("demo-shop", open("/demo-shop"), () => see(p.getByRole("link", { name: /Tree of Heaven/ }).first()));
-  await stop("card", async () => { await tap(p.getByRole("link", { name: /Tree of Heaven/ }).first()); await p.waitForURL(/tree-of-heaven/, { waitUntil: "load" }); }, () => see(card));
+  await stop("card", async () => { await tap(p.getByRole("link", { name: /Tree of Heaven/ }).first()); await p.waitForURL(/tree-of-heaven/, { waitUntil: "load" }); }, () => see(card.getByText("Is this the plant?")));
+  await stop("card-pick-another", () => tap(btn("No, pick another", card)), () => see(card.getByLabel("Type the plant's name")));
+  await stop("card-yes", () => tap(btn("Yes, check it", card)), () => see(card.getByText("On California's noxious weed list").first()));
   if (w <= 600) await stop("card-open", () => tap(btn("Show more", card)), () => see(btn("Show less", card)));
   await stop("card-other-state", () => card.locator("#bad-seed-state").selectOption("PA"), () => see(card.getByText(/Banned from sale in Pennsylvania/).first()));
   await stop("card-fix", async () => { await card.locator("#bad-seed-state").selectOption("CA"); await tap(btn("Fix my cart", card)); }, () => see(btn("Copy swap", card)));

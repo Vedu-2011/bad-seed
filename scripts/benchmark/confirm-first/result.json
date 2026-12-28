@@ -1,0 +1,145 @@
+{
+ "scored_at": "2026-12-27T20:09:04.994Z",
+ "commit": "251daf80b0d7a3d5fc7601f495775521b40d4cd4",
+ "plants": 200,
+ "bar": {
+  "question_path_unconfirmed_verdicts": 0,
+  "scientific_name_path_wrong_at_most": 1
+ },
+ "passes": {
+  "paste": {
+   "question_path": true,
+   "scientific_name_path": true
+  },
+  "extension": {
+   "question_path": true,
+   "scientific_name_path": true
+  }
+ },
+ "scores": {
+  "paste": {
+   "total": 200,
+   "verdicts_before_a_yes": {
+    "question_path": 0,
+    "scientific_name_path": 64
+   },
+   "on_the_screen": {
+    "titles": 200,
+    "with_an_answer": 64,
+    "answer_says_scientific_name": 64,
+    "answer_without_a_yes_or_scientific_name": 0,
+    "questions": 50,
+    "answered_after_a_yes": 50,
+    "agrees_with_the_code": true
+   },
+   "scientific_name_path": {
+    "titles": 64,
+    "right": 64,
+    "other_variety": 0,
+    "wrong": 0,
+    "wrong_plant_warnings": 0
+   },
+   "asked": {
+    "titles": 47,
+    "first_right": 47,
+    "first_other_variety": 0,
+    "first_wrong": 0,
+    "nothing_offered": 0,
+    "top3_right": 47
+   },
+   "cant_tell": {
+    "titles": 89,
+    "first_right": 25,
+    "first_other_variety": 1,
+    "first_wrong": 61,
+    "nothing_offered": 2,
+    "top3_right": 41
+   },
+   "suggestions": {
+    "first_right": 136,
+    "top3_right": 152,
+    "none": 2
+   },
+   "range_95": {
+    "first_right": [
+     0.6125,
+     0.7407
+    ],
+    "top3_right": [
+     0.6963,
+     0.8139
+    ],
+    "none": [
+     0.0027,
+     0.0357
+    ],
+    "scientific_name_path_wrong": [
+     0,
+     0.0566
+    ]
+   }
+  },
+  "extension": {
+   "total": 200,
+   "verdicts_before_a_yes": {
+    "question_path": 0,
+    "scientific_name_path": 44
+   },
+   "on_the_screen": {
+    "titles": 200,
+    "with_an_answer": 44,
+    "answer_says_scientific_name": 44,
+    "answer_without_a_yes_or_scientific_name": 0,
+    "questions": 30,
+    "answered_after_a_yes": 30,
+    "agrees_with_the_code": true
+   },
+   "scientific_name_path": {
+    "titles": 44,
+    "right": 44,
+    "other_variety": 0,
+    "wrong": 0,
+    "wrong_plant_warnings": 0
+   },
+   "asked": {
+    "titles": 30,
+    "first_right": 30,
+    "first_other_variety": 0,
+    "first_wrong": 0,
+    "nothing_offered": 0,
+    "top3_right": 30
+   },
+   "cant_tell": {
+    "titles": 126,
+    "first_right": 26,
+    "first_other_variety": 1,
+    "first_wrong": 91,
+    "nothing_offered": 8,
+    "top3_right": 34
+   },
+   "suggestions": {
+    "first_right": 100,
+    "top3_right": 108,
+    "none": 8
+   },
+   "range_95": {
+    "first_right": [
+     0.4314,
+     0.5686
+    ],
+    "top3_right": [
+     0.4708,
+     0.6077
+    ],
+    "none": [
+     0.0204,
+     0.0769
+    ],
+    "scientific_name_path_wrong": [
+     0,
+     0.0803
+    ]
+   }
+  }
+ }
+}

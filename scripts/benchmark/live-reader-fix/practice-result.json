@@ -1,0 +1,115 @@
+{
+ "commit": "e0bd7eb954e11b7e7933a0906d42771ca3bd052c",
+ "titles": 1329,
+ "plants": 514,
+ "scores": {
+  "fixed_paste": {
+   "right": 241,
+   "variety": 0,
+   "wrong": 10,
+   "cant_tell": 1078,
+   "total": 1329,
+   "wrong_plant_warnings": 1,
+   "other_variety_warnings": 0,
+   "range_95": {
+    "right": [
+     0.1616,
+     0.203
+    ],
+    "variety": [
+     0,
+     0.0029
+    ],
+    "wrong": [
+     0.0041,
+     0.0138
+    ],
+    "cant_tell": [
+     0.7892,
+     0.8313
+    ]
+   }
+  },
+  "fixed_extension": {
+   "right": 127,
+   "variety": 0,
+   "wrong": 1,
+   "cant_tell": 1201,
+   "total": 1329,
+   "wrong_plant_warnings": 1,
+   "other_variety_warnings": 0,
+   "range_95": {
+    "right": [
+     0.0809,
+     0.1126
+    ],
+    "variety": [
+     0,
+     0.0029
+    ],
+    "wrong": [
+     0.0001,
+     0.0042
+    ],
+    "cant_tell": [
+     0.8866,
+     0.9184
+    ]
+   }
+  },
+  "live_paste": {
+   "right": 255,
+   "variety": 0,
+   "wrong": 33,
+   "cant_tell": 1041,
+   "total": 1329,
+   "wrong_plant_warnings": 6,
+   "other_variety_warnings": 0,
+   "range_95": {
+    "right": [
+     0.1716,
+     0.2139
+    ],
+    "variety": [
+     0,
+     0.0029
+    ],
+    "wrong": [
+     0.0177,
+     0.0347
+    ],
+    "cant_tell": [
+     0.7603,
+     0.8046
+    ]
+   }
+  },
+  "live_extension": {
+   "right": 128,
+   "variety": 0,
+   "wrong": 13,
+   "cant_tell": 1188,
+   "total": 1329,
+   "wrong_plant_warnings": 6,
+   "other_variety_warnings": 0,
+   "range_95": {
+    "right": [
+     0.0816,
+     0.1134
+    ],
+    "variety": [
+     0,
+     0.0029
+    ],
+    "wrong": [
+     0.0057,
+     0.0167
+    ],
+    "cant_tell": [
+     0.8762,
+     0.9093
+    ]
+   }
+  }
+ }
+}

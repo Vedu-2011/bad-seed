@@ -13,6 +13,7 @@ import { EVIDENCE, EVIDENCE_OPENED } from "@/lib/evidence";
 import { AUDIT } from "@/lib/audit";
 import { countRow, SCORES } from "@/lib/scores";
 import { CantTellYou } from "@/components/method/CantTellYou";
+import { RealTitleTests } from "@/components/method/RealTitleTests";
 import { ScoreRanges } from "@/components/method/ScoreRanges";
 import { PreloadFonts } from "@/components/design/PreloadFonts";
 import s from "./method.module.css";
@@ -83,7 +84,7 @@ export default function Method() {
     <>
       <PreloadFonts />
       <h1>How I decide</h1>
-      <p>I match each plant name to one plant, using the USDA PLANTS name list. A few plants on the lists have no USDA page, so I use the list's own name for those. My code makes the match and picks the words. AI never decides a verdict. If I see that a name fits more than one plant, or I can't find it, I say “Can't tell” instead of guessing.</p>
+      <p>I match each plant name to one plant, using the USDA PLANTS name list. A few plants on the lists have no USDA page, so I use the list's own name for those. My code makes the match and picks the words. AI never decides a verdict. A shop title or a line you paste gets a question first, “Is this the plant?”, and I check the lists after you say yes. If I see that a name fits more than one plant, or I can't find it, I say “Can't tell” instead of guessing.</p>
 
       <h2>The words I use</h2>
       <ul>
@@ -93,9 +94,9 @@ export default function Method() {
         <li><strong>On the invasive list (advice, not a law)</strong>: a council or advisory list. It's good advice, but it is not a law. Indiana's page also says when a state rule covers a plant. I haven't read those rules myself, so the card tells you to check.</li>
         <li><strong>California's number</strong>: of the {caSplit.law + caSplit.noLine} plants I count there, {caSplit.law} are on a law list, the state's own or the federal one. The other {caSplit.noLine} have no line of their own on a law list. Sometimes a law list has a line for a plant's species or whole genus instead, and then I show that law list. {caSplit.ratingsOnly} of the {caSplit.noLine} are there only because of the state agriculture department's own weed ratings. “Advice” is a soft word for a state agency's rating, but the department says its ratings “<a href="https://www.cdfa.ca.gov/plant/ipc/encycloweedia/winfo_weedratings.html" target="_blank" rel="noreferrer">are not laws, but are policy guidelines</a>.” It also says A-rated pests “are prohibited from entering the state.”</li>
         <li><strong>On California's invasive plant watch list (advice, not a law)</strong>: Cal-IPC keeps California's invasive plant list and a watch list with it. It says watch plants “are not currently invasive in California” but are at high risk of becoming invasive. I still show them, but I don't count the {split.watchOnly} plants that are only named there in the number on my home page. Some other states' lists have watch plants too. I haven't split those out yet, so they still say “invasive list”.</li>
-        <li><strong>Not on any list I check</strong>: none of the list rows I loaded name it. My lists aren't complete (see <a href="#sources">Sources</a>), and it doesn't mean the plant is native or harmless.</li>
+        <li><strong>Not on any list I check</strong>: none of the list rows I loaded name it. My lists aren't complete (see <a href="#sources">Sources</a>), and it doesn't mean the plant is native or harmless. So this answer, once you've said which plant it is, comes with <a href="#expert-valliere">seven questions</a> to ask before you buy.</li>
         <li><strong>I only have the federal list</strong>: the federal list doesn't name it, and I don't have your state's own lists yet. So I can't say more than that.</li>
-        <li><strong>Can't tell</strong>: I couldn't match the name to exactly one plant. If the name fits a few plants, I say what each one is in your state and let you pick.</li>
+        <li><strong>Can't tell</strong>: I couldn't match the name to exactly one plant. I show up to three plants it could be, or a box to type the name in, and I check the one you pick.</li>
         <li><strong>Dates</strong>: when a list says a plant comes off it on a date, like Wisconsin's updated list, I show the date next to the answer.</li>
         <li><strong>New Jersey</strong>: its new law (P.L. 2025, c.290) phases in sale and growing limits, with exceptions. I haven't matched the start dates to the law yet, so I only say a plant is on New Jersey's invasive plant list and link the <a href="https://www.nj.gov/agriculture/divisions/pi/prog/InvasivePlants.shtml" target="_blank" rel="noreferrer">state's page</a>. I don't offer a report for these.</li>
         <li><strong>Seed laws</strong>: some states list a plant only as a weed seed in seed sold for planting. That's about seed purity, so it never flags a live plant. I mention it in the answer.</li>
@@ -115,10 +116,11 @@ export default function Method() {
       <h2 id="accuracy">How often I read the name right</h2>
       <p>Every score here is also in <a href="#ranges">one table</a>, with how many titles it used, its range and how often the reader gave an answer.</p>
       <p>Under it is <a href="#cant-tell-you">what this can't tell you</a>.</p>
-      <p>Two programs read plant names here. One is in the paste box and the extension, the parts you use. The other did my shop audit. I tested both on made-up shop titles, {appSet1.paste_box.total} in each set. I also tested the paste box and the extension on {real.app_reader.total} real ones.</p>
+      <p>Two programs read plant names here. One is in the paste box and the extension, the parts you use. The other did my shop audit. I tested both on made-up shop titles, {appSet1.paste_box.total} in each set. I also tested the paste box and the extension on real ones.</p>
 
       <h3>The paste box and the extension</h3>
-      <p><strong>Real titles:</strong> I ran both once on {real.app_reader.total} titles from real plant and seed shops, after I stopped changing the reader. The paste box got <strong>{real.app_reader.right} right, {real.app_reader.wrong} wrong</strong>, and said “Can't tell” on {real.app_reader.cant_tell}. The extension got {real.extension_reader.right} right, {real.extension_reader.wrong} wrong and {real.extension_reader.cant_tell} “Can't tell” from the title alone. “Can't tell” was the right answer for {real.titles_that_name_no_single_plant} of them. On {real.app_reader.missed_resolvable} the paste box missed the plant, so real titles are much harder for it than my made-up ones. AI wrote the answers, and no botanist checked them. Half the titles were picked because the shop's text names a listed plant. Since then I have added missing plants and names to the app and made small fixes to the reader, and I haven't run this test again.</p>
+      <RealTitleTests />
+      <p><strong>The oldest real titles:</strong> On Dec 23, 2026 I ran both once on {real.app_reader.total} titles from real plant and seed shops. The paste box got <strong>{real.app_reader.right} right, {real.app_reader.wrong} wrong</strong>, and said “Can't tell” on {real.app_reader.cant_tell}. The extension got {real.extension_reader.right} right, {real.extension_reader.wrong} wrong and {real.extension_reader.cant_tell} “Can't tell” from the title alone. “Can't tell” was the right answer for {real.titles_that_name_no_single_plant} of them. On {real.app_reader.missed_resolvable} the paste box missed the plant, so real titles are much harder for it than my made-up ones. AI wrote the answers, and no botanist checked them. Half the titles were picked because the shop's text names a listed plant. I haven't run this test again since then, and I used some of its titles while I built the newest fix.</p>
       <p><strong>Made-up titles:</strong></p>
       <table className={s.scores}>
         <thead><tr><th scope="col">Titles</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">Can't tell</th></tr></thead>
@@ -131,12 +133,12 @@ export default function Method() {
           </tbody>
         ))}
       </table>
-      <p>In each set, {appSet1.paste_box.total - appSet1.paste_box.expected_resolvable} titles don't name one plant, so “Can't tell” is the right answer for those. On the rest it means I missed the plant. All {appSet1.paste_box.wrong} wrong answers on set 1 are the right plant under an older Latin name, like Japanese knotweed. My answer key uses the newer name, so I count them as wrong. I would rather say “Can't tell” than give you the wrong plant. I ran this on {formatAsOf(todayISO(new Date(appSet1.completed_at_utc)))} (commit {appSet1.reader_commit.slice(0, 7)}). I have not run the paste box or the extension on set 2, the sealed set below, so they have no clean score on made-up titles. The scores as JSON:</p>
+      <p>In each set, {appSet1.paste_box.total - appSet1.paste_box.expected_resolvable} titles don't name one plant, so “Can't tell” is the right answer for those. On the rest it means I missed the plant. All {appSet1.paste_box.wrong} wrong answers on set 1 are the right plant under an older Latin name, like Japanese knotweed. My answer key uses the newer name, so I count them as wrong. I ran this on {formatAsOf(todayISO(new Date(appSet1.completed_at_utc)))} (commit {appSet1.reader_commit.slice(0, 7)}). I have not run the paste box or the extension on set 2, the sealed set below, so they have no clean score on made-up titles. The scores as JSON:</p>
       <ul className={s.links}>
         <li><a href={APP_FILES.dev}>practice titles</a></li>
         <li><a href={APP_FILES.set1}>set 1, paste box and extension</a></li>
-        <li><a href={REAL_FILE}>real titles, paste box and extension</a></li>
-        <li><a href={REAL_PLAN_URL} target="_blank" rel="noreferrer">how I ran the real titles, with the limits</a></li>
+        <li><a href={REAL_FILE}>the oldest real titles, paste box and extension</a></li>
+        <li><a href={REAL_PLAN_URL} target="_blank" rel="noreferrer">how I ran the oldest real titles, with the limits</a></li>
       </ul>
 
       <h3>The shop audit's reader</h3>

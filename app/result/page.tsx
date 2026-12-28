@@ -7,7 +7,9 @@ import { loadIndex } from "@/lib/data";
 import { nameCheckFor } from "@/lib/match";
 import { pastedLines, readableList } from "@/lib/typed";
 import { pickerStates, stateName } from "@/lib/states";
+import { yesFor } from "@/lib/confirm";
 import { VerdictCard } from "@/components/verdict/VerdictCard";
+import { QuestionCard, YES_FORM } from "@/components/verdict/QuestionCard";
 import { FixMyCart } from "@/components/actions/FixMyCart";
 import { StatePicker } from "@/components/verdict/StatePicker";
 import { PreloadFonts } from "@/components/design/PreloadFonts";
@@ -19,13 +21,17 @@ export const metadata = {
   robots: { index: false },
 };
 
-export default async function Result({ searchParams }: { searchParams: Promise<{ state?: string; list?: string; pasted?: string }> }) {
+export default async function Result({ searchParams }: { searchParams: Promise<{ state?: string; list?: string; pasted?: string; ok?: string | string[] }> }) {
   const sp = await searchParams;
   const sent = typeof sp.list === "string" ? sp.list : "";
   const { list, pasted: cut } = readableList(sent);
   // One name check for the whole request: the retry links below reuse the answers the list check already found.
   const nameCheck = nameCheckFor(loadIndex());
-  const r = checkList(list, typeof sp.state === "string" ? sp.state : undefined, nameCheck);
+  const said = [sp.ok ?? []].flat();
+  const r = checkList(list, typeof sp.state === "string" ? sp.state : undefined, nameCheck, said);
+  // Only the yeses that counted go on to the next check.
+  const yeses = [...new Set(r.items.flatMap((it) => (it.v ? [yesFor(it.text, it.checked.symbol)] : [])))];
+  const waiting = r.items.filter((it) => !it.v).length;
   // Set when the list was too long to send whole and only its start arrived.
   const pasted = pastedLines(sp.pasted, sent.split("\n").length) ?? cut;
   const name = r.invalid ? "" : stateName(r.state);
@@ -34,14 +40,15 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
   const replace = replacerFor(list, nameCheck);
   /** The same check, with item number `at` swapped for another name. */
   const recheckFor = (at: number) => (replacement: string) => {
-    return `/result?${new URLSearchParams({ state: r.state, list: replace(at, replacement), ...(pasted ? { pasted: String(pasted) } : {}) }).toString()}`;
+    return `/result?${new URLSearchParams([["state", r.state], ["list", replace(at, replacement)], ...(pasted ? [["pasted", String(pasted)]] : []), ...yeses.map((y) => ["ok", y])]).toString()}`;
   };
+  const firstNotListed = r.items.findIndex(({ v }) => v?.rung === "NL");
   return (
     <>
       <PreloadFonts />
       <h1>{r.invalid ? "Pick your state" : `Your plants in ${name}`}</h1>
       {r.notice && <p className={s.missing} role="status">{r.notice}</p>}
-      {(r.total > 0 || r.invalid) && <StatePicker state={r.state || "CA"} list={list} states={states} pasted={pasted} />}
+      {(r.total > 0 || r.invalid) && <StatePicker id={YES_FORM} state={r.state || "CA"} list={list} states={states} pasted={pasted} yeses={yeses} />}
       {r.missing.map((m, i) => <p className={s.missing} key={i}>{m}</p>)}
       {r.total === 0 && !r.invalid && (
         <section className={s.panel}>
@@ -50,11 +57,13 @@ export default async function Result({ searchParams }: { searchParams: Promise<{
           <p><a className={s.tap} href="/#my-list">Go back and paste a list</a></p>
         </section>
       )}
-      {pasted === "more" && !r.invalid && <p className={s.missing}>Your list was too long to read in one go, so I only checked the start of it. Check the rest in a second batch.</p>}
-      {(r.capped || pasted) && pasted !== "more" && !r.invalid && <p className={s.missing}>You pasted {(pasted ?? r.total).toLocaleString("en-US")} {pasted ? "lines" : "plants"}. I checked the first {r.items.length}{pasted ? " plants" : ""}. Check the rest in a second batch.</p>}
-      <FixMyCart cart={r.cart} />
-      {r.items.map(({ v, swaps, draft }, i) => (
-        <VerdictCard key={i} v={v} swaps={swaps} draft={draft} missing={r.missing} recheck={recheckFor(i)} />
+      {pasted === "more" && !r.invalid && <p className={s.missing}>Your list was too long to read in one go, so I only read the start of it. Check the rest in a second batch.</p>}
+      {(r.capped || pasted) && pasted !== "more" && !r.invalid && <p className={s.missing}>You pasted {(pasted ?? r.total).toLocaleString("en-US")} {pasted ? "lines" : "plants"}. I read the first {r.items.length}{pasted ? " plants" : ""}. Check the rest in a second batch.</p>}
+      {waiting > 0 && <p className={s.missing}>I ask before I answer. {waiting === 1 ? "1 plant needs" : `${waiting} plants need`} you to say which plant it is. Then I check it in the lists.</p>}
+      <FixMyCart cart={r.cart} waiting={waiting} />
+      {r.items.map((it, i) => (it.v
+        ? <VerdictCard key={i} id={`plant-${i + 1}`} v={it.v} swaps={it.swaps} draft={it.draft} missing={r.missing} checked={it.checked} form={YES_FORM} openQuestions={i === firstNotListed} />
+        : <QuestionCard key={i} id={`plant-${i + 1}`} line={it} state={r.state} recheck={recheckFor(i)} />
       ))}
       <p><a className={s.tap} href="/#my-list">Check another list</a> · <Link className={s.tap} href="/method">How I decide</Link></p>
     </>

@@ -8,6 +8,7 @@ import type { NameIndex } from "../../lib/match";
 import { answerPick, answerTyped, countWords, suggestPlants, type PickAnswer, type PickOption } from "../../lib/pick";
 import { MAX_NAME, NOT_IN_DATA, PICK_BUTTON, PICK_LABEL, PICK_NOTE } from "../../lib/pick-rule";
 import type { DataBundle } from "../../lib/schema";
+import { notListedBox } from "./not-listed";
 
 /** The card's own builders and styles, so this box looks like the rest of the card. */
 export interface Kit {
@@ -21,11 +22,13 @@ const INPUT_ID = "bad-seed-pick";
 const SAY_ID = "bad-seed-pick-say";
 /** The card carries fewer names than the site, so "I don't have it" points there. */
 const MORE_NAMES = "The Bad Seed website knows more plant names than this card.";
-const ROW = "display:block;width:100%;box-sizing:border-box;min-height:44px;margin:6px 0 0;padding:8px 10px;border:0;border-radius:8px;background:#E6DDBC;color:#14180F;font:inherit;font-size:15px;text-align:left;overflow-wrap:anywhere;cursor:pointer";
+export const ROW = "display:block;width:100%;box-sizing:border-box;min-height:44px;margin:6px 0 0;padding:8px 10px;border:0;border-radius:8px;background:#E6DDBC;color:#14180F;font:inherit;font-size:15px;text-align:left;overflow-wrap:anywhere;cursor:pointer";
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** The last pick on this page and the title it was made for: a new state answers for the same plant, a new title starts empty. */
 let last: { title: string; option: PickOption } | null = null;
+
+export const pickedFor = (title: string): boolean => last?.title === title;
 
 function answerBox({ option, v }: PickAnswer, { bundle, state }: PickFor, { el, link, SMALL, TONE }: Kit): HTMLElement {
   const box = el("div", "", "margin-top:10px;padding:10px;border-radius:8px;background:#E6DDBC");
@@ -46,6 +49,7 @@ function answerBox({ option, v }: PickAnswer, { bundle, state }: PickFor, { el, 
     row.append(src);
     box.append(row);
   }
+  if (v.rung === "NL") box.append(notListedBox(state, el, "#F1EBD2"));
   if (v.rung === "NL" || v.rung === "ADV") for (const m of missingFor(bundle, state)) box.append(el("div", missingWords(state, m), SMALL));
   return box;
 }

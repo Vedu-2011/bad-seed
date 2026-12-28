@@ -1,7 +1,7 @@
 // "Type the plant's name" under a "Can't tell" (lib/pick.ts): when it shows, what it offers, and what it answers. Real data, site and extension.
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { checkList } from "@/lib/check";
+import { checkList } from "./matcher-list";
 import { normalizeKey } from "@/lib/clean";
 import { loadBundle, loadIndex, loadOtherNames } from "@/lib/data";
 import { compactBundle, expandBundle } from "@/lib/ext-bundle";
@@ -161,7 +161,8 @@ describe("a pick stays apart from the card's own answer", () => {
   it("no score, benchmark or count reads it", () => {
     const users = ["app", "components", "lib", "scripts", "extension/src"].flatMap((d) => fs.readdirSync(d, { recursive: true, encoding: "utf8" }).map((f) => `${d}/${f}`))
       .filter((f) => /\.(tsx?|mjs)$/.test(f) && /from "[^"]*\/(?:pick|pick-rule|pick-data|NamePick)"/.test(fs.readFileSync(f, "utf8"))).sort();
-    expect(users).toEqual(["components/verdict/NamePick.tsx", "components/verdict/PickedAnswer.tsx", "components/verdict/VerdictCard.tsx", "components/verdict/pick-data.ts", "extension/src/content.ts", "extension/src/pick.ts", "lib/pick.ts"]);
+    expect(users).toEqual(["components/verdict/NamePick.tsx", "components/verdict/PickedAnswer.tsx", "components/verdict/QuestionCard.tsx", "components/verdict/VerdictCard.tsx", "components/verdict/pick-data.ts",
+      "extension/src/ask.ts", "extension/src/content.ts", "extension/src/pick.ts", "lib/check.ts", "lib/confirm.ts", "lib/pick.ts"]);
   });
 });
 

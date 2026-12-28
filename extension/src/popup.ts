@@ -27,7 +27,7 @@ document.getElementById("check")!.addEventListener("click", async () => {
     // If a card is already open, take it off so the new state shows.
     await chromeApi.scripting.executeScript({ target: { tabId: tab.id }, func: () => document.getElementById("bad-seed-card")?.remove() });
     await chromeApi.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] });
-    msg.textContent = "Checked this page. Look at the bottom right.";
+    msg.textContent = "I read this page. Look at the bottom right.";
   } catch {
     msg.textContent = "I can't read this page. Open a plant page on a shop and try again.";
   }

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import data from "../data/state-lists.json";
-import { checkList } from "../lib/check";
+import { checkList } from "./matcher-list";
 import { loadBundle, loadIndex } from "../lib/data";
 import { compactBundle, expandBundle } from "../lib/ext-bundle";
 import { indexFor, nameOnlyFor, type NameOnly } from "../lib/match";

@@ -7,11 +7,12 @@ import { stateEnd } from "@/lib/states";
 import { swapNoteFor, type SwapNote } from "@/lib/swap-notes";
 import { chipWords } from "@/lib/dates";
 import { ReportDraft } from "../actions/ReportDraft";
-import { needsName } from "@/lib/pick-rule";
-import { NamePick } from "./NamePick";
+import { PICK_AGAIN, confirmedWords, undoFor } from "@/lib/confirm";
+import type { PickOption } from "@/lib/pick";
+import { NotListedNote } from "./NotListedNote";
 import s from "./verdict.module.css";
 
-export function VerdictChip({ v }: { v: Verdict }) {
+export function VerdictChip({ v }: { v: Parameters<typeof chipWords>[0] }) {
   return (
     <span className={`${s.chip} ${s[toneOf(v)]}`}>
       <span aria-hidden="true">{RUNG_ICON[v.rung]}</span>
@@ -66,24 +67,6 @@ export function SwapList({ swaps, state, forSymbol }: { swaps: SwapPick[]; state
   );
 }
 
-/** "Can't tell" is a dead end unless it says what to try next: the plants the name could be, or the close spelling. */
-export function TryInstead({ v, recheck }: { v: Verdict; recheck?: (name: string) => string }) {
-  if (!recheck || v.rung !== "CT") return null;
-  const tries = [
-    ...(v.suggestion ? [{ key: "s", label: `Check “${v.suggestion}” instead`, name: v.suggestion }] : []),
-    ...(v.candidates ?? []).map((c) => ({ key: c.symbol, label: `Check ${c.query ?? c.name}`, name: c.query ?? c.name })),
-    // One line per plant, so the recheck reads each part as its own plant.
-    ...(v.split?.length ? [{ key: "split", label: `Check as ${v.split.length} plants`, name: v.split.join("\n") }] : []),
-  ];
-  if (tries.length === 0) return null;
-  return (
-    <p className={s.links}>
-      {tries.map((t) => <Link key={t.key} href={recheck(t.name)}>{t.label}</Link>)}
-    </p>
-  );
-}
-
-
 /** Sources for the notes in the reason (exempt variety, seed law, NJDA guidance): short labels, never a raw URL. */
 function NoteLinks({ v }: { v: Verdict }) {
   if (!v.links?.length) return null;
@@ -115,25 +98,28 @@ interface VerdictCardProps {
   swaps: SwapPick[];
   draft: Draft | null;
   missing: string[];
-  /** Link to the same check with this one line swapped for another name. */
-  recheck?: (name: string) => string;
+  /** The plant the shopper said yes to. */
+  checked: PickOption;
+  /** The id of this card's heading, so the page comes back to it after a yes. */
+  id?: string;
+  /** The form a "Pick another" button belongs to (QuestionCard.tsx, YES_FORM). */
+  form?: string;
+  /** Show the questions under a "not listed" answer already open. */
+  openQuestions?: boolean;
 }
 
-export function VerdictCard({ v, swaps, draft, missing, recheck }: VerdictCardProps) {
+export function VerdictCard({ v, swaps, draft, missing, checked, id, form, openQuestions }: VerdictCardProps) {
   return (
     <article className={s.card}>
-      {/* No plant name to use as the heading on a "Can't tell" card, so the typed line is the heading. Looks the same. */}
-      {v.usda_symbol ? <p className={s.input}>You typed: {v.input_text}</p> : <h2 className={s.input}>You typed: {v.input_text}</h2>}
-      {v.usda_symbol && (
-        <h2 className={s.name}>{v.common_name ? capitalize(v.common_name) : v.name}{v.common_name && <em>{v.name}</em>}</h2>
-      )}
+      <p className={s.input}>You typed: {v.input_text}</p>
+      <h2 className={s.name} id={id} tabIndex={-1}>{checked.common ? capitalize(checked.common) : checked.name}{checked.common && <em>{checked.name}</em>}</h2>
+      <p className={s.input}>{confirmedWords(checked)}</p>
       <VerdictChip v={v} />
       <p className={s.reason}>{v.reason}</p>
       {v.cultivar_note && <p className={s.small}>{v.cultivar_note}</p>}
       <NoteLinks v={v} />
-      <TryInstead v={v} recheck={recheck} />
-      {needsName(v) && <NamePick key={`${v.state} ${v.input_text}`} state={v.state} />}
       {v.entries.length > 0 && <ul className={s.rows}>{v.entries.map((e, j) => <EntryRow e={e} key={j} />)}</ul>}
+      {v.rung === "NL" && <NotListedNote state={v.state} open={openQuestions} />}
       {v.rung === "NL" && <NotAGuarantee state={v.state} />}
       {(v.rung === "NL" || v.rung === "ADV") && missing.map((m, i) => <p className={s.missing} key={i}>{m}</p>)}
       <SwapList swaps={swaps} state={v.state} forSymbol={v.usda_symbol} />
@@ -144,6 +130,7 @@ export function VerdictCard({ v, swaps, draft, missing, recheck }: VerdictCardPr
           {hasUsdaPage(v.usda_symbol) && <a href={usdaUrl(v.usda_symbol)} target="_blank" rel="noreferrer">USDA plant page</a>}
         </p>
       )}
+      {form && <div className={s.btns}><button type="submit" form={form} formAction={`/result#${id}`} name="ok" value={undoFor(v.input_text)} className={s.btnAlt}>{PICK_AGAIN}</button></div>}
     </article>
   );
 }

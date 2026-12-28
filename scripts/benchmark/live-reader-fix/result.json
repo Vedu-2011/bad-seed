@@ -1,0 +1,457 @@
+{
+ "scored_at": "2026-12-27T18:07:11.505Z",
+ "commit": "57ca9853dd1898dffb10739ebdb687789b2d45df",
+ "live_commit": "1b6f9b6",
+ "plants": 200,
+ "goods": 30,
+ "bar": {
+  "wrong_at_most": 2,
+  "wrong_plant_warnings_at_most": 0
+ },
+ "passes": {
+  "paste": false,
+  "extension": false
+ },
+ "scores": {
+  "fixed_paste": {
+   "plants": {
+    "right": 36,
+    "variety": 0,
+    "wrong": 8,
+    "cant_tell": 156,
+    "total": 200,
+    "wrong_plant_warnings": 4,
+    "other_variety_warnings": 0,
+    "range_95": {
+     "right": [
+      0.1329,
+      0.2391
+     ],
+     "variety": [
+      0,
+      0.0188
+     ],
+     "wrong": [
+      0.0204,
+      0.0769
+     ],
+     "cant_tell": [
+      0.7176,
+      0.8318
+     ]
+    }
+   },
+   "listed": {
+    "right": 18,
+    "variety": 0,
+    "wrong": 7,
+    "cant_tell": 73,
+    "total": 98,
+    "wrong_plant_warnings": 4,
+    "other_variety_warnings": 0,
+    "range_95": {
+     "right": [
+      0.1195,
+      0.2717
+     ],
+     "variety": [
+      0,
+      0.0377
+     ],
+     "wrong": [
+      0.035,
+      0.1402
+     ],
+     "cant_tell": [
+      0.6505,
+      0.8208
+     ]
+    }
+   },
+   "not_listed": {
+    "right": 18,
+    "variety": 0,
+    "wrong": 1,
+    "cant_tell": 83,
+    "total": 102,
+    "wrong_plant_warnings": 0,
+    "other_variety_warnings": 0,
+    "range_95": {
+     "right": [
+      0.1146,
+      0.2618
+     ],
+     "variety": [
+      0,
+      0.0363
+     ],
+     "wrong": [
+      0.0017,
+      0.0535
+     ],
+     "cant_tell": [
+      0.7273,
+      0.8774
+     ]
+    }
+   },
+   "goods": {
+    "right": 0,
+    "variety": 0,
+    "wrong": 0,
+    "cant_tell": 30,
+    "total": 30,
+    "wrong_plant_warnings": 0,
+    "other_variety_warnings": 0,
+    "range_95": {
+     "right": [
+      0,
+      0.1135
+     ],
+     "variety": [
+      0,
+      0.1135
+     ],
+     "wrong": [
+      0,
+      0.1135
+     ],
+     "cant_tell": [
+      0.8865,
+      1
+     ]
+    }
+   }
+  },
+  "fixed_extension": {
+   "plants": {
+    "right": 24,
+    "variety": 0,
+    "wrong": 5,
+    "cant_tell": 171,
+    "total": 200,
+    "wrong_plant_warnings": 4,
+    "other_variety_warnings": 0,
+    "range_95": {
+     "right": [
+      0.082,
+      0.1723
+     ],
+     "variety": [
+      0,
+      0.0188
+     ],
+     "wrong": [
+      0.0107,
+      0.0572
+     ],
+     "cant_tell": [
+      0.7995,
+      0.8971
+     ]
+    }
+   },
+   "listed": {
+    "right": 19,
+    "variety": 0,
+    "wrong": 5,
+    "cant_tell": 74,
+    "total": 98,
+    "wrong_plant_warnings": 4,
+    "other_variety_warnings": 0,
+    "range_95": {
+     "right": [
+      0.1278,
+      0.2831
+     ],
+     "variety": [
+      0,
+      0.0377
+     ],
+     "wrong": [
+      0.022,
+      0.1139
+     ],
+     "cant_tell": [
+      0.6614,
+      0.8296
+     ]
+    }
+   },
+   "not_listed": {
+    "right": 5,
+    "variety": 0,
+    "wrong": 0,
+    "cant_tell": 97,
+    "total": 102,
+    "wrong_plant_warnings": 0,
+    "other_variety_warnings": 0,
+    "range_95": {
+     "right": [
+      0.0211,
+      0.1097
+     ],
+     "variety": [
+      0,
+      0.0363
+     ],
+     "wrong": [
+      0,
+      0.0363
+     ],
+     "cant_tell": [
+      0.8903,
+      0.9789
+     ]
+    }
+   },
+   "goods": {
+    "right": 0,
+    "variety": 0,
+    "wrong": 0,
+    "cant_tell": 30,
+    "total": 30,
+    "wrong_plant_warnings": 0,
+    "other_variety_warnings": 0,
+    "range_95": {
+     "right": [
+      0,
+      0.1135
+     ],
+     "variety": [
+      0,
+      0.1135
+     ],
+     "wrong": [
+      0,
+      0.1135
+     ],
+     "cant_tell": [
+      0.8865,
+      1
+     ]
+    }
+   }
+  },
+  "live_paste": {
+   "plants": {
+    "right": 42,
+    "variety": 0,
+    "wrong": 13,
+    "cant_tell": 145,
+    "total": 200,
+    "wrong_plant_warnings": 7,
+    "other_variety_warnings": 0,
+    "range_95": {
+     "right": [
+      0.1593,
+      0.2716
+     ],
+     "variety": [
+      0,
+      0.0188
+     ],
+     "wrong": [
+      0.0384,
+      0.108
+     ],
+     "cant_tell": [
+      0.6593,
+      0.7822
+     ]
+    }
+   },
+   "listed": {
+    "right": 20,
+    "variety": 0,
+    "wrong": 11,
+    "cant_tell": 67,
+    "total": 98,
+    "wrong_plant_warnings": 7,
+    "other_variety_warnings": 0,
+    "range_95": {
+     "right": [
+      0.1362,
+      0.2943
+     ],
+     "variety": [
+      0,
+      0.0377
+     ],
+     "wrong": [
+      0.0638,
+      0.1899
+     ],
+     "cant_tell": [
+      0.5862,
+      0.7673
+     ]
+    }
+   },
+   "not_listed": {
+    "right": 22,
+    "variety": 0,
+    "wrong": 2,
+    "cant_tell": 78,
+    "total": 102,
+    "wrong_plant_warnings": 0,
+    "other_variety_warnings": 0,
+    "range_95": {
+     "right": [
+      0.147,
+      0.305
+     ],
+     "variety": [
+      0,
+      0.0363
+     ],
+     "wrong": [
+      0.0054,
+      0.0687
+     ],
+     "cant_tell": [
+      0.6737,
+      0.8365
+     ]
+    }
+   },
+   "goods": {
+    "right": 0,
+    "variety": 0,
+    "wrong": 0,
+    "cant_tell": 30,
+    "total": 30,
+    "wrong_plant_warnings": 0,
+    "other_variety_warnings": 0,
+    "range_95": {
+     "right": [
+      0,
+      0.1135
+     ],
+     "variety": [
+      0,
+      0.1135
+     ],
+     "wrong": [
+      0,
+      0.1135
+     ],
+     "cant_tell": [
+      0.8865,
+      1
+     ]
+    }
+   }
+  },
+  "live_extension": {
+   "plants": {
+    "right": 26,
+    "variety": 0,
+    "wrong": 9,
+    "cant_tell": 165,
+    "total": 200,
+    "wrong_plant_warnings": 8,
+    "other_variety_warnings": 0,
+    "range_95": {
+     "right": [
+      0.0903,
+      0.1837
+     ],
+     "variety": [
+      0,
+      0.0188
+     ],
+     "wrong": [
+      0.0239,
+      0.0833
+     ],
+     "cant_tell": [
+      0.7664,
+      0.8714
+     ]
+    }
+   },
+   "listed": {
+    "right": 21,
+    "variety": 0,
+    "wrong": 9,
+    "cant_tell": 68,
+    "total": 98,
+    "wrong_plant_warnings": 8,
+    "other_variety_warnings": 0,
+    "range_95": {
+     "right": [
+      0.1446,
+      0.3055
+     ],
+     "variety": [
+      0,
+      0.0377
+     ],
+     "wrong": [
+      0.0491,
+      0.1654
+     ],
+     "cant_tell": [
+      0.5968,
+      0.7764
+     ]
+    }
+   },
+   "not_listed": {
+    "right": 5,
+    "variety": 0,
+    "wrong": 0,
+    "cant_tell": 97,
+    "total": 102,
+    "wrong_plant_warnings": 0,
+    "other_variety_warnings": 0,
+    "range_95": {
+     "right": [
+      0.0211,
+      0.1097
+     ],
+     "variety": [
+      0,
+      0.0363
+     ],
+     "wrong": [
+      0,
+      0.0363
+     ],
+     "cant_tell": [
+      0.8903,
+      0.9789
+     ]
+    }
+   },
+   "goods": {
+    "right": 0,
+    "variety": 0,
+    "wrong": 0,
+    "cant_tell": 30,
+    "total": 30,
+    "wrong_plant_warnings": 0,
+    "other_variety_warnings": 0,
+    "range_95": {
+     "right": [
+      0,
+      0.1135
+     ],
+     "variety": [
+      0,
+      0.1135
+     ],
+     "wrong": [
+      0,
+      0.1135
+     ],
+     "cant_tell": [
+      0.8865,
+      1
+     ]
+    }
+   }
+  }
+ }
+}

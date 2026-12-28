@@ -2,8 +2,7 @@
 import type { DataBundle, Taxon, Verdict } from "./schema";
 import { normalizeKey, quotedOf, type NameCheck } from "./clean";
 import { rungWords } from "./copy";
-import { NOT_FOUND, type NameIndex } from "./match";
-import { stateName } from "./states";
+import { NEAR, NOT_FOUND, type NameIndex } from "./match";
 import { allPlants, asksAbout, isLink, namesInSentence, runTogether, singulars } from "./typed";
 import { verdictFor } from "./verdict";
 
@@ -39,7 +38,7 @@ function groupFor(word: string, bundle: DataBundle, index: NameIndex): Group | n
   return { count: group.all.size, genus: group.genus, listed: bundle.taxa.filter((t) => group.all.has(t.usda_symbol)) };
 }
 
-/** "Rose": which plants of that name this state lists, strongest answer first, each with its own answer to check. */
+/** "Rose": the plants of that name to offer first are the ones this state lists. The words never say so: nobody has said which rose it is. */
 function askForFullName(v: Verdict, word: string, group: Group, bundle: DataBundle, index: NameIndex): Verdict {
   const cultivar = quotedOf(v.input_text);
   const here = group.listed.flatMap((t) => {
@@ -50,12 +49,9 @@ function askForFullName(v: Verdict, word: string, group: Group, bundle: DataBund
     return [{ rank: STRENGTH.indexOf(own.rung), symbol: t.usda_symbol, name: t.accepted_name, query, words: answer.charAt(0).toLowerCase() + answer.slice(1) }];
   }).sort((a, b) => a.rank - b.rank);
   const candidates = here.slice(0, SHOWN).map(({ rank: _, ...c }) => c);
-  const more = here.length - candidates.length;
   const lead = `“${word}” ${group.genus ? "is a whole genus" : "can mean many plants"}, so I need the full name.`;
-  const names = candidates.map((c) => `${c.name}, ${c.words}`).join("; ");
-  const listed = candidates.length ? ` ${candidates.length + more === 1 ? "One of them is" : `${candidates.length + more} of them are`} on a list I check for ${stateName(v.state)}${more ? ", like" : ":"} ${names}.` : " Look for it on the plant's label.";
   const { suggestion: _, ...rest } = v;
-  return { ...rest, reason: `${lead}${listed}`, ...(candidates.length ? { candidates } : {}) };
+  return { ...rest, reason: `${lead} Look for it on the plant's label.`, ...(candidates.length ? { candidates } : {}) };
 }
 
 const listed = (names: string[]): string => { const q = names.map((n) => `“${n}”`); return q.length < 2 ? q.join("") : `${q.slice(0, -1).join(", ")} and ${q[q.length - 1]}`; };
@@ -82,6 +78,10 @@ const strength = (v: Verdict): number => { const at = STRENGTH.indexOf(v.rung); 
  * The plants on such a line, when it is sure to be a list or when one read as the variety has a stronger or an unsure answer here.
  */
 function plantsHidden(v: Verdict, bundle: DataBundle, index: NameIndex, check: NameCheck): string[] {
+  if (v.rung === "CT" && v.reason.includes(NEAR)) { // "Scotch broom 2 red maple": the words in front are a plant, not a kind of maple
+    const names = runTogether(v.input_text, check);
+    return names.length > 1 ? names : [];
+  }
   const variety = v.rung === "CT" ? null : check.part(v.input_text).variety;
   if (!variety) return [];
   const sure = runTogether(v.input_text, check);

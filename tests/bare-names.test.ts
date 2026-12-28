@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkList } from "../lib/check";
+import { checkList } from "./matcher-list";
 import bundle from "../public-data/live/bundle.json";
 import otherNames from "../public-data/live/names_other.json";
 import sharedNames from "../lib/shared-names.json";

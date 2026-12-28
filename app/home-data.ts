@@ -1,6 +1,6 @@
 import { loadBundle, loadStates } from "@/lib/data";
 import { pickerStates } from "@/lib/states";
-import { checkList } from "@/lib/check";
+import { checkMine } from "@/lib/check";
 import { RUNG_ICON, RUNG_LABEL, effectOf, formatAsOf, isSeedOnly, readWords } from "@/lib/copy";
 import { todayISO } from "@/lib/dates";
 import { statsFor } from "@/lib/stats";
@@ -51,13 +51,13 @@ export function homeData() {
   const { name: stateName, plants: total } = stats[HOME_STATE];
 
   const lines = SAMPLE_GARDEN.split("\n");
-  const sample = checkList(SAMPLE_GARDEN, HOME_STATE).items.map(({ v }, i) => {
+  const sample = checkMine(SAMPLE_GARDEN, HOME_STATE).items.map(({ v }, i) => {
     const tone = toneFor(v);
     return { name: lines[i], tone, says: tone === "other" ? RUNG_LABEL[v.rung](v.state, v.top) : SHORT[tone], why: v.entries.length ? listedOn(v) : notListed(v, b, stateName) };
   });
 
   const shop = DEMO_PLANTS.find((p) => p.slug === DEMO_SLUG)!;
-  const { v, swaps } = checkList(shop.plant, HOME_STATE).items[0];
+  const { v, swaps } = checkMine(shop.plant, HOME_STATE).items[0];
   const native = toneFor(v) === "law" ? swaps.find((s) => NATIVE_PLATES[s.symbol]) : undefined;
   return {
     stats, total, stateName, state: HOME_STATE, checkedOn: readWords(b.entries, b.as_of), isSample: b.is_sample, sample,

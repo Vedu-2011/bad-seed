@@ -5,7 +5,7 @@ import { CopyButton } from "./CopyButton";
 import s from "../verdict/verdict.module.css";
 
 /** "Fix my cart": one click shows the list with every flagged plant swapped for a native one, plus a copy button. */
-export function FixMyCart({ cart }: { cart: FixedCart }) {
+export function FixMyCart({ cart, waiting = 0 }: { cart: FixedCart; waiting?: number }) {
   const [open, setOpen] = useState(false);
   const listRef = useRef<HTMLPreElement>(null);
   // The button goes away once the list shows, so move keyboard focus to the new list instead of losing it.
@@ -14,7 +14,7 @@ export function FixMyCart({ cart }: { cart: FixedCart }) {
   return (
     <section className={s.panel} aria-labelledby="fix-cart-h">
       <h2 id="fix-cart-h">Fix my cart</h2>
-      <p className={s.small}>{cart.changed === 1 ? "1 plant is" : `${cart.changed} plants are`} on a list. I can swap each one for a plant USDA lists as native to your state.</p>
+      <p className={s.small}>{cart.changed === 1 ? "1 plant is" : `${cart.changed} plants are`} on a list. I can swap {cart.changed === 1 ? "it" : "each one"} for a plant USDA lists as native to your state.{waiting > 0 && ` I leave ${waiting === 1 ? "the 1 plant you haven't confirmed as it is" : `the ${waiting} plants you haven't confirmed as they are`}.`}</p>
       {!open && <div className={s.btns}><button type="button" className={s.btn} onClick={() => setOpen(true)}>Fix my cart</button></div>}
       {open && (
         <>
