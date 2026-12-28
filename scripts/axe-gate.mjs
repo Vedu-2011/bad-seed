@@ -28,6 +28,20 @@ const visit = async (w, h, url, reduced) => {
   await page.waitForTimeout(url === "/" ? 3200 : 400);
   if (url === "/") for (const d of DEPTHS) { await page.evaluate((y) => window.scrollTo(0, y), d * h); await page.waitForTimeout(1300); await scan(page, `${tag} at ${d}`); }
   else await scan(page, tag);
+  // The home page's own steps: the question, both answers, the name box, all four rows answered, a found seed, the swapped cart, the paste box.
+  if (url === "/") {
+    const shop = page.locator(".hm-shop"), press = (name, root = page) => root.getByRole("button", { name, exact: true }).first().click();
+    const step = async (name, act) => { await act(); await page.waitForTimeout(900); await scan(page, `${tag}, ${name}`); };
+    await step("shop card asks", () => press("Check this page", shop));
+    await step("shop card, California", () => press("Yes, check it", shop));
+    await step("shop card, Pennsylvania", () => shop.locator("select").selectOption("PA"));
+    await step("shop card, name box", async () => { await press("Start over", shop); await press("Pick another", shop); await shop.getByLabel("Type the plant's name").fill("ninebark"); await shop.locator("li button").first().waitFor(); });
+    await step("shop card, not listed", () => shop.locator("li button", { hasText: "Physocarpus capitatus" }).click());
+    await step("four rows answered", () => press("Say yes to all four"));
+    await step("a seed found", () => page.locator(".hm-find").fill("ivy"));
+    await step("cart fixed", () => press("Fix my cart"));
+    await step("paste box", () => page.getByRole("link", { name: "Check my own list" }).click());
+  }
   // Where the page asks first: the question was scanned above; now with "No, pick another" open, and the answer after a yes.
   if (/list=|demo-shop\//.test(url)) {
     await page.getByText("No, pick another").first().click();

@@ -3,18 +3,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { PickAnswer, PickOption } from "@/lib/pick";
 import { MAX_NAME, PICK_BUTTON, PICK_LABEL } from "@/lib/pick-rule";
 import type { PickTools } from "./pick-data";
+import { CHECK_FAILED, LOADING, LOAD_FAILED, loadTools } from "./pick-tools";
 import s from "./verdict.module.css";
-
-const LOADING = "Getting my plant names…";
-const CHECK_FAILED = "I couldn't check that name, so I still can't tell. Try its scientific name.";
-const LOAD_FAILED = "My plant names didn't load. Check your connection and try again.";
-
-/** One download for every box on the page. A failed one is forgotten, so the next try starts over. */
-let tools: Promise<PickTools> | null = null;
-function loadTools(): Promise<PickTools> {
-  tools ??= import("./pick-data").then((m) => m.fetchTools()).catch((e: unknown) => { tools = null; throw e; });
-  return tools;
-}
 
 /** The small box under a "Can't tell" that only needs a plant's name. Everything typed here stays in this tab. */
 export function NamePick({ state }: { state: string }) {

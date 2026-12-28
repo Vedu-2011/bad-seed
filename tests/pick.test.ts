@@ -161,7 +161,7 @@ describe("a pick stays apart from the card's own answer", () => {
   it("no score, benchmark or count reads it", () => {
     const users = ["app", "components", "lib", "scripts", "extension/src"].flatMap((d) => fs.readdirSync(d, { recursive: true, encoding: "utf8" }).map((f) => `${d}/${f}`))
       .filter((f) => /\.(tsx?|mjs)$/.test(f) && /from "[^"]*\/(?:pick|pick-rule|pick-data|NamePick)"/.test(fs.readFileSync(f, "utf8"))).sort();
-    expect(users).toEqual(["components/verdict/NamePick.tsx", "components/verdict/PickedAnswer.tsx", "components/verdict/QuestionCard.tsx", "components/verdict/VerdictCard.tsx", "components/verdict/pick-data.ts",
+    expect(users).toEqual(["components/home/ShopCheck.tsx", "components/verdict/NamePick.tsx", "components/verdict/PickedAnswer.tsx", "components/verdict/QuestionCard.tsx", "components/verdict/VerdictCard.tsx", "components/verdict/pick-data.ts", "components/verdict/pick-tools.ts",
       "extension/src/ask.ts", "extension/src/content.ts", "extension/src/pick.ts", "lib/check.ts", "lib/confirm.ts", "lib/pick.ts"]);
   });
 });

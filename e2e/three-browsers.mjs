@@ -36,11 +36,36 @@ async function run(name) {
         check(state === "OR" && shown === oregon, at, `Back ${i}: menu says ${state}, count is "${shown.slice(0, 24)}"`);
         await page.selectOption("#state", "CA");
       }
-      for (const img of await page.locator(".hm-plant img").all()) {
-        await img.scrollIntoViewIfNeeded();
-        await page.waitForTimeout(300);
-        check(await img.evaluate((el) => el.decode().then(() => el.naturalWidth > 0, () => false)), at, "picture loads on scroll");
-      }
+      // The shop page in the hero: its picture, the question, both answers, another plant. Then the four rows, the tray and the swap.
+      await page.goto(`${BASE}/`);
+      const shop = page.locator(".hm-shop"), press = (n, root = page) => root.getByRole("button", { name: n, exact: true }).first().click();
+      const VERDICT = /noxious weed list|Not on any list|Banned from sale/;
+      check(await shop.locator("img").evaluate((el) => el.decode().then(() => el.naturalWidth > 0, () => false)), at, "home: the drawing loads");
+      check(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('800 40px "Inter Tight"') && [...document.fonts].some((f) => /Inter Tight/.test(f.family) && f.status === "loaded"))), at, "home: the page's own font loads");
+      await press("Check this page", shop);
+      await shop.getByText("Is this the plant?").waitFor();
+      check(!VERDICT.test(await shop.innerText()), at, "home: asks, and shows no answer yet");
+      await shop.getByRole("button", { name: "Yes, check it" }).focus();
+      await page.keyboard.press("Enter");
+      await shop.getByText("On California's noxious weed list").waitFor();
+      await shop.locator("select").selectOption("PA");
+      await shop.getByText("Banned from sale in Pennsylvania").waitFor();
+      check(!(await shop.innerText()).includes("California's"), at, "home: a yes by keyboard answers, and the state menu changes the answer");
+      await press("Start over", shop);
+      await press("Pick another", shop);
+      await shop.getByLabel("Type the plant's name").fill("ninebark");
+      await shop.locator("li button", { hasText: "Physocarpus capitatus" }).click();
+      await shop.getByText("Not on any list I check for Pennsylvania").waitFor();
+      check(true, at, "home: another plant can be picked and gets its own answer");
+      check((await page.locator("#sample .hm-tag").count()) === 0, at, "home: no row answers before a yes");
+      await press("Say yes to all four");
+      await page.locator("#sample .hm-rows li").last().getByText("Not listed").waitFor();
+      check((await page.locator("#sample .hm-tag").count()) === 4, at, "home: four yeses, four answers");
+      await page.locator(".hm-find").fill("Cape-ivy");
+      await page.locator(".hm-tell", { hasText: "Delairea odorata" }).waitFor();
+      await press("Fix my cart");
+      await page.locator(".hm-swap.is-done").waitFor();
+      check((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) === 0, at, "home: the tray finds a plant, the cart swaps, nothing scrolls sideways");
       // Ask first, on the site and on the shop card: no answer until the yes, and the answer after it.
       for (const [where, url, box] of [["site", "/result?state=CA&list=Scotch+broom", "main"], ["card", "/demo-shop/scotch-broom", "#bad-seed-card"]]) {
         await page.goto(BASE + url);

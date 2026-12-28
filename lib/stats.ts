@@ -1,4 +1,4 @@
-import type { DataBundle, ListEntry } from "./schema";
+import type { DataBundle, ListEntry, Taxon } from "./schema";
 import { currentRows } from "./dates";
 import { effectOf, isSeedOnly, readWords } from "./copy";
 import { pickerStates, stateName } from "./states";
@@ -48,6 +48,50 @@ export function caLawSplit(b: DataBundle, today: string): { law: number; noLine:
   const council = symbols(rows.filter((e) => effectOf(e) === "advisory" && e.list_name !== "CDFA Weed Pest Ratings"));
   const noLine = [...symbols(rows)].filter((s) => !law.has(s));
   return { law: law.size, noLine: noLine.length, ratingsOnly: noLine.filter((s) => !council.has(s)).length };
+}
+
+/** A plant's everyday name ("" when it has none), its scientific name, and every other name the data has for it. */
+export interface NamedPlant { common: string; name: string; also: string[] }
+/** One listed plant: its names, on a law list?, the list to name for it. */
+export interface ListedPlant extends NamedPlant { law: boolean; list: string }
+
+/** Spelling twins ("butterfly bush", "butterfly-bush") are kept once. */
+const sameName = (name: string): string => name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+/** Lists print notes in brackets inside a name: "Houndstongue (County Noxious Weed)". */
+const noBrackets = (name: string): string => name.replace(/\s*\([^()]*\)/g, "").trim();
+function namesFor(t: Taxon | undefined, rows: ListEntry[]): NamedPlant {
+  const common = t?.common_names[0] ?? "", name = t?.accepted_name ?? rows[0].listed_as ?? rows[0].usda_symbol;
+  const seen = new Set([common, name].map(sameName));
+  const others = [...(t?.common_names ?? []), ...(t?.synonyms ?? []), ...rows.map((e) => e.listed_as ?? "")].map(noBrackets);
+  return { common, name, also: others.filter((n) => { const key = sameName(n); return key !== "" && !seen.has(key) && !!seen.add(key); }) };
+}
+const byName = (a: NamedPlant, z: NamedPlant): number => (a.name < z.name ? -1 : 1);
+const byPlant = (rows: ListEntry[]): Map<string, ListEntry[]> => {
+  const out = new Map<string, ListEntry[]>();
+  for (const e of rows) out.set(e.usda_symbol, [...(out.get(e.usda_symbol) ?? []), e]);
+  return out;
+};
+const caRows = (b: DataBundle, today: string) => currentRows(b.entries, today).filter((e) => !isSeedOnly(e) && (e.state === "CA" || e.state === "US"));
+
+/** The plants left out of the count because only a watch list names them (splitFor's watchOnly). */
+export function caWatched(b: DataBundle, today: string): NamedPlant[] {
+  const taxa = new Map(b.taxa.map((t) => [t.usda_symbol, t]));
+  return [...byPlant(caRows(b, today))].filter(([, mine]) => mine.every((e) => e.watch)).map(([symbol, mine]) => namesFor(taxa.get(symbol), mine)).sort(byName);
+}
+
+/** The law list named first when a plant is on two of them: the state's own, then the federal one. */
+const byState = (a: ListEntry, z: ListEntry): number => Number(a.state === "US") - Number(z.state === "US");
+/** The federal list's name in the data is its rule number and heading. Say it so a shopper knows whose list it is. */
+const listWords = (e: ListEntry): string => (e.state === "US" ? `Federal noxious weed list, ${e.list_name.split(" — ")[0].replace("§ ", "")}` : e.list_name);
+
+/** Every plant behind California's count, one each, by scientific name: the same rows statsFor and caLawSplit count. */
+export function caPlants(b: DataBundle, today: string): ListedPlant[] {
+  const rows = caRows(b, today).filter((e) => !e.watch);
+  const taxa = new Map(b.taxa.map((t) => [t.usda_symbol, t]));
+  return [...byPlant(rows)].map(([symbol, mine]) => {
+    const law = mine.filter((e) => effectOf(e) !== "advisory").sort(byState);
+    return { ...namesFor(taxa.get(symbol), mine), law: law.length > 0, list: listWords(law[0] ?? mine[0]) };
+  }).sort(byName);
 }
 
 export interface StateCoverage { code: string; name: string; law: number; advice: number; plants: number }
