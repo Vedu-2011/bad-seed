@@ -34,11 +34,14 @@ for (const [view, opt] of Object.entries(VIEWS)) { if (only && only !== view) co
   const see = (l) => l.waitFor({ state: "visible", timeout: 6000 }); const url = (r) => p.waitForURL(r, { timeout: 6000, waitUntil: "load" });
   const nav = async (path, text) => { await p.evaluate(() => scrollTo(0, 0)); await tap(p.locator(`header a[href="${path}"]`)); };
 
-  await go("home", () => p.goto(BASE + "/", { waitUntil: "load" }), () => see(p.getByRole("link", { name: "Try a sample garden" })));
+  await go("home", () => p.goto(BASE + "/", { waitUntil: "load" }), () => see(p.getByRole("link", { name: "Paste your own plants" })));
   const intro = Date.now(); await p.waitForFunction((v) => document.querySelector(".hm-fact b")?.textContent === v, n(X.ca.plants), { timeout: 8000 }).catch(() => bad.push("home: NUMBER headline never settles on " + X.ca.plants)); steps.push({ name: "headline settled", ms: Date.now() - intro, ok: true }); await p.screenshot({ path: `${out}/${view}-01-home-settled.png` });
-  await go("sample-garden", () => tap(p.getByRole("link", { name: "Try a sample garden" })), async () => { const rows = p.locator("#sample .hm-rows li"); await see(rows.last()); const said = (await rows.allInnerTexts()).join(" | "); for (const t of ["Law list", "Advice list", "Not listed"]) if (!said.includes(t)) throw new Error(`no "${t}" row in: ${said}`); });
-  await go("sample-answers", () => tap(p.getByRole("link", { name: "Check these four yourself" })), async () => { await url(/\/result\?/); await asked(p.locator("main")); });
-  await go("sample-yes", () => tap(p.getByRole("button", { name: "Yes, check it" }).first()), () => see(p.getByText("On California's noxious weed list").first()));
+  const shop = p.locator(".hm-shop"), row = p.locator("#sample .hm-rows li");
+  await go("shop-asks", () => tap(shop.getByRole("button", { name: "Check this page" })), () => asked(shop));
+  await go("shop-yes", () => tap(shop.getByRole("button", { name: "Yes, check it" })), () => see(shop.getByText("On California's noxious weed list")));
+  await go("shop-other-state", () => shop.locator("select").selectOption("PA"), () => see(shop.getByText("Banned from sale in Pennsylvania")));
+  await go("four-ask", () => row.first().scrollIntoViewIfNeeded(), async () => { if ((await row.getByText("Is this the plant?").count()) !== 4 || (await p.locator("#sample .hm-tag").count())) throw new Error("a row answered before a yes"); });
+  await go("four-yes", () => tap(p.getByRole("button", { name: "Say yes to all four" })), async () => { await see(row.last().getByText("Not listed")); const said = (await row.allInnerTexts()).join(" | "); for (const t of ["Law list", "Advice list", "Not listed"]) if (!said.includes(t)) throw new Error(`no "${t}" row in: ${said}`); });
   await go("the-sum", () => p.goto(BASE + "/method#count", { waitUntil: "load" }), () => see(p.getByRole("heading", { name: `Where the ${n(X.ca.plants)} comes from` })));
   for (const t of [`${n(X.own)} are on California's own lists`, `${n(X.federalOnly)} more count because of the federal list`]) await has("the-sum", t);
   await go("home-again", () => p.goto(BASE + "/", { waitUntil: "load" }), () => see(p.getByRole("link", { name: "Check my own list" })));

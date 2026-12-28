@@ -63,9 +63,18 @@ async function phone(b, w) {
   const tap = async (l) => { await l.scrollIntoViewIfNeeded(); await l.tap(); }; const see = (l) => l.waitFor({ state: "visible" }); const open = (u) => () => p.goto(BASE + u, { waitUntil: "load" });
   const card = p.locator("#bad-seed-card"), btn = (name, root = p) => root.getByRole("button", { name, exact: true }).first();
 
-  await stop("home", open("/"), () => see(p.getByRole("link", { name: "Try a sample garden" })));
+  await stop("home", open("/"), () => see(p.getByRole("link", { name: "Paste your own plants" })));
   await tabs("home page");
-  await stop("sample-garden", () => tap(p.getByRole("link", { name: "Try a sample garden" })), () => see(p.locator("#sample .hm-rows li").last()));
+  const shop = p.locator(".hm-shop");
+  await stop("shop-asks", () => tap(btn("Check this page", shop)), () => see(shop.getByText("Is this the plant?")));
+  await stop("shop-pick-another", async () => { await tap(btn("Pick another", shop)); await shop.getByLabel("Type the plant's name").fill("ninebark"); }, () => see(shop.locator("li button").first()));
+  await tabs("home page, picking another");
+  await stop("shop-picked", () => tap(shop.locator("li button", { hasText: "Physocarpus capitatus" })), () => see(shop.getByText("Not on any list I check for California")));
+  await stop("shop-yes", async () => { await tap(btn("Start over", shop)); await tap(btn("Yes, check it", shop)); }, () => see(shop.getByText("On California's noxious weed list")));
+  await stop("shop-other-state", () => shop.locator("select").selectOption("PA"), () => see(shop.getByText("Banned from sale in Pennsylvania")));
+  await stop("four-yes", () => tap(btn("Say yes to all four")), () => see(p.locator("#sample .hm-rows li").last().getByText("Not listed")));
+  await stop("seed-found", async () => { await tap(p.locator(".hm-find")); await p.locator(".hm-find").fill("Cape-ivy"); }, () => see(p.locator(".hm-tell", { hasText: "Delairea odorata" })));
+  await stop("cart-swapped", () => tap(btn("Fix my cart")), () => see(btn("Put it back")));
   await stop("own-list", () => tap(p.getByRole("link", { name: "Check my own list" })), () => see(btn("Check my plants")));
   await stop("answer", async () => { const f = p.locator("#my-list textarea[name=list]"); await f.tap(); await f.fill("Tree of heaven"); await tap(btn("Check my plants")); await p.waitForURL(/\/result/, { waitUntil: "load" }); }, () => see(p.getByText("Is this the plant?").first()));
   await tabs("the question");

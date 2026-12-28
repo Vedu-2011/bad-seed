@@ -38,10 +38,9 @@ html:has(.home) { background:#0B7A47; scroll-padding-top:0; scroll-behavior:smoo
 .home .hm-btn.is-line:hover { background:var(--ink); color:#fff; }
 .home .hm-btn.is-ghost { background:transparent; box-shadow:inset 0 0 0 2px #fff; }
 .home .hm-btn.is-ghost:hover { background:#fff; color:var(--ink); }
-.home .hm-link { position:relative; font-weight:600; text-decoration:none; cursor:pointer; color:inherit; background:linear-gradient(currentColor,currentColor) 0 100%/100% 2px no-repeat; padding:0 0 3px; transition:background-size .25s ease; }
+.home .hm-link { font-weight:600; text-decoration:none; cursor:pointer; color:inherit; background:linear-gradient(currentColor,currentColor) 0 100%/100% 2px no-repeat; padding:0 0 3px; transition:background-size .25s ease; }
 .home button.hm-link { padding:1px 6px 3px; }
 .home .hm-link:hover { color:inherit; background-size:0 2px; background-position:100% 100%; }
-.hm-link::after { content:""; position:absolute; inset:-9px 0; } /* 44px tall to a finger, without moving anything */
 
 /* the green field, with its dots */
 .hm-field { background:var(--field) radial-gradient(rgb(255 255 255 / .13) 1.2px,transparent 1.6px) 0 0/22px 22px; color:#fff; position:relative; }
@@ -191,8 +190,10 @@ html:has(.home) { background:#0B7A47; scroll-padding-top:0; scroll-behavior:smoo
 .hm-arrow { display:grid; place-items:center; }
 .hm-arrow span { display:flex; gap:6px; }
 .hm-arrow i { width:8px; height:8px; border-radius:50%; background:var(--cell); transition:background .2s; }
+/* The draft fades whole boxes, which leaves words nobody can read (1.3:1 and 2.1:1). Here the box fades and its words wait, or turn gray. */
+.hm-swap:not(.is-done) .is-good > * { visibility:hidden; }
 .is-done .is-good { opacity:1; transform:none; }
-.is-done .is-bad { opacity:.45; }
+.is-done .is-bad { background:#FEF6F3; color:#66756B; } .is-done .is-bad small { color:#66756B; }
 .is-done .hm-arrow i { background:var(--field); }
 .is-done .hm-arrow i:nth-child(2) { transition-delay:.1s; } .is-done .hm-arrow i:nth-child(3) { transition-delay:.2s; }
 
@@ -207,7 +208,7 @@ html:has(.home) { background:#0B7A47; scroll-padding-top:0; scroll-behavior:smoo
 @media (max-width:900px) {
   .hm-hgrid, .hm-two, .hm-tray-grid, .hm-duo { grid-template-columns:minmax(0,1fr); }
   .hm-hgrid { gap:54px; padding-top:26px; }
-  .hm-shop { margin:0 auto; }
+  .hm-shop { max-width:min(470px,100%); margin:0 auto; }
   .home .hm-links a:not(:last-child) { display:none; }
   .hm-tell { position:static; min-height:0; order:-1; }
   .hm-swap { grid-template-columns:1fr; } .hm-arrow { padding:12px; } .hm-arrow span { transform:rotate(90deg); }
@@ -217,10 +218,17 @@ html:has(.home) { background:#0B7A47; scroll-padding-top:0; scroll-behavior:smoo
   #sample, #my-list { scroll-margin-top:24px; }
 }
 @media (max-width:639px) { .hm-seam { height:100px; } }
-/* a finger needs 44px. The extra room is see-through, so nothing moves */
+@media (max-width:359px) { /* the state menu gets its own line, or its name is cut off */
+  .hm-shop-row { flex-wrap:wrap; }
+  .hm-shop-row select { flex:1 0 100%; min-height:46px; }
+  .home .hm-shop-row .hm-btn { flex:1; justify-content:space-between; }
+}
+/* A finger needs 44px. The small ones get a see-through edge, and a margin that takes the same room back, so nothing moves. */
 @media (pointer:coarse) {
-  .home :is(.hm-btn, .hm-chip) { position:relative; }
-  .home :is(.hm-btn, .hm-chip)::after { content:""; position:absolute; inset:-3px 0; }
+  .home .hm-link { border-block:10px solid transparent; margin-block:-10px; background-origin:padding-box; background-clip:padding-box; }
+  .home .hm-pane p + .hm-link { margin-top:12px; }
+  .home :is(.hm-chip, .hm-card-btns .hm-btn, .hm-rows .hm-btn) { border-block:3px solid transparent; margin-block:-3px; background-clip:padding-box; }
+  .home .hm-foot a { padding-block:14px; }
   .hm-find { font-size:16px; min-height:44px; } /* under 16px an iPhone zooms the page in */
   .hm-shop-row select { font-size:16px; }
 }
@@ -228,6 +236,7 @@ html:has(.home) { background:#0B7A47; scroll-padding-top:0; scroll-behavior:smoo
   .hm-needs-js { display:none; }
   .hm-tray span::before { transform:none; }
   .hm-pl.is-good { opacity:1; transform:none; }
+  .hm-swap .is-good > * { visibility:visible !important; }
 }
 @media (prefers-reduced-motion:reduce) {
   html:has(.home) { scroll-behavior:auto; }
