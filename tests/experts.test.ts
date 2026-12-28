@@ -44,9 +44,19 @@ describe("experts section (job 060 step 4)", () => {
     }
   });
 
+  it("lists the two other Dec 28 testers by role only: no name, no quote, and nothing that points at a named expert", () => {
+    for (const [id, heading] of [["wisconsin-rule", "## A weed scientist at a university"], ["six-plants", "## An invasive-plant scientist"]]) {
+      const x = byId(id), all = `${x.who} ${x.role} ${x.said} ${x.changed}`;
+      expect(block(heading), id).toContain("NO NAME, NO QUOTE");
+      expect(x.quote, id).toBeUndefined();
+      expect(all, id).not.toMatch(/[“”"]|\bDr\.|\bProf|PhD|Huebner|Tippery|Forest Service|USDA|Whitewater|\bfederal\b/);
+      expect(feedback, id).toContain(`${heading} (role only)`);
+    }
+  });
+
   it("says so when advice is not built yet, and the docs agree", () => {
-    expect(EXPERTS.filter((x) => x.notYet).map((x) => x.id)).toEqual(["tippery", "bradley"]);
-    for (const h of ["## Prof. Nicholas Tippery", "## Dr. Bethany Bradley"]) expect(block(h)).toMatch(/NOT(HING)? IN THE APP YET/);
+    expect(EXPERTS.filter((x) => x.notYet).map((x) => x.id)).toEqual(["six-plants", "tippery", "bradley"]);
+    for (const h of ["## An invasive-plant scientist", "## Prof. Nicholas Tippery", "## Dr. Bethany Bradley"]) expect(block(h)).toMatch(/NOT(HING)? IN THE APP YET/);
   });
 
   it("names nobody without a permission line", () => {

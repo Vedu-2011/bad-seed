@@ -53,6 +53,23 @@ export const EXPERTS: readonly ExpertNote[] = [
     changed: "Bad Seed already used the Cal-IPC inventory. After his email, I made the page of each of the 225 plants Cal-IPC rates show its rating, and 139 of those pages say the plant is invasive in wild areas but that this is not a sales ban in California. A plant that isn't on your state's lists now gets a note that not listed doesn't mean safe, with his seven questions, on the site and in the extension. Bad Seed doesn't answer them for you.",
   },
   {
+    id: "wisconsin-rule",
+    who: "A weed scientist at a university",
+    role: "I didn't ask to quote this scientist, so this is my summary, by role only. Tried the live app Dec 28, 2026.",
+    date: "2026-12-28",
+    said: "They tried three species, and all three worked. They caught a wrong label: chapter NR 40 is Wisconsin's invasive species rule, not a noxious weed list. The state's noxious weed law is a different one, Wis. Stat. 66.0407.",
+    changed: "every Wisconsin answer now says it comes from Wisconsin's invasive species rule and names chapter NR 40, on the site and in the extension.",
+  },
+  {
+    id: "six-plants",
+    who: "An invasive-plant scientist",
+    role: "I didn't ask to quote this scientist, so this is my summary, by role only. Tried the live app Dec 28, 2026.",
+    date: "2026-12-28",
+    said: "They tried six plants: stiltgrass, Japanese barberry, oriental bittersweet, tree of heaven, Japanese knotweed and garlic mustard. The app found all six. Tree of heaven and knotweed got native swaps. Garlic mustard came back on a watch list, with no swap. The other three came back as not on a California list, with the nursery questions.",
+    changed: "a native swap for garlic mustard comes next.",
+    notYet: true,
+  },
+  {
     id: "chan",
     who: "Dr. Samuel Chan",
     role: "Invasive species specialist, Oregon State University Sea Grant. Email, Dec 20, 2026.",

@@ -46,6 +46,9 @@ Nobody here endorses Bad Seed.
 - Not built: the app doesn't answer those questions, such as how widely a plant is sold or whether it survives without
   watering. I don't have that data, so the shopper asks.
 
+- Next, not in the app yet: he said many listed species aren't nursery plants, and the "Hort" column of the Cal-IPC inventory marks
+  the ones that are.
+
 ## Dr. Samuel Chan, invasive species specialist, Oregon State University Sea Grant
 - Date: email Sun Dec 20 2026.
 - Quote permission: YES (Sun Dec 20 2026).
@@ -68,3 +71,21 @@ Nobody here endorses Bad Seed.
   about invasive species".
 - What changed: the Northeast native plant site is linked on /method. The neighbor-state check is not in the app yet, and
   /method says so.
+
+## A weed scientist at a university (role only)
+- Date: tried the live app Mon Dec 28 2026.
+- Quote permission: NOT ASKED. Never named or quoted; paraphrase by role only.
+- What they did: tried three species, and all three worked.
+- What they caught (my summary): ch. NR 40 is Wisconsin's invasive species rule, not a noxious weed list. The noxious weed law is
+  Wis. Stat. 66.0407. They also said information for one state was hard to reach, because the site reads California first.
+- What changed: every Wisconsin answer now says "Wisconsin's invasive species rule" and names ch. NR 40, on the site and in the
+  extension. A test fails if it ever says noxious weed list again.
+- Next, not in the app yet: an easier way to pick your state, and a look at the landscape alternatives at woodyinvasives.org.
+
+## An invasive-plant scientist (role only)
+- Date: tried the live app Mon Dec 28 2026.
+- Quote permission: NOT ASKED. Never named or quoted; paraphrase by role only.
+- What they did: tried six plants (stiltgrass, Japanese barberry, oriental bittersweet, tree of heaven, Japanese knotweed and garlic
+  mustard). The app found all six. Tree of heaven and knotweed got native swaps. Garlic mustard came back on a watch list, with no
+  swap. The other three came back as not on a California list, with the nursery questions.
+- What changed: nothing in the app yet. Next: a swap for garlic mustard.
