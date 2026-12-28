@@ -139,7 +139,7 @@ To load the extension from source, run `npm run ext:build`, open `chrome://exten
 - West Virginia: [WVDNR Priority Invasive Plants](https://wvdnr.gov/wp-content/uploads/2025/04/WV-Priority-Invasive-Plants-List-2025.pdf)
 - West Virginia: [West Virginia 61 CSR 14A Declaration of Noxious Weeds](https://apps.sos.wv.gov/adlaw/csr/readfile.aspx?DocId=56077&Format=WORD&KeyWord=)
 - West Virginia: [West Virginia 61 CSR 14A Federal Noxious Weed List, Appendix A](https://apps.sos.wv.gov/adlaw/csr/readfile.aspx?DocId=56077&Format=WORD&KeyWord=)
-- Wisconsin: [Wisconsin NR 40 Invasive Plant List](https://dnr.wisconsin.gov/sites/default/files/topic/Invasives/NR40plantlist.pdf)
+- Wisconsin: [Wisconsin NR 40 Invasive Plant List](https://dnr.wisconsin.gov/sites/default/files/topic/Invasives/NR40plantlist.pdf), the state's invasive species rule ([Wis. Admin. Code ch. NR 40](https://docs.legis.wisconsin.gov/code/admin_code/nr/001/40))
 - Wyoming: [Wyoming Weed and Pest Council State Designated Weed List](https://wyoweed.org/identify-weeds/)
 
 </details>

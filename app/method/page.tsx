@@ -4,7 +4,7 @@ import { countStates, offeredStates, stateName } from "@/lib/states";
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { HACCP_URL, ISCC_URL, formatAsOf, missingFor, missingWhy, readWords } from "@/lib/copy";
+import { HACCP_URL, ISCC_URL, LAW_LABELS, formatAsOf, lawLabelFor, lawListName, missingFor, missingWhy, readWords } from "@/lib/copy";
 import { CULTIVAR_LINE } from "@/lib/cultivars";
 import { todayISO } from "@/lib/dates";
 import { caLawSplit, coverageFor, splitFor } from "@/lib/stats";
@@ -90,6 +90,7 @@ export default function Method() {
       <ul>
         <li><strong>Banned from sale</strong>: only when I have a quoted line that bars or limits sales, from the state's rule or an official page about it, and I show that line. Right now that's {saleBan.size} {saleBan.size === 1 ? "state" : "states"}: {[...saleBan].map(stateName).sort().join(", ") || "none"}.</li>
         <li><strong>On the noxious weed list</strong>: a state or federal list that is law. Being on one doesn't always mean a shop can't sell it, so I don't say “banned” without a quoted line.</li>
+        {LAW_LABELS.map((l) => <li key={l.list_name}><strong>In {lawListName(l.state, l.list_name)}</strong>: this one is <a href={l.url} target="_blank" rel="noreferrer">{l.cite}</a>, with {l.parts}. It is law, but it is not a noxious weed list. <a href={l.not_this_url} target="_blank" rel="noreferrer">{l.not_this}</a></li>)}
         <li><strong>Depends on the variety</strong>: the list names only some kinds, like certain cultivars. I show which ones.</li>
         <li><strong>On the invasive list (advice, not a law)</strong>: a council or advisory list. It's good advice, but it is not a law. Indiana's page also says when a state rule covers a plant. I haven't read those rules myself, so the card tells you to check.</li>
         <li><strong>California's number</strong>: of the {caSplit.law + caSplit.noLine} plants I count there, {caSplit.law} are on a law list, the state's own or the federal one. The other {caSplit.noLine} have no line of their own on a law list. Sometimes a law list has a line for a plant's species or whole genus instead, and then I show that law list. {caSplit.ratingsOnly} of the {caSplit.noLine} are there only because of the state agriculture department's own weed ratings. “Advice” is a soft word for a state agency's rating, but the department says its ratings “<a href="https://www.cdfa.ca.gov/plant/ipc/encycloweedia/winfo_weedratings.html" target="_blank" rel="noreferrer">are not laws, but are policy guidelines</a>.” It also says A-rated pests “are prohibited from entering the state.”</li>
@@ -204,7 +205,7 @@ export default function Method() {
 
       <h2>Lists I don't have yet</h2>
       {missing.length === 0 ? <p>None.</p> : (
-        <ul>{missing.map(([st, ms]) => <li key={st}>{stateName(st)}: {ms.map((m) => `${m.kind === "water" ? "separate list of prohibited water plants" : m.kind === "invasive" ? "invasive council list" : "noxious weed list"}${m.status === "Partly loaded" ? " (I only have part of it)" : missingWhy(m.status) ? ` (${missingWhy(m.status)})` : ""}`).join("; ")}</li>)}</ul>
+        <ul>{missing.map(([st, ms]) => <li key={st}>{stateName(st)}: {ms.map((m) => `${m.kind === "water" ? "separate list of prohibited water plants" : m.kind === "invasive" ? "invasive council list" : lawLabelFor(st)?.label ?? "noxious weed list"}${m.status === "Partly loaded" ? " (I only have part of it)" : missingWhy(m.status) ? ` (${missingWhy(m.status)})` : ""}`).join("; ")}</li>)}</ul>
       )}
 
       <h2>Native swaps</h2>

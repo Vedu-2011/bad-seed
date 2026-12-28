@@ -1,6 +1,6 @@
 import type { DataBundle, ListEntry, NameMatch, NoteLink, Rung, Taxon, Verdict, VerdictResult } from "./schema";
 import { NOT_FOUND, matchName, indexFor, printsKind, sharedNameKin, spacedTwins, type NameIndex } from "./match";
-import { adviceList, citesRule, effectOf, formatAsOf, isSeedOnly, phaseInFor, rungWords, EXEMPTIONS_MAY_APPLY } from "./copy";
+import { adviceList, citesRule, effectOf, formatAsOf, isSeedOnly, lawLabelFor, lawListName, phaseInFor, rungWords, EXEMPTIONS_MAY_APPLY } from "./copy";
 import { normalizeKey, type TwoReadings } from "./clean";
 import { dateSentence, stillListed, todayISO } from "./dates";
 import { stateName } from "./states";
@@ -13,7 +13,7 @@ const LEGACY: Record<Rung, VerdictResult> = {
 };
 
 /** "Oregon's noxious weed list" style subject for a sentence. */
-const entryLabel = (e: ListEntry) => (e.state === "US" ? "The federal noxious weed list" : `${stateName(e.state)}'s ${phaseInFor(e) ? "invasive plant list" : effectOf(e) === "advisory" ? adviceList(e) : "noxious weed list"}`);
+const entryLabel = (e: ListEntry) => (e.state === "US" ? "The federal noxious weed list" : phaseInFor(e) ? `${stateName(e.state)}'s invasive plant list` : effectOf(e) === "advisory" ? `${stateName(e.state)}'s ${adviceList(e)}` : lawListName(e.state, e.list_name));
 
 const ORDER: Rung[] = ["BAN", "LAW", "VAR", "REG", "ADV", "NL", "CT"];
 
@@ -75,8 +75,12 @@ function reasonFor(rung: Rung, name: string, state: string, top: ListEntry | nul
   }
   switch (rung) {
     case "BAN": return `The state says: “${top!.sale_quote}”`;
-    case "LAW": return top!.state === "US" ? "It is on the federal noxious weed list, which applies in every state." : `It is on ${st}'s noxious weed list, which is law.`;
-    case "VAR": return `${top!.state === "US" ? "The federal" : `${st}'s`} noxious weed list names only some kinds of ${name}, so ${EXEMPTIONS_MAY_APPLY}.`;
+    case "LAW": {
+      const own = lawLabelFor(top!.state, top!.list_name);
+      if (own) return `It is in ${lawListName(top!.state, top!.list_name)} (${own.cite}), which is law.`;
+      return top!.state === "US" ? "It is on the federal noxious weed list, which applies in every state." : `It is on ${st}'s noxious weed list, which is law.`;
+    }
+    case "VAR": return `${top!.state === "US" ? "The federal noxious weed list" : lawListName(top!.state, top!.list_name)} names only some kinds of ${name}, so ${EXEMPTIONS_MAY_APPLY}.`;
     case "REG": return `${st} allows it with rules.`;
     case "ADV":
       if (citesRule(top!)) {

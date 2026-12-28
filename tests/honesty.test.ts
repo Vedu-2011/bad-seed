@@ -16,7 +16,7 @@ describe("rows with a date", () => {
   it("Wisconsin: white poplar is listed until Jan 1, 2027, and says so", () => {
     const v = verdictFor("Populus alba", "WI", bundle, index, BEFORE);
     expect(v.rung).toBe("LAW");
-    expect(chipWords(v, BEFORE)).toBe("On Wisconsin's noxious weed list until Jan 1, 2027");
+    expect(chipWords(v, BEFORE)).toBe("In Wisconsin's invasive species rule until Jan 1, 2027");
     expect(v.reason).toContain("drops it on Jan 1, 2027");
   });
   it("Wisconsin: after Jan 1, 2027 that row no longer counts", () => {
