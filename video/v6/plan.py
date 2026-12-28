@@ -42,7 +42,7 @@ S = [
 ]
 # HOME-PAGE SCENE, the only one that shows "/". Off unless HOME_SCENE=1. Silent, so it needs no new voice line. finish.sh films it last.
 if os.environ.get("HOME_SCENE") == "1":
-    S.insert([s[0] for s in S].index("g-test"), ("x-home", "clip:x-home", 11.4, [], [(.5, 4.6, "No extension? Paste a list on the website."), (7.6, 11.1, "It asks about every plant here too.")]))
+    S.insert([s[0] for s in S].index("g-test"), ("x-home", "clip:x-home", 11.4, [], [(3.1, 7.1, "No extension? Paste a list on the website."), (7.6, 11.1, "It asks about every plant here too.")]))
 t, scenes = 0.0, []
 for sid, shot, length, lines, notes in S:
     L = [{"n": n, "start": round(t + a, 3), "dur": round(dur(n), 3), "cap": CAP[n], "say": CAP[n]} for n, a in lines]
