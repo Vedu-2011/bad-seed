@@ -84,8 +84,8 @@ export default function Home() {
           <div className="hm-w">
             <Kicker>{h.stateName}</Kicker>
             <h2 id="plants-h">{h.total} listed plants.<br />Every seed is one.</h2>
-            <p className="hm-sub">{split.law} have their own line on a law list. The other {split.noLine} are on advice lists. Point at a seed to see which plant it is.</p>
-            <SeedTray plants={h.plants} law={split.law} advice={split.noLine} stateName={h.stateName} />
+            <p className="hm-sub">{split.law} have their own line on a law list. The other {split.noLine} are on advice lists. <span className="hm-mouse">Point at</span><span className="hm-touch">Tap</span> a seed to see which plant it is.</p>
+            <SeedTray plants={h.plants} watched={h.watched} law={split.law} advice={split.noLine} stateName={h.stateName} />
             <p className="hm-tray-note">Being listed doesn't always mean banned. Law lists here are California's CDFA noxious weed list and the federal noxious weed list. Advice lists are the Cal-IPC Inventory and CDFA's weed ratings. I left out {h.watchOnly} plants that are only on Cal-IPC's watch list.</p>
           </div>
         </section>

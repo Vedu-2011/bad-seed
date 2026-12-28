@@ -38,7 +38,8 @@ export function ShopCheck({ name, price, img, credit, states }: Props) {
     return () => window.removeEventListener("pageshow", readPicker);
   }, []);
   // The button that was pressed is gone after each step, so the keyboard goes to the new words.
-  useEffect(() => { if (stage !== "idle") head.current?.focus({ preventScroll: true }); }, [stage]);
+  // In the name box only with a mouse, because on a phone the keyboard would cover the plants to pick from.
+  useEffect(() => { if (stage !== "idle") (stage === "pick" && matchMedia("(pointer: fine)").matches ? typed : head).current?.focus({ preventScroll: true }); }, [stage]);
 
   const start = () => { turn.current++; setPicked(null); setOptions([]); setSay(""); setStage("ask"); };
   const openPicker = () => { setOptions(now.others); setSay(""); setStage("pick"); loadTools().then(setTools, () => undefined); };
@@ -65,9 +66,10 @@ export function ShopCheck({ name, price, img, credit, states }: Props) {
   };
 
   const tag = (words: ReactNode) => <p className="hm-card-tag"><i aria-hidden="true" />{words}</p>;
-  const answered = (plant: PickOption, a: HomeAnswer, extra?: string) => (
+  /** A plant the reader named was never asked about, so its tag says whose pick it is. */
+  const answered = (words: string, plant: PickOption, a: HomeAnswer, extra?: string) => (
     <>
-      {tag(`Plant confirmed: ${plant.name}`)}
+      {tag(`${words}: ${plant.name}`)}
       <p className="hm-card-q" ref={head} tabIndex={-1}>{a.says}</p>
       {a.quote && <blockquote>&quot;{a.quote}&quot;</blockquote>}
       {a.notes.map((n) => <p className="hm-card-sub" key={n}>{n}</p>)}
@@ -89,8 +91,8 @@ export function ShopCheck({ name, price, img, credit, states }: Props) {
       </div>
     </>
   );
-  if (stage === "yes") { law = now.answer.law; body = answered(now.ask, now.answer); }
-  if (stage === "picked" && picked && tools) { const a = answerOf(tools.pick(picked, code).v, tools.bundle); law = a.law; body = answered(picked, a, PICK_NOTE); }
+  if (stage === "yes") { law = now.answer.law; body = answered("Plant confirmed", now.ask, now.answer); }
+  if (stage === "picked" && picked && tools) { const a = answerOf(tools.pick(picked, code).v, tools.bundle); law = a.law; body = answered("Your pick", picked, a, PICK_NOTE); }
   if (stage === "pick") body = (
     <form onSubmit={checkTyped}>
       {tag("Bad Seed")}
@@ -129,7 +131,7 @@ export function ShopCheck({ name, price, img, credit, states }: Props) {
         </form>
       </div>
       <div className={`hm-card${body ? " is-open" : ""}${law ? " is-law" : ""}`} aria-live="polite">
-        <div>{body && <div className="hm-card-in" key={`${stage} ${code} ${picked?.symbol ?? ""}`}>{body}</div>}</div>
+        <div>{body && <div className="hm-card-in" key={stage === "pick" ? stage : `${stage} ${code} ${picked?.symbol ?? ""}`}>{body}</div>}</div>
       </div>
     </div>
   );

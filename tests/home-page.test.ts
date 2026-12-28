@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import Home from "@/app/page";
 import { SAMPLE_GARDEN, homeData } from "@/app/home-data";
 import { answerOf } from "@/components/home/answer";
+import { findSeed, tidy } from "@/components/home/find-seed";
 import { checkList } from "./matcher-list";
 import { ANSWER, cards, text } from "./shop-page";
 import Result from "@/app/result/page";
@@ -205,7 +206,8 @@ describe("the shop card", () => {
     const v = checkList("Pacific ninebark", "CA").items[0].v;
     const a = answerOf(v, b);
     expect(a.law).toBe(false);
-    expect(a.notes.join(" ")).toMatch(/Lists miss some plants/);
+    expect(a.notes.join(" ")).toMatch(/Not listed doesn't mean safe\. Lists miss some plants/);
+    expect(a.notes.join(" "), "the card has no questions to point at").not.toMatch(/these questions/);
   });
 });
 
@@ -229,6 +231,52 @@ describe("the seed tray", () => {
   it("the note under it names every list behind the seeds", () => {
     const lists = new Set(b.entries.filter((e) => (e.state === "CA" || e.state === "US") && !e.watch).map((e) => `${e.state} ${effectOf(e) === "advisory" ? "advice" : "law"} ${e.list_name.split(" ")[0]}`));
     expect([...lists].sort()).toEqual(["CA advice CDFA", "CA advice Cal-IPC", "CA law CDFA", "US law 7"]);
+  });
+});
+
+describe("finding a seed by name", () => {
+  const any = () => true, law = (p: { law: boolean }) => p.law, advice = (p: { law: boolean }) => !p.law;
+  const find = (typed: string, kind: (p: { law: boolean }) => boolean = any) => findSeed(h.plants, h.watched, typed, kind);
+  const symbolOf = new Map(b.taxa.map((t) => [t.accepted_name, t]));
+
+  it("finds every plant by every name the data has for it, however the spaces and hyphens are typed", () => {
+    const missed: string[] = [];
+    h.plants.forEach((p, i) => {
+      const t = symbolOf.get(p.name)!;
+      for (const name of new Set([t.accepted_name, ...t.common_names, ...t.synonyms, ...p.also])) {
+        if (!tidy(name) || name.includes("(")) continue; // a list's own note in brackets is not part of the name
+        const got = find(`  ${name.toUpperCase().replace(/[ -]/g, "  ")} `);
+        if (!got.fits[i] || (got.best === null && !got.watched)) missed.push(`${name} -> ${p.name}`);
+      }
+    });
+    expect(missed).toEqual([]);
+  });
+  it("finds the plants shoppers know by another name", () => {
+    const named = (typed: string) => { const { best, watched } = find(typed); return best === null ? watched?.name : h.plants[best].name; };
+    expect(["japanese blood grass", "water spinach", "castor bean", "salt cedar", "saltcedar", "pampasgrass", "yellow flag iris", "english  ivy"].filter((n) => !named(n))).toEqual([]);
+    expect(named("castor bean")).toBe("Ricinus communis");
+    expect(named("english ivy")).toBe("Hedera helix");
+  });
+  it("names a plant that is only on the watch list as that, and has all of them", () => {
+    expect(h.watched).toHaveLength(h.watchOnly);
+    expect(find("butterfly bush")).toMatchObject({ best: null, watched: { name: "Buddleja davidii" } });
+    for (const p of h.watched) expect(h.plants.some((x) => x.name === p.name), p.name).toBe(false);
+  });
+  it("with one kind picked, still shows a plant that is on the other kind", () => {
+    const ivy = find("english ivy", law);
+    expect(h.plants[ivy.best!]).toMatchObject({ name: "Hedera helix", law: false });
+    expect(h.plants[find("scotch broom", advice).best!]).toMatchObject({ name: "Cytisus scoparius", law: true });
+    expect(find("broom", law).fits.every((yes, i) => !yes || h.plants[i].law)).toBe(true);
+  });
+  it("never says a plant isn't listed because a name wasn't found", () => {
+    expect(find("butterly bsh")).toMatchObject({ total: 0, best: null });
+    expect(find("butterly bsh").watched).toBeUndefined();
+    const tray = readFileSync("components/home/SeedTray.tsx", "utf8");
+    expect(tray).toContain("I can't find that name here.");
+    expect(tray).not.toMatch(/Not on a/);
+  });
+  it("shows no list's own note as part of a name", () => {
+    for (const p of [...h.plants, ...h.watched]) for (const n of p.also) expect(n).not.toMatch(/\([^()]*noxious/i);
   });
 });
 

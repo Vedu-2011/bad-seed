@@ -4,7 +4,7 @@ import { checkList, checkMine } from "@/lib/check";
 import { yesFor } from "@/lib/confirm";
 import { RUNG_LABEL, effectOf, isSeedOnly, readWords } from "@/lib/copy";
 import { todayISO } from "@/lib/dates";
-import { caLawSplit, caPlants, splitFor, statsFor } from "@/lib/stats";
+import { caLawSplit, caPlants, caWatched, splitFor, statsFor } from "@/lib/stats";
 import { DEMO_PLANTS } from "@/lib/demo-shop";
 import { answerOf } from "@/components/home/answer";
 import type { DataBundle, ListEntry, Verdict } from "@/lib/schema";
@@ -83,7 +83,7 @@ export function homeData() {
   const plants = caPlants(b, todayISO());
   return {
     stats, total, stateName, state: HOME_STATE, checkedOn: readWords(b.entries, b.as_of), isSample: b.is_sample, sample, shop,
-    plants, split: caLawSplit(b, todayISO()), watchOnly: splitFor(b, HOME_STATE, todayISO()).watchOnly,
+    plants, watched: caWatched(b, todayISO()), split: caLawSplit(b, todayISO()), watchOnly: splitFor(b, HOME_STATE, todayISO()).watchOnly,
     lawList: listOf(b, "state_noxious"), adviceList: listOf(b, "state_invasive_advisory"),
     swap: native ? { bad, badSays: RUNG_LABEL[v.rung](v.state, v.top), good: cap(native.common) } : null,
   };

@@ -26,6 +26,8 @@ export function SampleRows({ rows, label, state, children }: { rows: SampleRow[]
   const sayAll = () => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     timers.current = rows.map((r, i) => setTimeout(() => say(r.name), still ? 0 : i * STAGGER_MS));
+    // The button is hidden once all four have an answer, so the keyboard goes to the first answer.
+    timers.current.push(setTimeout(() => list.current?.querySelector<HTMLElement>(".hm-tag")?.focus({ preventScroll: true }), still ? 0 : (rows.length - 1) * STAGGER_MS));
   };
   return (
     <form action="/result" method="get" onSubmit={(e) => e.preventDefault()}>
@@ -47,7 +49,7 @@ export function SampleRows({ rows, label, state, children }: { rows: SampleRow[]
       </ul>
       <div className="hm-foot-row">
         {children}
-        <button type="button" className="hm-link hm-needs-js" onClick={sayAll}>Say yes to all four</button>
+        <button type="button" className="hm-link hm-needs-js" style={yes.length === rows.length ? { visibility: "hidden" } : undefined} onClick={sayAll}>Say yes to all four</button>
       </div>
     </form>
   );

@@ -1,6 +1,7 @@
-import type { DataBundle, ListEntry } from "./schema";
+import type { DataBundle, ListEntry, Taxon } from "./schema";
 import { currentRows } from "./dates";
 import { effectOf, isSeedOnly, readWords } from "./copy";
+import { nameOnly } from "./pick";
 import { pickerStates, stateName } from "./states";
 
 /** `label` is the picker text: the name, plus "(federal list only)" when the state has no lists of its own. `checked` is when I read these lists. `listsFrom` says who keeps them. */
@@ -50,8 +51,32 @@ export function caLawSplit(b: DataBundle, today: string): { law: number; noLine:
   return { law: law.size, noLine: noLine.length, ratingsOnly: noLine.filter((s) => !council.has(s)).length };
 }
 
-/** One listed plant: everyday name ("" when it has none), scientific name, on a law list?, the list to name for it. */
-export interface ListedPlant { common: string; name: string; law: boolean; list: string }
+/** A plant's everyday name ("" when it has none), its scientific name, and every other name the data has for it. */
+export interface NamedPlant { common: string; name: string; also: string[] }
+/** One listed plant: its names, on a law list?, the list to name for it. */
+export interface ListedPlant extends NamedPlant { law: boolean; list: string }
+
+/** Spelling twins ("butterfly bush", "butterfly-bush") are kept once. */
+const sameName = (name: string): string => name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+function namesFor(t: Taxon | undefined, rows: ListEntry[]): NamedPlant {
+  const common = t?.common_names[0] ?? "", name = t?.accepted_name ?? rows[0].listed_as ?? rows[0].usda_symbol;
+  const seen = new Set([common, name].map(sameName));
+  const others = [...(t?.common_names ?? []), ...(t?.synonyms ?? []), ...rows.map((e) => e.listed_as ?? "")].map(nameOnly);
+  return { common, name, also: others.filter((n) => { const key = sameName(n); return key !== "" && !seen.has(key) && !!seen.add(key); }) };
+}
+const byName = (a: NamedPlant, z: NamedPlant): number => (a.name < z.name ? -1 : 1);
+const byPlant = (rows: ListEntry[]): Map<string, ListEntry[]> => {
+  const out = new Map<string, ListEntry[]>();
+  for (const e of rows) out.set(e.usda_symbol, [...(out.get(e.usda_symbol) ?? []), e]);
+  return out;
+};
+const caRows = (b: DataBundle, today: string) => currentRows(b.entries, today).filter((e) => !isSeedOnly(e) && (e.state === "CA" || e.state === "US"));
+
+/** The plants left out of the count because only a watch list names them (splitFor's watchOnly). */
+export function caWatched(b: DataBundle, today: string): NamedPlant[] {
+  const taxa = new Map(b.taxa.map((t) => [t.usda_symbol, t]));
+  return [...byPlant(caRows(b, today))].filter(([, mine]) => mine.every((e) => e.watch)).map(([symbol, mine]) => namesFor(taxa.get(symbol), mine)).sort(byName);
+}
 
 /** The law list named first when a plant is on two of them: the state's own, then the federal one. */
 const byState = (a: ListEntry, z: ListEntry): number => Number(a.state === "US") - Number(z.state === "US");
@@ -60,15 +85,12 @@ const listWords = (e: ListEntry): string => (e.state === "US" ? `Federal noxious
 
 /** Every plant behind California's count, one each, by scientific name: the same rows statsFor and caLawSplit count. */
 export function caPlants(b: DataBundle, today: string): ListedPlant[] {
-  const rows = currentRows(b.entries, today).filter((e) => !isSeedOnly(e) && !e.watch && (e.state === "CA" || e.state === "US"));
+  const rows = caRows(b, today).filter((e) => !e.watch);
   const taxa = new Map(b.taxa.map((t) => [t.usda_symbol, t]));
-  const byPlant = new Map<string, ListEntry[]>();
-  for (const e of rows) byPlant.set(e.usda_symbol, [...(byPlant.get(e.usda_symbol) ?? []), e]);
-  return [...byPlant].map(([symbol, mine]) => {
+  return [...byPlant(rows)].map(([symbol, mine]) => {
     const law = mine.filter((e) => effectOf(e) !== "advisory").sort(byState);
-    const t = taxa.get(symbol);
-    return { common: t?.common_names[0] ?? "", name: t?.accepted_name ?? mine[0].listed_as ?? symbol, law: law.length > 0, list: listWords(law[0] ?? mine[0]) };
-  }).sort((a, z) => (a.name < z.name ? -1 : 1));
+    return { ...namesFor(taxa.get(symbol), mine), law: law.length > 0, list: listWords(law[0] ?? mine[0]) };
+  }).sort(byName);
 }
 
 export interface StateCoverage { code: string; name: string; law: number; advice: number; plants: number }
