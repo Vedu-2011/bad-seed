@@ -26,11 +26,14 @@
 
 ## Justin M. Valliere, PhD, Assistant Professor of Cooperative Extension, Invasive Weed & Restoration Ecology, University of California, Davis
 - QUOTE PERMISSION: YES (Sun Dec 27 2026): "Of course, please feel free to use whatever quotes you like."
-- He has not seen, tested or reviewed Bad Seed. Never imply that he has.
-- Email, Sat Dec 26 2026. Exact words I may quote (the first is about California's noxious weed lists):
+- On Mon Dec 28 2026 he tried the live app and checked a few species. That is all: he didn't go through the whole app, and he
+  doesn't stand behind it. Say "checked a few species", nothing bigger.
+- Emails, Sat Dec 26 and Mon Dec 28 2026. Exact words I may quote (the first is about California's noxious weed lists, the third is
+  from Dec 28, after he tried the app):
 
 > these lists are primarily intended for regulatory purposes and do not include many of the species that are invasive in natural areas.
 > A species that is planted in thousands of gardens has many more opportunities to escape and become invasive.
+> I think you did a very nice job. It seems to work as intended. I checked a few species.
 
 - Paraphrased: for plants that are invasive in California's wild areas, the Cal-IPC Inventory is the better source. He is on Cal-IPC's
   board (https://www.cal-ipc.org/about/staff/), so say so wherever I relay that. He listed

@@ -27,9 +27,9 @@ Nobody here endorses Bad Seed.
   The nandina cultivars I checked (Dec 22 2026) don't pass, so they get their plant's answer.
 
 ## Justin M. Valliere, PhD, Assistant Professor of Cooperative Extension, Invasive Weed & Restoration Ecology, University of California, Davis
-- Date: email Sat Dec 26 2026.
+- Date: emails Sat Dec 26 and Mon Dec 28 2026.
 - Quote permission: YES (Sun Dec 27 2026): "Of course, please feel free to use whatever quotes you like."
-- He hasn't seen or tested Bad Seed.
+- On Dec 28 he tried the live app and checked a few species. His words: "I think you did a very nice job. It seems to work as intended. I checked a few species."
 - What he said about California's noxious weed lists: "these lists are primarily intended for regulatory purposes and do not
   include many of the species that are invasive in natural areas."
 - On garden plants: "A species that is planted in thousands of gardens has many more opportunities to escape and become invasive."
